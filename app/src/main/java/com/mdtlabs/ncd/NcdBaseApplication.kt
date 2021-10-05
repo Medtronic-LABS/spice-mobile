@@ -49,5 +49,4 @@ class NcdBaseApplication : Application() {
     }
 
 
-
 }

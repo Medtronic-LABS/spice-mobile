@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
     android:fillViewport="true"
-    tools:context=".ui.onboarding.LoginActivity">
+    tools:context=".ui.boarding.LoginActivity">
 
     <com.mdtlabs.ncd.ui.customviews.PrimaryScreenBackgroundConstraintLayout
         android:layout_width="match_parent"
@@ -68,7 +68,7 @@
                     android:textSize="@dimen/_14ssp" />
 
                 <androidx.appcompat.widget.AppCompatEditText
-                    android:id="@+id/userEmail"
+                    android:id="@+id/userName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginVertical="@dimen/_8sdp"
@@ -100,7 +100,7 @@
                     android:textSize="@dimen/_14ssp" />
 
                 <androidx.appcompat.widget.AppCompatEditText
-                    android:id="@+id/userPassword"
+                    android:id="@+id/password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginVertical="@dimen/_8sdp"

@@ -42,11 +42,11 @@ open class BaseActivity : AppCompatActivity() {
     }
 
 
-    fun showLoading(){
+    fun showLoading() {
         binding.loadingProgress.visibility = View.VISIBLE
     }
 
-    fun hideLoading(){
+    fun hideLoading() {
         binding.loadingProgress.visibility = View.GONE
     }
 
