@@ -13,4 +13,5 @@ object AppConstants {
     const val INTENT_SPINNER_SELECTED_ITEM = "intent_spinner_selected_item"
     const val INTENT_SPINNER_ID = "intent_spinner_id"
 
+    const val TEMP_ERROR_MESSAGE = "something went wrong!"
 }

@@ -17,8 +17,9 @@
         android:usesCleartextTraffic="true">
 
         <activity android:name=".ui.BaseActivity" />
-        <activity android:name=".ui.boarding.ResourceLoadingScreen" />
-
+        <activity android:name=".ui.boarding.ResourceLoadingScreen"/>
+        <activity android:name=".ui.formsupport.SpinnerSelectionActivity" />
+        <activity android:name=".ui.DashboardActivity" />
         <activity
             android:name=".ui.boarding.LoginActivity"
             android:exported="true">

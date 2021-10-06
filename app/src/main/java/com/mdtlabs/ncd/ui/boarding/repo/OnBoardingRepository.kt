@@ -23,4 +23,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteLanguage() = roomHelper.deleteAllLanguage()
 
     suspend fun doLogin(loginRequest: LoginRequest) = apiHelper.doLogin(loginRequest)
+
+    suspend fun getDynamicFormsRemote(workFlow:String) = apiHelper.getDynamicFormsRemote(workFlow)
 }

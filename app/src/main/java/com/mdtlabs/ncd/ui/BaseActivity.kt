@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.ActivityBaseBinding
 
 /**
@@ -37,8 +38,35 @@ open class BaseActivity : AppCompatActivity() {
      * method to load screen layout
      * @param view child layout root
      */
-    fun setMainContentView(view: View) {
+    fun setMainContentView(
+        view: View,
+        isToolbarVisible: Boolean = false,
+        title: String? = null,
+        isHomeVisible: Boolean = false,
+        callback: (() -> Unit?)? = null
+    ) {
+        if (isToolbarVisible) {
+            binding.toolbar.visibility = View.VISIBLE
+        } else {
+            binding.toolbar.visibility = View.GONE
+        }
+        title?.let {
+            binding.titleToolbar.text = it
+        }
         binding.baseFlContent.addView(view)
+
+        if (isHomeVisible) {
+            binding.ivBack.setImageResource(R.drawable.ic_home)
+        } else {
+            binding.ivBack.setImageResource(R.drawable.ic_back_arrow)
+        }
+        binding.ivBack.setOnClickListener {
+            if (isHomeVisible) {
+                callback?.invoke()
+            } else {
+                onBackPressed()
+            }
+        }
     }
 
 

@@ -28,6 +28,18 @@
     <string name="or">( or )</string>
     <string name="please_check_your_inputs">Please check your inputs</string>
     <string name="ic_add_medication">add</string>
+    <string name="arrow_back">Back</string>
+    <string name="screening">Screening</string>
+    <string name="expand">Expand</string>
+    <string name="general_details">General Details</string>
+    <string name="country">Country</string>
+    <string name="state">State</string>
+    <string name="category">Category</string>
+    <string name="facility">Facility</string>
+    <string name="community">Community</string>
+    <string name="pharmacy">Pharmacy</string>
+    <string name="screening_type">Screening Type</string>
+    <string name="next">Next</string>
 
 
 </resources>

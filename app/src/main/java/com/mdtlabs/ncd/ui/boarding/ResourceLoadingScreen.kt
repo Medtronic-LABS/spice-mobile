@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.databinding.ActivityResourceLoadingScreenBinding
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.DashboardActivity
 import com.mdtlabs.ncd.ui.boarding.viewmodel.ResourceLoadingViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -25,7 +26,7 @@ class ResourceLoadingScreen : BaseActivity() {
                 startAsNewActivity(
                     Intent(
                         this@ResourceLoadingScreen,
-                        BaseActivity::class.java
+                        DashboardActivity::class.java
                     )
                 )
             }

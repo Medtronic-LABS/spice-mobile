@@ -48,7 +48,7 @@ class TranslateLanguage(private val database: NCDMergerDatabase, val context: Co
         }
     }
 
-    private fun translate(word: String): String {
+     fun translate(word: String): String {
         return if (currentLanguage.containsKey(word)) {
             currentLanguage[word] ?: word
         } else {
