@@ -1,0 +1,104 @@
+package com.mdtlabs.ncd.ui.boarding
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import androidx.activity.viewModels
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.common.Validator
+import com.mdtlabs.ncd.databinding.ActivityForgotPasswordBinding
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.boarding.viewmodel.ForgotPasswordViewModel
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
+
+    private lateinit var binding: ActivityForgotPasswordBinding
+    private val viewModel: ForgotPasswordViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityForgotPasswordBinding.inflate(layoutInflater)
+        setMainContentView(binding.root)
+        setListeners()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.forgotPasswordResponse.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { forgotPasswordResponse ->
+                        showAlertWith(forgotPasswordResponse.message, true) { buttonState ->
+                            if (buttonState) {
+                                startLoginActivity()
+                            }
+                        }
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        })
+    }
+
+    /**
+     * method to attach listener to view
+     */
+    private fun setListeners() {
+        binding.btnSubmit.setOnClickListener(this)
+        binding.btnBack2Login.setOnClickListener(this)
+    }
+
+    /**
+     * listener for view on click events
+     * @param view respected view clicked
+     */
+    override fun onClick(view: View) {
+        when (view.id) {
+            R.id.btnSubmit -> {
+                hideKeyboard(view)
+                validateForgotPasswordInputs()
+            }
+            R.id.btnBack2Login -> {
+                startLoginActivity()
+            }
+        }
+    }
+
+    private fun startLoginActivity() {
+        startAsNewActivity(
+            Intent(
+                this,
+                LoginActivity::class.java
+            )
+        )
+    }
+
+    /**
+     * method to validate the user inputs
+     * show appropriate message
+     */
+    private fun validateForgotPasswordInputs() {
+        val userName = binding.emailID.text
+        if (userName.isNullOrEmpty()) {
+            binding.tvUserEmailError.visibility = View.VISIBLE
+            binding.tvUserEmailError.text = getString(R.string.email_cannot_be_empty)
+        } else if (!Validator.isEmailValid(userName.toString())) {
+            binding.tvUserEmailError.visibility = View.VISIBLE
+            binding.tvUserEmailError.text = getString(R.string.email_invalid)
+        } else {
+            binding.tvUserEmailError.visibility = View.GONE
+            viewModel.resetPasswordFor(userName.toString())
+        }
+    }
+
+}

@@ -16,7 +16,10 @@
     <string name="email_cannot_be_empty">Email cannot be empty.</string>
     <string name="password_cannot_be_empty">Password cannot be empty.</string>
     <string name="email_invalid">Please enter a valid email.</string>
-
+    // forgotPassword related strings
+    <string name="fp_forgotPassword">Forgot Password</string>
+    <string name="fp_submit">Submit</string>
+    <string name="fp_login">Go to login page</string>
 
     <string name="please_select">Please select</string>
     <string name="systolic">Systolic</string>
@@ -40,6 +43,10 @@
     <string name="pharmacy">Pharmacy</string>
     <string name="screening_type">Screening Type</string>
     <string name="next">Next</string>
+
+    <string name="incorrect_username_password">Incorrect username or password</string>
+    <string name="ok">Ok</string>
+    <string name="cancel">Cancel</string>
 
 
 </resources>

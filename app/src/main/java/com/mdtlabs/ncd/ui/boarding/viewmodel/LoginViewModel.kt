@@ -7,6 +7,7 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.common.EncryptionUtil
+import com.mdtlabs.ncd.common.StringConverter.getErrorMessage
 import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.data.model.LoginResponse
 import com.mdtlabs.ncd.data.model.OptionsModel
@@ -36,10 +37,10 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                 if (response.isSuccessful) {
                     loginResponse.postSuccess(response.body())
                 } else {
-                    loginResponse.postError("")
+                    loginResponse.postError(getErrorMessage(response.errorBody()))
                 }
             } catch (e: Exception) {
-                loginResponse.postError("")
+                loginResponse.postError()
             }
         }
     }

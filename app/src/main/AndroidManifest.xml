@@ -16,6 +16,7 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
 
+        <activity android:name=".ui.boarding.ForgotPasswordActivity" />
         <activity android:name=".ui.BaseActivity" />
         <activity android:name=".ui.boarding.ResourceLoadingScreen"/>
         <activity android:name=".ui.formsupport.SpinnerSelectionActivity" />

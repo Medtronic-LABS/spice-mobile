@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.databinding.ActivityLoginBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -31,10 +32,12 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         viewModel.loginResponse.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
+                    binding.errorCardMessage.visibility = View.GONE
                     showLoading()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
+                    binding.errorCardMessage.visibility = View.GONE
                     startAsNewActivity(
                         Intent(
                             this@LoginActivity,
@@ -45,6 +48,10 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
 
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState.message?.let {
+                        binding.errorCardMessage.visibility = View.VISIBLE
+                        binding.tvErrorMessage.text = it
+                    }
                 }
             }
         })
@@ -55,6 +62,8 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
      */
     private fun setListeners() {
         binding.btnLogin.setOnClickListener(this)
+        binding.tvForgotPassword.setOnClickListener(this)
+        binding.ivClose.setOnClickListener(this)
     }
 
     /**
@@ -64,7 +73,20 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             R.id.btnLogin -> {
+                hideKeyboard(view)
                 validateLoginInputs()
+            }
+            R.id.tvForgotPassword -> {
+                startActivity(
+                    Intent(
+                        this@LoginActivity,
+                        ForgotPasswordActivity::class.java
+                    )
+                )
+            }
+
+            R.id.ivClose -> {
+                binding.errorCardMessage.visibility = View.GONE
             }
         }
     }

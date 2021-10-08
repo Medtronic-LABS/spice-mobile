@@ -73,8 +73,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginVertical="@dimen/_8sdp"
                     android:background="@drawable/edittext_background"
-                    android:hint="@string/email_place_holder"
                     android:fontFamily="@font/dmsans_regular"
+                    android:hint="@string/email_place_holder"
                     android:inputType="textEmailAddress"
                     android:padding="@dimen/_8sdp"
                     android:textColor="@color/navy_blue"
@@ -139,24 +139,13 @@
                         android:textSize="@dimen/_14ssp"
                         android:visibility="gone" />
 
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvForgotPassword"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/dmsans_regular"
-                        android:gravity="right|end|center_vertical"
-                        android:text="@string/forgot_password"
-                        android:textColor="@color/cobalt_blue"
-                        android:textSize="@dimen/_14ssp" />
-
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/btnLogin"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_42sdp"
+                    android:layout_marginTop="@dimen/_20sdp"
                     android:background="@drawable/button_cobalt_bg"
                     android:fontFamily="@font/dmsans_medium"
                     android:gravity="center"
@@ -165,9 +154,67 @@
                     android:textColor="@color/white"
                     android:textSize="@dimen/_14ssp" />
 
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvForgotPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_40sdp"
+                    android:fontFamily="@font/dmsans_regular"
+                    android:gravity="center"
+                    android:text="@string/forgot_password"
+                    android:textColor="@color/cobalt_blue"
+                    android:textSize="@dimen/_14ssp" />
+
+
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/errorCardMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_26sdp"
+            android:layout_marginBottom="@dimen/_26sdp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="@dimen/_8sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:strokeColor="@color/edittext_stroke"
+            app:strokeWidth="@dimen/_1sdp">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/ivClose"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/_8sdp"
+                    android:src="@drawable/ic_close_error"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/tvErrorMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawablePadding="@dimen/_8sdp"
+                    android:fontFamily="@font/dmsans_regular"
+                    android:padding="@dimen/_15sdp"
+                    android:text="@string/incorrect_username_password"
+                    android:textColor="@color/a_red_error"
+                    android:textSize="@dimen/_16ssp"
+                    app:drawableStartCompat="@drawable/ic_info_red"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
     </com.mdtlabs.ncd.ui.customviews.PrimaryScreenBackgroundConstraintLayout>
 

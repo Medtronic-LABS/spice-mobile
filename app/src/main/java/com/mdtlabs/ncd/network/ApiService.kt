@@ -1,8 +1,6 @@
 package com.mdtlabs.ncd.network
 
-import com.mdtlabs.ncd.data.model.CultureModel
-import com.mdtlabs.ncd.data.model.LoginRequest
-import com.mdtlabs.ncd.data.model.LoginResponse
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import retrofit2.Response
 import retrofit2.http.Body
@@ -22,5 +20,8 @@ interface ApiService {
     suspend fun doLogin(@Body loginRequest: LoginRequest): Response<LoginResponse>
 
     @GET("/{workflow}")
-    suspend fun getDynamicForms(@Path("workflow") workFlow:String): Response<FormResponseRootModel>
+    suspend fun getDynamicForms(@Path("workflow") workFlow: String): Response<FormResponseRootModel>
+
+    @POST("user/forgot-password")
+    suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 }
