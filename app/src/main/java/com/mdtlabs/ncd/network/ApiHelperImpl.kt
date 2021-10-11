@@ -31,4 +31,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getLabFactor()
     }
 
+    override suspend fun getMetaData(): Response<MetaDataResponse> {
+        return apiService.getMetaData()
+    }
+
 }

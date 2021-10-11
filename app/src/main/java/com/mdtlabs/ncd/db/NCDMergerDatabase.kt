@@ -7,17 +7,18 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.mdtlabs.ncd.db.dao.LanguageDAO
+import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
-import com.mdtlabs.ncd.db.tables.LanguageEntity
-import com.mdtlabs.ncd.db.tables.RiskFactorEntity
-import com.mdtlabs.ncd.db.tables.ScreeningEntity
+import com.mdtlabs.ncd.db.tables.*
 
 @Database(
     entities = [
         LanguageEntity::class,
         ScreeningEntity::class,
-        RiskFactorEntity::class
+        RiskFactorEntity::class,
+        FormEntity::class,
+        ConsentEntity::class
     ], version = 1
 )
 abstract class NCDMergerDatabase : RoomDatabase() {
@@ -25,6 +26,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
     abstract fun languageDao(): LanguageDAO
     abstract fun screeningDao(): ScreeningDAO
     abstract fun riskFactorDao():RiskFactorDAO
+    abstract fun metaDataDao():MetaDataDAO
 
     companion object {
 

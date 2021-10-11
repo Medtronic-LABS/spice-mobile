@@ -10,5 +10,6 @@ interface ApiHelper {
     suspend fun doLogin(loginRequest: LoginRequest): Response<LoginResponse>
     suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel>
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
-    suspend fun getLabFactor():Response<RiskFactorResponse>
+    suspend fun getLabFactor(): Response<RiskFactorResponse>
+    suspend fun getMetaData(): Response<MetaDataResponse>
 }

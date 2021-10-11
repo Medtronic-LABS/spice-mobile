@@ -42,7 +42,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                     startAsNewActivity(
                         Intent(
                             this@LoginActivity,
-                            GeneralDetailsActivity::class.java
+                            ResourceLoadingScreen::class.java
                         )
                     )
                 }

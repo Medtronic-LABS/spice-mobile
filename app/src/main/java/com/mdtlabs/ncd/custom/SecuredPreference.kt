@@ -369,19 +369,19 @@ object SecuredPreference {
         return getString(EnvironmentKey.CURRENT_PATIENT_SCREENING.name)
     }
 
-    fun setKeyForeGroundEnabled(status:Boolean){
-        putBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name,status)
+    fun setKeyForeGroundEnabled(status: Boolean) {
+        putBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name, status)
     }
 
     fun getKeyForeGroundEnabled(): Boolean {
-        return  getBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name)
+        return getBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name)
     }
-
 
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
-        SITE_DETAIL
+        SITE_DETAIL,
+        TOKEN
     }
 
 }

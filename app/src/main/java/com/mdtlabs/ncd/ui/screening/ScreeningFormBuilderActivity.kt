@@ -6,14 +6,15 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 import javax.inject.Inject
@@ -51,7 +52,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         )
         Timber.d(translateLanguage.translate("First Name"))
         formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this)
-        viewModel.fetchWorkFlow(DefinedParams.Screening)
+        viewModel.fetchWorkFlow(AppConstants.FORM_TYPE_SCREENING)
         viewModel.formResponseLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {

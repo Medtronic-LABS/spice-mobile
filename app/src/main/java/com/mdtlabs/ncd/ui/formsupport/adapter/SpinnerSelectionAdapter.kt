@@ -9,7 +9,7 @@ import com.mdtlabs.ncd.ui.formsupport.listener.SpinnerListener
 
 class SpinnerSelectionAdapter(
     private val itemList: ArrayList<Map<String, Any>>,
-    val listener: SpinnerListener
+    private val listener: SpinnerListener
 ) :
     RecyclerView.Adapter<SpinnerSelectionAdapter.SpinnerSelectionViewHolder>() {
 

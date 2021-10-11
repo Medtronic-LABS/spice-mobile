@@ -28,4 +28,7 @@ interface ApiService {
     @GET("/riskAlgorithm")
     suspend fun getLabFactor():Response<RiskFactorResponse>
 
+    @GET("/meta-data")
+    suspend fun getMetaData(): Response<MetaDataResponse>
+
 }

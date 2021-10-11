@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.screening
+package com.mdtlabs.ncd.ui.screening.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -8,7 +8,6 @@ import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
-import com.mdtlabs.ncd.common.AppConstants.TEMP_ERROR_MESSAGE
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -29,21 +28,14 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var screeningLiveDate = MutableLiveData<Boolean>()
     var list = ArrayList<RiskClassificationModel>()
-    fun fetchWorkFlow(workFlow: String) {
+
+    fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 formResponseLiveData.postLoading()
-                val response = screeningRepository.getDynamicFormsRemote(workFlow)
-                if (response.isSuccessful) {
-                    val body = response.body()
-                    if (body != null) {
-                        formResponseLiveData.postSuccess(body)
-                    } else {
-                        formResponseLiveData.postError(TEMP_ERROR_MESSAGE)
-                    }
-                } else {
-                    formResponseLiveData.postError(TEMP_ERROR_MESSAGE)
-                }
+                val response = screeningRepository.getFormBasedOnType(formType)
+                val formModel = Gson().fromJson(response.formString, FormResponseRootModel::class.java)
+                formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
             }

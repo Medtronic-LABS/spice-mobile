@@ -4,20 +4,26 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.appextensions.postError
+import com.mdtlabs.ncd.appextensions.postLoading
+import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.TranslateLanguage
-import com.mdtlabs.ncd.data.model.RiskFactorResponse
+import com.mdtlabs.ncd.data.model.RiskClassificationModel
+import com.mdtlabs.ncd.db.tables.ConsentEntity
+import com.mdtlabs.ncd.db.tables.FormEntity
 import com.mdtlabs.ncd.db.tables.LanguageEntity
 import com.mdtlabs.ncd.db.tables.RiskFactorEntity
+import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import javax.inject.Inject
-import com.google.gson.reflect.TypeToken
-import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import java.lang.reflect.Type
+import javax.inject.Inject
 
 
 @HiltViewModel
@@ -27,7 +33,41 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
     @Inject
     lateinit var translateLanguage: TranslateLanguage
 
-    val translationComplete = MutableLiveData<Boolean>()
+    private val translationComplete = MutableLiveData<Boolean>()
+
+    val metaDataComplete = MutableLiveData<Resource<Boolean>>()
+
+    init {
+        getMetaDataInformation()
+    }
+
+    private fun getMetaDataInformation() {
+        viewModelScope.launch(Dispatchers.IO) {
+            metaDataComplete.postLoading()
+            try {
+                val response = onBoardingRepo.getMetaDataResponse()
+                if (response.isSuccessful) {
+                    response.body()?.fomrs?.screening?.let { screeningForm ->
+                        onBoardingRepo.saveFormEntity(
+                            FormEntity(
+                                formType = AppConstants.FORM_TYPE_SCREENING,
+                                formString = screeningForm
+                            )
+                        )
+                    }
+                    response.body()?.fomrs?.consent?.let { consentHTMLRawString ->
+                        onBoardingRepo.saveConsentEntity(ConsentEntity(consentHtmlRaw = consentHTMLRawString))
+                    }
+                    metaDataComplete.postSuccess()
+                } else {
+                    metaDataComplete.postError()
+                }
+            } catch (e: Exception) {
+                metaDataComplete.postError()
+            }
+        }
+    }
+
 
     /**
      * method to fetch language information from the server
@@ -48,6 +88,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     onBoardingRepo.insertLanguage(languageEntity) {
                         translateLanguage.setupTranslateLanguage(languageCode) {
                             fetchLabRiskFactor()
+                            translationComplete.postValue(true)
                         }
                     }
                 } else {
@@ -67,7 +108,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                 if (response.isSuccessful) {
                     val body = response.body()?.nonlab
                     if (body != null) {
-                        val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+                        val baseType: Type =
+                            object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
                         val resultString = Gson().toJson(
                             body,
                             baseType

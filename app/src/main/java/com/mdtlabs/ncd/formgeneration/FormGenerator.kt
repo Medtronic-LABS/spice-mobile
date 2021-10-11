@@ -49,6 +49,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_SPINNER
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TAG
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TEXTLABEL
+import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
@@ -87,27 +88,42 @@ class FormGenerator(
     fun populateViews(serverData: List<FormLayout>) {
         this.serverData = serverData
         parentLayout.removeAllViews()
-        serverData.forEach { serverFormModel ->
-            when (serverFormModel.viewType) {
-                VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverFormModel)
-                VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverFormModel)
-                VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverFormModel)
-                VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverFormModel)
-                VIEW_TYPE_FORM_SPINNER -> createSpinner(serverFormModel)
-                VIEW_TYPE_FORM_BP -> createBPView(serverFormModel)
-                VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverFormModel)
-                VIEW_TYPE_FORM_AGE -> createAgeView(serverFormModel)
-                VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverFormModel)
-                VIEW_TYPE_FORM_TAG -> createTagView(serverFormModel)
-                VIEW_TYPE_TIME -> createTimeView(serverFormModel)
-                VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverFormModel)
+        serverData.forEach { serverViewModel ->
+            when (serverViewModel.viewType) {
+                VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
+                VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
+                VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
+                VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
+                VIEW_TYPE_FORM_SPINNER -> createSpinner(serverViewModel)
+                VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
+                VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
+                VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
+                VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
+                VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
+                VIEW_TYPE_TIME -> createTimeView(serverViewModel)
+                VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
+                VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
             }
         }
     }
 
-    private fun createTimeView(serverFormModel: FormLayout) {
+    private fun createMentalHealthView(serverViewModel: FormLayout) {
+        val binding = MentalHealthLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            setViewVisibility(visibility, binding.root)
+            binding.root.tag = id + rootSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+
+
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+        }
+    }
+
+    private fun createTimeView(serverViewModel: FormLayout) {
         val binding = TimeViewLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
@@ -157,9 +173,9 @@ class FormGenerator(
         }
     }
 
-    private fun createBPView(serverFormModel: FormLayout) {
+    private fun createBPView(serverViewModel: FormLayout) {
         val binding = BpReadingLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
@@ -260,9 +276,9 @@ class FormGenerator(
         }
     }
 
-    private fun createBPTimeIntervalView(serverFormModel: FormLayout) {
+    private fun createBPTimeIntervalView(serverViewModel: FormLayout) {
         val binding = BpTimeLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.rvPressureResult.tag = id
@@ -333,9 +349,9 @@ class FormGenerator(
                 map.containsKey(DefinedParams.Pulse)
     }
 
-    private fun createTagView(serverFormModel: FormLayout) {
+    private fun createTagView(serverViewModel: FormLayout) {
         val binding = TagviewLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.text = title
@@ -389,9 +405,9 @@ class FormGenerator(
         }
     }
 
-    private fun createFormSubmitButton(serverFormModel: FormLayout) {
+    private fun createFormSubmitButton(serverViewModel: FormLayout) {
         val binding = ButtonLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.actionButton.tag = id
@@ -419,41 +435,44 @@ class FormGenerator(
 
     private fun validateInputs(): Boolean {
         var isValid = true
-        serverData?.forEach { serverFormModel ->
-            serverFormModel?.apply {
+        serverData?.forEach { serverViewModel ->
+            serverViewModel?.apply {
                 if (isMandatory && !resultHashMap.containsKey(id) && isViewVisible(id) && isViewEnabled(
                         id
                     )
                 ) {
                     isValid = false
-                    showValidationMessage(serverFormModel)
+                    showValidationMessage(serverViewModel)
                 } else {
-                    when (serverFormModel.viewType) {
+                    when (serverViewModel.viewType) {
                         VIEW_TYPE_FORM_BP -> {
                             val list = resultHashMap[id] as ArrayList<BpModel>
                             if (checkValidBpInput(list)) {
-                                hideValidationField(serverFormModel)
+                                hideValidationField(serverViewModel)
                             } else {
                                 isValid = false
-                                showValidationMessage(serverFormModel)
+                                showValidationMessage(serverViewModel)
                             }
                         }
                         VIEW_TYPE_TIME -> {
-                            if(resultHashMap.containsKey(id)){
-                             var map = resultHashMap[id] as HashMap<String,String>
-                            if (map.containsKey(DefinedParams.AM_PM)&&map.containsKey(DefinedParams.Minute)&&map.containsKey(DefinedParams.Hour)){
-                                hideValidationField(serverFormModel)
-                            }else{
+                            if (resultHashMap.containsKey(id)) {
+                                var map = resultHashMap[id] as HashMap<String, String>
+                                if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
+                                        DefinedParams.Minute
+                                    ) && map.containsKey(DefinedParams.Hour)
+                                ) {
+                                    hideValidationField(serverViewModel)
+                                } else {
+                                    isValid = false
+                                    showValidationMessage(serverViewModel)
+                                }
+                            } else {
                                 isValid = false
-                                showValidationMessage(serverFormModel)
-                            }
-                            }else{
-                                isValid = false
-                                showValidationMessage(serverFormModel)
+                                showValidationMessage(serverViewModel)
                             }
                         }
                         else -> {
-                            hideValidationField(serverFormModel)
+                            hideValidationField(serverViewModel)
                         }
                     }
                 }
@@ -481,18 +500,18 @@ class FormGenerator(
         return view != null && view.visibility == View.VISIBLE
     }
 
-    private fun hideValidationField(serverFormModel: FormLayout) {
-        serverFormModel.apply {
-            val view = getViewByTag(serverFormModel.id + errorSuffix)
+    private fun hideValidationField(serverViewModel: FormLayout) {
+        serverViewModel.apply {
+            val view = getViewByTag(serverViewModel.id + errorSuffix)
             if (view is TextView && view.visibility == View.VISIBLE) {
                 view.visibility = View.GONE
             }
         }
     }
 
-    private fun showValidationMessage(serverFormModel: FormLayout) {
-        serverFormModel.apply {
-            val view = getViewByTag(serverFormModel.id + errorSuffix)
+    private fun showValidationMessage(serverViewModel: FormLayout) {
+        serverViewModel.apply {
+            val view = getViewByTag(serverViewModel.id + errorSuffix)
             if (view is TextView) {
                 view.visibility = View.VISIBLE
                 view.text = errorMessage ?: getString(R.string.default_user_input_error)
@@ -500,9 +519,9 @@ class FormGenerator(
         }
     }
 
-    private fun createCheckBoxView(serverFormModel: FormLayout) {
+    private fun createCheckBoxView(serverViewModel: FormLayout) {
         val binding = CheckboxLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.checkBoxRoot.tag = id
@@ -577,25 +596,25 @@ class FormGenerator(
         }
     }
 
-    private fun createAgeView(serverFormModel: FormLayout) {
+    private fun createAgeView(serverViewModel: FormLayout) {
         val binding = AgeLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.actualHolder.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
 
             binding.actualHolder.setOnClickListener {
-                openDatePicker(serverFormModel, binding.etDateOfBirth)
+                openDatePicker(serverViewModel, binding.etDateOfBirth)
             }
 
             binding.etAgeInYears.addTextChangedListener { editable ->
                 if (editable.isNullOrEmpty()) {
                     removeMapValue(id, DefinedParams.AgeInYears)
-                    setConditionalVisibility(serverFormModel, null)
+                    setConditionalVisibility(serverViewModel, null)
                 } else {
                     addOrUpdateMapValue(id, editable.toString(), DefinedParams.AgeInYears)
-                    setConditionalVisibility(serverFormModel, editable.toString())
+                    setConditionalVisibility(serverViewModel, editable.toString())
                 }
             }
 
@@ -610,9 +629,9 @@ class FormGenerator(
         }
     }
 
-    private fun createTextLabel(serverFormModel: FormLayout) {
+    private fun createTextLabel(serverViewModel: FormLayout) {
         val binding = TextLabelLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id
@@ -644,9 +663,9 @@ class FormGenerator(
         }
     }
 
-    private fun createSpinner(serverFormModel: FormLayout) {
+    private fun createSpinner(serverViewModel: FormLayout) {
         val binding = SpinnerLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
@@ -673,16 +692,16 @@ class FormGenerator(
         }
     }
 
-    private fun createDatePicker(serverFormModel: FormLayout) {
+    private fun createDatePicker(serverViewModel: FormLayout) {
         val binding = DatepickerLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
             binding.etUserInput.setOnClickListener {
-                openDatePicker(serverFormModel, binding.etUserInput)
+                openDatePicker(serverViewModel, binding.etUserInput)
             }
 
             if (isMandatory) {
@@ -695,19 +714,19 @@ class FormGenerator(
             binding.etUserInput.addTextChangedListener { editable ->
                 if (editable.isNullOrEmpty()) {
                     resultHashMap.remove(id)
-                    setConditionalVisibility(serverFormModel, null)
+                    setConditionalVisibility(serverViewModel, null)
                 } else {
                     resultHashMap[id] = editable.toString()
-                    setConditionalVisibility(serverFormModel, editable.toString())
+                    setConditionalVisibility(serverViewModel, editable.toString())
                 }
             }
         }
     }
 
 
-    private fun createRadioGroup(serverFormModel: FormLayout) {
+    private fun createRadioGroup(serverViewModel: FormLayout) {
         val binding = RadioGroupLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.rgGroup.tag = id
@@ -758,7 +777,7 @@ class FormGenerator(
                 optionsList?.let {
                     resultHashMap[id] = it[checkedId]
                     setConditionalVisibility(
-                        serverFormModel,
+                        serverViewModel,
                         it[checkedId][DefinedParams.NAME] as String? ?: ""
                     )
                 }
@@ -766,10 +785,10 @@ class FormGenerator(
         }
     }
 
-    private fun createEditText(serverFormModel: FormLayout) {
+    private fun createEditText(serverViewModel: FormLayout) {
         val binding = EdittextLayoutBinding.inflate(LayoutInflater.from(context))
 
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
@@ -823,10 +842,10 @@ class FormGenerator(
                 Timber.d(editTable.toString())
                 if (editTable.isNullOrEmpty()) {
                     resultHashMap.remove(id)
-                    setConditionalVisibility(serverFormModel, null)
+                    setConditionalVisibility(serverViewModel, null)
                 } else {
                     resultHashMap[id] = editTable.toString()
-                    setConditionalVisibility(serverFormModel, editTable.toString())
+                    setConditionalVisibility(serverViewModel, editTable.toString())
                 }
             }
         }
@@ -915,9 +934,9 @@ class FormGenerator(
         }
     }
 
-    private fun createCardViewFamily(serverFormModel: FormLayout) {
+    private fun createCardViewFamily(serverViewModel: FormLayout) {
         val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
-        serverFormModel.apply {
+        serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.llFamilyRoot.tag = id
@@ -969,8 +988,8 @@ class FormGenerator(
         return parentLayout.findViewWithTag(family)
     }
 
-    private fun openDatePicker(serverFormModel: FormLayout, userInput: AppCompatTextView) {
-        serverFormModel.apply {
+    private fun openDatePicker(serverViewModel: FormLayout, userInput: AppCompatTextView) {
+        serverViewModel.apply {
             showDatePicker(
                 context = context,
                 disableFutureDate = disableFutureDate ?: false,
@@ -1005,17 +1024,17 @@ class FormGenerator(
                     if (selectedItem.isNotEmpty()) {
                         resultHashMap[spinnerId] = selectedItem[0]
                         spinnerTextView.text = selectedItem[0][DefinedParams.NAME] as String? ?: ""
-                        val serverFormModel = serverData?.find { it?.id == spinnerId }
-                        serverFormModel?.let {
+                        val serverViewModel = serverData?.find { it?.id == spinnerId }
+                        serverViewModel?.let {
                             setConditionalVisibility(
-                                serverFormModel,
+                                serverViewModel,
                                 selectedItem[0][DefinedParams.NAME] as String?
                             )
                         } ?: return
                     } else {
-                        val serverFormModel = serverData?.find { it?.id == spinnerId }
-                        serverFormModel?.let {
-                            setConditionalVisibility(serverFormModel, null)
+                        val serverViewModel = serverData?.find { it?.id == spinnerId }
+                        serverViewModel?.let {
+                            setConditionalVisibility(serverViewModel, null)
                         } ?: return
                     }
                 } catch (e: Exception) {

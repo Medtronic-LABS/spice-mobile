@@ -6,20 +6,48 @@ import android.net.http.SslError
 import android.os.Bundle
 import android.view.View
 import android.webkit.*
+import androidx.activity.viewModels
+import androidx.lifecycle.Observer
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.screening.viewmodel.TermsAndConditionViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
 
     lateinit var binding: ActivityTermsAndConditionBinding
+
+    private val viewModel: TermsAndConditionViewModel by viewModels()
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.terms_condition))
         initializeView()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.consentDoneLiveDate.observe(this, Observer { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { url ->
+                        loadRespectiveWebpage(url)
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        })
     }
 
     private fun loadRespectiveWebpage(url: String) {
@@ -76,7 +104,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             }
         }
         binding.termsConditionWebView.settings.javaScriptEnabled = true
-        loadRespectiveWebpage(AppConstants.TEMP_CONSENT)
+        viewModel.fetchConsentRawHTML()
         binding.btnAccept.setOnClickListener(this)
     }
 

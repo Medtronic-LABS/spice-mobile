@@ -3,8 +3,10 @@ package com.mdtlabs.ncd.di
 import android.content.Context
 import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.common.TranslateLanguage
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.NCDMergerDatabase
 import com.mdtlabs.ncd.db.dao.LanguageDAO
+import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.local.RoomHelper
@@ -18,7 +20,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -38,6 +42,16 @@ object AppModule {
         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
+            .addInterceptor(Interceptor { chain ->
+                var request: Request = chain.request()
+                request = request.newBuilder()
+                    .header(
+                        "Authorization",
+                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                            ?: ""
+                    ).build()
+                chain.proceed(request)
+            })
             .build()
     } else {
         OkHttpClient.Builder().build()
@@ -90,6 +104,11 @@ object AppModule {
         return db.riskFactorDao()
     }
 
+    @Singleton
+    @Provides
+    fun provideMetaDataDao(db: NCDMergerDatabase): MetaDataDAO {
+        return db.metaDataDao()
+    }
 
     @Singleton
     @Provides

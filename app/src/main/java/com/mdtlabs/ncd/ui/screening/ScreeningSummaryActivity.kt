@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.SecuredPreference.getScreeningEntryRawString
@@ -17,6 +18,7 @@ import com.mdtlabs.ncd.formgeneration.FormSummaryReporter
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 import kotlin.math.roundToInt
@@ -37,8 +39,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(
             binding.root,
             true,
-            getString(R.string.screening_summary),
-        )
+            getString(R.string.screening_summary))
+
         initializeFormSummaryView()
         attachObserver()
         setListeners()
@@ -265,7 +267,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun initializeFormSummaryView() {
         formSummaryReporter = FormSummaryReporter(this, binding.llFamilyRoot)
-        viewModel.getRiskEntityList()
+        //viewModel.getRiskEntityList()
+        viewModel.fetchWorkFlow(AppConstants.FORM_TYPE_SCREENING)
     }
 
     override fun onClick(view: View?) {
