@@ -65,7 +65,7 @@
     <string name="bmi">BMI</string>
 
     <string name="incorrect_username_password">Incorrect username or password</string>
-    <string name="ok">Ok</string>
+    <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="general_details_label">Following screening details will be linked to : </string>
     <string name="terms_condition"><![CDATA[Terms & Condition]]></string>

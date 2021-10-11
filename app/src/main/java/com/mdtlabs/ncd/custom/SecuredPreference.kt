@@ -370,11 +370,11 @@ object SecuredPreference {
     }
 
     fun setKeyForeGroundEnabled(status:Boolean){
-      putBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name,status)
+        putBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name,status)
     }
 
     fun getKeyForeGroundEnabled(): Boolean {
-      return  getBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name)
+        return  getBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name)
     }
 
 
