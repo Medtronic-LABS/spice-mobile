@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mdtlabs.ncd">
 
+    <!-- Required for foreground services on P+. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -16,6 +20,9 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
         <activity android:name=".ui.screening.StatsActivity" />
+        <activity
+            android:name=".location.LocationSubscriberSampleActivity"
+            android:exported="true" />
         <activity android:name=".ui.boarding.ForgotPasswordActivity" />
         <activity android:name=".ui.BaseActivity" />
         <activity android:name=".ui.boarding.ResourceLoadingScreen" />
@@ -30,10 +37,12 @@
             </intent-filter>
 
         </activity>
-        <activity
-            android:name=".ui.screening.GeneralDetailsActivity">
-
-        </activity>
+        <activity android:name=".ui.screening.GeneralDetailsActivity" />
+        <service
+            android:name=".location.ForegroundOnlyLocationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
     </application>
 

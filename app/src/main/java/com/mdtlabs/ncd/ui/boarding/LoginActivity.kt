@@ -11,6 +11,7 @@ import com.mdtlabs.ncd.databinding.ActivityLoginBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.viewmodel.LoginViewModel
+import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -41,7 +42,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                     startAsNewActivity(
                         Intent(
                             this@LoginActivity,
-                            ResourceLoadingScreen::class.java
+                            GeneralDetailsActivity::class.java
                         )
                     )
                 }

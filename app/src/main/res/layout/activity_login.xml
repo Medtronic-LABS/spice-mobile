@@ -99,18 +99,37 @@
                     android:textColor="@color/charcoal_grey"
                     android:textSize="@dimen/_14ssp" />
 
-                <androidx.appcompat.widget.AppCompatEditText
-                    android:id="@+id/password"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginVertical="@dimen/_8sdp"
-                    android:background="@drawable/edittext_background"
-                    android:fontFamily="@font/dmsans_regular"
-                    android:hint="@string/password_place_holder"
-                    android:inputType="textPassword"
-                    android:padding="@dimen/_8sdp"
-                    android:textColor="@color/navy_blue"
-                    android:textSize="@dimen/_16ssp" />
+                    app:boxBackgroundColor="@color/white"
+                    app:boxStrokeColor="@color/edittext_stroke"
+                    app:boxStrokeWidth="@dimen/_1sdp"
+                    app:hintAnimationEnabled="false"
+                    app:hintEnabled="false"
+                    app:passwordToggleEnabled="true"
+                    app:passwordToggleTint="@color/cobalt_blue">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/password"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:fontFamily="@font/dmsans_regular"
+                        android:hint="@string/password_place_holder"
+                        android:inputType="textPassword"
+                        android:padding="@dimen/_8sdp"
+                        android:tag="@string/hide"
+                        android:textColor="@color/navy_blue"
+                        android:textSize="@dimen/_16ssp"
+                        app:layout_constraintEnd_toStartOf="@+id/ivPasswordToggle"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
 
                 <TextView
                     android:id="@+id/tvUserPasswordError"
@@ -191,6 +210,7 @@
                     android:id="@+id/ivClose"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/close"
                     android:padding="@dimen/_8sdp"
                     android:src="@drawable/ic_close_error"
                     app:layout_constraintBottom_toBottomOf="parent"
