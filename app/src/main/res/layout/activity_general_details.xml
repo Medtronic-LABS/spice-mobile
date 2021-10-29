@@ -14,227 +14,157 @@
         android:paddingVertical="@dimen/_12sdp">
 
         <TextView
-            android:id="@+id/tvTitleCountry"
+            android:id="@+id/tvLabelGeneralDetails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_8sdp"
-            android:layout_marginBottom="@dimen/_8sdp"
             android:fontFamily="@font/dmsans_regular"
-            android:paddingEnd="@dimen/_10sdp"
-            android:text="@string/country"
+            android:text="@string/general_details_label"
             android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_12ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="RtlSymmetry" />
 
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/etCountry"
+        <TextView
+            android:id="@+id/tvSiteName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/_8sdp"
-            android:background="@drawable/edittext_background"
-            android:drawableEnd="@drawable/ic_spinner_arrow_down"
+            android:layout_marginTop="@dimen/_9sdp"
             android:fontFamily="@font/dmsans_regular"
-            android:hint="@string/please_select"
-            android:padding="@dimen/_8sdp"
+            android:text="@string/label"
             android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitleCountry" />
-
-        <TextView
-            android:id="@+id/tvErrorMessageCountry"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
-            android:textColor="@color/a_red_error"
             android:textSize="@dimen/_12ssp"
-            android:visibility="invisible"
-            app:layout_constraintTop_toBottomOf="@+id/etCountry" />
-
-        <TextView
-            android:id="@+id/tvTitleState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_16sdp"
-            android:layout_marginBottom="@dimen/_8sdp"
-            android:fontFamily="@font/dmsans_regular"
-            android:paddingEnd="@dimen/_10sdp"
-            android:text="@string/state"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvErrorMessageCountry"
-            tools:ignore="RtlSymmetry" />
-
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/etState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/_8sdp"
-            android:background="@drawable/edittext_background"
-            android:drawableEnd="@drawable/ic_spinner_arrow_down"
-            android:fontFamily="@font/dmsans_regular"
-            android:hint="@string/please_select"
-            android:padding="@dimen/_8sdp"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitleState" />
-
-
-        <TextView
-            android:id="@+id/tvErrorMessageState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
-            android:textColor="@color/a_red_error"
-            android:textSize="@dimen/_12ssp"
-            android:visibility="invisible"
-            app:layout_constraintTop_toBottomOf="@+id/etState" />
-
+            app:layout_constraintTop_toBottomOf="@+id/tvLabelGeneralDetails" />
 
         <TextView
             android:id="@+id/tvTitleCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_16sdp"
-            android:layout_marginBottom="@dimen/_8sdp"
+            android:layout_marginTop="@dimen/_25sdp"
             android:fontFamily="@font/dmsans_regular"
             android:paddingEnd="@dimen/_10sdp"
-            android:text="@string/category"
+            android:text="@string/screening_catagory"
             android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_12ssp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvErrorMessageState"
+            app:layout_constraintTop_toBottomOf="@+id/tvSiteName"
             tools:ignore="RtlSymmetry" />
+
 
         <RadioGroup
             android:id="@+id/rgCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/_8sdp"
+            android:layout_marginTop="@dimen/_8sdp"
             android:orientation="horizontal"
+            android:weightSum="3"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvTitleCategory">
-
-            <RadioButton
-                android:id="@+id/rbFacility"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/dmsans_regular"
-                android:paddingHorizontal="@dimen/_3sdp"
-                android:text="@string/facility"
-                android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
 
             <RadioButton
                 android:id="@+id/rbCommunity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/_3sdp"
+                android:layout_weight="1"
+                android:buttonTint="@color/cobalt_blue"
+                android:fontFamily="@font/dmsans_regular"
                 android:text="@string/community"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
+                android:textSize="@dimen/_12ssp" />
+
+            <RadioButton
+                android:id="@+id/rbClinic"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:buttonTint="@color/cobalt_blue"
+                android:fontFamily="@font/dmsans_regular"
+                android:text="@string/clinic"
+                android:textColor="@color/navy_blue"
+                android:textSize="@dimen/_12ssp" />
 
             <RadioButton
                 android:id="@+id/rbPharmacy"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/_3sdp"
+                android:layout_weight="1"
+                android:buttonTint="@color/cobalt_blue"
+                android:fontFamily="@font/dmsans_regular"
                 android:text="@string/pharmacy"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
+                android:textSize="@dimen/_12ssp" />
 
         </RadioGroup>
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/etCategory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_8sdp"
-            android:layout_marginBottom="@dimen/_8sdp"
-            android:background="@drawable/edittext_background"
-            android:drawableEnd="@drawable/ic_spinner_arrow_down"
-            android:fontFamily="@font/dmsans_regular"
-            android:hint="@string/please_select"
-            android:padding="@dimen/_8sdp"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/rgCategory" />
-
 
         <TextView
-            android:id="@+id/tvErrorMessageCategory"
+            android:id="@+id/tvTitleType"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
-            android:textColor="@color/a_red_error"
-            android:textSize="@dimen/_12ssp"
-            android:visibility="invisible"
-            app:layout_constraintTop_toBottomOf="@+id/etCategory" />
-
-
-        <TextView
-            android:id="@+id/tvTitleScreenType"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_16sdp"
-            android:layout_marginBottom="@dimen/_8sdp"
+            android:layout_marginTop="@dimen/_20sdp"
             android:fontFamily="@font/dmsans_regular"
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/screening_type"
             android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_12ssp"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvErrorMessageCategory"
+            app:layout_constraintTop_toBottomOf="@+id/rgCategory"
             tools:ignore="RtlSymmetry" />
 
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/etScreenType"
-            android:layout_width="match_parent"
+        <RadioGroup
+            android:id="@+id/rgType"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/_8sdp"
-            android:background="@drawable/edittext_background"
-            android:drawableEnd="@drawable/ic_spinner_arrow_down"
-            android:fontFamily="@font/dmsans_regular"
-            android:hint="@string/please_select"
-            android:padding="@dimen/_8sdp"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:orientation="horizontal"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitleScreenType" />
+            app:layout_constraintTop_toBottomOf="@+id/tvTitleType">
 
-        <TextView
-            android:id="@+id/tvErrorMessageScreeningType"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
-            android:textColor="@color/a_red_error"
-            android:textSize="@dimen/_12ssp"
-            android:visibility="invisible"
-            app:layout_constraintTop_toBottomOf="@+id/etScreenType" />
+            <RadioButton
+                android:id="@+id/rbCamp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/cobalt_blue"
+                android:fontFamily="@font/dmsans_regular"
+                android:paddingEnd="@dimen/_24sdp"
+                android:text="@string/camp"
+                android:textColor="@color/navy_blue"
+                android:textSize="@dimen/_12ssp"
+                tools:ignore="RtlSymmetry" />
 
+            <RadioButton
+                android:id="@+id/rbDoorToDoor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/cobalt_blue"
+                android:fontFamily="@font/dmsans_regular"
+                android:text="@string/door_to_door"
+                android:textColor="@color/navy_blue"
+                android:textSize="@dimen/_12ssp" />
+
+        </RadioGroup>
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnNext"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/_20sdp"
-            android:background="@drawable/button_cobalt_bg"
+            android:layout_marginVertical="@dimen/_30sdp"
+            android:background="@drawable/button_selector_cobalt"
+            android:enabled="false"
             android:fontFamily="@font/dmsans_medium"
             android:text="@string/next"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvErrorMessageScreeningType" />
+            app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

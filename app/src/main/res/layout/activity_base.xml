@@ -31,17 +31,32 @@
 
         <TextView
             android:id="@+id/titleToolbar"
-            android:layout_width="wrap_content"
+            android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/_31sdp"
             android:fontFamily="@font/dmsans_bold"
             android:gravity="center"
             android:paddingVertical="@dimen/_11sdp"
             android:textColor="@color/navy_blue"
             android:textSize="@dimen/_16ssp"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/ivHome"
             app:layout_constraintStart_toEndOf="@+id/ivBack"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/ivHome"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_0dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginVertical="@dimen/_11sdp"
+            android:contentDescription="@string/arrow_home"
+            android:paddingStart="@dimen/_16sdp"
+            android:paddingEnd="@dimen/_12sdp"
+            android:src="@drawable/ic_home_img"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/titleToolbar"
+            app:layout_constraintTop_toTopOf="parent" />
+
 
         <View
             android:layout_width="match_parent"
@@ -65,9 +80,9 @@
     <RelativeLayout
         android:id="@+id/loadingProgress"
         android:layout_width="match_parent"
-        android:visibility="gone"
         android:layout_height="match_parent"
         android:background="@color/loading_transparent_variant"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 

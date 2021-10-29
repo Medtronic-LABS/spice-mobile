@@ -21,4 +21,7 @@
 
     <color name="loading_transparent_variant">#80004B87</color>
 
+    <color name="blue_gray">#5B7F95</color>
+    <color name="light_gray">#F6F6F6</color>
+
 </resources>

@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    tools:context=".ui.screening.GeneralDetailsActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/_16sdp"
+        android:paddingVertical="@dimen/_12sdp">
+
+        <TextView
+            android:id="@+id/tvTitleGeneralDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:layout_marginBottom="@dimen/_8sdp"
+            android:fontFamily="@font/dmsans_regular"
+            android:text="@string/general_details_label"
+            android:textColor="@color/charcoal_grey"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:ignore="RtlSymmetry" />
+
+        <TextView
+            android:id="@+id/tvSiteName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_8sdp"
+            android:text="@string/label"
+            android:fontFamily="@font/dmsans_regular"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvTitleGeneralDetails" />
+
+        <TextView
+            android:id="@+id/tvTitleCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_24sdp"
+            android:fontFamily="@font/dmsans_regular"
+            android:text="@string/category"
+            android:textColor="@color/blue_gray"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvSiteName" />
+
+        <TextView
+            android:id="@+id/tvCategory"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_6sdp"
+            android:fontFamily="@font/dmsans_regular"
+            android:text="@string/label"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_12ssp"
+            app:layout_constraintEnd_toEndOf="@+id/guideline"
+            app:layout_constraintStart_toEndOf="@+id/tvTitleCategory"
+            app:layout_constraintTop_toTopOf="@+id/tvTitleCategory" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.5" />
+
+        <LinearLayout
+            android:id="@+id/llCategorytype"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/guideline"
+            app:layout_constraintTop_toTopOf="@+id/tvTitleCategory">
+
+            <TextView
+                android:id="@+id/tvTitleType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/_6sdp"
+                android:fontFamily="@font/dmsans_regular"
+                android:gravity="end"
+                android:minWidth="50dp"
+                android:text="@string/type"
+                android:textColor="@color/blue_gray"
+                android:textSize="@dimen/_12ssp" />
+
+            <TextView
+                android:id="@+id/tvType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_6sdp"
+                android:fontFamily="@font/dmsans_regular"
+                android:text="@string/label"
+                android:textColor="@color/navy_blue"
+                android:textSize="@dimen/_12ssp" />
+
+        </LinearLayout>
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/barrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="llCategorytype ,tvCategory" />
+
+        <View
+            android:id="@+id/line"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/point_five_dp"
+            android:layout_marginTop="@dimen/_18sdp"
+            android:background="@color/edittext_stroke"
+            app:layout_constraintTop_toBottomOf="@+id/barrier" />
+
+        <TextView
+            android:id="@+id/tvTitleTodayStats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:fontFamily="@font/dmsans_bold"
+            android:text="@string/today_s_stats"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_13ssp"
+            app:layout_constraintBottom_toTopOf="@+id/vwPatientScreenedBg"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/line" />
+
+        <View
+            android:id="@+id/vwPatientScreenedBg"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_0dp"
+            android:layout_marginTop="@dimen/_16sdp"
+            android:background="@drawable/button_light_gray_bg"
+            android:padding="@dimen/_12sdp"
+            app:layout_constraintBottom_toBottomOf="@+id/tvTitlePatientScreened"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvTitleTodayStats" />
+
+        <TextView
+            android:id="@+id/tvPatientScreened"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/dmsans_medium"
+            android:gravity="center"
+            android:text="@string/label"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp"
+            app:layout_constraintEnd_toEndOf="@+id/tvTitlePatientScreened"
+            app:layout_constraintStart_toStartOf="@+id/tvTitlePatientScreened"
+            app:layout_constraintTop_toTopOf="@+id/vwPatientScreenedBg" />
+
+        <TextView
+            android:id="@+id/tvEligiblePatient"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/dmsans_medium"
+            android:gravity="center"
+            android:text="@string/label"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp"
+            app:layout_constraintBottom_toBottomOf="@+id/tvPatientScreened"
+            app:layout_constraintEnd_toEndOf="@id/tvTitleEligiblePatient"
+            app:layout_constraintStart_toStartOf="@+id/tvTitleEligiblePatient"
+            app:layout_constraintTop_toTopOf="@+id/tvPatientScreened" />
+
+        <TextView
+            android:id="@+id/tvTitlePatientScreened"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:layout_marginBottom="@dimen/_12sdp"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/patient_screened"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp"
+            app:layout_constraintBottom_toBottomOf="@+id/vwPatientScreenedBg"
+            app:layout_constraintEnd_toStartOf="@+id/tvTitleEligiblePatient"
+            app:layout_constraintStart_toStartOf="@+id/vwPatientScreenedBg"
+            app:layout_constraintTop_toBottomOf="@+id/tvPatientScreened" />
+
+        <TextView
+            android:id="@+id/tvTitleEligiblePatient"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4sdp"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/eligible_patient"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp"
+            app:layout_constraintBottom_toBottomOf="@+id/tvTitlePatientScreened"
+            app:layout_constraintEnd_toEndOf="@+id/vwPatientScreenedBg"
+            app:layout_constraintStart_toEndOf="@+id/tvTitlePatientScreened"
+            app:layout_constraintTop_toBottomOf="@+id/tvPatientScreened" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnNext"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/_20sdp"
+            android:background="@drawable/button_cobalt_bg"
+            android:clickable="false"
+            android:enabled="false"
+            android:fontFamily="@font/dmsans_medium"
+            android:paddingHorizontal="@dimen/_20sdp"
+            android:paddingVertical="@dimen/_10sdp"
+            android:text="@string/screen_patient"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_10ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</ScrollView>

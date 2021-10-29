@@ -1,82 +1,118 @@
 package com.mdtlabs.ncd.ui.screening
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.RadioGroup
+import com.google.gson.Gson
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.pixplicity.easyprefs.library.Prefs
 
-class GeneralDetailsActivity : BaseActivity(), View.OnClickListener {
+class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
+    RadioGroup.OnCheckedChangeListener {
 
     private lateinit var binding: ActivityGeneralDetailsBinding
+    private val siteDetails = SiteDetails()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.general_details), true) {
-            handleHomeClick()
-        }
-        initializeGeneralDetailsView()
+        setMainContentView(binding.root, true, getString(R.string.general_details), false)
+        init()
     }
 
     /**
-     * method to initialize general views
+     * Initialize Views, Listeners And Other Objects
      */
-    private fun initializeGeneralDetailsView() {
-        binding.tvTitleState.markMandatory()
-        binding.tvTitleCountry.markMandatory()
+    private fun init() {
         binding.tvTitleCategory.markMandatory()
-        binding.tvTitleScreenType.markMandatory()
+        binding.tvTitleType.markMandatory()
         binding.btnNext.setOnClickListener(this)
-    }
-
-    private fun handleHomeClick() {
-
+        binding.rgCategory.setOnCheckedChangeListener(this)
+        binding.rgType.setOnCheckedChangeListener(this)
     }
 
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                validateInputsAndProceed()
+                siteDetails.siteName = binding.tvSiteName.text.toString()
+                val siteDetailsString = Gson().toJson(siteDetails)
+                Prefs.putString(DefinedParams.SiteDetails, siteDetailsString)
+                val intent = Intent(this, StatsActivity::class.java)
+                startActivity(intent)
             }
         }
     }
 
-    private fun validateInputsAndProceed(): Boolean {
-        var result = true
-        val country = binding.etCountry.text
-        val state = binding.etState.text
-        val chosenCategory = binding.etCategory.text
-        val screeningType = binding.etScreenType.text
-        if (country.isNullOrEmpty()) {
-            binding.tvErrorMessageCountry.visibility = View.VISIBLE
-            binding.tvErrorMessageCountry.text = getString(R.string.default_user_input_error)
-            result = false
+    /**
+     * Validate All The Required Fields Are Selected
+     * */
+    private fun validateToEnableNext(): Boolean {
+        val categorySelected = binding.rgCategory.checkedRadioButtonId != -1
+
+        val categoryId = binding.rgCategory.checkedRadioButtonId
+        val typeSelected = if (categoryId == R.id.rbCommunity) {
+            binding.rgType.checkedRadioButtonId != -1
         } else {
-            binding.tvErrorMessageCountry.visibility = View.INVISIBLE
+            true
         }
-        if (state.isNullOrEmpty()) {
-            binding.tvErrorMessageState.visibility = View.VISIBLE
-            binding.tvErrorMessageState.text = getString(R.string.default_user_input_error)
-            result = false
+
+        return categorySelected && typeSelected
+    }
+
+    override fun onCheckedChanged(radioGroup: RadioGroup, radioButton: Int) {
+        when (radioGroup.id) {
+            R.id.rgCategory -> {
+                when (radioButton) {
+                    R.id.rbCommunity -> {
+                        siteDetails.category = getString(R.string.community)
+                        showType(true)
+                    }
+                    R.id.rbClinic -> {
+                        siteDetails.category = getString(R.string.clinic)
+                        showType(false)
+                    }
+                    R.id.rbPharmacy -> {
+                        siteDetails.category = getString(R.string.pharmacy)
+                        showType(false)
+                    }
+                }
+            }
+            R.id.rgType -> {
+                when (radioButton) {
+                    R.id.rbCamp -> {
+                        siteDetails.categoryType = getString(R.string.camp)
+                    }
+                    R.id.rbDoorToDoor -> {
+                        siteDetails.categoryType = getString(R.string.door_to_door)
+                    }
+                }
+            }
+        }
+        val fieldsAreValidated = validateToEnableNext()
+        binding.btnNext.isEnabled = fieldsAreValidated
+
+    }
+
+
+    /**
+     *   To show category type.
+     *   The category type should be shown only on the selected 'Category' is 'Community'.
+     * */
+    private fun showType(hasToBeShown: Boolean) {
+        if (hasToBeShown) {
+            binding.rgType.visibility = View.VISIBLE
+            binding.tvTitleType.visibility = View.VISIBLE
         } else {
-            binding.tvErrorMessageState.visibility = View.INVISIBLE
+            binding.rgType.visibility = View.GONE
+            binding.tvTitleType.visibility = View.GONE
+
+            binding.rgType.clearCheck()
         }
-        if (chosenCategory.isNullOrEmpty()) {
-            binding.tvErrorMessageCategory.visibility = View.VISIBLE
-            binding.tvErrorMessageCategory.text = getString(R.string.default_user_input_error)
-            result = false
-        } else {
-            binding.tvErrorMessageCategory.visibility = View.INVISIBLE
-        }
-        if (screeningType.isNullOrEmpty()) {
-            binding.tvErrorMessageScreeningType.visibility = View.VISIBLE
-            binding.tvErrorMessageScreeningType.text = getString(R.string.default_user_input_error)
-            result = false
-        } else {
-            binding.tvErrorMessageScreeningType.visibility = View.INVISIBLE
-        }
-        return result
     }
 }

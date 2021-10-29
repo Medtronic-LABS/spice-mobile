@@ -44,7 +44,8 @@ open class BaseActivity : AppCompatActivity() {
         isToolbarVisible: Boolean = false,
         title: String? = null,
         isHomeVisible: Boolean = false,
-        callback: (() -> Unit?)? = null
+        callback: (() -> Unit?)? = null,
+        callbackHome: (() -> Unit?)? = null
     ) {
         if (isToolbarVisible) {
             binding.toolbar.visibility = View.VISIBLE
@@ -55,18 +56,19 @@ open class BaseActivity : AppCompatActivity() {
             binding.titleToolbar.text = it
         }
         binding.baseFlContent.addView(view)
-
         if (isHomeVisible) {
-            binding.ivBack.setImageResource(R.drawable.ic_home)
+            binding.ivHome.visibility = View.VISIBLE
         } else {
-            binding.ivBack.setImageResource(R.drawable.ic_back_arrow)
+            binding.ivHome.visibility = View.GONE
         }
         binding.ivBack.setOnClickListener {
-            if (isHomeVisible) {
-                callback?.invoke()
-            } else {
+            if (callback != null)
+                callback.invoke()
+            else
                 onBackPressed()
-            }
+        }
+        binding.ivHome.setOnClickListener {
+            callbackHome?.invoke()
         }
     }
 

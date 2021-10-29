@@ -15,10 +15,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
-
+        <activity android:name=".ui.screening.StatsActivity" />
         <activity android:name=".ui.boarding.ForgotPasswordActivity" />
         <activity android:name=".ui.BaseActivity" />
-        <activity android:name=".ui.boarding.ResourceLoadingScreen"/>
+        <activity android:name=".ui.boarding.ResourceLoadingScreen" />
         <activity android:name=".ui.formsupport.SpinnerSelectionActivity" />
         <activity android:name=".ui.DashboardActivity" />
         <activity
@@ -28,6 +28,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+        </activity>
+        <activity
+            android:name=".ui.screening.GeneralDetailsActivity">
+
         </activity>
 
     </application>

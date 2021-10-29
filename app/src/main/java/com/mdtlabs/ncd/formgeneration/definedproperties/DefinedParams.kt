@@ -15,16 +15,19 @@ object DefinedParams {
 
     // age view type related
     const val DateOfBirth = "dob"
-    const val AgeInYears  = "age"
+    const val AgeInYears = "age"
 
     // BP view type related
-    const val Systolic="systolic"
-    const val Diastolic="diastolic"
+    const val Systolic = "systolic"
+    const val Diastolic = "diastolic"
     const val Pulse = "pulse"
 
     const val ID = "id"
 
-    const val Screening ="screening"
-    const val Enrolment ="enrolment"
+    const val Screening = "screening"
+    const val Enrolment = "enrolment"
 
+    const val Category = "Category"
+    const val Type = "Type"
+    const val SiteDetails = "SiteDetails"
 }

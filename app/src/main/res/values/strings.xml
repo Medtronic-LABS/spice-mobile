@@ -32,6 +32,7 @@
     <string name="please_check_your_inputs">Please check your inputs</string>
     <string name="ic_add_medication">add</string>
     <string name="arrow_back">Back</string>
+    <string name="arrow_home">Home</string>
     <string name="screening">Screening</string>
     <string name="expand">Expand</string>
     <string name="general_details">General Details</string>
@@ -47,6 +48,17 @@
     <string name="incorrect_username_password">Incorrect username or password</string>
     <string name="ok">Ok</string>
     <string name="cancel">Cancel</string>
+    <string name="general_details_label">Following screening details will be linked to : </string>
 
+    <string name="label">-</string>
+    <string name="screening_catagory">Screening Category</string>
+    <string name="clinic">Clinic</string>
+    <string name="camp">Camp</string>
+    <string name="door_to_door">Door to Door</string>
+    <string name="screen_patient">Screen Patient</string>
+    <string name="type">Type</string>
+    <string name="today_s_stats">Today\'s Stats</string>
+    <string name="patient_screened">Patient Screened</string>
+    <string name="eligible_patient">Eligible Patient</string>
 
 </resources>
