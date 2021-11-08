@@ -1,0 +1,95 @@
+package com.mdtlabs.ncd.ui.screening
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.http.SslError
+import android.os.Bundle
+import android.view.View
+import android.webkit.*
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.AppConstants
+import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
+import com.mdtlabs.ncd.ui.BaseActivity
+
+class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
+
+    lateinit var binding: ActivityTermsAndConditionBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
+        setMainContentView(binding.root, true, getString(R.string.terms_condition))
+        initializeView()
+    }
+
+    private fun loadRespectiveWebpage(url: String) {
+        binding.termsConditionWebView.loadDataWithBaseURL(null, url, "text/html", "utf-8", null)
+    }
+
+    private fun initializeView() {
+        binding.termsConditionWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                return super.shouldOverrideUrlLoading(
+                    view,
+                    request
+                )
+            }
+
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                showLoading()
+            }
+
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                hideLoading()
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                hideLoading()
+            }
+
+            override fun onReceivedHttpError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                errorResponse: WebResourceResponse?
+            ) {
+                hideLoading()
+            }
+
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                super.onReceivedSslError(view, handler, error)
+                hideLoading()
+            }
+        }
+        binding.termsConditionWebView.settings.javaScriptEnabled = true
+        loadRespectiveWebpage(AppConstants.TEMP_CONSENT)
+        binding.btnAccept.setOnClickListener(this)
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnAccept -> {
+                startActivity(
+                    Intent(
+                        this@TermsAndConditionActivity,
+                        ScreeningFormBuilderActivity::class.java
+                    )
+                )
+            }
+        }
+    }
+}

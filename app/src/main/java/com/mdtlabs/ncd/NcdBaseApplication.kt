@@ -5,8 +5,8 @@ import android.content.ContextWrapper
 import com.mdtlabs.ncd.appextensions.isDebug
 import com.mdtlabs.ncd.appextensions.isNotDebug
 import com.mdtlabs.ncd.common.TranslateLanguage
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.log.CrashReportingTree
-import com.pixplicity.easyprefs.library.Prefs
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import javax.inject.Inject
@@ -40,12 +40,9 @@ class NcdBaseApplication : Application() {
      * method to initialize preference
      */
     private fun initPreference() {
-        Prefs.Builder()
-            .setContext(this)
-            .setMode(ContextWrapper.MODE_PRIVATE)
-            .setPrefsName(packageName)
-            .setUseDefaultSharedPreference(true)
-            .build()
+        SecuredPreference
+            .Builder()
+            .build(packageName,this)
     }
 
 

@@ -33,9 +33,12 @@
             android:layout_marginVertical="@dimen/_8sdp"
             android:background="@drawable/edittext_background"
             android:drawableEnd="@drawable/ic_baseline_calendar_today_24"
-            android:padding="@dimen/_8sdp"
+            android:hint="@string/select_date_of_birth"
+            android:paddingHorizontal="@dimen/_12sdp"
+            android:paddingVertical="@dimen/_10sdp"
+            android:textColorHint="@color/edittext_stroke"
             android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_16ssp" />
+            android:textSize="@dimen/_14ssp" />
 
 
     </LinearLayout>
@@ -68,10 +71,13 @@
         android:layout_height="wrap_content"
         android:layout_marginVertical="@dimen/_8sdp"
         android:background="@drawable/edittext_background"
+        android:hint="@string/enter_the_age"
         android:inputType="number"
-        android:padding="@dimen/_8sdp"
+        android:textColorHint="@color/edittext_stroke"
+        android:paddingHorizontal="@dimen/_12sdp"
+        android:paddingVertical="@dimen/_10sdp"
         android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_16ssp" />
+        android:textSize="@dimen/_14ssp" />
 
 
     <TextView

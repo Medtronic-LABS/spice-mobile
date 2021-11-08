@@ -7,11 +7,10 @@ import android.widget.RadioGroup
 import com.google.gson.Gson
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
-import com.pixplicity.easyprefs.library.Prefs
 
 class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     RadioGroup.OnCheckedChangeListener {
@@ -42,7 +41,10 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.btnNext -> {
                 siteDetails.siteName = binding.tvSiteName.text.toString()
                 val siteDetailsString = Gson().toJson(siteDetails)
-                Prefs.putString(DefinedParams.SiteDetails, siteDetailsString)
+                SecuredPreference.putString(
+                    SecuredPreference.EnvironmentKey.SITE_DETAIL.name,
+                    siteDetailsString
+                )
                 val intent = Intent(this, StatsActivity::class.java)
                 startActivity(intent)
             }

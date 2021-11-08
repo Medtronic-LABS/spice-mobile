@@ -25,6 +25,7 @@
         android:hint="@string/please_select"
         android:padding="@dimen/_8sdp"
         android:textColor="@color/navy_blue"
+        android:textColorHint="@color/edittext_stroke"
         android:textSize="@dimen/_16ssp" />
 
     <TextView

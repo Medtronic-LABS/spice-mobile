@@ -381,6 +381,7 @@ object SecuredPreference {
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
+        SITE_DETAIL
     }
 
 }

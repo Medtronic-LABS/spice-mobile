@@ -20,5 +20,6 @@ data class FormLayout(
     var isEnabled: Boolean? = null,
     var defaultValue: String? = null,
     var condition: ArrayList<ConditionalModel>? = null,
-    var action:String?=null
+    var action: String? = null,
+    var hint: String? = null
 ) : BaseViewParams

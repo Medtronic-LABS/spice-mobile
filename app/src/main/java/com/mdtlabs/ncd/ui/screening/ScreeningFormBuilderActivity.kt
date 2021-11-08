@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui
+package com.mdtlabs.ncd.ui.screening
 
 import android.app.Activity
 import android.content.Intent
@@ -7,24 +7,27 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.TranslateLanguage
-import com.mdtlabs.ncd.databinding.ActivityDashboardBinding
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class DashboardActivity : BaseActivity() {
+class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     @Inject
     lateinit var translateLanguage: TranslateLanguage
 
-    private lateinit var binding: ActivityDashboardBinding
+    private lateinit var binding: ActivityScreeningFormBuilderBinding
 
 
-    private val viewModel: DashboardViewModel by viewModels()
+    private val viewModel: ScreeningFormBuilderViewModel by viewModels()
 
     private lateinit var formGenerator: FormGenerator
 
@@ -40,21 +43,25 @@ class DashboardActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        binding = ActivityDashboardBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true,getString(R.string.screening))
+        binding = ActivityScreeningFormBuilderBinding.inflate(layoutInflater)
+        setMainContentView(
+            binding.root,
+            true,
+            getString(R.string.screening),
+        )
         Timber.d(translateLanguage.translate("First Name"))
-        formGenerator = FormGenerator(this, binding.llForm, resultLauncher)
+        formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
         viewModel.formResponseLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    showLoading()
                 }
                 ResourceState.ERROR -> {
-
+                    hideLoading()
                 }
                 ResourceState.SUCCESS -> {
+                    hideLoading()
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.populateViews(it)
@@ -63,5 +70,10 @@ class DashboardActivity : BaseActivity() {
             }
 
         })
+    }
+
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
+        SecuredPreference.putScreeningEntry(resultHashMap)
+        startActivity(Intent(this, ScreeningSummaryActivity::class.java))
     }
 }

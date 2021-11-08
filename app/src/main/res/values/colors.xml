@@ -15,6 +15,8 @@
     <color name="navy_blue">#001E46</color>
     <color name="charcoal_grey">#53565a</color>
     <color name="edittext_stroke">#B1B3B3</color>
+    <color name="edittext_stroke_50t">#80B1B3B3</color>
+    <color name="button_disabled">#B1B3B3</color>
     <color name="cobalt_blue">#0085CA</color>
     <color name="a_red_error">#E35205</color>
     <color name="card_title_bg">#F6F7F7</color>
@@ -23,5 +25,7 @@
 
     <color name="blue_gray">#5B7F95</color>
     <color name="light_gray">#F6F6F6</color>
+    <color name="navy_blue_80t">#CC001E46</color>
+    <color name="navy_blue_50t">#80001E46</color>
 
 </resources>

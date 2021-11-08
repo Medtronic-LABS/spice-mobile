@@ -24,4 +24,8 @@ interface ApiService {
 
     @POST("user/forgot-password")
     suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
+
+    @GET("/riskAlgorithm")
+    suspend fun getLabFactor():Response<RiskFactorResponse>
+
 }

@@ -5,6 +5,8 @@ import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.data.model.ErrorResponse
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
+import java.text.SimpleDateFormat
+import java.util.*
 
 
 object StringConverter {
@@ -26,15 +28,36 @@ object StringConverter {
         return gson.toJson(map)
     }
 
-    fun getErrorMessage(errorBody: ResponseBody?):String?{
-        if (errorBody==null)
+    fun getErrorMessage(errorBody: ResponseBody?): String? {
+        if (errorBody == null)
             return null
-        try {
-            val  errorResponse = Gson().fromJson<ErrorResponse>(errorBody.string(),ErrorResponse::class.java)
-            return errorResponse?.message
-        }catch (e:Exception){
-            return null
+        return try {
+            val errorResponse =
+                Gson().fromJson(errorBody.string(), ErrorResponse::class.java)
+            errorResponse?.message
+        } catch (e: Exception) {
+            null
         }
     }
 
+
+    fun getAgeInYearsDate(date: String): Int? {
+        try {
+            val defaultFormat = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+            val dateOfBirth = defaultFormat.parse(date)
+            dateOfBirth?.let {
+                val dob = Calendar.getInstance()
+                dob.time = dateOfBirth
+                val today = Calendar.getInstance()
+                var age = today[Calendar.YEAR] - dob[Calendar.YEAR]
+                if (today[Calendar.DAY_OF_YEAR] < dob[Calendar.DAY_OF_YEAR]) {
+                    age--
+                }
+                return age
+            }
+        }catch (e:Exception){
+            return null
+        }
+        return null
+    }
 }

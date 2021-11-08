@@ -5,6 +5,8 @@ import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.db.NCDMergerDatabase
 import com.mdtlabs.ncd.db.dao.LanguageDAO
+import com.mdtlabs.ncd.db.dao.RiskFactorDAO
+import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.local.RoomHelperImpl
 import com.mdtlabs.ncd.network.ApiHelper
@@ -76,6 +78,18 @@ object AppModule {
         return db.languageDao()
     }
 
+    @Singleton
+    @Provides
+    fun provideScreeningDao(db: NCDMergerDatabase): ScreeningDAO {
+        return db.screeningDao()
+    }
+
+    @Singleton
+    @Provides
+    fun provideRiskFactorDao(db: NCDMergerDatabase): RiskFactorDAO {
+        return db.riskFactorDao()
+    }
+
 
     @Singleton
     @Provides
@@ -85,10 +99,12 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideTranslateLanguage(@ApplicationContext context: Context, database: NCDMergerDatabase): TranslateLanguage {
-        return TranslateLanguage(database,context)
+    fun provideTranslateLanguage(
+        @ApplicationContext context: Context,
+        database: NCDMergerDatabase
+    ): TranslateLanguage {
+        return TranslateLanguage(database, context)
     }
-
 
 
 }

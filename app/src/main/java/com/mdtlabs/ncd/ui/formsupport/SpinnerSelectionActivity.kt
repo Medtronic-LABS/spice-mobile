@@ -6,7 +6,7 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ID
+import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.databinding.ActivitySpinnerSelectionBinding
@@ -42,7 +42,7 @@ class SpinnerSelectionActivity : BaseActivity(), SpinnerListener {
 
     @SuppressWarnings("unchecked")
     private fun getIntentValues() {
-        viewModel.spinnerElementId = intent.getStringExtra(INTENT_SPINNER_ID)
+        viewModel.spinnerElementId = intent.getStringExtra(INTENT_ID)
         viewModel.itemList =
             intent.getSerializableExtra(INTENT_SPINNER_ITEMS) as ArrayList<Map<String, Any>>
     }
@@ -52,7 +52,7 @@ class SpinnerSelectionActivity : BaseActivity(), SpinnerListener {
         val list = ArrayList<Map<String, Any>>()
         list.add(item)
         intent.putExtra(INTENT_SPINNER_SELECTED_ITEM, list)
-        intent.putExtra(INTENT_SPINNER_ID, viewModel.spinnerElementId)
+        intent.putExtra(INTENT_ID, viewModel.spinnerElementId)
         setResult(Activity.RESULT_OK, intent)
         finish()
     }

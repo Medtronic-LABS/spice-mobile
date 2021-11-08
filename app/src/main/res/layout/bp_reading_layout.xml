@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:paddingHorizontal="@dimen/_16sdp"
+    android:paddingVertical="@dimen/_12sdp">
+
+    <TextView
+        android:id="@+id/tvErrorMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="@dimen/_12sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:textColor="@color/a_red_error"
+        android:textSize="@dimen/_12ssp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <TextView
+        android:id="@+id/tvInfoBloodPressure"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/dmsans_medium"
+        android:text="@string/capture_three_blood_pressure_reading"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintTop_toBottomOf="@+id/tvErrorMessage" />
+
+    <TextView
+        android:id="@+id/tvInstructionBloodPressure"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:drawablePadding="@dimen/_4sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:paddingTop="@dimen/_8sdp"
+        android:paddingBottom="@dimen/_8sdp"
+        android:text="@string/bp_check_instructions"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:drawableEndCompat="@drawable/ic_info"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvInfoBloodPressure" />
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/titleHolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_16sdp"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@+id/tvInstructionBloodPressure">
+
+        <TextView
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/reading_number"
+            android:textColor="@color/charcoal_grey"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <TextView
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/systolic_mmHg"
+            android:textColor="@color/charcoal_grey"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <TextView
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/diastolic_mmHg"
+            android:textColor="@color/charcoal_grey"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <TextView
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/pulse_bpm"
+            android:textColor="@color/charcoal_grey"
+            android:textSize="@dimen/_14ssp" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/bpReadingOne"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/titleHolder"
+        android:layout_marginVertical="@dimen/_16sdp">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvSnoReading"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:text="@string/sno_1"
+            android:textColor="@color/navy_blue_selector"
+            android:textSize="@dimen/_14ssp" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etSystolicOne"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_marginEnd="@dimen/_3sdp"
+            android:layout_weight="1"
+            android:nextFocusForward="@+id/etDiastolic"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLines="1"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etDiastolicOne"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_weight="1"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:maxLines="1"
+            android:nextFocusForward="@+id/etPulse"
+            android:inputType="number"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etPulseOne"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:maxLines="1"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/bpReadingTwo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/bpReadingOne"
+        android:layout_marginVertical="@dimen/_16sdp">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvSnoReadingTwo"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:textColor="@color/navy_blue_selector"
+            android:textSize="@dimen/_14ssp"
+            android:text="@string/sno_2"/>
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etSystolicTwo"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_marginEnd="@dimen/_3sdp"
+            android:layout_weight="1"
+            android:nextFocusForward="@+id/etDiastolic"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLines="1"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etDiastolicTwo"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_weight="1"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:maxLines="1"
+            android:nextFocusForward="@+id/etPulse"
+            android:inputType="number"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etPulseTwo"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:maxLines="1"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/bpReadingThree"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/bpReadingTwo"
+        android:layout_marginVertical="@dimen/_16sdp">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvSnoReadingThree"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:textColor="@color/navy_blue_selector"
+            android:textSize="@dimen/_14ssp"
+            android:text="@string/sno_3"/>
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etSystolicThree"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_marginEnd="@dimen/_3sdp"
+            android:layout_weight="1"
+            android:nextFocusForward="@+id/etDiastolic"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:inputType="number"
+            android:maxLines="1"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etDiastolicThree"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_weight="1"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:maxLines="1"
+            android:nextFocusForward="@+id/etPulse"
+            android:inputType="number"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etPulseThree"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_2sdp"
+            android:layout_weight="1"
+            android:inputType="number"
+            android:background="@drawable/edittext_background_selector"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:maxLines="1"
+            android:padding="@dimen/_10sdp"
+            android:singleLine="true"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

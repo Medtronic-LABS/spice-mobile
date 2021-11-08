@@ -9,10 +9,10 @@ class ApiHelperImpl
 @Inject
 constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun getCulture(): Response<CultureModel> {
-       return apiService.getCulture()
+        return apiService.getCulture()
     }
 
-    override suspend fun getTranslation(): Response<HashMap<*,*>> {
+    override suspend fun getTranslation(): Response<HashMap<*, *>> {
         return apiService.getTranslations()
     }
 
@@ -20,11 +20,15 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.doLogin(loginRequest)
     }
 
-    override suspend fun getDynamicFormsRemote(workFlow:String): Response<FormResponseRootModel> =
+    override suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel> =
         apiService.getDynamicForms(workFlow)
 
     override suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse> {
         return apiService.resetPassword(forgotPasswordRequest)
+    }
+
+    override suspend fun getLabFactor(): Response<RiskFactorResponse> {
+        return apiService.getLabFactor()
     }
 
 }

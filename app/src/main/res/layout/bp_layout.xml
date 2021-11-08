@@ -78,10 +78,10 @@
 
     <TextView
         android:id="@+id/tvErrorMessage"
-        android:paddingVertical="@dimen/_8sdp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="@font/dmsans_regular"
+        android:paddingVertical="@dimen/_8sdp"
         android:textColor="@color/a_red_error"
         android:textSize="@dimen/_12ssp"
         android:visibility="gone" />

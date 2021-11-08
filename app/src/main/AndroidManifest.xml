@@ -20,14 +20,16 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
         <activity android:name=".ui.screening.StatsActivity" />
-        <activity
-            android:name=".location.LocationSubscriberSampleActivity"
-            android:exported="true" />
+        <activity android:name=".location.LocationSubscriberSampleActivity"/>
+        <activity android:name=".ui.screening.TermsAndConditionActivity" />
+        <activity android:name=".ui.screening.ScreeningSummaryActivity" />
+        <activity android:name=".ui.formsupport.TimerActivity" />
         <activity android:name=".ui.boarding.ForgotPasswordActivity" />
         <activity android:name=".ui.BaseActivity" />
         <activity android:name=".ui.boarding.ResourceLoadingScreen" />
         <activity android:name=".ui.formsupport.SpinnerSelectionActivity" />
-        <activity android:name=".ui.DashboardActivity" />
+        <activity android:name=".ui.screening.ScreeningFormBuilderActivity" />
+        <activity android:name=".ui.screening.GeneralDetailsActivity" />
         <activity
             android:name=".ui.boarding.LoginActivity"
             android:exported="true">
@@ -35,15 +37,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
-        <activity android:name=".ui.screening.GeneralDetailsActivity" />
         <service
             android:name=".location.ForegroundOnlyLocationService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="location" />
-
     </application>
-
 </manifest>

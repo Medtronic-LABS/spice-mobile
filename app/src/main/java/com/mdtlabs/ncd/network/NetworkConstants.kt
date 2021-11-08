@@ -1,5 +1,5 @@
 package com.mdtlabs.ncd.network
 
 object NetworkConstants {
-    const val BASE_URL = "http://10.0.2.2:3000/"
+    const val BASE_URL = "https://ncd-uat-backend.labsplatform.com/"
 }

@@ -4,6 +4,7 @@ import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.LanguageEntity
+import com.mdtlabs.ncd.db.tables.RiskFactorEntity
 import com.mdtlabs.ncd.network.ApiHelper
 import javax.inject.Inject
 
@@ -25,8 +26,12 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun doLogin(loginRequest: LoginRequest) = apiHelper.doLogin(loginRequest)
 
-    suspend fun getDynamicFormsRemote(workFlow:String) = apiHelper.getDynamicFormsRemote(workFlow)
-
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest) =
         apiHelper.resetPassword(forgotPasswordRequest)
+
+    suspend fun getLabRiskFactor() = apiHelper.getLabFactor()
+
+    suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) =
+        roomHelper.insertRiskFactor(riskFactorEntity)
+
 }
