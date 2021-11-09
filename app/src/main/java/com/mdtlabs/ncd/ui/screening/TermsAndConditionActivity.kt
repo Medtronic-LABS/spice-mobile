@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.View
 import android.webkit.*
 import androidx.activity.viewModels
-import androidx.lifecycle.Observer
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -32,7 +31,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun attachObserver() {
-        viewModel.consentDoneLiveDate.observe(this, Observer { resourceState ->
+        viewModel.consentDoneLiveDate.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()

@@ -30,5 +30,4 @@ interface ApiService {
 
     @GET("/meta-data")
     suspend fun getMetaData(): Response<MetaDataResponse>
-
 }

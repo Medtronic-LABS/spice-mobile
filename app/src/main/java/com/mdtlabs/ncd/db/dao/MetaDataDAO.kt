@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.mdtlabs.ncd.db.tables.ConsentEntity
 import com.mdtlabs.ncd.db.tables.FormEntity
+import com.mdtlabs.ncd.db.tables.SiteEntity
 
 @Dao
 interface MetaDataDAO {
@@ -21,4 +22,12 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM ConsentEntity")
     suspend fun getConsentHTMLRawString(): ConsentEntity
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSiteDetails(siteEntity: List<SiteEntity>)
+
+    @Query("SELECT * FROM SiteEntity")
+    suspend fun getSiteEntityList(): List<SiteEntity>
+
+
 }

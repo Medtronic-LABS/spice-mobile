@@ -12,10 +12,7 @@ import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
-import com.mdtlabs.ncd.db.tables.ConsentEntity
-import com.mdtlabs.ncd.db.tables.FormEntity
-import com.mdtlabs.ncd.db.tables.LanguageEntity
-import com.mdtlabs.ncd.db.tables.RiskFactorEntity
+import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,6 +33,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
     private val translationComplete = MutableLiveData<Boolean>()
 
     val metaDataComplete = MutableLiveData<Resource<Boolean>>()
+    val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
+    val siteStoredLiveData = MutableLiveData<Boolean>()
 
     init {
         getMetaDataInformation()
@@ -47,23 +46,50 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
             try {
                 val response = onBoardingRepo.getMetaDataResponse()
                 if (response.isSuccessful) {
-                    response.body()?.fomrs?.screening?.let { screeningForm ->
-                        onBoardingRepo.saveFormEntity(
-                            FormEntity(
-                                formType = AppConstants.FORM_TYPE_SCREENING,
-                                formString = screeningForm
+                    val responseBody = response.body()
+                    responseBody?.screening?.let { screening ->
+                        screening.consent.let { consentHTMLRawString ->
+                            onBoardingRepo.saveConsentEntity(
+                                ConsentEntity(
+                                    formType = AppConstants.FORM_TYPE_SCREENING,
+                                    consentHtmlRaw = consentHTMLRawString
+                                )
                             )
-                        )
+                        }
+                        screening.form.let { screeningForm ->
+                            onBoardingRepo.saveFormEntity(
+                                FormEntity(
+                                    formType = AppConstants.FORM_TYPE_SCREENING,
+                                    formString = screeningForm
+                                )
+                            )
+                        }
                     }
-                    response.body()?.fomrs?.consent?.let { consentHTMLRawString ->
-                        onBoardingRepo.saveConsentEntity(ConsentEntity(consentHtmlRaw = consentHTMLRawString))
+                    val list = ArrayList<SiteEntity>()
+                    responseBody?.sites?.forEach { siteResponse ->
+                        siteResponse.name?.let {
+                            list.add(SiteEntity(id = siteResponse._id, name = it))
+                        }
                     }
+                    onBoardingRepo.saveSiteEntities(list)
                     metaDataComplete.postSuccess()
                 } else {
                     metaDataComplete.postError()
                 }
             } catch (e: Exception) {
                 metaDataComplete.postError()
+            }
+        }
+    }
+
+    fun getSiteList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                siteListLiveData.postLoading()
+                val siteList = onBoardingRepo.getSiteList()
+                siteListLiveData.postSuccess(siteList)
+            } catch (e: Exception) {
+                siteListLiveData.postError()
             }
         }
     }
@@ -125,8 +151,20 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
             } catch (e: Exception) {
                 translationComplete.postValue(false)
             }
+
         }
     }
 
-
+    fun storeSelectedEntity(siteEntity: SiteEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                onBoardingRepo.storeSelectedSiteEntity(siteEntity)
+                val selectedSite = onBoardingRepo.getSelectedSiteEntity()
+                Timber.d(selectedSite?.name ?: "")
+                siteStoredLiveData.postValue(true)
+            } catch (e: Exception) {
+                siteStoredLiveData.postValue(false)
+            }
+        }
+    }
 }

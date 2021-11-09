@@ -3,10 +3,7 @@ package com.mdtlabs.ncd.ui.boarding.repo
 import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.db.local.RoomHelper
-import com.mdtlabs.ncd.db.tables.ConsentEntity
-import com.mdtlabs.ncd.db.tables.FormEntity
-import com.mdtlabs.ncd.db.tables.LanguageEntity
-import com.mdtlabs.ncd.db.tables.RiskFactorEntity
+import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.network.ApiHelper
 import javax.inject.Inject
 
@@ -43,5 +40,12 @@ class OnBoardingRepository @Inject constructor(
     suspend fun saveConsentEntity(consentEntity: ConsentEntity) =
         roomHelper.saveConsentEntry(consentEntity)
 
+    suspend fun saveSiteEntities(list: List<SiteEntity>) = roomHelper.saveSiteList(list)
 
+    suspend fun getSiteList() = roomHelper.getSiteEntity()
+
+    suspend fun storeSelectedSiteEntity(siteEntity: SiteEntity) =
+        roomHelper.saveSelectedSiteEntity(siteEntity)
+
+    suspend fun getSelectedSiteEntity() = roomHelper.getSelectedSiteEntity()
 }

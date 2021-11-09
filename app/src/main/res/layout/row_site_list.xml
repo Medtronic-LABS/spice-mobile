@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/_4sdp"
+    android:paddingVertical="@dimen/_8sdp">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvSiteName"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_weight="0.8"
+        android:fontFamily="@font/dmsans_regular"
+        android:paddingHorizontal="@dimen/_4sdp"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_14ssp"
+        tools:text="Apollo Health Clinic" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvRole"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_weight="1"
+        android:fontFamily="@font/dmsans_regular"
+        android:paddingHorizontal="@dimen/_4sdp"
+        android:text="Health Screener"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_14ssp" />
+
+
+    <ImageView
+        android:id="@+id/ivChecked"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_weight="0.2"
+        android:contentDescription="@string/selected"
+        android:src="@drawable/ic_checked"
+        android:visibility="visible" />
+
+</androidx.appcompat.widget.LinearLayoutCompat>

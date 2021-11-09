@@ -3,15 +3,19 @@ package com.mdtlabs.ncd.ui.boarding
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.lifecycle.Observer
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityResourceLoadingScreenBinding
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.boarding.viewmodel.ResourceLoadingViewModel
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class ResourceLoadingScreen : BaseActivity() {
+class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
 
     private lateinit var binding: ActivityResourceLoadingScreenBinding
 
@@ -21,26 +25,78 @@ class ResourceLoadingScreen : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityResourceLoadingScreenBinding.inflate(layoutInflater)
         setMainContentView(binding.root)
+        attachObserver()
+    }
+
+    private fun attachObserver() {
         viewModel.metaDataComplete.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-                    showLoading()
                 }
                 ResourceState.SUCCESS -> {
-                    hideLoading()
-                    startAsNewActivity(
-                        Intent(
-                            this@ResourceLoadingScreen,
-                            GeneralDetailsActivity::class.java
-                        )
-                    )
+                    viewModel.getSiteList()
                 }
                 ResourceState.ERROR -> {
-                    hideLoading()
                 }
             }
         })
 
+        viewModel.siteListLiveData.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+
+                }
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let { siteList ->
+                        when {
+                            siteList.size > 1 -> {
+                                ChooseSiteDialogueFragment.newInstance(
+                                    ArrayList(siteList),
+                                    listener = this
+                                )
+                                    .show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
+                            }
+                            siteList.isNotEmpty() -> {
+                                viewModel.storeSelectedEntity(siteList[0])
+                            }
+                            else -> {
+                                showSiteError()
+                            }
+                        }
+                    } ?: kotlin.run {
+                        showSiteError()
+                    }
+                }
+                ResourceState.ERROR -> {
+
+                }
+            }
+        })
+
+        viewModel.siteStoredLiveData.observe(this, Observer { status ->
+          if (status){
+              showDashBoard()
+          }else{
+              showSiteError()
+          }
+        })
+    }
+
+    private fun showSiteError() {
+
+    }
+
+    private fun showDashBoard() {
+        startAsNewActivity(
+            Intent(
+                this@ResourceLoadingScreen,
+                GeneralDetailsActivity::class.java
+            )
+        )
+    }
+
+    override fun onSiteSelected(siteEntity: SiteEntity) {
+        viewModel.storeSelectedEntity(siteEntity)
     }
 
 

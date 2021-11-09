@@ -13,4 +13,8 @@ interface RoomHelper {
     suspend fun saveConsentEntry(consentEntity: ConsentEntity)
     suspend fun getFormEntity(formType: String): FormEntity
     suspend fun getConsentEntity(): ConsentEntity
+    suspend fun getSiteEntity(): List<SiteEntity>
+    suspend fun saveSiteList(siteEntity: List<SiteEntity>)
+    suspend fun saveSelectedSiteEntity(siteEntity: SiteEntity)
+    suspend fun getSelectedSiteEntity(): SiteEntity?
 }

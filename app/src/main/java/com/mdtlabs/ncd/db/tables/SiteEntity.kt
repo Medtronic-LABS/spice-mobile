@@ -1,0 +1,13 @@
+package com.mdtlabs.ncd.db.tables
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import java.io.Serializable
+
+@Entity(tableName = "SiteEntity")
+data class SiteEntity(
+    @PrimaryKey
+    var id: String,
+    var name: String,
+    var createdAt: Long = System.currentTimeMillis()
+):Serializable

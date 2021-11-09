@@ -56,6 +56,7 @@ import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.ui.formsupport.SpinnerSelectionActivity
 import com.mdtlabs.ncd.ui.formsupport.TimerActivity
 import com.mdtlabs.ncd.ui.formsupport.adapter.BpResultAdapter
+import com.mdtlabs.ncd.ui.formsupport.adapter.MentalHealthAdapter
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
@@ -113,8 +114,12 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
+            binding.rvMentalHealth.tag = id
 
-
+            binding.rvMentalHealth.layoutManager = LinearLayoutManager(context)
+            binding.rvMentalHealth.adapter = optionsList?.let {
+                MentalHealthAdapter(it)
+            }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }

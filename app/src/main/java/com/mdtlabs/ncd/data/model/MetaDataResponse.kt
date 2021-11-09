@@ -4,5 +4,5 @@ data class MetaDataResponse(
     val country: CountryResponse,
     val county: ArrayList<CountyResponse>,
     val sites: ArrayList<SiteResponse>,
-    val fomrs: FormResponse
+    val screening: FormResponse,
 )

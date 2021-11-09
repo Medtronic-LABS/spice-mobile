@@ -11,15 +11,14 @@ class ScreeningRepository @Inject constructor(
     private var roomHelper: RoomHelper
 ) {
 
-    suspend fun getDynamicFormsRemote(workFlow: String) = apiHelper.getDynamicFormsRemote(workFlow)
-
-    suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) =
-        roomHelper.savePatientScreeningInformation(screeningEntity)
-
-    suspend fun riskFactorListing() = roomHelper.getRiskFactorEntity()
 
     suspend fun getFormBasedOnType(formType: String) = roomHelper.getFormEntity(formType)
 
     suspend fun getConsentHtmlRawString() = roomHelper.getConsentEntity()
 
+    suspend fun getDynamicFormsRemote(workFlow:String) = apiHelper.getDynamicFormsRemote(workFlow)
+
+    suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) = roomHelper.savePatientScreeningInformation(screeningEntity)
+
+    suspend fun riskFactorListing() = roomHelper.getRiskFactorEntity()
 }

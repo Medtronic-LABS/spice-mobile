@@ -7,6 +7,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import java.lang.reflect.Type
 
 
@@ -365,6 +366,22 @@ object SecuredPreference {
         return null
     }
 
+    fun putSelectedSiteEntity(siteEntity: SiteEntity) {
+        val siteEntityString = Gson().toJson(siteEntity)
+        putString(EnvironmentKey.SELECTED_SITE.name, siteEntityString)
+    }
+
+    fun getSelectedSiteEntity(): SiteEntity? {
+        return try {
+            val siteEntityString = getString(EnvironmentKey.SELECTED_SITE.name)
+            val type: Type = object : TypeToken<SiteEntity>() {}.type
+            val siteEntity = Gson().fromJson<SiteEntity>(siteEntityString, type)
+            siteEntity
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     fun getScreeningEntryRawString(): String? {
         return getString(EnvironmentKey.CURRENT_PATIENT_SCREENING.name)
     }
@@ -381,7 +398,8 @@ object SecuredPreference {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
         SITE_DETAIL,
-        TOKEN
+        TOKEN,
+        SELECTED_SITE,
     }
 
 }

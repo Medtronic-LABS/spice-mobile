@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.db.local
 
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.dao.LanguageDAO
 import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
@@ -10,8 +11,8 @@ import javax.inject.Inject
 class RoomHelperImpl @Inject constructor(
     private val languageDAO: LanguageDAO,
     private val screeningDAO: ScreeningDAO,
-    private val riskFactorDAO: RiskFactorDAO,
-    private val metaDataDAO: MetaDataDAO
+    private val metaDataDAO: MetaDataDAO,
+    private val riskFactorDAO: RiskFactorDAO
 ) : RoomHelper {
 
     override suspend fun insertLanguage(languageEntity: LanguageEntity) =
@@ -44,5 +45,20 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getConsentEntity(): ConsentEntity {
         return metaDataDAO.getConsentHTMLRawString()
+    }
+
+    override suspend fun getSiteEntity(): List<SiteEntity> {
+        return metaDataDAO.getSiteEntityList()
+    }
+
+    override suspend fun saveSiteList(siteEntity: List<SiteEntity>) {
+        return metaDataDAO.insertSiteDetails(siteEntity)
+    }
+
+    override suspend fun saveSelectedSiteEntity(siteEntity: SiteEntity) =
+        SecuredPreference.putSelectedSiteEntity(siteEntity)
+
+    override suspend fun getSelectedSiteEntity(): SiteEntity? {
+        return SecuredPreference.getSelectedSiteEntity()
     }
 }

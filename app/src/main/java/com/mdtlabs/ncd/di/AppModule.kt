@@ -109,7 +109,6 @@ object AppModule {
     fun provideMetaDataDao(db: NCDMergerDatabase): MetaDataDAO {
         return db.metaDataDao()
     }
-
     @Singleton
     @Provides
     fun provideRoomHelper(roomHelper: RoomHelperImpl): RoomHelper {

@@ -18,15 +18,16 @@ import com.mdtlabs.ncd.db.tables.*
         ScreeningEntity::class,
         RiskFactorEntity::class,
         FormEntity::class,
-        ConsentEntity::class
+        ConsentEntity::class,
+        SiteEntity::class
     ], version = 1
 )
 abstract class NCDMergerDatabase : RoomDatabase() {
 
     abstract fun languageDao(): LanguageDAO
     abstract fun screeningDao(): ScreeningDAO
-    abstract fun riskFactorDao():RiskFactorDAO
-    abstract fun metaDataDao():MetaDataDAO
+    abstract fun riskFactorDao(): RiskFactorDAO
+    abstract fun metaDataDao(): MetaDataDAO
 
     companion object {
 

@@ -5,8 +5,7 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "FormEntity")
 data class FormEntity(
-    @PrimaryKey(autoGenerate = true)
-    var id: Int = 0,
+    @PrimaryKey
     var formType: String,
     var formString: String,
     var uploadStatus: Boolean = false,

@@ -34,5 +34,4 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun getMetaData(): Response<MetaDataResponse> {
         return apiService.getMetaData()
     }
-
 }
