@@ -6,6 +6,7 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.custom.GeneralErrorDialog
 import com.mdtlabs.ncd.databinding.ActivityBaseBinding
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -115,6 +116,12 @@ open class BaseActivity : AppCompatActivity() {
             }
         }
         builder.show()
+    }
+
+
+    fun showNCDErrorDialogue(message: String,isNegativeButtonNeed: Boolean = false,callback: ((isPositiveResult: Boolean) -> Unit)) {
+        val generalErrorDialog = GeneralErrorDialog.newInstance(message, callback, this,isNegativeButtonNeed)
+        generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
 
     override fun onStart() {

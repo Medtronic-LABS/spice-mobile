@@ -15,7 +15,7 @@
         android:gravity="start"
         android:text="@string/label"
         android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_16ssp"
+        android:textSize="@dimen/_14ssp"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -32,7 +32,7 @@
         android:paddingVertical="@dimen/_10sdp"
         android:text="@string/ok"
         android:textColor="@color/white"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_12ssp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvErrorMessage" />
@@ -49,7 +49,7 @@
         android:paddingVertical="@dimen/_10sdp"
         android:text="@string/cancel"
         android:textColor="@color/cobalt_blue"
-        android:textSize="@dimen/_14ssp"
+        android:textSize="@dimen/_12ssp"
         app:layout_constraintRight_toLeftOf="@id/btnOkay"
         app:layout_constraintTop_toTopOf="@id/btnOkay" />
 

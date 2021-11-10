@@ -35,7 +35,7 @@ class NcdBaseApplication : Application() {
     private fun initPreference() {
         SecuredPreference
             .Builder()
-            .build(packageName, this)
+            .build(packageName, applicationContext)
     }
 
 

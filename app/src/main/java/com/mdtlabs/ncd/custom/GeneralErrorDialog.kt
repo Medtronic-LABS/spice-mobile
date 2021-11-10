@@ -5,11 +5,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.DialogGeneralBinding
 
-class GeneralErrorDialog(private val listener: GeneralErrorListener) : DialogFragment() {
+class GeneralErrorDialog(
+    private val callback: (isPositiveResult: Boolean) -> Unit,
+    private val isNegativeButtonNeed: Boolean
+) : DialogFragment() {
 
     companion object {
 
@@ -21,8 +25,9 @@ class GeneralErrorDialog(private val listener: GeneralErrorListener) : DialogFra
 
         fun newInstance(
             message: String,
-            listener: GeneralErrorListener,
+            callback: ((isPositiveResult: Boolean) -> Unit),
             context: Activity,
+            isNegativeButtonNeed: Boolean,
             okayButton: String = context.getString(R.string.ok),
             cancelButton: String = context.getString(R.string.cancel)
         ): GeneralErrorDialog {
@@ -31,7 +36,7 @@ class GeneralErrorDialog(private val listener: GeneralErrorListener) : DialogFra
             args.putString(KEY_MESSAGE, message)
             args.putString(KEY_OKAY_BUTTON, okayButton)
             args.putString(KEY_CANCEL_BUTTON, cancelButton)
-            val fragment = GeneralErrorDialog(listener)
+            val fragment = GeneralErrorDialog(callback,isNegativeButtonNeed)
             fragment.arguments = args
             return fragment
         }
@@ -58,17 +63,30 @@ class GeneralErrorDialog(private val listener: GeneralErrorListener) : DialogFra
         binding.tvErrorMessage.text = requireArguments().getString(KEY_MESSAGE)
         binding.btnOkay.text = requireArguments().getString(KEY_OKAY_BUTTON)
         binding.btnCancel.text = requireArguments().getString(KEY_CANCEL_BUTTON)
+        if (isNegativeButtonNeed){
+            binding.btnCancel.visibility = View.VISIBLE
+        }else{
+            binding.btnCancel.visibility = View.GONE
+        }
     }
 
     private fun setupClickListeners() {
         binding.btnOkay.setOnClickListener {
             dismiss()
-            listener.errorDialogButtonTouched(true)
+            callback.invoke(true)
         }
         binding.btnCancel.setOnClickListener {
             dismiss()
-            listener.errorDialogButtonTouched(false)
+            callback.invoke(false)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
     }
 
 }

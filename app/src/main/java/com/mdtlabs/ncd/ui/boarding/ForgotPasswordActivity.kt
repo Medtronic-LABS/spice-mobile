@@ -36,7 +36,7 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { forgotPasswordResponse ->
-                        showAlertWith(forgotPasswordResponse.message, true) { buttonState ->
+                        showNCDErrorDialogue(forgotPasswordResponse.message) { buttonState ->
                             if (buttonState) {
                                 startLoginActivity()
                             }

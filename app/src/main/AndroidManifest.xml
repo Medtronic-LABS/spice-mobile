@@ -11,7 +11,7 @@
 
     <application
         android:name=".NcdBaseApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:fullBackupContent="false"
         android:fullBackupOnly="false"
         android:icon="@mipmap/ic_launcher"

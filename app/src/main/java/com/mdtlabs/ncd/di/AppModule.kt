@@ -54,7 +54,16 @@ object AppModule {
             })
             .build()
     } else {
-        OkHttpClient.Builder().build()
+        OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+            var request: Request = chain.request()
+            request = request.newBuilder()
+                .header(
+                    "Authorization",
+                    SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                        ?: ""
+                ).build()
+            chain.proceed(request)
+        }).build()
     }
 
 
