@@ -9,5 +9,7 @@ data class SiteEntity(
     @PrimaryKey
     var id: String,
     var name: String,
+    var userSite: Boolean = false,
+    var role:String?=null,
     var createdAt: Long = System.currentTimeMillis()
-):Serializable
+) : Serializable

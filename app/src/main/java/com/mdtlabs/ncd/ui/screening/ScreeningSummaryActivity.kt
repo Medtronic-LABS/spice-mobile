@@ -9,6 +9,7 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.custom.SecuredPreference.getChosenSiteDetailRawString
 import com.mdtlabs.ncd.custom.SecuredPreference.getScreeningEntryRawString
 import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.databinding.ActivityScreeningSummaryBinding
@@ -72,14 +73,26 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             }
         })
 
-        viewModel.screeningLiveDate.observe(this, { savedStatus ->
-            if (savedStatus) {
-                startAsNewActivity(
-                    Intent(
-                        this,
-                        GeneralDetailsActivity::class.java
-                    )
-                )
+        viewModel.screeningLiveDate.observe(this, { resourceState ->
+            when(resourceState.state){
+
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    if (resourceState.data!=null&&resourceState.data) {
+                        startAsNewActivity(
+                            Intent(
+                                this,
+                                StatsActivity::class.java
+                            )
+                        )
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+
             }
         })
     }
@@ -281,7 +294,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun savePatientScreening() {
         getScreeningEntryRawString()?.let {
-            val screeningEntity = ScreeningEntity(screeningDetails = it, generalDetails = "")
+            val screeningEntity = ScreeningEntity(screeningDetails = it, generalDetails = getChosenSiteDetailRawString())
             viewModel.savePatientScreeningInformation(screeningEntity)
         }
     }

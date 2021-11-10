@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import androidx.lifecycle.Observer
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.common.Validator
@@ -11,7 +12,7 @@ import com.mdtlabs.ncd.databinding.ActivityLoginBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.viewmodel.LoginViewModel
-import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
+import com.mdtlabs.ncd.ui.home.HomeScreenActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -39,12 +40,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     binding.errorCardMessage.visibility = View.GONE
-                    startAsNewActivity(
-                        Intent(
-                            this@LoginActivity,
-                            ResourceLoadingScreen::class.java
-                        )
-                    )
+                    handleLoginSuccess()
                 }
 
                 ResourceState.ERROR -> {
@@ -56,10 +52,42 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         })
+
+        viewModel.noInternetResponse.observe(this, Observer { internetCheck ->
+            if (internetCheck) {
+                showAlertWith(
+                    message = getString(R.string.offline_login_message),
+                    isPositiveButtonNeed = true,
+                    isNegativeButtonNeed = true
+                ) { buttonState ->
+                    if (buttonState) {
+                        handleOfflineLoginSuccess()
+                    }
+                }
+            }
+        })
+    }
+
+    private fun handleOfflineLoginSuccess() {
+        startAsNewActivity(
+            Intent(
+                this@LoginActivity,
+                HomeScreenActivity::class.java
+            )
+        )
+    }
+
+    private fun handleLoginSuccess() {
+        startAsNewActivity(
+            Intent(
+                this@LoginActivity,
+                ResourceLoadingScreen::class.java
+            )
+        )
     }
 
     /**
-     * method to attach listener to view
+     * attach listener to view
      */
     private fun setListeners() {
         binding.btnLogin.setOnClickListener(this)

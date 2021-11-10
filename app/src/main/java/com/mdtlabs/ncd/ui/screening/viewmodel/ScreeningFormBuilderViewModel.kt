@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
-    var screeningLiveDate = MutableLiveData<Boolean>()
+    var screeningLiveDate = MutableLiveData<Resource<Boolean>>()
     var list = ArrayList<RiskClassificationModel>()
 
     fun fetchWorkFlow(formType: String) {
@@ -44,12 +45,13 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
 
     fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) {
         viewModelScope.launch(Dispatchers.IO) {
+             screeningLiveDate.postLoading()
             try {
                 screeningRepository.savePatientScreeningInformation(screeningEntity)
-                screeningLiveDate.postValue(true)
+                screeningLiveDate.postValue(Resource(ResourceState.SUCCESS,true))
             } catch (e: Exception) {
                 e.printStackTrace()
-                screeningLiveDate.postValue(false)
+                screeningLiveDate.postValue(Resource(ResourceState.SUCCESS,false))
             }
         }
     }

@@ -48,8 +48,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         setMainContentView(
             binding.root,
             true,
-            getString(R.string.screening),
-        )
+            getString(R.string.screening),)
         Timber.d(translateLanguage.translate("First Name"))
         formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this)
         viewModel.fetchWorkFlow(AppConstants.FORM_TYPE_SCREENING)
@@ -74,7 +73,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
+        showLoading()
         SecuredPreference.putScreeningEntry(resultHashMap)
         startActivity(Intent(this, ScreeningSummaryActivity::class.java))
+        hideLoading()
     }
 }

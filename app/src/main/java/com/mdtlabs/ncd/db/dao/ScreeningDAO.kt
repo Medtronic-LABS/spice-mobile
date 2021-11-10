@@ -25,4 +25,7 @@ interface ScreeningDAO {
     @Query("DELETE FROM ScreeningEntity")
     suspend fun deleteAllScreening()
 
+    @Query("SELECT count(*) FROM screeningentity WHERE createdAt BETWEEN :startDate AND :endDate")
+    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long): Long
+
 }

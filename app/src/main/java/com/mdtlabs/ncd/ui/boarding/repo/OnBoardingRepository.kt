@@ -42,10 +42,11 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun saveSiteEntities(list: List<SiteEntity>) = roomHelper.saveSiteList(list)
 
-    suspend fun getSiteList() = roomHelper.getSiteEntity()
+    suspend fun getSiteList(userSite: Boolean) = roomHelper.getSiteEntity(userSite)
 
     suspend fun storeSelectedSiteEntity(siteEntity: SiteEntity) =
         roomHelper.saveSelectedSiteEntity(siteEntity)
 
-    suspend fun getSelectedSiteEntity() = roomHelper.getSelectedSiteEntity()
+    suspend fun getSelectedSiteEntity() =
+        roomHelper.getSelectedSiteEntity()
 }

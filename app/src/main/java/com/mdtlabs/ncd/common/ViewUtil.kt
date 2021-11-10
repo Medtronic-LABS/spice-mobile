@@ -61,4 +61,25 @@ object ViewUtil {
         return dialog
 
     }
+
+    fun getStartDate(): Long {
+        val todayDate = Calendar.getInstance()
+        todayDate.set(Calendar.HOUR, 12)
+        todayDate.set(Calendar.MINUTE, 0)
+        todayDate.set(Calendar.SECOND, 0)
+        todayDate.set(Calendar.MILLISECOND, 0)
+        todayDate.set(Calendar.AM_PM, Calendar.AM)
+        return todayDate.timeInMillis
+    }
+
+    fun getEndDate(): Long {
+        val todayDate = Calendar.getInstance()
+        todayDate.set(Calendar.HOUR, 11)
+        todayDate.set(Calendar.MINUTE, 59)
+        todayDate.set(Calendar.SECOND, 59)
+        todayDate.set(Calendar.MILLISECOND, 999)
+        todayDate.set(Calendar.AM_PM, Calendar.PM)
+        return todayDate.timeInMillis
+    }
+
 }

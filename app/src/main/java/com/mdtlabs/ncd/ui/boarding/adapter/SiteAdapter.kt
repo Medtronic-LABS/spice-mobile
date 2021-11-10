@@ -30,6 +30,7 @@ class SiteAdapter(
     override fun onBindViewHolder(holder: SiteViewHolder, position: Int) {
        val siteModel = siteList[position]
        holder.binding.tvSiteName.text = siteModel.name
+       holder.binding.tvRole.text = siteModel.role
        if (selectedSiteEntity!=null){
            if (siteModel.id == selectedSiteEntity.id){
                holder.binding.ivChecked.visibility = View.VISIBLE

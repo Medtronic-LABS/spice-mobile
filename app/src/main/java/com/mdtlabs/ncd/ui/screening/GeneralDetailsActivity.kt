@@ -4,24 +4,33 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.RadioGroup
-import com.google.gson.Gson
+import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.ui.home.HomeScreenActivity
+import com.mdtlabs.ncd.ui.screening.viewmodel.GeneralDetailsViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     RadioGroup.OnCheckedChangeListener {
 
     private lateinit var binding: ActivityGeneralDetailsBinding
-    private val siteDetails = SiteDetails()
+
+    private val viewModel: GeneralDetailsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.general_details), false)
+        setMainContentView(binding.root,
+            true,
+            getString(R.string.general_details),
+            true,
+            callbackHome = { handleBackClick() }, callback = { handleBackClick() })
         init()
     }
 
@@ -34,19 +43,41 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding.btnNext.setOnClickListener(this)
         binding.rgCategory.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
+        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+            binding.tvSiteName.text = siteEntity.name
+            viewModel.siteDetail.siteID = siteEntity.id
+        }
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.siteDetailSaved.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                    binding.btnNext.isEnabled = true
+                }
+                ResourceState.SUCCESS -> {
+                    if (resourceState.data != null && resourceState.data) {
+                        val intent = Intent(this, StatsActivity::class.java)
+                        startActivity(intent)
+                    }
+                    binding.btnNext.isEnabled = true
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    binding.btnNext.isEnabled = true
+                }
+            }
+        })
     }
 
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                siteDetails.siteName = binding.tvSiteName.text.toString()
-                val siteDetailsString = Gson().toJson(siteDetails)
-                SecuredPreference.putString(
-                    SecuredPreference.EnvironmentKey.SITE_DETAIL.name,
-                    siteDetailsString
-                )
-                val intent = Intent(this, StatsActivity::class.java)
-                startActivity(intent)
+                viewModel.siteDetail.siteName = binding.tvSiteName.text.toString()
+                binding.btnNext.isEnabled = false
+                viewModel.saveChosenSiteDetails()
             }
         }
     }
@@ -72,15 +103,15 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rgCategory -> {
                 when (radioButton) {
                     R.id.rbCommunity -> {
-                        siteDetails.category = getString(R.string.community)
+                        viewModel.siteDetail.category = getString(R.string.community)
                         showType(true)
                     }
                     R.id.rbClinic -> {
-                        siteDetails.category = getString(R.string.clinic)
+                        viewModel.siteDetail.category = getString(R.string.clinic)
                         showType(false)
                     }
                     R.id.rbPharmacy -> {
-                        siteDetails.category = getString(R.string.pharmacy)
+                        viewModel.siteDetail.category = getString(R.string.pharmacy)
                         showType(false)
                     }
                 }
@@ -88,10 +119,13 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rgType -> {
                 when (radioButton) {
                     R.id.rbCamp -> {
-                        siteDetails.categoryType = getString(R.string.camp)
+                        viewModel.siteDetail.categoryType = getString(R.string.camp)
                     }
                     R.id.rbDoorToDoor -> {
-                        siteDetails.categoryType = getString(R.string.door_to_door)
+                        viewModel.siteDetail.categoryType = getString(R.string.door_to_door)
+                    }
+                    else -> {
+                        viewModel.siteDetail.categoryType = null
                     }
                 }
             }
@@ -111,10 +145,17 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             binding.rgType.visibility = View.VISIBLE
             binding.tvTitleType.visibility = View.VISIBLE
         } else {
+            binding.rgType.clearCheck()
             binding.rgType.visibility = View.GONE
             binding.tvTitleType.visibility = View.GONE
-
-            binding.rgType.clearCheck()
         }
+    }
+
+    private fun handleBackClick() {
+        startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
+    }
+
+    override fun onBackPressed() {
+        handleBackClick()
     }
 }

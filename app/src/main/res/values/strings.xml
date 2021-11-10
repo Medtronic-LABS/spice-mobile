@@ -85,8 +85,12 @@
     <string name="choose_site">Choose Site</string>
     <string name="selected">Selected</string>
     <string name="profile">Profile</string>
+    <string name="offline_login_message">You does not have internet to connect our system.Though you can login offline for offline features.Do you wish to continue?</string>
+    <string name="home_burger">Home Burger</string>
+    <string name="my_activities">My Activities</string>
 
     <string name="label">-</string>
+    <string name="zero_label">0</string>
     <string name="screening_catagory">Screening Category</string>
     <string name="clinic">Clinic</string>
     <string name="camp">Camp</string>
@@ -104,6 +108,7 @@
     <string name="password_toggle">Password Toggle</string>
     <string name="show">Show</string>
     <string name="hide">Hide</string>
+    <string name="facility_referred_to">Facility Referred to</string>
     <string name="close">Close</string>
 
 </resources>

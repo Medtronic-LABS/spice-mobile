@@ -1,27 +1,32 @@
 package com.mdtlabs.ncd.ui.home
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.lifecycle.Observer
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.ChooseSiteDialogueFragment
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
+import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
+import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionListener {
+class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionListener,
+    WorkFlowSelectionListener {
 
     lateinit var binding: ActivityHomeScreenBinding
 
     private val viewModel: HomeViewModel by viewModels()
 
-    var chooseSiteDialogueFragment: ChooseSiteDialogueFragment? = null
+    private var chooseSiteDialogueFragment: ChooseSiteDialogueFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +37,7 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
     }
 
     private fun attachObserver() {
-        viewModel.siteListLiveData.observe(this, Observer { resourceState ->
+        viewModel.siteListLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> showLoading()
                 ResourceState.ERROR -> hideLoading()
@@ -50,7 +55,7 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
                 }
             }
         })
-        viewModel.siteStoredLiveData.observe(this, Observer { status ->
+        viewModel.siteStoredLiveData.observe(this, { status ->
             if (status) {
                 chooseSiteDialogueFragment?.dismiss()
                 applyUserData()
@@ -69,15 +74,27 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
      */
     private fun initializeHomeViews() {
         applyUserData()
-        viewModel.getSiteList()
+        viewModel.getSiteList(true)
         binding.ivProfile.setOnClickListener(this)
+        setAdapterViews()
+    }
+
+    private fun setAdapterViews() {
+        binding.rvActivitiesList.layoutManager = LinearLayoutManager(this)
+        binding.rvActivitiesList.adapter = ActivitiesAdapter(getRoleBasedActivitesList(), this)
+    }
+
+    private fun getRoleBasedActivitesList(): ArrayList<String> {
+        val list = ArrayList<String>()
+        list.add(DefinedParams.Screening)
+        return list
     }
 
     private fun applyUserData() {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             siteEntity.apply {
                 binding.tvTitle.text = name
-                binding.tvRole.text = "-"
+                binding.tvRole.text = role ?: getString(R.string.label)
             }
         }
     }
@@ -106,5 +123,15 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         viewModel.storeSelectedEntity(siteEntity)
     }
 
+    override fun onWorkflowSelected(name: String) {
+        handleWorkFlowSelection(name)
+    }
 
+    private fun handleWorkFlowSelection(name: String) {
+        when (name) {
+            DefinedParams.Screening -> {
+                startActivity(Intent(this, GeneralDetailsActivity::class.java))
+            }
+        }
+    }
 }

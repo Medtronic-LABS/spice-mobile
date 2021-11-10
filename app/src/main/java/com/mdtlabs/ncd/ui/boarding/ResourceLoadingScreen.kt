@@ -35,7 +35,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                 ResourceState.LOADING -> {
                 }
                 ResourceState.SUCCESS -> {
-                    viewModel.getSiteList()
+                    viewModel.getSiteList(true)
                 }
                 ResourceState.ERROR -> {
                 }

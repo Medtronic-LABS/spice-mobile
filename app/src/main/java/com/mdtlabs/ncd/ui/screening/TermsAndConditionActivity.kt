@@ -110,12 +110,14 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnAccept -> {
+                binding.btnAccept.isEnabled = false
                 startActivity(
                     Intent(
                         this@TermsAndConditionActivity,
                         ScreeningFormBuilderActivity::class.java
                     )
                 )
+                binding.btnAccept.isEnabled = true
             }
         }
     }

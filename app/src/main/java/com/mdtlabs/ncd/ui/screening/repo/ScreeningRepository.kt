@@ -1,9 +1,9 @@
 package com.mdtlabs.ncd.ui.screening.repo
 
 import com.mdtlabs.ncd.db.local.RoomHelper
-import com.mdtlabs.ncd.db.tables.ConsentEntity
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.network.ApiHelper
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import javax.inject.Inject
 
 class ScreeningRepository @Inject constructor(
@@ -21,4 +21,11 @@ class ScreeningRepository @Inject constructor(
     suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) = roomHelper.savePatientScreeningInformation(screeningEntity)
 
     suspend fun riskFactorListing() = roomHelper.getRiskFactorEntity()
+
+    suspend fun saveChosenSiteDetail(siteDetail: SiteDetails) =
+        roomHelper.saveChosenSiteDetail(siteDetail)
+
+    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long) =
+        roomHelper.getScreenedPatientCount(startDate, endDate)
+
 }

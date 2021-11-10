@@ -38,6 +38,54 @@
 
         </LinearLayout>
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSiteSelection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_16sdp"
+            android:visibility="gone"
+            app:cardCornerRadius="@dimen/_8sdp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/llFamilyRoot">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/_12ssp">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/labelFacilityChange"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/dmsans_regular"
+                    android:text="@string/facility_referred_to"
+                    android:textColor="@color/charcoal_grey"
+                    android:textSize="@dimen/_14ssp"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/etFacility_change"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_8sdp"
+                    android:background="@drawable/edittext_background"
+                    android:hint="@string/please_select"
+                    android:padding="@dimen/_8sdp"
+                    android:textColor="@color/navy_blue"
+                    android:textColorHint="@color/edittext_stroke"
+                    android:textSize="@dimen/_16ssp"
+                    app:drawableEndCompat="@drawable/ic_spinner_arrow_down"
+                    app:layout_constraintTop_toBottomOf="@+id/labelFacilityChange" />
+
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </com.google.android.material.card.MaterialCardView>
+
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </ScrollView>

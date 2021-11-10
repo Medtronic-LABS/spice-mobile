@@ -1,11 +1,14 @@
 package com.mdtlabs.ncd.db.local
 
+import com.google.gson.Gson
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.dao.LanguageDAO
 import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.tables.*
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import javax.inject.Inject
 
 class RoomHelperImpl @Inject constructor(
@@ -47,8 +50,8 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getConsentHTMLRawString()
     }
 
-    override suspend fun getSiteEntity(): List<SiteEntity> {
-        return metaDataDAO.getSiteEntityList()
+    override suspend fun getSiteEntity(userSite: Boolean): List<SiteEntity> {
+        return metaDataDAO.getSiteEntityList(userSite)
     }
 
     override suspend fun saveSiteList(siteEntity: List<SiteEntity>) {
@@ -60,5 +63,14 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getSelectedSiteEntity(): SiteEntity? {
         return SecuredPreference.getSelectedSiteEntity()
+    }
+
+    override suspend fun saveChosenSiteDetail(siteDetail: SiteDetails) {
+        val siteDetailsString = Gson().toJson(siteDetail)
+        SecuredPreference.putString(SecuredPreference.EnvironmentKey.SITE_DETAIL.name, siteDetailsString)
+    }
+
+    override suspend fun getScreenedPatientCount(startDate: Long, endDate: Long): Long {
+        return screeningDAO.getScreenedPatientCount(startDate,endDate)
     }
 }

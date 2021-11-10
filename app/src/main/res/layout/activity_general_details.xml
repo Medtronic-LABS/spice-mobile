@@ -22,7 +22,7 @@
             android:fontFamily="@font/dmsans_regular"
             android:text="@string/general_details_label"
             android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_12ssp"
+            android:textSize="@dimen/_14ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="RtlSymmetry" />
@@ -36,7 +36,7 @@
             android:fontFamily="@font/dmsans_regular"
             android:text="@string/label"
             android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_12ssp"
+            android:textSize="@dimen/_14ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelGeneralDetails" />
 
@@ -49,7 +49,7 @@
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/screening_catagory"
             android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_12ssp"
+            android:textSize="@dimen/_14ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvSiteName"
             tools:ignore="RtlSymmetry" />
@@ -74,7 +74,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/community"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_12ssp" />
+                android:textSize="@dimen/_14ssp" />
 
             <RadioButton
                 android:id="@+id/rbClinic"
@@ -85,7 +85,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/clinic"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_12ssp" />
+                android:textSize="@dimen/_14ssp" />
 
             <RadioButton
                 android:id="@+id/rbPharmacy"
@@ -96,7 +96,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/pharmacy"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_12ssp" />
+                android:textSize="@dimen/_14ssp" />
 
         </RadioGroup>
 
@@ -110,7 +110,7 @@
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/screening_type"
             android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_12ssp"
+            android:textSize="@dimen/_14ssp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/rgCategory"
@@ -136,7 +136,7 @@
                 android:paddingEnd="@dimen/_24sdp"
                 android:text="@string/camp"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_12ssp"
+                android:textSize="@dimen/_14ssp"
                 tools:ignore="RtlSymmetry" />
 
             <RadioButton
@@ -147,7 +147,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/door_to_door"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_12ssp" />
+                android:textSize="@dimen/_14ssp" />
 
         </RadioGroup>
 
@@ -162,7 +162,7 @@
             android:text="@string/next"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="@dimen/_12ssp"
+            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

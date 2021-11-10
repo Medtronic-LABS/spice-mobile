@@ -23,11 +23,11 @@ class HomeViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRe
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
 
-    fun getSiteList() {
+    fun getSiteList(userSite:Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 siteListLiveData.postLoading()
-                val siteList = onBoardingRepo.getSiteList()
+                val siteList = onBoardingRepo.getSiteList(userSite)
                 siteListLiveData.postSuccess(siteList)
             } catch (e: Exception) {
                 siteListLiveData.postError()

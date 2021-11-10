@@ -26,8 +26,8 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSiteDetails(siteEntity: List<SiteEntity>)
 
-    @Query("SELECT * FROM SiteEntity")
-    suspend fun getSiteEntityList(): List<SiteEntity>
+    @Query("SELECT * FROM SiteEntity Where userSite=:userSite")
+    suspend fun getSiteEntityList(userSite: Boolean): List<SiteEntity>
 
 
 }

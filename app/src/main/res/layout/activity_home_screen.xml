@@ -18,6 +18,18 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
+            <ImageView
+                android:id="@+id/ivHarmBurger"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/home_burger"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_4sdp"
+                android:src="@drawable/ic_harm_burger"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvTitle"
                 android:layout_width="@dimen/_0dp"
@@ -31,7 +43,7 @@
                 android:textColor="@color/navy_blue"
                 android:textSize="@dimen/_16ssp"
                 app:layout_constraintEnd_toStartOf="@+id/ivProfile"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/ivHarmBurger"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -47,7 +59,7 @@
                 android:textSize="@dimen/_14ssp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/ivProfile"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/ivHarmBurger"
                 app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
 
             <ImageView
@@ -55,8 +67,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:contentDescription="@string/profile"
-                android:paddingVertical="@dimen/_4sdp"
                 android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_4sdp"
                 android:src="@drawable/ic_profile"
                 app:layout_constraintBottom_toTopOf="@+id/tvRole"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -65,10 +77,31 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <View
+            android:id="@+id/dividerOne"
             android:layout_width="match_parent"
             android:layout_height="@dimen/_1sdp"
             android:background="@drawable/divider"
             app:layout_constraintTop_toBottomOf="@+id/toolbar" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/labelTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_12sdp"
+            android:fontFamily="@font/dmsans_bold"
+            android:paddingHorizontal="@dimen/_16sdp"
+            android:paddingVertical="@dimen/_8sdp"
+            android:text="@string/my_activities"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_15ssp"
+            app:layout_constraintTop_toBottomOf="@+id/dividerOne" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvActivitiesList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/_8sdp"
+            app:layout_constraintTop_toBottomOf="@+id/labelTitle" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

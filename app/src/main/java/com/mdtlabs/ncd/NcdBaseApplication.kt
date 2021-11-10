@@ -1,22 +1,15 @@
 package com.mdtlabs.ncd
 
 import android.app.Application
-import android.content.ContextWrapper
 import com.mdtlabs.ncd.appextensions.isDebug
 import com.mdtlabs.ncd.appextensions.isNotDebug
-import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.log.CrashReportingTree
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
-import javax.inject.Inject
 
 @HiltAndroidApp
 class NcdBaseApplication : Application() {
-
-    @Inject
-    lateinit var translateLanguage: TranslateLanguage
-
 
     override fun onCreate() {
         super.onCreate()
@@ -42,7 +35,7 @@ class NcdBaseApplication : Application() {
     private fun initPreference() {
         SecuredPreference
             .Builder()
-            .build(packageName,this)
+            .build(packageName, this)
     }
 
 

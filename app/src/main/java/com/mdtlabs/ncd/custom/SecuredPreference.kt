@@ -8,6 +8,8 @@ import androidx.security.crypto.MasterKeys
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.db.tables.SiteEntity
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import java.lang.reflect.Type
 
 
@@ -382,6 +384,22 @@ object SecuredPreference {
         }
     }
 
+    fun getChosenSiteEntity(): SiteDetails? {
+        return try {
+            val siteDetailsString = getString(EnvironmentKey.SITE_DETAIL.name, "")
+            val siteDetails: SiteDetails =
+                Gson().fromJson(siteDetailsString, SiteDetails::class.java)
+            siteDetails
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun getChosenSiteDetailRawString(): String {
+        return getString(EnvironmentKey.SITE_DETAIL.name, "") ?: ""
+    }
+
+
     fun getScreeningEntryRawString(): String? {
         return getString(EnvironmentKey.CURRENT_PATIENT_SCREENING.name)
     }
@@ -400,6 +418,8 @@ object SecuredPreference {
         SITE_DETAIL,
         TOKEN,
         SELECTED_SITE,
+        USERNAME,
+        PASSWORD
     }
 
 }

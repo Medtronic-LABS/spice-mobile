@@ -65,10 +65,23 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             )
                         }
                     }
+                    val accountSiteList = ArrayList<SiteEntity>()
+                    responseBody?.account_sites?.forEach { accountSiteResponse ->
+                        accountSiteResponse.name?.let {
+                            accountSiteList.add(
+                                SiteEntity(
+                                    id = accountSiteResponse._id,
+                                    name = it,
+                                    userSite = false,
+                                )
+                            )
+                        }
+                    }
+                    onBoardingRepo.saveSiteEntities(accountSiteList)
                     val list = ArrayList<SiteEntity>()
                     responseBody?.sites?.forEach { siteResponse ->
                         siteResponse.name?.let {
-                            list.add(SiteEntity(id = siteResponse._id, name = it))
+                            list.add(SiteEntity(id = siteResponse._id, name = it, userSite = true,role = siteResponse.role_name))
                         }
                     }
                     onBoardingRepo.saveSiteEntities(list)
@@ -82,11 +95,11 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
         }
     }
 
-    fun getSiteList() {
+    fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 siteListLiveData.postLoading()
-                val siteList = onBoardingRepo.getSiteList()
+                val siteList = onBoardingRepo.getSiteList(userSite)
                 siteListLiveData.postSuccess(siteList)
             } catch (e: Exception) {
                 siteListLiveData.postError()
@@ -159,8 +172,6 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 onBoardingRepo.storeSelectedSiteEntity(siteEntity)
-                val selectedSite = onBoardingRepo.getSelectedSiteEntity()
-                Timber.d(selectedSite?.name ?: "")
                 siteStoredLiveData.postValue(true)
             } catch (e: Exception) {
                 siteStoredLiveData.postValue(false)

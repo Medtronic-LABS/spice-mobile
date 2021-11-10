@@ -78,6 +78,7 @@
                     android:inputType="textEmailAddress"
                     android:padding="@dimen/_8sdp"
                     android:textColor="@color/navy_blue"
+                    android:textColorHint="@color/edittext_stroke"
                     android:textSize="@dimen/_16ssp" />
 
                 <TextView
@@ -123,6 +124,7 @@
                         android:padding="@dimen/_8sdp"
                         android:tag="@string/hide"
                         android:textColor="@color/navy_blue"
+                        android:textColorHint="@color/edittext_stroke"
                         android:textSize="@dimen/_16ssp"
                         app:layout_constraintEnd_toStartOf="@+id/ivPasswordToggle"
                         app:layout_constraintStart_toStartOf="parent"

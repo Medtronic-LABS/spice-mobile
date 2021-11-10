@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.data.model.LoginResponse
 import com.mdtlabs.ncd.data.model.OptionsModel
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -23,26 +24,54 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRepository) :
     ViewModel() {
 
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
+
+    var noInternetResponse = MutableLiveData<Boolean>()
+
     var loginResponse = MutableLiveData<Resource<LoginResponse>>()
 
     fun doLogin(username: String, password: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                loginResponse.postLoading()
-                val response = onBoardingRepo.doLogin(
-                    LoginRequest(
-                        username, EncryptionUtil.getSecurePassword(password),
-                        OptionsModel()
+                if (connectivityManager.isNetworkAvailable()) {
+                    loginResponse.postLoading()
+                    noInternetResponse.postValue(false)
+                    val response = onBoardingRepo.doLogin(
+                        LoginRequest(
+                            username, EncryptionUtil.getSecurePassword(password),
+                            OptionsModel()
+                        )
                     )
-                )
-                if (response.isSuccessful) {
-                    val loginResponseModel = response.body()
-                    SecuredPreference.putString(SecuredPreference.EnvironmentKey.TOKEN.toString(),loginResponseModel?.token)
-                    loginResponse.postSuccess(loginResponseModel)
+                    if (response.isSuccessful) {
+                        val loginResponseModel = response.body()
+                        SecuredPreference.putString(
+                            SecuredPreference.EnvironmentKey.USERNAME.name,
+                            username
+                        )
+                        SecuredPreference.putString(
+                            SecuredPreference.EnvironmentKey.PASSWORD.name,
+                            EncryptionUtil.getSecurePassword(password)
+                        )
+                        SecuredPreference.putString(
+                            SecuredPreference.EnvironmentKey.TOKEN.name,
+                            loginResponseModel?.token
+                        )
+                        loginResponse.postSuccess(loginResponseModel)
+                    } else {
+                        loginResponse.postError(getErrorMessage(response.errorBody()))
+                    }
                 } else {
-                    loginResponse.postError(getErrorMessage(response.errorBody()))
+                    noInternetResponse.postValue(
+                        (username == SecuredPreference.getString(SecuredPreference.EnvironmentKey.USERNAME.name)
+                                && EncryptionUtil.getSecurePassword(password) == SecuredPreference.getString(
+                            SecuredPreference.EnvironmentKey.PASSWORD.name
+                        ))
+                    )
                 }
             } catch (e: Exception) {
+                e.printStackTrace()
                 loginResponse.postError()
             }
         }

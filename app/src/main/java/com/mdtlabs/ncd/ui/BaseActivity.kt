@@ -7,13 +7,20 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.ActivityBaseBinding
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Base activity for all activity
  */
+@AndroidEntryPoint
 open class BaseActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBaseBinding
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -108,6 +115,16 @@ open class BaseActivity : AppCompatActivity() {
             }
         }
         builder.show()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        connectivityManager.registerConnectionObserver(this)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        connectivityManager.unregisterConnectionObserver(this)
     }
 
 }
