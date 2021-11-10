@@ -4,14 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.Observer
-import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityResourceLoadingScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.boarding.viewmodel.ResourceLoadingViewModel
-import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
+import com.mdtlabs.ncd.ui.home.HomeScreenActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -20,6 +19,8 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private lateinit var binding: ActivityResourceLoadingScreenBinding
 
     private val viewModel: ResourceLoadingViewModel by viewModels()
+
+    var chooseSiteDialogueFragment: ChooseSiteDialogueFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,15 +50,8 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let { siteList ->
                         when {
-                            siteList.size > 1 -> {
-                                ChooseSiteDialogueFragment.newInstance(
-                                    ArrayList(siteList),
-                                    listener = this
-                                )
-                                    .show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
-                            }
                             siteList.isNotEmpty() -> {
-                                viewModel.storeSelectedEntity(siteList[0])
+                                handleSiteList(siteList)
                             }
                             else -> {
                                 showSiteError()
@@ -74,12 +68,25 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         })
 
         viewModel.siteStoredLiveData.observe(this, Observer { status ->
-          if (status){
-              showDashBoard()
-          }else{
-              showSiteError()
-          }
+            if (status) {
+                chooseSiteDialogueFragment?.dismiss()
+                showDashBoard()
+            } else {
+                showSiteError()
+            }
         })
+    }
+
+    private fun handleSiteList(siteList: List<SiteEntity>) {
+        if (siteList.isNotEmpty()) {
+            chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
+                ArrayList(siteList),
+                listener = this
+            )
+            chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
+        } else {
+            viewModel.storeSelectedEntity(siteList[0])
+        }
     }
 
     private fun showSiteError() {
@@ -90,7 +97,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         startAsNewActivity(
             Intent(
                 this@ResourceLoadingScreen,
-                GeneralDetailsActivity::class.java
+                HomeScreenActivity::class.java
             )
         )
     }
