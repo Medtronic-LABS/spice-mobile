@@ -114,5 +114,6 @@
     <string name="hide">Hide</string>
     <string name="facility_referred_to">Facility Referred to</string>
     <string name="close">Close</string>
+    <string name="enter_your_initials">Enter Your Initial</string>
 
 </resources>

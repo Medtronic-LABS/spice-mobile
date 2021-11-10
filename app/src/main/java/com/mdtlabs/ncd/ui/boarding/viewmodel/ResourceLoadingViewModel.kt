@@ -66,6 +66,20 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             )
                         }
                     }
+                    responseBody?.enrollement?.let { enrollment ->
+                        onBoardingRepo.saveConsentEntity(
+                            ConsentEntity(
+                                formType = DefinedParams.Enrolment,
+                                consentHtmlRaw = enrollment.consent
+                            )
+                        )
+                        onBoardingRepo.saveFormEntity(
+                            FormEntity(
+                                formType = DefinedParams.Enrolment,
+                                formString = enrollment.form
+                            )
+                        )
+                    }
                     val accountSiteList = ArrayList<SiteEntity>()
                     responseBody?.account_sites?.forEach { accountSiteResponse ->
                         accountSiteResponse.name?.let {
@@ -82,7 +96,14 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     val list = ArrayList<SiteEntity>()
                     responseBody?.sites?.forEach { siteResponse ->
                         siteResponse.name?.let {
-                            list.add(SiteEntity(id = siteResponse._id, name = it, userSite = true,role = siteResponse.role_name))
+                            list.add(
+                                SiteEntity(
+                                    id = siteResponse._id,
+                                    name = it,
+                                    userSite = true,
+                                    role = siteResponse.role_name
+                                )
+                            )
                         }
                     }
                     onBoardingRepo.saveSiteEntities(list)

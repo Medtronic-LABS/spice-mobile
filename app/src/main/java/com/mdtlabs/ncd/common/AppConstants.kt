@@ -31,5 +31,4 @@ object AppConstants {
             "\n" +
             "</body>\n" +
             "</html>\n"
-    const val FORM_TYPE_SCREENING = "Screening"
 }

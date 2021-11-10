@@ -20,8 +20,8 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertConsentFormHTMLRaw(consentEntity: ConsentEntity)
 
-    @Query("SELECT * FROM ConsentEntity")
-    suspend fun getConsentHTMLRawString(): ConsentEntity
+    @Query("SELECT * FROM ConsentEntity where formType=:formType")
+    suspend fun getConsentHTMLRawString(formType: String): ConsentEntity
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSiteDetails(siteEntity: List<SiteEntity>)

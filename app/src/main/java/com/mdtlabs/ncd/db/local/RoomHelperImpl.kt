@@ -7,7 +7,6 @@ import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.tables.*
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import javax.inject.Inject
 
@@ -46,8 +45,8 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getFormBasedOnType(formType)
     }
 
-    override suspend fun getConsentEntity(): ConsentEntity {
-        return metaDataDAO.getConsentHTMLRawString()
+    override suspend fun getConsentEntity(formType: String): ConsentEntity {
+        return metaDataDAO.getConsentHTMLRawString(formType)
     }
 
     override suspend fun getSiteEntity(userSite: Boolean): List<SiteEntity> {

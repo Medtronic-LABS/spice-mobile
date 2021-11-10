@@ -6,6 +6,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
@@ -16,6 +17,7 @@ import com.mdtlabs.ncd.ui.boarding.ChooseSiteDialogueFragment
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
+import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -87,6 +89,7 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
     private fun getRoleBasedActivitesList(): ArrayList<String> {
         val list = ArrayList<String>()
         list.add(DefinedParams.Screening)
+        list.add(DefinedParams.Enrolment)
         return list
     }
 
@@ -131,6 +134,11 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         when (name) {
             DefinedParams.Screening -> {
                 startActivity(Intent(this, GeneralDetailsActivity::class.java))
+            }
+            DefinedParams.Enrolment -> {
+                val intent = Intent(this,TermsAndConditionActivity::class.java)
+                intent.putExtra(IntentConstants.IntentEnrollment,true)
+                startActivity(intent)
             }
         }
     }

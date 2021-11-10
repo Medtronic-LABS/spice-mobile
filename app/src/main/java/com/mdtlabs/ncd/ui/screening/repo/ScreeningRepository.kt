@@ -14,7 +14,7 @@ class ScreeningRepository @Inject constructor(
 
     suspend fun getFormBasedOnType(formType: String) = roomHelper.getFormEntity(formType)
 
-    suspend fun getConsentHtmlRawString() = roomHelper.getConsentEntity()
+    suspend fun getConsentHtmlRawString(formType: String) = roomHelper.getConsentEntity(formType)
 
     suspend fun getDynamicFormsRemote(workFlow:String) = apiHelper.getDynamicFormsRemote(workFlow)
 

@@ -5,5 +5,6 @@ data class MetaDataResponse(
     val county: ArrayList<CountyResponse>,
     val sites: ArrayList<SiteResponse>,
     val screening: FormResponse,
+    val enrollement:FormResponse,
     val account_sites: ArrayList<SiteResponse>
 )

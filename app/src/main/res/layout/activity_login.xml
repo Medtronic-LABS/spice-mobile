@@ -79,7 +79,7 @@
                     android:padding="@dimen/_8sdp"
                     android:textColor="@color/navy_blue"
                     android:textColorHint="@color/edittext_stroke"
-                    android:textSize="@dimen/_16ssp" />
+                    android:textSize="@dimen/_14ssp" />
 
                 <TextView
                     android:id="@+id/tvUserEmailError"
@@ -125,7 +125,7 @@
                         android:tag="@string/hide"
                         android:textColor="@color/navy_blue"
                         android:textColorHint="@color/edittext_stroke"
-                        android:textSize="@dimen/_16ssp"
+                        android:textSize="@dimen/_14ssp"
                         app:layout_constraintEnd_toStartOf="@+id/ivPasswordToggle"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -217,21 +217,23 @@
                     android:src="@drawable/ic_close_error"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@+id/tvErrorMessage"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
-                    android:layout_width="match_parent"
+                    android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:drawablePadding="@dimen/_8sdp"
                     android:fontFamily="@font/dmsans_regular"
                     android:padding="@dimen/_15sdp"
                     android:text="@string/incorrect_username_password"
                     android:textColor="@color/a_red_error"
-                    android:textSize="@dimen/_16ssp"
+                    android:textSize="@dimen/_14ssp"
                     app:drawableStartCompat="@drawable/ic_info_red"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/ivClose"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>

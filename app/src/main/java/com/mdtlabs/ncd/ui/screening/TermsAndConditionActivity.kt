@@ -8,6 +8,7 @@ import android.view.View
 import android.webkit.*
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -54,6 +55,8 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeView() {
+        viewModel.enrollmentConsent =
+            intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
         binding.termsConditionWebView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
@@ -111,12 +114,16 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         when (view?.id) {
             R.id.btnAccept -> {
                 binding.btnAccept.isEnabled = false
-                startActivity(
-                    Intent(
-                        this@TermsAndConditionActivity,
-                        ScreeningFormBuilderActivity::class.java
+                if (viewModel.enrollmentConsent) {
+
+                } else {
+                    startActivity(
+                        Intent(
+                            this@TermsAndConditionActivity,
+                            ScreeningFormBuilderActivity::class.java
+                        )
                     )
-                )
+                }
                 binding.btnAccept.isEnabled = true
             }
         }
