@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.*
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,7 +52,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         screening.consent.let { consentHTMLRawString ->
                             onBoardingRepo.saveConsentEntity(
                                 ConsentEntity(
-                                    formType = AppConstants.FORM_TYPE_SCREENING,
+                                    formType = DefinedParams.Screening,
                                     consentHtmlRaw = consentHTMLRawString
                                 )
                             )
@@ -59,7 +60,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         screening.form.let { screeningForm ->
                             onBoardingRepo.saveFormEntity(
                                 FormEntity(
-                                    formType = AppConstants.FORM_TYPE_SCREENING,
+                                    formType = DefinedParams.Screening,
                                     formString = screeningForm
                                 )
                             )

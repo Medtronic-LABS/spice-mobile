@@ -11,6 +11,7 @@ import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -51,7 +52,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             getString(R.string.screening),)
         Timber.d(translateLanguage.translate("First Name"))
         formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this)
-        viewModel.fetchWorkFlow(AppConstants.FORM_TYPE_SCREENING)
+        viewModel.fetchWorkFlow(DefinedParams.Screening)
         viewModel.formResponseLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {

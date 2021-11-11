@@ -30,6 +30,7 @@ import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.data.ui.BpModel
+import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
@@ -115,15 +116,35 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.rvMentalHealth.tag = id
-
             binding.rvMentalHealth.layoutManager = LinearLayoutManager(context)
             binding.rvMentalHealth.adapter = optionsList?.let {
-                MentalHealthAdapter(it)
+                MentalHealthAdapter(getUIModel(it), id) { question, option, id ->
+                    processMentalHealthResult(id,question,option)
+                }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
         }
+    }
+
+    private fun processMentalHealthResult(id: String, question: String, option: String) {
+        if (resultHashMap.containsKey(id)){
+            val resultMap = resultHashMap[id] as HashMap<String, String>
+            resultMap[question] = option
+        } else {
+            val map = HashMap<String,String>()
+            map[question] = option
+            resultHashMap[id] = map
+        }
+    }
+
+    private fun getUIModel(optionList: ArrayList<Map<String, Any>>): ArrayList<MentalHealthOption> {
+      val optionListUI = ArrayList<MentalHealthOption>()
+      optionList.forEach {
+          optionListUI.add(MentalHealthOption(map = it))
+      }
+      return optionListUI
     }
 
     private fun createTimeView(serverViewModel: FormLayout) {

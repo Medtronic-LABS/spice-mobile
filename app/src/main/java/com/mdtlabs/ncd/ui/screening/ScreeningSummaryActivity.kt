@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.SecuredPreference.getChosenSiteDetailRawString
@@ -281,7 +280,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     private fun initializeFormSummaryView() {
         formSummaryReporter = FormSummaryReporter(this, binding.llFamilyRoot)
         //viewModel.getRiskEntityList()
-        viewModel.fetchWorkFlow(AppConstants.FORM_TYPE_SCREENING)
+        viewModel.fetchWorkFlow(DefinedParams.Screening)
     }
 
     override fun onClick(view: View?) {

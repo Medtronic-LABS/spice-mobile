@@ -2,17 +2,86 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/_16sdp">
 
     <TextView
         android:id="@+id/tvQuestion"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:fontFamily="@font/dmsans_regular"
-        android:paddingHorizontal="@dimen/_16sdp"
         android:paddingVertical="@dimen/_8sdp"
         android:textColor="@color/charcoal_grey"
         android:textSize="@dimen/_14ssp"
         app:layout_constraintTop_toTopOf="parent" />
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/_9sdp"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvQuestion">
+
+        <TextView
+            android:id="@+id/btnNotAtAll"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/mental_health_button_bg"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_6sdp"
+            android:paddingVertical="@dimen/_8sdp"
+            android:text="@string/not_at_all"
+            android:textColor="@color/mental_health_text_selector"
+            android:textSize="@dimen/_12ssp" />
+
+        <TextView
+            android:id="@+id/btnSeveralDays"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/mental_health_button_bg"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_6sdp"
+            android:paddingVertical="@dimen/_8sdp"
+            android:text="@string/several_days"
+            android:textColor="@color/mental_health_text_selector"
+            android:textSize="@dimen/_12ssp" />
+
+        <TextView
+            android:id="@+id/btnMoreThanHalfDay"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/mental_health_button_bg"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_6sdp"
+            android:paddingVertical="@dimen/_8sdp"
+            android:text="@string/more_than_half_day"
+            android:textColor="@color/mental_health_text_selector"
+            android:textSize="@dimen/_12ssp" />
+
+
+        <TextView
+            android:id="@+id/btnNearlyEveryDay"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/mental_health_button_bg"
+            android:fontFamily="@font/dmsans_regular"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_6sdp"
+            android:paddingVertical="@dimen/_8sdp"
+            android:text="@string/nearly_every_day"
+            android:textColor="@color/mental_health_text_selector"
+            android:textSize="@dimen/_12ssp" />
+
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
