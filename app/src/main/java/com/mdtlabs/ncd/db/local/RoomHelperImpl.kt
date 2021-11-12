@@ -72,4 +72,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getScreenedPatientCount(startDate: Long, endDate: Long): Long {
         return screeningDAO.getScreenedPatientCount(startDate,endDate)
     }
+
+    override suspend fun getAccountSiteList(): List<SiteEntity> {
+        return metaDataDAO.getAccountSiteList()
+    }
 }

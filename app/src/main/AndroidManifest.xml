@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.mdtlabs.ncd">
-
     <!-- Required for foreground services on P+. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -20,6 +19,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
+        <activity android:name=".ui.screening.ScreeningAccountSiteChangeActivity"/>
         <activity android:name=".ui.screening.StatsActivity" />
         <activity android:name=".location.LocationSubscriberSampleActivity" />
         <activity android:name=".ui.screening.TermsAndConditionActivity" />

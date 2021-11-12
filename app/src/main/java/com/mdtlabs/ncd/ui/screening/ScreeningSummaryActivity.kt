@@ -1,11 +1,15 @@
 package com.mdtlabs.ncd.ui.screening
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.AppConstants
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.SecuredPreference.getChosenSiteDetailRawString
@@ -14,10 +18,12 @@ import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.databinding.ActivityScreeningSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.FormSummaryReporter
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -39,7 +45,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(
             binding.root,
             true,
-            getString(R.string.screening_summary))
+            getString(R.string.screening_summary)
+        )
 
         initializeFormSummaryView()
         attachObserver()
@@ -48,6 +55,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun setListeners() {
         binding.btnNext.setOnClickListener(this)
+        binding.etSiteChange.setOnClickListener(this)
     }
 
     private fun attachObserver() {
@@ -73,19 +81,19 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         })
 
         viewModel.screeningLiveDate.observe(this, { resourceState ->
-            when(resourceState.state){
+            when (resourceState.state) {
 
                 ResourceState.LOADING -> {
                     showLoading()
                 }
                 ResourceState.SUCCESS -> {
-                    if (resourceState.data!=null&&resourceState.data) {
-                        startAsNewActivity(
-                            Intent(
-                                this,
-                                StatsActivity::class.java
-                            )
+                    if (resourceState.data != null && resourceState.data) {
+                        val intent = Intent(
+                            this,
+                            StatsActivity::class.java
                         )
+                        intent.putExtra(IntentConstants.IntentStatsFromSummary,true)
+                        startAsNewActivity(intent)
                     }
                 }
                 ResourceState.ERROR -> {
@@ -279,8 +287,16 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun initializeFormSummaryView() {
         formSummaryReporter = FormSummaryReporter(this, binding.llFamilyRoot)
-        //viewModel.getRiskEntityList()
         viewModel.fetchWorkFlow(DefinedParams.Screening)
+        SecuredPreference.getChosenSiteEntity()?.apply {
+            binding.etSiteChange.text = siteName
+            viewModel.siteDetail = SiteDetails(
+                category,
+                categoryType,
+                siteName,
+                siteID
+            )
+        }
     }
 
     override fun onClick(view: View?) {
@@ -288,13 +304,40 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             R.id.btnNext -> {
                 savePatientScreening()
             }
+            R.id.etSiteChange -> {
+                resultLauncher.launch(Intent(this, ScreeningAccountSiteChangeActivity::class.java))
+            }
         }
     }
 
     private fun savePatientScreening() {
         getScreeningEntryRawString()?.let {
-            val screeningEntity = ScreeningEntity(screeningDetails = it, generalDetails = getChosenSiteDetailRawString())
+            val screeningEntity = ScreeningEntity(
+                screeningDetails = it,
+                generalDetails = viewModel.getSavedSiteDetail()?:getChosenSiteDetailRawString()
+            )
             viewModel.savePatientScreeningInformation(screeningEntity)
+        }
+    }
+
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data: Intent? = result.data
+                data?.let { resultIntent ->
+                    processSiteSelection(resultIntent)
+                }
+            }
+        }
+
+    private fun processSiteSelection(resultIntent: Intent) {
+        val siteModel: SiteEntity? =
+            resultIntent.getSerializableExtra(AppConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
+        siteModel ?: return
+        siteModel.apply {
+            binding.etSiteChange.text = name
+            viewModel.siteDetail?.siteName = name
+            viewModel.siteDetail?.siteID = id
         }
     }
 }

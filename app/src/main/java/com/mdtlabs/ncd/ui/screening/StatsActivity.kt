@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityStatsBinding
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -48,6 +49,7 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
      * Method To Initialize Views, Listeners And Other Objects
      */
     private fun initializeGeneralDetailsView() {
+        viewModel.isStatsFromSummary = intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary,false)
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
             binding.tvSiteName.text = siteDetails.siteName
             binding.tvCategory.text = siteDetails.category
@@ -63,6 +65,11 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         viewModel.screenedPatientCount.observe(this, { count ->
             binding.tvPatientScreened.text = count.toString()
         })
+        if (viewModel.isStatsFromSummary){
+            hideBackButton()
+        }else{
+            showBackButton()
+        }
         binding.btnNext.setOnClickListener(this)
     }
 
@@ -71,11 +78,16 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun onBackClicked() {
-        startAsNewActivity(Intent(this, GeneralDetailsActivity::class.java))
+       if (viewModel.isStatsFromSummary){
+           onHomeClicked()
+       }else{
+           super.onBackPressed()
+       }
     }
 
     override fun onBackPressed() {
         onBackClicked()
     }
+
 
 }

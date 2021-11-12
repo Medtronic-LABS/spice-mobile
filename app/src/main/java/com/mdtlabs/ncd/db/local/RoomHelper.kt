@@ -20,4 +20,5 @@ interface RoomHelper {
     suspend fun getSelectedSiteEntity(): SiteEntity?
     suspend fun saveChosenSiteDetail(siteDetail: SiteDetails)
     suspend fun getScreenedPatientCount(startDate: Long, endDate: Long): Long
+    suspend fun getAccountSiteList(): List<SiteEntity>
 }

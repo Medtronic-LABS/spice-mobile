@@ -15,6 +15,7 @@ class StatsViewModel @Inject constructor(private val screeningRepository: Screen
     ViewModel() {
 
     val screenedPatientCount = MutableLiveData<Long>()
+    var isStatsFromSummary: Boolean = false
 
     init {
         getScreenedPatientCount()

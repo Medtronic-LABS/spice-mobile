@@ -15,7 +15,6 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.ChooseSiteDialogueFragment
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
-import com.mdtlabs.ncd.ui.enrollment.PatientListActivity
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
@@ -137,8 +136,8 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
                 startActivity(Intent(this, GeneralDetailsActivity::class.java))
             }
             DefinedParams.Enrolment -> {
-                val intent = Intent(this,TermsAndConditionActivity::class.java)
-                intent.putExtra(IntentConstants.IntentEnrollment,true)
+                val intent = Intent(this, TermsAndConditionActivity::class.java)
+                intent.putExtra(IntentConstants.IntentEnrollment, true)
                 startActivity(intent)
             }
         }

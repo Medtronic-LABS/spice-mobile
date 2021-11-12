@@ -119,8 +119,13 @@ open class BaseActivity : AppCompatActivity() {
     }
 
 
-    fun showNCDErrorDialogue(message: String,isNegativeButtonNeed: Boolean = false,callback: ((isPositiveResult: Boolean) -> Unit)) {
-        val generalErrorDialog = GeneralErrorDialog.newInstance(message, callback, this,isNegativeButtonNeed)
+    fun showNCDErrorDialogue(
+        message: String,
+        isNegativeButtonNeed: Boolean = false,
+        callback: ((isPositiveResult: Boolean) -> Unit)
+    ) {
+        val generalErrorDialog =
+            GeneralErrorDialog.newInstance(message, callback, this, isNegativeButtonNeed)
         generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
 
@@ -132,6 +137,14 @@ open class BaseActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         connectivityManager.unregisterConnectionObserver(this)
+    }
+
+    fun hideBackButton() {
+        binding.ivBack.visibility = View.INVISIBLE
+    }
+
+    fun showBackButton() {
+        binding.ivBack.visibility = View.VISIBLE
     }
 
 }

@@ -14,6 +14,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -29,13 +30,15 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var screeningLiveDate = MutableLiveData<Resource<Boolean>>()
     var list = ArrayList<RiskClassificationModel>()
+    var siteDetail: SiteDetails? = null
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 formResponseLiveData.postLoading()
                 val response = screeningRepository.getFormBasedOnType(formType)
-                val formModel = Gson().fromJson(response.formString, FormResponseRootModel::class.java)
+                val formModel =
+                    Gson().fromJson(response.formString, FormResponseRootModel::class.java)
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
@@ -45,13 +48,13 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
 
     fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) {
         viewModelScope.launch(Dispatchers.IO) {
-             screeningLiveDate.postLoading()
+            screeningLiveDate.postLoading()
             try {
                 screeningRepository.savePatientScreeningInformation(screeningEntity)
-                screeningLiveDate.postValue(Resource(ResourceState.SUCCESS,true))
+                screeningLiveDate.postValue(Resource(ResourceState.SUCCESS, true))
             } catch (e: Exception) {
                 e.printStackTrace()
-                screeningLiveDate.postValue(Resource(ResourceState.SUCCESS,false))
+                screeningLiveDate.postValue(Resource(ResourceState.SUCCESS, false))
             }
         }
     }
@@ -69,6 +72,14 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
                 list.addAll(resultList)
             }
             fetchWorkFlow(DefinedParams.Screening)
+        }
+    }
+
+    fun getSavedSiteDetail(): String? {
+        return try {
+            Gson().toJson(siteDetail)
+        } catch (e: Exception) {
+            null
         }
     }
 

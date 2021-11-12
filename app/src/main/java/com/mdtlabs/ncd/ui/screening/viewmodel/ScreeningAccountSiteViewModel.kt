@@ -1,0 +1,38 @@
+package com.mdtlabs.ncd.ui.screening.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mdtlabs.ncd.appextensions.postLoading
+import com.mdtlabs.ncd.db.tables.SiteEntity
+import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ScreeningAccountSiteViewModel @Inject constructor(private val screeningRepository: ScreeningRepository) :
+    ViewModel() {
+
+    var accountSiteListLiveData = MutableLiveData<Resource<ArrayList<SiteEntity>>>()
+
+    init {
+        fetchAccountSiteList()
+    }
+
+    private fun fetchAccountSiteList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            accountSiteListLiveData.postLoading()
+            try {
+                val accountSiteList = screeningRepository.getAccountSiteList()
+                val siteList = Resource(ResourceState.SUCCESS, ArrayList(accountSiteList))
+                accountSiteListLiveData.postValue(siteList)
+            } catch (e: Exception) {
+                accountSiteListLiveData.postValue(Resource(ResourceState.ERROR))
+            }
+        }
+    }
+}

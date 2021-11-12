@@ -11,7 +11,6 @@ import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.home.HomeScreenActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.GeneralDetailsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -30,7 +29,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             true,
             getString(R.string.general_details),
             true,
-            callbackHome = { handleBackClick() }, callback = { handleBackClick() })
+            callbackHome = { handleHomeClick() })
         init()
     }
 
@@ -58,6 +57,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                     binding.btnNext.isEnabled = true
                 }
                 ResourceState.SUCCESS -> {
+                    hideLoading()
                     if (resourceState.data != null && resourceState.data) {
                         val intent = Intent(this, StatsActivity::class.java)
                         startActivity(intent)
@@ -94,7 +94,6 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         } else {
             true
         }
-
         return categorySelected && typeSelected
     }
 
@@ -151,11 +150,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         }
     }
 
-    private fun handleBackClick() {
-        startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
+    private fun handleHomeClick() {
+        super.onBackPressed()
     }
 
-    override fun onBackPressed() {
-        handleBackClick()
-    }
 }

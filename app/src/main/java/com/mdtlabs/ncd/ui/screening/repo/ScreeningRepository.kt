@@ -28,4 +28,6 @@ class ScreeningRepository @Inject constructor(
     suspend fun getScreenedPatientCount(startDate: Long, endDate: Long) =
         roomHelper.getScreenedPatientCount(startDate, endDate)
 
+    suspend fun getAccountSiteList() = roomHelper.getAccountSiteList()
+
 }

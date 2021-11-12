@@ -29,5 +29,7 @@ interface MetaDataDAO {
     @Query("SELECT * FROM SiteEntity Where userSite=:userSite")
     suspend fun getSiteEntityList(userSite: Boolean): List<SiteEntity>
 
+    @Query("SELECT * FROM SiteEntity")
+    suspend fun getAccountSiteList():List<SiteEntity>
 
 }

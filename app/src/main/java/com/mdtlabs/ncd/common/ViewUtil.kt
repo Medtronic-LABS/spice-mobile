@@ -64,22 +64,22 @@ object ViewUtil {
 
     fun getStartDate(): Long {
         val todayDate = Calendar.getInstance()
-        todayDate.set(Calendar.HOUR, 12)
-        todayDate.set(Calendar.MINUTE, 0)
-        todayDate.set(Calendar.SECOND, 0)
-        todayDate.set(Calendar.MILLISECOND, 0)
-        todayDate.set(Calendar.AM_PM, Calendar.AM)
+        todayDate.set(Calendar.HOUR, todayDate.getActualMinimum(Calendar.HOUR))
+        todayDate.set(Calendar.HOUR_OF_DAY, todayDate.getActualMinimum(Calendar.HOUR_OF_DAY))
+        todayDate.set(Calendar.MINUTE, todayDate.getActualMinimum(Calendar.MINUTE))
+        todayDate.set(Calendar.SECOND, todayDate.getActualMinimum(Calendar.SECOND))
+        todayDate.set(Calendar.MILLISECOND, todayDate.getActualMinimum(Calendar.MILLISECOND))
         return todayDate.timeInMillis
     }
 
     fun getEndDate(): Long {
-        val todayDate = Calendar.getInstance()
-        todayDate.set(Calendar.HOUR, 11)
-        todayDate.set(Calendar.MINUTE, 59)
-        todayDate.set(Calendar.SECOND, 59)
-        todayDate.set(Calendar.MILLISECOND, 999)
-        todayDate.set(Calendar.AM_PM, Calendar.PM)
-        return todayDate.timeInMillis
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR, calendar.getActualMaximum(Calendar.HOUR))
+        calendar.set(Calendar.HOUR_OF_DAY, calendar.getActualMaximum(Calendar.HOUR_OF_DAY))
+        calendar.set(Calendar.MINUTE, calendar.getActualMaximum(Calendar.MINUTE))
+        calendar.set(Calendar.SECOND, calendar.getActualMaximum(Calendar.SECOND))
+        calendar.set(Calendar.MILLISECOND, calendar.getActualMaximum(Calendar.MILLISECOND))
+        return calendar.timeInMillis
     }
 
 }
