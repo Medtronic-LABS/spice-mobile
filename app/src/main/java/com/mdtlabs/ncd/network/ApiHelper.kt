@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.network
 
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
 import retrofit2.Response
 
 interface ApiHelper {
@@ -12,4 +13,5 @@ interface ApiHelper {
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
     suspend fun getMetaData(): Response<MetaDataResponse>
     suspend fun getLabFactor(): Response<RiskFactorResponse>
+    suspend fun getPatients(): Response<ArrayList<PatientModel>>
 }

@@ -115,5 +115,10 @@
     <string name="facility_referred_to">Facility Referred to</string>
     <string name="close">Close</string>
     <string name="enter_your_initials">Enter Your Initial</string>
+    <string name="todo">TODO</string>
+    <string name="no_patients_found">No Patients Found</string>
+    <string name="search_patient">Search Patient</string>
+    <string name="patient">Patient</string>
+    <string name="search">Search</string>
 
 </resources>

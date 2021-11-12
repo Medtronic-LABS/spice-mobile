@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="@dimen/_10sdp"
+    android:layout_marginTop="@dimen/_8sdp"
+    android:background="@drawable/patient_item_bg">
+
+    <ImageView
+        android:id="@+id/ivPatientImg"
+        android:layout_width="@dimen/_60sdp"
+        android:layout_height="@dimen/_60sdp"
+        android:layout_margin="@dimen/_10sdp"
+        android:contentDescription="@string/patient"
+        android:src="@drawable/ic_patient_img"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvPatientName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_6sdp"
+        android:fontFamily="@font/roboto_regular"
+        android:text="Derlene Robertson"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toEndOf="@+id/ivPatientImg"
+        app:layout_constraintTop_toTopOf="@+id/ivPatientImg" />
+
+    <TextView
+        android:id="@+id/tvPatientAge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/roboto_regular"
+        android:text="M /28 yrs"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_12ssp"
+        app:layout_constraintBottom_toTopOf="@+id/tvPatientMentalStatus"
+        app:layout_constraintEnd_toStartOf="@+id/tvPatientId"
+        app:layout_constraintStart_toStartOf="@+id/tvPatientName"
+        app:layout_constraintTop_toBottomOf="@+id/tvPatientName" />
+
+    <TextView
+        android:id="@+id/tvPatientMentalStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/roboto_regular"
+        android:text="HTN, Mental disorder"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14ssp"
+        android:visibility="invisible"
+        app:layout_constraintBottom_toBottomOf="@+id/ivPatientImg"
+        app:layout_constraintStart_toStartOf="@+id/tvPatientName"
+        app:layout_constraintTop_toBottomOf="@+id/tvPatientAge" />
+
+    <TextView
+        android:id="@+id/tvPatientId"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/_14sdp"
+        android:fontFamily="@font/roboto_regular"
+        android:gravity="end"
+        android:text="10003018"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tvPatientAge"
+        app:layout_constraintTop_toTopOf="@+id/tvPatientAge" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,6 +12,7 @@ import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.enrollment.PatientListActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.TermsAndConditionViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -115,6 +116,12 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             R.id.btnAccept -> {
                 binding.btnAccept.isEnabled = false
                 if (viewModel.enrollmentConsent) {
+                    startActivity(
+                        Intent(
+                            this@TermsAndConditionActivity,
+                            PatientListActivity::class.java
+                        )
+                    )
 
                 } else {
                     startActivity(

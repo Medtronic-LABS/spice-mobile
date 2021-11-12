@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <ImageView
+        android:id="@+id/ivBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:contentDescription="@string/arrow_back"
+        android:paddingVertical="@dimen/_11sdp"
+        android:paddingStart="@dimen/_16sdp"
+        android:paddingEnd="@dimen/_12sdp"
+        android:src="@drawable/ic_back_arrow"
+        app:layout_constraintBottom_toBottomOf="@+id/svSearchPatients"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <SearchView
+        android:id="@+id/svSearchPatients"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/_5sdp"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_20sdp"
+        android:background="@drawable/search_view_bg"
+        android:closeIcon="@null"
+        android:focusable="true"
+        android:fontFamily="@font/roboto_regular"
+        android:iconifiedByDefault="false"
+        android:paddingStart="@dimen/_minus5sdp"
+        android:paddingEnd="@dimen/_minus10sdp"
+        android:queryHint="@string/search_patient"
+        android:searchIcon="@drawable/ic_search"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14ssp"
+        android:theme="@style/ThemeOverlay.SearchView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/ivBack"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivSearchIcon"
+        android:layout_width="@dimen/_20sdp"
+        android:layout_height="@dimen/_20sdp"
+        android:layout_marginEnd="@dimen/_12sdp"
+        android:src="@drawable/searchview_bg_selector"
+        app:layout_constraintBottom_toBottomOf="@id/svSearchPatients"
+        app:layout_constraintEnd_toEndOf="@id/svSearchPatients"
+        app:layout_constraintTop_toTopOf="@+id/svSearchPatients"
+        android:contentDescription="@string/search" />
+
+    <View
+        android:id="@+id/vwDivider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/point_five_dp"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:background="@color/edittext_stroke"
+        app:layout_constraintTop_toBottomOf="@+id/svSearchPatients" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPatients"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_5sdp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/vwDivider"
+        tools:listitem="@layout/patient_item" />
+
+    <TextView
+        android:id="@+id/tvNoPatients"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/roboto_regular"
+        android:text="@string/no_patients_found"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14ssp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

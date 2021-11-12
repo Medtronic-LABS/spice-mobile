@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.network
 
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -30,4 +31,7 @@ interface ApiService {
 
     @GET("/meta-data")
     suspend fun getMetaData(): Response<MetaDataResponse>
+
+    @GET("") //todo
+    suspend fun getPatients(): Response<ArrayList<PatientModel>>
 }
