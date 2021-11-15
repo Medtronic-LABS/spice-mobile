@@ -51,4 +51,7 @@ object DefinedParams {
 
     const val Category = "Category"
     const val Type = "Type"
+
+    const val Ward = "Ward"
+    const val Diagnosis = "Diagnosis"
 }

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingHorizontal="@dimen/_16sdp"
+    tools:context=".ui.enrollment.PatientFilterActivity">
+
+    <TextView
+        android:id="@+id/tvTitleWard"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:text="@string/ward"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/spWard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/_8sdp"
+        android:background="@drawable/edittext_background"
+        android:drawableEnd="@drawable/ic_spinner_arrow_down"
+        android:hint="@string/select_wards"
+        android:padding="@dimen/_8sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:textColor="@color/navy_blue"
+        android:textColorHint="@color/edittext_stroke"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvTitleWard" />
+
+    <TextView
+        android:id="@+id/tvTitleDiagnosis"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_22sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:text="@string/diagnosis"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/spWard" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/spDiagnosis"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/_8sdp"
+        android:background="@drawable/edittext_background"
+        android:drawableEnd="@drawable/ic_spinner_arrow_down"
+        android:hint="@string/select_diagnosis"
+        android:padding="@dimen/_8sdp"
+        android:textColor="@color/navy_blue"
+        android:textColorHint="@color/edittext_stroke"
+        android:fontFamily="@font/dmsans_regular"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvTitleDiagnosis" />
+
+    <TextView
+        android:id="@+id/tvTitleSort"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_22sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:text="@string/sort_by"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/spDiagnosis" />
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/cbCvdRisk"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:button="@drawable/checkbox_bg_selector"
+        android:checked="true"
+        android:gravity="center"
+        android:minWidth="@dimen/_0dp"
+        android:minHeight="@dimen/_0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvTitleSort" />
+
+    <TextView
+        android:id="@+id/tvCVDRiskContent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_8sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:text="@string/cvd_risk_level_high_to_low"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toEndOf="@+id/cbCvdRisk"
+        app:layout_constraintTop_toTopOf="@+id/cbCvdRisk" />
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/cbTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:button="@drawable/checkbox_bg_selector"
+        android:checked="true"
+        android:gravity="center"
+        android:minWidth="@dimen/_0dp"
+        android:minHeight="@dimen/_0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/cbCvdRisk" />
+
+    <TextView
+        android:id="@+id/tvTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_8sdp"
+        android:fontFamily="@font/dmsans_regular"
+        android:text="@string/time_since_last_assessment"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toEndOf="@+id/cbTime"
+        app:layout_constraintTop_toTopOf="@+id/cbTime" />
+
+    <TextView
+        android:id="@+id/btnCancel"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_10sdp"
+        android:layout_marginBottom="@dimen/_20sdp"
+        android:background="@drawable/btn_black_stroke_bg"
+        android:fontFamily="@font/dmsans_medium"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_10sdp"
+        android:text="@string/cancel"
+        android:textAllCaps="false"
+        android:textColor="@color/dim_gray"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnApplyFilter"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <TextView
+        android:id="@+id/btnApplyFilter"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_10sdp"
+        android:layout_marginBottom="@dimen/_20sdp"
+        android:background="@drawable/button_cobalt_bg"
+        android:fontFamily="@font/dmsans_medium"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_10sdp"
+        android:text="@string/apply_filter"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/btnCancel" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

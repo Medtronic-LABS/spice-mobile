@@ -120,5 +120,14 @@
     <string name="search_patient">Search Patient</string>
     <string name="patient">Patient</string>
     <string name="search">Search</string>
+    <string name="filter_patient">Filter Patient</string>
+    <string name="ward">Ward</string>
+    <string name="diagnosis">Diagnosis</string>
+    <string name="sort_by">Sort by:</string>
+    <string name="cvd_risk_level_high_to_low">CVD Risk level - High to Low</string>
+    <string name="time_since_last_assessment">Time since last assessment / Medical Review -Long to short</string>
+    <string name="apply_filter">Apply Filter</string>
+    <string name="select_wards">Select Ward(s)</string>
+    <string name="select_diagnosis">Select Diagnosis</string>
 
 </resources>
