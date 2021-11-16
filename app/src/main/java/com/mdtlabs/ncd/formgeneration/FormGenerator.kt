@@ -826,7 +826,12 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
-
+            binding.tvConfirmLbl.visibility = View.GONE
+            binding.separatorView.visibility = View.GONE
+            if (id == DefinedParams.nationalId) {
+                binding.tvConfirmLbl.visibility = View.VISIBLE
+                binding.separatorView.visibility = View.VISIBLE
+            }
             if (title.isNotEmpty()) {
                 binding.tvTitle.text = title
             }

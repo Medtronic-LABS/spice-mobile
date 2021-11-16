@@ -12,10 +12,10 @@
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
+        android:fontFamily="@font/dmsans_medium"
         android:paddingEnd="@dimen/_10sdp"
-        android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_16ssp"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_14ssp"
         tools:ignore="RtlSymmetry" />
 
 
