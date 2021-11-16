@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CardView_Style">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="cardCornerRadius">@dimen/_8sdp</item>
+        <item name="strokeColor">@color/text_bg_color</item>
+        <item name="strokeWidth">@dimen/_1sdp</item>
+    </style>
+</resources>

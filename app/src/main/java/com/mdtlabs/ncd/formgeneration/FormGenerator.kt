@@ -213,10 +213,12 @@ class FormGenerator(
             binding.etSystolicTwo.isEnabled = false
             binding.etDiastolicTwo.isEnabled = false
             binding.etPulseTwo.isEnabled = false
+            binding.separatorRowTwo.isEnabled = false
             binding.tvSnoReadingThree.isEnabled = false
             binding.etSystolicThree.isEnabled = false
             binding.etDiastolicThree.isEnabled = false
             binding.etPulseThree.isEnabled = false
+            binding.separatorRowThree.isEnabled = false
             val list = DefinedParams.getEmptyBpReading()
             resultHashMap[id] = list
             binding.etSystolicOne.addTextChangedListener {
@@ -283,6 +285,7 @@ class FormGenerator(
                 binding.etSystolicTwo.isEnabled = true
                 binding.etDiastolicTwo.isEnabled = true
                 binding.etPulseTwo.isEnabled = true
+                binding.separatorRowTwo.isEnabled = true
             }
         } else if (text == getString(R.string.sno_2)) {
             val systolicReading = binding.etSystolicTwo.text?.toString()
@@ -296,6 +299,7 @@ class FormGenerator(
             }
             if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty() && !pulseReading.isNullOrEmpty()) {
                 binding.tvSnoReadingThree.isEnabled = true
+                binding.separatorRowThree.isEnabled = true
                 binding.etSystolicThree.isEnabled = true
                 binding.etDiastolicThree.isEnabled = true
                 binding.etPulseThree.isEnabled = true

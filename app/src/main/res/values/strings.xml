@@ -2,7 +2,7 @@
     <string name="app_name">NCD-Merger-android</string>
     <string name="loading">loading.....</string>
 
-    // login related strings
+<!--    // login related strings-->
     <string name="logo_description">Medtronic Logo</string>
     <string name="welcome">Welcome</string>
     <string name="login_to_your_account">Login to your account</string>
@@ -16,7 +16,7 @@
     <string name="email_cannot_be_empty">Email cannot be empty.</string>
     <string name="password_cannot_be_empty">Password cannot be empty.</string>
     <string name="email_invalid">Please enter a valid email.</string>
-    // forgotPassword related strings
+<!--    // forgotPassword related strings-->
     <string name="fp_forgotPassword">Forgot Password</string>
     <string name="fp_submit">Submit</string>
     <string name="fp_login">Go to login page</string>
@@ -114,6 +114,7 @@
     <string name="hide">Hide</string>
     <string name="facility_referred_to">Facility Referred to</string>
     <string name="close">Close</string>
+
     <string name="enter_your_initials">Enter Your Initial</string>
     <string name="todo">TODO</string>
     <string name="no_patients_found">No Patients Found</string>
@@ -130,4 +131,18 @@
     <string name="select_wards">Select Ward(s)</string>
     <string name="select_diagnosis">Select Diagnosis</string>
 
+    <string name="bp_hypertension_question">Have you been diagnosed with High Blood Pressure or Hypertension before?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="blood_pressure_instructions">Blood Pressure Instructions</string>
+    <string name="sys">Sys</string>
+    <string name="dis">Dia</string>
+    <string name="reading_nno">Reading\nNo.</string>
+    <string name="systolic_mmhg">Systolic\n(mmHg)</string>
+    <string name="diastolic_mmhg">Diastolic\n(mmHg)</string>
+    <string name="pulse_n_bpm">Pulse\n(BPM)</string>
+    <string name="string_1">1</string>
+    <string name="string_2">2</string>
+    <string name="string_3">3</string>
+    <string name="separator_character">/</string>
 </resources>
