@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
@@ -97,7 +98,8 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             siteEntity.apply {
                 binding.tvTitle.text = name
-                binding.tvRole.text = role ?: getString(R.string.label)
+                binding.tvRole.text =
+                    StringConverter.getRoleReadableName(role) ?: getString(R.string.label)
             }
         }
     }

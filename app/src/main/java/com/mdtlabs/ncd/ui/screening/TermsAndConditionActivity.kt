@@ -56,8 +56,12 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeView() {
-        viewModel.enrollmentConsent =
-            intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
+        viewModel.enrollmentConsent = intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
+        if (viewModel.enrollmentConsent){
+            binding.etUserInitial.visibility = View.VISIBLE
+        }else{
+            binding.etUserInitial.visibility = View.GONE
+        }
         binding.termsConditionWebView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView?,

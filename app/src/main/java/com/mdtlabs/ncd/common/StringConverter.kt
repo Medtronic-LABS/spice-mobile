@@ -2,6 +2,8 @@ package com.mdtlabs.ncd.common
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.common.RoleName.HEALTH_SCREENER
+import com.mdtlabs.ncd.common.RoleName.HEALTH_SCREENER_LABEL
 import com.mdtlabs.ncd.data.model.ErrorResponse
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
@@ -59,5 +61,12 @@ object StringConverter {
             return null
         }
         return null
+    }
+
+    fun getRoleReadableName(role:String?): String? {
+        return when(role){
+            HEALTH_SCREENER -> HEALTH_SCREENER_LABEL
+            else -> role
+        }
     }
 }

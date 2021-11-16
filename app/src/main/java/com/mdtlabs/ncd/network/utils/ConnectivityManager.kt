@@ -28,7 +28,7 @@ constructor(
     }
 
     fun isNetworkAvailable(): Boolean {
-        return isNetworkAvailable.value ?: false
+        return connectionLiveData.value ?: false
     }
 
 }
