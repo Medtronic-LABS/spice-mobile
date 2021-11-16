@@ -73,6 +73,7 @@
         android:background="@drawable/edittext_background"
         android:hint="@string/enter_the_age"
         android:inputType="number"
+        android:digits="0123456789"
         android:textColorHint="@color/edittext_stroke"
         android:paddingHorizontal="@dimen/_12sdp"
         android:paddingVertical="@dimen/_10sdp"

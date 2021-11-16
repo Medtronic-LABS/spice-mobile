@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.widget.AppCompatButton
+import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.forEach
@@ -119,7 +120,7 @@ class FormGenerator(
             binding.rvMentalHealth.layoutManager = LinearLayoutManager(context)
             binding.rvMentalHealth.adapter = optionsList?.let {
                 MentalHealthAdapter(getUIModel(it), id) { question, option, id ->
-                    processMentalHealthResult(id,question,option)
+                    processMentalHealthResult(id, question, option)
                 }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -129,22 +130,22 @@ class FormGenerator(
     }
 
     private fun processMentalHealthResult(id: String, question: String, option: String) {
-        if (resultHashMap.containsKey(id)){
+        if (resultHashMap.containsKey(id)) {
             val resultMap = resultHashMap[id] as HashMap<String, String>
             resultMap[question] = option
         } else {
-            val map = HashMap<String,String>()
+            val map = HashMap<String, String>()
             map[question] = option
             resultHashMap[id] = map
         }
     }
 
     private fun getUIModel(optionList: ArrayList<Map<String, Any>>): ArrayList<MentalHealthOption> {
-      val optionListUI = ArrayList<MentalHealthOption>()
-      optionList.forEach {
-          optionListUI.add(MentalHealthOption(map = it))
-      }
-      return optionListUI
+        val optionListUI = ArrayList<MentalHealthOption>()
+        optionList.forEach {
+            optionListUI.add(MentalHealthOption(map = it))
+        }
+        return optionListUI
     }
 
     private fun createTimeView(serverViewModel: FormLayout) {
@@ -631,7 +632,7 @@ class FormGenerator(
             binding.tvErrorMessage.tag = id + errorSuffix
 
             binding.actualHolder.setOnClickListener {
-                openDatePicker(serverViewModel, binding.etDateOfBirth)
+                openDatePicker(serverViewModel, binding.etDateOfBirth, binding.etAgeInYears)
             }
 
             binding.etAgeInYears.addTextChangedListener { editable ->
@@ -641,6 +642,8 @@ class FormGenerator(
                 } else {
                     addOrUpdateMapValue(id, editable.toString(), DefinedParams.AgeInYears)
                     setConditionalVisibility(serverViewModel, editable.toString())
+                    binding.etDateOfBirth.text =
+                        convertAgeToDate(binding.etAgeInYears.text.toString().toInt())
                 }
             }
 
@@ -1014,8 +1017,47 @@ class FormGenerator(
         return parentLayout.findViewWithTag(family)
     }
 
-    private fun openDatePicker(serverViewModel: FormLayout, userInput: AppCompatTextView) {
-        serverViewModel.apply {
+
+    private fun convertAgeToDate(age: Int): String {
+        val format1 = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.YEAR, -age)
+
+        return format1.format(cal.time)
+    }
+
+    private fun getAge(dateOfBirth: String): String {
+        var year = 0
+        try {
+            val sdf = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+            val date = Calendar.getInstance()
+            val today = Calendar.getInstance()
+
+            date.time = sdf.parse(dateOfBirth)
+
+            year = today.get(Calendar.YEAR) - date.get(Calendar.YEAR)
+
+            if ((date.get(Calendar.MONTH) > today.get(Calendar.MONTH)) ||
+                (date.get(Calendar.MONTH) == today.get(Calendar.MONTH)
+                        && date.get(Calendar.DATE) > today.get(Calendar.DATE))
+            ) {
+                year--
+            }
+        } catch (ex: java.lang.Exception) {
+
+        } finally {
+
+        }
+
+        return if (year > 0) year.toString() else "0"
+    }
+
+    private fun openDatePicker(
+        serverViewModel: FormLayout,
+        userInput: AppCompatTextView,
+        ageView: AppCompatEditText? = null
+    ) {
+        var date = serverViewModel.run {
             showDatePicker(
                 context = context,
                 disableFutureDate = disableFutureDate ?: false,
@@ -1023,6 +1065,8 @@ class FormGenerator(
                 maxDate = maxDate
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
+
+                ageView?.setText(getAge(stringDate))
                 val defaultFormat = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
                 val date = defaultFormat.parse(stringDate)
                 date?.let {
@@ -1033,6 +1077,7 @@ class FormGenerator(
                 }
             }
         }
+        Timber.i("Date $date")
     }
 
     @SuppressWarnings("unchecked")
