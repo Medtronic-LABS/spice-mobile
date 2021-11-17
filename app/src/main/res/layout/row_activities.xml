@@ -22,7 +22,7 @@
         android:fontFamily="@font/dmsans_medium"
         android:gravity="center"
         android:paddingHorizontal="@dimen/_8sdp"
-        android:paddingVertical="@dimen/_24sdp"
+        android:paddingVertical="@dimen/_16sdp"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_16ssp" />
 

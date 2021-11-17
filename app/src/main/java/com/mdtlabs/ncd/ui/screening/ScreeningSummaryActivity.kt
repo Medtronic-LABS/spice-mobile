@@ -17,7 +17,6 @@ import com.mdtlabs.ncd.custom.SecuredPreference.getScreeningEntryRawString
 import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.databinding.ActivityScreeningSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
-import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.FormSummaryReporter
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -311,12 +310,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun savePatientScreening() {
-        getScreeningEntryRawString()?.let {
-            val screeningEntity = ScreeningEntity(
-                screeningDetails = it,
-                generalDetails = viewModel.getSavedSiteDetail()?:getChosenSiteDetailRawString()
-            )
-            viewModel.savePatientScreeningInformation(screeningEntity)
+        getScreeningEntryRawString()?.let { screeningRawSring ->
+            viewModel.savePatientScreeningInformation(screeningRawSring,viewModel.getSavedSiteDetail()?:getChosenSiteDetailRawString())
         }
     }
 

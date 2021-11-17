@@ -7,5 +7,6 @@ data class LoginResponse(
     val last_name: String?,
     val is_active: Boolean,
     val is_blocked: Boolean,
-    val token: String
+    val token: String,
+    val _id: String
 )

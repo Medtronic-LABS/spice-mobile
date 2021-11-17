@@ -14,22 +14,22 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFormEntries(formEntity: FormEntity)
 
-    @Query("SELECT * FROM FormEntity where formType=:formType")
-    suspend fun getFormBasedOnType(formType: String): FormEntity
+    @Query("SELECT * FROM FormEntity where formType=:formType AND userId=:userId")
+    suspend fun getFormBasedOnType(formType: String, userId: String): FormEntity
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertConsentFormHTMLRaw(consentEntity: ConsentEntity)
 
-    @Query("SELECT * FROM ConsentEntity where formType=:formType")
-    suspend fun getConsentHTMLRawString(formType: String): ConsentEntity
+    @Query("SELECT * FROM ConsentEntity where formType=:formType AND userId=:userId")
+    suspend fun getConsentHTMLRawString(formType: String, userId: String): ConsentEntity
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSiteDetails(siteEntity: List<SiteEntity>)
 
-    @Query("SELECT * FROM SiteEntity Where userSite=:userSite")
-    suspend fun getSiteEntityList(userSite: Boolean): List<SiteEntity>
+    @Query("SELECT * FROM SiteEntity Where userSite=:userSite AND userId=:userId")
+    suspend fun getSiteEntityList(userSite: Boolean, userId: String): List<SiteEntity>
 
-    @Query("SELECT * FROM SiteEntity")
-    suspend fun getAccountSiteList():List<SiteEntity>
+    @Query("SELECT * FROM SiteEntity Where userId=:userId")
+    suspend fun getAccountSiteList(userId: String): List<SiteEntity>
 
 }

@@ -52,7 +52,7 @@ open class BaseActivity : AppCompatActivity() {
         isToolbarVisible: Boolean = false,
         title: String? = null,
         isHomeVisible: Boolean = false,
-        isBackVisible: Boolean = false,
+        isBackVisible: Boolean = true,
         callback: (() -> Unit?)? = null,
         callbackHome: (() -> Unit?)? = null
     ) {
@@ -68,12 +68,12 @@ open class BaseActivity : AppCompatActivity() {
         if (isHomeVisible) {
             binding.ivHome.visibility = View.VISIBLE
         } else {
-            binding.ivHome.visibility = View.GONE
+            binding.ivHome.visibility = View.INVISIBLE
         }
         if (isBackVisible) {
             binding.ivBack.visibility = View.VISIBLE
         } else {
-            binding.ivBack.visibility = View.GONE
+            binding.ivBack.visibility = View.INVISIBLE
         }
         binding.ivBack.setOnClickListener {
             if (callback != null)

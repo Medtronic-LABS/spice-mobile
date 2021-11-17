@@ -71,7 +71,7 @@
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/community"
-                android:textColor="@color/navy_blue"
+                android:textColor="@color/radio_button_text_selector"
                 android:textSize="@dimen/_16ssp" />
 
             <RadioButton
@@ -82,7 +82,7 @@
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/clinic"
-                android:textColor="@color/navy_blue"
+                android:textColor="@color/radio_button_text_selector"
                 android:textSize="@dimen/_16ssp" />
 
         </RadioGroup>
@@ -101,7 +101,7 @@
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/pharmacy"
-                android:textColor="@color/navy_blue"
+                android:textColor="@color/radio_button_text_selector"
                 android:textSize="@dimen/_16ssp" />
         </RadioGroup>
 
@@ -138,7 +138,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:paddingEnd="@dimen/_24sdp"
                 android:text="@string/camp"
-                android:textColor="@color/navy_blue"
+                android:textColor="@color/radio_button_text_selector"
                 android:textSize="@dimen/_16ssp"
                 tools:ignore="RtlSymmetry" />
 
@@ -149,7 +149,7 @@
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/door_to_door"
-                android:textColor="@color/navy_blue"
+                android:textColor="@color/radio_button_text_selector"
                 android:textSize="@dimen/_16ssp" />
 
         </RadioGroup>

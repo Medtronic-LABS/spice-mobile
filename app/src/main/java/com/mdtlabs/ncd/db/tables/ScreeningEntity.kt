@@ -10,5 +10,6 @@ data class ScreeningEntity(
     var screeningDetails: String,
     var generalDetails: String,
     var uploadStatus: Boolean = false,
-    var createdAt: Long = System.currentTimeMillis()
+    var createdAt: Long = System.currentTimeMillis(),
+    var userId:String
 )

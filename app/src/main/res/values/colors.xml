@@ -43,4 +43,6 @@
     <color name="TextColor2">#E8E8E7</color>
     <!--    10% opacity Applied Colors-->
     <color name="Background_Color1">#1AEB956A</color>
+    <color name="ncd_accent">#EB956A</color>
+
 </resources>

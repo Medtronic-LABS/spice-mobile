@@ -43,7 +43,7 @@ class ActivitiesAdapter(
         holder.binding.tvTitle.setTextColor(getResourceActivityTextColor(model, holder.context))
         holder.binding.ivActivity.setImageDrawable(getResourceActivityId(model, holder.context))
         holder.binding.root.background = getBackground(model, holder.context)
-        holder.binding.tvTitle.setOnClickListener {
+        holder.binding.root.setOnClickListener {
             listener.onWorkflowSelected(model)
         }
     }

@@ -46,6 +46,9 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                     )
                     if (response.isSuccessful) {
                         val loginResponseModel = response.body()
+                        loginResponseModel?.let { userResponse ->
+                            SecuredPreference.putUserResponse(userResponse)
+                        }
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.USERNAME.name,
                             username

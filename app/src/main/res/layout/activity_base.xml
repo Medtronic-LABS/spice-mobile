@@ -34,11 +34,12 @@
             android:id="@+id/titleToolbar"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            android:ellipsize="end"
+            android:fontFamily="@font/dmsans_bold"
             android:gravity="center"
             android:paddingVertical="@dimen/_11sdp"
             android:textColor="@color/cobalt_blue"
-            android:textSize="@dimen/_20ssp"
+            android:textSize="@dimen/_16ssp"
             app:layout_constraintEnd_toStartOf="@+id/ivHome"
             app:layout_constraintStart_toEndOf="@+id/ivBack"
             app:layout_constraintTop_toTopOf="parent" />
@@ -46,13 +47,14 @@
         <ImageView
             android:id="@+id/ivHome"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_0dp"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="@dimen/_11sdp"
             android:contentDescription="@string/arrow_home"
-            android:layout_marginEnd="@dimen/_12sdp"
+            android:paddingStart="@dimen/_16sdp"
+            android:paddingEnd="@dimen/_12sdp"
             android:src="@drawable/ic_home_img"
-
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/titleToolbar"
             app:layout_constraintTop_toTopOf="parent" />

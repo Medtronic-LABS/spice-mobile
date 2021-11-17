@@ -41,16 +41,16 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.insertConsentFormHTMLRaw(consentEntity)
     }
 
-    override suspend fun getFormEntity(formType: String): FormEntity {
-        return metaDataDAO.getFormBasedOnType(formType)
+    override suspend fun getFormEntity(formType: String, userId: String): FormEntity {
+        return metaDataDAO.getFormBasedOnType(formType,userId)
     }
 
-    override suspend fun getConsentEntity(formType: String): ConsentEntity {
-        return metaDataDAO.getConsentHTMLRawString(formType)
+    override suspend fun getConsentEntity(formType: String, userId: String): ConsentEntity {
+        return metaDataDAO.getConsentHTMLRawString(formType,userId)
     }
 
-    override suspend fun getSiteEntity(userSite: Boolean): List<SiteEntity> {
-        return metaDataDAO.getSiteEntityList(userSite)
+    override suspend fun getSiteEntity(userSite: Boolean, userId: String): List<SiteEntity> {
+        return metaDataDAO.getSiteEntityList(userSite,userId)
     }
 
     override suspend fun saveSiteList(siteEntity: List<SiteEntity>) {
@@ -69,11 +69,11 @@ class RoomHelperImpl @Inject constructor(
         SecuredPreference.putString(SecuredPreference.EnvironmentKey.SITE_DETAIL.name, siteDetailsString)
     }
 
-    override suspend fun getScreenedPatientCount(startDate: Long, endDate: Long): Long {
-        return screeningDAO.getScreenedPatientCount(startDate,endDate)
+    override suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String): Long {
+        return screeningDAO.getScreenedPatientCount(startDate,endDate,userId)
     }
 
-    override suspend fun getAccountSiteList(): List<SiteEntity> {
-        return metaDataDAO.getAccountSiteList()
+    override suspend fun getAccountSiteList(userId: String): List<SiteEntity> {
+        return metaDataDAO.getAccountSiteList(userId)
     }
 }

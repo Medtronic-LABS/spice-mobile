@@ -7,8 +7,8 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.data.model.LoginResponse
 import com.mdtlabs.ncd.db.tables.SiteEntity
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import java.lang.reflect.Type
 
@@ -412,6 +412,18 @@ object SecuredPreference {
         return getBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name)
     }
 
+     fun putUserResponse(loginResponse: LoginResponse) {
+        val loginResponseString = Gson().toJson(loginResponse)
+        putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
+    }
+
+    fun getUserId(): String {
+        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
+        val type: Type = object : TypeToken<LoginResponse>() {}.type
+        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
+        return usersResponse._id
+    }
+
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
@@ -419,7 +431,8 @@ object SecuredPreference {
         TOKEN,
         SELECTED_SITE,
         USERNAME,
-        PASSWORD
+        PASSWORD,
+        USER_RESPONSE
     }
 
 }

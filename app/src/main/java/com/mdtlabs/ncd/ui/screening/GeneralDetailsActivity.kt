@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.RadioGroup
 import androidx.activity.viewModels
+import androidx.core.content.res.ResourcesCompat
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -26,9 +27,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         super.onCreate(savedInstanceState)
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
         setMainContentView(binding.root,
-            true,getString(R.string.general_details),
-            isHomeVisible = true,
+            true, getString(R.string.general_details),
             isBackVisible = false,
+            isHomeVisible = true,
             callbackHome = { handleHomeClick() })
         init()
     }
@@ -60,7 +61,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     if (resourceState.data != null && resourceState.data) {
-                        val intent = Intent(this, StatsActivity::class.java)
+                        val intent = Intent(this, TermsAndConditionActivity::class.java)
                         startActivity(intent)
                     }
                     binding.btnNext.isEnabled = true
@@ -114,10 +115,12 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rgCategoryRow1 -> {
                 when (radioButton) {
                     R.id.rbCommunity -> {
+                        changeRadioGroupTypeFace(R.id.rbCommunity)
                         viewModel.siteDetail.category = getString(R.string.community)
                         showType(true)
                     }
                     R.id.rbClinic -> {
+                        changeRadioGroupTypeFace(R.id.rbClinic)
                         viewModel.siteDetail.category = getString(R.string.clinic)
                         showType(false)
                     }
@@ -126,6 +129,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rgCategoryRow2 -> {
                 when (radioButton) {
                     R.id.rbPharmacy -> {
+                        changeRadioGroupTypeFace(R.id.rbPharmacy)
                         viewModel.siteDetail.category = getString(R.string.pharmacy)
                         showType(false)
                     }
@@ -134,12 +138,16 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rgType -> {
                 when (radioButton) {
                     R.id.rbCamp -> {
+                        changeTypeRadioGroup(R.id.rbCamp)
                         viewModel.siteDetail.categoryType = getString(R.string.camp)
                     }
                     R.id.rbDoorToDoor -> {
+                        changeTypeRadioGroup(R.id.rbDoorToDoor)
                         viewModel.siteDetail.categoryType = getString(R.string.door_to_door)
                     }
                     else -> {
+                        binding.rbCamp.typeface = ResourcesCompat.getFont(this,R.font.dmsans_regular)
+                        binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this,R.font.dmsans_regular)
                         viewModel.siteDetail.categoryType = null
                     }
                 }
@@ -149,6 +157,39 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         val fieldsAreValidated = validateToEnableNext()
         binding.btnNext.isEnabled = fieldsAreValidated
 
+    }
+
+    private fun changeTypeRadioGroup(typeRadioButtonId: Int) {
+        when (typeRadioButtonId) {
+            R.id.rbCamp -> {
+                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+            }
+            R.id.rbDoorToDoor -> {
+                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+            }
+        }
+    }
+
+    private fun changeRadioGroupTypeFace(radioButtonId: Int) {
+        when (radioButtonId) {
+            R.id.rbCommunity -> {
+                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+            }
+            R.id.rbClinic -> {
+                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+            }
+            R.id.rbPharmacy -> {
+                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+            }
+        }
     }
 
 

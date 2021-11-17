@@ -12,9 +12,9 @@ class ScreeningRepository @Inject constructor(
 ) {
 
 
-    suspend fun getFormBasedOnType(formType: String) = roomHelper.getFormEntity(formType)
+    suspend fun getFormBasedOnType(formType: String, userId: String) = roomHelper.getFormEntity(formType,userId)
 
-    suspend fun getConsentHtmlRawString(formType: String) = roomHelper.getConsentEntity(formType)
+    suspend fun getConsentHtmlRawString(formType: String, userId: String) = roomHelper.getConsentEntity(formType,userId)
 
     suspend fun getDynamicFormsRemote(workFlow:String) = apiHelper.getDynamicFormsRemote(workFlow)
 
@@ -25,9 +25,9 @@ class ScreeningRepository @Inject constructor(
     suspend fun saveChosenSiteDetail(siteDetail: SiteDetails) =
         roomHelper.saveChosenSiteDetail(siteDetail)
 
-    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long) =
-        roomHelper.getScreenedPatientCount(startDate, endDate)
+    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String) =
+        roomHelper.getScreenedPatientCount(startDate, endDate,userId)
 
-    suspend fun getAccountSiteList() = roomHelper.getAccountSiteList()
+    suspend fun getAccountSiteList(userId: String) = roomHelper.getAccountSiteList(userId)
 
 }

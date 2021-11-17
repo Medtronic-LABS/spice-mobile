@@ -2,7 +2,7 @@
     <string name="app_name">NCD-Merger-android</string>
     <string name="loading">loading.....</string>
 
-<!--    // login related strings-->
+    <!--    // login related strings-->
     <string name="logo_description">Medtronic Logo</string>
     <string name="welcome">Welcome</string>
     <string name="login_to_your_account">Login to your account</string>
@@ -16,7 +16,7 @@
     <string name="email_cannot_be_empty">Email cannot be empty.</string>
     <string name="password_cannot_be_empty">Password cannot be empty.</string>
     <string name="email_invalid">Please enter a valid email.</string>
-<!--    // forgotPassword related strings-->
+    <!--    // forgotPassword related strings-->
     <string name="fp_forgotPassword">Forgot Password</string>
     <string name="fp_submit">Submit</string>
     <string name="fp_login">Go to login page</string>
@@ -102,7 +102,7 @@
     <string name="door_to_door">Door to Door</string>
     <string name="screen_patient">Screen Patient</string>
     <string name="type">Type</string>
-    <string name="today_s_stats">Today\'s Stats</string>
+    <string name="today_s_stats">Today’s Screening Stats</string>
     <string name="patient_screened">Patient Screened</string>
     <string name="eligible_patient">Eligible Patient</string>
     <string name="no_location_text">No current location</string>
@@ -131,6 +131,11 @@
     <string name="apply_filter">Apply Filter</string>
     <string name="select_wards">Select Ward(s)</string>
     <string name="select_diagnosis">Select Diagnosis</string>
+    <string name="people_screened">People Screened</string>
+    <string name="people_referred">People Referred</string>
+    <string name="screening_patient_will_linked_under_site">Screening patients will be linked under the site:</string>
+    <string name="screening_category">Screening Category</string>
+    <string name="screen_next_patient">Screen Next Patient</string>
 
     <string name="bp_hypertension_question">Have you been diagnosed with High Blood Pressure or Hypertension before?</string>
     <string name="yes">Yes</string>

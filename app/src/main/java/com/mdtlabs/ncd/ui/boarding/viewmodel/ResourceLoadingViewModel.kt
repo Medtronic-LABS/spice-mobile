@@ -8,9 +8,9 @@ import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
-import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.TranslateLanguage
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -50,18 +50,19 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     val responseBody = response.body()
                     responseBody?.screening?.let { screening ->
                         screening.consent.let { consentHTMLRawString ->
-                            onBoardingRepo.saveConsentEntity(
-                                ConsentEntity(
-                                    formType = DefinedParams.Screening,
-                                    consentHtmlRaw = consentHTMLRawString
-                                )
+                            val consentEntity = ConsentEntity(
+                                formType = DefinedParams.Screening,
+                                consentHtmlRaw = consentHTMLRawString,
+                                userId = SecuredPreference.getUserId()
                             )
+                            onBoardingRepo.saveConsentEntity(consentEntity)
                         }
                         screening.form.let { screeningForm ->
                             onBoardingRepo.saveFormEntity(
                                 FormEntity(
                                     formType = DefinedParams.Screening,
-                                    formString = screeningForm
+                                    formString = screeningForm,
+                                    userId = SecuredPreference.getUserId()
                                 )
                             )
                         }
@@ -70,13 +71,15 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.saveConsentEntity(
                             ConsentEntity(
                                 formType = DefinedParams.Enrolment,
-                                consentHtmlRaw = enrollment.consent
+                                consentHtmlRaw = enrollment.consent,
+                                userId = SecuredPreference.getUserId()
                             )
                         )
                         onBoardingRepo.saveFormEntity(
                             FormEntity(
                                 formType = DefinedParams.Enrolment,
-                                formString = enrollment.form
+                                formString = enrollment.form,
+                                userId = SecuredPreference.getUserId()
                             )
                         )
                     }
@@ -88,6 +91,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     id = accountSiteResponse._id,
                                     name = it,
                                     userSite = false,
+                                    userId = SecuredPreference.getUserId()
                                 )
                             )
                         }
@@ -101,7 +105,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     id = siteResponse._id,
                                     name = it,
                                     userSite = true,
-                                    role = siteResponse.role_name
+                                    role = siteResponse.role_name,
+                                    userId = SecuredPreference.getUserId()
                                 )
                             )
                         }
@@ -112,6 +117,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     metaDataComplete.postError()
                 }
             } catch (e: Exception) {
+                e.printStackTrace()
                 metaDataComplete.postError()
             }
         }
@@ -121,7 +127,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 siteListLiveData.postLoading()
-                val siteList = onBoardingRepo.getSiteList(userSite)
+                val siteList = onBoardingRepo.getSiteList(userSite, SecuredPreference.getUserId())
                 siteListLiveData.postSuccess(siteList)
             } catch (e: Exception) {
                 siteListLiveData.postError()

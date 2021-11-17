@@ -7,7 +7,7 @@ import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.databinding.ActivityStatsBinding
+import com.mdtlabs.ncd.databinding.ActivityScreeningStatsBinding
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.home.HomeScreenActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.StatsViewModel
@@ -16,14 +16,13 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class StatsActivity : BaseActivity(), View.OnClickListener {
 
-    lateinit var binding: ActivityStatsBinding
+    lateinit var binding: ActivityScreeningStatsBinding
 
     private val viewModel: StatsViewModel by viewModels()
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityStatsBinding.inflate(layoutInflater)
+        binding = ActivityScreeningStatsBinding.inflate(layoutInflater)
         setMainContentView(
             binding.root,
             isToolbarVisible = true,
@@ -37,10 +36,10 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
 
     override fun onClick(button: View) {
         when (button.id) {
-            R.id.btnNext -> {
-                binding.btnNext.isEnabled = false
+            R.id.btnScreenNextPatient -> {
+                binding.btnScreenNextPatient.isEnabled = false
                 startActivity(Intent(this@StatsActivity, TermsAndConditionActivity::class.java))
-                binding.btnNext.isEnabled = true
+                binding.btnScreenNextPatient.isEnabled = true
             }
         }
     }
@@ -53,25 +52,23 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
             intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary, false)
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
             binding.tvSiteName.text = siteDetails.siteName
-            binding.tvCategory.text = siteDetails.category
+            binding.tvScreeningCategory.text = siteDetails.category
             if (!siteDetails.categoryType.isNullOrEmpty()) {
-                binding.tvType.text = siteDetails.categoryType
-                binding.tvTitleType.visibility = View.VISIBLE
-                binding.tvType.visibility = View.VISIBLE
+                binding.tvScreeningType.text = siteDetails.categoryType
+                binding.clScreeningTypeHolder.visibility = View.VISIBLE
             } else {
-                binding.tvTitleType.visibility = View.GONE
-                binding.tvType.visibility = View.GONE
+                binding.clScreeningTypeHolder.visibility = View.INVISIBLE
             }
         }
         viewModel.screenedPatientCount.observe(this, { count ->
-            binding.tvPatientScreened.text = count.toString()
+            binding.tvPeopleScreened.text = count.toString()
         })
         if (viewModel.isStatsFromSummary) {
             hideBackButton()
         } else {
             showBackButton()
         }
-        binding.btnNext.setOnClickListener(this)
+        binding.btnScreenNextPatient.setOnClickListener(this)
     }
 
     private fun onHomeClicked() {

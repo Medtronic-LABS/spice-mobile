@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.common.ViewUtil
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,7 @@ class StatsViewModel @Inject constructor(private val screeningRepository: Screen
 
     private fun getScreenedPatientCount() {
         viewModelScope.launch(Dispatchers.IO) {
-            val count = screeningRepository.getScreenedPatientCount(ViewUtil.getStartDate(),ViewUtil.getEndDate())
+            val count = screeningRepository.getScreenedPatientCount(ViewUtil.getStartDate(),ViewUtil.getEndDate(),SecuredPreference.getUserId())
             screenedPatientCount.postValue(count)
         }
     }

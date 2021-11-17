@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postLoading
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -27,7 +28,7 @@ class ScreeningAccountSiteViewModel @Inject constructor(private val screeningRep
         viewModelScope.launch(Dispatchers.IO) {
             accountSiteListLiveData.postLoading()
             try {
-                val accountSiteList = screeningRepository.getAccountSiteList()
+                val accountSiteList = screeningRepository.getAccountSiteList(SecuredPreference.getUserId())
                 val siteList = Resource(ResourceState.SUCCESS, ArrayList(accountSiteList))
                 accountSiteListLiveData.postValue(siteList)
             } catch (e: Exception) {

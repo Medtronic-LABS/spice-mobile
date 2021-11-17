@@ -9,5 +9,6 @@ data class ConsentEntity(
     var formType: String,
     var consentHtmlRaw:String,
     var uploadStatus: Boolean = false,
-    var createdAt: Long = System.currentTimeMillis()
+    var createdAt: Long = System.currentTimeMillis(),
+    var userId:String
 )

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
@@ -27,7 +28,7 @@ class HomeViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRe
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 siteListLiveData.postLoading()
-                val siteList = onBoardingRepo.getSiteList(userSite)
+                val siteList = onBoardingRepo.getSiteList(userSite, SecuredPreference.getUserId())
                 siteListLiveData.postSuccess(siteList)
             } catch (e: Exception) {
                 siteListLiveData.postError()

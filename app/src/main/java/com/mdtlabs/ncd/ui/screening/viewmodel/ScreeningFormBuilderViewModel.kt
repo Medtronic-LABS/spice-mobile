@@ -8,6 +8,7 @@ import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -36,7 +37,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 formResponseLiveData.postLoading()
-                val response = screeningRepository.getFormBasedOnType(formType)
+                val response = screeningRepository.getFormBasedOnType(formType,SecuredPreference.getUserId())
                 val formModel =
                     Gson().fromJson(response.formString, FormResponseRootModel::class.java)
                 formResponseLiveData.postSuccess(formModel)
@@ -46,10 +47,15 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) {
+    fun savePatientScreeningInformation(screeningEntityRawString: String, generalDetail: String) {
         viewModelScope.launch(Dispatchers.IO) {
             screeningLiveDate.postLoading()
             try {
+                val screeningEntity = ScreeningEntity(
+                    screeningDetails = screeningEntityRawString,
+                    generalDetails = generalDetail,
+                    userId = SecuredPreference.getUserId()
+                )
                 screeningRepository.savePatientScreeningInformation(screeningEntity)
                 screeningLiveDate.postValue(Resource(ResourceState.SUCCESS, true))
             } catch (e: Exception) {

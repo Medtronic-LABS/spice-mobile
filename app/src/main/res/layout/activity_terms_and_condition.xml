@@ -35,17 +35,18 @@
         app:layout_constraintStart_toStartOf="@+id/btnAccept" />
 
 
-    <com.mdtlabs.ncd.custom.MDTButton
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnAccept"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_20sdp"
         android:layout_marginBottom="@dimen/_30sdp"
+        android:background="@drawable/button_cobalt_bg"
         android:fontFamily="@font/dmsans_medium"
         android:gravity="center"
         android:paddingHorizontal="@dimen/_20sdp"
         android:paddingVertical="@dimen/_10sdp"
         android:text="@string/accept_terms_condition"
+        android:textColor="@color/white"
         android:textSize="@dimen/_14ssp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
