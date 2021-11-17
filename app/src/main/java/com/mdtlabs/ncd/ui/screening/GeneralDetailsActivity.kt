@@ -26,9 +26,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         super.onCreate(savedInstanceState)
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
         setMainContentView(binding.root,
-            true,
-            getString(R.string.general_details),
-            true,
+            true,getString(R.string.general_details),
+            isHomeVisible = true,
+            isBackVisible = false,
             callbackHome = { handleHomeClick() })
         init()
     }
@@ -40,7 +40,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding.tvTitleCategory.markMandatory()
         binding.tvTitleType.markMandatory()
         binding.btnNext.setOnClickListener(this)
-        binding.rgCategory.setOnCheckedChangeListener(this)
+        binding.rgCategoryRow1.setOnCheckedChangeListener(this)
+        binding.rgCategoryRow2.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             binding.tvSiteName.text = siteEntity.name
@@ -86,9 +87,10 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
      * Validate All The Required Fields Are Selected
      * */
     private fun validateToEnableNext(): Boolean {
-        val categorySelected = binding.rgCategory.checkedRadioButtonId != -1
+        val categorySelected =
+            binding.rgCategoryRow1.checkedRadioButtonId != -1 || binding.rgCategoryRow2.checkedRadioButtonId != -1
 
-        val categoryId = binding.rgCategory.checkedRadioButtonId
+        val categoryId = binding.rgCategoryRow1.checkedRadioButtonId
         val typeSelected = if (categoryId == R.id.rbCommunity) {
             binding.rgType.checkedRadioButtonId != -1
         } else {
@@ -97,9 +99,19 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         return categorySelected && typeSelected
     }
 
+    private var isChecking = true
     override fun onCheckedChanged(radioGroup: RadioGroup, radioButton: Int) {
+        if (radioButton != -1 && isChecking) {
+            isChecking = false
+            if (radioButton == R.id.rbClinic || radioButton == R.id.rbCommunity) {
+                binding.rgCategoryRow2.clearCheck()
+            } else if (radioButton == R.id.rbPharmacy) {
+                binding.rgCategoryRow1.clearCheck()
+            }
+        }
+        isChecking = true
         when (radioGroup.id) {
-            R.id.rgCategory -> {
+            R.id.rgCategoryRow1 -> {
                 when (radioButton) {
                     R.id.rbCommunity -> {
                         viewModel.siteDetail.category = getString(R.string.community)
@@ -109,6 +121,10 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                         viewModel.siteDetail.category = getString(R.string.clinic)
                         showType(false)
                     }
+                }
+            }
+            R.id.rgCategoryRow2 -> {
+                when (radioButton) {
                     R.id.rbPharmacy -> {
                         viewModel.siteDetail.category = getString(R.string.pharmacy)
                         showType(false)
@@ -129,6 +145,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 }
             }
         }
+
         val fieldsAreValidated = validateToEnableNext()
         binding.btnNext.isEnabled = fieldsAreValidated
 

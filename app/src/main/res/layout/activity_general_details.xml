@@ -4,8 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
     android:background="@color/white"
+    android:fillViewport="true"
     tools:context=".ui.screening.GeneralDetailsActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -27,16 +27,15 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="RtlSymmetry" />
 
-
         <TextView
             android:id="@+id/tvSiteName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_9sdp"
+            android:layout_marginTop="@dimen/_12sdp"
             android:fontFamily="@font/dmsans_regular"
             android:text="@string/label"
             android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_16ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelGeneralDetails" />
 
@@ -54,52 +53,57 @@
             app:layout_constraintTop_toBottomOf="@+id/tvSiteName"
             tools:ignore="RtlSymmetry" />
 
-
         <RadioGroup
-            android:id="@+id/rgCategory"
+            android:id="@+id/rgCategoryRow1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_8sdp"
             android:orientation="horizontal"
-            android:weightSum="3"
+            android:weightSum="2"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvTitleCategory">
 
             <RadioButton
                 android:id="@+id/rbCommunity"
-                android:layout_width="wrap_content"
+                android:layout_width="@dimen/_0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/community"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
+                android:textSize="@dimen/_16ssp" />
 
             <RadioButton
                 android:id="@+id/rbClinic"
-                android:layout_width="wrap_content"
+                android:layout_width="@dimen/_0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/clinic"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
+                android:textSize="@dimen/_16ssp" />
+
+        </RadioGroup>
+
+        <RadioGroup
+            android:id="@+id/rgCategoryRow2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow1">
 
             <RadioButton
                 android:id="@+id/rbPharmacy"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:buttonTint="@color/cobalt_blue"
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/pharmacy"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
-
+                android:textSize="@dimen/_16ssp" />
         </RadioGroup>
-
 
         <TextView
             android:id="@+id/tvTitleType"
@@ -113,9 +117,8 @@
             android:textSize="@dimen/_14ssp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/rgCategory"
+            app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow2"
             tools:ignore="RtlSymmetry" />
-
 
         <RadioGroup
             android:id="@+id/rgType"
@@ -136,7 +139,7 @@
                 android:paddingEnd="@dimen/_24sdp"
                 android:text="@string/camp"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp"
+                android:textSize="@dimen/_16ssp"
                 tools:ignore="RtlSymmetry" />
 
             <RadioButton
@@ -147,7 +150,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/door_to_door"
                 android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
+                android:textSize="@dimen/_16ssp" />
 
         </RadioGroup>
 
@@ -159,7 +162,8 @@
             android:background="@drawable/button_selector_cobalt"
             android:enabled="false"
             android:fontFamily="@font/dmsans_medium"
-            android:text="@string/next"
+            android:paddingHorizontal="@dimen/_30sdp"
+            android:text="@string/start_screening"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="@dimen/_14ssp"

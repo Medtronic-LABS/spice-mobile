@@ -29,8 +29,8 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
             isToolbarVisible = true,
             getString(R.string.screening),
             isHomeVisible = true,
-            { onBackClicked() },
-            { onHomeClicked() }
+            callback = { onBackClicked() },
+            callbackHome = { onHomeClicked() }
         )
         initializeGeneralDetailsView()
     }
@@ -49,7 +49,8 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
      * Method To Initialize Views, Listeners And Other Objects
      */
     private fun initializeGeneralDetailsView() {
-        viewModel.isStatsFromSummary = intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary,false)
+        viewModel.isStatsFromSummary =
+            intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary, false)
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
             binding.tvSiteName.text = siteDetails.siteName
             binding.tvCategory.text = siteDetails.category
@@ -65,9 +66,9 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         viewModel.screenedPatientCount.observe(this, { count ->
             binding.tvPatientScreened.text = count.toString()
         })
-        if (viewModel.isStatsFromSummary){
+        if (viewModel.isStatsFromSummary) {
             hideBackButton()
-        }else{
+        } else {
             showBackButton()
         }
         binding.btnNext.setOnClickListener(this)
@@ -78,11 +79,11 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun onBackClicked() {
-       if (viewModel.isStatsFromSummary){
-           onHomeClicked()
-       }else{
-           super.onBackPressed()
-       }
+        if (viewModel.isStatsFromSummary) {
+            onHomeClicked()
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onBackPressed() {
