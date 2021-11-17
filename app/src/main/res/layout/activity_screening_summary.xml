@@ -12,16 +12,32 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/riskResultLayout"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/_16sdp"
+            android:background="@drawable/curved_rectangle_background"
+            android:backgroundTint="@color/Background_Color3"
+            android:fontFamily="@font/dmsans_bold"
+            android:padding="@dimen/_10sdp"
+            android:gravity="center"
+            android:text="@string/referred_for_nfurther_assessment"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/llSiteChangeHolder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_16sdp"
+            android:layout_marginVertical="@dimen/_16sdp"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_16sdp"
-            android:paddingVertical="@dimen/_12ssp"
-            app:layout_constraintBottom_toTopOf="@+id/llFamilyRoot"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/riskResultLayout">
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/labelSiteChange"
@@ -49,18 +65,22 @@
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
+        <View
+            android:id="@+id/horizontalDividerView"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_marginBottom="@dimen/_0dp"
+            android:background="@color/text_bg_color"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/llSiteChangeHolder" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnNext"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Button_Style"
             android:layout_marginVertical="@dimen/_20sdp"
-            android:background="@drawable/button_cobalt_bg"
-            android:fontFamily="@font/dmsans_medium"
             android:text="@string/next"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -69,11 +89,11 @@
             android:id="@+id/llFamilyRoot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_16sdp"
+            android:layout_marginVertical="@dimen/_10sdp"
             android:orientation="vertical"
             app:layout_constraintBottom_toTopOf="@+id/btnNext"
-            app:layout_constraintTop_toBottomOf="@+id/llSiteChangeHolder">
-
-        </LinearLayout>
+            app:layout_constraintTop_toBottomOf="@+id/horizontalDividerView" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

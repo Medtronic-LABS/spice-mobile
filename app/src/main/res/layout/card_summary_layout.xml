@@ -13,7 +13,7 @@
         app:cardBackgroundColor="@color/white"
         app:cardCornerRadius="@dimen/_4sdp"
         app:cardElevation="@dimen/_0dp"
-        app:strokeColor="@color/edittext_stroke"
+        app:strokeColor="@color/white"
         app:strokeWidth="@dimen/_1sdp">
 
         <LinearLayout

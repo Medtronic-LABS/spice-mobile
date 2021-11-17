@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
@@ -285,6 +286,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeFormSummaryView() {
+        binding.labelSiteChange.markMandatory()
         formSummaryReporter = FormSummaryReporter(this, binding.llFamilyRoot)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
         SecuredPreference.getChosenSiteEntity()?.apply {

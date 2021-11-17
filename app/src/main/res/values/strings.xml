@@ -113,7 +113,7 @@
     <string name="password_toggle">Password Toggle</string>
     <string name="show">Show</string>
     <string name="hide">Hide</string>
-    <string name="facility_referred_to">Facility Referred to</string>
+    <string name="facility_referred_to">Nearest Facility Referred to</string>
     <string name="close">Close</string>
 
     <string name="enter_your_initials">Enter Your Initial</string>
@@ -151,8 +151,11 @@
     <string name="string_2">2</string>
     <string name="string_3">3</string>
     <string name="separator_character">/</string>
+
     <!--Form related-->
     <string name="confirm">Confirm</string>
     <string name="start_screening">Start Screening</string>
 
+    <string name="separator_hyphen">-</string>
+    <string name="referred_for_nfurther_assessment">Referred for\nFurther Assessment</string>
 </resources>

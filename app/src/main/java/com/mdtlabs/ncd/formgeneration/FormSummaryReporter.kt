@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.databinding.CardSummaryLayoutBinding
+import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
@@ -27,11 +27,10 @@ class FormSummaryReporter(
 
     fun populateSummary(serverData: List<FormLayout>, resultMap: Map<String, Any>) {
         parentLayout.removeAllViews()
-        parentLayout.addView(initialCardLayout())
         serverData.forEach { formLayout ->
             formLayout.apply {
                 when (viewType) {
-                    VIEW_TYPE_FORM_CARD_FAMILY -> return@apply
+                    VIEW_TYPE_FORM_CARD_FAMILY -> createCardView(formLayout)
                     VIEW_TYPE_FORM_BP -> creatBpSummaryView(formLayout, resultMap)
                     VIEW_TYPE_FORM_AGE -> createAgeSummaryView(formLayout, resultMap)
                     VIEW_TYPE_TIME -> createTimerSummarView(formLayout, resultMap)
@@ -39,6 +38,23 @@ class FormSummaryReporter(
                 }
             }
         }
+    }
+
+    private fun createCardView(formLayout: FormLayout) {
+        val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
+        formLayout.apply {
+            binding.root.tag = id + rootSuffix
+            binding.llFamilyRoot.tag = id
+            binding.cardTitle.text = title
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+        }
+    }
+
+    private fun getFamilyView(family: String?): LinearLayout? {
+        family ?: return null
+        return parentLayout.findViewWithTag(family)
     }
 
     private fun createTimerSummarView(formLayout: FormLayout, resultMap: Map<String, Any>) {
@@ -60,7 +76,7 @@ class FormSummaryReporter(
                 }
                 binding.tvValue.text = resultString
             }
-            parentLayout.findViewWithTag<LinearLayout>(reportRootSuffix)?.addView(binding.root)
+            getFamilyView(family)?.addView(binding.root)
                 ?: kotlin.run {
                     parentLayout.addView(binding.root)
                 }
@@ -92,7 +108,7 @@ class FormSummaryReporter(
                 binding.tvKey.text = getString(R.string.average_blood_pressure)
                 binding.tvValue.text =
                     getString(R.string.average_mmhg, systolicAverage, diastolicAverage)
-                parentLayout.findViewWithTag<LinearLayout>(reportRootSuffix)?.addView(binding.root)
+                getFamilyView(family)?.addView(binding.root)
                     ?: kotlin.run {
                         parentLayout.addView(binding.root)
                     }
@@ -111,7 +127,7 @@ class FormSummaryReporter(
                             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
                             binding.tvKey.text = getString(R.string.age_in_years)
                             binding.tvValue.text = ageInYears
-                            parentLayout.findViewWithTag<LinearLayout>(reportRootSuffix)
+                            getFamilyView(family)
                                 ?.addView(binding.root)
                                 ?: kotlin.run {
                                     parentLayout.addView(binding.root)
@@ -124,7 +140,7 @@ class FormSummaryReporter(
                             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
                             binding.tvKey.text = getString(R.string.dateofbirth)
                             binding.tvValue.text = dateOfBirth
-                            parentLayout.findViewWithTag<LinearLayout>(reportRootSuffix)
+                            getFamilyView(family)
                                 ?.addView(binding.root)
                                 ?: kotlin.run {
                                     parentLayout.addView(binding.root)
@@ -137,7 +153,7 @@ class FormSummaryReporter(
     }
 
     private fun initialCardLayout(): View {
-        val binding = CardSummaryLayoutBinding.inflate(LayoutInflater.from(context))
+        val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
         binding.llFamilyRoot.tag = reportRootSuffix
         return binding.root
     }
@@ -150,10 +166,10 @@ class FormSummaryReporter(
                 binding.root.tag = id + rootSuffix
                 binding.tvKey.text = title
                 binding.tvValue.text = getActualValue(resultMap[id])
-                parentLayout.findViewWithTag<LinearLayout>(reportRootSuffix)?.addView(binding.root)
-                    ?: kotlin.run {
-                        parentLayout.addView(binding.root)
-                    }
+
+                getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                    parentLayout.addView(binding.root)
+                }
             }
         }
     }

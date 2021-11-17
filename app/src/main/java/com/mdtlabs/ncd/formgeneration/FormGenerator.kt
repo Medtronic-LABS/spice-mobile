@@ -206,9 +206,6 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            if (isMandatory) {
-                binding.tvInfoBloodPressure.markMandatory()
-            }
             binding.tvSnoReadingTwo.isEnabled = false
             binding.etSystolicTwo.isEnabled = false
             binding.etDiastolicTwo.isEnabled = false
