@@ -3,6 +3,7 @@ package com.mdtlabs.ncd.ui.screening
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
@@ -79,4 +80,12 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         startActivity(Intent(this, ScreeningSummaryActivity::class.java))
         hideLoading()
     }
+
+    override fun fieldAction(id: String) {
+        if (id == DefinedParams.nationalId) {
+            Log.d("ScreeningFormBuilderActivity", "National id touched")
+        }
+    }
+
+
 }

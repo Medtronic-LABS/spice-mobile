@@ -1,5 +1,7 @@
 package com.mdtlabs.ncd.formgeneration.model
 
+import android.text.BoringLayout
+
 data class FormLayout(
     override val viewType: String,
     override val id: String,
@@ -21,5 +23,7 @@ data class FormLayout(
     var defaultValue: String? = null,
     var condition: ArrayList<ConditionalModel>? = null,
     var action: String? = null,
-    var hint: String? = null
+    var hint: String? = null,
+    var isNeedAction: Boolean = false,
+    var actionTitle: String? = null
 ) : BaseViewParams

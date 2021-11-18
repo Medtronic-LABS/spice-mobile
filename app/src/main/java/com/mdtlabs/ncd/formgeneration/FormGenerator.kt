@@ -499,6 +499,14 @@ class FormGenerator(
                                 showValidationMessage(serverViewModel)
                             }
                         }
+                        VIEW_TYPE_METAL_HEALTH -> {
+                            if (checkValidMentalHealth(this, id)) {
+                                hideValidationField(serverViewModel)
+                            } else {
+                                isValid = false
+                                showValidationMessage(serverViewModel)
+                            }
+                        }
                         else -> {
                             hideValidationField(serverViewModel)
                         }
@@ -507,6 +515,27 @@ class FormGenerator(
             }
         }
         return isValid
+    }
+
+    private fun checkValidMentalHealth(formLayout: FormLayout, id: String): Boolean {
+        formLayout.optionsList?.let { optionsList ->
+            optionsList.forEach { option ->
+                val isMandatory =
+                    (option[DefinedParams.isMandatory] as Boolean?) ?: false
+                if (isMandatory) {
+                    if (resultHashMap.containsKey(id)) {
+                        val map = resultHashMap[id] as HashMap<String, String>
+                        val question = (option[DefinedParams.NAME] as String?) ?: ""
+                        if (!map.containsKey(question)) {
+                            return false
+                        }
+                    } else {
+                        return false
+                    }
+                }
+            }
+        }
+        return true
     }
 
     private fun checkValidBpInput(list: ArrayList<BpModel>): Boolean {
@@ -625,7 +654,7 @@ class FormGenerator(
     }
 
     private fun createAgeView(serverViewModel: FormLayout) {
-        val binding = AgeLayoutBinding.inflate(LayoutInflater.from(context))
+        val binding = AgeDobLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
@@ -825,9 +854,15 @@ class FormGenerator(
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvConfirmLbl.visibility = View.GONE
             binding.separatorView.visibility = View.GONE
-            if (id == DefinedParams.nationalId) {
+            if (isNeedAction) {
                 binding.tvConfirmLbl.visibility = View.VISIBLE
                 binding.separatorView.visibility = View.VISIBLE
+                actionTitle?.let {
+                    binding.tvConfirmLbl.text = actionTitle
+                }
+                binding.tvConfirmLbl.setOnClickListener {
+                    listener.fieldAction(id)
+                }
             }
             if (title.isNotEmpty()) {
                 binding.tvTitle.text = title

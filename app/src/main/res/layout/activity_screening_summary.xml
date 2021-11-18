@@ -20,8 +20,8 @@
             android:background="@drawable/curved_rectangle_background"
             android:backgroundTint="@color/Background_Color3"
             android:fontFamily="@font/dmsans_bold"
-            android:padding="@dimen/_10sdp"
             android:gravity="center"
+            android:padding="@dimen/_10sdp"
             android:text="@string/referred_for_nfurther_assessment"
             android:textColor="@color/white"
             android:textSize="@dimen/_16ssp"
@@ -80,7 +80,7 @@
             android:id="@+id/btnNext"
             style="@style/Button_Style"
             android:layout_marginVertical="@dimen/_20sdp"
-            android:text="@string/next"
+            android:text="@string/done"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

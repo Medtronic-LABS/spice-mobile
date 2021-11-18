@@ -55,4 +55,6 @@ object DefinedParams {
     const val Ward = "Ward"
     const val Diagnosis = "Diagnosis"
     const val nationalId = "nationalId"
+    const val isMandatory = "isMandatory"
+    const val id = "id"
 }
