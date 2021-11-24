@@ -7,8 +7,8 @@ import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.TranslateLanguage
+import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
@@ -83,9 +83,17 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     override fun fieldAction(id: String) {
         if (id == DefinedParams.nationalId) {
-            Log.d("ScreeningFormBuilderActivity", "National id touched")
+            Timber.log(1, "National id touched")
         }
     }
 
+    override fun onBpInstructionClicked(informationList: ArrayList<String>) {
+        GeneralInfoDialog.
+        newInstance(
+            getString(R.string.bp_check_instructions),
+            getString(R.string.bp_measure),
+            informationList
+        ).show(supportFragmentManager, GeneralInfoDialog.TAG)
+    }
 
 }

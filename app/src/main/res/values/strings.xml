@@ -68,6 +68,7 @@
     <string name="incorrect_username_password">Incorrect username or password</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
+    <string name="okay">Okay</string>
     <string name="general_details_label">Screening patients will be linked under the site:</string>
     <string name="terms_condition"><![CDATA[Terms & Condition]]></string>
     <string name="accept_terms_condition"><![CDATA[I accept Terms & Condition]]></string>
@@ -151,6 +152,7 @@
     <string name="string_2">2</string>
     <string name="string_3">3</string>
     <string name="separator_character">/</string>
+    <string name="bp_measure">While measuring blood pressure, make sure:</string>
 
     <!--Form related-->
     <string name="confirm">Confirm</string>

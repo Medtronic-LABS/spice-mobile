@@ -25,5 +25,6 @@ data class FormLayout(
     var action: String? = null,
     var hint: String? = null,
     var isNeedAction: Boolean = false,
-    var actionTitle: String? = null
+    var actionTitle: String? = null,
+    var instructions: ArrayList<String>? = null
 ) : BaseViewParams

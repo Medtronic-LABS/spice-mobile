@@ -218,6 +218,11 @@ class FormGenerator(
             binding.separatorRowThree.isEnabled = false
             val list = DefinedParams.getEmptyBpReading()
             resultHashMap[id] = list
+            binding.imgRightArrow.setOnClickListener {
+                instructions?.let {
+                    listener.onBpInstructionClicked(it)
+                }
+            }
             binding.etSystolicOne.addTextChangedListener {
                 checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
             }
