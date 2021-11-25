@@ -28,7 +28,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/dmsans_bold"
                     android:paddingHorizontal="@dimen/_16sdp"
-                    android:paddingVertical="@dimen/_14sdp"
+                    android:paddingVertical="@dimen/_10sdp"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_16ssp"
                     android:gravity="center"

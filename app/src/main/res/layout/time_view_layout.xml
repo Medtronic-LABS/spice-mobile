@@ -22,6 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginVertical="@dimen/_8sdp"
+        android:weightSum="1"
         android:orientation="horizontal">
 
         <androidx.appcompat.widget.AppCompatEditText
@@ -81,7 +82,7 @@
                 android:fontFamily="@font/dmsans_regular"
                 android:text="@string/pm"
                 android:textColor="@color/navy_blue"
-                android:layout_marginHorizontal="@dimen/_12sdp"
+                android:layout_marginStart="@dimen/_12sdp"
                 android:textSize="@dimen/_14ssp" />
 
         </RadioGroup>

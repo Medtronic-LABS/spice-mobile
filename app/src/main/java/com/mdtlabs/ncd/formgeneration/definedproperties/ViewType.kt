@@ -1,7 +1,7 @@
 package com.mdtlabs.ncd.formgeneration.definedproperties
 
 object ViewType {
-    const val VIEW_TYPE_FORM_CARD_FAMILY = "CardViewFamily"
+    const val VIEW_TYPE_FORM_CARD_FAMILY = "CardView"
     const val VIEW_TYPE_FORM_EDITTEXT = "EditText"
     const val VIEW_TYPE_FORM_RADIOGROUP = "RadioGroup"
     const val VIEW_TYPE_FORM_DATEPICKER = "DatePicker"
