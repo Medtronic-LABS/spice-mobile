@@ -295,7 +295,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 category,
                 categoryType,
                 siteName,
-                siteID
+                siteID,
+                tenant_Id
             )
         }
     }
@@ -335,6 +336,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             binding.etSiteChange.text = name
             viewModel.siteDetail?.siteName = name
             viewModel.siteDetail?.siteID = id
+            viewModel.siteDetail?.tenant_Id = tenantId
         }
     }
 }

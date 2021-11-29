@@ -3,19 +3,14 @@
     android:id="@+id/llRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:animateLayoutChanges="true"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/_16sdp"
     android:paddingVertical="@dimen/_8sdp">
 
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
+        style="@style/Form_Label_Style"
         android:paddingEnd="@dimen/_10sdp"
-        android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp"
         tools:ignore="RtlSymmetry" />
 
     <LinearLayout
@@ -27,31 +22,25 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etUserInput"
-            android:layout_width="0dp"
+            android:layout_width="@dimen/_0dp"
+            style="@style/Form_Input_Style"
             android:layout_height="wrap_content"
-            android:textColor="@color/navy_blue"
             android:layout_weight="0.7"
-            android:background="@null"
             android:paddingHorizontal="@dimen/_12sdp"
-            android:paddingVertical="@dimen/_10sdp"
-            android:textColorHint="@color/edittext_stroke"
-            android:textSize="@dimen/_14ssp" />
+            android:paddingVertical="@dimen/_10sdp"/>
 
         <View
             android:id="@+id/separatorView"
             android:background="@color/edittext_stroke"
-            android:layout_width="1dp"
+            android:layout_width="@dimen/_1sdp"
             android:layout_height="match_parent"/>
 
         <TextView
             android:id="@+id/tvConfirmLbl"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            style="@style/Form_Label_Style"
+            android:layout_width="@dimen/_0dp"
             android:visibility="visible"
             android:text="@string/confirm"
-            android:textSize="@dimen/_14ssp"
-            android:fontFamily="@font/dmsans_regular"
-            android:textColor="@color/charcoal_grey"
             android:gravity="center"
             android:paddingHorizontal="@dimen/_12sdp"
             android:paddingVertical="@dimen/_10sdp"

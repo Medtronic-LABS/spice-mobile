@@ -8,8 +8,8 @@
     <string name="login_to_your_account">Login to your account</string>
     <string name="email">Email</string>
     <string name="password">Password</string>
-    <string name="email_place_holder">enter email</string>
-    <string name="password_place_holder">enter password</string>
+    <string name="email_place_holder">Enter Email</string>
+    <string name="password_place_holder">Enter Password</string>
     <string name="remember_me">Remember me</string>
     <string name="forgot_password">Forgot password?</string>
     <string name="login">Login</string>
@@ -56,7 +56,7 @@
     <string name="bpm">BPM</string>
     <string name="select_date_of_birth">Select Date of Birth</string>
     <string name="select_dob">Select DOB</string>
-    <string name="enter_the_age">Enter the Age</string>
+    <string name="enter_the_age">Enter Age</string>
     <string name="screening_summary">Patient Screening Summary</string>
     <string name="home">Home</string>
     <string name="average_blood_pressure">Average Blood Pressure:</string>
@@ -90,7 +90,7 @@
     <string name="offline_login_message">You does not have internet to connect our system.Though you can login offline for offline features.Do you wish to continue?</string>
     <string name="home_burger">Home Burger</string>
     <string name="my_activities">My Activities</string>
-    <string name="not_at_all">Not at all</string>
+    <string name="not_at_all">Not\nat all</string>
     <string name="several_days">Several\nDays</string>
     <string name="more_than_half_day">More than\nhalf a day</string>
     <string name="nearly_every_day">Nearly\nEvery Day</string>
@@ -98,7 +98,7 @@
     <string name="label">-</string>
     <string name="zero_label">0</string>
     <string name="screening_catagory">Screening Category</string>
-    <string name="clinic">Clinic</string>
+    <string name="clinic">Facility</string>
     <string name="camp">Camp</string>
     <string name="door_to_door">Door to Door</string>
     <string name="screen_patient">Screen Patient</string>
@@ -132,8 +132,8 @@
     <string name="apply_filter">Apply Filter</string>
     <string name="select_wards">Select Ward(s)</string>
     <string name="select_diagnosis">Select Diagnosis</string>
-    <string name="people_screened">People Screened</string>
-    <string name="people_referred">People Referred</string>
+    <string name="people_screened">Screened</string>
+    <string name="people_referred">Referred</string>
     <string name="screening_patient_will_linked_under_site">Screening patients will be linked under the site:</string>
     <string name="screening_category">Screening Category</string>
     <string name="screen_next_patient">Screen Next Patient</string>
@@ -161,4 +161,5 @@
     <string name="separator_hyphen">-</string>
     <string name="referred_for_nfurther_assessment">Referred for\nFurther Assessment</string>
     <string name="done">Done</string>
+    <string name="dd_mm_yyyy">DD/MM/YY</string>
 </resources>

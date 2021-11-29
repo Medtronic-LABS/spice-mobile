@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/_16sdp"
-    android:paddingVertical="@dimen/_12sdp">
+    android:paddingBottom="@dimen/_2sdp"
+    android:paddingTop="@dimen/_12sdp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,13 +22,9 @@
 
             <TextView
                 android:id="@+id/tvDateOfBirth"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/dmsans_regular"
+                style="@style/Form_Label_Style"
                 android:paddingEnd="@dimen/_10sdp"
                 android:text="@string/dateofbirth"
-                android:textColor="@color/charcoal_grey"
-                android:textSize="@dimen/_14ssp"
                 tools:ignore="RtlSymmetry" />
 
             <LinearLayout
@@ -39,17 +36,11 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/etDateOfBirth"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/Form_Input_Style_BG"
                     android:layout_marginVertical="@dimen/_8sdp"
-                    android:background="@drawable/edittext_background"
-                    android:drawableEnd="@drawable/ic_baseline_calendar_today_24"
-                    android:hint="@string/select_dob"
+                    android:hint="@string/dd_mm_yyyy"
                     android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_10sdp"
-                    android:textColorHint="@color/edittext_stroke"
-                    android:textColor="@color/navy_blue"
-                    android:textSize="@dimen/_14ssp" />
+                    android:paddingVertical="@dimen/_10sdp" />
 
             </LinearLayout>
 
@@ -69,28 +60,18 @@
 
             <TextView
                 android:id="@+id/tvAge"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/dmsans_regular"
+                style="@style/Form_Label_Style"
                 android:paddingEnd="@dimen/_10sdp"
                 android:text="@string/age_in_years"
-                android:textColor="@color/charcoal_grey"
-                android:textSize="@dimen/_14ssp"
                 tools:ignore="RtlSymmetry"/>
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etAgeInYears"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/Form_Input_Style_BG"
                 android:layout_marginVertical="@dimen/_8sdp"
-                android:background="@drawable/edittext_background"
                 android:hint="@string/enter_the_age"
-                android:inputType="number"
-                android:textColorHint="@color/edittext_stroke"
                 android:paddingHorizontal="@dimen/_12sdp"
-                android:paddingVertical="@dimen/_10sdp"
-                android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_14ssp" />
+                android:paddingVertical="@dimen/_10sdp" />
 
         </LinearLayout>
 
@@ -101,11 +82,7 @@
 
     <TextView
         android:id="@+id/tvErrorMessage"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/a_red_error"
-        android:textSize="@dimen/_12ssp"
+        style="@style/TextStyle_Error_12"
         android:visibility="gone" />
 
 </LinearLayout>

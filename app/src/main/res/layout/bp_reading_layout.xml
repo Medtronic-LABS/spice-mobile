@@ -9,13 +9,10 @@
 
     <TextView
         android:id="@+id/tvErrorMessage"
+        style="@style/TextStyle_Error_12"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
         android:paddingHorizontal="@dimen/_16sdp"
         android:paddingVertical="@dimen/_12sdp"
-        android:textColor="@color/a_red_error"
-        android:textSize="@dimen/_12ssp"
         android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -23,8 +20,8 @@
         android:id="@+id/instructionsLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_16sdp"
-        android:layout_marginTop="@dimen/_8sdp"
+        android:layout_marginTop="@dimen/_0dp"
+        android:layout_marginBottom="@dimen/_8sdp"
         android:background="@color/Background_Color1"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/_16sdp"
@@ -34,15 +31,13 @@
 
         <TextView
             android:id="@+id/tvInstructionBloodPressure"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_width="@dimen/_0dp"
+            style="@style/TextStyle_Medium_12_NoBG"
             android:layout_toStartOf="@id/imgRightArrow"
-            android:fontFamily="@font/dmsans_medium"
             android:paddingStart="@dimen/_0dp"
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/blood_pressure_instructions"
             android:textColor="@color/text_bg_color"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/imgRightArrow"
             app:layout_constraintStart_toStartOf="parent"
@@ -73,12 +68,9 @@
         <TextView
             android:id="@+id/textView10"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            style="@style/Form_BP_Style"
             android:gravity="center"
             android:text="@string/reading_nno"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintEnd_toStartOf="@+id/textView11"
             app:layout_constraintHorizontal_weight="1.1"
             app:layout_constraintStart_toStartOf="parent"
@@ -87,12 +79,9 @@
         <TextView
             android:id="@+id/textView11"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            style="@style/Form_BP_Style"
             android:gravity="center"
             android:text="@string/systolic_mmhg"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintEnd_toStartOf="@+id/space01"
             app:layout_constraintHorizontal_weight="1.2"
             app:layout_constraintStart_toEndOf="@+id/textView10"
@@ -112,12 +101,9 @@
         <TextView
             android:id="@+id/textView12"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            style="@style/Form_BP_Style"
             android:gravity="center"
             android:text="@string/diastolic_mmhg"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintEnd_toStartOf="@+id/space02"
             app:layout_constraintHorizontal_weight="1.2"
             app:layout_constraintStart_toEndOf="@+id/space01"
@@ -137,12 +123,9 @@
         <TextView
             android:id="@+id/textView13"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            style="@style/Form_BP_Style"
             android:gravity="center"
             android:text="@string/pulse_n_bpm"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="1.2"
             app:layout_constraintStart_toEndOf="@+id/space02"
@@ -173,33 +156,17 @@
 
             <TextView
                 android:id="@+id/tvSnoReading"
-                android:layout_width="@dimen/_24sdp"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_centerInParent="true"
-                android:background="@drawable/bp_reading_selector"
-                android:fontFamily="@font/dmsans_regular"
-                android:gravity="center"
-                android:text="@string/string_1"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_14ssp" />
+                style="@style/Form_BP_Counter_Style"
+                android:text="@string/string_1" />
 
         </RelativeLayout>
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etSystolicOne"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
+            style="@style/Form_BP_Input_Box_Style"
             android:hint="@string/sys"
-            android:inputType="number"
-            android:maxLines="1"
             android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/separatorRowOne"
             app:layout_constraintHorizontal_weight="1.2"
@@ -225,18 +192,9 @@
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etDiastolicOne"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
+            style="@style/Form_BP_Input_Box_Style"
             android:hint="@string/dis"
-            android:inputType="number"
-            android:maxLines="1"
             android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/spaceRow12"
             app:layout_constraintHorizontal_bias="0.5"
@@ -260,18 +218,9 @@
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etPulseOne"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
+            style="@style/Form_BP_Input_Box_Style"
             android:hint="@string/pulse"
-            android:inputType="number"
-            android:maxLines="1"
             android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="1.2"
@@ -304,33 +253,17 @@
 
             <TextView
                 android:id="@+id/tvSnoReadingTwo"
-                android:layout_width="@dimen/_24sdp"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_centerInParent="true"
-                android:background="@drawable/bp_reading_selector"
-                android:fontFamily="@font/dmsans_regular"
-                android:gravity="center"
-                android:text="@string/string_2"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_14ssp" />
+                style="@style/Form_BP_Counter_Style"
+                android:text="@string/string_2" />
 
         </RelativeLayout>
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etSystolicTwo"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
+            style="@style/Form_BP_Input_Box_Style"
             android:hint="@string/sys"
-            android:inputType="number"
-            android:maxLines="1"
             android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/separatorRowTwo"
             app:layout_constraintHorizontal_weight="1.2"
@@ -356,18 +289,9 @@
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etDiastolicTwo"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
+            style="@style/Form_BP_Input_Box_Style"
             android:hint="@string/dis"
-            android:inputType="number"
-            android:maxLines="1"
             android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/spaceRow22"
             app:layout_constraintHorizontal_bias="0.5"
@@ -391,18 +315,9 @@
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etPulseTwo"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
+            style="@style/Form_BP_Input_Box_Style"
             android:hint="@string/pulse"
-            android:inputType="number"
-            android:maxLines="1"
             android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="1.2"
@@ -410,132 +325,6 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="TouchTargetSizeCheck" />
 
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/bpReadingThree"
-        android:layout_width="@dimen/_0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_16sdp"
-        app:layout_constraintEnd_toEndOf="@+id/bpReadingTwo"
-        app:layout_constraintStart_toStartOf="@+id/bpReadingTwo"
-        app:layout_constraintTop_toBottomOf="@+id/bpReadingTwo">
-
-
-        <RelativeLayout
-            android:id="@+id/tvSnoReadingThreeLayout"
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/etSystolicThree"
-            app:layout_constraintHorizontal_weight="1.2"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-
-            <TextView
-                android:id="@+id/tvSnoReadingThree"
-                android:layout_width="@dimen/_24sdp"
-                android:layout_height="@dimen/_24sdp"
-                android:layout_centerInParent="true"
-                android:background="@drawable/bp_reading_selector"
-                android:fontFamily="@font/dmsans_regular"
-                android:gravity="center"
-                android:text="@string/string_3"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_14ssp" />
-
-        </RelativeLayout>
-
-        <androidx.appcompat.widget.AppCompatEditText
-            android:id="@+id/etSystolicThree"
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
-            android:hint="@string/sys"
-            android:padding="@dimen/_10sdp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/separatorRowThree"
-            app:layout_constraintHorizontal_weight="1.2"
-            app:layout_constraintStart_toEndOf="@+id/tvSnoReadingThreeLayout"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="TouchTargetSizeCheck" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/separatorRowThree"
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
-            android:text="@string/separator_character"
-            android:textColor="@drawable/separator_color_selector"
-            android:textSize="@dimen/_14ssp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/etDiastolicThree"
-            app:layout_constraintHorizontal_weight="0.4"
-            app:layout_constraintStart_toEndOf="@+id/etSystolicThree"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <androidx.appcompat.widget.AppCompatEditText
-            android:id="@+id/etDiastolicThree"
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
-            android:hint="@string/dis"
-            android:inputType="number"
-            android:maxLines="1"
-            android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/spaceRow32"
-            app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintHorizontal_weight="1.2"
-            app:layout_constraintStart_toEndOf="@+id/separatorRowThree"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="TouchTargetSizeCheck" />
-
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/spaceRow32"
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/etPulseThree"
-            app:layout_constraintHorizontal_weight="0.3"
-            app:layout_constraintStart_toEndOf="@+id/etDiastolicThree"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <androidx.appcompat.widget.AppCompatEditText
-            android:id="@+id/etPulseThree"
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
-            android:background="@drawable/edittext_background_selector"
-            android:fontFamily="@font/dmsans_regular"
-            android:gravity="center"
-            android:hint="@string/pulse"
-            android:inputType="number"
-            android:maxLines="1"
-            android:padding="@dimen/_10sdp"
-            android:singleLine="true"
-            android:textColor="@color/navy_blue"
-            android:textColorHint="@color/light_grey"
-            android:textSize="@dimen/_14ssp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_weight="1.2"
-            app:layout_constraintStart_toEndOf="@+id/spaceRow32"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="TouchTargetSizeCheck" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

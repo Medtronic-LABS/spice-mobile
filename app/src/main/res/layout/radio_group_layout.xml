@@ -7,15 +7,13 @@
     android:orientation="vertical"
     android:animateLayoutChanges="true"
     android:paddingHorizontal="@dimen/_16sdp"
-    android:paddingVertical="@dimen/_12sdp">
+    android:paddingTop="@dimen/_10sdp"
+    android:paddingBottom="@dimen/_5sdp">
 
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp"
+        style="@style/Form_Label_Style"
+        android:paddingStart="@dimen/_0dp"
         android:paddingEnd="@dimen/_10sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -35,12 +33,10 @@
 
     <TextView
         android:id="@+id/tvErrorMessage"
+        style="@style/TextStyle_Error_12"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="@dimen/_8sdp"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/a_red_error"
-        android:textSize="@dimen/_12ssp"
         android:visibility="gone" />
 
 </LinearLayout>

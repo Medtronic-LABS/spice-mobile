@@ -8,28 +8,22 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvSiteName"
+        style="@style/TextStyle_14_NavyBlue"
         android:layout_width="@dimen/_0dp"
-        android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_weight="0.8"
-        android:fontFamily="@font/dmsans_regular"
         android:paddingHorizontal="@dimen/_4sdp"
-        android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_14ssp"
         tools:text="Apollo Health Clinic" />
 
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvRole"
+        style="@style/TextStyle_14_NavyBlue"
         android:layout_width="@dimen/_0dp"
-        android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_weight="1"
         android:text="@string/label"
-        android:fontFamily="@font/dmsans_regular"
-        android:paddingHorizontal="@dimen/_4sdp"
-        android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_14ssp" />
+        android:paddingHorizontal="@dimen/_4sdp"/>
 
 
     <ImageView

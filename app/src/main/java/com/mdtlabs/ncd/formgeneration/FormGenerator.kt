@@ -15,6 +15,8 @@ import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.children
 import androidx.core.view.forEach
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -29,6 +31,7 @@ import com.mdtlabs.ncd.appextensions.textSizeSsp
 import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.data.ui.BpModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
@@ -169,12 +172,30 @@ class FormGenerator(
             }
 
             binding.timeRadioGroup.setOnCheckedChangeListener { group, checkedId ->
-                val checkedRadioButton = group.findViewById(checkedId) as RadioButton
-                val isChecked = checkedRadioButton.isChecked
-                if (isChecked) {
-                    storeTimeValue(DefinedParams.AM_PM, checkedRadioButton.text?.toString(), id)
-                } else {
-                    storeTimeValue(DefinedParams.AM_PM, null, id)
+
+                group.children.iterator().forEach {
+
+                    val child = it as RadioButton
+
+                    child.apply {
+                        if (id == checkedId) {
+                            if (isChecked) {
+                                storeTimeValue(DefinedParams.AM_PM, text?.toString(), serverViewModel.id)
+                            } else {
+                                storeTimeValue(DefinedParams.AM_PM, null, serverViewModel.id)
+                            }
+                        }
+
+                        if(isChecked)
+                        {
+                            setTextColor(ContextCompat.getColor(context,R.color.cobalt_blue))
+                            typeface = ResourcesCompat.getFont(context, R.font.dmsans_bold)
+                        }
+                        else{
+                            setTextColor(ContextCompat.getColor(context,R.color.navy_blue))
+                            typeface = ResourcesCompat.getFont(context, R.font.dmsans_regular)
+                        }
+                    }
                 }
             }
 
@@ -211,12 +232,7 @@ class FormGenerator(
             binding.etDiastolicTwo.isEnabled = false
             binding.etPulseTwo.isEnabled = false
             binding.separatorRowTwo.isEnabled = false
-            binding.tvSnoReadingThree.isEnabled = false
-            binding.etSystolicThree.isEnabled = false
-            binding.etDiastolicThree.isEnabled = false
-            binding.etPulseThree.isEnabled = false
-            binding.separatorRowThree.isEnabled = false
-            val list = DefinedParams.getEmptyBpReading()
+            val list = DefinedParams.getEmptyBpReading(2)
             resultHashMap[id] = list
             binding.imgRightArrow.setOnClickListener {
                 instructions?.let {
@@ -241,24 +257,6 @@ class FormGenerator(
             }
             binding.etPulseTwo.addTextChangedListener {
                 checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
-            }
-
-            binding.etSystolicThree.addTextChangedListener {
-                if (list.size > 1) {
-                    list[2].systolic = it?.toString()?.toDoubleOrNull()
-                }
-            }
-
-            binding.etDiastolicThree.addTextChangedListener {
-                if (list.size > 1) {
-                    list[2].diastolic = it?.toString()?.toDoubleOrNull()
-                }
-            }
-
-            binding.etPulseThree.addTextChangedListener {
-                if (list.size > 1) {
-                    list[2].pulse = it?.toString()?.toDoubleOrNull()
-                }
             }
 
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -298,13 +296,6 @@ class FormGenerator(
                 model.systolic = systolicReading?.toDoubleOrNull()
                 model.diastolic = diastolicReading?.toDoubleOrNull()
                 model.pulse = pulseReading?.toDoubleOrNull()
-            }
-            if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty() && !pulseReading.isNullOrEmpty()) {
-                binding.tvSnoReadingThree.isEnabled = true
-                binding.separatorRowThree.isEnabled = true
-                binding.etSystolicThree.isEnabled = true
-                binding.etDiastolicThree.isEnabled = true
-                binding.etPulseThree.isEnabled = true
             }
         }
     }
@@ -449,6 +440,7 @@ class FormGenerator(
                 when (action) {
                     ACTION_FORM_SUBMISSION -> {
                         if (validateInputs()) {
+                            hideKeyboard(binding.actionButton)
                             listener.onFormSubmit(resultHashMap)
                         } else {
                             Toast.makeText(
@@ -674,6 +666,7 @@ class FormGenerator(
                 if (editable.isNullOrEmpty()) {
                     removeMapValue(id, DefinedParams.AgeInYears)
                     setConditionalVisibility(serverViewModel, null)
+                    binding.etDateOfBirth.text = ""
                 } else {
                     addOrUpdateMapValue(id, editable.toString(), DefinedParams.AgeInYears)
                     setConditionalVisibility(serverViewModel, editable.toString())
@@ -811,9 +804,9 @@ class FormGenerator(
                             ContextCompat.getColor(context, R.color.cobalt_blue) // enabled
                         )
                     )
+
                     radioButton.buttonTintList = colorStateList
                     radioButton.invalidate()
-                    radioButton.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                     radioButton.textSizeSsp = SSP14
                     radioButton.text = name
                     radioButton.layoutParams = RadioGroup.LayoutParams(
@@ -821,6 +814,8 @@ class FormGenerator(
                         RadioGroup.LayoutParams.WRAP_CONTENT,
                         1f
                     )
+                    radioButton.setTextColor(ContextCompat.getColor(context,R.color.navy_blue))
+                    radioButton.typeface = ResourcesCompat.getFont(context, R.font.dmsans_regular)
                     binding.rgGroup.addView(radioButton)
                 }
             }
@@ -844,6 +839,24 @@ class FormGenerator(
                         serverViewModel,
                         it[checkedId][DefinedParams.NAME] as String? ?: ""
                     )
+                }
+                changeRadioGroupTypeFace(checkedId, binding.rgGroup)
+            }
+        }
+    }
+
+    private fun changeRadioGroupTypeFace(radioButtonId: Int, rootView : RadioGroup) {
+
+        rootView.let {
+
+            rootView.children.iterator().forEach {
+                val child = it as RadioButton
+                if (child.id == radioButtonId) {
+                    child.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+                    child.setTextColor(ContextCompat.getColor(context,R.color.cobalt_blue))
+                } else {
+                    child.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                    child.setTextColor(ContextCompat.getColor(context,R.color.navy_blue))
                 }
             }
         }
@@ -1065,7 +1078,7 @@ class FormGenerator(
 
 
     private fun convertAgeToDate(age: Int): String {
-        val format1 = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+        val format1 = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         val cal = Calendar.getInstance()
         cal.add(Calendar.YEAR, -age)
 
@@ -1113,10 +1126,10 @@ class FormGenerator(
                 val stringDate = "$dayOfMonth-$month-$year"
 
                 ageView?.setText(getAge(stringDate))
-                val defaultFormat = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+                val defaultFormat = SimpleDateFormat(StringConverter.DATE_FORMAT_ddMMyyyy, Locale.getDefault())
                 val date = defaultFormat.parse(stringDate)
                 date?.let {
-                    userInput.text = defaultFormat.format(it)
+                    userInput.text = StringConverter.getDateInStringFormat(date)
                     if (viewType == VIEW_TYPE_FORM_AGE) {
                         addOrUpdateMapValue(id, defaultFormat.format(it), DefinedParams.DateOfBirth)
                     }

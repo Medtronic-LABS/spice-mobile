@@ -7,16 +7,10 @@
     android:paddingHorizontal="@dimen/_16sdp"
     android:paddingVertical="@dimen/_12sdp">
 
-
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_medium"
+        style="@style/TextStyle_Medium_12_NoBG"
         android:paddingEnd="@dimen/_10sdp"
-        android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_14ssp"
         tools:ignore="RtlSymmetry" />
-
 
 </LinearLayout>

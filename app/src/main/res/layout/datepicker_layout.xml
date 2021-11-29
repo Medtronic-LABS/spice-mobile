@@ -9,33 +9,22 @@
 
     <TextView
         android:id="@+id/tvTitle"
+        android:paddingStart="@dimen/_0dp"
         android:paddingEnd="@dimen/_10sdp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp" />
+        style="@style/Form_Label_Style" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/etUserInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/Form_Input_Style_BG"
         android:layout_marginVertical="@dimen/_8sdp"
-        android:background="@drawable/edittext_background"
         android:drawableEnd="@drawable/ic_baseline_calendar_today_24"
-        android:padding="@dimen/_8sdp"
-        android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_16ssp" />
+        android:padding="@dimen/_8sdp"/>
 
 
     <TextView
         android:id="@+id/tvErrorMessage"
+        style="@style/TextStyle_Error_12"
         android:paddingVertical="@dimen/_8sdp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/a_red_error"
-        android:textSize="@dimen/_12ssp"
         android:visibility="gone" />
 
 

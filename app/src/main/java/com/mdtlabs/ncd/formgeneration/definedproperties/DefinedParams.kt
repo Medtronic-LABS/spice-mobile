@@ -41,9 +41,9 @@ object DefinedParams {
     const val Minute = "minute"
     const val AM_PM = "am/pm"
 
-    fun getEmptyBpReading(): ArrayList<BpModel> {
+    fun getEmptyBpReading(size: Int): ArrayList<BpModel> {
         val list = ArrayList<BpModel>()
-        for (i in 1..3) {
+        for (i in 1..size) {
             list.add(BpModel(isEnabled = i==1))
         }
         return list

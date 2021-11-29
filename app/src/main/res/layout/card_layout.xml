@@ -25,8 +25,7 @@
                 <TextView
                     android:id="@+id/cardTitle"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/dmsans_bold"
+                    style="@style/Form_Header_Style"
                     android:paddingHorizontal="@dimen/_16sdp"
                     android:paddingVertical="@dimen/_10sdp"
                     android:textColor="@color/white"
@@ -45,6 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:animateLayoutChanges="true"
+                android:paddingVertical="@dimen/_5sdp"
                 android:orientation="vertical"
                 app:layout_constraintTop_toBottomOf="@+id/divider">
 

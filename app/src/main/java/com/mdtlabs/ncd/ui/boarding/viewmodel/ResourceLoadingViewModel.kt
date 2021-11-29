@@ -91,7 +91,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     id = accountSiteResponse._id,
                                     name = it,
                                     userSite = false,
-                                    userId = SecuredPreference.getUserId()
+                                    userId = SecuredPreference.getUserId(),
+                                    tenantId = accountSiteResponse.tenant_id
                                 )
                             )
                         }
@@ -106,7 +107,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     name = it,
                                     userSite = true,
                                     role = siteResponse.role_name,
-                                    userId = SecuredPreference.getUserId()
+                                    userId = SecuredPreference.getUserId(),
+                                    tenantId = siteResponse.tenant_id
                                 )
                             )
                         }

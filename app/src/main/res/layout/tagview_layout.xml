@@ -10,12 +10,8 @@
 
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
+        style="@style/Form_Label_Style"
         android:paddingEnd="@dimen/_10sdp"
-        android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp"
         tools:ignore="RtlSymmetry" />
 
     <RelativeLayout
@@ -33,15 +29,11 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etUserInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/Form_Input_Style_BG"
             android:layout_marginVertical="@dimen/_8sdp"
             android:layout_marginEnd="@dimen/_8sdp"
             android:layout_toStartOf="@+id/ivAdd"
-            android:background="@drawable/edittext_background"
-            android:padding="@dimen/_8sdp"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_16ssp" />
+            android:padding="@dimen/_8sdp"/>
     </RelativeLayout>
 
 
@@ -58,11 +50,7 @@
 
     <TextView
         android:id="@+id/tvErrorMessage"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/a_red_error"
-        android:textSize="@dimen/_12ssp"
+        style="@style/TextStyle_Error_12"
         android:visibility="gone" />
 
 

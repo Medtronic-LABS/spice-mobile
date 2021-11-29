@@ -16,39 +16,29 @@
 
         <TextView
             android:id="@+id/tvLabelGeneralDetails"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/TextStyle_Regular_12"
             android:layout_marginTop="@dimen/_8sdp"
-            android:fontFamily="@font/dmsans_regular"
             android:text="@string/general_details_label"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:ignore="RtlSymmetry" />
 
         <TextView
             android:id="@+id/tvSiteName"
+            style="@style/TextStyle_Regular_14_Blue"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_12sdp"
-            android:fontFamily="@font/dmsans_regular"
             android:text="@string/label"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_16ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelGeneralDetails" />
 
         <TextView
             android:id="@+id/tvTitleCategory"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/TextStyle_Regular_12"
             android:layout_marginTop="@dimen/_25sdp"
-            android:fontFamily="@font/dmsans_regular"
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/screening_catagory"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvSiteName"
             tools:ignore="RtlSymmetry" />
@@ -64,26 +54,19 @@
             app:layout_constraintTop_toBottomOf="@+id/tvTitleCategory">
 
             <RadioButton
-                android:id="@+id/rbCommunity"
-                android:layout_width="@dimen/_0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
-                android:text="@string/community"
-                android:textColor="@color/radio_button_text_selector"
-                android:textSize="@dimen/_16ssp" />
-
-            <RadioButton
                 android:id="@+id/rbClinic"
                 android:layout_width="@dimen/_0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
-                android:text="@string/clinic"
-                android:textColor="@color/radio_button_text_selector"
-                android:textSize="@dimen/_16ssp" />
+                style="@style/RadioButton_General"
+                android:text="@string/clinic"/>
+
+            <RadioButton
+                android:id="@+id/rbPharmacy"
+                android:layout_width="@dimen/_0dp"
+                style="@style/RadioButton_General"
+                android:text="@string/pharmacy"
+                android:layout_weight="1" />
 
         </RadioGroup>
 
@@ -95,14 +78,9 @@
             app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow1">
 
             <RadioButton
-                android:id="@+id/rbPharmacy"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
-                android:text="@string/pharmacy"
-                android:textColor="@color/radio_button_text_selector"
-                android:textSize="@dimen/_16ssp" />
+                android:id="@+id/rbCommunity"
+                style="@style/RadioButton_General"
+                android:text="@string/community" />
         </RadioGroup>
 
         <TextView
@@ -110,11 +88,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_20sdp"
-            android:fontFamily="@font/dmsans_regular"
+            style="@style/TextStyle_Regular_12"
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/screening_type"
-            android:textColor="@color/charcoal_grey"
-            android:textSize="@dimen/_14ssp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow2"
@@ -132,41 +108,26 @@
 
             <RadioButton
                 android:id="@+id/rbCamp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
+                style="@style/RadioButton_General"
                 android:paddingEnd="@dimen/_24sdp"
                 android:text="@string/camp"
-                android:textColor="@color/radio_button_text_selector"
-                android:textSize="@dimen/_16ssp"
                 tools:ignore="RtlSymmetry" />
 
             <RadioButton
                 android:id="@+id/rbDoorToDoor"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
-                android:text="@string/door_to_door"
-                android:textColor="@color/radio_button_text_selector"
-                android:textSize="@dimen/_16ssp" />
+                style="@style/RadioButton_General"
+                android:text="@string/door_to_door" />
 
         </RadioGroup>
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnNext"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/Button_Style"
             android:layout_marginVertical="@dimen/_30sdp"
             android:background="@drawable/button_selector_cobalt"
             android:enabled="false"
-            android:fontFamily="@font/dmsans_medium"
             android:paddingHorizontal="@dimen/_30sdp"
             android:text="@string/start_screening"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />

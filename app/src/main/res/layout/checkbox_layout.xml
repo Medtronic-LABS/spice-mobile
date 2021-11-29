@@ -10,12 +10,8 @@
 
     <TextView
         android:id="@+id/tvTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
+        style="@style/Form_Label_Style"
         android:paddingEnd="@dimen/_10sdp"
-        android:textColor="@color/charcoal_grey"
-        android:textSize="@dimen/_14ssp"
         tools:ignore="RtlSymmetry" />
 
     <LinearLayout
@@ -30,12 +26,8 @@
 
     <TextView
         android:id="@+id/tvErrorMessage"
+        style="@style/TextStyle_Error_12"
         android:paddingVertical="@dimen/_8sdp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
-        android:textColor="@color/a_red_error"
-        android:textSize="@dimen/_12ssp"
         android:visibility="gone" />
 
 

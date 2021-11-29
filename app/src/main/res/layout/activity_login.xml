@@ -14,8 +14,7 @@
 
         <ImageView
             android:id="@+id/ivLogo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            style="@style/ImageView_Style"
             android:contentDescription="@string/logo_description"
             android:src="@mipmap/ic_logo"
             app:layout_constraintEnd_toEndOf="parent"
@@ -32,23 +31,13 @@
             app:layout_constraintTop_toBottomOf="@id/ivLogo">
 
             <androidx.appcompat.widget.AppCompatTextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/dmsans_bold"
-                android:gravity="center"
+                style="@style/TextStyle_Bold_16_NoBG"
                 android:padding="@dimen/_4sdp"
-                android:text="@string/welcome"
-                android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_16ssp" />
+                android:text="@string/welcome" />
 
             <androidx.appcompat.widget.AppCompatTextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/dmsans_bold"
-                android:gravity="center"
-                android:text="@string/login_to_your_account"
-                android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_24ssp" />
+                style="@style/TextStyle_Bold_24"
+                android:text="@string/login_to_your_account" />
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"
@@ -60,72 +49,40 @@
 
 
                 <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/dmsans_regular"
-                    android:text="@string/email"
-                    android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_14ssp" />
+                    style="@style/TextStyle_Regular_14"
+                    android:text="@string/email" />
 
                 <androidx.appcompat.widget.AppCompatEditText
                     android:id="@+id/userName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/TextStyle_Medium_16"
                     android:layout_marginVertical="@dimen/_8sdp"
-                    android:background="@drawable/edittext_background"
-                    android:fontFamily="@font/dmsans_regular"
                     android:hint="@string/email_place_holder"
                     android:inputType="textEmailAddress"
-                    android:padding="@dimen/_8sdp"
-                    android:textColor="@color/navy_blue"
-                    android:textColorHint="@color/edittext_stroke"
-                    android:textSize="@dimen/_14ssp" />
+                    android:gravity="start"
+                    android:padding="@dimen/_8sdp" />
 
                 <TextView
                     android:id="@+id/tvUserEmailError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/dmsans_regular"
-                    android:textColor="@color/a_red_error"
-                    android:textSize="@dimen/_12ssp"
+                    style="@style/TextStyle_Error_12"
                     android:visibility="gone" />
 
 
                 <androidx.appcompat.widget.AppCompatTextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_16sdp"
-                    android:fontFamily="@font/dmsans_regular"
-                    android:text="@string/password"
-                    android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_14ssp" />
+                    style="@style/TextStyle_Regular_14"
+                    android:layout_marginTop="@dimen/_14sdp"
+                    android:text="@string/password" />
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/_8sdp"
-                    app:boxBackgroundColor="@color/white"
-                    app:boxStrokeColor="@color/edittext_stroke"
-                    app:boxStrokeWidth="@dimen/_1sdp"
-                    app:hintAnimationEnabled="false"
-                    app:hintEnabled="false"
-                    app:passwordToggleEnabled="true"
-                    app:passwordToggleTint="@color/cobalt_blue">
+                    style="@style/Input_LayoutStyle"
+                    android:layout_marginVertical="@dimen/_8sdp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/password"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@null"
-                        android:fontFamily="@font/dmsans_regular"
+                        style="@style/TextStyle_Medium_16"
                         android:hint="@string/password_place_holder"
                         android:inputType="textPassword"
                         android:padding="@dimen/_8sdp"
                         android:tag="@string/hide"
-                        android:textColor="@color/navy_blue"
-                        android:textColorHint="@color/edittext_stroke"
-                        android:textSize="@dimen/_14ssp"
                         app:layout_constraintEnd_toStartOf="@+id/ivPasswordToggle"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -135,11 +92,7 @@
 
                 <TextView
                     android:id="@+id/tvUserPasswordError"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/dmsans_regular"
-                    android:textColor="@color/a_red_error"
-                    android:textSize="@dimen/_12ssp"
+                    style="@style/TextStyle_Error_12"
                     android:visibility="gone" />
 
 
@@ -150,42 +103,24 @@
 
                     <CheckBox
                         android:id="@+id/checkboxRememberMe"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/dmsans_regular"
-                        android:gravity="center_vertical"
+                        style="@style/CheckBox_Style"
                         android:text="@string/remember_me"
-                        android:textColor="@color/charcoal_grey"
-                        android:textSize="@dimen/_14ssp"
                         android:visibility="gone" />
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/btnLogin"
+                    style="@style/Button_Style"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/_20sdp"
-                    android:background="@drawable/button_cobalt_bg"
-                    android:fontFamily="@font/dmsans_medium"
-                    android:gravity="center"
-                    android:padding="@dimen/_10sdp"
-                    android:text="@string/login"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_14ssp" />
+                    android:text="@string/login" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvForgotPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    style="@style/Button_Style_Plain"
                     android:layout_marginTop="@dimen/_40sdp"
-                    android:fontFamily="@font/dmsans_regular"
-                    android:gravity="center"
-                    android:text="@string/forgot_password"
-                    android:textColor="@color/cobalt_blue"
-                    android:textSize="@dimen/_14ssp" />
-
+                    android:text="@string/forgot_password" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -193,16 +128,11 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/errorCardMessage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/CardView_Style"
             android:layout_marginHorizontal="@dimen/_26sdp"
             android:layout_marginBottom="@dimen/_26sdp"
             android:visibility="gone"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="@dimen/_8sdp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:strokeColor="@color/edittext_stroke"
-            app:strokeWidth="@dimen/_1sdp">
+            app:layout_constraintBottom_toBottomOf="parent">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -210,30 +140,23 @@
 
                 <ImageView
                     android:id="@+id/ivClose"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    style="@style/ImageView_Style"
                     android:contentDescription="@string/close"
                     android:padding="@dimen/_8sdp"
                     android:src="@drawable/ic_close_error"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@+id/tvErrorMessage"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tvErrorMessage"
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
+                    style="@style/TextStyle_Error_16"
                     android:drawablePadding="@dimen/_8sdp"
-                    android:fontFamily="@font/dmsans_regular"
                     android:padding="@dimen/_15sdp"
                     android:text="@string/incorrect_username_password"
-                    android:textColor="@color/a_red_error"
-                    android:textSize="@dimen/_14ssp"
                     app:drawableStartCompat="@drawable/ic_info_red"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/ivClose"
-                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>

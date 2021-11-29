@@ -44,9 +44,11 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding.rgCategoryRow1.setOnCheckedChangeListener(this)
         binding.rgCategoryRow2.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
+        binding.rbClinic.isChecked = true
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             binding.tvSiteName.text = siteEntity.name
             viewModel.siteDetail.siteID = siteEntity.id
+            viewModel.siteDetail.tenant_Id = siteEntity.tenantId
         }
         attachObserver()
     }
@@ -104,9 +106,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     override fun onCheckedChanged(radioGroup: RadioGroup, radioButton: Int) {
         if (radioButton != -1 && isChecking) {
             isChecking = false
-            if (radioButton == R.id.rbClinic || radioButton == R.id.rbCommunity) {
+            if (radioButton == R.id.rbClinic || radioButton == R.id.rbPharmacy) {
                 binding.rgCategoryRow2.clearCheck()
-            } else if (radioButton == R.id.rbPharmacy) {
+            } else if (radioButton == R.id.rbCommunity) {
                 binding.rgCategoryRow1.clearCheck()
             }
         }
@@ -114,10 +116,10 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         when (radioGroup.id) {
             R.id.rgCategoryRow1 -> {
                 when (radioButton) {
-                    R.id.rbCommunity -> {
-                        changeRadioGroupTypeFace(R.id.rbCommunity)
-                        viewModel.siteDetail.category = getString(R.string.community)
-                        showType(true)
+                    R.id.rbPharmacy -> {
+                        changeRadioGroupTypeFace(R.id.rbPharmacy)
+                        viewModel.siteDetail.category = getString(R.string.pharmacy)
+                        showType(false)
                     }
                     R.id.rbClinic -> {
                         changeRadioGroupTypeFace(R.id.rbClinic)
@@ -128,10 +130,10 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             }
             R.id.rgCategoryRow2 -> {
                 when (radioButton) {
-                    R.id.rbPharmacy -> {
-                        changeRadioGroupTypeFace(R.id.rbPharmacy)
-                        viewModel.siteDetail.category = getString(R.string.pharmacy)
-                        showType(false)
+                    R.id.rbCommunity -> {
+                        changeRadioGroupTypeFace(R.id.rbCommunity)
+                        viewModel.siteDetail.category = getString(R.string.community)
+                        showType(true)
                     }
                 }
             }

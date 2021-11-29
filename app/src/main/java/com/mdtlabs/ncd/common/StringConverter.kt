@@ -13,6 +13,8 @@ import java.util.*
 
 object StringConverter {
 
+    const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
+
     fun convertGivenStringToMap(data: String): Map<String, Any>? {
         return try {
             val gson = Gson()
@@ -68,5 +70,18 @@ object StringConverter {
             HEALTH_SCREENER -> HEALTH_SCREENER_LABEL
             else -> role
         }
+    }
+
+    fun getDateInStringFormat(date: Date): String?
+    {
+        try {
+            val outputFormat = SimpleDateFormat("dd/MM/yy", Locale.ENGLISH)
+
+            return outputFormat.format(date)
+
+        } catch (e: Exception) {
+            e.printStackTrace();
+        }
+        return null
     }
 }

@@ -14,7 +14,9 @@
     <color name="screen_background">#F2F9FC</color>
     <color name="navy_blue">#001E46</color>
     <color name="light_grey">#B1B3B3</color>
-    <color name="charcoal_grey">#53565a</color>
+    <color name="charcoal_grey">#53565A</color>
+    <color name="text_label_color">@color/charcoal_grey</color>
+    <color name="text_input_color">@color/navy_blue</color>
     <color name="edittext_stroke">#B1B3B3</color>
     <color name="edittext_stroke_50t">#80B1B3B3</color>
     <color name="button_disabled">#B1B3B3</color>
