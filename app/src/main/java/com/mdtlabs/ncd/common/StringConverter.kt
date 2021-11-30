@@ -84,4 +84,29 @@ object StringConverter {
         }
         return null
     }
+    fun getPhQ4ReadableName(score: Int): String {
+        return when (score) {
+            in 0..2 -> {
+                "$score - Normal"
+            }
+            in 3..5 -> {
+                "$score - Mild"
+            }
+            in 6..8 -> {
+                "$score - Moderate"
+            }
+            in 9..12 -> {
+                "$score - Severe"
+            }
+            else -> score.toString()
+        }
+    }
+
+
+    fun getDateString(time: Long): String {
+        val date = Date(time)
+        val format = SimpleDateFormat("yyyy-dd-MM HH:mm:ss", Locale.ENGLISH)
+        return format.format(date)
+    }
+
 }

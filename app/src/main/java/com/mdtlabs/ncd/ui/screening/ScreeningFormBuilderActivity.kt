@@ -3,7 +3,6 @@ package com.mdtlabs.ncd.ui.screening
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
@@ -16,10 +15,17 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBMIValues
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBloodGlucose
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculatePHQ4Score
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils.checkAssessmentCondition
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils.processLastMealTime
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
+import java.util.*
 import javax.inject.Inject
+import kotlin.collections.HashMap
 
 @AndroidEntryPoint
 class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
@@ -50,7 +56,8 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         setMainContentView(
             binding.root,
             true,
-            getString(R.string.screening),)
+            getString(R.string.screening),
+        )
         Timber.d(translateLanguage.translate("First Name"))
         formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
@@ -76,10 +83,22 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
         showLoading()
-        SecuredPreference.putScreeningEntry(resultHashMap)
-        startActivity(Intent(this, ScreeningSummaryActivity::class.java))
+        processValuesAndProceed(resultHashMap)
         hideLoading()
     }
+
+    private fun processValuesAndProceed(resultHashMap: HashMap<String, Any>) {
+        val map = HashMap<String, Any>()
+        map.putAll(resultHashMap)
+        processLastMealTime(map)
+        calculateBloodGlucose(map, formGenerator)
+        calculateBMIValues(map)
+        formGenerator.setPhQ4Score(calculatePHQ4Score(map))
+        calculateFurtherAssessment(map)
+        SecuredPreference.putScreeningEntry(map)
+        startActivity(Intent(this, ScreeningSummaryActivity::class.java))
+    }
+
 
     override fun fieldAction(id: String) {
         if (id == DefinedParams.nationalId) {
@@ -88,12 +107,27 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onBpInstructionClicked(informationList: ArrayList<String>) {
-        GeneralInfoDialog.
-        newInstance(
+        GeneralInfoDialog.newInstance(
             getString(R.string.bp_check_instructions),
             getString(R.string.bp_measure),
             informationList
         ).show(supportFragmentManager, GeneralInfoDialog.TAG)
+    }
+
+
+    private fun calculateFurtherAssessment(map: HashMap<String, Any>) {
+        if (checkAssessmentCondition(
+                formGenerator.getSystolicAverage(),
+                formGenerator.getDiastolicAverage(),
+                formGenerator.getPhQ4Score(),
+                formGenerator.getFbsBloodGlucose(),
+                formGenerator.getRbsBloodGlucose()
+            )
+        ) {
+            map[DefinedParams.ReferAssessment] = DefinedParams.Yes
+        } else {
+            map[DefinedParams.ReferAssessment] = DefinedParams.No
+        }
     }
 
 }

@@ -69,6 +69,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
+import kotlin.math.roundToInt
 
 
 class FormGenerator(
@@ -90,6 +91,11 @@ class FormGenerator(
 
     private var serverData: List<FormLayout?>? = null
 
+    private var systolicAverageSummary: Int? = null
+    private var diastolicAverageSummary: Int? = null
+    private var phQ4Score: Int? = null
+    private var fbsBloodGlucose: Double? = null
+    private var rbsBloodGlucose: Double? = null
 
     fun populateViews(serverData: List<FormLayout>) {
         this.serverData = serverData
@@ -473,6 +479,7 @@ class FormGenerator(
                         VIEW_TYPE_FORM_BP -> {
                             val list = resultHashMap[id] as ArrayList<BpModel>
                             if (checkValidBpInput(list)) {
+                                calculateBpValues(formLayout = serverViewModel,resultHashMap)
                                 hideValidationField(serverViewModel)
                             } else {
                                 isValid = false
@@ -481,7 +488,7 @@ class FormGenerator(
                         }
                         VIEW_TYPE_TIME -> {
                             if (resultHashMap.containsKey(id)) {
-                                var map = resultHashMap[id] as HashMap<String, String>
+                                val map = resultHashMap[id] as HashMap<String, String>
                                 if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
                                         DefinedParams.Minute
                                     ) && map.containsKey(DefinedParams.Hour)
@@ -662,16 +669,16 @@ class FormGenerator(
                 openDatePicker(serverViewModel, binding.etDateOfBirth, binding.etAgeInYears)
             }
 
-            binding.etAgeInYears.addTextChangedListener { editable ->
-                if (editable.isNullOrEmpty()) {
-                    removeMapValue(id, DefinedParams.AgeInYears)
+            binding.etAgeInYears.addTextChangedListener { age ->
+                if (age.isNullOrEmpty()) {
+                    removeMapValue(id)
                     setConditionalVisibility(serverViewModel, null)
                     binding.etDateOfBirth.text = ""
                 } else {
-                    addOrUpdateMapValue(id, editable.toString(), DefinedParams.AgeInYears)
-                    setConditionalVisibility(serverViewModel, editable.toString())
                     binding.etDateOfBirth.text =
                         convertAgeToDate(binding.etAgeInYears.text.toString().toInt())
+                    addOrUpdateMapValue(id, age.toString(), binding.etDateOfBirth.text.toString())
+                    setConditionalVisibility(serverViewModel, age.toString())
                 }
             }
 
@@ -700,22 +707,21 @@ class FormGenerator(
         }
     }
 
-    private fun removeMapValue(id: String, definedParam: String) {
+    private fun removeMapValue(id: String) {
         if (resultHashMap.containsKey(id)) {
-            val map = resultHashMap[id] as HashMap<*, *>
-            if (map.containsKey(definedParam)) {
-                map.remove(definedParam)
-            }
+            resultHashMap.remove(id)
         }
     }
 
-    private fun addOrUpdateMapValue(id: String, actualValue: String, definedParam: String) {
+    private fun addOrUpdateMapValue(id: String, age: String, dateOfBirth: String) {
         if (resultHashMap.containsKey(id)) {
             val map = resultHashMap[id] as HashMap<String, Any>
-            map[definedParam] = actualValue
+            map[DefinedParams.Age] = age
+            map[DefinedParams.DateOfBirth] = dateOfBirth
         } else {
             val map = HashMap<String, Any>()
-            map[definedParam] = actualValue
+            map[DefinedParams.Age] = age
+            map[DefinedParams.DateOfBirth] = dateOfBirth
             resultHashMap[id] = map
         }
     }
@@ -834,7 +840,8 @@ class FormGenerator(
 
             binding.rgGroup.setOnCheckedChangeListener { _, checkedId ->
                 optionsList?.let {
-                    resultHashMap[id] = it[checkedId]
+                    val map = it[checkedId]
+                    resultHashMap[id] = map[DefinedParams.id] as Any
                     setConditionalVisibility(
                         serverViewModel,
                         it[checkedId][DefinedParams.NAME] as String? ?: ""
@@ -1116,7 +1123,7 @@ class FormGenerator(
         userInput: AppCompatTextView,
         ageView: AppCompatEditText? = null
     ) {
-        var date = serverViewModel.run {
+        val date = serverViewModel.run {
             showDatePicker(
                 context = context,
                 disableFutureDate = disableFutureDate ?: false,
@@ -1124,15 +1131,11 @@ class FormGenerator(
                 maxDate = maxDate
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
-
-                ageView?.setText(getAge(stringDate))
                 val defaultFormat = SimpleDateFormat(StringConverter.DATE_FORMAT_ddMMyyyy, Locale.getDefault())
                 val date = defaultFormat.parse(stringDate)
                 date?.let {
-                    userInput.text = StringConverter.getDateInStringFormat(date)
-                    if (viewType == VIEW_TYPE_FORM_AGE) {
-                        addOrUpdateMapValue(id, defaultFormat.format(it), DefinedParams.DateOfBirth)
-                    }
+                    userInput.text = defaultFormat.format(it)
+                    ageView?.setText(getAge(stringDate))
                 }
             }
         }
@@ -1152,7 +1155,7 @@ class FormGenerator(
                         resultIntent.getSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as ArrayList<Map<String, Any>>
                     val spinnerTextView = parentLayout.findViewWithTag<AppCompatTextView>(spinnerId)
                     if (selectedItem.isNotEmpty()) {
-                        resultHashMap[spinnerId] = selectedItem[0]
+                        resultHashMap[spinnerId] = selectedItem[0][DefinedParams.id] as Any
                         spinnerTextView.text = selectedItem[0][DefinedParams.NAME] as String? ?: ""
                         val serverViewModel = serverData?.find { it?.id == spinnerId }
                         serverViewModel?.let {
@@ -1286,6 +1289,66 @@ class FormGenerator(
 
     private fun getViewByTag(tag: String): View? {
         return parentLayout.findViewWithTag(tag)
+    }
+
+    fun getResultHashMap(): HashMap<String, Any> {
+        return resultHashMap
+    }
+
+    private fun calculateBpValues(formLayout: FormLayout, resultMap: Map<String, Any>) {
+        formLayout.apply {
+            var systolic = 0.0
+            var diastolic = 0.0
+            if (resultMap.containsKey(id)) {
+                val actualMapList = resultMap[id]
+                if (actualMapList is ArrayList<*>) {
+                    actualMapList.forEach { map ->
+                        if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
+                            systolic += (map[DefinedParams.Systolic] as Double)
+                        }
+                        if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
+                            diastolic += (map[DefinedParams.Diastolic] as Double)
+                        }
+                    }
+                }
+                val systolicAverage = (systolic / 3).roundToInt()
+                val diastolicAverage = (diastolic / 3).roundToInt()
+                systolicAverageSummary = systolicAverage
+                diastolicAverageSummary = diastolicAverage
+            }
+        }
+    }
+
+    fun getSystolicAverage(): Int? {
+        return systolicAverageSummary
+    }
+
+    fun getDiastolicAverage(): Int? {
+        return diastolicAverageSummary
+    }
+
+    fun setPhQ4Score(phQ4Score: Int) {
+        this.phQ4Score = phQ4Score
+    }
+
+    fun getPhQ4Score(): Int? {
+        return phQ4Score
+    }
+
+    fun setFbsBloodGlucose(glucose: Double) {
+        fbsBloodGlucose = glucose
+    }
+
+    fun setRbsBloodGlucose(glucose: Double) {
+        rbsBloodGlucose = glucose
+    }
+
+    fun getFbsBloodGlucose(): Double {
+        return fbsBloodGlucose ?: 0.0
+    }
+
+    fun getRbsBloodGlucose(): Double {
+        return rbsBloodGlucose ?: 0.0
     }
 
 }

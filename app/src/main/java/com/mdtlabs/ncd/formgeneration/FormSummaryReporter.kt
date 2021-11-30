@@ -11,8 +11,6 @@ import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
-import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_CARD_FAMILY
-import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import kotlin.math.roundToInt
 
@@ -22,35 +20,31 @@ class FormSummaryReporter(
 ) : ContextWrapper(context) {
 
     private val rootSuffix = "rootView"
-    private val reportRootSuffix = "reportRootView"
+    private val resultRootSuffix = "resultRootView"
+    private val bioDataRootSuffix = "bioRootView"
     private var systolicAverageSummary: Int? = null
+    private var diastolicAverageSummary: Int? = null
+    private var phQ4Score: Int? = null
+    private var fbsBloodGlucose: Double? = null
+    private var rbsBloodGlucose: Double? = null
 
     fun populateSummary(serverData: List<FormLayout>, resultMap: Map<String, Any>) {
         parentLayout.removeAllViews()
+        parentLayout.addView(initialCardLayout(getString(R.string.bio_data), bioDataRootSuffix))
+        parentLayout.addView(initialCardLayout(getString(R.string.result), resultRootSuffix))
         serverData.forEach { formLayout ->
             formLayout.apply {
-                when (viewType) {
-                    VIEW_TYPE_FORM_CARD_FAMILY -> createCardView(formLayout)
-                    VIEW_TYPE_FORM_BP -> creatBpSummaryView(formLayout, resultMap)
-                    VIEW_TYPE_FORM_AGE -> createAgeSummaryView(formLayout, resultMap)
-                    VIEW_TYPE_TIME -> createTimerSummarView(formLayout, resultMap)
-                    else -> createSummaryView(formLayout, resultMap)
+                isSummary?.let {
+                    when (viewType) {
+                        VIEW_TYPE_FORM_AGE -> createAgeSummaryView(formLayout, resultMap)
+                        VIEW_TYPE_FORM_BP -> creatBpSummaryView(formLayout, resultMap)
+                        else -> createSummaryView(formLayout, resultMap)
+                    }
                 }
             }
         }
     }
 
-    private fun createCardView(formLayout: FormLayout) {
-        val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
-        formLayout.apply {
-            binding.root.tag = id + rootSuffix
-            binding.llFamilyRoot.tag = id
-            binding.cardTitle.text = title
-            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
-                parentLayout.addView(binding.root)
-            }
-        }
-    }
 
     private fun getFamilyView(family: String?): LinearLayout? {
         family ?: return null
@@ -77,9 +71,6 @@ class FormSummaryReporter(
                 binding.tvValue.text = resultString
             }
             getFamilyView(family)?.addView(binding.root)
-                ?: kotlin.run {
-                    parentLayout.addView(binding.root)
-                }
         }
     }
 
@@ -105,13 +96,12 @@ class FormSummaryReporter(
                 val systolicAverage = (systolic / 3).roundToInt()
                 val diastolicAverage = (diastolic / 3).roundToInt()
                 systolicAverageSummary = systolicAverage
+                diastolicAverageSummary = diastolicAverage
                 binding.tvKey.text = getString(R.string.average_blood_pressure)
                 binding.tvValue.text =
                     getString(R.string.average_mmhg, systolicAverage, diastolicAverage)
-                getFamilyView(family)?.addView(binding.root)
-                    ?: kotlin.run {
-                        parentLayout.addView(binding.root)
-                    }
+                parentLayout.findViewWithTag<LinearLayout>(getFormResultView())
+                    ?.addView(binding.root)
             }
         }
     }
@@ -125,26 +115,10 @@ class FormSummaryReporter(
                         val ageInYears = actualValue[DefinedParams.AgeInYears]
                         if (ageInYears is String) {
                             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                            binding.tvKey.text = getString(R.string.age_in_years)
+                            binding.tvKey.text = getString(R.string.age)
                             binding.tvValue.text = ageInYears
-                            getFamilyView(family)
+                            getFamilyView(bioDataRootSuffix)
                                 ?.addView(binding.root)
-                                ?: kotlin.run {
-                                    parentLayout.addView(binding.root)
-                                }
-                        }
-                    }
-                    if (actualValue.containsKey(DefinedParams.DateOfBirth)) {
-                        val dateOfBirth = actualValue[DefinedParams.DateOfBirth]
-                        if (dateOfBirth is String) {
-                            val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                            binding.tvKey.text = getString(R.string.dateofbirth)
-                            binding.tvValue.text = dateOfBirth
-                            getFamilyView(family)
-                                ?.addView(binding.root)
-                                ?: kotlin.run {
-                                    parentLayout.addView(binding.root)
-                                }
                         }
                     }
                 }
@@ -152,9 +126,10 @@ class FormSummaryReporter(
         }
     }
 
-    private fun initialCardLayout(): View {
+    private fun initialCardLayout(title: String, tag: String): View {
         val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
-        binding.llFamilyRoot.tag = reportRootSuffix
+        binding.llFamilyRoot.tag = tag
+        binding.cardTitle.text = title
         return binding.root
     }
 
@@ -165,17 +140,23 @@ class FormSummaryReporter(
                 val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
                 binding.root.tag = id + rootSuffix
                 binding.tvKey.text = title
-                binding.tvValue.text = getActualValue(resultMap[id])
-
-                getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
-                    parentLayout.addView(binding.root)
-                }
+                binding.tvValue.text = getActualValue(resultMap[id], optionsList)
+                getFamilyView(bioDataRootSuffix)?.addView(binding.root)
             }
         }
     }
 
-    private fun getActualValue(value: Any?): String {
-        if (value is String) {
+    private fun getActualValue(value: Any?, optionsList: ArrayList<Map<String, Any>>?): String {
+        if (optionsList != null) {
+            optionsList.forEach { map ->
+                if (map.containsKey(DefinedParams.id)) {
+                    val id = map[DefinedParams.id]
+                    if (id != null && id == value) {
+                        return map[DefinedParams.NAME] as String
+                    }
+                }
+            }
+        } else if (value is String) {
             return value
         } else if (value is Map<*, *>) {
             if (value.containsKey(DefinedParams.NAME)) {
@@ -199,11 +180,39 @@ class FormSummaryReporter(
         return ""
     }
 
-    fun getFormReporterView(): String {
-        return reportRootSuffix
+    fun getFormResultView(): String {
+        return resultRootSuffix
     }
 
     fun getSystolicAverage(): Int? {
         return systolicAverageSummary
+    }
+
+    fun getDiastolicAverage(): Int? {
+        return diastolicAverageSummary
+    }
+
+    fun setPhQ4Score(phQ4Score: Int) {
+        this.phQ4Score = phQ4Score
+    }
+
+    fun getPhQ4Score(): Int? {
+        return phQ4Score
+    }
+
+    fun setFbsBloodGlucose(glucose: Double) {
+        fbsBloodGlucose = glucose
+    }
+
+    fun setRbsBloodGlucose(glucose: Double) {
+        rbsBloodGlucose = glucose
+    }
+
+    fun getFbsBloodGlucose(): Double {
+        return fbsBloodGlucose ?: 0.0
+    }
+
+    fun getRbsBloodGlucose(): Double {
+        return rbsBloodGlucose ?: 0.0
     }
 }

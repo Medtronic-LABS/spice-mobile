@@ -27,6 +27,7 @@
     <string name="pluse">Pulse (BPM)</string>
     <string name="dateofbirth">Date of Birth</string>
     <string name="age_in_years">Age (in years)</string>
+    <string name="age">Age</string>
     <string name="default_user_input_error">Please enter a valid input.</string>
     <string name="or">( or )</string>
     <string name="please_check_your_inputs">Please check your inputs</string>
@@ -59,7 +60,7 @@
     <string name="enter_the_age">Enter Age</string>
     <string name="screening_summary">Patient Screening Summary</string>
     <string name="home">Home</string>
-    <string name="average_blood_pressure">Average Blood Pressure:</string>
+    <string name="average_blood_pressure">Average Blood Pressure</string>
     <string name="sugar_append">%1$.0f mmHg</string>
     <string name="pulse_append">%1$.0f BPM</string>
     <string name="average_mmhg">%1$d/%2$d mmHg</string>
@@ -162,4 +163,10 @@
     <string name="referred_for_nfurther_assessment">Referred for\nFurther Assessment</string>
     <string name="done">Done</string>
     <string name="dd_mm_yyyy">DD/MM/YY</string>
+    <string name="result">Result</string>
+    <string name="phq4_score">PHQ 4 Score</string>
+    <string name="bio_data">Bio Data</string>
+    <string name="no_assessment_required">No Assessment required</string>
+    <string name="unit_mmol_l">%1$s mmol/L</string>
+
 </resources>

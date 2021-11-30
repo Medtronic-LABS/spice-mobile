@@ -18,7 +18,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/_16sdp"
             android:background="@drawable/curved_rectangle_background"
-            android:backgroundTint="@color/Background_Color3"
+            android:backgroundTint="@color/summary_assesment_color_selector"
             android:fontFamily="@font/dmsans_bold"
             android:gravity="center"
             android:padding="@dimen/_10sdp"

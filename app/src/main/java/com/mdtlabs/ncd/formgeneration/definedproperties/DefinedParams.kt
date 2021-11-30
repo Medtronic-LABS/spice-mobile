@@ -17,7 +17,7 @@ object DefinedParams {
     const val ACTION_FORM_SUBMISSION = "formSubmission"
 
     // age view type related
-    const val DateOfBirth = "dob"
+    const val DateOfBirth = "date_of_birth"
     const val AgeInYears = "age"
 
     // BP view type related
@@ -37,6 +37,7 @@ object DefinedParams {
     const val Smoker = "smoker"
     const val Age = "age"
     const val Yes = "yes"
+    const val No = "no"
     const val Hour = "hour"
     const val Minute = "minute"
     const val AM_PM = "am/pm"
@@ -44,7 +45,7 @@ object DefinedParams {
     fun getEmptyBpReading(size: Int): ArrayList<BpModel> {
         val list = ArrayList<BpModel>()
         for (i in 1..size) {
-            list.add(BpModel(isEnabled = i==1))
+            list.add(BpModel())
         }
         return list
     }
@@ -57,4 +58,30 @@ object DefinedParams {
     const val nationalId = "nationalId"
     const val isMandatory = "isMandatory"
     const val id = "id"
+
+    // MentalHealthFields
+    const val NotAtAll = "Not At All"
+    const val SeveralDays = "Several Days"
+    const val MoreThanHalfADay = "More than half a day"
+    const val NearlyEveryDay = "Nearly Every Day"
+    const val MentalHealthViewId = "mental_Health"
+    const val ScoreNotAtAll = 0
+    const val ScoreSeveralDays = 1
+    const val ScoreMoreThanHalfADay = 2
+    const val ScoreNearlyEveryDay = 3
+
+
+    const val UpperLimitSystolic = 140
+    const val UpperLimitDiastolic = 90
+
+    const val BloodGlucoseID = "blood_glucose"
+    const val lastMealTime = "last_meal_time"
+    const val BMI = "bmi"
+    const val RBS = "rbs"
+    const val FBS = "fbs"
+    const val PHQ4 = "phq4"
+    const val AM = "AM"
+    const val PM = "PM"
+    const val ReferAssessment = "refer_assessment"
+
 }

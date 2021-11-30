@@ -12,6 +12,7 @@ import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.common.StringConverter.getPhQ4ReadableName
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.SecuredPreference.getChosenSiteDetailRawString
 import com.mdtlabs.ncd.custom.SecuredPreference.getScreeningEntryRawString
@@ -23,11 +24,11 @@ import com.mdtlabs.ncd.formgeneration.FormSummaryReporter
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
-import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
@@ -105,8 +106,67 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun calculateOtherMetrics(map: Map<String, Any>) {
-        calculateBMIValues(map)
+        showBloodGlucoseValue(map)
+        showBMIValue(map)
+        showPHQ4Score(map)
+        showFurtherAssessment()
     }
+
+    private fun showBloodGlucoseValue(map: Map<String, Any>) {
+        if (map.containsKey(DefinedParams.RBS)) {
+            val rbs = map[DefinedParams.RBS]
+            if (rbs is Double) {
+                formSummaryReporter.setRbsBloodGlucose(rbs)
+                showBindingValue(
+                    "Blood Glucose (RBS)",
+                    getString(R.string.unit_mmol_l, rbs.toString())
+                )
+            }
+        } else if (map.containsKey(DefinedParams.FBS)) {
+            val fbs = map[DefinedParams.FBS]
+            if (fbs is Double) {
+                formSummaryReporter.setFbsBloodGlucose(fbs)
+                showBindingValue(
+                    "Blood Glucose (FBS)",
+                    getString(R.string.unit_mmol_l, fbs.toString())
+                )
+            }
+        }
+    }
+
+    private fun showFurtherAssessment() {
+        binding.riskResultLayout.isEnabled = checkAssessmentCondition()
+        if (checkAssessmentCondition()) {
+            binding.riskResultLayout.text = getString(R.string.referred_for_nfurther_assessment)
+        } else {
+            binding.riskResultLayout.text = getString(R.string.no_assessment_required)
+        }
+    }
+
+    private fun checkAssessmentCondition(): Boolean {
+        return CommonUtils.checkAssessmentCondition(
+            formSummaryReporter.getSystolicAverage(),
+            formSummaryReporter.getDiastolicAverage(),
+            formSummaryReporter.getPhQ4Score(),
+            formSummaryReporter.getFbsBloodGlucose(),
+            formSummaryReporter.getRbsBloodGlucose()
+        )
+    }
+
+
+    private fun showPHQ4Score(map: Map<String, Any>) {
+        if (map.containsKey(DefinedParams.PHQ4)) {
+            val phQ4Score = map[DefinedParams.PHQ4]
+            if (phQ4Score is Double) {
+                formSummaryReporter.setPhQ4Score(phQ4Score.toInt())
+                showBindingValue(
+                    getString(R.string.phq4_score),
+                    getPhQ4ReadableName(score = phQ4Score.toInt())
+                )
+            }
+        }
+    }
+
 
     private fun calculateRiskFactor(
         map: Map<String, Any>,
@@ -259,29 +319,21 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         return status
     }
 
-    private fun calculateBMIValues(map: Map<String, Any>) {
-        val bmiValue: Double?
-        if (map.containsKey(DefinedParams.Weight) &&
-            map.containsKey(DefinedParams.Height) &&
-            map[DefinedParams.Height] is String &&
-            map[DefinedParams.Weight] is String
-        ) {
-            val weight = (map[DefinedParams.Weight] as String).toDouble()
-            val height = (map[DefinedParams.Height] as String).toDouble()
-            bmiValue = ((weight / height) / height) * 10000
-            showBindingValue(getString(R.string.bmi), bmiValue.roundToInt())
-        } else {
-            bmiValue = null
+    private fun showBMIValue(map: Map<String, Any>) {
+        if (map.containsKey(DefinedParams.BMI)) {
+            val bmiValue = map[DefinedParams.BMI]
+            if (bmiValue is Double) {
+                showBindingValue(getString(R.string.bmi), bmiValue.toLong().toString())
+            }
         }
-        calculateRiskFactor(map, bmiValue, formSummaryReporter.getSystolicAverage())
-
+        //calculateRiskFactor(map, bmiValue, formSummaryReporter.getSystolicAverage())
     }
 
-    private fun showBindingValue(title: String, value: Int) {
+    private fun showBindingValue(title: String, value: String) {
         val summaryBinding = SummaryLayoutBinding.inflate(layoutInflater)
         summaryBinding.tvKey.text = title
-        summaryBinding.tvValue.text = "$value"
-        binding.root.findViewWithTag<LinearLayout>(formSummaryReporter.getFormReporterView())
+        summaryBinding.tvValue.text = value
+        binding.root.findViewWithTag<LinearLayout>(formSummaryReporter.getFormResultView())
             ?.addView(summaryBinding.root)
     }
 
@@ -313,8 +365,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun savePatientScreening() {
-        getScreeningEntryRawString()?.let { screeningRawSring ->
-            viewModel.savePatientScreeningInformation(screeningRawSring,viewModel.getSavedSiteDetail()?:getChosenSiteDetailRawString())
+        getScreeningEntryRawString()?.let { screeningRawString ->
+            viewModel.savePatientScreeningInformation(
+                screeningRawString,
+                viewModel.getSavedSiteDetail() ?: getChosenSiteDetailRawString()
+            )
         }
     }
 

@@ -37,32 +37,32 @@ class MentalHealthAdapter(
             holder.binding.tvQuestion.markMandatory()
         }
         holder.binding.btnNotAtAll.isSelected =
-            model.selectedOption != null && model.selectedOption.equals(holder.binding.btnNotAtAll.text.toString())
+            model.selectedOption != null && model.selectedOption.equals(DefinedParams.NotAtAll)
         holder.binding.btnMoreThanHalfDay.isSelected =
-            model.selectedOption != null && model.selectedOption.equals(holder.binding.btnMoreThanHalfDay.text.toString())
+            model.selectedOption != null && model.selectedOption.equals(DefinedParams.MoreThanHalfADay)
         holder.binding.btnSeveralDays.isSelected =
-            model.selectedOption != null && model.selectedOption.equals(holder.binding.btnSeveralDays.text.toString())
+            model.selectedOption != null && model.selectedOption.equals(DefinedParams.SeveralDays)
         holder.binding.btnNearlyEveryDay.isSelected =
-            model.selectedOption != null && model.selectedOption.equals(holder.binding.btnNearlyEveryDay.text.toString())
+            model.selectedOption != null && model.selectedOption.equals(DefinedParams.NearlyEveryDay)
         holder.binding.btnNotAtAll.setOnClickListener {
-            model.selectedOption = holder.binding.btnNotAtAll.text.toString()
+            model.selectedOption = DefinedParams.NotAtAll
             notifyItemChanged(position)
-            callback?.invoke(question, holder.binding.btnNotAtAll.text.toString(), id)
+            callback?.invoke(question, DefinedParams.NotAtAll, id)
         }
         holder.binding.btnMoreThanHalfDay.setOnClickListener {
-            model.selectedOption = holder.binding.btnMoreThanHalfDay.text.toString()
+            model.selectedOption = DefinedParams.MoreThanHalfADay
             notifyItemChanged(position)
-            callback?.invoke(question, holder.binding.btnMoreThanHalfDay.text.toString(), id)
+            callback?.invoke(question, DefinedParams.MoreThanHalfADay, id)
         }
         holder.binding.btnSeveralDays.setOnClickListener {
-            model.selectedOption = holder.binding.btnSeveralDays.text.toString()
+            model.selectedOption = DefinedParams.SeveralDays
             notifyItemChanged(position)
-            callback?.invoke(question, holder.binding.btnSeveralDays.text.toString(), id)
+            callback?.invoke(question, DefinedParams.SeveralDays, id)
         }
         holder.binding.btnNearlyEveryDay.setOnClickListener {
-            model.selectedOption = holder.binding.btnNearlyEveryDay.text.toString()
+            model.selectedOption = DefinedParams.NearlyEveryDay
             notifyItemChanged(position)
-            callback?.invoke(question, holder.binding.btnNearlyEveryDay.text.toString(), id)
+            callback?.invoke(question, DefinedParams.NearlyEveryDay, id)
 
         }
 
