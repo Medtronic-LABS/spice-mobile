@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Point
 import android.text.Editable
 import android.text.InputFilter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewParent
 import android.widget.*
 import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.widget.AppCompatButton
@@ -77,11 +79,14 @@ class FormGenerator(
     private val parentLayout: LinearLayout,
     private val resultLauncher: ActivityResultLauncher<Intent>,
     private val listener: FormEventListener,
+    var scrollView: ScrollView? = null,
 ) : ContextWrapper(context) {
 
     private val rootSuffix = "rootView"
 
     private val errorSuffix = "errorMessageView"
+
+    private val titleSuffix = "titleTextView"
 
     private val innerRootSuffix = "innerRootView"
 
@@ -96,6 +101,7 @@ class FormGenerator(
     private var phQ4Score: Int? = null
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
+    private var focusNeeded: View? = null
 
     fun populateViews(serverData: List<FormLayout>) {
         this.serverData = serverData
@@ -162,6 +168,7 @@ class FormGenerator(
         serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
+            binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             if (title.isNotEmpty()) {
                 binding.tvTitle.text = title
@@ -233,6 +240,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvInstructionBloodPressure.tag = id + titleSuffix
             binding.tvSnoReadingTwo.isEnabled = false
             binding.etSystolicTwo.isEnabled = false
             binding.etDiastolicTwo.isEnabled = false
@@ -385,6 +393,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.text = title
+            binding.tvTitle.tag = id + titleSuffix
             binding.ivAdd.setOnClickListener {
                 val userInput = binding.etUserInput.text
                 if (userInput.isNullOrEmpty()) {
@@ -449,6 +458,11 @@ class FormGenerator(
                             hideKeyboard(binding.actionButton)
                             listener.onFormSubmit(resultHashMap)
                         } else {
+                            focusNeeded?.let { focusNeeded ->
+                                scrollView?.let { scrollView ->
+                                    scrollToView(scrollView, focusNeeded)
+                                }
+                            }
                             Toast.makeText(
                                 context,
                                 getString(R.string.please_check_your_inputs),
@@ -466,6 +480,7 @@ class FormGenerator(
 
     private fun validateInputs(): Boolean {
         var isValid = true
+        focusNeeded = null
         serverData?.forEach { serverViewModel ->
             serverViewModel?.apply {
                 if (isMandatory && !resultHashMap.containsKey(id) && isViewVisible(id) && isViewEnabled(
@@ -473,7 +488,7 @@ class FormGenerator(
                     )
                 ) {
                     isValid = false
-                    showValidationMessage(serverViewModel)
+                    requestFocusView(serverViewModel)
                 } else {
                     when (serverViewModel.viewType) {
                         VIEW_TYPE_FORM_BP -> {
@@ -483,7 +498,7 @@ class FormGenerator(
                                 hideValidationField(serverViewModel)
                             } else {
                                 isValid = false
-                                showValidationMessage(serverViewModel)
+                                requestFocusView(serverViewModel)
                             }
                         }
                         VIEW_TYPE_TIME -> {
@@ -496,11 +511,11 @@ class FormGenerator(
                                     hideValidationField(serverViewModel)
                                 } else {
                                     isValid = false
-                                    showValidationMessage(serverViewModel)
+                                    requestFocusView(serverViewModel)
                                 }
                             } else {
                                 isValid = false
-                                showValidationMessage(serverViewModel)
+                                requestFocusView(serverViewModel)
                             }
                         }
                         VIEW_TYPE_METAL_HEALTH -> {
@@ -508,7 +523,7 @@ class FormGenerator(
                                 hideValidationField(serverViewModel)
                             } else {
                                 isValid = false
-                                showValidationMessage(serverViewModel)
+                                requestFocusView(serverViewModel)
                             }
                         }
                         else -> {
@@ -519,6 +534,14 @@ class FormGenerator(
             }
         }
         return isValid
+    }
+
+    private fun requestFocusView(serverViewModel: FormLayout) {
+        if (focusNeeded == null) {
+            focusNeeded = showValidationMessage(serverViewModel)
+        } else {
+            showValidationMessage(serverViewModel)
+        }
     }
 
     private fun checkValidMentalHealth(formLayout: FormLayout, id: String): Boolean {
@@ -570,14 +593,16 @@ class FormGenerator(
         }
     }
 
-    private fun showValidationMessage(serverViewModel: FormLayout) {
+    private fun showValidationMessage(serverViewModel: FormLayout): View? {
         serverViewModel.apply {
             val view = getViewByTag(serverViewModel.id + errorSuffix)
             if (view is TextView) {
                 view.visibility = View.VISIBLE
                 view.text = errorMessage ?: getString(R.string.default_user_input_error)
+                return getViewByTag(serverViewModel.id + titleSuffix)
             }
         }
+        return null
     }
 
     private fun createCheckBoxView(serverViewModel: FormLayout) {
@@ -586,6 +611,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.checkBoxRoot.tag = id
+            binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
             optionsList?.forEachIndexed { index, map ->
@@ -664,7 +690,7 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.actualHolder.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
-
+            binding.tvDateOfBirth.tag = id + titleSuffix
             binding.actualHolder.setOnClickListener {
                 openDatePicker(serverViewModel, binding.etDateOfBirth, binding.etAgeInYears)
             }
@@ -700,7 +726,6 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id
             binding.tvTitle.text = title
-
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
@@ -732,6 +757,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
+            binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
             hint?.let {
@@ -763,6 +789,7 @@ class FormGenerator(
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
+            binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.setOnClickListener {
                 openDatePicker(serverViewModel, binding.etUserInput)
             }
@@ -793,6 +820,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.rgGroup.tag = id
+            binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
             optionsList?.forEachIndexed { index, map ->
@@ -875,6 +903,7 @@ class FormGenerator(
         serverViewModel.apply {
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
+            binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvConfirmLbl.visibility = View.GONE
@@ -1310,11 +1339,13 @@ class FormGenerator(
                             diastolic += (map[DefinedParams.Diastolic] as Double)
                         }
                     }
+                    if (actualMapList.size > 0) {
+                        val systolicAverage = (systolic / actualMapList.size).roundToInt()
+                        val diastolicAverage = (diastolic / actualMapList.size).roundToInt()
+                        systolicAverageSummary = systolicAverage
+                        diastolicAverageSummary = diastolicAverage
+                    }
                 }
-                val systolicAverage = (systolic / 3).roundToInt()
-                val diastolicAverage = (diastolic / 3).roundToInt()
-                systolicAverageSummary = systolicAverage
-                diastolicAverageSummary = diastolicAverage
             }
         }
     }
@@ -1349,6 +1380,47 @@ class FormGenerator(
 
     fun getRbsBloodGlucose(): Double {
         return rbsBloodGlucose ?: 0.0
+    }
+
+    /**
+     * Used to scroll to the given view.
+     *
+     * @param scrollViewParent Parent ScrollView
+     * @param view View to which we need to scroll.
+     */
+    private fun scrollToView(scrollViewParent: ScrollView, view: View) {
+        // Get deepChild Offset
+        val childOffset = Point()
+        getDeepChildOffset(scrollViewParent, view.parent, view, childOffset)
+        // Scroll to child.
+        scrollViewParent.smoothScrollTo(0, childOffset.y)
+    }
+
+    /**
+     * Used to get deep child offset.
+     *
+     *
+     * 1. We need to scroll to child in scrollview, but the child may not the direct child to scrollview.
+     * 2. So to get correct child position to scroll, we need to iterate through all of its parent views till the main parent.
+     *
+     * @param mainParent        Main Top parent.
+     * @param parent            Parent.
+     * @param child             Child.
+     * @param accumulatedOffset Accumulated Offset.
+     */
+    private fun getDeepChildOffset(
+        mainParent: ViewGroup,
+        parent: ViewParent,
+        child: View,
+        accumulatedOffset: Point
+    ) {
+        val parentGroup = parent as ViewGroup
+        accumulatedOffset.x += child.left
+        accumulatedOffset.y += child.top
+        if (parentGroup == mainParent) {
+            return
+        }
+        getDeepChildOffset(mainParent, parentGroup.parent, parentGroup, accumulatedOffset)
     }
 
 }

@@ -1,8 +1,13 @@
 package com.mdtlabs.ncd.common
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.content.Context
+import android.content.Intent
+import android.location.LocationManager
+import android.provider.Settings
 import android.widget.DatePicker
+import com.mdtlabs.ncd.R
 import java.lang.reflect.Field
 import java.util.*
 
@@ -81,5 +86,35 @@ object ViewUtil {
         calendar.set(Calendar.MILLISECOND, calendar.getActualMaximum(Calendar.MILLISECOND))
         return calendar.timeInMillis
     }
+
+    fun statusCheck(context: Context) {
+        val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager?
+        manager?.let { locationManager ->
+            if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                buildAlertMessageNoGps(context)
+            }
+        }
+
+    }
+
+    private fun buildAlertMessageNoGps(context: Context) {
+        val builder: AlertDialog.Builder = AlertDialog.Builder(context)
+        builder.setMessage(context.getString(R.string.gps_enabled))
+            .setCancelable(false)
+            .setPositiveButton(
+                context.getText(R.string.yes)
+            ) { dialog, _ ->
+                context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                dialog.cancel()
+            }
+            .setNegativeButton(
+                context.getText(R.string.no)
+            ) { dialog, _ ->
+                dialog.cancel()
+            }
+        val alert = builder.create()
+        alert.show()
+    }
+
 
 }

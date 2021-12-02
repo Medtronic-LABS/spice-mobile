@@ -9,6 +9,7 @@ import android.webkit.*
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.ViewUtil.statusCheck
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -138,5 +139,10 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                 binding.btnAccept.isEnabled = true
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        statusCheck(this)
     }
 }

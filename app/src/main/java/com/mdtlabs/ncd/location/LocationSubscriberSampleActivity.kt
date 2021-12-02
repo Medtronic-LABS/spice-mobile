@@ -14,7 +14,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.material.snackbar.Snackbar
 import com.mdtlabs.ncd.BuildConfig.APPLICATION_ID
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.appextensions.toText
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityLocationSubscriperSampleBinding
 import com.mdtlabs.ncd.location.LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE
@@ -85,7 +84,7 @@ class LocationSubscriberSampleActivity : BaseActivity(), View.OnClickListener {
                 ForegroundOnlyLocationService.EXTRA_LOCATION
             )
             if (location != null) {
-                Timber.d(location.toText())
+                Timber.d("${location.latitude} and ${location.longitude}")
             }
         }
     }

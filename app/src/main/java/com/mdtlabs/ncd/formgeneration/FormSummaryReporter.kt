@@ -89,19 +89,20 @@ class FormSummaryReporter(
                             diastolic += (map[DefinedParams.Diastolic] as Double)
                         }
                     }
+                    if (actualMapList.size > 0){
+                        val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
+                        binding.root.tag = id + rootSuffix
+                        val systolicAverage = (systolic / actualMapList.size).roundToInt()
+                        val diastolicAverage = (diastolic / actualMapList.size).roundToInt()
+                        systolicAverageSummary = systolicAverage
+                        diastolicAverageSummary = diastolicAverage
+                        binding.tvKey.text = getString(R.string.average_blood_pressure)
+                        binding.tvValue.text =
+                            getString(R.string.average_mmhg, systolicAverage, diastolicAverage)
+                        parentLayout.findViewWithTag<LinearLayout>(getFormResultView())
+                            ?.addView(binding.root)
+                    }
                 }
-                val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                binding.root.tag = id + rootSuffix
-
-                val systolicAverage = (systolic / 3).roundToInt()
-                val diastolicAverage = (diastolic / 3).roundToInt()
-                systolicAverageSummary = systolicAverage
-                diastolicAverageSummary = diastolicAverage
-                binding.tvKey.text = getString(R.string.average_blood_pressure)
-                binding.tvValue.text =
-                    getString(R.string.average_mmhg, systolicAverage, diastolicAverage)
-                parentLayout.findViewWithTag<LinearLayout>(getFormResultView())
-                    ?.addView(binding.root)
             }
         }
     }

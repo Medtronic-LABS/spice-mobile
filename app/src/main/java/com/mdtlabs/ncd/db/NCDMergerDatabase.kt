@@ -11,6 +11,10 @@ import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.tables.*
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import net.sqlcipher.database.SQLiteDatabase
+import net.sqlcipher.database.SupportFactory
+
 
 @Database(
     entities = [
@@ -47,8 +51,15 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 NCDMergerDatabase::class.java,
                 DATABASE_NAME
             )
+            //.openHelperFactory(addEncryption())
             //.addMigrations(MIGRATION_1_2)
             return db.build()
+        }
+
+        private fun addEncryption(): SupportFactory {
+            val password = DefinedParams.PasswordDB.toCharArray()
+            val passphrase: ByteArray = SQLiteDatabase.getBytes(password)
+            return SupportFactory(passphrase)
         }
 
         val MIGRATION_1_2 = object : Migration(1, 2) {

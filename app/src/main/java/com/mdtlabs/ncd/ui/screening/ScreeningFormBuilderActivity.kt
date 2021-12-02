@@ -1,10 +1,20 @@
 package com.mdtlabs.ncd.ui.screening
 
+import android.Manifest
 import android.app.Activity
-import android.content.Intent
+import android.content.*
+import android.content.pm.PackageManager
+import android.location.Location
+import android.net.Uri
 import android.os.Bundle
+import android.os.IBinder
+import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.app.ActivityCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.google.android.material.snackbar.Snackbar
+import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
@@ -13,6 +23,8 @@ import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
+import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
+import com.mdtlabs.ncd.location.LocationConstant
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBMIValues
@@ -35,7 +47,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     private lateinit var binding: ActivityScreeningFormBuilderBinding
 
-
     private val viewModel: ScreeningFormBuilderViewModel by viewModels()
 
     private lateinit var formGenerator: FormGenerator
@@ -50,6 +61,29 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             }
         }
 
+    // Provides location updates for while-in-use feature.
+    private var foregroundOnlyLocationService: ForegroundOnlyLocationService? = null
+
+
+    // Listens for location broadcasts from ForegroundOnlyLocationService.
+    private lateinit var foregroundOnlyBroadcastReceiver: ForegroundOnlyBroadcastReceiver
+
+    // Monitors connection to the while-in-use service.
+    private val foregroundOnlyServiceConnection = object : ServiceConnection {
+
+        override fun onServiceConnected(name: ComponentName, service: IBinder) {
+            val binder = service as ForegroundOnlyLocationService.LocalBinder
+            foregroundOnlyLocationService = binder.service
+            viewModel.foregroundOnlyLocationServiceBound = true
+            checkPermissionAndRequestLocationUpdate()
+        }
+
+        override fun onServiceDisconnected(name: ComponentName) {
+            foregroundOnlyLocationService = null
+            viewModel.foregroundOnlyLocationServiceBound = false
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityScreeningFormBuilderBinding.inflate(layoutInflater)
@@ -59,7 +93,13 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             getString(R.string.screening),
         )
         Timber.d(translateLanguage.translate("First Name"))
-        formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this)
+        initializeFormGenerator()
+        initializeBroadcastReceiver()
+    }
+
+    private fun initializeFormGenerator() {
+        formGenerator =
+            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
         viewModel.formResponseLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
@@ -77,12 +117,16 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                     }
                 }
             }
-
         })
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
         showLoading()
+        foregroundOnlyLocationService?.getUserLocation()?.let { location ->
+            resultHashMap[DefinedParams.Latitude] = location.latitude
+            resultHashMap[DefinedParams.Longitude] = location.longitude
+        }
+        foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
         processValuesAndProceed(resultHashMap)
         hideLoading()
     }
@@ -102,8 +146,146 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     override fun fieldAction(id: String) {
         if (id == DefinedParams.nationalId) {
-            Timber.log(1, "National id touched")
+            Timber.d("ScreeningFormBuilderActivity National id touched")
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val serviceIntent = Intent(this, ForegroundOnlyLocationService::class.java)
+        bindService(serviceIntent, foregroundOnlyServiceConnection, Context.BIND_AUTO_CREATE)
+    }
+
+    private fun initializeBroadcastReceiver() {
+        foregroundOnlyBroadcastReceiver = ForegroundOnlyBroadcastReceiver()
+    }
+
+    private fun foregroundPermissionApproved(): Boolean {
+        return PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+    }
+
+    /**
+     * Receiver for location broadcasts from [ForegroundOnlyLocationService].
+     */
+    private inner class ForegroundOnlyBroadcastReceiver : BroadcastReceiver() {
+
+        override fun onReceive(context: Context, intent: Intent) {
+            val location = intent.getParcelableExtra<Location>(
+                ForegroundOnlyLocationService.EXTRA_LOCATION
+            )
+            if (location != null) {
+                Timber.d("${location.latitude} and ${location.longitude}")
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+            foregroundOnlyBroadcastReceiver,
+            IntentFilter(
+                ForegroundOnlyLocationService.ACTION_FOREGROUND_ONLY_LOCATION_BROADCAST
+            )
+        )
+        checkPermissionAndRequestLocationUpdate()
+    }
+
+    override fun onPause() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(
+            foregroundOnlyBroadcastReceiver
+        )
+        super.onPause()
+    }
+
+    override fun onStop() {
+        if (viewModel.foregroundOnlyLocationServiceBound) {
+            unbindService(foregroundOnlyServiceConnection)
+            viewModel.foregroundOnlyLocationServiceBound = false
+        }
+        super.onStop()
+    }
+
+    private fun checkPermissionAndRequestLocationUpdate() {
+        if (foregroundPermissionApproved()) {
+            foregroundOnlyLocationService?.subscribeToLocationUpdates()
+        } else {
+            requestForegroundPermissions()
+        }
+    }
+
+    private fun requestForegroundPermissions() {
+        val provideRationale = foregroundPermissionApproved()
+        // If the user denied a previous request, but didn't check "Don't ask again", provide
+        // additional rationale.
+        if (provideRationale) {
+            Snackbar.make(
+                binding.root,
+                R.string.permission_rationale,
+                Snackbar.LENGTH_LONG
+            )
+                .setAction(R.string.ok) {
+                    // Request permission
+                    ActivityCompat.requestPermissions(
+                        this@ScreeningFormBuilderActivity,
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                        LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE
+                    )
+                }
+                .show()
+        } else {
+            ActivityCompat.requestPermissions(
+                this@ScreeningFormBuilderActivity,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        when (requestCode) {
+            LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE -> when {
+                grantResults.isEmpty() -> {
+
+                }
+                grantResults[0] == PackageManager.PERMISSION_GRANTED ->
+                    // Permission was granted.
+                    foregroundOnlyLocationService?.subscribeToLocationUpdates()
+                else -> {
+                    Snackbar.make(
+                        binding.root,
+                        R.string.permission_denied_explanation,
+                        Snackbar.LENGTH_LONG
+                    )
+                        .setAction(R.string.settings) {
+                            // Build intent that displays the App settings screen.
+                            val intent = Intent()
+                            intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                            val uri = Uri.fromParts(
+                                "package",
+                                BuildConfig.APPLICATION_ID,
+                                null
+                            )
+                            intent.data = uri
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            startActivity(intent)
+                        }
+                        .show()
+                }
+            }
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onDestroy() {
+        foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
+        super.onDestroy()
     }
 
     override fun onBpInstructionClicked(informationList: ArrayList<String>) {

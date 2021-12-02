@@ -56,8 +56,8 @@
     <string name="mmhg">mmHg</string>
     <string name="bpm">BPM</string>
     <string name="select_date_of_birth">Select Date of Birth</string>
-    <string name="select_dob">Select DOB</string>
-    <string name="enter_the_age">Enter Age</string>
+    <string name="select_dob">DD / MM / YY</string>
+    <string name="enter_the_age">Enter the Age</string>
     <string name="screening_summary">Patient Screening Summary</string>
     <string name="home">Home</string>
     <string name="average_blood_pressure">Average Blood Pressure</string>
@@ -168,5 +168,6 @@
     <string name="bio_data">Bio Data</string>
     <string name="no_assessment_required">No Assessment required</string>
     <string name="unit_mmol_l">%1$s mmol/L</string>
+    <string name="gps_enabled">Your GPS seems to be disabled, do you want to enable it?</string>
 
 </resources>

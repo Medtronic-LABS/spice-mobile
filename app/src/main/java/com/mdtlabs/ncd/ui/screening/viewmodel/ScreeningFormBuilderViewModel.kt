@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
@@ -33,11 +34,13 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var list = ArrayList<RiskClassificationModel>()
     var siteDetail: SiteDetails? = null
 
+    var foregroundOnlyLocationServiceBound = false
+
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 formResponseLiveData.postLoading()
-                val response = screeningRepository.getFormBasedOnType(formType,SecuredPreference.getUserId())
+                val response = screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
                 val formModel =
                     Gson().fromJson(response.formString, FormResponseRootModel::class.java)
                 formResponseLiveData.postSuccess(formModel)

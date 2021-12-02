@@ -65,11 +65,11 @@ class ForegroundOnlyLocationService : Service() {
             // IMPORTANT NOTE: Apps running on Android 8.0 and higher devices (regardless of
             // targetSdkVersion) may receive updates less frequently than this interval when the app
             // is no longer in the foreground.
-            interval = TimeUnit.SECONDS.toMillis(60)
+            interval = TimeUnit.SECONDS.toMillis(0)
 
             // Sets the fastest rate for active location updates. This interval is exact, and your
             // application will never receive updates more frequently than this value.
-            fastestInterval = TimeUnit.SECONDS.toMillis(30)
+            fastestInterval = TimeUnit.SECONDS.toMillis(0)
 
             // Sets the maximum time when batched location updates are delivered. Updates may be
             // delivered sooner than this interval.
@@ -157,6 +157,10 @@ class ForegroundOnlyLocationService : Service() {
         } catch (unlikely: SecurityException) {
             SecuredPreference.setKeyForeGroundEnabled(false)
         }
+    }
+
+    fun getUserLocation():Location? {
+        return currentLocation
     }
 
     fun unsubscribeToLocationUpdates() {

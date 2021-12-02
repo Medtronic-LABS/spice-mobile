@@ -84,4 +84,7 @@ object DefinedParams {
     const val PM = "PM"
     const val ReferAssessment = "refer_assessment"
 
+    const val Latitude = "latitude"
+    const val Longitude = "longitude"
+    const val PasswordDB = "%42#94$5K"
 }
