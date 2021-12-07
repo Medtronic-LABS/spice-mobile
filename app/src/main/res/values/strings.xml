@@ -85,7 +85,7 @@
     <string name="min">Mins</string>
     <string name="am">AM</string>
     <string name="pm">PM</string>
-    <string name="choose_site">Choose Site</string>
+    <string name="choose_site">Change Facility</string>
     <string name="selected">Selected</string>
     <string name="profile">Profile</string>
     <string name="offline_login_message">You does not have internet to connect our system.Though you can login offline for offline features.Do you wish to continue?</string>

@@ -1,10 +1,7 @@
 package com.mdtlabs.ncd.ui.boarding
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
+import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
@@ -16,9 +13,10 @@ import com.mdtlabs.ncd.ui.boarding.adapter.SiteAdapter
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.customviews.DividerNCDItemDecoration
 
-
 class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFragment(),
     View.OnClickListener {
+
+    private var siteSelected: SiteEntity? = null
 
     lateinit var binding: FragmentChooseSiteBinding
 
@@ -26,15 +24,12 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
         const val TAG = "ChooseSiteDialog"
         fun newInstance(
             siteList: ArrayList<SiteEntity>,
-            selectedSiteEntity: SiteEntity? = null,
+            siteSelected: SiteEntity? = null,
             listener: SiteSelectionListener
         ): ChooseSiteDialogueFragment {
             val args = Bundle()
-            args.putSerializable(
-                IntentSiteList,
-                siteList
-            )
-            args.putSerializable(IntentSelectedSite, selectedSiteEntity)
+            args.putSerializable(IntentSiteList, siteList)
+            args.putSerializable(IntentSelectedSite, siteSelected)
             val fragment = ChooseSiteDialogueFragment(listener)
             fragment.arguments = args
             return fragment
@@ -52,22 +47,23 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
         savedInstanceState: Bundle?
     ): View {
         binding = FragmentChooseSiteBinding.inflate(inflater, container, false)
+
+        binding.btnConfirm.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        val window: Window? = dialog?.window
+
+        window?.setBackgroundDrawableResource(R.color.blue_80_percent_alpha)
         return binding.root
     }
 
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.ivClose.setOnClickListener(this)
         arguments?.let { arguments ->
             if (arguments.containsKey(IntentSiteList)) {
-                var selectedSiteEntity: SiteEntity? = null
                 if (arguments.containsKey(IntentSelectedSite)) {
-                    selectedSiteEntity =
-                        arguments.getSerializable(IntentSelectedSite) as SiteEntity?
+                    siteSelected = arguments.getSerializable(IntentSelectedSite) as SiteEntity?
                 }
-                showHideClose(selectedSiteEntity)
-                initializeSiteList(arguments, selectedSiteEntity)
+                initializeSiteList(arguments, siteSelected)
             }
         }
 
@@ -75,46 +71,43 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
 
     private fun initializeSiteList(arguments: Bundle, selectedSiteEntity: SiteEntity?) {
         val list = arguments.getSerializable(IntentSiteList) as ArrayList<SiteEntity>?
-        list?.let {
-            setAdapter(it, selectedSiteEntity,listener)
-        }
+        list?.let { setAdapter(it, selectedSiteEntity) }
     }
 
-    private fun showHideClose(selectedSiteEntity: SiteEntity?) {
-        if (selectedSiteEntity != null) {
-            binding.ivClose.visibility = View.VISIBLE
-        } else {
-            binding.ivClose.visibility = View.INVISIBLE
-        }
-    }
-
-    private fun setAdapter(
-        siteList: ArrayList<SiteEntity>,
-        selectedSiteEntity: SiteEntity?,
-        listener: SiteSelectionListener
-    ) {
+    private fun setAdapter(siteList: ArrayList<SiteEntity>, selectedSiteEntity: SiteEntity?) {
         binding.rvSiteList.layoutManager = LinearLayoutManager(binding.root.context)
         binding.rvSiteList.addItemDecoration(
             DividerNCDItemDecoration(activity, R.drawable.divider)
         )
-        binding.rvSiteList.adapter = SiteAdapter(siteList, selectedSiteEntity,listener)
+        binding.rvSiteList.adapter = SiteAdapter(siteList, selectedSiteEntity) { siteEntity ->
+            enableConfirm(siteEntity)
+        }
     }
 
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.WRAP_CONTENT
+            WindowManager.LayoutParams.MATCH_PARENT
         )
     }
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.ivClose -> {
+            R.id.btnCancel -> {
                 dismiss()
+            }
+            R.id.btnConfirm -> {
+                siteSelected?.let {
+                    listener.onSiteSelected(it)
+                }
             }
         }
     }
 
+    private fun enableConfirm(siteEntity: SiteEntity) {
+        siteSelected = siteEntity
+        binding.btnConfirm.isEnabled = true
+    }
 
 }

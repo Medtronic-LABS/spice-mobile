@@ -13,7 +13,7 @@
 
     <color name="screen_background">#F2F9FC</color>
     <color name="navy_blue">#001E46</color>
-    <color name="light_grey">#B1B3B3</color>
+    <color name="mild_gray">#B1B3B3</color>
     <color name="charcoal_grey">#53565A</color>
     <color name="text_label_color">@color/charcoal_grey</color>
     <color name="text_input_color">@color/navy_blue</color>
@@ -50,4 +50,8 @@
 
     <color name="attention_color">#994242</color>
     <color name="green_attention_color">#54CC90</color>
+    <color name="gray_bg_site">#EFEFEF</color>
+    <color name="purple">#6269DB</color>
+    <color name="divider_color">#DEDDD8</color>
+    <color name="blue_80_percent_alpha">#CC2514BE</color>
 </resources>
