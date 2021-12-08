@@ -18,6 +18,19 @@ class ConnectionLiveData(context: Context) : LiveData<Boolean>() {
     private val cm = context.getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
     private val validNetworks: MutableSet<Network> = HashSet()
 
+    init {
+        checkInitialNetwork()
+    }
+
+    fun checkInitialNetwork() {
+        cm.activeNetwork?.let {
+            checkNetworkCapabilities(it)
+        } ?: kotlin.run {
+            validNetworks.clear()
+            checkValidNetworks()
+        }
+    }
+
     private fun checkValidNetworks() {
         postValue(validNetworks.size > 0)
     }
@@ -33,25 +46,30 @@ class ConnectionLiveData(context: Context) : LiveData<Boolean>() {
     private fun createNetworkCallback() = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             super.onAvailable(network)
-            val networkCapabilities = cm.getNetworkCapabilities(network)
-            val hasInternetCapability = networkCapabilities?.hasCapability(NET_CAPABILITY_INTERNET)
-            if (hasInternetCapability == true) {
-                CoroutineScope(Dispatchers.IO).launch {
-                    val hasInternet = DoesNetworkHaveInternet.execute(network.socketFactory)
-                    if (hasInternet) {
-                        withContext(Dispatchers.Main) {
-                            validNetworks.add(network)
-                            checkValidNetworks()
-                        }
-                    }
-                }
-            }
+            checkNetworkCapabilities(network)
         }
+
 
         override fun onLost(network: Network) {
             super.onLost(network)
             validNetworks.remove(network)
             checkValidNetworks()
+        }
+    }
+
+    private fun checkNetworkCapabilities(network: Network) {
+        val networkCapabilities = cm.getNetworkCapabilities(network)
+        val hasInternetCapability = networkCapabilities?.hasCapability(NET_CAPABILITY_INTERNET)
+        if (hasInternetCapability == true) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val hasInternet = DoesNetworkHaveInternet.execute(network.socketFactory)
+                if (hasInternet) {
+                    withContext(Dispatchers.Main) {
+                        validNetworks.add(network)
+                        checkValidNetworks()
+                    }
+                }
+            }
         }
     }
 

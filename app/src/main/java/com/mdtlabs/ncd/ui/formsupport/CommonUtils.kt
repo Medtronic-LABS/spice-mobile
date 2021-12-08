@@ -1,6 +1,6 @@
 package com.mdtlabs.ncd.ui.formsupport
 
-import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import java.util.*
@@ -53,12 +53,19 @@ object CommonUtils {
     fun calculateBMIValues(map: HashMap<String, Any>) {
         val bmiValue: Double?
         if (map.containsKey(DefinedParams.Weight) &&
-            map.containsKey(DefinedParams.Height) &&
-            map[DefinedParams.Height] is String &&
-            map[DefinedParams.Weight] is String
+            map.containsKey(DefinedParams.Height)
         ) {
-            val weight = (map[DefinedParams.Weight] as String).toDouble()
-            val height = (map[DefinedParams.Height] as String).toDouble()
+            val weight: Double
+            val height: Double
+
+            if (map[DefinedParams.Height] is String && map[DefinedParams.Weight] is String) {
+                weight = (map[DefinedParams.Weight] as String).toDouble()
+                height = (map[DefinedParams.Height] as String).toDouble()
+            } else {
+                weight = map[DefinedParams.Weight] as Double
+                height = map[DefinedParams.Height] as Double
+            }
+
             bmiValue = (((weight / height) / height) * 10000)
             map[DefinedParams.BMI] = bmiValue.roundToInt()
         }
@@ -110,7 +117,7 @@ object CommonUtils {
                     formGenerator.setRbsBloodGlucose(bloodGlucoseValue)
                 }
                 map[DefinedParams.lastMealTime] =
-                    StringConverter.getDateString(map[DefinedParams.lastMealTime] as Long)
+                    DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
             }
         }
     }

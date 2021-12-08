@@ -12,13 +12,16 @@ class ScreeningRepository @Inject constructor(
 ) {
 
 
-    suspend fun getFormBasedOnType(formType: String, userId: String) = roomHelper.getFormEntity(formType,userId)
+    suspend fun getFormBasedOnType(formType: String, userId: String) =
+        roomHelper.getFormEntity(formType, userId)
 
-    suspend fun getConsentHtmlRawString(formType: String, userId: String) = roomHelper.getConsentEntity(formType,userId)
+    suspend fun getConsentHtmlRawString(formType: String, userId: String) =
+        roomHelper.getConsentEntity(formType, userId)
 
-    suspend fun getDynamicFormsRemote(workFlow:String) = apiHelper.getDynamicFormsRemote(workFlow)
+    suspend fun getDynamicFormsRemote(workFlow: String) = apiHelper.getDynamicFormsRemote(workFlow)
 
-    suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) = roomHelper.savePatientScreeningInformation(screeningEntity)
+    suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity): Long =
+        roomHelper.savePatientScreeningInformation(screeningEntity)
 
     suspend fun riskFactorListing() = roomHelper.getRiskFactorEntity()
 
@@ -26,8 +29,26 @@ class ScreeningRepository @Inject constructor(
         roomHelper.saveChosenSiteDetail(siteDetail)
 
     suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String) =
-        roomHelper.getScreenedPatientCount(startDate, endDate,userId)
+        roomHelper.getScreenedPatientCount(startDate, endDate, userId)
+
+    suspend fun getScreenedPatientReferredCount(startDate: Long, endDate: Long, userId: String, isReferred: Boolean) =
+        roomHelper.getScreenedPatientReferredCount(startDate, endDate, userId,isReferred)
 
     suspend fun getAccountSiteList(userId: String) = roomHelper.getAccountSiteList(userId)
+
+    suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>? =
+        roomHelper.getAllScreeningRecords(uploadStatus)
+
+    suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long) =
+        roomHelper.deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds)
+
+    suspend fun updateScreeningRecordById(id: Int, uploadStatus: Boolean) =
+        roomHelper.updateScreeningRecordById(id, uploadStatus)
+
+    suspend fun updateGeneralDetailsById(id: Int, generalDetails: String) =
+        roomHelper.updateGeneralDetailsById(id, generalDetails)
+
+    suspend fun getScreeningRecordById(id: Int): ScreeningEntity =
+        roomHelper.getScreeningRecordById(id)
 
 }

@@ -10,7 +10,7 @@ import com.mdtlabs.ncd.db.tables.ScreeningEntity
 interface ScreeningDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertScreening(screeningEntity: ScreeningEntity)
+    suspend fun insertScreening(screeningEntity: ScreeningEntity): Long
 
     /**
      * Fetch screening detail
@@ -25,11 +25,33 @@ interface ScreeningDAO {
     @Query("DELETE FROM ScreeningEntity")
     suspend fun deleteAllScreening()
 
-    @Query("SELECT count(*) FROM ScreeningEntity WHERE userId=:userId AND createdAt BETWEEN :startDate AND :endDate")
+    @Query("SELECT count(id) FROM ScreeningEntity WHERE userId=:userId AND createdAt BETWEEN :startDate AND :endDate")
     suspend fun getScreenedPatientCount(
         startDate: Long,
         endDate: Long,
         userId: String
     ): Long
 
+    @Query("SELECT count(id) FROM ScreeningEntity WHERE userId=:userId AND isReferred = :isReferred AND createdAt BETWEEN :startDate AND :endDate")
+    suspend fun getScreenedPatientReferredCount(
+        startDate: Long,
+        endDate: Long,
+        userId: String,
+        isReferred: Boolean
+    ): Long
+
+    @Query("DELETE FROM ScreeningEntity WHERE uploadStatus = 1 AND createdAt < :dateTime")
+    suspend fun deleteUploadedScreeningRecords(dateTime: Long)
+
+    @Query("SELECT * FROM ScreeningEntity WHERE uploadStatus = :uploadStatus")
+    suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>
+
+    @Query("UPDATE ScreeningEntity SET uploadStatus = :uploadStatus WHERE id = :id")
+    suspend fun updateScreeningRecordById(id: Int, uploadStatus: Boolean)
+
+    @Query("UPDATE ScreeningEntity SET generalDetails = :generalDetails WHERE id = :id")
+    suspend fun updateGeneralDetailsById(id: Int, generalDetails: String)
+
+    @Query("SELECT * FROM ScreeningEntity where id=:id")
+    suspend fun getScreeningRecordById(id: Int): ScreeningEntity
 }

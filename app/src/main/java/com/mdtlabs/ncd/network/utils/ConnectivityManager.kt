@@ -21,6 +21,7 @@ constructor(
         connectionLiveData.observe(lifecycleOwner, { isConnected ->
             isConnected?.let { isNetworkAvailable.value = it }
         })
+        resetNetworkState()
     }
 
     fun unregisterConnectionObserver(lifecycleOwner: LifecycleOwner) {
@@ -29,6 +30,10 @@ constructor(
 
     fun isNetworkAvailable(): Boolean {
         return connectionLiveData.value ?: false
+    }
+
+    fun resetNetworkState(){
+        connectionLiveData.checkInitialNetwork()
     }
 
 }

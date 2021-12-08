@@ -9,13 +9,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.appextensions.setSuccess
 import com.mdtlabs.ncd.common.AppConstants
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.StringConverter.getPhQ4ReadableName
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.custom.SecuredPreference.getChosenSiteDetailRawString
-import com.mdtlabs.ncd.custom.SecuredPreference.getScreeningEntryRawString
 import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.databinding.ActivityScreeningSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
@@ -27,6 +27,7 @@ import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
+import com.mdtlabs.ncd.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 
@@ -35,10 +36,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private lateinit var binding: ActivityScreeningSummaryBinding
 
+    private var isSiteChanged = false
+
     private val viewModel: ScreeningFormBuilderViewModel by viewModels()
 
     private lateinit var formSummaryReporter: FormSummaryReporter
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,10 +50,22 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             true,
             getString(R.string.screening_summary)
         )
-
-        initializeFormSummaryView()
+        parseActivityIntent()
         attachObserver()
+        initializeFormSummaryView()
         setListeners()
+    }
+
+    private fun parseActivityIntent() {
+
+        intent?.let {
+            if (it.hasExtra(DefinedParams.ScreeningEntityId)) {
+                val rowId = it.getIntExtra(DefinedParams.ScreeningEntityId, -1)
+                if (rowId > 0) {
+                    viewModel.screeningEntityRowId = rowId
+                }
+            }
+        }
     }
 
     private fun setListeners() {
@@ -60,7 +74,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun attachObserver() {
-        viewModel.formResponseLiveData.observe(this, { resourceState ->
+
+        viewModel.screeningEntity.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -70,13 +85,34 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val formList = resourceState.data?.formLayout
-                    formList?.let { formDataList ->
-                        SecuredPreference.getScreeningEntry()?.let { map ->
-                            formSummaryReporter.populateSummary(formDataList, map)
-                            calculateOtherMetrics(map)
+                    val screeningEntity = resourceState.data
+                    screeningEntity?.let { entity ->
+                        entity.screeningDetails.let { screeningDetails ->
+                            StringConverter.convertGivenStringToMap(screeningDetails)?.let { map ->
+                                viewModel.formResponseLiveData.value?.data?.let {
+                                    formSummaryReporter.populateSummary(it.formLayout, map)
+                                    calculateOtherMetrics(map)
+                                }
+                            }
                         }
                     }
+                }
+            }
+        })
+
+        viewModel.formResponseLiveData.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    val formList = resourceState.data?.formLayout
+                    formList?.let {
+                        getScreeningEntityRecord()
+                    } ?: hideLoading()
                 }
             }
         })
@@ -88,21 +124,35 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     showLoading()
                 }
                 ResourceState.SUCCESS -> {
+
                     if (resourceState.data != null && resourceState.data) {
-                        val intent = Intent(
-                            this,
-                            StatsActivity::class.java
-                        )
-                        intent.putExtra(IntentConstants.IntentStatsFromSummary,true)
-                        startAsNewActivity(intent)
+
+                        if (connectivityManager.isNetworkAvailable())
+                            UploadForegroundService.startService(
+                                this,
+                                UploadForegroundService.ACTION_START
+                            )
+                        navigateToStatsActivity()
                     }
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
                 }
-
             }
         })
+    }
+
+    private fun navigateToStatsActivity() {
+        val intent = Intent(
+            this,
+            StatsActivity::class.java
+        )
+        intent.putExtra(IntentConstants.IntentStatsFromSummary, true)
+        startAsNewActivity(intent)
+    }
+
+    private fun getScreeningEntityRecord() {
+        viewModel.getScreeningEntity(rowId = viewModel.screeningEntityRowId)
     }
 
     private fun calculateOtherMetrics(map: Map<String, Any>) {
@@ -178,7 +228,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             when {
                 ageMap.containsKey(DefinedParams.DateOfBirth) -> {
                     val dateOfBirthString = ageMap[DefinedParams.DateOfBirth] as String
-                    StringConverter.getAgeInYearsDate(dateOfBirthString)
+                    DateUtils.getAgeInYearsDate(dateOfBirthString)
                 }
                 ageMap.containsKey(DefinedParams.AgeInYears) -> {
                     (ageMap[DefinedParams.AgeInYears] as String).toIntOrNull()
@@ -326,7 +376,6 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 showBindingValue(getString(R.string.bmi), bmiValue.toLong().toString())
             }
         }
-        //calculateRiskFactor(map, bmiValue, formSummaryReporter.getSystolicAverage())
     }
 
     private fun showBindingValue(title: String, value: String) {
@@ -342,13 +391,13 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         formSummaryReporter = FormSummaryReporter(this, binding.llFamilyRoot)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
         SecuredPreference.getChosenSiteEntity()?.apply {
-            binding.etSiteChange.text = siteName
+            binding.etSiteChange.text = site_name
             viewModel.siteDetail = SiteDetails(
                 category,
-                categoryType,
-                siteName,
-                siteID,
-                tenant_Id
+                category_type,
+                site_name,
+                site_id,
+                tenant_id
             )
         }
     }
@@ -356,7 +405,10 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                savePatientScreening()
+                if (isSiteChanged)
+                    updatePatientScreening()
+                else
+                    viewModel.screeningLiveDate.setSuccess(data = true)
             }
             R.id.etSiteChange -> {
                 resultLauncher.launch(Intent(this, ScreeningAccountSiteChangeActivity::class.java))
@@ -364,12 +416,10 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun savePatientScreening() {
-        getScreeningEntryRawString()?.let { screeningRawString ->
-            viewModel.savePatientScreeningInformation(
-                screeningRawString,
-                viewModel.getSavedSiteDetail() ?: getChosenSiteDetailRawString()
-            )
+    private fun updatePatientScreening() {
+        val id = 1
+        viewModel.getSavedSiteDetail()?.let { siteDetail ->
+            viewModel.updatePatientScreeningInformation(id, siteDetail)
         }
     }
 
@@ -384,14 +434,15 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
 
     private fun processSiteSelection(resultIntent: Intent) {
+        isSiteChanged = true
         val siteModel: SiteEntity? =
             resultIntent.getSerializableExtra(AppConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
         siteModel ?: return
         siteModel.apply {
             binding.etSiteChange.text = name
-            viewModel.siteDetail?.siteName = name
-            viewModel.siteDetail?.siteID = id
-            viewModel.siteDetail?.tenant_Id = tenantId
+            viewModel.siteDetail?.site_name = name
+            viewModel.siteDetail?.site_id = id
+            viewModel.siteDetail?.tenant_id = tenantId
         }
     }
 }

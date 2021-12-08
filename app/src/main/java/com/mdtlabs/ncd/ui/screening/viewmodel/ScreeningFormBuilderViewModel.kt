@@ -13,7 +13,6 @@ import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
-import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
@@ -31,16 +30,19 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var screeningLiveDate = MutableLiveData<Resource<Boolean>>()
+    var screeningSaveResponse = MutableLiveData<Resource<Long>>()
+    var screeningEntity = MutableLiveData<Resource<ScreeningEntity>>()
     var list = ArrayList<RiskClassificationModel>()
     var siteDetail: SiteDetails? = null
-
+    var screeningEntityRowId: Int = -1
     var foregroundOnlyLocationServiceBound = false
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 formResponseLiveData.postLoading()
-                val response = screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
+                val response =
+                    screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
                 val formModel =
                     Gson().fromJson(response.formString, FormResponseRootModel::class.java)
                 formResponseLiveData.postSuccess(formModel)
@@ -50,16 +52,50 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun savePatientScreeningInformation(screeningEntityRawString: String, generalDetail: String) {
+
+    fun savePatientScreeningInformation(
+        screeningEntityRawString: String,
+        generalDetail: String,
+        isReferred: Boolean,
+        isUpdate: Boolean
+    ) {
+
+        viewModelScope.launch(Dispatchers.IO)
+        {
+            screeningSaveResponse.postLoading()
+            try {
+                val screeningEntity:ScreeningEntity
+                if (isUpdate){
+                    screeningEntity = ScreeningEntity(
+                        id = screeningEntityRowId,
+                        screeningDetails = screeningEntityRawString,
+                        generalDetails = generalDetail,
+                        userId = SecuredPreference.getUserId(),
+                        isReferred = isReferred
+                    )
+                }else{
+                   screeningEntity = ScreeningEntity(
+                        screeningDetails = screeningEntityRawString,
+                        generalDetails = generalDetail,
+                        userId = SecuredPreference.getUserId(),
+                        isReferred = isReferred
+                    )
+                }
+                val rowId = screeningRepository.savePatientScreeningInformation(screeningEntity)
+                screeningEntityRowId = rowId.toInt()
+                screeningSaveResponse.postSuccess(rowId)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                screeningSaveResponse.postError()
+            }
+        }
+    }
+
+    fun updatePatientScreeningInformation(id: Int, generalDetail: String) {
         viewModelScope.launch(Dispatchers.IO) {
             screeningLiveDate.postLoading()
             try {
-                val screeningEntity = ScreeningEntity(
-                    screeningDetails = screeningEntityRawString,
-                    generalDetails = generalDetail,
-                    userId = SecuredPreference.getUserId()
-                )
-                screeningRepository.savePatientScreeningInformation(screeningEntity)
+                screeningRepository.updateGeneralDetailsById(id, generalDetail)
                 screeningLiveDate.postValue(Resource(ResourceState.SUCCESS, true))
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -89,6 +125,19 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
             Gson().toJson(siteDetail)
         } catch (e: Exception) {
             null
+        }
+    }
+
+    fun getScreeningEntity(rowId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                screeningEntity.postLoading()
+                val entity = screeningRepository.getScreeningRecordById(rowId)
+                screeningEntity.postSuccess(entity)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                screeningEntity.postError()
+            }
         }
     }
 

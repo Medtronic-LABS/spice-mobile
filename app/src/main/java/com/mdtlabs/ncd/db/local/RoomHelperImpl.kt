@@ -22,7 +22,7 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteAllLanguage() = languageDAO.deleteAllLanguage()
 
-    override suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity) =
+    override suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity): Long =
         screeningDAO.insertScreening(screeningEntity)
 
     override suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) {
@@ -66,14 +66,53 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun saveChosenSiteDetail(siteDetail: SiteDetails) {
         val siteDetailsString = Gson().toJson(siteDetail)
-        SecuredPreference.putString(SecuredPreference.EnvironmentKey.SITE_DETAIL.name, siteDetailsString)
+        SecuredPreference.putString(
+            SecuredPreference.EnvironmentKey.SITE_DETAIL.name,
+            siteDetailsString
+        )
     }
 
-    override suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String): Long {
-        return screeningDAO.getScreenedPatientCount(startDate,endDate,userId)
+    override suspend fun getScreenedPatientCount(
+        startDate: Long,
+        endDate: Long,
+        userId: String
+    ): Long {
+        return screeningDAO.getScreenedPatientCount(startDate, endDate, userId)
+    }
+
+    override suspend fun getScreenedPatientReferredCount(
+        startDate: Long,
+        endDate: Long,
+        userId: String,
+        isReferred: Boolean
+    ): Long {
+        return screeningDAO.getScreenedPatientReferredCount(startDate, endDate, userId, isReferred)
     }
 
     override suspend fun getAccountSiteList(userId: String): List<SiteEntity> {
         return metaDataDAO.getAccountSiteList(userId)
+    }
+    override suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity> {
+        return screeningDAO.getAllScreeningRecords(uploadStatus)
+    }
+
+    override suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long) {
+        return screeningDAO.deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds)
+    }
+
+    override suspend fun updateScreeningRecordById(id: Int, uploadStatus: Boolean) {
+        return screeningDAO.updateScreeningRecordById(id, uploadStatus)
+    }
+
+    override suspend fun updateGeneralDetailsById(id: Int, generalDetails: String) {
+        return screeningDAO.updateGeneralDetailsById(id, generalDetails)
+    }
+
+    override suspend fun getScreeningRecordById(id: Int): ScreeningEntity {
+        return screeningDAO.getScreeningRecordById(id)
+    }
+
+    override suspend fun deleteAllSiteCache() {
+        return metaDataDAO.deleteSiteList()
     }
 }

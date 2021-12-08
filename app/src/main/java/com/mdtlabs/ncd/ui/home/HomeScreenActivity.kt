@@ -90,7 +90,6 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
     private fun getRoleBasedActivitesList(): ArrayList<String> {
         val list = ArrayList<String>()
         list.add(DefinedParams.Screening)
-        list.add(DefinedParams.Enrolment)
         return list
     }
 

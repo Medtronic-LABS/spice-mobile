@@ -50,8 +50,12 @@ object DefinedParams {
         return list
     }
 
-    const val Category = "Category"
-    const val Type = "Type"
+    const val Category = "category"
+    const val CategoryType = "category_type"
+    const val Type = "type"
+    const val TenantId = "tenant_id"
+    const val Country = "country"
+    const val County = "county"
 
     const val Ward = "Ward"
     const val Diagnosis = "Diagnosis"
@@ -65,6 +69,7 @@ object DefinedParams {
     const val MoreThanHalfADay = "More than half a day"
     const val NearlyEveryDay = "Nearly Every Day"
     const val MentalHealthViewId = "mental_Health"
+    const val ScreeningEntityId = "ScreeningEntityId"
     const val ScoreNotAtAll = 0
     const val ScoreSeveralDays = 1
     const val ScoreMoreThanHalfADay = 2
@@ -73,6 +78,8 @@ object DefinedParams {
 
     const val UpperLimitSystolic = 140
     const val UpperLimitDiastolic = 90
+    const val MaxHourLimit = 12
+    const val MaxMinutesLimit = 90
 
     const val BloodGlucoseID = "blood_glucose"
     const val lastMealTime = "last_meal_time"
@@ -87,4 +94,12 @@ object DefinedParams {
     const val Latitude = "latitude"
     const val Longitude = "longitude"
     const val PasswordDB = "%42#94$5K"
+    const val Site = "site"
+    const val Site_Id = "site_id"
+    const val First_Name = "first_name"
+    const val Last_Name = "last_name"
+    const val Middle_Name = "middle_name"
+    const val Mobile_Number = "phone_number"
+    const val BP = "blood_pressure"
+    const val Tobacco_Usage = "tobacco_usage"
 }

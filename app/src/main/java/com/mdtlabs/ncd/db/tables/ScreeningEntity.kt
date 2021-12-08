@@ -11,5 +11,6 @@ data class ScreeningEntity(
     var generalDetails: String,
     var uploadStatus: Boolean = false,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId:String
+    var userId: String,
+    var isReferred: Boolean = false
 )

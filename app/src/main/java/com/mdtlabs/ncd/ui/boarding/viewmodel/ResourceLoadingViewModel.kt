@@ -49,7 +49,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                 if (response.isSuccessful) {
                     val responseBody = response.body()
                     responseBody?.screening?.let { screening ->
-                        screening.consent.let { consentHTMLRawString ->
+                        screening.consent_form.let { consentHTMLRawString ->
                             val consentEntity = ConsentEntity(
                                 formType = DefinedParams.Screening,
                                 consentHtmlRaw = consentHTMLRawString,
@@ -57,7 +57,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             )
                             onBoardingRepo.saveConsentEntity(consentEntity)
                         }
-                        screening.form.let { screeningForm ->
+                        screening.input_form.let { screeningForm ->
                             onBoardingRepo.saveFormEntity(
                                 FormEntity(
                                     formType = DefinedParams.Screening,
@@ -71,18 +71,19 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.saveConsentEntity(
                             ConsentEntity(
                                 formType = DefinedParams.Enrolment,
-                                consentHtmlRaw = enrollment.consent,
+                                consentHtmlRaw = enrollment.consent_form,
                                 userId = SecuredPreference.getUserId()
                             )
                         )
                         onBoardingRepo.saveFormEntity(
                             FormEntity(
                                 formType = DefinedParams.Enrolment,
-                                formString = enrollment.form,
+                                formString = enrollment.input_form,
                                 userId = SecuredPreference.getUserId()
                             )
                         )
                     }
+                    onBoardingRepo.deleteSiteCache()
                     val accountSiteList = ArrayList<SiteEntity>()
                     responseBody?.account_sites?.forEach { accountSiteResponse ->
                         accountSiteResponse.name?.let {

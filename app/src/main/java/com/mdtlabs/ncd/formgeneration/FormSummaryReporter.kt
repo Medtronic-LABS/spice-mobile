@@ -114,10 +114,10 @@ class FormSummaryReporter(
                 if (actualValue is Map<*, *>) {
                     if (actualValue.containsKey(DefinedParams.AgeInYears)) {
                         val ageInYears = actualValue[DefinedParams.AgeInYears]
-                        if (ageInYears is String) {
+                        if (ageInYears is Number) {
                             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
                             binding.tvKey.text = getString(R.string.age)
-                            binding.tvValue.text = ageInYears
+                            binding.tvValue.text = ageInYears.toInt().toString()
                             getFamilyView(bioDataRootSuffix)
                                 ?.addView(binding.root)
                         }

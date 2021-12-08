@@ -33,7 +33,7 @@ import com.mdtlabs.ncd.appextensions.textSizeSsp
 import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
-import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.data.ui.BpModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
@@ -166,7 +166,6 @@ class FormGenerator(
     private fun createTimeView(serverViewModel: FormLayout) {
         val binding = TimeViewLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
@@ -193,19 +192,21 @@ class FormGenerator(
                     child.apply {
                         if (id == checkedId) {
                             if (isChecked) {
-                                storeTimeValue(DefinedParams.AM_PM, text?.toString(), serverViewModel.id)
+                                storeTimeValue(
+                                    DefinedParams.AM_PM,
+                                    text?.toString(),
+                                    serverViewModel.id
+                                )
                             } else {
                                 storeTimeValue(DefinedParams.AM_PM, null, serverViewModel.id)
                             }
                         }
 
-                        if(isChecked)
-                        {
-                            setTextColor(ContextCompat.getColor(context,R.color.cobalt_blue))
+                        if(isChecked){
+                            setTextColor(ContextCompat.getColor(context, R.color.cobalt_blue))
                             typeface = ResourcesCompat.getFont(context, R.font.dmsans_bold)
-                        }
-                        else{
-                            setTextColor(ContextCompat.getColor(context,R.color.navy_blue))
+                        }else{
+                            setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                             typeface = ResourcesCompat.getFont(context, R.font.dmsans_regular)
                         }
                     }
@@ -215,6 +216,8 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+
+            setViewVisibility(visibility, binding.root)
         }
     }
 
@@ -494,7 +497,7 @@ class FormGenerator(
                         VIEW_TYPE_FORM_BP -> {
                             val list = resultHashMap[id] as ArrayList<BpModel>
                             if (checkValidBpInput(list)) {
-                                calculateBpValues(formLayout = serverViewModel,resultHashMap)
+                                calculateBpValues(formLayout = serverViewModel, resultHashMap)
                                 hideValidationField(serverViewModel)
                             } else {
                                 isValid = false
@@ -503,12 +506,18 @@ class FormGenerator(
                         }
                         VIEW_TYPE_TIME -> {
                             if (resultHashMap.containsKey(id)) {
-                                val map = resultHashMap[id] as HashMap<String, String>
+                                val map = resultHashMap[id] as HashMap<*, *>
                                 if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
                                         DefinedParams.Minute
                                     ) && map.containsKey(DefinedParams.Hour)
                                 ) {
-                                    hideValidationField(serverViewModel)
+                                    if ((map[DefinedParams.Hour] is String && (map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit) ||
+                                        (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                    ) {
+                                        isValid = false
+                                        requestFocusView(serverViewModel)
+                                    } else
+                                        hideValidationField(serverViewModel)
                                 } else {
                                     isValid = false
                                     requestFocusView(serverViewModel)
@@ -741,12 +750,12 @@ class FormGenerator(
     private fun addOrUpdateMapValue(id: String, age: String, dateOfBirth: String) {
         if (resultHashMap.containsKey(id)) {
             val map = resultHashMap[id] as HashMap<String, Any>
-            map[DefinedParams.Age] = age
-            map[DefinedParams.DateOfBirth] = dateOfBirth
+            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toInt() else 0
+            map[DefinedParams.DateOfBirth] = DateUtils.getDateStringInFormat(dateOfBirth)
         } else {
             val map = HashMap<String, Any>()
-            map[DefinedParams.Age] = age
-            map[DefinedParams.DateOfBirth] = dateOfBirth
+            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toInt() else 0
+            map[DefinedParams.DateOfBirth] = DateUtils.getDateStringInFormat(dateOfBirth)
             resultHashMap[id] = map
         }
     }
@@ -848,7 +857,7 @@ class FormGenerator(
                         RadioGroup.LayoutParams.WRAP_CONTENT,
                         1f
                     )
-                    radioButton.setTextColor(ContextCompat.getColor(context,R.color.navy_blue))
+                    radioButton.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                     radioButton.typeface = ResourcesCompat.getFont(context, R.font.dmsans_regular)
                     binding.rgGroup.addView(radioButton)
                 }
@@ -880,7 +889,7 @@ class FormGenerator(
         }
     }
 
-    private fun changeRadioGroupTypeFace(radioButtonId: Int, rootView : RadioGroup) {
+    private fun changeRadioGroupTypeFace(radioButtonId: Int, rootView: RadioGroup) {
 
         rootView.let {
 
@@ -921,6 +930,9 @@ class FormGenerator(
             if (title.isNotEmpty()) {
                 binding.tvTitle.text = title
             }
+
+            maxLines?.let { binding.etUserInput.setLines(it) }
+                ?: binding.etUserInput.setSingleLine()
 
             if (isMandatory) {
                 binding.tvTitle.markMandatory()
@@ -968,7 +980,15 @@ class FormGenerator(
                     resultHashMap.remove(id)
                     setConditionalVisibility(serverViewModel, null)
                 } else {
-                    resultHashMap[id] = editTable.toString()
+
+                    if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
+                            DefinedParams.Weight,
+                            ignoreCase = true
+                        )
+                    )
+                        resultHashMap[id] = editTable.toString().toDouble()
+                    else
+                        resultHashMap[id] = editTable.toString()
                     setConditionalVisibility(serverViewModel, editTable.toString())
                 }
             }
@@ -1114,7 +1134,7 @@ class FormGenerator(
 
 
     private fun convertAgeToDate(age: Int): String {
-        val format1 = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val format1 = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
         val cal = Calendar.getInstance()
         cal.add(Calendar.YEAR, -age)
 
@@ -1128,18 +1148,20 @@ class FormGenerator(
             val date = Calendar.getInstance()
             val today = Calendar.getInstance()
 
-            date.time = sdf.parse(dateOfBirth)
+            sdf.parse(dateOfBirth)?.let {
+                date.time = it
+                year = today.get(Calendar.YEAR) - date.get(Calendar.YEAR)
 
-            year = today.get(Calendar.YEAR) - date.get(Calendar.YEAR)
-
-            if ((date.get(Calendar.MONTH) > today.get(Calendar.MONTH)) ||
-                (date.get(Calendar.MONTH) == today.get(Calendar.MONTH)
-                        && date.get(Calendar.DATE) > today.get(Calendar.DATE))
-            ) {
-                year--
+                if ((date.get(Calendar.MONTH) > today.get(Calendar.MONTH)) ||
+                    (date.get(Calendar.MONTH) == today.get(Calendar.MONTH)
+                            && date.get(Calendar.DATE) > today.get(Calendar.DATE))
+                ) {
+                    year--
+                }
             }
-        } catch (ex: java.lang.Exception) {
 
+        } catch (ex: Exception) {
+            ex.printStackTrace()
         } finally {
 
         }
@@ -1160,10 +1182,9 @@ class FormGenerator(
                 maxDate = maxDate
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
-                val defaultFormat = SimpleDateFormat(StringConverter.DATE_FORMAT_ddMMyyyy, Locale.getDefault())
-                val date = defaultFormat.parse(stringDate)
+                val date = DateUtils.formatStringToDate(stringDate)
                 date?.let {
-                    userInput.text = defaultFormat.format(it)
+                    userInput.text = DateUtils.getDatePattern().format(it)
                     ageView?.setText(getAge(stringDate))
                 }
             }
@@ -1332,11 +1353,20 @@ class FormGenerator(
                 val actualMapList = resultMap[id]
                 if (actualMapList is ArrayList<*>) {
                     actualMapList.forEach { map ->
-                        if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
-                            systolic += (map[DefinedParams.Systolic] as Double)
-                        }
-                        if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
-                            diastolic += (map[DefinedParams.Diastolic] as Double)
+                        if (map is BpModel) {
+                            map.systolic?.let {
+                                systolic += it
+                            }
+                            map.diastolic?.let {
+                                diastolic += it
+                            }
+                        } else {
+                            if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
+                                systolic += (map[DefinedParams.Systolic] as Double)
+                            }
+                            if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
+                                diastolic += (map[DefinedParams.Diastolic] as Double)
+                            }
                         }
                     }
                     if (actualMapList.size > 0) {

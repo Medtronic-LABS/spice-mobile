@@ -3,7 +3,7 @@ package com.mdtlabs.ncd.ui.boarding
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.lifecycle.Observer
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.ActivityResourceLoadingScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -20,7 +20,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
 
     private val viewModel: ResourceLoadingViewModel by viewModels()
 
-    var chooseSiteDialogueFragment: ChooseSiteDialogueFragment? = null
+    private var chooseSiteDialogueFragment: ChooseSiteDialogueFragment? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,7 +67,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
             }
         })
 
-        viewModel.siteStoredLiveData.observe(this, Observer { status ->
+        viewModel.siteStoredLiveData.observe(this, { status ->
             if (status) {
                 chooseSiteDialogueFragment?.dismiss()
                 showDashBoard()
@@ -78,19 +78,27 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     }
 
     private fun handleSiteList(siteList: List<SiteEntity>) {
-        if (siteList.isNotEmpty()) {
-            chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
-                ArrayList(siteList),
-                listener = this
-            )
-            chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
-        } else {
-            viewModel.storeSelectedEntity(siteList[0])
+        when {
+            siteList.size > 1 -> {
+                chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
+                    ArrayList(siteList),
+                    listener = this
+                )
+                chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
+            }
+            siteList.isNotEmpty() -> {
+                viewModel.storeSelectedEntity(siteList[0])
+            }
+            else -> {
+                showSiteError()
+            }
         }
     }
 
     private fun showSiteError() {
-
+        showErrorDialogue(getString(R.string.no_sites_associated)) {
+            finish()
+        }
     }
 
     private fun showDashBoard() {

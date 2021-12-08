@@ -1,3 +1,3 @@
 package com.mdtlabs.ncd.data.model
 
-data class FormResponse(val consent: String, val form: String)
+data class FormResponse(val input_form: String, val consent_form: String)

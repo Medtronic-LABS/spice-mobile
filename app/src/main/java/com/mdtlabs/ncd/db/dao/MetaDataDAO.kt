@@ -32,4 +32,7 @@ interface MetaDataDAO {
     @Query("SELECT * FROM SiteEntity Where userId=:userId")
     suspend fun getAccountSiteList(userId: String): List<SiteEntity>
 
+    @Query("DELETE FROM SiteEntity")
+    suspend fun deleteSiteList()
+
 }

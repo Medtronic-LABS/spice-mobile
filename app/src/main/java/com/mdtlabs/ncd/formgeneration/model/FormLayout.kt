@@ -26,4 +26,5 @@ data class FormLayout(
     var actionTitle: String? = null,
     var instructions: ArrayList<String>? = null,
     var isSummary: Boolean? = null,
+    var maxLines: Int? = null
 ) : BaseViewParams

@@ -16,6 +16,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.material.snackbar.Snackbar
 import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -32,6 +33,7 @@ import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBloodGlucose
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculatePHQ4Score
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.checkAssessmentCondition
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.processLastMealTime
+import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -101,6 +103,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         formGenerator =
             FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
+        attachObservers()
+    }
+
+    private fun attachObservers() {
         viewModel.formResponseLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -118,13 +124,32 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 }
             }
         })
+
+        viewModel.screeningSaveResponse.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val rowID = resourceState.data?.toInt()
+                    val intent = Intent(this, ScreeningSummaryActivity::class.java)
+                    intent.putExtra(DefinedParams.ScreeningEntityId, rowID)
+                    Timber.i("Activity = 1")
+                    startActivity(intent)
+                }
+            }
+        })
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
         showLoading()
         foregroundOnlyLocationService?.getUserLocation()?.let { location ->
-            resultHashMap[DefinedParams.Latitude] = location.latitude
-            resultHashMap[DefinedParams.Longitude] = location.longitude
+            resultHashMap[DefinedParams.Latitude] = location.latitude.toString()
+            resultHashMap[DefinedParams.Longitude] = location.longitude.toString()
         }
         foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
         processValuesAndProceed(resultHashMap)
@@ -140,7 +165,40 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         formGenerator.setPhQ4Score(calculatePHQ4Score(map))
         calculateFurtherAssessment(map)
         SecuredPreference.putScreeningEntry(map)
-        startActivity(Intent(this, ScreeningSummaryActivity::class.java))
+        SecuredPreference.getChosenSiteEntity()?.apply {
+            viewModel.siteDetail = SiteDetails(
+                category,
+                category_type,
+                site_name,
+                site_id
+            )
+        }
+        var isReferred = false
+        if (map.containsKey(DefinedParams.ReferAssessment)) {
+            val referralString = map[DefinedParams.ReferAssessment] as String
+            referralString.let {
+                isReferred = it.equals(DefinedParams.Yes, ignoreCase = true)
+            }
+        }
+        StringConverter.convertGivenMapToString(map)?.let {
+            viewModel.getSavedSiteDetail()?.let { siteDetail ->
+                if (viewModel.screeningEntityRowId != -1) {
+                    viewModel.savePatientScreeningInformation(
+                        it,
+                        siteDetail,
+                        isReferred = isReferred,
+                        true
+                    )
+                } else {
+                    viewModel.savePatientScreeningInformation(
+                        it,
+                        siteDetail,
+                        isReferred = isReferred,
+                        isUpdate = false
+                    )
+                }
+            }
+        }
     }
 
 
@@ -296,7 +354,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         ).show(supportFragmentManager, GeneralInfoDialog.TAG)
     }
 
-
     private fun calculateFurtherAssessment(map: HashMap<String, Any>) {
         if (checkAssessmentCondition(
                 formGenerator.getSystolicAverage(),
@@ -311,5 +368,4 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             map[DefinedParams.ReferAssessment] = DefinedParams.No
         }
     }
-
 }

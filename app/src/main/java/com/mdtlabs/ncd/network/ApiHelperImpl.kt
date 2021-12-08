@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.network
 
+import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
@@ -30,6 +31,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun getLabFactor(): Response<RiskFactorResponse> {
         return apiService.getLabFactor()
+    }
+
+    override suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse> {
+        return apiService.createPatientScreening(createRequest)
     }
 
     override suspend fun getMetaData(): Response<MetaDataResponse> {

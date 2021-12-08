@@ -125,7 +125,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
 
-    fun showNCDErrorDialogue(
+    fun showErrorDialogue(
         message: String,
         isNegativeButtonNeed: Boolean = false,
         callback: ((isPositiveResult: Boolean) -> Unit)

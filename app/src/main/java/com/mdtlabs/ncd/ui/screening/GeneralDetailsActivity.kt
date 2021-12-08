@@ -47,8 +47,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding.rbClinic.isChecked = true
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             binding.tvSiteName.text = siteEntity.name
-            viewModel.siteDetail.siteID = siteEntity.id
-            viewModel.siteDetail.tenant_Id = siteEntity.tenantId
+            viewModel.siteDetail.site_id = siteEntity.id
+            viewModel.siteDetail.tenant_id = siteEntity.tenantId
         }
         attachObserver()
     }
@@ -79,7 +79,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                viewModel.siteDetail.siteName = binding.tvSiteName.text.toString()
+                viewModel.siteDetail.site_name = binding.tvSiteName.text.toString()
                 binding.btnNext.isEnabled = false
                 viewModel.saveChosenSiteDetails()
             }
@@ -90,10 +90,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
      * Validate All The Required Fields Are Selected
      * */
     private fun validateToEnableNext(): Boolean {
-        val categorySelected =
-            binding.rgCategoryRow1.checkedRadioButtonId != -1 || binding.rgCategoryRow2.checkedRadioButtonId != -1
+        val categorySelected = binding.rgCategoryRow1.checkedRadioButtonId != -1 || binding.rgCategoryRow2.checkedRadioButtonId != -1
 
-        val categoryId = binding.rgCategoryRow1.checkedRadioButtonId
+        val categoryId = binding.rgCategoryRow2.checkedRadioButtonId
         val typeSelected = if (categoryId == R.id.rbCommunity) {
             binding.rgType.checkedRadioButtonId != -1
         } else {
@@ -141,16 +140,16 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 when (radioButton) {
                     R.id.rbCamp -> {
                         changeTypeRadioGroup(R.id.rbCamp)
-                        viewModel.siteDetail.categoryType = getString(R.string.camp)
+                        viewModel.siteDetail.category_type = getString(R.string.camp_text)
                     }
                     R.id.rbDoorToDoor -> {
                         changeTypeRadioGroup(R.id.rbDoorToDoor)
-                        viewModel.siteDetail.categoryType = getString(R.string.door_to_door)
+                        viewModel.siteDetail.category_type = getString(R.string.door_to_door_text)
                     }
                     else -> {
                         binding.rbCamp.typeface = ResourcesCompat.getFont(this,R.font.dmsans_regular)
                         binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this,R.font.dmsans_regular)
-                        viewModel.siteDetail.categoryType = null
+                        viewModel.siteDetail.category_type = null
                     }
                 }
             }

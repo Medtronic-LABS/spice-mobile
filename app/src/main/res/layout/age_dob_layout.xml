@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/_16sdp"
-    android:paddingBottom="@dimen/_2sdp"
-    android:paddingTop="@dimen/_12sdp">
+    android:paddingTop="@dimen/_12sdp"
+    android:paddingBottom="@dimen/_2sdp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,10 +15,10 @@
 
 
         <LinearLayout
-            android:layout_weight="0.48"
-            android:orientation="vertical"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_weight="0.48"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvDateOfBirth"
@@ -48,28 +48,29 @@
         </LinearLayout>
 
         <View
-            android:layout_weight="0.04"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="match_parent"/>
+            android:layout_height="match_parent"
+            android:layout_weight="0.04" />
 
         <LinearLayout
-            android:layout_weight="0.48"
             android:layout_width="@dimen/_0dp"
-            android:orientation="vertical"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_weight="0.48"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvAge"
                 style="@style/Form_Label_Style"
                 android:paddingEnd="@dimen/_10sdp"
                 android:text="@string/age_in_years"
-                tools:ignore="RtlSymmetry"/>
+                tools:ignore="RtlSymmetry" />
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etAgeInYears"
                 style="@style/Form_Input_Style_BG"
                 android:layout_marginVertical="@dimen/_8sdp"
                 android:hint="@string/enter_the_age"
+                android:inputType="number"
                 android:paddingHorizontal="@dimen/_12sdp"
                 android:paddingVertical="@dimen/_10sdp" />
 

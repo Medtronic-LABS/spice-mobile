@@ -7,6 +7,18 @@
     android:background="@color/white"
     tools:context=".ui.screening.TermsAndConditionActivity">
 
+    <TextView
+        android:id="@+id/tvTermsAndConditionInfo"
+        style="@style/TextStyle_Bold_14_NoBG"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:text="@string/terms_condition_info"
+        android:layout_marginHorizontal="@dimen/_20sdp"
+        android:layout_marginVertical="@dimen/_12sdp"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
     <WebView
         android:id="@+id/termsConditionWebView"
         android:layout_width="match_parent"
@@ -15,7 +27,7 @@
         app:layout_constraintBottom_toTopOf="@+id/etUserInitial"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@+id/tvTermsAndConditionInfo"/>
 
 
     <androidx.appcompat.widget.AppCompatEditText

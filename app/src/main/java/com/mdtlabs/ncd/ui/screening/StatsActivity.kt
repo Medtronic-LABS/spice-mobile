@@ -51,10 +51,10 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         viewModel.isStatsFromSummary =
             intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary, false)
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
-            binding.tvSiteName.text = siteDetails.siteName
+            binding.tvSiteName.text = siteDetails.site_name
             binding.tvScreeningCategory.text = siteDetails.category
-            if (!siteDetails.categoryType.isNullOrEmpty()) {
-                binding.tvScreeningType.text = siteDetails.categoryType
+            if (!siteDetails.category_type.isNullOrEmpty()) {
+                binding.tvScreeningType.text = siteDetails.category_type
                 binding.clScreeningTypeHolder.visibility = View.VISIBLE
             } else {
                 binding.clScreeningTypeHolder.visibility = View.INVISIBLE
@@ -62,6 +62,9 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         }
         viewModel.screenedPatientCount.observe(this, { count ->
             binding.tvPeopleScreened.text = count.toString()
+        })
+        viewModel.referredPatientCount.observe(this, { count ->
+            binding.tvPeopleReferred.text = count.toString()
         })
         if (viewModel.isStatsFromSummary) {
             hideBackButton()

@@ -55,7 +55,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
 
         viewModel.noInternetResponse.observe(this, Observer { internetCheck ->
             if (internetCheck) {
-                showNCDErrorDialogue(
+                showErrorDialogue(
                     message = getString(R.string.offline_login_message),
                     isNegativeButtonNeed = true
                 ) { buttonState ->

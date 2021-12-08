@@ -53,7 +53,6 @@ class GeneralInfoDialog : DialogFragment() {
     }
 
     private fun setupView() {
-        binding.tvTitle.text = requireArguments().getString(KEY_TITLE)
         binding.tvSubTitle.text = requireArguments().getString(KEY_SUB_TITLE)
         val information = requireArguments().getStringArrayList(KEY_INFORMATION)
         binding.rvDetails.layoutManager =

@@ -13,8 +13,8 @@
     <string name="remember_me">Remember me</string>
     <string name="forgot_password">Forgot password?</string>
     <string name="login">Login</string>
-    <string name="email_cannot_be_empty">Email cannot be empty.</string>
-    <string name="password_cannot_be_empty">Password cannot be empty.</string>
+    <string name="email_cannot_be_empty">Please enter email.</string>
+    <string name="password_cannot_be_empty">Please enter password.</string>
     <string name="email_invalid">Please enter a valid email.</string>
     <!--    // forgotPassword related strings-->
     <string name="fp_forgotPassword">Forgot Password</string>
@@ -101,7 +101,9 @@
     <string name="screening_catagory">Screening Category</string>
     <string name="clinic">Facility</string>
     <string name="camp">Camp</string>
+    <string name="camp_text">Screening Camp</string>
     <string name="door_to_door">Door to Door</string>
+    <string name="door_to_door_text">Door to Door Screening</string>
     <string name="screen_patient">Screen Patient</string>
     <string name="type">Type</string>
     <string name="today_s_stats">Today’s Screening Stats</string>
@@ -117,6 +119,7 @@
     <string name="hide">Hide</string>
     <string name="facility_referred_to">Nearest Facility Referred to</string>
     <string name="close">Close</string>
+    <string name="data_sync_started">Data sync started</string>
 
     <string name="enter_your_initials">Enter Your Initial</string>
     <string name="todo">TODO</string>
@@ -170,4 +173,6 @@
     <string name="unit_mmol_l">%1$s mmol/L</string>
     <string name="gps_enabled">Your GPS seems to be disabled, do you want to enable it?</string>
 
+    <string name="no_sites_associated">No sites assigned to this user. Please contact admin.</string>
+    <string name="terms_condition_info"><![CDATA[The Healthcare worker will be accepting the below mentioned T & C on behalf of Screening Participant.]]></string>
 </resources>

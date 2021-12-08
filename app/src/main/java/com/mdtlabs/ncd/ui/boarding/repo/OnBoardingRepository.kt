@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.ui.boarding.repo
 
+import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.db.local.RoomHelper
@@ -49,4 +50,9 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun getSelectedSiteEntity() =
         roomHelper.getSelectedSiteEntity()
+
+    suspend fun createPatientScreening(createPatientRequest: JsonObject) = apiHelper.createPatientScreening(createPatientRequest)
+
+    suspend fun deleteSiteCache() = roomHelper.deleteAllSiteCache()
+
 }

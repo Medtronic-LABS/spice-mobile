@@ -66,12 +66,16 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                         loginResponse.postError(getErrorMessage(response.errorBody()))
                     }
                 } else {
-                    noInternetResponse.postValue(
+                    val isToShowAlert =
                         (username == SecuredPreference.getString(SecuredPreference.EnvironmentKey.USERNAME.name)
                                 && EncryptionUtil.getSecurePassword(password) == SecuredPreference.getString(
                             SecuredPreference.EnvironmentKey.PASSWORD.name
                         ))
-                    )
+
+                    if (isToShowAlert)
+                        noInternetResponse.postValue(isToShowAlert)
+                    else
+                        loginResponse.postError("No Internet connection available")
                 }
             } catch (e: Exception) {
                 e.printStackTrace()

@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.network
 
+import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
@@ -14,4 +15,5 @@ interface ApiHelper {
     suspend fun getMetaData(): Response<MetaDataResponse>
     suspend fun getLabFactor(): Response<RiskFactorResponse>
     suspend fun getPatients(): Response<ArrayList<PatientModel>>
+    suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>
 }

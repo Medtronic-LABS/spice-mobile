@@ -7,7 +7,7 @@ interface RoomHelper {
 
     suspend fun insertLanguage(languageEntity: LanguageEntity)
     suspend fun deleteAllLanguage()
-    suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity)
+    suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity): Long
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity)
     suspend fun getRiskFactorEntity(): List<RiskFactorEntity>
     suspend fun saveFormEntry(formEntity: FormEntity)
@@ -20,5 +20,12 @@ interface RoomHelper {
     suspend fun getSelectedSiteEntity(): SiteEntity?
     suspend fun saveChosenSiteDetail(siteDetail: SiteDetails)
     suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String): Long
+    suspend fun getScreenedPatientReferredCount(startDate: Long, endDate: Long, userId: String,isReferred : Boolean): Long
     suspend fun getAccountSiteList(userId: String): List<SiteEntity>
+    suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>?
+    suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long)
+    suspend fun updateScreeningRecordById(id: Int, uploadStatus: Boolean)
+    suspend fun updateGeneralDetailsById(id: Int, generalDetails: String)
+    suspend fun getScreeningRecordById(id: Int): ScreeningEntity
+    suspend fun deleteAllSiteCache()
 }

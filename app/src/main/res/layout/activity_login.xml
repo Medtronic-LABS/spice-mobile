@@ -56,9 +56,9 @@
                     android:id="@+id/userName"
                     style="@style/TextStyle_Medium_16"
                     android:layout_marginVertical="@dimen/_8sdp"
+                    android:gravity="start"
                     android:hint="@string/email_place_holder"
                     android:inputType="textEmailAddress"
-                    android:gravity="start"
                     android:padding="@dimen/_8sdp" />
 
                 <TextView
@@ -120,7 +120,8 @@
                     android:id="@+id/tvForgotPassword"
                     style="@style/Button_Style_Plain"
                     android:layout_marginTop="@dimen/_40sdp"
-                    android:text="@string/forgot_password" />
+                    android:text="@string/forgot_password"
+                    android:textColor="@color/blue" />
 
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -144,6 +145,7 @@
                     android:contentDescription="@string/close"
                     android:padding="@dimen/_8sdp"
                     android:src="@drawable/ic_close_error"
+                    android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
