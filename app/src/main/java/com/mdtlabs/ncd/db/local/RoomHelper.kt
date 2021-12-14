@@ -28,4 +28,7 @@ interface RoomHelper {
     suspend fun updateGeneralDetailsById(id: Int, generalDetails: String)
     suspend fun getScreeningRecordById(id: Int): ScreeningEntity
     suspend fun deleteAllSiteCache()
+    suspend fun saveMenus(menuEntity: ArrayList<MenuEntity>)
+    suspend fun deleteAllMenu()
+    suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity>
 }

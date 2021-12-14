@@ -7,6 +7,7 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.common.EncryptionUtil
+import com.mdtlabs.ncd.common.EncryptionUtil.getSecurePassword
 import com.mdtlabs.ncd.common.StringConverter.getErrorMessage
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LoginRequest
@@ -40,7 +41,7 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                     noInternetResponse.postValue(false)
                     val response = onBoardingRepo.doLogin(
                         LoginRequest(
-                            username, EncryptionUtil.getSecurePassword(password),
+                            username, getSecurePassword(password),
                             OptionsModel()
                         )
                     )

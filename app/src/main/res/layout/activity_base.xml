@@ -11,8 +11,8 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/blue"
         android:elevation="@dimen/_10sdp"
+        android:background="@color/blue"
         android:orientation="horizontal"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="UseCompoundDrawables">

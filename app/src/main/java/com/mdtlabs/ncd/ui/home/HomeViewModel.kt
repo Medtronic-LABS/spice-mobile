@@ -7,6 +7,7 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
@@ -23,8 +24,9 @@ class HomeViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRe
 
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
+    val menuList = MutableLiveData<Resource<List<MenuEntity>>>()
 
-    fun getSiteList(userSite:Boolean) {
+    fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 siteListLiveData.postLoading()
@@ -45,6 +47,18 @@ class HomeViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRe
                 siteStoredLiveData.postValue(true)
             } catch (e: Exception) {
                 siteStoredLiveData.postValue(false)
+            }
+        }
+    }
+
+    fun getUserMenuListByRole(role: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                menuList.postLoading()
+                val menuListData = onBoardingRepo.getMenuListByRole(role, SecuredPreference.getUserId())
+                menuList.postSuccess(menuListData)
+            } catch (e: Exception) {
+                menuList.postError()
             }
         }
     }

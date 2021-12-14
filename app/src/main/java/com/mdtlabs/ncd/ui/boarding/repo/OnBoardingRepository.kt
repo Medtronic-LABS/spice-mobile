@@ -55,4 +55,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun deleteSiteCache() = roomHelper.deleteAllSiteCache()
 
+
+    suspend fun deleteAllMenu() = roomHelper.deleteAllMenu()
+    suspend fun saveMenuList(menuEntity: ArrayList<MenuEntity>) = roomHelper.saveMenus(menuEntity)
+    suspend fun getMenuListByRole(role: String,userId: String) = roomHelper.getMenuListByRole(role,userId)
 }

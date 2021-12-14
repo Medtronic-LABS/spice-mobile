@@ -115,4 +115,16 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun deleteAllSiteCache() {
         return metaDataDAO.deleteSiteList()
     }
+
+    override suspend fun saveMenus(menuEntity: ArrayList<MenuEntity>) {
+        return metaDataDAO.insertMenus(menuEntity)
+    }
+
+    override suspend fun deleteAllMenu() {
+        return metaDataDAO.deleteAllMenu()
+    }
+
+    override suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity> {
+        return metaDataDAO.getMenuListByRole(role,userId)
+    }
 }

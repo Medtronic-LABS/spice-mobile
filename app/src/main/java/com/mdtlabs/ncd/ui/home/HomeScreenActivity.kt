@@ -4,16 +4,16 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
-import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.boarding.ChooseSiteDialogueFragment
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
@@ -23,7 +23,7 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionListener,
-    WorkFlowSelectionListener {
+    MenuSelectionListener {
 
     lateinit var binding: ActivityHomeScreenBinding
 
@@ -66,6 +66,21 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
                 showSiteError()
             }
         })
+
+        viewModel.menuList.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        setAdapterViews(it)
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        })
     }
 
     private fun showSiteError() {
@@ -79,26 +94,21 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         applyUserData()
         viewModel.getSiteList(true)
         binding.ivProfile.setOnClickListener(this)
-        setAdapterViews()
     }
 
-    private fun setAdapterViews() {
-        binding.rvActivitiesList.layoutManager = LinearLayoutManager(this)
-        binding.rvActivitiesList.adapter = ActivitiesAdapter(getRoleBasedActivitesList(), this)
-    }
-
-    private fun getRoleBasedActivitesList(): ArrayList<String> {
-        val list = ArrayList<String>()
-        list.add(DefinedParams.Screening)
-        return list
+    private fun setAdapterViews(menuList: List<MenuEntity>) {
+        binding.rvActivitiesList.layoutManager = GridLayoutManager(this,2)
+        binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this)
     }
 
     private fun applyUserData() {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             siteEntity.apply {
                 binding.tvTitle.text = name
-                binding.tvRole.text =
-                    StringConverter.getRoleReadableName(role) ?: getString(R.string.label)
+                binding.tvRole.text = roleName ?: getString(R.string.label)
+                role?.let { role ->
+                    fetchUserMenuList(role)
+                }
             }
         }
     }
@@ -127,20 +137,25 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         viewModel.storeSelectedEntity(siteEntity)
     }
 
-    override fun onWorkflowSelected(name: String) {
-        handleWorkFlowSelection(name)
+    override fun onMenuSelected(name: String) {
+        handleMenuSelection(name)
     }
 
-    private fun handleWorkFlowSelection(name: String) {
+    private fun handleMenuSelection(name: String) {
         when (name) {
-            DefinedParams.Screening -> {
+            UIConstants.screeningUniqueID -> {
                 startActivity(Intent(this, GeneralDetailsActivity::class.java))
             }
-            DefinedParams.Enrolment -> {
+            UIConstants.enrollmentUniqueID -> {
                 val intent = Intent(this, TermsAndConditionActivity::class.java)
                 intent.putExtra(IntentConstants.IntentEnrollment, true)
                 startActivity(intent)
             }
         }
+    }
+
+
+    private fun fetchUserMenuList(roleName: String) {
+        viewModel.getUserMenuListByRole(roleName)
     }
 }

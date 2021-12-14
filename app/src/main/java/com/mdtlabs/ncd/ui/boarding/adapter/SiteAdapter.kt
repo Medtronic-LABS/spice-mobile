@@ -35,8 +35,7 @@ class SiteAdapter(
     override fun onBindViewHolder(holder: SiteViewHolder, position: Int) {
         val siteModel = siteList[position]
         holder.binding.tvSiteName.text = siteModel.name
-        holder.binding.tvRole.text =
-            StringConverter.getRoleReadableName(siteModel.role) ?: siteModel.role
+        holder.binding.tvRole.text = siteModel.roleName
 
         holder.binding.root.setOnClickListener {
             siteSelected = siteModel

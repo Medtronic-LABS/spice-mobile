@@ -7,6 +7,7 @@ import androidx.room.Query
 import com.mdtlabs.ncd.db.tables.ConsentEntity
 import com.mdtlabs.ncd.db.tables.FormEntity
 import com.mdtlabs.ncd.db.tables.SiteEntity
+import com.mdtlabs.ncd.db.tables.MenuEntity
 
 @Dao
 interface MetaDataDAO {
@@ -31,6 +32,15 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM SiteEntity Where userId=:userId")
     suspend fun getAccountSiteList(userId: String): List<SiteEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMenus(menuEntity: List<MenuEntity>)
+
+    @Query("DELETE FROM MenuEntity")
+    suspend fun deleteAllMenu()
+
+    @Query("SELECT * FROM MenuEntity Where role=:role AND userId=:userId")
+    suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity>
 
     @Query("DELETE FROM SiteEntity")
     suspend fun deleteSiteList()

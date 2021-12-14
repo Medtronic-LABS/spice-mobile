@@ -3,6 +3,7 @@
     <solid android:color="@color/screening_sold_bg" />
     <stroke
         android:width="@dimen/_1sdp"
-        android:color="@color/screening_stroke_bg" />
+
+        android:color="@color/blue" />
     <corners android:radius="@dimen/_8sdp" />
 </shape>

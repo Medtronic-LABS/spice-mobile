@@ -11,6 +11,7 @@ data class SiteEntity(
     var name: String,
     var userSite: Boolean = false,
     var role: String? = null,
+    var roleName:String?=null,
     var createdAt: Long = System.currentTimeMillis(),
     var userId: String,
     var tenantId: String,

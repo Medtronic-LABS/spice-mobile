@@ -40,12 +40,6 @@ object StringConverter {
         }
     }
 
-    fun getRoleReadableName(role:String?): String? {
-        return when(role){
-            HEALTH_SCREENER -> HEALTH_SCREENER_LABEL
-            else -> role
-        }
-    }
 
     fun getPhQ4ReadableName(score: Int): String {
         return when (score) {

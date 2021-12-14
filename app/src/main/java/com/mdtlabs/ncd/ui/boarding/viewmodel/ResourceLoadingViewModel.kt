@@ -108,6 +108,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     name = it,
                                     userSite = true,
                                     role = siteResponse.role_name,
+                                    roleName = siteResponse.role_display_name,
                                     userId = SecuredPreference.getUserId(),
                                     tenantId = siteResponse.tenant_id
                                 )
@@ -115,6 +116,25 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         }
                     }
                     onBoardingRepo.saveSiteEntities(list)
+                    onBoardingRepo.deleteAllMenu()
+                    val menuList: ArrayList<MenuEntity> = ArrayList()
+                    responseBody?.menus?.forEach { menuObject ->
+                        menuObject.menus.keys.forEach { key ->
+                            val menuTitle = menuObject.menus[key]
+                            menuTitle?.let {
+                                menuList.add(
+                                    MenuEntity(
+                                        id = 0,
+                                        name = menuTitle,
+                                        role = menuObject.role_name,
+                                        userId = SecuredPreference.getUserId(),
+                                        menuId = key
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    onBoardingRepo.saveMenuList(menuList)
                     metaDataComplete.postSuccess()
                 } else {
                     metaDataComplete.postError()

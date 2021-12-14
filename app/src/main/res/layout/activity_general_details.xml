@@ -76,7 +76,6 @@
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow1">
-
             <RadioButton
                 android:id="@+id/rbCommunity"
                 style="@style/RadioButton_General"

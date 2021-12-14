@@ -23,7 +23,8 @@ import net.sqlcipher.database.SupportFactory
         RiskFactorEntity::class,
         FormEntity::class,
         ConsentEntity::class,
-        SiteEntity::class
+        SiteEntity::class,
+        MenuEntity::class
     ], version = 1
 )
 abstract class NCDMergerDatabase : RoomDatabase() {
