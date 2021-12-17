@@ -4,6 +4,7 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import java.util.*
+import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 object CommonUtils {
@@ -28,23 +29,28 @@ object CommonUtils {
 
 
     fun calculatePHQ4Score(map: HashMap<String, Any>): Int {
+        val optionsMap = HashMap<String,String>()
         var phQ4Score = 0
         if (map.containsKey(DefinedParams.MentalHealthViewId)) {
             val mentalHealthResultMap = map[DefinedParams.MentalHealthViewId]
             if (mentalHealthResultMap is Map<*, *>) {
                 mentalHealthResultMap.keys.forEach { key ->
                     val actualValue = mentalHealthResultMap[key]
-                    if (actualValue is String) {
-                        when (actualValue) {
+                    if (actualValue is HashMap<*,*>) {
+                        when (actualValue[DefinedParams.NAME] as String) {
                             DefinedParams.NotAtAll -> phQ4Score += DefinedParams.ScoreNotAtAll
                             DefinedParams.SeveralDays -> phQ4Score += DefinedParams.ScoreSeveralDays
                             DefinedParams.MoreThanHalfADay -> phQ4Score += DefinedParams.ScoreMoreThanHalfADay
                             DefinedParams.NearlyEveryDay -> phQ4Score += DefinedParams.ScoreNearlyEveryDay
                         }
+
+                        if(actualValue.containsKey(DefinedParams.Question_Id) && actualValue.containsKey(DefinedParams.Answer_Id))
+                            optionsMap[actualValue[DefinedParams.Question_Id] as String] = actualValue[DefinedParams.Answer_Id] as String
                     }
                 }
             }
             map[DefinedParams.PHQ4] = phQ4Score
+            map[DefinedParams.Phq4_Result] = optionsMap
             return phQ4Score
         }
         return phQ4Score

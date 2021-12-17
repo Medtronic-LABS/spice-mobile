@@ -66,7 +66,7 @@ object DefinedParams {
     // MentalHealthFields
     const val NotAtAll = "Not At All"
     const val SeveralDays = "Several Days"
-    const val MoreThanHalfADay = "More than half a day"
+    const val MoreThanHalfADay = "More than half the days"
     const val NearlyEveryDay = "Nearly Every Day"
     const val MentalHealthViewId = "mental_Health"
     const val ScreeningEntityId = "ScreeningEntityId"
@@ -74,7 +74,6 @@ object DefinedParams {
     const val ScoreSeveralDays = 1
     const val ScoreMoreThanHalfADay = 2
     const val ScoreNearlyEveryDay = 3
-
 
     const val UpperLimitSystolic = 140
     const val UpperLimitDiastolic = 90
@@ -102,4 +101,7 @@ object DefinedParams {
     const val Mobile_Number = "phone_number"
     const val BP = "blood_pressure"
     const val Tobacco_Usage = "tobacco_usage"
+    const val Question_Id = "question_id"
+    const val Answer_Id = "answer_id"
+    const val Phq4_Result = "phq4_result "
 }

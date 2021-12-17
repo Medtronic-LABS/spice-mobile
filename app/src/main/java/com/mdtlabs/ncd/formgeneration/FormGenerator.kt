@@ -134,8 +134,11 @@ class FormGenerator(
             binding.rvMentalHealth.tag = id
             binding.rvMentalHealth.layoutManager = LinearLayoutManager(context)
             binding.rvMentalHealth.adapter = optionsList?.let {
-                MentalHealthAdapter(getUIModel(it), id) { question, option, id ->
-                    processMentalHealthResult(id, question, option)
+                MentalHealthAdapter(
+                    getUIModel(it),
+                    id
+                ) { question, questionId, option, id, answerId ->
+                    processMentalHealthResult(id, question, questionId, option, answerId)
                 }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -144,13 +147,35 @@ class FormGenerator(
         }
     }
 
-    private fun processMentalHealthResult(id: String, question: String, option: String) {
+    private fun processMentalHealthResult(
+        id: String,
+        question: String,
+        questionId: String,
+        option: String,
+        answerId: String
+    ) {
         if (resultHashMap.containsKey(id)) {
-            val resultMap = resultHashMap[id] as HashMap<String, String>
-            resultMap[question] = option
+            val resultMap = resultHashMap[id] as HashMap<String, Any>
+            if (resultMap.containsKey(question)) {
+                val subMap = resultMap[question] as HashMap<String, Any>
+                subMap[DefinedParams.NAME] = option
+                subMap[DefinedParams.Question_Id] = questionId
+                subMap[DefinedParams.Answer_Id] = answerId
+                resultMap[question] = subMap
+            } else {
+                val subMap = HashMap<String, String>()
+                subMap[DefinedParams.NAME] = option
+                subMap[DefinedParams.Question_Id] = questionId
+                subMap[DefinedParams.Answer_Id] = answerId
+                resultMap[question] = subMap
+            }
         } else {
-            val map = HashMap<String, String>()
-            map[question] = option
+            val map = HashMap<String, Map<String, String>>()
+            val subMap = HashMap<String, String>()
+            subMap[DefinedParams.NAME] = option
+            subMap[DefinedParams.Question_Id] = questionId
+            subMap[DefinedParams.Answer_Id] = answerId
+            map[question] = subMap
             resultHashMap[id] = map
         }
     }
@@ -169,6 +194,11 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
+            binding.etHour.tag = binding.etHour.id
+            binding.etMinute.tag = binding.etMinute.id
+            binding.amBtn.tag = binding.amBtn.id
+            binding.pmBtn.tag = binding.pmBtn.id
+
             if (title.isNotEmpty()) {
                 binding.tvTitle.text = title
             }
@@ -218,6 +248,7 @@ class FormGenerator(
             }
 
             setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -505,26 +536,34 @@ class FormGenerator(
                             }
                         }
                         VIEW_TYPE_TIME -> {
-                            if (resultHashMap.containsKey(id)) {
-                                val map = resultHashMap[id] as HashMap<*, *>
-                                if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
-                                        DefinedParams.Minute
-                                    ) && map.containsKey(DefinedParams.Hour)
-                                ) {
-                                    if ((map[DefinedParams.Hour] is String && (map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit) ||
-                                        (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+
+                            if (isViewEnabled(id)) {
+                                if (resultHashMap.containsKey(id)) {
+
+                                    val map = resultHashMap[id] as HashMap<*, *>
+                                    if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
+                                            DefinedParams.Minute
+                                        ) && map.containsKey(DefinedParams.Hour)
                                     ) {
+                                        if ((map[DefinedParams.Hour] is String && (map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit) ||
+                                            (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                        ) {
+                                            isValid = false
+                                            requestFocusView(serverViewModel)
+                                        } else
+                                            hideValidationField(serverViewModel)
+                                    } else {
                                         isValid = false
                                         requestFocusView(serverViewModel)
-                                    } else
-                                        hideValidationField(serverViewModel)
+                                    }
                                 } else {
                                     isValid = false
                                     requestFocusView(serverViewModel)
                                 }
-                            } else {
-                                isValid = false
-                                requestFocusView(serverViewModel)
+                            }
+                            else
+                            {
+                                hideValidationField(serverViewModel)
                             }
                         }
                         VIEW_TYPE_METAL_HEALTH -> {

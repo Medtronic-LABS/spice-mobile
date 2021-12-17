@@ -7,15 +7,6 @@
     android:paddingTop="@dimen/_0dp"
     android:paddingBottom="@dimen/_12sdp">
 
-    <TextView
-        android:id="@+id/tvErrorMessage"
-        style="@style/TextStyle_Error_12"
-        android:layout_width="match_parent"
-        android:paddingHorizontal="@dimen/_16sdp"
-        android:paddingVertical="@dimen/_12sdp"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/instructionsLayout"
         android:layout_width="match_parent"
@@ -27,7 +18,7 @@
         android:paddingHorizontal="@dimen/_16sdp"
         android:paddingVertical="@dimen/_4sdp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvErrorMessage">
+        app:layout_constraintTop_toTopOf="parent">
 
         <TextView
             android:id="@+id/tvInstructionBloodPressure"
@@ -327,5 +318,16 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <TextView
+        android:id="@+id/tvErrorMessage"
+        style="@style/TextStyle_Error_12"
+        android:layout_width="match_parent"
+        android:paddingHorizontal="@dimen/_16sdp"
+        android:paddingVertical="@dimen/_12sdp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/bpReadingTwo" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
