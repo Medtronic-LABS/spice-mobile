@@ -12,7 +12,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
+        android:fontFamily="@font/inter_regular"
         android:paddingEnd="@dimen/_10sdp"
         android:textColor="@color/charcoal_grey"
         android:textSize="@dimen/_14ssp"
@@ -52,7 +52,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.5"
                 android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
+                android:fontFamily="@font/inter_regular"
                 android:text="@string/am"
                 android:textColor="@color/navy_blue"
                 android:textSize="@dimen/_14ssp" />
@@ -63,7 +63,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="0.5"
                 android:buttonTint="@color/cobalt_blue"
-                android:fontFamily="@font/dmsans_regular"
+                android:fontFamily="@font/inter_regular"
                 android:text="@string/pm"
                 android:textColor="@color/navy_blue"
                 android:textSize="@dimen/_14ssp" />
@@ -77,7 +77,7 @@
         android:id="@+id/tvErrorMessage"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/dmsans_regular"
+        android:fontFamily="@font/inter_regular"
         android:textColor="@color/a_red_error"
         android:textSize="@dimen/_12ssp"
         android:visibility="gone" />

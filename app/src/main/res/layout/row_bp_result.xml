@@ -11,7 +11,7 @@
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:fontFamily="@font/dmsans_medium"
+        android:fontFamily="@font/inter_medium"
         android:gravity="center"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_14ssp" />
@@ -22,7 +22,7 @@
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:fontFamily="@font/dmsans_medium"
+        android:fontFamily="@font/inter_medium"
         android:gravity="center"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_14ssp" />
@@ -33,7 +33,7 @@
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:fontFamily="@font/dmsans_medium"
+        android:fontFamily="@font/inter_medium"
         android:gravity="center"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_14ssp" />
@@ -44,7 +44,7 @@
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:fontFamily="@font/dmsans_medium"
+        android:fontFamily="@font/inter_medium"
         android:gravity="center"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_14ssp" />

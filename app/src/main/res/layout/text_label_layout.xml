@@ -9,7 +9,7 @@
 
     <TextView
         android:id="@+id/tvTitle"
-        style="@style/TextStyle_Medium_12_NoBG"
+        style="@style/TextStyle_Medium_14_NoBG"
         android:paddingEnd="@dimen/_10sdp"
         tools:ignore="RtlSymmetry" />
 

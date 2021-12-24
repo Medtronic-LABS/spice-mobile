@@ -232,12 +232,12 @@ class FormGenerator(
                             }
                         }
 
-                        if(isChecked){
+                        if (isChecked) {
                             setTextColor(ContextCompat.getColor(context, R.color.cobalt_blue))
-                            typeface = ResourcesCompat.getFont(context, R.font.dmsans_bold)
-                        }else{
+                            typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+                        } else {
                             setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
-                            typeface = ResourcesCompat.getFont(context, R.font.dmsans_regular)
+                            typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                         }
                     }
                 }
@@ -560,9 +560,7 @@ class FormGenerator(
                                     isValid = false
                                     requestFocusView(serverViewModel)
                                 }
-                            }
-                            else
-                            {
+                            } else {
                                 hideValidationField(serverViewModel)
                             }
                         }
@@ -757,9 +755,7 @@ class FormGenerator(
             }
 
             if (isMandatory) {
-                binding.tvDateOfBirth.markMandatory()
                 binding.tvAge.markMandatory()
-
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
@@ -879,17 +875,17 @@ class FormGenerator(
                     radioButton.setPadding(20.dp, 0, 20.dp, 0)
                     val colorStateList = ColorStateList(
                         arrayOf(
-                            intArrayOf(-android.R.attr.state_enabled),
-                            intArrayOf(android.R.attr.state_enabled)
+                            intArrayOf(-android.R.attr.state_checked),
+                            intArrayOf(android.R.attr.state_checked)
                         ), intArrayOf(
-                            ContextCompat.getColor(context, R.color.cobalt_blue),  // disabled
-                            ContextCompat.getColor(context, R.color.cobalt_blue) // enabled
+                            ContextCompat.getColor(context, R.color.navy_blue),  // disabled
+                            ContextCompat.getColor(context, R.color.purple) // enabled
                         )
                     )
 
                     radioButton.buttonTintList = colorStateList
                     radioButton.invalidate()
-                    radioButton.textSizeSsp = SSP14
+                    radioButton.textSizeSsp = SSP16
                     radioButton.text = name
                     radioButton.layoutParams = RadioGroup.LayoutParams(
                         RadioGroup.LayoutParams.WRAP_CONTENT,
@@ -897,7 +893,7 @@ class FormGenerator(
                         1f
                     )
                     radioButton.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
-                    radioButton.typeface = ResourcesCompat.getFont(context, R.font.dmsans_regular)
+                    radioButton.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                     binding.rgGroup.addView(radioButton)
                 }
             }
@@ -935,11 +931,11 @@ class FormGenerator(
             rootView.children.iterator().forEach {
                 val child = it as RadioButton
                 if (child.id == radioButtonId) {
-                    child.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
-                    child.setTextColor(ContextCompat.getColor(context,R.color.cobalt_blue))
+                    child.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
+                    child.setTextColor(ContextCompat.getColor(context, R.color.purple))
                 } else {
-                    child.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                    child.setTextColor(ContextCompat.getColor(context,R.color.navy_blue))
+                    child.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                    child.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                 }
             }
         }

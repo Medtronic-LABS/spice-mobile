@@ -137,6 +137,10 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         viewModel.storeSelectedEntity(siteEntity)
     }
 
+    override fun onCancelButtonSelected() {
+
+    }
+
     override fun onMenuSelected(name: String) {
         handleMenuSelection(name)
     }

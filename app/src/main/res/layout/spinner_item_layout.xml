@@ -9,7 +9,7 @@
         android:id="@+id/textview"
         android:layout_width="@dimen/_0dp"
         android:layout_height="match_parent"
-        android:fontFamily="@font/dmsans_regular"
+        android:fontFamily="@font/inter_regular"
         android:paddingHorizontal="@dimen/_10sdp"
         android:paddingVertical="@dimen/_5sdp"
         android:text="@string/screening"

@@ -4,9 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.lifecycle.Observer
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.databinding.ActivityLoginBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -26,8 +26,14 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setMainContentView(binding.root)
+        initView()
         setListeners()
         attachObserver()
+    }
+
+    private fun initView() {
+        binding.tvUserNameLabel.markMandatory()
+        binding.tvPasswordLabel.markMandatory()
     }
 
     private fun attachObserver() {
@@ -53,7 +59,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
             }
         })
 
-        viewModel.noInternetResponse.observe(this, Observer { internetCheck ->
+        viewModel.noInternetResponse.observe(this, { internetCheck ->
             if (internetCheck) {
                 showErrorDialogue(
                     message = getString(R.string.offline_login_message),

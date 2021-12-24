@@ -68,7 +68,7 @@ object DefinedParams {
     const val SeveralDays = "Several Days"
     const val MoreThanHalfADay = "More than half the days"
     const val NearlyEveryDay = "Nearly Every Day"
-    const val MentalHealthViewId = "mental_Health"
+    const val MentalHealthViewId = "mental_health"
     const val ScreeningEntityId = "ScreeningEntityId"
     const val ScoreNotAtAll = 0
     const val ScoreSeveralDays = 1

@@ -51,8 +51,7 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
         binding.btnConfirm.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         val window: Window? = dialog?.window
-
-        window?.setBackgroundDrawableResource(R.color.blue_80_percent_alpha)
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
     }
 
@@ -88,13 +87,14 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
         super.onStart()
         dialog?.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT
+            WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
 
     override fun onClick(view: View) {
         when (view.id) {
             R.id.btnCancel -> {
+                listener.onCancelButtonSelected()
                 dismiss()
             }
             R.id.btnConfirm -> {

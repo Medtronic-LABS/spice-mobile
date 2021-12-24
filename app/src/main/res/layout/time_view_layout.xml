@@ -52,7 +52,7 @@
             <RadioButton
                 android:id="@+id/amBtn"
                 style="@style/RadioButton_General"
-                android:fontFamily="@font/dmsans_regular"
+                android:fontFamily="@font/inter_regular"
                 android:text="@string/am"
                 android:textColor="@color/navy_blue" />
 
@@ -61,7 +61,7 @@
                 android:text="@string/pm"
                 style="@style/RadioButton_General"
                 android:layout_marginStart="@dimen/_12sdp"
-                android:fontFamily="@font/dmsans_regular"
+                android:fontFamily="@font/inter_regular"
                 android:textColor="@color/navy_blue"
                 android:textSize="@dimen/_14ssp" />
 

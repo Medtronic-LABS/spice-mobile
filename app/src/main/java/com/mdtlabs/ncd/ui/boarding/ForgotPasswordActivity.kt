@@ -6,6 +6,7 @@ import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.databinding.ActivityForgotPasswordBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -23,8 +24,13 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         binding = ActivityForgotPasswordBinding.inflate(layoutInflater)
         setMainContentView(binding.root)
+        initView()
         setListeners()
         attachObserver()
+    }
+
+    private fun initView() {
+        binding.appCompatTextView2.markMandatory()
     }
 
     private fun attachObserver() {

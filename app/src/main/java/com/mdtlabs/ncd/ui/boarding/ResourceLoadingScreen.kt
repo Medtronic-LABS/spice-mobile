@@ -114,5 +114,9 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         viewModel.storeSelectedEntity(siteEntity)
     }
 
+    override fun onCancelButtonSelected() {
+        finish()
+    }
+
 
 }

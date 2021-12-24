@@ -53,5 +53,5 @@
     <color name="gray_bg_site">#EFEFEF</color>
     <color name="purple">#6269DB</color>
     <color name="divider_color">#DEDDD8</color>
-    <color name="blue_80_percent_alpha">#CC2514BE</color>
+    <color name="blue_80_percent_alpha">#CC000000</color>
 </resources>

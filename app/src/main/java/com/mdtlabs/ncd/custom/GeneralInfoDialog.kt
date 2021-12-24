@@ -1,10 +1,7 @@
 package com.mdtlabs.ncd.custom
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
+import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.databinding.DialogGeneralInfoBinding
@@ -43,6 +40,8 @@ class GeneralInfoDialog : DialogFragment() {
         savedInstanceState: Bundle?
     ): View {
         binding = DialogGeneralInfoBinding.inflate(inflater, container, false)
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
     }
 
@@ -70,7 +69,7 @@ class GeneralInfoDialog : DialogFragment() {
         super.onStart()
         dialog?.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT
+            WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
 

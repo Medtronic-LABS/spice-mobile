@@ -19,7 +19,7 @@
     <!--    // forgotPassword related strings-->
     <string name="fp_forgotPassword">Forgot Password</string>
     <string name="fp_submit">Submit</string>
-    <string name="fp_login">Go to login page</string>
+    <string name="fp_login">Go back to Login</string>
 
     <string name="please_select">Please select</string>
     <string name="systolic">Systolic</string>
@@ -49,7 +49,7 @@
     <string name="enter_diastolic">Enter Diastolic</string>
     <string name="enter_pulse">Enter Pulse</string>
     <string name="take_next_interval">Take next interval</string>
-    <string name="bp_check_instructions">Instructions on how to take reading?</string>
+    <string name="bp_check_instructions">Blood Pressure Measurement Instructions</string>
     <string name="skip">SKIP</string>
     <string name="take">Take</string>
     <string name="pulse">Pulse</string>
@@ -58,7 +58,7 @@
     <string name="select_date_of_birth">Select Date of Birth</string>
     <string name="select_dob">DD / MM / YY</string>
     <string name="enter_the_age">Enter the Age</string>
-    <string name="screening_summary">Patient Screening Summary</string>
+    <string name="screening_summary">Screening Summary</string>
     <string name="home">Home</string>
     <string name="average_blood_pressure">Average Blood Pressure</string>
     <string name="sugar_append">%1$.0f mmHg</string>
@@ -66,13 +66,13 @@
     <string name="average_mmhg">%1$d/%2$d mmHg</string>
     <string name="bmi">BMI</string>
 
-    <string name="incorrect_username_password">Incorrect username or password</string>
+    <string name="incorrect_username_password">Incorrect email or password</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="okay">Okay</string>
     <string name="general_details_label">Screening patients will be linked under the site:</string>
     <string name="terms_condition"><![CDATA[Terms & Condition]]></string>
-    <string name="accept_terms_condition"><![CDATA[I accept Terms & Condition]]></string>
+    <string name="accept_terms_condition"><![CDATA[Accept Terms & Conditions]]></string>
     <string name="capture_three_blood_pressure_reading">Capture 3 Blood pressure readings</string>
     <string name="reading_number">Reading Number</string>
     <string name="systolic_mmHg">Systolic (mmHg)</string>
@@ -140,12 +140,12 @@
     <string name="people_referred">Referred</string>
     <string name="screening_patient_will_linked_under_site">Screening patients will be linked under the site:</string>
     <string name="screening_category">Screening Category</string>
-    <string name="screen_next_patient">Screen Next Patient</string>
+    <string name="screen_next_patient">Screen Patient</string>
 
     <string name="bp_hypertension_question">Have you been diagnosed with High Blood Pressure or Hypertension before?</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
-    <string name="blood_pressure_instructions">Blood Pressure Instructions</string>
+    <string name="blood_pressure_instructions">Blood Pressure Measurement Instructions</string>
     <string name="sys">Sys</string>
     <string name="dis">Dia</string>
     <string name="reading_nno">Reading\nNo.</string>
@@ -156,7 +156,7 @@
     <string name="string_2">2</string>
     <string name="string_3">3</string>
     <string name="separator_character">/</string>
-    <string name="bp_measure">While measuring blood pressure, make sure:</string>
+    <string name="bp_measure">While measuring blood pressure:</string>
 
     <!--Form related-->
     <string name="confirm">Confirm</string>
@@ -174,5 +174,5 @@
     <string name="gps_enabled">Your GPS seems to be disabled, do you want to enable it?</string>
 
     <string name="no_sites_associated">No sites assigned to this user. Please contact admin.</string>
-    <string name="terms_condition_info"><![CDATA[The Healthcare worker will be accepting the below mentioned T & C on behalf of Screening Participant.]]></string>
+    <string name="terms_condition_info"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the screening participant.]]></string>
 </resources>

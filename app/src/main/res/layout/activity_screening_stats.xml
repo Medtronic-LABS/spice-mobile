@@ -99,7 +99,7 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/labelScreeningPatientInfo"
-                style="@style/TextStyle_Regular_12"
+                style="@style/TextStyle_Regular_14"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:text="@string/screening_patient_will_linked_under_site"
                 app:layout_constraintStart_toStartOf="parent"
@@ -108,7 +108,7 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvSiteName"
-                style="@style/TextStyle_Regular_14"
+                style="@style/TextStyle_Regular_16"
                 android:layout_marginTop="@dimen/_16sdp"
                 android:textColor="@color/navy_blue"
                 app:layout_constraintStart_toStartOf="parent"
@@ -128,7 +128,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/labelScreeningCategory"
-                        style="@style/TextStyle_Regular_12"
+                        style="@style/TextStyle_Regular_14"
                         android:text="@string/screening_category"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -136,7 +136,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvScreeningCategory"
-                        style="@style/TextStyle_Regular_14"
+                        style="@style/TextStyle_Regular_16"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:textColor="@color/navy_blue"
                         app:layout_constraintStart_toStartOf="@id/labelScreeningCategory"
@@ -155,14 +155,14 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/labelScreeningType"
-                        style="@style/TextStyle_Regular_12"
+                        style="@style/TextStyle_Regular_14"
                         android:text="@string/screening_type"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvScreeningType"
-                        style="@style/TextStyle_Regular_14"
+                        style="@style/TextStyle_Regular_16"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:textColor="@color/navy_blue"
                         app:layout_constraintEnd_toEndOf="@id/labelScreeningType"
@@ -181,9 +181,9 @@
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/btnScreenNextPatient"
         style="@style/Button_Style"
-        android:layout_width="match_parent"
-        android:layout_marginVertical="@dimen/_20sdp"
         android:layout_marginHorizontal="@dimen/_20sdp"
+        android:layout_marginVertical="@dimen/_20sdp"
+        android:minWidth="@dimen/_200sdp"
         android:text="@string/screen_next_patient"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

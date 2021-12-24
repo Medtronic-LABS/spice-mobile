@@ -22,7 +22,7 @@ class GeneralInfoAdapter(
     }
 
     override fun onBindViewHolder(holder: DiagnosisSelectionViewHolder, position: Int) {
-        holder.binding.tvRowTitle.text = itemList[position]
+        holder.binding.tvRowTitle.text = "• ${itemList[position]}"
     }
 
     override fun getItemCount(): Int {

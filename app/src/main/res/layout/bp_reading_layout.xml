@@ -22,8 +22,8 @@
 
         <TextView
             android:id="@+id/tvInstructionBloodPressure"
+            style="@style/TextStyle_Regular_14"
             android:layout_width="@dimen/_0dp"
-            style="@style/TextStyle_Medium_12_NoBG"
             android:layout_toStartOf="@id/imgRightArrow"
             android:paddingStart="@dimen/_0dp"
             android:paddingEnd="@dimen/_10sdp"
@@ -58,8 +58,8 @@
 
         <TextView
             android:id="@+id/textView10"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Style"
+            android:layout_width="@dimen/_0dp"
             android:gravity="center"
             android:text="@string/reading_nno"
             app:layout_constraintEnd_toStartOf="@+id/textView11"
@@ -69,8 +69,8 @@
 
         <TextView
             android:id="@+id/textView11"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Style"
+            android:layout_width="@dimen/_0dp"
             android:gravity="center"
             android:text="@string/systolic_mmhg"
             app:layout_constraintEnd_toStartOf="@+id/space01"
@@ -91,8 +91,8 @@
 
         <TextView
             android:id="@+id/textView12"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Style"
+            android:layout_width="@dimen/_0dp"
             android:gravity="center"
             android:text="@string/diastolic_mmhg"
             app:layout_constraintEnd_toStartOf="@+id/space02"
@@ -113,8 +113,8 @@
 
         <TextView
             android:id="@+id/textView13"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Style"
+            android:layout_width="@dimen/_0dp"
             android:gravity="center"
             android:text="@string/pulse_n_bpm"
             app:layout_constraintEnd_toEndOf="parent"
@@ -154,8 +154,8 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etSystolicOne"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Input_Box_Style"
+            android:layout_width="@dimen/_0dp"
             android:hint="@string/sys"
             android:padding="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -169,7 +169,7 @@
             android:id="@+id/separatorRowOne"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            android:fontFamily="@font/inter_regular"
             android:gravity="center"
             android:text="@string/separator_character"
             android:textColor="@drawable/separator_color_selector"
@@ -182,8 +182,8 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etDiastolicOne"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Input_Box_Style"
+            android:layout_width="@dimen/_0dp"
             android:hint="@string/dis"
             android:padding="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -208,8 +208,8 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etPulseOne"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Input_Box_Style"
+            android:layout_width="@dimen/_0dp"
             android:hint="@string/pulse"
             android:padding="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -251,8 +251,8 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etSystolicTwo"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Input_Box_Style"
+            android:layout_width="@dimen/_0dp"
             android:hint="@string/sys"
             android:padding="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -266,7 +266,7 @@
             android:id="@+id/separatorRowTwo"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/dmsans_regular"
+            android:fontFamily="@font/inter_regular"
             android:gravity="center"
             android:text="@string/separator_character"
             android:textColor="@drawable/separator_color_selector"
@@ -279,8 +279,8 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etDiastolicTwo"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Input_Box_Style"
+            android:layout_width="@dimen/_0dp"
             android:hint="@string/dis"
             android:padding="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -305,8 +305,8 @@
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etPulseTwo"
-            android:layout_width="@dimen/_0dp"
             style="@style/Form_BP_Input_Box_Style"
+            android:layout_width="@dimen/_0dp"
             android:hint="@string/pulse"
             android:padding="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"

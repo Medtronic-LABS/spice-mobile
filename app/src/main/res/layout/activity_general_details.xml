@@ -1,136 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
-    android:fillViewport="true"
     tools:context=".ui.screening.GeneralDetailsActivity">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/svScreening"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/_16sdp"
-        android:paddingVertical="@dimen/_12sdp">
+        android:layout_height="@dimen/_0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@+id/btnNext"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/tvLabelGeneralDetails"
-            style="@style/TextStyle_Regular_12"
-            android:layout_marginTop="@dimen/_8sdp"
-            android:text="@string/general_details_label"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:ignore="RtlSymmetry" />
-
-        <TextView
-            android:id="@+id/tvSiteName"
-            style="@style/TextStyle_Regular_14_Blue"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_12sdp"
-            android:text="@string/label"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvLabelGeneralDetails" />
+            android:paddingHorizontal="@dimen/_16sdp"
+            android:paddingVertical="@dimen/_12sdp">
 
-        <TextView
-            android:id="@+id/tvTitleCategory"
-            style="@style/TextStyle_Regular_12"
-            android:layout_marginTop="@dimen/_25sdp"
-            android:paddingEnd="@dimen/_10sdp"
-            android:text="@string/screening_catagory"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvSiteName"
-            tools:ignore="RtlSymmetry" />
-
-        <RadioGroup
-            android:id="@+id/rgCategoryRow1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_8sdp"
-            android:orientation="horizontal"
-            android:weightSum="2"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitleCategory">
-
-            <RadioButton
-                android:id="@+id/rbClinic"
-                android:layout_width="@dimen/_0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                style="@style/RadioButton_General"
-                android:text="@string/clinic"/>
-
-            <RadioButton
-                android:id="@+id/rbPharmacy"
-                android:layout_width="@dimen/_0dp"
-                style="@style/RadioButton_General"
-                android:text="@string/pharmacy"
-                android:layout_weight="1" />
-
-        </RadioGroup>
-
-        <RadioGroup
-            android:id="@+id/rgCategoryRow2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow1">
-            <RadioButton
-                android:id="@+id/rbCommunity"
-                style="@style/RadioButton_General"
-                android:text="@string/community" />
-        </RadioGroup>
-
-        <TextView
-            android:id="@+id/tvTitleType"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_20sdp"
-            style="@style/TextStyle_Regular_12"
-            android:paddingEnd="@dimen/_10sdp"
-            android:text="@string/screening_type"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow2"
-            tools:ignore="RtlSymmetry" />
-
-        <RadioGroup
-            android:id="@+id/rgType"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_10sdp"
-            android:orientation="horizontal"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvTitleType">
-
-            <RadioButton
-                android:id="@+id/rbCamp"
-                style="@style/RadioButton_General"
-                android:paddingEnd="@dimen/_24sdp"
-                android:text="@string/camp"
+            <TextView
+                android:id="@+id/tvLabelGeneralDetails"
+                style="@style/TextStyle_Regular_14"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:text="@string/general_details_label"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 tools:ignore="RtlSymmetry" />
 
-            <RadioButton
-                android:id="@+id/rbDoorToDoor"
-                style="@style/RadioButton_General"
-                android:text="@string/door_to_door" />
+            <TextView
+                android:id="@+id/tvSiteName"
+                style="@style/TextStyle_Regular_16_Blue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:text="@string/label"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvLabelGeneralDetails" />
 
-        </RadioGroup>
+            <TextView
+                android:id="@+id/tvTitleCategory"
+                style="@style/TextStyle_Regular_14"
+                android:layout_marginTop="@dimen/_25sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                android:text="@string/screening_catagory"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvSiteName"
+                tools:ignore="RtlSymmetry" />
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnNext"
-            style="@style/Button_Style"
-            android:layout_marginVertical="@dimen/_30sdp"
-            android:background="@drawable/button_selector_cobalt"
-            android:enabled="false"
-            android:paddingHorizontal="@dimen/_30sdp"
-            android:text="@string/start_screening"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            <RadioGroup
+                android:id="@+id/rgCategoryRow1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:orientation="horizontal"
+                android:weightSum="2"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvTitleCategory">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <RadioButton
+                    android:id="@+id/rbClinic"
+                    style="@style/RadioButton_General"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/clinic" />
 
-</ScrollView>
+                <RadioButton
+                    android:id="@+id/rbPharmacy"
+                    style="@style/RadioButton_General"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_weight="1"
+                    android:text="@string/pharmacy" />
+
+            </RadioGroup>
+
+            <RadioGroup
+                android:id="@+id/rgCategoryRow2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow1">
+
+                <RadioButton
+                    android:id="@+id/rbCommunity"
+                    style="@style/RadioButton_General"
+                    android:text="@string/community" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tvTitleType"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_20sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                android:text="@string/screening_type"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow2"
+                tools:ignore="RtlSymmetry" />
+
+            <RadioGroup
+                android:id="@+id/rgType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvTitleType">
+
+
+                <RadioButton
+                    android:id="@+id/rbDoorToDoor"
+                    style="@style/RadioButton_General"
+                    android:paddingEnd="@dimen/_24sdp"
+                    android:text="@string/door_to_door" />
+
+                <RadioButton
+                    android:id="@+id/rbCamp"
+                    style="@style/RadioButton_General"
+                    android:text="@string/camp"
+                    tools:ignore="RtlSymmetry" />
+
+
+            </RadioGroup>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnNext"
+        style="@style/Button_Style"
+        android:layout_marginVertical="@dimen/_30sdp"
+        android:background="@drawable/button_selector_cobalt"
+        android:enabled="false"
+        android:minWidth="@dimen/_200sdp"
+        android:paddingHorizontal="@dimen/_30sdp"
+        android:text="@string/next"
+        app:layout_constraintTop_toBottomOf="@+id/svScreening"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

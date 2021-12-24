@@ -27,7 +27,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         super.onCreate(savedInstanceState)
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
         setMainContentView(binding.root,
-            true, getString(R.string.general_details),
+            true, getString(R.string.screening),
             isBackVisible = false,
             isHomeVisible = true,
             callbackHome = { handleHomeClick() })
@@ -63,7 +63,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     if (resourceState.data != null && resourceState.data) {
-                        val intent = Intent(this, TermsAndConditionActivity::class.java)
+                        val intent = Intent(this, StatsActivity::class.java)
                         startActivity(intent)
                     }
                     binding.btnNext.isEnabled = true
@@ -147,8 +147,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                         viewModel.siteDetail.category_type = getString(R.string.door_to_door_text)
                     }
                     else -> {
-                        binding.rbCamp.typeface = ResourcesCompat.getFont(this,R.font.dmsans_regular)
-                        binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this,R.font.dmsans_regular)
+                        binding.rbCamp.typeface = ResourcesCompat.getFont(this,R.font.inter_regular)
+                        binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this,R.font.inter_regular)
                         viewModel.siteDetail.category_type = null
                     }
                 }
@@ -163,12 +163,12 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     private fun changeTypeRadioGroup(typeRadioButtonId: Int) {
         when (typeRadioButtonId) {
             R.id.rbCamp -> {
-                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
-                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
+                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
+                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
             }
             R.id.rbDoorToDoor -> {
-                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
             }
         }
     }
@@ -176,19 +176,19 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     private fun changeRadioGroupTypeFace(radioButtonId: Int) {
         when (radioButtonId) {
             R.id.rbCommunity -> {
-                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
             }
             R.id.rbClinic -> {
-                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
             }
             R.id.rbPharmacy -> {
-                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.dmsans_regular)
-                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.dmsans_bold)
+                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
             }
         }
     }

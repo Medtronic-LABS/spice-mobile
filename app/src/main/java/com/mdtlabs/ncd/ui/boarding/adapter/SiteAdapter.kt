@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.databinding.RowSiteListBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 
@@ -49,17 +48,17 @@ class SiteAdapter(
                 holder.binding.tvSiteName.isEnabled = true
                 holder.binding.tvRole.isEnabled = true
                 holder.binding.tvSiteName.typeface =
-                    ResourcesCompat.getFont(holder.viewContext, R.font.dmsans_bold)
+                    ResourcesCompat.getFont(holder.viewContext, R.font.inter_bold)
                 holder.binding.tvRole.typeface =
-                    ResourcesCompat.getFont(holder.viewContext, R.font.dmsans_bold)
+                    ResourcesCompat.getFont(holder.viewContext, R.font.inter_regular)
             } else {
                 holder.binding.ivChecked.visibility = View.GONE
                 holder.binding.tvSiteName.isEnabled = false
                 holder.binding.tvRole.isEnabled = false
                 holder.binding.tvSiteName.typeface =
-                    ResourcesCompat.getFont(holder.viewContext, R.font.dmsans_regular)
+                    ResourcesCompat.getFont(holder.viewContext, R.font.inter_regular)
                 holder.binding.tvRole.typeface =
-                    ResourcesCompat.getFont(holder.viewContext, R.font.dmsans_regular)
+                    ResourcesCompat.getFont(holder.viewContext, R.font.inter_regular)
             }
         } ?: run {
             holder.binding.ivChecked.visibility = View.GONE
