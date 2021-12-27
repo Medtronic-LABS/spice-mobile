@@ -130,8 +130,8 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
      * show appropriate message
      */
     private fun validateLoginInputs() {
-        val userName = binding.userName.text
-        val password = binding.password.text
+        val userName = binding.userName?.text
+        val password = binding.password?.text
         if (userName.isNullOrEmpty()) {
             binding.tvUserEmailError.visibility = View.VISIBLE
             binding.tvUserEmailError.text = getString(R.string.email_cannot_be_empty)

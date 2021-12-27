@@ -19,12 +19,12 @@
                 android:id="@+id/tvTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/ncd_accent"
+                android:background="@color/card_background"
                 android:fontFamily="@font/inter_bold"
                 android:gravity="center"
                 android:paddingVertical="@dimen/_12sdp"
                 android:text="@string/blood_pressure_instructions"
-                android:textColor="@color/white"
+                android:textColor="@color/navy_blue"
                 android:textSize="@dimen/_16ssp"
                 app:layout_constraintTop_toTopOf="parent" />
 

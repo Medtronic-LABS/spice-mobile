@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingHorizontal="@dimen/_16sdp">
+    android:paddingHorizontal="@dimen/_12sdp">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -16,99 +16,116 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/labelHeader"
-                style="@style/Form_Header_Style"
-                android:layout_width="match_parent"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:background="@drawable/ic_stats_card_solid_background"
-                android:paddingVertical="@dimen/_9sdp"
-                android:text="@string/today_s_stats"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/llHolderStats"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/llHolderStatsCard"
+                style="@style/CardView_Style"
+                android:layout_marginHorizontal="@dimen/_4sdp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/ic_stats_card_background"
-                android:orientation="horizontal"
-                app:layout_constraintTop_toBottomOf="@+id/labelHeader">
+                android:layout_marginTop="@dimen/_12sdp"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_weight="1"
-                    android:paddingVertical="@dimen/_15sdp">
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
                     <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/labelPeopleScreened"
-                        style="@style/TextStyle_Regular_14"
-                        android:gravity="center"
-                        android:paddingHorizontal="@dimen/_10sdp"
-                        android:text="@string/people_screened"
-                        app:layout_constraintStart_toStartOf="parent"
+                        android:id="@+id/labelHeader"
+                        style="@style/Form_Header_Style"
+                        android:layout_width="match_parent"
+                        android:background="@color/card_background"
+                        android:paddingVertical="@dimen/_9sdp"
+                        android:text="@string/today_s_stats"
                         app:layout_constraintTop_toTopOf="parent" />
 
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvPeopleScreened"
-                        style="@style/TextStyle_Bold_18"
-                        android:layout_marginTop="@dimen/_8sdp"
-                        android:gravity="center"
-                        android:paddingHorizontal="@dimen/_10sdp"
-                        android:text="@string/zero_label"
-                        android:textColor="@color/navy_blue"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/labelPeopleScreened" />
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:id="@+id/llHolderStats"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        app:layout_constraintTop_toBottomOf="@+id/labelHeader">
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="@dimen/_0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:paddingVertical="@dimen/_15sdp">
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:id="@+id/labelPeopleScreened"
+                                style="@style/TextStyle_Regular_14"
+                                android:gravity="center"
+                                android:paddingHorizontal="@dimen/_10sdp"
+                                android:text="@string/people_screened"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:id="@+id/tvPeopleScreened"
+                                style="@style/TextStyle_Bold_18"
+                                android:layout_marginTop="@dimen/_8sdp"
+                                android:gravity="center"
+                                android:paddingHorizontal="@dimen/_10sdp"
+                                android:text="@string/zero_label"
+                                android:textColor="@color/navy_blue"
+                                app:layout_constraintBottom_toBottomOf="parent"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toBottomOf="@+id/labelPeopleScreened" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:layout_width="@dimen/_0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:paddingVertical="@dimen/_20sdp">
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:id="@+id/labelPeopleReferred"
+                                style="@style/TextStyle_Regular_14"
+                                android:gravity="center"
+                                android:text="@string/people_referred"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:id="@+id/tvPeopleReferred"
+                                style="@style/TextStyle_Bold_18"
+                                android:layout_marginTop="@dimen/_8sdp"
+                                android:gravity="center"
+                                android:paddingHorizontal="@dimen/_10sdp"
+                                android:text="@string/zero_label"
+                                android:textColor="@color/navy_blue"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintTop_toBottomOf="@+id/labelPeopleReferred" />
+
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+                    </androidx.appcompat.widget.LinearLayoutCompat>
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_weight="1"
-                    android:paddingVertical="@dimen/_20sdp">
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/labelPeopleReferred"
-                        style="@style/TextStyle_Regular_14"
-                        android:gravity="center"
-                        android:text="@string/people_referred"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvPeopleReferred"
-                        style="@style/TextStyle_Bold_18"
-                        android:layout_marginTop="@dimen/_8sdp"
-                        android:gravity="center"
-                        android:paddingHorizontal="@dimen/_10sdp"
-                        android:text="@string/zero_label"
-                        android:textColor="@color/navy_blue"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/labelPeopleReferred" />
-
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-            </androidx.appcompat.widget.LinearLayoutCompat>
+            </com.google.android.material.card.MaterialCardView>
 
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/labelScreeningPatientInfo"
                 style="@style/TextStyle_Regular_14"
+                android:layout_marginHorizontal="@dimen/_4sdp"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:text="@string/screening_patient_will_linked_under_site"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/llHolderStats" />
+                app:layout_constraintTop_toBottomOf="@+id/llHolderStatsCard" />
 
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvSiteName"
                 style="@style/TextStyle_Regular_16"
+                android:layout_marginHorizontal="@dimen/_4sdp"
                 android:layout_marginTop="@dimen/_16sdp"
                 android:textColor="@color/navy_blue"
                 app:layout_constraintStart_toStartOf="parent"
@@ -129,6 +146,7 @@
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/labelScreeningCategory"
                         style="@style/TextStyle_Regular_14"
+                        android:layout_marginHorizontal="@dimen/_4sdp"
                         android:text="@string/screening_category"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -137,6 +155,7 @@
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvScreeningCategory"
                         style="@style/TextStyle_Regular_16"
+                        android:layout_marginHorizontal="@dimen/_4sdp"
                         android:layout_marginTop="@dimen/_12sdp"
                         android:textColor="@color/navy_blue"
                         app:layout_constraintStart_toStartOf="@id/labelScreeningCategory"
