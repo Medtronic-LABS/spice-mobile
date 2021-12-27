@@ -810,6 +810,18 @@ class FormGenerator(
             if (isMandatory) {
                 binding.tvTitle.markMandatory()
             }
+
+            defaultValue?.let { value ->
+                val selectedMap =
+                    optionsList?.filter { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
+                selectedMap?.let { _ ->
+                    if (selectedMap.isNotEmpty()) {
+                        binding.etUserInput.text = (selectedMap[0][DefinedParams.NAME] as String?) ?: ""
+                        resultHashMap[id] = value
+                    }
+                }
+            }
+
             binding.etUserInput.setOnClickListener {
                 if (optionsList != null && optionsList!!.isNotEmpty()) {
                     val intent = Intent(context, SpinnerSelectionActivity::class.java)
