@@ -14,7 +14,7 @@ import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
-import com.mdtlabs.ncd.common.StringConverter.getPhQ4ReadableName
+import com.mdtlabs.ncd.common.StringConverter.getPHQ4ReadableName
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.databinding.ActivityScreeningSummaryBinding
@@ -163,22 +163,20 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun showBloodGlucoseValue(map: Map<String, Any>) {
-        if (map.containsKey(DefinedParams.RBS)) {
-            val rbs = map[DefinedParams.RBS]
-            if (rbs is Double) {
-                formSummaryReporter.setRbsBloodGlucose(rbs)
+        if (map.containsKey(DefinedParams.Glucose_Type)) {
+            val type = map[DefinedParams.Glucose_Type] as String
+            val glucoseValue = (map[DefinedParams.Glucose_Value] as String).toDouble()
+            if (type == DefinedParams.RBS) {
+                formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                 showBindingValue(
                     "Blood Glucose (RBS)",
-                    getString(R.string.unit_mmol_l, rbs.toString())
+                    getString(R.string.unit_mmol_l, glucoseValue.toString())
                 )
-            }
-        } else if (map.containsKey(DefinedParams.FBS)) {
-            val fbs = map[DefinedParams.FBS]
-            if (fbs is Double) {
-                formSummaryReporter.setFbsBloodGlucose(fbs)
+            } else if (type == DefinedParams.FBS) {
+                formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                 showBindingValue(
                     "Blood Glucose (FBS)",
-                    getString(R.string.unit_mmol_l, fbs.toString())
+                    getString(R.string.unit_mmol_l, glucoseValue.toString())
                 )
             }
         }
@@ -197,21 +195,20 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         return CommonUtils.checkAssessmentCondition(
             formSummaryReporter.getSystolicAverage(),
             formSummaryReporter.getDiastolicAverage(),
-            formSummaryReporter.getPhQ4Score(),
-            formSummaryReporter.getFbsBloodGlucose(),
-            formSummaryReporter.getRbsBloodGlucose()
+            formSummaryReporter.getPHQ4Score(),
+            formSummaryReporter.getFBSBloodGlucose(),
+            formSummaryReporter.getRBSBloodGlucose()
         )
     }
 
-
     private fun showPHQ4Score(map: Map<String, Any>) {
-        if (map.containsKey(DefinedParams.PHQ4)) {
-            val phQ4Score = map[DefinedParams.PHQ4]
-            if (phQ4Score is Double) {
-                formSummaryReporter.setPhQ4Score(phQ4Score.toInt())
+        if (map.containsKey(DefinedParams.PHQ4_Score)) {
+            val phq4Score = map[DefinedParams.PHQ4_Score]
+            if (phq4Score is Double) {
+                formSummaryReporter.setPHQ4Score(phq4Score.toInt())
                 showBindingValue(
                     getString(R.string.phq4_score),
-                    getPhQ4ReadableName(score = phQ4Score.toInt())
+                    getPHQ4ReadableName(score = phq4Score.toInt())
                 )
             }
         }

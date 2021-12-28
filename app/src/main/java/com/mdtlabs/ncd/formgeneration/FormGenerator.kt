@@ -198,6 +198,8 @@ class FormGenerator(
             binding.etMinute.tag = binding.etMinute.id
             binding.amBtn.tag = binding.amBtn.id
             binding.pmBtn.tag = binding.pmBtn.id
+            binding.rbToday.tag = binding.rbToday.id
+            binding.rbYesterday.tag = binding.rbYesterday.id
 
             if (title.isNotEmpty()) {
                 binding.tvTitle.text = title
@@ -213,12 +215,25 @@ class FormGenerator(
                 storeTimeValue(DefinedParams.Minute, it?.toString(), id)
             }
 
-            binding.timeRadioGroup.setOnCheckedChangeListener { group, checkedId ->
-
+            binding.radioGrpDate.setOnCheckedChangeListener { group, checkedId ->
                 group.children.iterator().forEach {
-
                     val child = it as RadioButton
+                    child.apply {
+                        if (isChecked) {
+                            setTextColor(ContextCompat.getColor(context, R.color.purple))
+                            typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+                            storeTimeValue(DefinedParams.Last_Meal_Date, text.toString(), serverViewModel.id)
+                        } else {
+                            setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
+                            typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
+                        }
+                    }
+                }
+            }
 
+            binding.timeRadioGroup.setOnCheckedChangeListener { group, checkedId ->
+                group.children.iterator().forEach {
+                    val child = it as RadioButton
                     child.apply {
                         if (id == checkedId) {
                             if (isChecked) {
@@ -233,7 +248,7 @@ class FormGenerator(
                         }
 
                         if (isChecked) {
-                            setTextColor(ContextCompat.getColor(context, R.color.cobalt_blue))
+                            setTextColor(ContextCompat.getColor(context, R.color.purple))
                             typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
                         } else {
                             setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
@@ -242,6 +257,7 @@ class FormGenerator(
                     }
                 }
             }
+            binding.rbToday.isChecked = true
 
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
@@ -539,7 +555,6 @@ class FormGenerator(
 
                             if (isViewEnabled(id)) {
                                 if (resultHashMap.containsKey(id)) {
-
                                     val map = resultHashMap[id] as HashMap<*, *>
                                     if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
                                             DefinedParams.Minute
@@ -676,8 +691,8 @@ class FormGenerator(
                             intArrayOf(-android.R.attr.state_enabled),
                             intArrayOf(android.R.attr.state_enabled)
                         ), intArrayOf(
-                            ContextCompat.getColor(context, R.color.cobalt_blue),  // disabled
-                            ContextCompat.getColor(context, R.color.cobalt_blue) // enabled
+                            ContextCompat.getColor(context, R.color.purple),  // disabled
+                            ContextCompat.getColor(context, R.color.purple) // enabled
                         )
                     )
                     checkBox.buttonTintList = colorStateList
@@ -884,13 +899,14 @@ class FormGenerator(
                 if (name != null && name is String) {
                     val radioButton = RadioButton(binding.rgGroup.context)
                     radioButton.id = index
+                    radioButton.tag = index
                     radioButton.setPadding(20.dp, 0, 20.dp, 0)
                     val colorStateList = ColorStateList(
                         arrayOf(
                             intArrayOf(-android.R.attr.state_checked),
                             intArrayOf(android.R.attr.state_checked)
                         ), intArrayOf(
-                            ContextCompat.getColor(context, R.color.navy_blue),  // disabled
+                            ContextCompat.getColor(context, R.color.purple),  // disabled
                             ContextCompat.getColor(context, R.color.purple) // enabled
                         )
                     )
@@ -1070,7 +1086,16 @@ class FormGenerator(
                         val targetModel = serverData?.find { it?.id == targetId }
                         setViewEnableDisable(targetModel?.isEnabled, targetedView)
                     }
-                } else {
+                } else if(enabled !=null)
+                {
+                    if(actualValue!=null && actualValue.equals("yes", ignoreCase = true))
+                        setViewEnableDisable(enabled, targetedView)
+                    else{
+                        val targetModel = serverData?.find { it?.id == targetId }
+                        setViewEnableDisable(targetModel?.isEnabled, targetedView)
+                    }
+                }
+                else {
                     return@apply
                 }
             }

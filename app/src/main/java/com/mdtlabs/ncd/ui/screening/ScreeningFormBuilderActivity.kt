@@ -28,6 +28,7 @@ import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.location.LocationConstant
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBMIValues
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBloodGlucose
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculatePHQ4Score
@@ -162,6 +163,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         processLastMealTime(map)
         calculateBloodGlucose(map, formGenerator)
         calculateBMIValues(map)
+        calculateAverageBloodPressure(map)
         formGenerator.setPhQ4Score(calculatePHQ4Score(map))
         calculateFurtherAssessment(map)
         SecuredPreference.putScreeningEntry(map)

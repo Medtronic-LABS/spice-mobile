@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.formsupport
 
 import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.data.ui.BpModel
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import java.util.*
@@ -30,7 +31,7 @@ object CommonUtils {
 
     fun calculatePHQ4Score(map: HashMap<String, Any>): Int {
         val optionsMap = HashMap<String,String>()
-        var phQ4Score = 0
+        var phq4Score = 0
         if (map.containsKey(DefinedParams.MentalHealthViewId)) {
             val mentalHealthResultMap = map[DefinedParams.MentalHealthViewId]
             if (mentalHealthResultMap is Map<*, *>) {
@@ -38,10 +39,10 @@ object CommonUtils {
                     val actualValue = mentalHealthResultMap[key]
                     if (actualValue is HashMap<*,*>) {
                         when (actualValue[DefinedParams.NAME] as String) {
-                            DefinedParams.NotAtAll -> phQ4Score += DefinedParams.ScoreNotAtAll
-                            DefinedParams.SeveralDays -> phQ4Score += DefinedParams.ScoreSeveralDays
-                            DefinedParams.MoreThanHalfADay -> phQ4Score += DefinedParams.ScoreMoreThanHalfADay
-                            DefinedParams.NearlyEveryDay -> phQ4Score += DefinedParams.ScoreNearlyEveryDay
+                            DefinedParams.NotAtAll -> phq4Score += DefinedParams.ScoreNotAtAll
+                            DefinedParams.SeveralDays -> phq4Score += DefinedParams.ScoreSeveralDays
+                            DefinedParams.MoreThanHalfADay -> phq4Score += DefinedParams.ScoreMoreThanHalfADay
+                            DefinedParams.NearlyEveryDay -> phq4Score += DefinedParams.ScoreNearlyEveryDay
                         }
 
                         if(actualValue.containsKey(DefinedParams.Question_Id) && actualValue.containsKey(DefinedParams.Answer_Id))
@@ -49,11 +50,11 @@ object CommonUtils {
                     }
                 }
             }
-            map[DefinedParams.PHQ4] = phQ4Score
-            map[DefinedParams.Phq4_Result] = optionsMap
-            return phQ4Score
+            map[DefinedParams.PHQ4_Score] = phq4Score
+            map[DefinedParams.PHQ4_Result] = optionsMap
+            return phq4Score
         }
-        return phQ4Score
+        return phq4Score
     }
 
     fun calculateBMIValues(map: HashMap<String, Any>) {
@@ -89,15 +90,22 @@ object CommonUtils {
                 val minute = lastMealTimeMap[DefinedParams.Minute] as String
                 val amPm = lastMealTimeMap[DefinedParams.AM_PM] as String
                 val calendar = Calendar.getInstance()
+
+                if(lastMealTimeMap.containsKey(DefinedParams.Last_Meal_Date)){
+                    val lastMealDate = lastMealTimeMap[DefinedParams.Last_Meal_Date] as String
+                    if(lastMealDate.equals(DefinedParams.Yesterday, ignoreCase = true))
+                    {
+                        calendar.add(Calendar.DAY_OF_MONTH, -1)
+                    }
+                }
+
                 if (amPm == DefinedParams.AM) {
                     calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt())
-                    calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
-                    calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
                 } else {
                     calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt() + 12)
-                    calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
-                    calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
                 }
+                calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
+                calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
                 map.remove(DefinedParams.lastMealTime)
                 map[DefinedParams.lastMealTime] = calendar.timeInMillis
             }
@@ -115,11 +123,12 @@ object CommonUtils {
             if (bloodGlucoseValue != null) {
                 bloodGlucoseValue /= 18
                 bloodGlucoseValue = String.format("%.1f", bloodGlucoseValue).toDouble()
+                map[DefinedParams.Glucose_Value] = bloodGlucoseValue.toString()
                 if (checkFBS(map)) {
-                    map[DefinedParams.FBS] = bloodGlucoseValue
+                    map[DefinedParams.Glucose_Type] = "fbs"
                     formGenerator.setFbsBloodGlucose(bloodGlucoseValue)
                 } else {
-                    map[DefinedParams.RBS] = bloodGlucoseValue
+                    map[DefinedParams.Glucose_Type] = "rbs"
                     formGenerator.setRbsBloodGlucose(bloodGlucoseValue)
                 }
                 map[DefinedParams.lastMealTime] =
@@ -145,5 +154,38 @@ object CommonUtils {
         }
         return false
     }
+    /*
+    * With reference to FormSummaryReporter.createBpSummaryView
+    * Added for Screening API - Average Blood pressure
+    */
+    fun calculateAverageBloodPressure(resultMap: HashMap<String, Any>) {
+        if (resultMap.containsKey(DefinedParams.BP)) {
+            val actualMapList = resultMap[DefinedParams.BP]
+            if (actualMapList is ArrayList<*>) {
+                var systolic = 0.0
+                var diastolic = 0.0
+                actualMapList.forEach { map ->
+                    if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic))
+                        systolic += (map[DefinedParams.Systolic] as Double)
+                    else if (map is BpModel && map.systolic != null) {
+                        map.systolic?.let { systolic += it }
+                    }
+
+                    if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic))
+                        diastolic += (map[DefinedParams.Diastolic] as Double)
+                    else if (map is BpModel && map.diastolic != null) {
+                        map.diastolic?.let { diastolic += it }
+                    }
+                }
+//                TODO: Uncomment the below code once Average blood pressure issue is resolved in API
+//                resultMap[DefinedParams.Avg_Blood_pressure] = getString(
+//                    R.string.average_bp,
+//                    (systolic / actualMapList.size).roundToInt(),
+//                    (diastolic / actualMapList.size).roundToInt()
+//                )
+            }
+        }
+    }
+
 
 }

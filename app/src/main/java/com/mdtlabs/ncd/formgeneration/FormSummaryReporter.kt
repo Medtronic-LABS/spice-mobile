@@ -24,7 +24,7 @@ class FormSummaryReporter(
     private val bioDataRootSuffix = "bioRootView"
     private var systolicAverageSummary: Int? = null
     private var diastolicAverageSummary: Int? = null
-    private var phQ4Score: Int? = null
+    private var phq4Score: Int? = null
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
 
@@ -37,7 +37,7 @@ class FormSummaryReporter(
                 isSummary?.let {
                     when (viewType) {
                         VIEW_TYPE_FORM_AGE -> createAgeSummaryView(formLayout, resultMap)
-                        VIEW_TYPE_FORM_BP -> creatBpSummaryView(formLayout, resultMap)
+                        VIEW_TYPE_FORM_BP -> createBpSummaryView(formLayout, resultMap)
                         else -> createSummaryView(formLayout, resultMap)
                     }
                 }
@@ -74,35 +74,37 @@ class FormSummaryReporter(
         }
     }
 
-    private fun creatBpSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createBpSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
-            var systolic = 0.0
-            var diastolic = 0.0
-            if (resultMap.containsKey(id)) {
-                val actualMapList = resultMap[id]
-                if (actualMapList is ArrayList<*>) {
-                    actualMapList.forEach { map ->
-                        if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
-                            systolic += (map[DefinedParams.Systolic] as Double)
-                        }
-                        if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
-                            diastolic += (map[DefinedParams.Diastolic] as Double)
-                        }
+            calculateAverageBloodPressure(id, resultMap)
+            val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
+            binding.root.tag = id + rootSuffix
+            binding.tvKey.text = getString(R.string.average_blood_pressure)
+            binding.tvValue.text =
+                getString(R.string.average_mmhg, systolicAverageSummary, diastolicAverageSummary)
+            parentLayout.findViewWithTag<LinearLayout>(getFormResultView())
+                ?.addView(binding.root)
+        }
+    }
+
+    private fun calculateAverageBloodPressure(id: String, resultMap: Map<String, Any>) {
+        var systolic = 0.0
+        var diastolic = 0.0
+        systolicAverageSummary = systolic.toInt()
+        diastolicAverageSummary = diastolic.toInt()
+        if (resultMap.containsKey(id)) {
+            val actualMapList = resultMap[id]
+            if (actualMapList is ArrayList<*>) {
+                actualMapList.forEach { map ->
+                    if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
+                        systolic += (map[DefinedParams.Systolic] as Double)
                     }
-                    if (actualMapList.size > 0){
-                        val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                        binding.root.tag = id + rootSuffix
-                        val systolicAverage = (systolic / actualMapList.size).roundToInt()
-                        val diastolicAverage = (diastolic / actualMapList.size).roundToInt()
-                        systolicAverageSummary = systolicAverage
-                        diastolicAverageSummary = diastolicAverage
-                        binding.tvKey.text = getString(R.string.average_blood_pressure)
-                        binding.tvValue.text =
-                            getString(R.string.average_mmhg, systolicAverage, diastolicAverage)
-                        parentLayout.findViewWithTag<LinearLayout>(getFormResultView())
-                            ?.addView(binding.root)
+                    if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
+                        diastolic += (map[DefinedParams.Diastolic] as Double)
                     }
                 }
+                systolicAverageSummary = (systolic / actualMapList.size).roundToInt()
+                diastolicAverageSummary = (diastolic / actualMapList.size).roundToInt()
             }
         }
     }
@@ -193,27 +195,27 @@ class FormSummaryReporter(
         return diastolicAverageSummary
     }
 
-    fun setPhQ4Score(phQ4Score: Int) {
-        this.phQ4Score = phQ4Score
+    fun setPHQ4Score(phq4Score: Int) {
+        this.phq4Score = phq4Score
     }
 
-    fun getPhQ4Score(): Int? {
-        return phQ4Score
+    fun getPHQ4Score(): Int? {
+        return phq4Score
     }
 
-    fun setFbsBloodGlucose(glucose: Double) {
+    fun setFBSBloodGlucose(glucose: Double) {
         fbsBloodGlucose = glucose
     }
 
-    fun setRbsBloodGlucose(glucose: Double) {
+    fun setRBSBloodGlucose(glucose: Double) {
         rbsBloodGlucose = glucose
     }
 
-    fun getFbsBloodGlucose(): Double {
+    fun getFBSBloodGlucose(): Double {
         return fbsBloodGlucose ?: 0.0
     }
 
-    fun getRbsBloodGlucose(): Double {
+    fun getRBSBloodGlucose(): Double {
         return rbsBloodGlucose ?: 0.0
     }
 }

@@ -2,8 +2,6 @@ package com.mdtlabs.ncd.common
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.mdtlabs.ncd.common.RoleName.HEALTH_SCREENER
-import com.mdtlabs.ncd.common.RoleName.HEALTH_SCREENER_LABEL
 import com.mdtlabs.ncd.data.model.ErrorResponse
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
@@ -41,7 +39,7 @@ object StringConverter {
     }
 
 
-    fun getPhQ4ReadableName(score: Int): String {
+    fun getPHQ4ReadableName(score: Int): String {
         return when (score) {
             in 0..2 -> {
                 "$score - Normal"

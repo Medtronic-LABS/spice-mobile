@@ -13,6 +13,30 @@
         android:paddingEnd="@dimen/_10sdp"
         tools:ignore="RtlSymmetry" />
 
+    <RadioGroup
+        android:id="@+id/radioGrpDate"
+        android:layout_width="match_parent"
+        android:orientation="horizontal"
+        android:layout_height="wrap_content">
+
+        <RadioButton
+            android:id="@+id/rbToday"
+            style="@style/RadioButton_General"
+            android:fontFamily="@font/inter_regular"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp"
+            android:text="@string/today"/>
+
+        <RadioButton
+            android:id="@+id/rbYesterday"
+            style="@style/RadioButton_General"
+            android:layout_marginStart="@dimen/_12sdp"
+            android:fontFamily="@font/inter_regular"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_14ssp"
+            android:text="@string/yesterday"/>
+    </RadioGroup>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -68,7 +92,6 @@
         </RadioGroup>
 
     </LinearLayout>
-
 
     <TextView
         android:id="@+id/tvErrorMessage"
