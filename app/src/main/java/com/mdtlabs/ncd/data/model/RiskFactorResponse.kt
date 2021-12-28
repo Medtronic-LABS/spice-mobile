@@ -1,3 +1,8 @@
 package com.mdtlabs.ncd.data.model
 
-data class RiskFactorResponse(var nonlab: ArrayList<RiskClassificationModel>)
+import com.google.gson.annotations.SerializedName
+
+data class RiskFactorResponse(
+    @SerializedName("non_lab")
+    var non_lab: ArrayList<RiskClassificationModel>?
+)

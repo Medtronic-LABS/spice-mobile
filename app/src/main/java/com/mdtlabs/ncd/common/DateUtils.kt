@@ -6,10 +6,10 @@ import java.util.*
 object DateUtils {
     const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
 
-    fun getAgeInYearsDate(date: String): Int? {
+    fun getAgeInYears(date: String): Int? {
         try {
-            val defaultFormat = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
-            val dateOfBirth = defaultFormat.parse(date)
+            val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZZZ", Locale.getDefault())
+            val dateOfBirth = inputFormat.parse(date)
             dateOfBirth?.let {
                 val dob = Calendar.getInstance()
                 dob.time = dateOfBirth

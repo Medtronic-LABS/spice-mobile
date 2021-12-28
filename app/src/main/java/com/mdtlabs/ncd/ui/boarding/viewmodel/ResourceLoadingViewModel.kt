@@ -83,6 +83,17 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             )
                         )
                     }
+                    responseBody?.cvd_risk_algorithm?.let { cvdRiskAlgorithm ->
+                        cvdRiskAlgorithm.non_lab?.let {
+                            val baseType: Type =
+                                object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+                            val resultString = Gson().toJson(
+                                it,
+                                baseType
+                            )
+                            onBoardingRepo.insertRiskFactor(RiskFactorEntity(nonLabEntity = resultString, id = 1))
+                        }
+                    }
                     onBoardingRepo.deleteSiteCache()
                     val accountSiteList = ArrayList<SiteEntity>()
                     responseBody?.account_sites?.forEach { accountSiteResponse ->
@@ -196,7 +207,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
             try {
                 val response = onBoardingRepo.getLabRiskFactor()
                 if (response.isSuccessful) {
-                    val body = response.body()?.nonlab
+                    val body = response.body()?.non_lab
                     if (body != null) {
                         val baseType: Type =
                             object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type

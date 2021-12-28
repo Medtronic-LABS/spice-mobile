@@ -25,6 +25,7 @@ class FormSummaryReporter(
     private var systolicAverageSummary: Int? = null
     private var diastolicAverageSummary: Int? = null
     private var phq4Score: Int? = null
+    private var cvdRisk: String? = null
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
 

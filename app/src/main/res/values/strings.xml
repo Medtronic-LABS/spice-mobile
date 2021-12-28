@@ -169,6 +169,7 @@
     <string name="dd_mm_yyyy">DD/MM/YY</string>
     <string name="result">Result</string>
     <string name="phq4_score">PHQ 4 Score</string>
+    <string name="cvd_risk_level">CVD Risk Level</string>
     <string name="bio_data">Bio Data</string>
     <string name="no_assessment_required">No Assessment required</string>
     <string name="unit_mmol_l">%1$s mmol/L</string>

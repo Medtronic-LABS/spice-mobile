@@ -7,5 +7,6 @@ data class MetaDataResponse(
     val screening: FormResponse,
     val enrollement:FormResponse,
     val account_sites: ArrayList<SiteResponse>,
-    val menus: ArrayList<ActivityObject>
+    val menus: ArrayList<ActivityObject>,
+    val cvd_risk_algorithm: RiskFactorResponse
 )

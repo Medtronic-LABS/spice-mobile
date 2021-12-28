@@ -1,6 +1,8 @@
 package com.mdtlabs.ncd.ui.formsupport
 
 import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.data.model.RiskClassificationModel
+import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.data.ui.BpModel
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -187,5 +189,170 @@ object CommonUtils {
         }
     }
 
+
+    fun calculateRiskFactor(
+        map: Map<String, Any>,
+        list: ArrayList<RiskClassificationModel>,
+        bmiValue: Int?,
+        systolicAverage: Int?
+    ): Map<String, Any>? {
+        val age: Int? = if (map.containsKey(DefinedParams.Age)) {
+            val ageMap = map[DefinedParams.Age] as Map<*, *>
+            when {
+                ageMap.containsKey(DefinedParams.Age) -> {
+                    (ageMap[DefinedParams.Age] as Int)
+                }
+                else -> {
+                    null
+                }
+            }
+        } else {
+            null
+        }
+
+        val gender: String? = if (map.containsKey(DefinedParams.Gender)) {
+            map[DefinedParams.Gender] as String
+        } else {
+            null
+        }
+
+        val smoker: Boolean? = if (map.containsKey(DefinedParams.Tobacco_Usage)) {
+            val tobaccoUsage = map[DefinedParams.Tobacco_Usage] as String?
+            tobaccoUsage?.let { it.equals(DefinedParams.Yes, true) }
+        } else {
+            null
+        }
+
+        val resultModel = list.filter {
+            it.is_smoker == smoker && it.gender.equals(gender, true) && isAgeInLimit(
+                age,
+                it.age
+            )
+        }
+
+        if (resultModel.isNotEmpty()) {
+            return getRiskBasedOnParams(resultModel[0].risk_factors, bmiValue, systolicAverage)
+        }
+        return null
+    }
+
+    private fun getRiskBasedOnParams(
+        riskFactors: ArrayList<RiskFactorModel>,
+        bmiValue: Int?,
+        systolicAverage: Int?
+    ): Map<String, Any>? {
+        if (bmiValue == null || systolicAverage == null)
+            return null
+        riskFactors.forEach { riskFactorModel ->
+            if (checkBMIValue(riskFactorModel.bmi, bmiValue) && checkSystolicBPValue(
+                    riskFactorModel.sbp,
+                    systolicAverage
+                )
+            ) {
+                val resultMap = HashMap<String, Any>()
+                resultMap[DefinedParams.CVD_Risk_Score] = riskFactorModel.risk_score
+                resultMap[DefinedParams.CVD_Risk_Score_Display] = "${riskFactorModel.risk_score} - ${riskFactorModel.risk_level}"
+                return resultMap
+            }
+        }
+
+        return null
+    }
+
+    private fun checkSystolicBPValue(sbp: String, systolicAverage: Int): Boolean {
+        if (sbp.startsWith("<")) {
+            val stringList = sbp.split("<")
+            if (stringList.size > 1) {
+                val maxvalue = stringList[1].trim().toInt()
+                if (systolicAverage < maxvalue) {
+                    return true
+                }
+            }
+        } else if (sbp.contains("-")) {
+            val stringList = sbp.split("-")
+            if (stringList.size > 1) {
+                val minValue = stringList[0].trim().toInt()
+                val maxValue = stringList[1].trim().toInt()
+                if (systolicAverage in minValue..maxValue) {
+                    return true
+                }
+            }
+        } else if (sbp.contains(">=")) {
+            val stringList = sbp.split(">=")
+            if (stringList.size > 1) {
+                val minValue = stringList[1].trim().toInt()
+                if (systolicAverage >= minValue) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
+
+    private fun checkBMIValue(bmi: String, bmiValue: Int): Boolean {
+
+        if(bmi.contains(">="))
+        {
+            val stringList = bmi.split(">=")
+            if (stringList.size > 1) {
+                val maxvalue = stringList[1].trim().toDouble()
+                if (bmiValue >= maxvalue) {
+                    return true
+                }
+            }
+        }else if(bmi.contains("<="))
+        {
+            val stringList = bmi.split("<=")
+            if (stringList.size > 1) {
+                val maxvalue = stringList[1].trim().toDouble()
+                if (bmiValue <= maxvalue) {
+                    return true
+                }
+            }
+        }
+        else if (bmi.startsWith("<")) {
+            val stringList = bmi.split("<")
+            if (stringList.size > 1) {
+                val maxvalue = stringList[1].trim().toDouble()
+                if (bmiValue < maxvalue) {
+                    return true
+                }
+            }
+        } else if (bmi.contains("-")) {
+            val stringList = bmi.split("-")
+            if (stringList.size > 1) {
+                val minValue = stringList[0].trim().toDouble()
+                val maxValue = stringList[1].trim().toDouble()
+                if (bmiValue >= minValue && bmiValue <= maxValue) {
+                    return true
+                }
+            }
+        } else if (bmi.contains(">")) {
+            val stringList = bmi.split(">")
+            if (stringList.size > 1) {
+                val minValue = stringList[1].trim().toDouble()
+                if (bmiValue > minValue) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
+    private fun isAgeInLimit(age: Int?, limit: String): Boolean {
+        var status = false
+        val limitArray = limit.split("-")
+        if (age != null && limitArray.size == 2) {
+            val minValue = limitArray[0].toIntOrNull()
+            val maxValue = limitArray[1].toIntOrNull()
+            if (minValue != null && maxValue != null) {
+                status = age >= minValue && age <= maxValue
+            }
+        }
+        return status
+    }
 
 }

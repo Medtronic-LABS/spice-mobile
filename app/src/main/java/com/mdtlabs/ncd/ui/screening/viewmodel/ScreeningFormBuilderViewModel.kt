@@ -11,7 +11,6 @@ import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -116,7 +115,6 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
                 list.clear()
                 list.addAll(resultList)
             }
-            fetchWorkFlow(DefinedParams.Screening)
         }
     }
 

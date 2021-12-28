@@ -107,6 +107,7 @@ object DefinedParams {
     const val Glucose_Type = "glucose_type"
     const val Glucose_Value = "glucose_value"
     const val CVD_Risk_Score = "cvd_risk_score"
+    const val CVD_Risk_Score_Display = "cvd_risk_score_display"
     const val Avg_Blood_pressure = "avg_blood_pressure"
     const val Last_Meal_Date = "last_meal_date"
     const val Today = "Today"

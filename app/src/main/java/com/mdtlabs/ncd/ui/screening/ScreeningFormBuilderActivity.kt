@@ -28,6 +28,7 @@ import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.location.LocationConstant
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.formsupport.CommonUtils
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBMIValues
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBloodGlucose
@@ -104,6 +105,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         formGenerator =
             FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
         viewModel.fetchWorkFlow(DefinedParams.Screening)
+        viewModel.getRiskEntityList()
         attachObservers()
     }
 
@@ -166,6 +168,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         calculateAverageBloodPressure(map)
         formGenerator.setPhQ4Score(calculatePHQ4Score(map))
         calculateFurtherAssessment(map)
+        calculateCVDRiskFactor(map)
         SecuredPreference.putScreeningEntry(map)
         SecuredPreference.getChosenSiteEntity()?.apply {
             viewModel.siteDetail = SiteDetails(
@@ -199,6 +202,22 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                         isUpdate = false
                     )
                 }
+            }
+        }
+    }
+
+    private fun calculateCVDRiskFactor(map: HashMap<String, Any>) {
+        if (map.containsKey(DefinedParams.BMI) && viewModel.list.isNotEmpty()) {
+            val riskFactor = CommonUtils.calculateRiskFactor(
+                map,
+                viewModel.list,
+                (map[DefinedParams.BMI] as Int),
+                formGenerator.getSystolicAverage()
+            )
+
+            riskFactor?.let { riskFactorMap ->
+                map[DefinedParams.CVD_Risk_Score] = riskFactorMap[DefinedParams.CVD_Risk_Score] as Int
+                map[DefinedParams.CVD_Risk_Score_Display] = riskFactorMap[DefinedParams.CVD_Risk_Score_Display] as String
             }
         }
     }
