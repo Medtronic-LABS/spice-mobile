@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.GridLayoutManager
+import com.google.android.flexbox.FlexDirection
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -20,6 +20,9 @@ import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 import dagger.hilt.android.AndroidEntryPoint
+import com.google.android.flexbox.FlexboxLayoutManager
+import com.google.android.flexbox.JustifyContent
+
 
 @AndroidEntryPoint
 class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionListener,
@@ -97,7 +100,10 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
     }
 
     private fun setAdapterViews(menuList: List<MenuEntity>) {
-        binding.rvActivitiesList.layoutManager = GridLayoutManager(this,2)
+        val layoutManager = FlexboxLayoutManager(this@HomeScreenActivity)
+        layoutManager.flexDirection = FlexDirection.ROW
+        layoutManager.justifyContent = JustifyContent.FLEX_START
+        binding.rvActivitiesList.layoutManager = layoutManager
         binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this)
     }
 

@@ -32,7 +32,10 @@
         <activity android:name=".ui.BaseActivity" />
         <activity android:name=".ui.boarding.ResourceLoadingScreen" />
         <activity android:name=".ui.formsupport.SpinnerSelectionActivity" />
-        <activity android:name=".ui.screening.ScreeningFormBuilderActivity" />
+        <activity
+            android:name=".ui.screening.ScreeningFormBuilderActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity android:name=".ui.screening.GeneralDetailsActivity" />
         <activity
             android:name=".ui.boarding.LoginActivity"
