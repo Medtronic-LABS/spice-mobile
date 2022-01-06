@@ -978,15 +978,10 @@ class FormGenerator(
             binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvConfirmLbl.visibility = View.GONE
-            binding.separatorView.visibility = View.GONE
+            binding.ivConfirm.visibility = View.GONE
             if (isNeedAction) {
-                binding.tvConfirmLbl.visibility = View.VISIBLE
-                binding.separatorView.visibility = View.VISIBLE
-                actionTitle?.let {
-                    binding.tvConfirmLbl.text = actionTitle
-                }
-                binding.tvConfirmLbl.setOnClickListener {
+                binding.ivConfirm.visibility = View.VISIBLE
+                binding.ivConfirm.setOnClickListener {
                     listener.fieldAction(id)
                 }
             }

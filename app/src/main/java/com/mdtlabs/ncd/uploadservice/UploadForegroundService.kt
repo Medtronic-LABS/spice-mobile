@@ -177,8 +177,6 @@ class UploadForegroundService : Service() {
                             else
                                 it.addProperty(DefinedParams.Type, "")
                         }
-                        it.addProperty(DefinedParams.TenantId, "618d120666ec3a00110ac226")
-                        it.addProperty(DefinedParams.Country, "618d0db8ef246100320ecf70")
                         val response = onBoardingRepo.createPatientScreening(it)
 
                         if (response.isSuccessful) {

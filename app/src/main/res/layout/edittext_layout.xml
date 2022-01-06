@@ -25,26 +25,17 @@
             android:layout_width="@dimen/_0dp"
             style="@style/Form_Input_Style"
             android:layout_height="wrap_content"
-            android:layout_weight="0.7"
+            android:layout_weight="0.8"
             android:paddingHorizontal="@dimen/_12sdp"
             android:paddingVertical="@dimen/_10sdp"/>
 
-        <View
-            android:id="@+id/separatorView"
-            android:background="@color/edittext_stroke"
-            android:layout_width="@dimen/_1sdp"
-            android:layout_height="match_parent"/>
-
-        <TextView
-            android:id="@+id/tvConfirmLbl"
-            style="@style/Form_Label_Style"
-            android:layout_width="@dimen/_0dp"
-            android:visibility="visible"
-            android:text="@string/confirm"
-            android:gravity="center"
-            android:paddingHorizontal="@dimen/_12sdp"
-            android:paddingVertical="@dimen/_10sdp"
-            android:layout_weight="0.3"/>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/_50sdp"
+            android:id="@+id/ivConfirm"
+            android:visibility="gone"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_tick_mark_24"
+            android:background="@drawable/check_button_drawable"/>
 
     </LinearLayout>
 
