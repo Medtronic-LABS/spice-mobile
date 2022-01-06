@@ -8,5 +8,6 @@ data class LoginResponse(
     val is_active: Boolean,
     val is_blocked: Boolean,
     val token: String,
-    val _id: String
+    val _id: String,
+    val country_code: String?
 )

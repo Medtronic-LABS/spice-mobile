@@ -112,4 +112,5 @@ object DefinedParams {
     const val Last_Meal_Date = "last_meal_date"
     const val Today = "Today"
     const val Yesterday = "Yesterday"
+    const val Phone_Number = "phone_number"
 }

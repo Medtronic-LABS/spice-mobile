@@ -432,7 +432,8 @@ object SecuredPreference {
         SELECTED_SITE,
         USERNAME,
         PASSWORD,
-        USER_RESPONSE
+        USER_RESPONSE,
+        COUNTRY_CODE
     }
 
 }

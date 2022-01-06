@@ -35,6 +35,7 @@ import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.ui.BpModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
@@ -979,6 +980,19 @@ class FormGenerator(
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.ivConfirm.visibility = View.GONE
+
+            if (serverViewModel.id == DefinedParams.Phone_Number) {
+                val countryCode = SecuredPreference.getString(
+                    SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
+                    null
+                )
+                countryCode?.let {
+                    binding.llCountryCode.visibility = View.VISIBLE
+                    val text = "+${it}"
+                    binding.tvCountryCode.text = text
+                }
+            }
+
             if (isNeedAction) {
                 binding.ivConfirm.visibility = View.VISIBLE
                 binding.ivConfirm.setOnClickListener {
