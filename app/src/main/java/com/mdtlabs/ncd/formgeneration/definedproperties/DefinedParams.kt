@@ -1,6 +1,6 @@
 package com.mdtlabs.ncd.formgeneration.definedproperties
 
-import com.mdtlabs.ncd.data.ui.BpModel
+import com.mdtlabs.ncd.data.ui.BPModel
 
 object DefinedParams {
 
@@ -42,10 +42,10 @@ object DefinedParams {
     const val Minute = "minute"
     const val AM_PM = "am/pm"
 
-    fun getEmptyBpReading(size: Int): ArrayList<BpModel> {
-        val list = ArrayList<BpModel>()
+    fun getEmptyBPReading(size: Int): ArrayList<BPModel> {
+        val list = ArrayList<BPModel>()
         for (i in 1..size) {
-            list.add(BpModel())
+            list.add(BPModel())
         }
         return list
     }

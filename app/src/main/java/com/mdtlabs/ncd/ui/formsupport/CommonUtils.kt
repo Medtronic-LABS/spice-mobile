@@ -3,7 +3,7 @@ package com.mdtlabs.ncd.ui.formsupport
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.data.model.RiskFactorModel
-import com.mdtlabs.ncd.data.ui.BpModel
+import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import java.util.*
@@ -157,7 +157,7 @@ object CommonUtils {
         return false
     }
     /*
-    * With reference to FormSummaryReporter.createBpSummaryView
+    * With reference to FormSummaryReporter.createBPSummaryView
     * Added for Screening API - Average Blood pressure
     */
     fun calculateAverageBloodPressure(resultMap: HashMap<String, Any>) {
@@ -169,13 +169,13 @@ object CommonUtils {
                 actualMapList.forEach { map ->
                     if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic))
                         systolic += (map[DefinedParams.Systolic] as Double)
-                    else if (map is BpModel && map.systolic != null) {
+                    else if (map is BPModel && map.systolic != null) {
                         map.systolic?.let { systolic += it }
                     }
 
                     if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic))
                         diastolic += (map[DefinedParams.Diastolic] as Double)
-                    else if (map is BpModel && map.diastolic != null) {
+                    else if (map is BPModel && map.diastolic != null) {
                         map.diastolic?.let { diastolic += it }
                     }
                 }

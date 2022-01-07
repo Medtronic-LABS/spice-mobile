@@ -170,7 +170,6 @@
     <string name="dd_mm_yyyy">DD/MM/YY</string>
     <string name="result">Result</string>
     <string name="phq4_score">PHQ 4 Score</string>
-    <string name="cvd_risk_level">CVD Risk Level</string>
     <string name="bio_data">Bio Data</string>
     <string name="no_assessment_required">No Assessment required</string>
     <string name="unit_mmol_l">%1$s mmol/L</string>
@@ -184,4 +183,14 @@
     <string name="dot">•</string>
     <string name="enrollment">Enrollment</string>
     <string name="patient_initial">Patient’s Initial</string>
+    <string name="systolic_diastolic_min_validation">Systolic and Diastolic value should greater than %1$s</string>
+    <string name="systolic_diastolic_max_validation">Systolic and Diastolic values should lesser than %1$s</string>
+    <string name="systolic_greater_than_diastolic">The diastolic value entered should always be greater than systolic value.</string>
+    <string name="pulse_min_validation">Pulse values should greater than %1$s</string>
+    <string name="pulse_max_validation">Pulse values should lesser than %1$s</string>
+    <string name="cvd_risk_level">CVD Risk Level</string>
+    <string name="general_min_validation">Entered value should greater than %1$s</string>
+    <string name="general_max_validation">Entered value should lesser than %1$s</string>
+    <string name="general_min_max_validation">Entered value should greater than %1$s and should lesser than %2$s</string>
+
 </resources>

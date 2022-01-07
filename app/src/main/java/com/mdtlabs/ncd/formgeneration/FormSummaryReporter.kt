@@ -38,7 +38,7 @@ class FormSummaryReporter(
                 isSummary?.let {
                     when (viewType) {
                         VIEW_TYPE_FORM_AGE -> createAgeSummaryView(formLayout, resultMap)
-                        VIEW_TYPE_FORM_BP -> createBpSummaryView(formLayout, resultMap)
+                        VIEW_TYPE_FORM_BP -> createBPSummaryView(formLayout, resultMap)
                         else -> createSummaryView(formLayout, resultMap)
                     }
                 }
@@ -75,7 +75,7 @@ class FormSummaryReporter(
         }
     }
 
-    private fun createBpSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createBPSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
             calculateAverageBloodPressure(id, resultMap)
             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))

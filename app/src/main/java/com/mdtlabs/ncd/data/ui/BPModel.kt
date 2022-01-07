@@ -1,6 +1,6 @@
 package com.mdtlabs.ncd.data.ui
 
-data class BpModel(
+data class BPModel(
     var systolic: Double? = null,
     var diastolic: Double? = null,
     var pulse: Double? = null,

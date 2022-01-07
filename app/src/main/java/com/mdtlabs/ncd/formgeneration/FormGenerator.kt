@@ -37,7 +37,7 @@ import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.ui.BpModel
+import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -64,7 +64,8 @@ import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.ui.formsupport.SpinnerSelectionActivity
 import com.mdtlabs.ncd.ui.formsupport.TimerActivity
-import com.mdtlabs.ncd.ui.formsupport.adapter.BpResultAdapter
+import com.mdtlabs.ncd.ui.formsupport.ValidationUIModel
+import com.mdtlabs.ncd.ui.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.ui.formsupport.adapter.MentalHealthAdapter
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
@@ -296,11 +297,11 @@ class FormGenerator(
             binding.etDiastolicTwo.isEnabled = false
             binding.etPulseTwo.isEnabled = false
             binding.separatorRowTwo.isEnabled = false
-            val list = DefinedParams.getEmptyBpReading(2)
+            val list = DefinedParams.getEmptyBPReading(2)
             resultHashMap[id] = list
             binding.instructionsLayout.setOnClickListener {
                 instructions?.let {
-                    listener.onBpInstructionClicked(it)
+                    listener.onBPInstructionClicked(it)
                 }
             }
             binding.etSystolicOne.addTextChangedListener {
@@ -332,7 +333,7 @@ class FormGenerator(
     private fun checkInputsAndEnableNextField(
         text: CharSequence,
         binding: BpReadingLayoutBinding,
-        list: ArrayList<BpModel>
+        list: ArrayList<BPModel>
     ) {
         if (text == getString(R.string.sno_1)) {
             val systolicReadingOne = binding.etSystolicOne.text?.toString()
@@ -380,13 +381,13 @@ class FormGenerator(
             }
             val map = HashMap<String, Double>()
             binding.etPulse.addTextChangedListener { editable ->
-                handleBpValidation(editable, map, DefinedParams.Systolic, binding.btnNextInterval)
+                handleBPValidation(editable, map, DefinedParams.Systolic, binding.btnNextInterval)
             }
             binding.etDiastolic.addTextChangedListener { editable ->
-                handleBpValidation(editable, map, DefinedParams.Diastolic, binding.btnNextInterval)
+                handleBPValidation(editable, map, DefinedParams.Diastolic, binding.btnNextInterval)
             }
             binding.etPulse.addTextChangedListener { editable ->
-                handleBpValidation(editable, map, DefinedParams.Pulse, binding.btnNextInterval)
+                handleBPValidation(editable, map, DefinedParams.Pulse, binding.btnNextInterval)
             }
 
             binding.btnNextInterval.setOnClickListener {
@@ -418,7 +419,7 @@ class FormGenerator(
         }
     }
 
-    private fun handleBpValidation(
+    private fun handleBPValidation(
         editable: Editable?,
         map: HashMap<String, Double>,
         definedParam: String,
@@ -542,17 +543,17 @@ class FormGenerator(
                 } else {
                     when (serverViewModel.viewType) {
                         VIEW_TYPE_FORM_BP -> {
-                            val list = resultHashMap[id] as ArrayList<BpModel>
-                            if (checkValidBpInput(list)) {
-                                calculateBpValues(formLayout = serverViewModel, resultHashMap)
+                            val list = resultHashMap[id] as ArrayList<BPModel>
+                            val validationBPResultModel = checkValidBpInput(list, serverViewModel)
+                            if (validationBPResultModel.status) {
+                                calculateBPValues(formLayout = serverViewModel, resultHashMap)
                                 hideValidationField(serverViewModel)
                             } else {
                                 isValid = false
-                                requestFocusView(serverViewModel)
+                                requestFocusView(serverViewModel, validationBPResultModel.message)
                             }
                         }
                         VIEW_TYPE_TIME -> {
-
                             if (isViewEnabled(id)) {
                                 if (resultHashMap.containsKey(id)) {
                                     val map = resultHashMap[id] as HashMap<*, *>
@@ -588,7 +589,122 @@ class FormGenerator(
                             }
                         }
                         else -> {
-                            hideValidationField(serverViewModel)
+                            serverViewModel.apply {
+                                if (resultHashMap.containsKey(id)) {
+                                    val actualValue = resultHashMap[id]
+                                    if (maxValue != null || minValue != null) {
+                                        if (maxValue != null && minValue != null) {
+                                            if (actualValue is String) {
+                                                actualValue.toDoubleOrNull()?.let { value ->
+                                                    if (value < minValue!! || value > maxValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_max_validation,
+                                                                minValue!!.toString(),
+                                                                maxValue!!.toString()
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else if (actualValue is Number) {
+                                                actualValue.toDouble().let { value ->
+                                                    if (value < minValue!! || value > maxValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_max_validation,
+                                                                minValue!!.toString(),
+                                                                maxValue!!.toString()
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        } else if (minValue != null) {
+                                            if (actualValue is String) {
+                                                actualValue.toDoubleOrNull()?.let { value ->
+                                                    if (value < minValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_validation,
+                                                                minValue!!.toString()
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else if (actualValue is Number) {
+                                                actualValue.toDouble().let { value ->
+                                                    if (value < minValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_validation,
+                                                                minValue!!.toString()
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        } else if (maxValue != null) {
+                                            if (actualValue is String) {
+                                                actualValue.toDoubleOrNull()?.let { value ->
+                                                    if (value > maxValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_max_validation,
+                                                                maxValue!!.toString()
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else if (actualValue is Number) {
+                                                actualValue.toDouble().let { value ->
+                                                    if (value > maxValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_max_validation,
+                                                                maxValue!!.toString()
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        }
+                                    } else {
+                                        hideValidationField(serverViewModel)
+                                    }
+                                }else {
+                                    hideValidationField(serverViewModel)
+                                }
+                            }
                         }
                     }
                 }
@@ -597,11 +713,11 @@ class FormGenerator(
         return isValid
     }
 
-    private fun requestFocusView(serverViewModel: FormLayout) {
+    private fun requestFocusView(serverViewModel: FormLayout, message: String? = null) {
         if (focusNeeded == null) {
-            focusNeeded = showValidationMessage(serverViewModel)
+            focusNeeded = showValidationMessage(serverViewModel, message)
         } else {
-            showValidationMessage(serverViewModel)
+            showValidationMessage(serverViewModel, message)
         }
     }
 
@@ -626,13 +742,65 @@ class FormGenerator(
         return true
     }
 
-    private fun checkValidBpInput(list: ArrayList<BpModel>): Boolean {
+    private fun checkValidBpInput(list: ArrayList<BPModel>, model: FormLayout): ValidationUIModel {
         list.forEach {
             if (it.diastolic == null || it.systolic == null || it.pulse == null) {
-                return false
+                return ValidationUIModel(false)
+            } else {
+                val minValue = model.minValue
+                val maxValue = model.maxValue
+                val pulseMinValue = model.pulseMinvalue
+                val pulseMaxValue = model.pulseMaxValue
+                minValue?.let { _ ->
+                    if (it.diastolic!! < minValue || it.systolic!! < minValue) {
+                        return ValidationUIModel(
+                            false,
+                            getString(
+                                R.string.systolic_diastolic_min_validation,
+                                minValue.toString()
+                            )
+                        )
+                    }
+                }
+                maxValue?.let { _ ->
+                    if (it.diastolic!! > maxValue || it.systolic!! > maxValue) {
+                        return ValidationUIModel(
+                            false,
+                            getString(
+                                R.string.systolic_diastolic_max_validation,
+                                maxValue.toString()
+                            )
+                        )
+                    }
+                }
+
+                if (it.diastolic!! < it.systolic!!) {
+                    return ValidationUIModel(
+                        false,
+                        getString(R.string.systolic_greater_than_diastolic)
+                    )
+                }
+
+                pulseMinValue?.let { _ ->
+                    if (it.pulse!! < pulseMinValue) {
+                        return ValidationUIModel(
+                            false,
+                            getString(R.string.pulse_min_validation, pulseMinValue.toString())
+                        )
+                    }
+                }
+                pulseMaxValue?.let { _ ->
+                    if (it.pulse!! > pulseMaxValue) {
+                        return ValidationUIModel(
+                            false,
+                            getString(R.string.pulse_max_validation, pulseMaxValue.toString())
+                        )
+                    }
+                }
+
             }
         }
-        return true
+        return ValidationUIModel(true)
     }
 
     private fun isViewEnabled(id: String): Boolean {
@@ -654,12 +822,16 @@ class FormGenerator(
         }
     }
 
-    private fun showValidationMessage(serverViewModel: FormLayout): View? {
+    private fun showValidationMessage(serverViewModel: FormLayout, message: String? = null): View? {
         serverViewModel.apply {
             val view = getViewByTag(serverViewModel.id + errorSuffix)
             if (view is TextView) {
                 view.visibility = View.VISIBLE
-                view.text = errorMessage ?: getString(R.string.default_user_input_error)
+                if (message != null) {
+                    view.text = message
+                } else {
+                    view.text = errorMessage ?: getString(R.string.default_user_input_error)
+                }
                 return getViewByTag(serverViewModel.id + titleSuffix)
             }
         }
@@ -1315,7 +1487,7 @@ class FormGenerator(
                         val list = resultHashMap[elementId] as ArrayList<Map<String, Double>>
                         view.layoutManager = LinearLayoutManager(context)
                         view.itemAnimator = DefaultItemAnimator()
-                        view.adapter = BpResultAdapter(list)
+                        view.adapter = BPResultAdapter(list)
                         val entryHolderView = getViewByTag(elementId + innerEntrySuffix)
                         if (list.size == 3) {
                             entryHolderView?.visibility = View.GONE
@@ -1425,7 +1597,7 @@ class FormGenerator(
         return resultHashMap
     }
 
-    private fun calculateBpValues(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun calculateBPValues(formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
             var systolic = 0.0
             var diastolic = 0.0
@@ -1433,7 +1605,7 @@ class FormGenerator(
                 val actualMapList = resultMap[id]
                 if (actualMapList is ArrayList<*>) {
                     actualMapList.forEach { map ->
-                        if (map is BpModel) {
+                        if (map is BPModel) {
                             map.systolic?.let {
                                 systolic += it
                             }

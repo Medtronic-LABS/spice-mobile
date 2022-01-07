@@ -7,16 +7,16 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.RowBpResultBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 
-class BpResultAdapter(private var list: ArrayList<Map<String, Double>>) :
-    RecyclerView.Adapter<BpResultAdapter.BpResultViewHolder>() {
+class BPResultAdapter(private var list: ArrayList<Map<String, Double>>) :
+    RecyclerView.Adapter<BPResultAdapter.BPResultViewHolder>() {
 
-    class BpResultViewHolder(val binding: RowBpResultBinding) :
+    class BPResultViewHolder(val binding: RowBpResultBinding) :
         RecyclerView.ViewHolder(binding.root){
             val context = binding.root.context!!
         }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BpResultViewHolder {
-        return BpResultViewHolder(
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BPResultViewHolder {
+        return BPResultViewHolder(
             RowBpResultBinding.inflate(
                 LayoutInflater.from(parent.context),
                 parent,
@@ -25,7 +25,7 @@ class BpResultAdapter(private var list: ArrayList<Map<String, Double>>) :
         )
     }
 
-    override fun onBindViewHolder(holder: BpResultViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: BPResultViewHolder, position: Int) {
         val map = list[position]
         val displayIndex = position + 1
         holder.binding.tvTake.text = "$displayIndex"
