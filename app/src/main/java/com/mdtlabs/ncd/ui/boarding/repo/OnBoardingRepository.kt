@@ -3,6 +3,7 @@ package com.mdtlabs.ncd.ui.boarding.repo
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
+import com.mdtlabs.ncd.data.model.ScreeningRequestModel
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.network.ApiHelper
@@ -59,6 +60,7 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteAllMenu() = roomHelper.deleteAllMenu()
     suspend fun saveMenuList(menuEntity: ArrayList<MenuEntity>) = roomHelper.saveMenus(menuEntity)
     suspend fun getMenuListByRole(role: String,userId: String) = roomHelper.getMenuListByRole(role,userId)
+    suspend fun getScreeningDetails(request: ScreeningRequestModel) = apiHelper.getScreeningDetails(request)
 
     suspend fun deleteConsentEntity() = roomHelper.deleteConsentEntry()
 

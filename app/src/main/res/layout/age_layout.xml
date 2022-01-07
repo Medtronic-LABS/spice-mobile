@@ -66,7 +66,6 @@
         tools:ignore="RtlSymmetry" />
 
     <androidx.appcompat.widget.AppCompatEditText
-        android:id="@+id/etAgeInYears"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginVertical="@dimen/_8sdp"

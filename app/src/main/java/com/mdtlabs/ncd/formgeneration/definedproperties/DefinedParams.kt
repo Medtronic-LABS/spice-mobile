@@ -28,7 +28,7 @@ object DefinedParams {
     const val ID = "id"
 
     const val Screening = "screening"
-    const val Enrolment = "enrolment"
+    const val Enrolment = "enrollment"
     const val Assessment = "assessment"
 
     // Risk Calculation factors
@@ -98,7 +98,7 @@ object DefinedParams {
     const val First_Name = "first_name"
     const val Last_Name = "last_name"
     const val Middle_Name = "middle_name"
-    const val Mobile_Number = "phone_number"
+    const val Phone_Number = "phone_number"
     const val BP = "bp"
     const val Tobacco_Usage = "tobacco_usage"
     const val Question_Id = "question_id"
@@ -112,8 +112,10 @@ object DefinedParams {
     const val Last_Meal_Date = "last_meal_date"
     const val Today = "Today"
     const val Yesterday = "Yesterday"
-    const val Phone_Number = "phone_number"
+    const val National_Id = "national_id"
+    const val Phone_Number_Category = "phone_number_category"
+    const val Landmark = "landmark"
+    const val Sub_County = "sub_county"
     const val DoorToDoor = "Door to Door"
     const val Camp = "camp"
-    const val National_Id = "national_id"
 }

@@ -38,4 +38,7 @@ interface ApiService {
 
     @POST("/screening/create")
     suspend fun createPatientScreening(@Body createRequest : JsonObject): Response<ScreeningPatientResponse>
+
+    @POST("/screening/details")
+    suspend fun getScreeningDetails(@Body request: ScreeningRequestModel): Response<ScreeningDetailsModel>
 }

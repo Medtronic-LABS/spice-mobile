@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.data.model.ScreeningRequestModel
 import com.mdtlabs.ncd.databinding.ActivityEnrollmentFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -74,14 +75,33 @@ class EnrollmentFormBuilderActivity : BaseActivity(), FormEventListener {
                 }
             }
         })
+
+        viewModel.screeningDetailsLiveData.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    formGenerator.onValidationCompleted(isSuccess = false, errorText = resourceState.message)
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    formGenerator.onValidationCompleted(screeningDetails = resourceState.data)
+                }
+            }
+        })
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
        startActivity(Intent(this@EnrollmentFormBuilderActivity,EnrollAssessmentActivity::class.java))
     }
 
-    override fun fieldAction(id: String) {
-
+    override fun fieldAction(id: String, value: Any) {
+        if (id.equals(DefinedParams.National_Id,ignoreCase = true)) {
+            val model = ScreeningRequestModel(national_id = (value as String))
+            viewModel.getScreeningDetails(model)
+        }
     }
 
     override fun onBPInstructionClicked(informationList: ArrayList<String>) {

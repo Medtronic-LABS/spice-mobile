@@ -1,5 +1,7 @@
 package com.mdtlabs.ncd.ui.formsupport
 
+import android.content.Context
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.data.model.RiskFactorModel
@@ -164,7 +166,7 @@ object CommonUtils {
     * With reference to FormSummaryReporter.createBPSummaryView
     * Added for Screening API - Average Blood pressure
     */
-    fun calculateAverageBloodPressure(resultMap: HashMap<String, Any>) {
+    fun calculateAverageBloodPressure(context: Context, resultMap: HashMap<String, Any>) {
         if (resultMap.containsKey(DefinedParams.BP)) {
             val actualMapList = resultMap[DefinedParams.BP]
             if (actualMapList is ArrayList<*>) {
@@ -183,12 +185,11 @@ object CommonUtils {
                         map.diastolic?.let { diastolic += it }
                     }
                 }
-//                TODO: Uncomment the below code once Average blood pressure issue is resolved in API
-//                resultMap[DefinedParams.Avg_Blood_pressure] = getString(
-//                    R.string.average_bp,
-//                    (systolic / actualMapList.size).roundToInt(),
-//                    (diastolic / actualMapList.size).roundToInt()
-//                )
+                resultMap[DefinedParams.Avg_Blood_pressure] = context.getString(
+                    R.string.average_bp,
+                    (systolic / actualMapList.size).roundToInt(),
+                    (diastolic / actualMapList.size).roundToInt()
+                )
             }
         }
     }

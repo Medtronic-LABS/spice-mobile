@@ -74,7 +74,7 @@ class EnrollAssessmentActivity : BaseActivity(), FormEventListener {
         startActivity(Intent(this, EnrollmentSummaryActivity::class.java))
     }
 
-    override fun fieldAction(id: String) {
+    override fun fieldAction(id: String, value: Any) {
 
     }
 

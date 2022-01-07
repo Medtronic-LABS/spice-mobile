@@ -40,6 +40,7 @@ import com.mdtlabs.ncd.common.EmojiInputFilter
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
@@ -95,6 +96,7 @@ class FormGenerator(
     private val errorSuffix = "errorMessageView"
 
     private val titleSuffix = "titleTextView"
+    private val actionSuffix = "actionView"
 
     private val innerRootSuffix = "innerRootView"
 
@@ -1254,13 +1256,15 @@ class FormGenerator(
             }
 
             binding.rgGroup.setOnCheckedChangeListener { _, checkedId ->
-                optionsList?.let {
-                    val map = it[checkedId]
-                    resultHashMap[id] = map[DefinedParams.id] as Any
-                    setConditionalVisibility(
-                        serverViewModel,
-                        it[checkedId][DefinedParams.NAME] as String? ?: ""
-                    )
+                if (checkedId >= 0) {
+                    optionsList?.let {
+                        val map = it[checkedId]
+                        resultHashMap[id] = map[DefinedParams.id] as Any
+                        setConditionalVisibility(
+                            serverViewModel,
+                            it[checkedId][DefinedParams.NAME] as String? ?: ""
+                        )
+                    }
                 }
                 changeRadioGroupTypeFace(checkedId, binding.rgGroup)
             }
@@ -1294,6 +1298,7 @@ class FormGenerator(
             binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
+            binding.ivConfirm.tag = id + actionSuffix
             binding.ivConfirm.visibility = View.GONE
 
             if (serverViewModel.id == DefinedParams.Phone_Number) {
@@ -1310,8 +1315,14 @@ class FormGenerator(
 
             if (isNeedAction) {
                 binding.ivConfirm.visibility = View.VISIBLE
-                binding.ivConfirm.setOnClickListener {
-                    listener.fieldAction(id)
+                binding.ivConfirm.setOnClickListener { _ ->
+                    binding.etUserInput.text?.toString()?.let {
+                        if (it.isNotEmpty())
+                        {
+                            binding.ivConfirm.isEnabled = false
+                            listener.fieldAction(id, it)
+                        }
+                    }
                 }
             }
             if (title.isNotEmpty()) {
@@ -1360,9 +1371,10 @@ class FormGenerator(
 
             binding.etUserInput.addTextChangedListener { editTable ->
                 Timber.d(editTable.toString())
+                binding.ivConfirm.isEnabled = true
                 when {
                     id.contains(
-                        DefinedParams.Mobile_Number,
+                        DefinedParams.Phone_Number,
                         ignoreCase = true
                     ) && !Validator.isValidMobileNumber(editTable.toString()) -> {
                         resultHashMap.remove(id)
@@ -1912,6 +1924,13 @@ class FormGenerator(
         getDeepChildOffset(mainParent, parentGroup.parent, parentGroup, accumulatedOffset)
     }
 
+    fun onValidationCompleted(
+        screeningDetails: ScreeningDetailsModel? = null,
+        isSuccess: Boolean = true,
+        errorText: String? = null
+    ) {
+
+    }
 
     private fun changeRadioButtonStyle(button: RadioButton, isChecked: Boolean) {
         if (isChecked) {

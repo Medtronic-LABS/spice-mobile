@@ -164,7 +164,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         processLastMealTime(map)
         calculateBloodGlucose(map, formGenerator)
         calculateBMIValues(map)
-        calculateAverageBloodPressure(map)
+        calculateAverageBloodPressure(this, map)
         formGenerator.setPhQ4Score(calculatePHQ4Score(map))
         calculateFurtherAssessment(map)
         calculateCVDRiskFactor(map)
@@ -216,10 +216,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
 
-    override fun fieldAction(id: String) {
-        if (id == DefinedParams.National_Id) {
-            Timber.d("ScreeningFormBuilderActivity National id touched")
-        }
+    override fun fieldAction(id: String, value: Any) {
     }
 
     override fun onStart() {

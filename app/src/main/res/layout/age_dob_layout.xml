@@ -27,22 +27,13 @@
                 android:text="@string/dateofbirth"
                 tools:ignore="RtlSymmetry" />
 
-            <LinearLayout
-                android:id="@+id/actualHolder"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                tools:ignore="UselessParent">
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/etDateOfBirth"
-                    style="@style/Form_Input_Style_BG"
-                    android:layout_marginVertical="@dimen/_8sdp"
-                    android:hint="@string/dd_mm_yyyy"
-                    android:paddingHorizontal="@dimen/_12sdp"
-                    android:paddingVertical="@dimen/_10sdp" />
-
-            </LinearLayout>
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/etDateOfBirth"
+                style="@style/Form_Input_Style_BG"
+                android:layout_marginVertical="@dimen/_8sdp"
+                android:hint="@string/dd_mm_yyyy"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:paddingVertical="@dimen/_10sdp" />
 
 
         </LinearLayout>
