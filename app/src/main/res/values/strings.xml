@@ -176,7 +176,10 @@
     <string name="gps_enabled">Your GPS seems to be disabled, do you want to enable it?</string>
 
     <string name="no_sites_associated">No sites assigned to this user. Please contact admin.</string>
-    <string name="terms_condition_info"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the screening participant.]]></string>
+    <string name="terms_condition_info_screening"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the screening participant.]]></string>
+    <string name="terms_condition_info_enrollment"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the enrollment participant.]]></string>
     <string name="yesterday">Yesterday</string>
     <string name="today">Today</string>
+    <string name="enrollment">Enrollment</string>
+    <string name="patient_initial">Patient’s Initial</string>
 </resources>

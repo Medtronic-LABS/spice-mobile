@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.core.view.forEach
+import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -80,7 +81,7 @@ class FormGenerator(
     private val parentLayout: LinearLayout,
     private val resultLauncher: ActivityResultLauncher<Intent>,
     private val listener: FormEventListener,
-    var scrollView: ScrollView? = null,
+    var scrollView: NestedScrollView? = null,
 ) : ContextWrapper(context) {
 
     private val rootSuffix = "rootView"
@@ -1499,7 +1500,7 @@ class FormGenerator(
      * @param scrollViewParent Parent ScrollView
      * @param view View to which we need to scroll.
      */
-    private fun scrollToView(scrollViewParent: ScrollView, view: View) {
+    private fun scrollToView(scrollViewParent: NestedScrollView, view: View) {
         // Get deepChild Offset
         val childOffset = Point()
         getDeepChildOffset(scrollViewParent, view.parent, view, childOffset)

@@ -7,13 +7,14 @@ import android.os.Bundle
 import android.view.View
 import android.webkit.*
 import androidx.activity.viewModels
+import androidx.core.widget.addTextChangedListener
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.ViewUtil.statusCheck
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.enrollment.PatientListActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.TermsAndConditionViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -34,6 +35,13 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun attachObserver() {
+        binding.etUserInitial.addTextChangedListener { patientInitial ->
+            if (patientInitial.isNullOrEmpty()) {
+                viewModel.patientInitial.value = null
+            } else {
+                viewModel.patientInitial.value = patientInitial.toString()
+            }
+        }
         viewModel.consentDoneLiveDate.observe(this, { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -50,6 +58,12 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         })
+
+        viewModel.patientInitial.observe(this,{ initial ->
+            if (viewModel.enrollmentConsent){
+                binding.btnAccept.isEnabled = (initial!=null&& initial.isNotEmpty())
+            }
+        })
     }
 
     private fun loadRespectiveWebpage(url: String) {
@@ -57,11 +71,21 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeView() {
-        viewModel.enrollmentConsent = intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
-        if (viewModel.enrollmentConsent){
+        viewModel.enrollmentConsent =
+            intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
+        binding.tvTitle.markMandatory()
+        if (viewModel.enrollmentConsent) {
+            binding.tvTitle.visibility = View.VISIBLE
+            binding.btnAccept.isEnabled = false
             binding.etUserInitial.visibility = View.VISIBLE
-        }else{
+            binding.tvTermsAndConditionInfo.text =
+                getString(R.string.terms_condition_info_enrollment)
+        } else {
+            binding.tvTitle.visibility = View.GONE
+            binding.btnAccept.isEnabled = true
             binding.etUserInitial.visibility = View.GONE
+            binding.tvTermsAndConditionInfo.text =
+                getString(R.string.terms_condition_info_screening)
         }
         binding.termsConditionWebView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -121,12 +145,6 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             R.id.btnAccept -> {
                 binding.btnAccept.isEnabled = false
                 if (viewModel.enrollmentConsent) {
-                    startActivity(
-                        Intent(
-                            this@TermsAndConditionActivity,
-                            PatientListActivity::class.java
-                        )
-                    )
 
                 } else {
                     startActivity(

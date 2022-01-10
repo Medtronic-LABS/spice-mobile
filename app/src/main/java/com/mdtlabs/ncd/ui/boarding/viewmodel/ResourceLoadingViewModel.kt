@@ -67,7 +67,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             )
                         }
                     }
-                    responseBody?.enrollement?.let { enrollment ->
+                    responseBody?.enrollment?.let { enrollment ->
                         onBoardingRepo.saveConsentEntity(
                             ConsentEntity(
                                 formType = DefinedParams.Enrolment,

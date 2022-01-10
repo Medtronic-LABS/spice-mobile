@@ -22,6 +22,7 @@ class TermsAndConditionViewModel @Inject constructor(private val screeningReposi
 
     var enrollmentConsent = false
     var consentDoneLiveDate = MutableLiveData<Resource<String>>()
+    var patientInitial = MutableLiveData<String?>()
 
     fun fetchConsentRawHTML() {
         viewModelScope.launch(Dispatchers.IO) {
