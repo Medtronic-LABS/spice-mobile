@@ -8,8 +8,8 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="@dimen/_0dp"
-        android:fillViewport="true"
         android:layout_marginBottom="@dimen/_20sdp"
+        android:fillViewport="true"
         app:layout_constraintBottom_toTopOf="@+id/btnScreenNextPatient"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -20,9 +20,9 @@
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/llHolderStatsCard"
                 style="@style/CardView_Style"
-                android:layout_marginHorizontal="@dimen/_4sdp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_4sdp"
                 android:layout_marginTop="@dimen/_12sdp"
                 app:layout_constraintTop_toTopOf="parent">
 
@@ -198,11 +198,11 @@
 
     </ScrollView>
 
-    <androidx.appcompat.widget.AppCompatTextView
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnScreenNextPatient"
         style="@style/Button_Style"
         android:layout_marginHorizontal="@dimen/_20sdp"
-        android:layout_marginVertical="@dimen/_20sdp"
+        android:layout_marginVertical="@dimen/_30sdp"
         android:minWidth="@dimen/_200sdp"
         android:text="@string/screen_next_patient"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -222,11 +222,9 @@ class FormGenerator(
                     val child = it as RadioButton
                     child.apply {
                         if (isChecked) {
-                            setTextColor(ContextCompat.getColor(context, R.color.purple))
                             typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
                             storeTimeValue(DefinedParams.Last_Meal_Date, text.toString(), serverViewModel.id)
                         } else {
-                            setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                             typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                         }
                     }
@@ -300,7 +298,7 @@ class FormGenerator(
             binding.separatorRowTwo.isEnabled = false
             val list = DefinedParams.getEmptyBpReading(2)
             resultHashMap[id] = list
-            binding.imgRightArrow.setOnClickListener {
+            binding.instructionsLayout.setOnClickListener {
                 instructions?.let {
                     listener.onBpInstructionClicked(it)
                 }

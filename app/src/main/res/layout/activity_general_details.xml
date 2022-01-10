@@ -144,9 +144,9 @@
         android:minWidth="@dimen/_200sdp"
         android:paddingHorizontal="@dimen/_30sdp"
         android:text="@string/next"
-        app:layout_constraintTop_toBottomOf="@+id/svScreening"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/svScreening" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

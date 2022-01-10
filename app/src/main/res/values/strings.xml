@@ -50,6 +50,7 @@
     <string name="enter_pulse">Enter Pulse</string>
     <string name="take_next_interval">Take next interval</string>
     <string name="bp_check_instructions">Blood Pressure Measurement Instructions</string>
+    <string name="bp_check_instructions_line_breaking">Blood Pressure \nMeasurement Instructions</string>
     <string name="skip">SKIP</string>
     <string name="take">Take</string>
     <string name="pulse">Pulse</string>
@@ -94,7 +95,7 @@
     <string name="my_activities">My Activities</string>
     <string name="not_at_all">Not\nat all</string>
     <string name="several_days">Several\nDays</string>
-    <string name="more_than_half_day">More than\nhalf a day</string>
+    <string name="more_than_half_day">More than\nhalf a days</string>
     <string name="nearly_every_day">Nearly\nEvery Day</string>
 
     <string name="label">-</string>
@@ -180,6 +181,7 @@
     <string name="terms_condition_info_enrollment"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the enrollment participant.]]></string>
     <string name="yesterday">Yesterday</string>
     <string name="today">Today</string>
+    <string name="dot">•</string>
     <string name="enrollment">Enrollment</string>
     <string name="patient_initial">Patient’s Initial</string>
 </resources>

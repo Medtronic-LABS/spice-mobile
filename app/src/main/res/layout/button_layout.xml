@@ -16,6 +16,7 @@
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/actionButton"
             style="@style/Button_Style"
+            android:minWidth="@dimen/_200sdp"
             android:paddingHorizontal="@dimen/_20sdp"
             android:paddingVertical="@dimen/_10sdp"
             app:layout_constraintBottom_toBottomOf="parent"

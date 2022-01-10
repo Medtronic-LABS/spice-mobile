@@ -16,25 +16,25 @@
     <RadioGroup
         android:id="@+id/radioGrpDate"
         android:layout_width="match_parent"
-        android:orientation="horizontal"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
 
         <RadioButton
             android:id="@+id/rbToday"
             style="@style/RadioButton_General"
             android:fontFamily="@font/inter_regular"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
-            android:text="@string/today"/>
+            android:text="@string/today"
+            android:textColor="@color/enabled_disbled_color"
+            android:textSize="@dimen/_14ssp" />
 
         <RadioButton
             android:id="@+id/rbYesterday"
             style="@style/RadioButton_General"
             android:layout_marginStart="@dimen/_12sdp"
             android:fontFamily="@font/inter_regular"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
-            android:text="@string/yesterday"/>
+            android:text="@string/yesterday"
+            android:textColor="@color/enabled_disbled_color"
+            android:textSize="@dimen/_14ssp" />
     </RadioGroup>
 
     <LinearLayout
@@ -78,15 +78,15 @@
                 style="@style/RadioButton_General"
                 android:fontFamily="@font/inter_regular"
                 android:text="@string/am"
-                android:textColor="@color/navy_blue" />
+                android:textColor="@color/enabled_disbled_color" />
 
             <RadioButton
                 android:id="@+id/pmBtn"
-                android:text="@string/pm"
                 style="@style/RadioButton_General"
                 android:layout_marginStart="@dimen/_12sdp"
                 android:fontFamily="@font/inter_regular"
-                android:textColor="@color/navy_blue"
+                android:text="@string/pm"
+                android:textColor="@color/enabled_disbled_color"
                 android:textSize="@dimen/_14ssp" />
 
         </RadioGroup>

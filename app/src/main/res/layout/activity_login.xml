@@ -107,7 +107,7 @@
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
-                <androidx.appcompat.widget.AppCompatTextView
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnLogin"
                     style="@style/Button_Style"
                     android:layout_width="match_parent"
