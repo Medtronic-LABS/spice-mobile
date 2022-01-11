@@ -1,0 +1,90 @@
+package com.mdtlabs.ncd.ui.enrollment
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.databinding.ActivityEnrollmentFormBuilderBinding
+import com.mdtlabs.ncd.formgeneration.FormGenerator
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
+import com.mdtlabs.ncd.ui.home.HomeScreenActivity
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class EnrollmentFormBuilderActivity : BaseActivity(), FormEventListener {
+
+    lateinit var binding: ActivityEnrollmentFormBuilderBinding
+
+    private val viewModel: EnrollmentFormBuilderViewModel by viewModels()
+
+    private lateinit var formGenerator: FormGenerator
+
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data: Intent? = result.data
+                data?.let { resultIntent ->
+                    formGenerator.onSpinnerActivityResult(resultIntent)
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityEnrollmentFormBuilderBinding.inflate(layoutInflater)
+        setMainContentView(
+            binding.root,
+            true,
+            getString(R.string.enrollment),
+            true,
+            callbackHome = {
+                startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
+            })
+        initializeFormGenerator()
+    }
+
+    private fun initializeFormGenerator() {
+        formGenerator =
+            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
+        viewModel.fetchWorkFlow(DefinedParams.Enrolment)
+        attachObservers()
+    }
+
+    private fun attachObservers() {
+        viewModel.formResponseLiveData.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val formList = resourceState.data?.formLayout
+                    formList?.let {
+                        formGenerator.populateViews(it)
+                    }
+                }
+            }
+        })
+    }
+
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
+
+    }
+
+    override fun fieldAction(id: String) {
+
+    }
+
+    override fun onBpInstructionClicked(informationList: ArrayList<String>) {
+
+    }
+}
