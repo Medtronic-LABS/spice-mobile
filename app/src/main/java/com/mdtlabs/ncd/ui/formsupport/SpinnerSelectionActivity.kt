@@ -6,8 +6,10 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
+import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_LABEL
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.databinding.ActivitySpinnerSelectionBinding
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -25,8 +27,8 @@ class SpinnerSelectionActivity : BaseActivity(), SpinnerListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySpinnerSelectionBinding.inflate(layoutInflater)
-        setMainContentView(binding.root)
         getIntentValues()
+        setMainContentView(binding.root, true, viewModel.spinnerTitle?:getString(R.string.choose_option))
     }
 
     override fun onResume() {
@@ -37,14 +39,15 @@ class SpinnerSelectionActivity : BaseActivity(), SpinnerListener {
     private fun initializeLoadValues() {
         binding.rvSpinner.layoutManager = LinearLayoutManager(binding.rvSpinner.context)
         binding.rvSpinner.itemAnimator = DefaultItemAnimator()
-        binding.rvSpinner.adapter = SpinnerSelectionAdapter(viewModel.itemList, this)
+        binding.rvSpinner.adapter = SpinnerSelectionAdapter(viewModel.itemList, this,viewModel.spinnerSelectedItemId)
     }
 
-    @SuppressWarnings("unchecked")
     private fun getIntentValues() {
         viewModel.spinnerElementId = intent.getStringExtra(INTENT_ID)
         viewModel.itemList =
             intent.getSerializableExtra(INTENT_SPINNER_ITEMS) as ArrayList<Map<String, Any>>
+        viewModel.spinnerSelectedItemId = intent.getStringExtra(INTENT_SPINNER_SELECTED_ITEM)
+        viewModel.spinnerTitle = intent.getStringExtra(INTENT_SPINNER_LABEL)
     }
 
     override fun onSpinnerItemSelected(item: Map<String, Any>) {

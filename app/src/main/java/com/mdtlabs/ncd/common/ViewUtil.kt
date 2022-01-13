@@ -30,14 +30,23 @@ object ViewUtil {
         disableFutureDate: Boolean = false,
         minDate: Long? = null,
         maxDate: Long? = null,
+        year: Int? = null,
+        month: Int? = null,
+        date: Int? = null,
         callBack: (dialog: DatePicker, year: Int, month: Int, dayOfMonth: Int) -> Unit,
     ): DatePickerDialog {
 
         val calendar = Calendar.getInstance()
-        val thisYear = calendar.get(Calendar.YEAR)
-        val thisMonth = calendar.get(Calendar.MONTH)
-        val thisDay = calendar.get(Calendar.DAY_OF_MONTH)
+        var thisYear = calendar.get(Calendar.YEAR)
+        var thisMonth = calendar.get(Calendar.MONTH)
+        var thisDay = calendar.get(Calendar.DAY_OF_MONTH)
         val dialog: DatePickerDialog?
+
+        if (year != null && month != null && date != null) {
+            thisYear = year
+            thisMonth = month
+            thisDay = date
+        }
 
         val dateSetListener =
             DatePickerDialog.OnDateSetListener { datePicker, year, month, dayOfMonth ->

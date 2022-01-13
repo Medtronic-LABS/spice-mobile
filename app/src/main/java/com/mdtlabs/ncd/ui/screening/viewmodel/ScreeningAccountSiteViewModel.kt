@@ -19,6 +19,7 @@ class ScreeningAccountSiteViewModel @Inject constructor(private val screeningRep
     ViewModel() {
 
     var accountSiteListLiveData = MutableLiveData<Resource<ArrayList<SiteEntity>>>()
+    var SelectedSite:String ? = null
 
     init {
         fetchAccountSiteList()

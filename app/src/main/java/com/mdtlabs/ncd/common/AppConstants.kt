@@ -12,6 +12,7 @@ object AppConstants {
     const val INTENT_SPINNER_ITEMS = "intent_spinner_items"
     const val INTENT_SPINNER_SELECTED_ITEM = "intent_spinner_selected_item"
     const val INTENT_ID = "intent_id"
+    const val INTENT_SPINNER_LABEL = "intent_spinner_label"
 
     const val TEMP_ERROR_MESSAGE = "something went wrong!"
     const val TEMP_CONSENT = "<!DOCTYPE html>\n" +

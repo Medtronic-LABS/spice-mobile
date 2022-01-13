@@ -71,6 +71,7 @@
                 android:layout_marginVertical="@dimen/_8sdp"
                 android:hint="@string/enter_the_age"
                 android:inputType="number"
+                android:maxLength="3"
                 android:paddingHorizontal="@dimen/_12sdp"
                 android:paddingVertical="@dimen/_10sdp" />
 

@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.screening.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.databinding.RowAccountSiteBinding
@@ -9,7 +10,8 @@ import com.mdtlabs.ncd.ui.screening.listener.SiteChangeListener
 
 class ScreeningAccountSiteAdapter(
     private val accountSiteList: ArrayList<SiteEntity>,
-    val listener: SiteChangeListener
+    val listener: SiteChangeListener,
+    val selectedSite: String?
 ) :
     RecyclerView.Adapter<ScreeningAccountSiteAdapter.ScreeningAccountSiteViewHolder>() {
 
@@ -35,6 +37,11 @@ class ScreeningAccountSiteAdapter(
        holder.binding.root.setOnClickListener {
            listener.onSiteChange(siteModel)
        }
+        if (selectedSite!=null && selectedSite == siteModel.id){
+            holder.binding.ivSelected.visibility = View.VISIBLE
+        }else{
+            holder.binding.ivSelected.visibility = View.GONE
+        }
     }
 
     override fun getItemCount(): Int {

@@ -53,8 +53,8 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
             binding.tvSiteName.text = siteDetails.site_name
             binding.tvScreeningCategory.text = siteDetails.category
-            if (!siteDetails.category_type.isNullOrEmpty()) {
-                binding.tvScreeningType.text = siteDetails.category_type
+            if (!siteDetails.category_display_type.isNullOrEmpty()) {
+                binding.tvScreeningType.text = siteDetails.category_display_type
                 binding.clScreeningTypeHolder.visibility = View.VISIBLE
             } else {
                 binding.clScreeningTypeHolder.visibility = View.INVISIBLE

@@ -6,9 +6,10 @@
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
     android:fillViewport="true"
+    android:background="@color/white"
     tools:context=".ui.boarding.LoginActivity">
 
-    <com.mdtlabs.ncd.ui.customviews.PrimaryScreenBackgroundConstraintLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -168,7 +169,7 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-    </com.mdtlabs.ncd.ui.customviews.PrimaryScreenBackgroundConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
 </ScrollView>

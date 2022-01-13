@@ -84,4 +84,17 @@ object DateUtils {
 
     fun getDatePattern() = SimpleDateFormat(DATE_FORMAT_ddMMyyyy, Locale.ENGLISH)
 
+    fun getYearMonthAndDate(dateString: String): Triple<Int?, Int?, Int?> {
+        try {
+            val date = formatStringToDate(dateString)
+            date?.let {
+                val cal = Calendar.getInstance()
+                cal.time = date
+                return Triple(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DATE))
+            }
+        }catch (exception:Exception){
+
+        }
+        return Triple(null, null, null)
+    }
 }

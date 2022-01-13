@@ -118,7 +118,7 @@
                 style="@style/TextStyle_Regular_14"
                 android:layout_marginHorizontal="@dimen/_4sdp"
                 android:layout_marginTop="@dimen/_20sdp"
-                android:text="@string/screening_patient_will_linked_under_site"
+                android:text="@string/general_details_label"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/llHolderStatsCard" />
 
@@ -127,7 +127,7 @@
                 android:id="@+id/tvSiteName"
                 style="@style/TextStyle_Regular_16"
                 android:layout_marginHorizontal="@dimen/_4sdp"
-                android:layout_marginTop="@dimen/_16sdp"
+                android:layout_marginTop="@dimen/_8sdp"
                 android:textColor="@color/navy_blue"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/labelScreeningPatientInfo" />
@@ -157,7 +157,7 @@
                         android:id="@+id/tvScreeningCategory"
                         style="@style/TextStyle_Regular_16"
                         android:layout_marginHorizontal="@dimen/_4sdp"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
                         android:textColor="@color/navy_blue"
                         app:layout_constraintStart_toStartOf="@id/labelScreeningCategory"
                         app:layout_constraintTop_toBottomOf="@+id/labelScreeningCategory" />
@@ -183,7 +183,7 @@
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvScreeningType"
                         style="@style/TextStyle_Regular_16"
-                        android:layout_marginTop="@dimen/_12sdp"
+                        android:layout_marginTop="@dimen/_8sdp"
                         android:textColor="@color/navy_blue"
                         app:layout_constraintEnd_toEndOf="@id/labelScreeningType"
                         app:layout_constraintTop_toBottomOf="@+id/labelScreeningType" />

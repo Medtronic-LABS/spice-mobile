@@ -72,7 +72,7 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="okay">Okay</string>
-    <string name="general_details_label">Screening patients will be linked under the site:</string>
+    <string name="general_details_label">Screened participants will be linked to the site:</string>
     <string name="terms_condition"><![CDATA[Terms & Condition]]></string>
     <string name="accept_terms_condition"><![CDATA[Accept Terms & Conditions]]></string>
     <string name="capture_three_blood_pressure_reading">Capture 3 Blood pressure readings</string>
@@ -140,7 +140,6 @@
     <string name="select_diagnosis">Select Diagnosis</string>
     <string name="people_screened">Screened</string>
     <string name="people_referred">Referred</string>
-    <string name="screening_patient_will_linked_under_site">Screening patients will be linked under the site:</string>
     <string name="screening_category">Screening Category</string>
     <string name="screen_next_patient">Screen Patient</string>
 
@@ -180,6 +179,7 @@
     <string name="terms_condition_info_enrollment"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the enrollment participant.]]></string>
     <string name="yesterday">Yesterday</string>
     <string name="today">Today</string>
+    <string name="choose_option">Select option</string>
     <string name="dot">•</string>
     <string name="enrollment">Enrollment</string>
     <string name="patient_initial">Patient’s Initial</string>

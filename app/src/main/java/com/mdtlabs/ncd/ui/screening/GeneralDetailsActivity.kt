@@ -10,6 +10,7 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.GeneralDetailsViewModel
@@ -140,15 +141,18 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 when (radioButton) {
                     R.id.rbCamp -> {
                         changeTypeRadioGroup(R.id.rbCamp)
-                        viewModel.siteDetail.category_type = getString(R.string.camp_text)
+                        viewModel.siteDetail.category_display_type = getString(R.string.camp)
+                        viewModel.siteDetail.category_type = DefinedParams.Camp
                     }
                     R.id.rbDoorToDoor -> {
                         changeTypeRadioGroup(R.id.rbDoorToDoor)
-                        viewModel.siteDetail.category_type = getString(R.string.door_to_door_text)
+                        viewModel.siteDetail.category_display_type = getString(R.string.door_to_door)
+                        viewModel.siteDetail.category_type = DefinedParams.DoorToDoor
                     }
                     else -> {
                         binding.rbCamp.typeface = ResourcesCompat.getFont(this,R.font.inter_regular)
                         binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this,R.font.inter_regular)
+                        viewModel.siteDetail.category_display_type = null
                         viewModel.siteDetail.category_type = null
                     }
                 }

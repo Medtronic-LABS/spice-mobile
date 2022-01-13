@@ -5,10 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
+    android:background="@color/white"
     android:fillViewport="true"
     tools:context=".ui.boarding.LoginActivity">
 
-    <com.mdtlabs.ncd.ui.customviews.PrimaryScreenBackgroundConstraintLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -128,6 +129,7 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/errorCardMessage"
             style="@style/CardView_Style"
+            app:layout_constraintStart_toStartOf="parent"
             android:layout_marginHorizontal="@dimen/_26sdp"
             android:layout_marginBottom="@dimen/_26sdp"
             android:visibility="gone"
@@ -163,7 +165,7 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-    </com.mdtlabs.ncd.ui.customviews.PrimaryScreenBackgroundConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 
 </ScrollView>

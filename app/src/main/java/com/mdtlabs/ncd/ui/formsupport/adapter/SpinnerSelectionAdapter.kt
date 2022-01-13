@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.formsupport.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.databinding.RowSpinnerSelectionBinding
@@ -9,7 +10,8 @@ import com.mdtlabs.ncd.ui.formsupport.listener.SpinnerListener
 
 class SpinnerSelectionAdapter(
     private val itemList: ArrayList<Map<String, Any>>,
-    private val listener: SpinnerListener
+    private val listener: SpinnerListener,
+    val spinnerSelectedItemId: String?
 ) :
     RecyclerView.Adapter<SpinnerSelectionAdapter.SpinnerSelectionViewHolder>() {
 
@@ -31,6 +33,11 @@ class SpinnerSelectionAdapter(
         holder.binding.spinnerName.text = item[DefinedParams.NAME] as String? ?: ""
         holder.binding.spinnerName.setOnClickListener {
             listener.onSpinnerItemSelected(item)
+        }
+        if (item[DefinedParams.id]!=null && item[DefinedParams.id] == spinnerSelectedItemId){
+            holder.binding.ivSelected.visibility = View.VISIBLE
+        }else{
+            holder.binding.ivSelected.visibility = View.GONE
         }
     }
 

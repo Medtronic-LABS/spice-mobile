@@ -23,6 +23,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils
+import com.mdtlabs.ncd.ui.home.HomeScreenActivity
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import com.mdtlabs.ncd.uploadservice.UploadForegroundService
@@ -45,7 +46,10 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(
             binding.root,
             true,
-            getString(R.string.screening_summary)
+            getString(R.string.screening_summary),
+            isHomeVisible = true,
+            isBackVisible = false,
+            callbackHome = { onHomeClicked() }
         )
         parseActivityIntent()
         attachObserver()
@@ -251,7 +255,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 category_type,
                 site_name,
                 site_id,
-                tenant_id
+                tenant_id,
+                category_display_type
             )
         }
     }
@@ -265,7 +270,9 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     viewModel.screeningLiveDate.setSuccess(data = true)
             }
             R.id.etSiteChange -> {
-                resultLauncher.launch(Intent(this, ScreeningAccountSiteChangeActivity::class.java))
+                val intent = Intent(this, ScreeningAccountSiteChangeActivity::class.java)
+                intent.putExtra(IntentConstants.IntentSelectedSite,viewModel.siteDetail?.site_id)
+                resultLauncher.launch(intent)
             }
         }
     }
@@ -298,5 +305,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             viewModel.siteDetail?.site_id = id
             viewModel.siteDetail?.tenant_id = tenantId
         }
+    }
+
+    override fun onBackPressed() {}
+
+    private fun onHomeClicked() {
+        startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
     }
 }

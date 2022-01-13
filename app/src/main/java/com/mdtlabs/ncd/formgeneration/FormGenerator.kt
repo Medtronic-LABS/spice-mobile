@@ -33,8 +33,11 @@ import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.appextensions.textSizeSsp
 import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
+import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_LABEL
 import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.EmojiInputFilter
+import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.ui.BPModel
@@ -61,7 +64,9 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
+import com.mdtlabs.ncd.formgeneration.model.ConditionalModel
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.ui.ConditionModelConfig
 import com.mdtlabs.ncd.ui.formsupport.SpinnerSelectionActivity
 import com.mdtlabs.ncd.ui.formsupport.TimerActivity
 import com.mdtlabs.ncd.ui.formsupport.ValidationUIModel
@@ -131,7 +136,6 @@ class FormGenerator(
     private fun createMentalHealthView(serverViewModel: FormLayout) {
         val binding = MentalHealthLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.rvMentalHealth.tag = id
@@ -147,6 +151,8 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -197,10 +203,12 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.etHour.tag = binding.etHour.id
+            binding.etHour.tag = id
             binding.etMinute.tag = binding.etMinute.id
             binding.amBtn.tag = binding.amBtn.id
             binding.pmBtn.tag = binding.pmBtn.id
+            binding.timeRadioGroup.tag = binding.timeRadioGroup.id
+            binding.radioGrpDate.tag = binding.radioGrpDate.id
             binding.rbToday.tag = binding.rbToday.id
             binding.rbYesterday.tag = binding.rbYesterday.id
 
@@ -218,54 +226,54 @@ class FormGenerator(
                 storeTimeValue(DefinedParams.Minute, it?.toString(), id)
             }
 
-            binding.radioGrpDate.setOnCheckedChangeListener { group, checkedId ->
-                group.children.iterator().forEach {
-                    val child = it as RadioButton
-                    child.apply {
-                        if (isChecked) {
-                            typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
-                            storeTimeValue(DefinedParams.Last_Meal_Date, text.toString(), serverViewModel.id)
-                        } else {
-                            typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
-                        }
-                    }
-                }
+            binding.rbToday.setOnCheckedChangeListener { _, isChecked ->
+                changeRadioButtonStyle(binding.rbToday, isChecked)
+                changeRadioButtonStyle(binding.rbYesterday, false)
+                if (isChecked)
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        DefinedParams.Today,
+                        serverViewModel.id
+                    )
             }
 
-            binding.timeRadioGroup.setOnCheckedChangeListener { group, checkedId ->
-                group.children.iterator().forEach {
-                    val child = it as RadioButton
-                    child.apply {
-                        if (id == checkedId) {
-                            if (isChecked) {
-                                storeTimeValue(
-                                    DefinedParams.AM_PM,
-                                    text?.toString(),
-                                    serverViewModel.id
-                                )
-                            } else {
-                                storeTimeValue(DefinedParams.AM_PM, null, serverViewModel.id)
-                            }
-                        }
-
-                        if (isChecked) {
-                            setTextColor(ContextCompat.getColor(context, R.color.purple))
-                            typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
-                        } else {
-                            setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
-                            typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
-                        }
-                    }
-                }
+            binding.rbYesterday.setOnCheckedChangeListener { _, isChecked ->
+                changeRadioButtonStyle(binding.rbToday, false)
+                changeRadioButtonStyle(binding.rbYesterday, isChecked)
+                if (isChecked)
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        DefinedParams.Yesterday,
+                        serverViewModel.id
+                    )
             }
-            binding.rbToday.isChecked = true
 
+            binding.amBtn.setOnCheckedChangeListener { _, isChecked ->
+                changeRadioButtonStyle(binding.amBtn, isChecked)
+                changeRadioButtonStyle(binding.pmBtn, false)
+                if (isChecked)
+                    storeTimeValue(
+                        DefinedParams.AM_PM,
+                        DefinedParams.AM,
+                        serverViewModel.id
+                    )
+            }
+
+            binding.pmBtn.setOnCheckedChangeListener { _, isChecked ->
+                changeRadioButtonStyle(binding.amBtn, false)
+                changeRadioButtonStyle(binding.pmBtn, isChecked)
+                if (isChecked)
+                    storeTimeValue(
+                        DefinedParams.AM_PM,
+                        DefinedParams.PM,
+                        serverViewModel.id
+                    )
+            }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
-
-            setViewVisibility(visibility, binding.root)
-            setViewEnableDisable(isEnabled, binding.root)
+            setViewVisibility(visibility, binding.root, true)
+            setViewEnableDisable(isEnabled, binding.root, true)
         }
     }
 
@@ -288,7 +296,6 @@ class FormGenerator(
     private fun createBPView(serverViewModel: FormLayout) {
         val binding = BpReadingLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvInstructionBloodPressure.tag = id + titleSuffix
@@ -304,6 +311,21 @@ class FormGenerator(
                     listener.onBPInstructionClicked(it)
                 }
             }
+
+
+            val inputFilter = arrayListOf<InputFilter>()
+            maxLength?.let {
+                inputFilter.add(InputFilter.LengthFilter(it))
+            }
+            if (inputFilter.isNotEmpty()) {
+                binding.etSystolicOne.filters = inputFilter.toTypedArray()
+                binding.etDiastolicOne.filters = inputFilter.toTypedArray()
+                binding.etPulseOne.filters = inputFilter.toTypedArray()
+                binding.etSystolicTwo.filters = inputFilter.toTypedArray()
+                binding.etDiastolicTwo.filters = inputFilter.toTypedArray()
+                binding.etPulseTwo.filters = inputFilter.toTypedArray()
+            }
+
             binding.etSystolicOne.addTextChangedListener {
                 checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
             }
@@ -327,6 +349,8 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -441,7 +465,6 @@ class FormGenerator(
     private fun createTagView(serverViewModel: FormLayout) {
         val binding = TagviewLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.text = title
             binding.tvTitle.tag = id + titleSuffix
@@ -469,6 +492,8 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -498,7 +523,6 @@ class FormGenerator(
     private fun createFormSubmitButton(serverViewModel: FormLayout) {
         val binding = ButtonLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.actionButton.tag = id
             binding.actionButton.text = title
@@ -526,6 +550,8 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -841,7 +867,6 @@ class FormGenerator(
     private fun createCheckBoxView(serverViewModel: FormLayout) {
         val binding = CheckboxLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.checkBoxRoot.tag = id
             binding.tvTitle.tag = id + titleSuffix
@@ -913,29 +938,43 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
+    var isDOBNeedToChange: Boolean = true
     private fun createAgeView(serverViewModel: FormLayout) {
         val binding = AgeDobLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
-            binding.actualHolder.tag = id
+            binding.etDateOfBirth.tag = id
+            binding.etAgeInYears.inputType = 2
+            binding.etAgeInYears.tag = binding.etAgeInYears.id
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvDateOfBirth.tag = id + titleSuffix
-            binding.actualHolder.setOnClickListener {
-                openDatePicker(serverViewModel, binding.etDateOfBirth, binding.etAgeInYears)
+            binding.etDateOfBirth.setOnClickListener {
+                val yearMonthDate =
+                    DateUtils.getYearMonthAndDate(binding.etDateOfBirth.text.toString())
+                openDatePicker(
+                    serverViewModel,
+                    binding.etDateOfBirth,
+                    binding.etAgeInYears,
+                    yearMonthDate.first,
+                    yearMonthDate.second,
+                    yearMonthDate.third
+                )
             }
 
             binding.etAgeInYears.addTextChangedListener { age ->
+                if (isDOBNeedToChange) {
+                    binding.etDateOfBirth.text = ""
+                }
+                isDOBNeedToChange = true
                 if (age.isNullOrEmpty()) {
                     removeMapValue(id)
                     setConditionalVisibility(serverViewModel, null)
-                    binding.etDateOfBirth.text = ""
                 } else {
-                    binding.etDateOfBirth.text =
-                        convertAgeToDate(binding.etAgeInYears.text.toString().toInt())
                     addOrUpdateMapValue(id, age.toString(), binding.etDateOfBirth.text.toString())
                     setConditionalVisibility(serverViewModel, age.toString())
                 }
@@ -947,19 +986,22 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
     private fun createTextLabel(serverViewModel: FormLayout) {
         val binding = TextLabelLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id
             binding.tvTitle.text = title
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -985,7 +1027,6 @@ class FormGenerator(
     private fun createSpinner(serverViewModel: FormLayout) {
         val binding = SpinnerLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
             binding.tvTitle.tag = id + titleSuffix
@@ -1014,20 +1055,25 @@ class FormGenerator(
                     val intent = Intent(context, SpinnerSelectionActivity::class.java)
                     intent.putExtra(INTENT_SPINNER_ITEMS, optionsList)
                     intent.putExtra(INTENT_ID, id)
+                    intent.putExtra(INTENT_SPINNER_LABEL, title)
+                    val selected = resultHashMap[id]
+                    if (selected is String) {
+                        intent.putExtra(INTENT_SPINNER_SELECTED_ITEM, selected)
+                    }
                     resultLauncher.launch(intent)
                 }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
-
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
     private fun createDatePicker(serverViewModel: FormLayout) {
         val binding = DatepickerLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
@@ -1053,6 +1099,8 @@ class FormGenerator(
                     setConditionalVisibility(serverViewModel, editable.toString())
                 }
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -1060,7 +1108,6 @@ class FormGenerator(
     private fun createRadioGroup(serverViewModel: FormLayout) {
         val binding = RadioGroupLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.rgGroup.tag = id
             binding.tvTitle.tag = id + titleSuffix
@@ -1071,7 +1118,7 @@ class FormGenerator(
                 if (name != null && name is String) {
                     val radioButton = RadioButton(binding.rgGroup.context)
                     radioButton.id = index
-                    radioButton.tag = index
+                    radioButton.tag = map[DefinedParams.id]
                     radioButton.setPadding(20.dp, 0, 20.dp, 0)
                     val colorStateList = ColorStateList(
                         arrayOf(
@@ -1121,6 +1168,8 @@ class FormGenerator(
                 }
                 changeRadioGroupTypeFace(checkedId, binding.rgGroup)
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -1145,7 +1194,6 @@ class FormGenerator(
         val binding = EdittextLayoutBinding.inflate(LayoutInflater.from(context))
 
         serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.tag = id
@@ -1195,7 +1243,7 @@ class FormGenerator(
             }
 
             val inputFilter = arrayListOf<InputFilter>()
-
+            inputFilter.add(EmojiInputFilter())
             maxLength?.let {
                 inputFilter.add(InputFilter.LengthFilter(it))
             }
@@ -1219,22 +1267,34 @@ class FormGenerator(
 
             binding.etUserInput.addTextChangedListener { editTable ->
                 Timber.d(editTable.toString())
-                if (editTable.isNullOrEmpty()) {
-                    resultHashMap.remove(id)
-                    setConditionalVisibility(serverViewModel, null)
-                } else {
+                when {
+                    id.contains(
+                        DefinedParams.Mobile_Number,
+                        ignoreCase = true
+                    ) && !Validator.isValidMobileNumber(editTable.toString()) -> {
+                        resultHashMap.remove(id)
+                        setConditionalVisibility(serverViewModel, null)
+                    }
+                    editTable.isNullOrEmpty() -> {
+                        resultHashMap.remove(id)
+                        setConditionalVisibility(serverViewModel, null)
+                    }
+                    else -> {
 
-                    if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
-                            DefinedParams.Weight,
-                            ignoreCase = true
+                        if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
+                                DefinedParams.Weight,
+                                ignoreCase = true
+                            )
                         )
-                    )
-                        resultHashMap[id] = editTable.toString().toDouble()
-                    else
-                        resultHashMap[id] = editTable.toString()
-                    setConditionalVisibility(serverViewModel, editTable.toString())
+                            resultHashMap[id] = editTable.toString().toDouble()
+                        else
+                            resultHashMap[id] = editTable.toString()
+                        setConditionalVisibility(serverViewModel, editTable.toString())
+                    }
                 }
             }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
 
     }
@@ -1247,47 +1307,71 @@ class FormGenerator(
         conditionList.forEach { conditionalModel ->
             conditionalModel.apply {
                 targetId ?: return@apply
-                val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
-                targetedView ?: return@apply
                 if (visibility != null) {
-                    if (!eq.isNullOrEmpty()) {
-                        if (eq == actualValue) {
-                            setViewVisibility(visibility, targetedView, true)
-                        } else {
-                            val targetModel = serverData?.find { it?.id == targetId }
-                            setViewVisibility(targetModel?.visibility, targetedView, true)
-                        }
-                    }
-                } else if (lengthGreaterThan != null) {
-                    enabled ?: return@apply
-                    if (actualValue != null && actualValue.length > lengthGreaterThan!!) {
-                        setViewEnableDisable(enabled, targetedView)
-                    } else {
-                        val targetModel = serverData?.find { it?.id == targetId }
-                        setViewEnableDisable(targetModel?.isEnabled, targetedView)
-                    }
-                } else if(enabled !=null)
-                {
-                    if(actualValue!=null && actualValue.equals("yes", ignoreCase = true))
-                        setViewEnableDisable(enabled, targetedView)
-                    else{
-                        val targetModel = serverData?.find { it?.id == targetId }
-                        setViewEnableDisable(targetModel?.isEnabled, targetedView)
-                    }
-                }
-                else {
-                    return@apply
+                    checkConditionBasedRendering(
+                        conditionalModel,
+                        ConditionModelConfig.VISIBILITY,
+                        actualValue
+                    )
+                } else if (enabled != null) {
+                    checkConditionBasedRendering(
+                        conditionalModel,
+                        ConditionModelConfig.ENABLED,
+                        actualValue
+                    )
                 }
             }
         }
-
-
     }
 
-    private fun setViewEnableDisable(enabled: Boolean?, rootLyt: View) {
+    private fun checkConditionBasedRendering(
+        conditionalModel: ConditionalModel,
+        config: ConditionModelConfig,
+        actualValue: String?
+    ) {
+        conditionalModel.apply {
+            val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
+            targetedView ?: return@apply
+            if (!eq.isNullOrEmpty()) {
+                if (eq == actualValue) {
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(enabled, targetedView, true)
+                } else {
+                    val targetModel = serverData?.find { it?.id == targetId }
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(targetModel?.visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
+                }
+            } else if (lengthGreaterThan != null) {
+                if (actualValue != null && actualValue.length > lengthGreaterThan!!) {
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(enabled, targetedView, true)
+                } else {
+                    val targetModel = serverData?.find { it?.id == targetId }
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(targetModel?.visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
+                }
+            }
+        }
+    }
 
+    private fun setViewEnableDisable(
+        enabled: Boolean?,
+        rootLyt: View,
+        resetValue: Boolean = false
+    ) {
         recursiveLoopChildren(rootLyt as ViewGroup, { view ->
             view?.apply {
+                if (resetValue && enabled != null && !enabled) {
+                    resetChildFormViewComponents(view)
+                }
                 if (enabled == null) {
                     this.isEnabled = true
                     return@apply
@@ -1295,7 +1379,9 @@ class FormGenerator(
                 this.isEnabled = enabled
             }
         }) { viewGroup ->
-
+            if (resetValue && enabled != null && !enabled) {
+                resetChildFormViewGroupComponents(viewGroup)
+            }
             viewGroup?.forEach { view ->
                 view.apply {
                     if (enabled == null) {
@@ -1384,15 +1470,6 @@ class FormGenerator(
         return parentLayout.findViewWithTag(family)
     }
 
-
-    private fun convertAgeToDate(age: Int): String {
-        val format1 = SimpleDateFormat("dd/MM/yy", Locale.getDefault())
-        val cal = Calendar.getInstance()
-        cal.add(Calendar.YEAR, -age)
-
-        return format1.format(cal.time)
-    }
-
     private fun getAge(dateOfBirth: String): String {
         var year = 0
         try {
@@ -1424,18 +1501,23 @@ class FormGenerator(
     private fun openDatePicker(
         serverViewModel: FormLayout,
         userInput: AppCompatTextView,
-        ageView: AppCompatEditText? = null
+        ageView: AppCompatEditText? = null,
+        year: Int? = null,
+        month: Int? = null,
+        date: Int? = null
     ) {
         val date = serverViewModel.run {
             showDatePicker(
                 context = context,
                 disableFutureDate = disableFutureDate ?: false,
                 minDate = minDate,
-                maxDate = maxDate
+                maxDate = maxDate,
+                year, month, date
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
                 val date = DateUtils.formatStringToDate(stringDate)
                 date?.let {
+                    isDOBNeedToChange = false
                     userInput.text = DateUtils.getDatePattern().format(it)
                     ageView?.setText(getAge(stringDate))
                 }
@@ -1529,22 +1611,52 @@ class FormGenerator(
 
     private fun resetChildViews(rootLyt: View) {
         recursiveLoopChildren(rootLyt as ViewGroup, { view ->
-            view?.apply {
-                val model = serverData?.find { it?.id == tag }
-                when (model?.viewType) {
-                    VIEW_TYPE_FORM_DATEPICKER,
-                    VIEW_TYPE_FORM_SPINNER,
-                    VIEW_TYPE_FORM_EDITTEXT -> resetEditTextDatePicker(this, model)
-                }
-            }
+            resetChildFormViewComponents(view)
         }) { viewGroup ->
-            viewGroup?.apply {
-                val model = serverData?.find { it?.id == tag }
-                when (model?.viewType) {
-                    VIEW_TYPE_FORM_RADIOGROUP -> resetRadioGroup(this, model)
-                    //  VIEW_TYPE_FORM_CHECKBOX -> resetCheckbox(this, model)
-                }
+            resetChildFormViewGroupComponents(viewGroup)
+        }
+    }
+
+    private fun resetChildFormViewGroupComponents(viewGroup: ViewGroup?) {
+        viewGroup?.apply {
+            val model = serverData?.find { it?.id == tag }
+            when (model?.viewType) {
+                VIEW_TYPE_FORM_RADIOGROUP -> resetRadioGroup(this, model)
+                //  VIEW_TYPE_FORM_CHECKBOX -> resetCheckbox(this, model)
             }
+        }
+    }
+
+    private fun resetChildFormViewComponents(view: View?) {
+        view?.apply {
+            val model = serverData?.find { it?.id == tag }
+            when (model?.viewType) {
+                VIEW_TYPE_FORM_DATEPICKER,
+                VIEW_TYPE_FORM_SPINNER,
+                VIEW_TYPE_FORM_EDITTEXT -> resetEditTextDatePicker(this, model)
+                VIEW_TYPE_TIME -> resetTimeView(this, model)
+                VIEW_TYPE_FORM_AGE -> resetAgeView(this, model)
+            }
+        }
+    }
+
+    private fun resetAgeView(view: View, model: FormLayout) {
+        resetEditTextDatePicker(view, model)
+        getViewByTag(R.id.etAgeInYears)?.let {
+            resetEditTextDatePicker(it, model)
+        }
+    }
+
+    private fun resetTimeView(view: View, model: FormLayout) {
+        resetEditTextDatePicker(view, model)
+        getViewByTag(R.id.etMinute)?.let {
+            resetEditTextDatePicker(it, model)
+        }
+        getViewByTag(R.id.timeRadioGroup)?.let {
+            resetRadioGroup(it, model)
+        }
+        getViewByTag(R.id.radioGrpDate)?.let {
+            resetRadioGroup(it, model, R.id.rbToday)
         }
     }
 
@@ -1564,32 +1676,29 @@ class FormGenerator(
         }
     }
 
-    private fun resetRadioGroup(rgGroup: View, model: FormLayout) {
+    private fun resetRadioGroup(rgGroup: View, model: FormLayout, button: Int? = null) {
         if (rgGroup is RadioGroup) {
-            model.defaultValue?.let { selectedOption ->
+            val default = model.defaultValue
+            if (default != null || button != null) {
                 val count = rgGroup.childCount
-                count.let {
-                    for (i in 0..count) {
-                        rgGroup.forEach {
-                            if (it is RadioButton) {
-                                if (it.text == selectedOption) {
-                                    it.isChecked = true
-                                }
+                for (i in 0..count) {
+                    rgGroup.forEach {
+                        if (it is RadioButton) {
+                            if (default != null && it.tag == default) {
+                                it.isChecked = true
+                            } else if (button != null && it.id == button) {
+                                it.isChecked = true
                             }
                         }
                     }
                 }
-            } ?: kotlin.run {
-                rgGroup.forEach {
-                    if (it is RadioButton) {
-                        it.isChecked = false
-                    }
-                }
+            } else {
+                rgGroup.clearCheck()
             }
         }
     }
 
-    private fun getViewByTag(tag: String): View? {
+    private fun getViewByTag(tag: Any): View? {
         return parentLayout.findViewWithTag(tag)
     }
 
@@ -1703,6 +1812,15 @@ class FormGenerator(
             return
         }
         getDeepChildOffset(mainParent, parentGroup.parent, parentGroup, accumulatedOffset)
+    }
+
+
+    private fun changeRadioButtonStyle(button: RadioButton, isChecked: Boolean) {
+        if (isChecked) {
+            button.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+        } else {
+            button.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
+        }
     }
 
 }

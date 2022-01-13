@@ -78,7 +78,7 @@ object DefinedParams {
     const val UpperLimitSystolic = 140
     const val UpperLimitDiastolic = 90
     const val MaxHourLimit = 12
-    const val MaxMinutesLimit = 90
+    const val MaxMinutesLimit = 59
 
     const val BloodGlucoseID = "blood_glucose"
     const val lastMealTime = "last_meal_time"
@@ -113,4 +113,6 @@ object DefinedParams {
     const val Today = "Today"
     const val Yesterday = "Yesterday"
     const val Phone_Number = "phone_number"
+    const val DoorToDoor = "Door to Door"
+    const val Camp = "camp"
 }

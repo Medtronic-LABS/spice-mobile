@@ -175,7 +175,8 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 category,
                 category_type,
                 site_name,
-                site_id
+                site_id,
+                category_display_type
             )
         }
         var isReferred = false

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.IntentConstants.IntentSelectedSite
 import com.mdtlabs.ncd.databinding.ActivityScreeningAccountSiteChangeBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -29,15 +30,20 @@ class ScreeningAccountSiteChangeActivity : BaseActivity(),SiteChangeListener {
         super.onCreate(savedInstanceState)
         binding = ActivityScreeningAccountSiteChangeBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.choose_site))
+        getIntentValues()
         initializeView()
         attachObserver()
+    }
+
+    private fun getIntentValues() {
+        viewModel.SelectedSite = intent.getStringExtra(IntentSelectedSite)
     }
 
     private fun initializeView() {
         binding.rvAccountSiteList.layoutManager =
             LinearLayoutManager(binding.rvAccountSiteList.context)
         binding.rvAccountSiteList.itemAnimator = DefaultItemAnimator()
-        binding.rvAccountSiteList.adapter = ScreeningAccountSiteAdapter(ArrayList(),this)
+        binding.rvAccountSiteList.adapter = ScreeningAccountSiteAdapter(ArrayList(),this,viewModel.SelectedSite)
     }
 
     private fun attachObserver() {
@@ -60,7 +66,11 @@ class ScreeningAccountSiteChangeActivity : BaseActivity(),SiteChangeListener {
     }
 
     private fun handleSuccess(data: ArrayList<SiteEntity>) {
-        binding.rvAccountSiteList.adapter = ScreeningAccountSiteAdapter(data, this)
+        binding.rvAccountSiteList.adapter = ScreeningAccountSiteAdapter(
+            data,
+            this,
+            viewModel.SelectedSite
+        )
     }
 
     override fun onSiteChange(siteEntity: SiteEntity) {
