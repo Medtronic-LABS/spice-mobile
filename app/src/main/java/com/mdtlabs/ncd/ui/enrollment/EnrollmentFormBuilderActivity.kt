@@ -77,14 +77,14 @@ class EnrollmentFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
-
+       startActivity(Intent(this@EnrollmentFormBuilderActivity,EnrollAssessmentActivity::class.java))
     }
 
     override fun fieldAction(id: String) {
 
     }
 
-    override fun onBpInstructionClicked(informationList: ArrayList<String>) {
+    override fun onBPInstructionClicked(informationList: ArrayList<String>) {
 
     }
 }

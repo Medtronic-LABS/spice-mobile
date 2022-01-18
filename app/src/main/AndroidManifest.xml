@@ -32,6 +32,8 @@
         <activity android:name=".ui.BaseActivity" />
         <activity android:name=".ui.boarding.ResourceLoadingScreen" />
         <activity android:name=".ui.formsupport.SpinnerSelectionActivity" />
+        <activity android:name=".ui.enrollment.EnrollmentFormBuilderActivity" />
+        <activity android:name=".ui.enrollment.EnrollAssessmentActivity" />
         <activity
             android:name=".ui.screening.ScreeningFormBuilderActivity"
             android:configChanges="orientation|screenSize|keyboardHidden" />

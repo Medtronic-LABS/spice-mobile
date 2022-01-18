@@ -29,6 +29,7 @@ object DefinedParams {
 
     const val Screening = "screening"
     const val Enrolment = "enrolment"
+    const val Assessment = "assessment"
 
     // Risk Calculation factors
     const val Height = "height"
