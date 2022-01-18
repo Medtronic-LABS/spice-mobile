@@ -3,6 +3,7 @@ package com.mdtlabs.ncd.common
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.data.model.ErrorResponse
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
 import java.text.DecimalFormat
@@ -13,7 +14,7 @@ object StringConverter {
 
     val decimalFormat = DecimalFormat("###.#")
 
-    fun convertGivenStringToMap(data: String): Map<String, Any>? {
+    fun convertStringToMap(data: String): Map<String, Any>? {
         return try {
             val gson = Gson()
             val type: Type = object : TypeToken<Map<String, Any>>() {}.type
@@ -58,5 +59,11 @@ object StringConverter {
             }
             else -> score.toString()
         }
+    }
+
+    fun convertSiteModelToMap(map: SiteEntity): Map<String,Any>? {
+        val gson = Gson()
+        val json = gson.toJson(map)
+        return convertStringToMap(json)
     }
 }

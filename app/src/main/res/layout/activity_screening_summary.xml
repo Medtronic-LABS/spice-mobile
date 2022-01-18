@@ -48,21 +48,13 @@
                 android:textColor="@color/charcoal_grey"
                 android:textSize="@dimen/_14ssp" />
 
-
-            <androidx.appcompat.widget.AppCompatTextView
+            <androidx.appcompat.widget.AppCompatSpinner
                 android:id="@+id/etSiteChange"
+                style="@style/Form_Spinner_Style"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="@dimen/_8sdp"
-                android:background="@drawable/edittext_background"
-                android:fontFamily="@font/inter_regular"
-                android:hint="@string/please_select"
-                android:padding="@dimen/_8sdp"
-                android:textColor="@color/navy_blue"
-                android:textColorHint="@color/edittext_stroke"
-                android:textSize="@dimen/_16ssp"
-                app:drawableEndCompat="@drawable/ic_spinner_arrow_down" />
-
+                android:minHeight="@dimen/_40sdp" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 

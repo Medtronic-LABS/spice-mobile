@@ -11,6 +11,7 @@ import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -35,6 +36,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var siteDetail: SiteDetails? = null
     var screeningEntityRowId: Long? = null
     var foregroundOnlyLocationServiceBound = false
+    var accountSiteListLiveData = MutableLiveData<Resource<ArrayList<SiteEntity>>>()
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -123,6 +125,19 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
             } catch (e: Exception) {
                 e.printStackTrace()
                 screeningEntity.postError()
+            }
+        }
+    }
+
+    fun fetchAccountSiteList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            accountSiteListLiveData.postLoading()
+            try {
+                val accountSiteList = screeningRepository.getAccountSiteList(SecuredPreference.getUserId())
+                val siteList = Resource(ResourceState.SUCCESS, ArrayList(accountSiteList))
+                accountSiteListLiveData.postValue(siteList)
+            } catch (e: Exception) {
+                accountSiteListLiveData.postValue(Resource(ResourceState.ERROR))
             }
         }
     }

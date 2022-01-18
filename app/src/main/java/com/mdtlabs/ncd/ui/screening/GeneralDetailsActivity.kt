@@ -1,19 +1,18 @@
 package com.mdtlabs.ncd.ui.screening
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.AdapterView
 import android.widget.RadioGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
-import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.CustomSpinnerAdapter
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
-import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -25,6 +24,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     RadioGroup.OnCheckedChangeListener {
 
     private lateinit var binding: ActivityGeneralDetailsBinding
+    private var adapter: CustomSpinnerAdapter? = null
 
     private val viewModel: GeneralDetailsViewModel by viewModels()
 
@@ -37,6 +37,29 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             isHomeVisible = true,
             callbackHome = { handleHomeClick() })
         init()
+        setListeners()
+        attachObserver()
+    }
+
+    private fun setListeners() {
+
+        binding.etSiteChange.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                adapterView: AdapterView<*>?,
+                view: View?,
+                pos: Int,
+                itemId: Long
+            ) {
+                adapter?.getData(pos)?.let {
+                    processSiteSelection(it)
+                }
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {
+
+            }
+
+        }
     }
 
     /**
@@ -45,19 +68,12 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     private fun init() {
         binding.tvTitleCategory.markMandatory()
         binding.tvTitleType.markMandatory()
-        binding.etSiteChange.setOnClickListener(this)
         binding.btnNext.setOnClickListener(this)
         binding.rgCategoryRow1.setOnCheckedChangeListener(this)
         binding.rgCategoryRow2.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
         binding.rbClinic.isChecked = true
-        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-            binding.etSiteChange.text = siteEntity.name
-            viewModel.siteDetail.site_id = siteEntity.id
-            viewModel.siteDetail.site_name = siteEntity.name
-            viewModel.siteDetail.tenant_id = siteEntity.tenantId
-        }
-        attachObserver()
+        viewModel.fetchAccountSiteList()
     }
 
     private fun attachObserver() {
@@ -81,6 +97,38 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 }
             }
         })
+
+        viewModel.accountSiteListLiveData.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val list = ArrayList<Map<String, Any>>()
+                    resourceState.data?.forEach { site ->
+                        StringConverter.convertSiteModelToMap(site)?.let {
+                            list.add(it)
+                        }
+                    }
+                    adapter = CustomSpinnerAdapter(this)
+                    adapter?.setData(list)
+                    binding.etSiteChange.adapter = adapter
+
+                    SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+
+                        val index =
+                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == siteEntity.id }
+                        if (index >= 0) {
+                            binding.etSiteChange.setSelection(index)
+                        }
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        })
     }
 
     override fun onClick(view: View?) {
@@ -88,11 +136,6 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.btnNext -> {
                 binding.btnNext.isEnabled = false
                 viewModel.saveChosenSiteDetails()
-            }
-            R.id.etSiteChange -> {
-                val intent = Intent(this, ScreeningAccountSiteChangeActivity::class.java)
-                intent.putExtra(IntentConstants.IntentSelectedSite, viewModel.siteDetail.site_id)
-                resultLauncher.launch(intent)
             }
         }
     }
@@ -160,8 +203,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                         viewModel.siteDetail.category_type = DefinedParams.DoorToDoor
                     }
                     else -> {
-                        binding.rbCamp.typeface = ResourcesCompat.getFont(this,R.font.inter_regular)
-                        binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this,R.font.inter_regular)
+                        binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                        binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
                         viewModel.siteDetail.category_display_type = null
                         viewModel.siteDetail.category_type = null
                     }
@@ -227,25 +270,15 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         super.onBackPressed()
     }
 
-    private var resultLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val data: Intent? = result.data
-                data?.let { resultIntent ->
-                    processSiteSelection(resultIntent)
-                }
-            }
-        }
+    private fun processSiteSelection(map: Map<String, Any>) {
 
-    private fun processSiteSelection(resultIntent: Intent) {
-        val siteModel: SiteEntity? =
-            resultIntent.getSerializableExtra(IntentConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
-        siteModel ?: return
-        siteModel.apply {
-            binding.etSiteChange.text = name
-            viewModel.siteDetail.site_name = name
-            viewModel.siteDetail.site_id = id
-            viewModel.siteDetail.tenant_id = tenantId
+        map.let {
+            viewModel.siteDetail.site_name =
+                if (it.containsKey(DefinedParams.NAME)) it.get(DefinedParams.NAME) as String else ""
+            viewModel.siteDetail.site_id =
+                if (it.containsKey(DefinedParams.ID)) it.get(DefinedParams.ID) as String else ""
+            viewModel.siteDetail.tenant_id =
+                if (it.containsKey(DefinedParams.TenantId)) it.get(DefinedParams.TenantId) as String else ""
         }
     }
 

@@ -156,7 +156,7 @@ class UploadForegroundService : Service() {
             if (index < size) {
                 get(index).apply {
                     val generalData: Map<String, Any>? =
-                        StringConverter.convertGivenStringToMap(generalDetails)
+                        StringConverter.convertStringToMap(generalDetails)
                     val rootJson: JsonObject? = JsonParser().parse(screeningDetails).asJsonObject
                     rootJson?.let {
                         if (generalData != null) {

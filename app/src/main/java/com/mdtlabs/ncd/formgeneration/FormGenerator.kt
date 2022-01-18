@@ -32,6 +32,7 @@ import com.mdtlabs.ncd.appextensions.dp
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.appextensions.textSizeSsp
+import com.mdtlabs.ncd.common.CustomSpinnerAdapter
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_ITEMS
@@ -65,7 +66,6 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
-import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
@@ -120,7 +120,7 @@ class FormGenerator(
                 VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
                 VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
                 VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
-                VIEW_TYPE_FORM_SPINNER -> createSpinner(serverViewModel)
+                VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
                 VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
                 VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
                 VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
@@ -1012,6 +1012,82 @@ class FormGenerator(
             val map = resultHashMap[id] as HashMap<String, Any>
             if (map.containsKey(DefinedParams.DateOfBirth))
                 map.remove(DefinedParams.DateOfBirth)
+        }
+    }
+
+    private fun createCustomSpinner(serverViewModel: FormLayout) {
+        val binding = CustomSpinnerBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.etUserInput.tag = id
+            binding.tvTitle.tag = id + titleSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvTitle.text = title
+            hint?.let {
+//                binding.etUserInput.hint = it
+            }
+            val dropDownList = ArrayList<Map<String, Any>>()
+            dropDownList.add(hashMapOf<String, Any>(DefinedParams.NAME to "--Select--", DefinedParams.ID to "-1"))
+            if (isMandatory) {
+                binding.tvTitle.markMandatory()
+            }
+
+            val adapter = CustomSpinnerAdapter(context)
+
+            optionsList?.let { list ->
+                if (list.isNotEmpty()) {
+                    dropDownList.addAll(list)
+                    adapter.setData(dropDownList)
+                    binding.etUserInput.adapter = adapter
+                }
+            }
+
+            binding.etUserInput.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(
+                        adapterView: AdapterView<*>?,
+                        view: View?,
+                        pos: Int,
+                        itemId: Long
+                    ) {
+                        val selectedItem = adapter.getData(position = pos)
+                        selectedItem?.let {
+                            val selectedId = it[DefinedParams.id]
+                            if ((selectedId is String && selectedId == "-1")) {
+                                if (resultHashMap.containsKey(id))
+                                    resultHashMap.remove(id)
+                            } else
+                                resultHashMap[id] =
+                                    it[DefinedParams.id] as Any
+                        }
+                    }
+
+                    override fun onNothingSelected(p0: AdapterView<*>?) {
+                    }
+
+                }
+
+            defaultValue?.let { value ->
+                val selectedMapIndex =
+                    optionsList?.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
+                        ?: -1
+
+                if (selectedMapIndex >= 0) {
+                    val selectedMap = optionsList?.get(selectedMapIndex)
+                    selectedMap?.let { _ ->
+                        if (selectedMap.isNotEmpty()) {
+                            binding.etUserInput.setSelection(selectedMapIndex)
+                            resultHashMap[id] = value
+                        }
+                    }
+                }
+            }
+
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
