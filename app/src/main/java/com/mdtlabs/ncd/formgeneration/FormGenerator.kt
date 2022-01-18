@@ -112,6 +112,7 @@ class FormGenerator(
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
     private var focusNeeded: View? = null
+    private var validatedNationalId = ""
 
     fun populateViews(serverData: List<FormLayout>) {
         this.serverData = serverData
@@ -1273,10 +1274,11 @@ class FormGenerator(
                 binding.ivConfirm.visibility = View.VISIBLE
                 binding.ivConfirm.setOnClickListener { _ ->
                     binding.etUserInput.text?.toString()?.let {
-                        if (it.isNotEmpty())
-                        {
-                            binding.ivConfirm.isEnabled = false
-                            listener.fieldAction(id, it)
+                        if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
+                            if (validatedNationalId == it)
+                                binding.ivConfirm.isEnabled = false
+                            else
+                                listener.fieldAction(id, it)
                         }
                     }
                 }
@@ -1339,9 +1341,13 @@ class FormGenerator(
                     editTable.isNullOrEmpty() -> {
                         resultHashMap.remove(id)
                         setConditionalVisibility(serverViewModel, null)
+                        if (id.equals(DefinedParams.National_Id, true))
+                            binding.ivConfirm.isEnabled = true
                     }
                     else -> {
-
+                        if (id.equals(DefinedParams.National_Id, true)) {
+                            binding.ivConfirm.isEnabled = validatedNationalId != editTable.toString()
+                        }
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
                                 DefinedParams.Weight,
                                 ignoreCase = true
@@ -1857,7 +1863,196 @@ class FormGenerator(
         isSuccess: Boolean = true,
         errorText: String? = null
     ) {
+        if (!isSuccess) {
+            val editTextView = getViewByTag(DefinedParams.National_Id)
+            validatedNationalId =
+                editTextView?.let { (it as AppCompatEditText).text.toString() } ?: ""
+            resetChildViews(parentLayout)
+            errorText?.let {
+                editTextView?.let { (it as AppCompatEditText).setText(validatedNationalId) }
+                getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
+                    ivConfirm.isEnabled = false
+                }
 
+                getViewByTag(DefinedParams.National_Id + errorSuffix)?.let { tvError ->
+                    (tvError as TextView).apply {
+                        text = errorText
+                        visibility = View.VISIBLE
+                    }
+                }
+            }
+            return
+        }
+
+        screeningDetails?.let { screening ->
+            getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
+                ivConfirm.isEnabled = false
+                getViewByTag(DefinedParams.National_Id + errorSuffix)?.let {
+                    (it as TextView).apply {
+                        text = ""
+                        visibility = View.GONE
+                    }
+                }
+            }
+
+            screening.national_id?.let {
+                validatedNationalId = it
+            }
+
+            screening.first_name?.let { prefillText ->
+                getViewByTag(DefinedParams.First_Name)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.middle_name?.let { prefillText ->
+                getViewByTag(DefinedParams.Middle_Name)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.last_name?.let { prefillText ->
+                getViewByTag(DefinedParams.Last_Name)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.phone_number?.let { prefillText ->
+                getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.landmark?.let { prefillText ->
+                getViewByTag(DefinedParams.Landmark)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.gender?.let { prefillOption ->
+                getViewByTag(DefinedParams.Gender)?.let { viewRBGrp ->
+                    viewRBGrp as RadioGroup
+                    viewRBGrp.children.iterator().forEach { radioBtn ->
+                        radioBtn as RadioButton
+                        if (radioBtn.text.toString().equals(prefillOption, ignoreCase = true)) {
+                            radioBtn.isChecked = true
+                            return@forEach
+                        }
+                    }
+                }
+            }
+
+            serverData?.forEach { data ->
+                data?.let {
+                    when (data.id) {
+                        DefinedParams.Country -> {
+                            val selectedMap =
+                                data.optionsList?.find {
+                                    it.containsKey(DefinedParams.id)
+                                            && it[DefinedParams.id] != null
+                                            && it[DefinedParams.id] == screening.country
+                                }
+                            selectedMap?.let { _ ->
+                                if (selectedMap.containsKey(DefinedParams.NAME)) {
+                                    getViewByTag(DefinedParams.Country)?.let {
+                                        it as AppCompatTextView
+                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
+                                        resultHashMap[DefinedParams.Country] =
+                                            screening.country ?: ""
+                                    }
+                                }
+                            }
+                        }
+
+                        DefinedParams.County -> {
+                            val selectedMap =
+                                data.optionsList?.find {
+                                    it.containsKey(DefinedParams.id)
+                                            && it[DefinedParams.id] != null
+                                            && it[DefinedParams.id] == screening.county
+                                }
+                            selectedMap?.let { _ ->
+                                if (selectedMap.containsKey(DefinedParams.NAME)) {
+                                    getViewByTag(DefinedParams.County)?.let {
+                                        it as AppCompatTextView
+                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
+                                        resultHashMap[DefinedParams.County] = screening.county ?: ""
+                                    }
+                                }
+                            }
+                        }
+
+                        DefinedParams.Sub_County -> {
+                            val selectedMap =
+                                data.optionsList?.find {
+                                    it.containsKey(DefinedParams.id)
+                                            && it[DefinedParams.id] != null
+                                            && it[DefinedParams.id] == screening.sub_county
+                                }
+                            selectedMap?.let { _ ->
+                                if (selectedMap.containsKey(DefinedParams.NAME)) {
+                                    getViewByTag(DefinedParams.Sub_County)?.let {
+                                        it as AppCompatTextView
+                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
+                                        resultHashMap[DefinedParams.Sub_County] =
+                                            screening.sub_county ?: ""
+                                    }
+                                }
+                            }
+                        }
+
+                        DefinedParams.Phone_Number_Category -> {
+                            val selectedMap =
+                                data.optionsList?.find {
+                                    it.containsKey(DefinedParams.id)
+                                            && it[DefinedParams.id] != null
+                                            && it[DefinedParams.id] == screening.phone_number_category
+                                }
+                            selectedMap?.let { _ ->
+                                if (selectedMap.containsKey(DefinedParams.NAME)) {
+                                    getViewByTag(DefinedParams.Phone_Number_Category)?.let {
+                                        it as AppCompatTextView
+                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
+                                        resultHashMap[DefinedParams.Phone_Number_Category] =
+                                            screening.phone_number_category ?: ""
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            screening.date_of_birth?.let { dob ->
+                val prefillText = DateUtils.convertDateToString(dob)
+                isDOBNeedToChange = false
+                getViewByTag(DefinedParams.Age.lowercase())?.let {
+                    (it as TextView).text = prefillText
+                }
+                addOrUpdateDOB(
+                    DefinedParams.Age.lowercase(),
+                    DateUtils.getDateStringInFormat(prefillText)
+                )
+            } ?: run {
+                removeDOB(DefinedParams.Age.lowercase())
+                isDOBNeedToChange = true
+            }
+
+            screening.age?.let { ageInYears ->
+                getViewByTag(R.id.etAgeInYears)?.let {
+                    (it as EditText).setText(ageInYears.toString())
+                }
+            } ?: run {
+                getViewByTag(R.id.etAgeInYears)?.let {
+                    (it as EditText).setText("")
+                }
+            }
+        }
     }
 
     private fun changeRadioButtonStyle(button: RadioButton, isChecked: Boolean) {

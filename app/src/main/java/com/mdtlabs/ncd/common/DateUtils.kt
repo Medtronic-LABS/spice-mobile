@@ -26,6 +26,24 @@ object DateUtils {
         )
         return format.format(date)
     }
+    fun getDateStringInFormat(input: String?): String {
+        try {
+            input?.let {
+                if (it.isNotEmpty()) {
+                    val inputFormat = SimpleDateFormat("dd/MM/yy", Locale.ENGLISH)
+                    val date = inputFormat.parse(it)
+                    date?.let {
+                        val outputFormat =
+                            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZZZ", Locale.ENGLISH)
+                        return outputFormat.format(date)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return ""
+    }
 
     fun formatStringToDate(dateString: String): Date? {
         val defaultFormat = getDatePatternDDMMYY()

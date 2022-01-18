@@ -14,6 +14,7 @@
         tools:ignore="RtlSymmetry" />
 
     <LinearLayout
+        android:id="@+id/llEditText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginVertical="@dimen/_8sdp"
@@ -59,7 +60,7 @@
             android:visibility="gone"
             android:layout_height="match_parent"
             android:src="@drawable/ic_tick_mark_24"
-            android:background="@drawable/check_button_drawable"/>
+            android:background="@drawable/edit_text_action_selector"/>
 
         </LinearLayout>
 
