@@ -22,6 +22,7 @@ import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import com.mdtlabs.ncd.ui.assessment.AssessmentActivity
 
 
 @AndroidEntryPoint
@@ -159,6 +160,10 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
             UIConstants.enrollmentUniqueID -> {
                 val intent = Intent(this, TermsAndConditionActivity::class.java)
                 intent.putExtra(IntentConstants.IntentEnrollment, true)
+                startActivity(intent)
+            }
+            UIConstants.AssessmentUniqueID -> {
+                val intent = Intent(this, AssessmentActivity::class.java)
                 startActivity(intent)
             }
         }
