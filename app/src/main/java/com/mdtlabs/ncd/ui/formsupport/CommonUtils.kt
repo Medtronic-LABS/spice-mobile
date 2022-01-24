@@ -111,6 +111,10 @@ object CommonUtils {
                 map.remove(DefinedParams.lastMealTime)
                 map[DefinedParams.lastMealTime] = calendar.timeInMillis
             }
+            else
+            {
+                map.remove(DefinedParams.lastMealTime)
+            }
         }
     }
 

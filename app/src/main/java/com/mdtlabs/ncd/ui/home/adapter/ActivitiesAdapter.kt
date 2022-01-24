@@ -3,6 +3,7 @@ package com.mdtlabs.ncd.ui.home.adapter
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -36,12 +37,17 @@ class ActivitiesAdapter(
     override fun onBindViewHolder(holder: ActivitiesViewHolder, position: Int) {
         val model = roleBasedActivitiesList[position]
         holder.binding.tvTitle.text = model.name
-        holder.binding.ivActivity.setImageDrawable(
-            getResourceActivityId(
-                model.menuId,
-                holder.context
-            )
+        val imageModel = getResourceActivityId(
+            model.menuId,
+            holder.context
         )
+        if (imageModel == null){
+            holder.binding.ivActivity.visibility = View.INVISIBLE
+        }else{
+            holder.binding.ivActivity.visibility = View.VISIBLE
+            holder.binding.ivActivity.setImageDrawable(imageModel)
+        }
+
         holder.binding.root.setOnClickListener {
             listener.onMenuSelected(model.menuId)
         }

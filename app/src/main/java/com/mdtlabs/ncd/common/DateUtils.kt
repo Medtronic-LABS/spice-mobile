@@ -4,7 +4,8 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object DateUtils {
-    const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
+    private const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
+    private const val DATE_FORMAT_ddMMyy = "dd/MM/yy"
 
     fun getAgeInYears(date: String): Int? {
         try {
@@ -78,11 +79,11 @@ object DateUtils {
     }
 
     fun formatStringToDate(dateString: String): Date? {
-        val defaultFormat = getDatePattern()
+        val defaultFormat = getDatePatternDDMMYY()
         return defaultFormat.parse(dateString)
     }
 
-    fun getDatePattern() = SimpleDateFormat(DATE_FORMAT_ddMMyyyy, Locale.ENGLISH)
+    fun getDatePatternDDMMYY() = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
 
     fun getYearMonthAndDate(dateString: String): Triple<Int?, Int?, Int?> {
         try {
@@ -97,4 +98,6 @@ object DateUtils {
         }
         return Triple(null, null, null)
     }
+
+    fun getDatePatternDDMMYYYY() = SimpleDateFormat(DATE_FORMAT_ddMMyyyy, Locale.ENGLISH)
 }

@@ -278,7 +278,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun updatePatientScreening() {
-        val id = 1
+        val id = viewModel.screeningEntityRowId
         viewModel.getSavedSiteDetail()?.let { siteDetail ->
             viewModel.updatePatientScreeningInformation(id, siteDetail)
         }

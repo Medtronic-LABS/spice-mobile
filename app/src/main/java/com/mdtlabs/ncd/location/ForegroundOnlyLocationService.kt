@@ -192,9 +192,11 @@ class ForegroundOnlyLocationService : Service() {
     * Generates a BIG_TEXT_STYLE Notification that represent latest location.
     */
     private fun generateNotification(location: Location?): Notification {
-        val mainNotificationText = location?.toText() ?: getString(R.string.no_location_text)
+        var  notificationText = getString(R.string.ncd_access_location)
+        if (location?.toText().isNullOrEmpty()){
+            notificationText = getString(R.string.no_location_text)
+        }
         val titleText = getString(R.string.app_name)
-
         //  Create Notification Channel for O+ and beyond devices (26+).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
@@ -205,11 +207,12 @@ class ForegroundOnlyLocationService : Service() {
             // Adds NotificationChannel to system. Attempting to create an
             // existing notification channel with its original values performs
             // no operation, so it's safe to perform the below sequence.
+            notificationChannel.setSound(null,null)
             notificationManager.createNotificationChannel(notificationChannel)
         }
         // Build the BIG_TEXT_STYLE.
         val bigTextStyle = NotificationCompat.BigTextStyle()
-            .bigText(mainNotificationText)
+            .bigText(notificationText)
             .setBigContentTitle(titleText)
 
         // Build and issue the notification.
@@ -219,10 +222,11 @@ class ForegroundOnlyLocationService : Service() {
         return notificationCompatBuilder
             .setStyle(bigTextStyle)
             .setContentTitle(titleText)
-            .setContentText(mainNotificationText)
+            .setContentText(notificationText)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setOngoing(true)
+            .setSound(null)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
 

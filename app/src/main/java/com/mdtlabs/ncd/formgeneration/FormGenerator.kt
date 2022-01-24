@@ -227,47 +227,79 @@ class FormGenerator(
             }
 
             binding.rbToday.setOnCheckedChangeListener { _, isChecked ->
+                Timber.d("====>today $isChecked")
                 changeRadioButtonStyle(binding.rbToday, isChecked)
                 changeRadioButtonStyle(binding.rbYesterday, false)
-                if (isChecked)
+                if (isChecked) {
                     storeTimeValue(
                         DefinedParams.Last_Meal_Date,
                         DefinedParams.Today,
                         serverViewModel.id
                     )
+                } else {
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        null,
+                        serverViewModel.id
+                    )
+                }
             }
 
             binding.rbYesterday.setOnCheckedChangeListener { _, isChecked ->
+                Timber.d("====>yesterday $isChecked")
                 changeRadioButtonStyle(binding.rbToday, false)
                 changeRadioButtonStyle(binding.rbYesterday, isChecked)
-                if (isChecked)
+                if (isChecked) {
                     storeTimeValue(
                         DefinedParams.Last_Meal_Date,
                         DefinedParams.Yesterday,
                         serverViewModel.id
                     )
+                } else {
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        null,
+                        serverViewModel.id
+                    )
+                }
             }
 
             binding.amBtn.setOnCheckedChangeListener { _, isChecked ->
+                Timber.d("====>AM$isChecked")
                 changeRadioButtonStyle(binding.amBtn, isChecked)
                 changeRadioButtonStyle(binding.pmBtn, false)
-                if (isChecked)
+                if (isChecked) {
                     storeTimeValue(
                         DefinedParams.AM_PM,
                         DefinedParams.AM,
                         serverViewModel.id
                     )
+                } else {
+                    storeTimeValue(
+                        DefinedParams.AM_PM,
+                        null,
+                        serverViewModel.id
+                    )
+                }
             }
 
             binding.pmBtn.setOnCheckedChangeListener { _, isChecked ->
+                Timber.d("====>PM $isChecked")
                 changeRadioButtonStyle(binding.amBtn, false)
                 changeRadioButtonStyle(binding.pmBtn, isChecked)
-                if (isChecked)
+                if (isChecked) {
                     storeTimeValue(
                         DefinedParams.AM_PM,
                         DefinedParams.PM,
                         serverViewModel.id
                     )
+                } else {
+                    storeTimeValue(
+                        DefinedParams.AM_PM,
+                        null,
+                        serverViewModel.id
+                    )
+                }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
@@ -279,13 +311,13 @@ class FormGenerator(
 
     private fun storeTimeValue(key: String, value: String?, id: String) {
         if (resultHashMap.containsKey(id)) {
-            if (value != null) {
+            if (!value.isNullOrEmpty()) {
                 (resultHashMap[id] as HashMap<String, String>)[key] = value
             } else {
                 (resultHashMap[id] as HashMap<String, String>).remove(key)
             }
         } else {
-            if (value != null) {
+            if (!value.isNullOrEmpty()) {
                 val map = HashMap<String, String>()
                 map[key] = value
                 resultHashMap[id] = map
@@ -603,6 +635,7 @@ class FormGenerator(
                                     requestFocusView(serverViewModel)
                                 }
                             } else {
+                                resetTimeViewResultMap()
                                 hideValidationField(serverViewModel)
                             }
                         }
@@ -737,6 +770,12 @@ class FormGenerator(
             }
         }
         return isValid
+    }
+
+    private fun resetTimeViewResultMap(){
+        if (resultHashMap.containsKey(DefinedParams.lastMealTime)) {
+            resultHashMap.remove(DefinedParams.lastMealTime)
+        }
     }
 
     private fun requestFocusView(serverViewModel: FormLayout, message: String? = null) {
@@ -969,13 +1008,14 @@ class FormGenerator(
             binding.etAgeInYears.addTextChangedListener { age ->
                 if (isDOBNeedToChange) {
                     binding.etDateOfBirth.text = ""
+                    removeDOB(id)
                 }
                 isDOBNeedToChange = true
                 if (age.isNullOrEmpty()) {
                     removeMapValue(id)
                     setConditionalVisibility(serverViewModel, null)
                 } else {
-                    addOrUpdateMapValue(id, age.toString(), binding.etDateOfBirth.text.toString())
+                    addOrUpdateAgeValue(id, age.toString())
                     setConditionalVisibility(serverViewModel, age.toString())
                 }
             }
@@ -1011,16 +1051,34 @@ class FormGenerator(
         }
     }
 
-    private fun addOrUpdateMapValue(id: String, age: String, dateOfBirth: String) {
+    private fun addOrUpdateAgeValue(id: String, age: String) {
         if (resultHashMap.containsKey(id)) {
             val map = resultHashMap[id] as HashMap<String, Any>
             map[DefinedParams.Age] = if (age.isNotEmpty()) age.toInt() else 0
-            map[DefinedParams.DateOfBirth] = DateUtils.getDateStringInFormat(dateOfBirth)
         } else {
             val map = HashMap<String, Any>()
             map[DefinedParams.Age] = if (age.isNotEmpty()) age.toInt() else 0
-            map[DefinedParams.DateOfBirth] = DateUtils.getDateStringInFormat(dateOfBirth)
             resultHashMap[id] = map
+        }
+    }
+
+    private fun addOrUpdateDOB(id: String, dateOfBirth: String) {
+        if (resultHashMap.containsKey(id)) {
+            val map = resultHashMap[id] as HashMap<String, Any>
+            map[DefinedParams.DateOfBirth] = dateOfBirth
+        } else {
+            val map = HashMap<String, Any>()
+            map[DefinedParams.DateOfBirth] = dateOfBirth
+            resultHashMap[id] = map
+        }
+    }
+
+
+    private fun removeDOB(id: String) {
+        if (resultHashMap.containsKey(id)) {
+            val map = resultHashMap[id] as HashMap<String, Any>
+            if (map.containsKey(DefinedParams.DateOfBirth))
+                map.remove(DefinedParams.DateOfBirth)
         }
     }
 
@@ -1247,9 +1305,6 @@ class FormGenerator(
             maxLength?.let {
                 inputFilter.add(InputFilter.LengthFilter(it))
             }
-            /*blockedCharacterSet?.let {
-                inputFilter.add(BlockCertainCharacterFilter(it))
-            }*/
 
             if (inputFilter.isNotEmpty()) {
                 try {
@@ -1369,8 +1424,8 @@ class FormGenerator(
     ) {
         recursiveLoopChildren(rootLyt as ViewGroup, { view ->
             view?.apply {
-                if (resetValue && enabled != null && !enabled) {
-                    resetChildFormViewComponents(view)
+                if (resetValue) {
+                    resetChildFormViewComponents(view,enabled)
                 }
                 if (enabled == null) {
                     this.isEnabled = true
@@ -1379,7 +1434,7 @@ class FormGenerator(
                 this.isEnabled = enabled
             }
         }) { viewGroup ->
-            if (resetValue && enabled != null && !enabled) {
+            if (resetValue) {
                 resetChildFormViewGroupComponents(viewGroup)
             }
             viewGroup?.forEach { view ->
@@ -1506,7 +1561,7 @@ class FormGenerator(
         month: Int? = null,
         date: Int? = null
     ) {
-        val date = serverViewModel.run {
+        serverViewModel.run {
             showDatePicker(
                 context = context,
                 disableFutureDate = disableFutureDate ?: false,
@@ -1515,15 +1570,15 @@ class FormGenerator(
                 year, month, date
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
-                val date = DateUtils.formatStringToDate(stringDate)
-                date?.let {
+                val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
+                parsedDate?.let {
                     isDOBNeedToChange = false
-                    userInput.text = DateUtils.getDatePattern().format(it)
+                    userInput.text = DateUtils.getDatePatternDDMMYY().format(it)
                     ageView?.setText(getAge(stringDate))
+                    addOrUpdateDOB(id, DateUtils.getDateString(parsedDate.time))
                 }
             }
         }
-        Timber.i("Date $date")
     }
 
     @SuppressWarnings("unchecked")
@@ -1627,14 +1682,14 @@ class FormGenerator(
         }
     }
 
-    private fun resetChildFormViewComponents(view: View?) {
+    private fun resetChildFormViewComponents(view: View?, enabled: Boolean? = null) {
         view?.apply {
             val model = serverData?.find { it?.id == tag }
             when (model?.viewType) {
                 VIEW_TYPE_FORM_DATEPICKER,
                 VIEW_TYPE_FORM_SPINNER,
                 VIEW_TYPE_FORM_EDITTEXT -> resetEditTextDatePicker(this, model)
-                VIEW_TYPE_TIME -> resetTimeView(this, model)
+                VIEW_TYPE_TIME -> resetTimeView(this, model,enabled)
                 VIEW_TYPE_FORM_AGE -> resetAgeView(this, model)
             }
         }
@@ -1647,7 +1702,7 @@ class FormGenerator(
         }
     }
 
-    private fun resetTimeView(view: View, model: FormLayout) {
+    private fun resetTimeView(view: View, model: FormLayout, enabled: Boolean?) {
         resetEditTextDatePicker(view, model)
         getViewByTag(R.id.etMinute)?.let {
             resetEditTextDatePicker(it, model)
@@ -1656,9 +1711,14 @@ class FormGenerator(
             resetRadioGroup(it, model)
         }
         getViewByTag(R.id.radioGrpDate)?.let {
-            resetRadioGroup(it, model, R.id.rbToday)
+            if (enabled!=null&&enabled){
+                resetRadioGroup(it, model, R.id.rbToday)
+            }else {
+                resetRadioGroup(it, model)
+            }
         }
     }
+
 
     private fun resetEditTextDatePicker(view: View, model: FormLayout) {
         if (view is EditText) {
