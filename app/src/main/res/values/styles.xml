@@ -185,7 +185,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="cardBackgroundColor">@color/white</item>
-        <item name="cardCornerRadius">@dimen/_8sdp</item>
+        <item name="cardCornerRadius">@dimen/_16sdp</item>
         <item name="cardElevation">@dimen/_4sdp</item>
         <item name="android:animateLayoutChanges">true</item>
     </style>
