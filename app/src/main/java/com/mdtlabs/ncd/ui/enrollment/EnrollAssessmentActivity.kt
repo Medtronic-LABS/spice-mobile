@@ -71,7 +71,7 @@ class EnrollAssessmentActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
-
+        startActivity(Intent(this, EnrollmentSummaryActivity::class.java))
     }
 
     override fun fieldAction(id: String) {
