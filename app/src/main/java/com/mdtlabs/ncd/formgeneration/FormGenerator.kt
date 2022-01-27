@@ -839,7 +839,7 @@ class FormGenerator(
                     }
                 }
 
-                if (it.diastolic!! < it.systolic!!) {
+                if (it.diastolic!! > it.systolic!!) {
                     return ValidationUIModel(
                         false,
                         getString(R.string.systolic_greater_than_diastolic)

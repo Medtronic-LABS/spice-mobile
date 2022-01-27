@@ -185,7 +185,7 @@
     <string name="patient_initial">Patient’s Initial</string>
     <string name="systolic_diastolic_min_validation">Systolic and Diastolic value should greater than %1$s</string>
     <string name="systolic_diastolic_max_validation">Systolic and Diastolic values should lesser than %1$s</string>
-    <string name="systolic_greater_than_diastolic">The diastolic value entered should always be greater than systolic value.</string>
+    <string name="systolic_greater_than_diastolic">The systolic value entered should always be greater than diastolic value.</string>
     <string name="pulse_min_validation">Pulse values should greater than %1$s</string>
     <string name="pulse_max_validation">Pulse values should lesser than %1$s</string>
     <string name="cvd_risk_level">CVD Risk Level</string>
