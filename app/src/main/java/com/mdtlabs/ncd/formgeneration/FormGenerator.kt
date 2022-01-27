@@ -336,14 +336,23 @@ class FormGenerator(
             binding.etDiastolicTwo.isEnabled = false
             binding.etPulseTwo.isEnabled = false
             binding.separatorRowTwo.isEnabled = false
-            val list = DefinedParams.getEmptyBPReading(2)
+            binding.tvSnoReadingThree.isEnabled = false
+            binding.etSystolicThree.isEnabled = false
+            binding.etDiastolicThree.isEnabled = false
+            binding.etPulseThree.isEnabled = false
+            binding.separatorRowThree.isEnabled = false
+            val list = DefinedParams.getEmptyBPReading(totalCount ?: 2)
             resultHashMap[id] = list
             binding.instructionsLayout.setOnClickListener {
                 instructions?.let {
                     listener.onBPInstructionClicked(it)
                 }
             }
-
+            if (list.size > 2) {
+                binding.bpReadingThree.visibility = View.VISIBLE
+            } else {
+                binding.bpReadingThree.visibility = View.GONE
+            }
 
             val inputFilter = arrayListOf<InputFilter>()
             maxLength?.let {
@@ -356,6 +365,9 @@ class FormGenerator(
                 binding.etSystolicTwo.filters = inputFilter.toTypedArray()
                 binding.etDiastolicTwo.filters = inputFilter.toTypedArray()
                 binding.etPulseTwo.filters = inputFilter.toTypedArray()
+                binding.etSystolicThree.filters = inputFilter.toTypedArray()
+                binding.etDiastolicThree.filters = inputFilter.toTypedArray()
+                binding.etPulseThree.filters = inputFilter.toTypedArray()
             }
 
             binding.etSystolicOne.addTextChangedListener {
@@ -376,6 +388,15 @@ class FormGenerator(
             }
             binding.etPulseTwo.addTextChangedListener {
                 checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+            }
+            binding.etSystolicThree.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+            }
+            binding.etDiastolicThree.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+            }
+            binding.etPulseThree.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
             }
 
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -414,6 +435,23 @@ class FormGenerator(
             val pulseReading = binding.etPulseTwo.text?.toString()
             if (list.size > 1) {
                 val model = list[1]
+                model.systolic = systolicReading?.toDoubleOrNull()
+                model.diastolic = diastolicReading?.toDoubleOrNull()
+                model.pulse = pulseReading?.toDoubleOrNull()
+            }
+            if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty() && !pulseReading.isNullOrEmpty()) {
+                binding.tvSnoReadingThree.isEnabled = true
+                binding.etSystolicThree.isEnabled = true
+                binding.etDiastolicThree.isEnabled = true
+                binding.etPulseThree.isEnabled = true
+                binding.separatorRowThree.isEnabled = true
+            }
+        } else if (text == getString(R.string.sno_3)) {
+            val systolicReading = binding.etSystolicThree.text?.toString()
+            val diastolicReading = binding.etDiastolicThree.text?.toString()
+            val pulseReading = binding.etPulseThree.text?.toString()
+            if (list.size > 2) {
+                val model = list[2]
                 model.systolic = systolicReading?.toDoubleOrNull()
                 model.diastolic = diastolicReading?.toDoubleOrNull()
                 model.pulse = pulseReading?.toDoubleOrNull()
