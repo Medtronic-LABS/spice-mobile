@@ -61,8 +61,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
         intent?.let {
             if (it.hasExtra(DefinedParams.ScreeningEntityId)) {
-                val rowId = it.getIntExtra(DefinedParams.ScreeningEntityId, -1)
-                if (rowId > 0) {
+                val rowId = it.getStringExtra(DefinedParams.ScreeningEntityId)
+                if (rowId !=null) {
                     viewModel.screeningEntityRowId = rowId
                 }
             }
@@ -153,7 +153,9 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun getScreeningEntityRecord() {
-        viewModel.getScreeningEntity(rowId = viewModel.screeningEntityRowId)
+        if (viewModel.screeningEntityRowId != null){
+            viewModel.getScreeningEntity(rowId = viewModel.screeningEntityRowId!!)
+        }
     }
 
     private fun calculateOtherMetrics(map: Map<String, Any>) {
@@ -279,8 +281,10 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun updatePatientScreening() {
         val id = viewModel.screeningEntityRowId
-        viewModel.getSavedSiteDetail()?.let { siteDetail ->
-            viewModel.updatePatientScreeningInformation(id, siteDetail)
+        id?.let {
+            viewModel.getSavedSiteDetail()?.let { siteDetail ->
+                viewModel.updatePatientScreeningInformation(id, siteDetail)
+            }
         }
     }
 

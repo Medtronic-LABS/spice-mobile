@@ -138,10 +138,8 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val rowID = resourceState.data?.toInt()
                     val intent = Intent(this, ScreeningSummaryActivity::class.java)
-                    intent.putExtra(DefinedParams.ScreeningEntityId, rowID)
-                    Timber.i("Activity = 1")
+                    intent.putExtra(DefinedParams.ScreeningEntityId, viewModel.screeningEntityRowId)
                     startActivity(intent)
                 }
             }
@@ -154,6 +152,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             resultHashMap[DefinedParams.Latitude] = location.latitude.toString()
             resultHashMap[DefinedParams.Longitude] = location.longitude.toString()
         }
+        viewModel.screeningEntityRowId = resultHashMap[DefinedParams.National_Id] as String?
         foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
         processValuesAndProceed(resultHashMap)
         hideLoading()
@@ -188,19 +187,12 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
         StringConverter.convertGivenMapToString(map)?.let {
             viewModel.getSavedSiteDetail()?.let { siteDetail ->
-                if (viewModel.screeningEntityRowId != -1) {
+                if (viewModel.screeningEntityRowId != null){
                     viewModel.savePatientScreeningInformation(
                         it,
                         siteDetail,
                         isReferred = isReferred,
-                        true
-                    )
-                } else {
-                    viewModel.savePatientScreeningInformation(
-                        it,
-                        siteDetail,
-                        isReferred = isReferred,
-                        isUpdate = false
+                        viewModel.screeningEntityRowId!!
                     )
                 }
             }
@@ -225,7 +217,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
 
     override fun fieldAction(id: String) {
-        if (id == DefinedParams.nationalId) {
+        if (id == DefinedParams.National_Id) {
             Timber.d("ScreeningFormBuilderActivity National id touched")
         }
     }

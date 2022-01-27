@@ -33,7 +33,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var screeningEntity = MutableLiveData<Resource<ScreeningEntity>>()
     var list = ArrayList<RiskClassificationModel>()
     var siteDetail: SiteDetails? = null
-    var screeningEntityRowId: Int = -1
+    var screeningEntityRowId: String? = null
     var foregroundOnlyLocationServiceBound = false
 
     fun fetchWorkFlow(formType: String) {
@@ -56,32 +56,22 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         screeningEntityRawString: String,
         generalDetail: String,
         isReferred: Boolean,
-        isUpdate: Boolean
+        nationalID: String
     ) {
 
         viewModelScope.launch(Dispatchers.IO)
         {
             screeningSaveResponse.postLoading()
             try {
-                val screeningEntity:ScreeningEntity
-                if (isUpdate){
-                    screeningEntity = ScreeningEntity(
-                        id = screeningEntityRowId,
-                        screeningDetails = screeningEntityRawString,
-                        generalDetails = generalDetail,
-                        userId = SecuredPreference.getUserId(),
-                        isReferred = isReferred
-                    )
-                }else{
-                   screeningEntity = ScreeningEntity(
-                        screeningDetails = screeningEntityRawString,
-                        generalDetails = generalDetail,
-                        userId = SecuredPreference.getUserId(),
-                        isReferred = isReferred
-                    )
-                }
+                val screeningEntity = ScreeningEntity(
+                    id = nationalID,
+                    screeningDetails = screeningEntityRawString,
+                    generalDetails = generalDetail,
+                    userId = SecuredPreference.getUserId(),
+                    isReferred = isReferred
+                )
                 val rowId = screeningRepository.savePatientScreeningInformation(screeningEntity)
-                screeningEntityRowId = rowId.toInt()
+                screeningEntityRowId = nationalID
                 screeningSaveResponse.postSuccess(rowId)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -90,7 +80,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun updatePatientScreeningInformation(id: Int, generalDetail: String) {
+    fun updatePatientScreeningInformation(id: String, generalDetail: String) {
         viewModelScope.launch(Dispatchers.IO) {
             screeningLiveDate.postLoading()
             try {
@@ -126,7 +116,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun getScreeningEntity(rowId: Int) {
+    fun getScreeningEntity(rowId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 screeningEntity.postLoading()

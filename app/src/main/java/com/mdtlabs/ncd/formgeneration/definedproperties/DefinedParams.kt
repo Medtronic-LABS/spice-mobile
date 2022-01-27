@@ -60,7 +60,6 @@ object DefinedParams {
 
     const val Ward = "Ward"
     const val Diagnosis = "Diagnosis"
-    const val nationalId = "nationalId"
     const val isMandatory = "isMandatory"
     const val id = "id"
 
@@ -116,4 +115,5 @@ object DefinedParams {
     const val Phone_Number = "phone_number"
     const val DoorToDoor = "Door to Door"
     const val Camp = "camp"
+    const val National_Id = "national_id"
 }
