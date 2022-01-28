@@ -4,7 +4,6 @@ import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.ui.enrollment.model.EnrollmentSummaryResponse
 import retrofit2.Response
 import javax.inject.Inject
-import kotlin.collections.HashMap
 
 class EnrollmentRepository @Inject constructor(private var apiHelper: ApiHelper) {
 
@@ -20,6 +19,16 @@ class EnrollmentRepository @Inject constructor(private var apiHelper: ApiHelper)
         detailsList["cvd_risk_level"] = "32 - High Risk"
         detailsList["average_bp"] = "120/80 mmHg"
 
-        return Response.success(EnrollmentSummaryResponse(detailsList))
+        val treatmentPlan = LinkedHashMap<String, Any>()
+        treatmentPlan["medical_review_frequency"] = "Every 3 months"
+        treatmentPlan["bp_check_frequency"] = "Every 2 weeks"
+        treatmentPlan["target_bp"] = "120/80 mmHg"
+        treatmentPlan["bg_check_frequency"] = "Every month"
+        treatmentPlan["mental_health_check_frequency"] = "Every 6 months"
+        treatmentPlan["hba1c_check_frequency"] = "Every month"
+        treatmentPlan["diabetic_foot_check_frequency"] = "Every month"
+        treatmentPlan["antenatal_frequency"] = "Every year"
+
+        return Response.success(EnrollmentSummaryResponse(detailsList,treatmentPlan))
     }
 }

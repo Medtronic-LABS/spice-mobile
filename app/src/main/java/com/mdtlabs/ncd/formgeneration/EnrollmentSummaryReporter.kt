@@ -19,11 +19,25 @@ class EnrollmentSummaryReporter(
     private val rootSuffix = "rootView"
     private val resultRootSuffix = "resultRootView"
     private val bioDataRootSuffix = "bioRootView"
+    private val treatmentPlanRootSuffix = "treatmentPlanRootView"
 
     fun populateViews(enrollmentSummaryResponse: EnrollmentSummaryResponse) {
         parentLayout.removeAllViews()
-        parentLayout.addView(initialCardLayout(getString(R.string.bio_data), bioDataRootSuffix))
-        parentLayout.addView(initialCardLayout(getString(R.string.result), resultRootSuffix))
+        parentLayout.addView(
+            initialCardLayout(
+                getString(R.string.bio_data),
+                bioDataRootSuffix,
+                false
+            )
+        )
+        parentLayout.addView(initialCardLayout(getString(R.string.result), resultRootSuffix, false))
+        parentLayout.addView(
+            initialCardLayout(
+                getString(R.string.treatment_plan),
+                treatmentPlanRootSuffix,
+                true
+            )
+        )
 
         enrollmentSummaryResponse.details.forEach { summaryDetail ->
             if (summaryDetail.value is String || summaryDetail.value is Number) {
@@ -43,6 +57,14 @@ class EnrollmentSummaryReporter(
                 }
             }
         }
+
+        enrollmentSummaryResponse.treatmentPlan.forEach { plan ->
+            if (EnrollmentSummaryConstants.enrollmentTreatmentPlanIds.contains(plan.key)
+                && (plan.value is String || plan.value is Number)) {
+                createSummaryView(getFamilyView(getFormTreatmentPlanView()), plan.toPair())
+            }
+        }
+
     }
 
     private fun getFamilyView(family: String?): LinearLayout? {
@@ -50,10 +72,14 @@ class EnrollmentSummaryReporter(
         return parentLayout.findViewWithTag(family)
     }
 
-    private fun initialCardLayout(title: String, tag: String): View {
+    private fun initialCardLayout(title: String, tag: String, isTreatmentPlan: Boolean): View {
         val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
         binding.llFamilyRoot.tag = tag
         binding.cardTitle.text = title
+        if (isTreatmentPlan) {
+            binding.cardTitle.setBackgroundColor(getColor(R.color.blue))
+            binding.cardTitle.setTextColor(getColor(R.color.white))
+        }
         return binding.root
     }
 
@@ -105,6 +131,30 @@ class EnrollmentSummaryReporter(
             "phq4_score" -> {
                 getString(R.string.phq4_score)
             }
+            "medical_review_frequency" -> {
+                getString(R.string.medical_review_frequency)
+            }
+            "bp_check_frequency" -> {
+                getString(R.string.bp_check_frequency)
+            }
+            "target_bp" -> {
+                getString(R.string.target_bp)
+            }
+            "bg_check_frequency" -> {
+                getString(R.string.bg_check_frequency)
+            }
+            "mental_health_check_frequency" -> {
+                getString(R.string.mental_health_check_frequency)
+            }
+            "hba1c_check_frequency" -> {
+                getString(R.string.hba1c_check_frequency)
+            }
+            "diabetic_foot_check_frequency" -> {
+                getString(R.string.diabetic_foot_check_frequency)
+            }
+            "antenatal_frequency" -> {
+                getString(R.string.antenatal_frequency)
+            }
             else -> {
                 pair.first
             }
@@ -118,6 +168,10 @@ class EnrollmentSummaryReporter(
 
     private fun getFormBioDataView(): String {
         return bioDataRootSuffix
+    }
+
+    private fun getFormTreatmentPlanView(): String {
+        return treatmentPlanRootSuffix
     }
 
 }
