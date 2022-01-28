@@ -212,7 +212,7 @@
     <string name="mobile_number">Mobile Number</string>
     <string name="facility_name">Facility Name</string>
     <string name="blood_glucose_rbs">Blood Glucose (RBS)</string>
-    <string name="average_bp_">Average BP</string>
+    <string name="average_bp_text">Average BP</string>
     <string name="treatment_plan">Treatment Plan</string>
     <string name="medical_review_frequency">Medical Review Frequency</string>
     <string name="bp_check_frequency">"BP Check Frequency "</string>
@@ -222,5 +222,7 @@
     <string name="hba1c_check_frequency">HbA1c Check Frequency</string>
     <string name="diabetic_foot_check_frequency">Diabetic Foot Check Frequency</string>
     <string name="antenatal_frequency">Antenatal Frequency</string>
+    <string name="assessment_summary">Assessment Summary</string>
+    <string name="bg_with_type">Blood Glucose %1$s</string>
 
 </resources>

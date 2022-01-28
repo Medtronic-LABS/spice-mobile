@@ -57,4 +57,5 @@
     <color name="blue_80_percent_alpha">#CC000000</color>
     <color name="purple_blue">#6269DB</color>
     <color name="card_background">#EFEFEF</color>
+    <color name="high_risk_color">#CE282B</color>
 </resources>

@@ -120,7 +120,7 @@ class EnrollmentSummaryReporter(
                 getString(R.string.cvd_risk_level)
             }
             "average_bp" -> {
-                getString(R.string.average_bp_)
+                getString(R.string.average_bp_text)
             }
             "blood_glucose_rbs" -> {
                 getString(R.string.blood_glucose_rbs)
