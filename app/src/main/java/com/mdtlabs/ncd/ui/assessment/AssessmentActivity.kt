@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
+import androidx.lifecycle.Observer
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.data.ui.BPModel
@@ -32,19 +33,46 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         binding = ActivityAssessmentBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.assessment))
         initializeView()
+        attachObserver()
+    }
 
+    private fun attachObserver() {
+        viewModel.nationalId.observe(this, Observer { nationalID ->
+            handleConfirmAction(nationalID)
+        })
     }
 
     private fun initializeView() {
         binding.tvNationIdTitle.markMandatory()
+        binding.ivNationalIDConfirm.isEnabled = false
         binding.assessmentTimeLayout.tvTitle.text = getString(R.string.time_last_meal)
+        binding.bloodGlucoseLayout.etUserInput.hint = getString(R.string.enter_bool_glucose_reading)
         binding.bloodGlucoseLayout.tvTitle.text = getString(R.string.blood_glucose_with_unit)
+        binding.hba1cLayout.etUserInput.hint = getString(R.string.enter_hbA1c_reading)
+        binding.etNationalIdUserInput.hint = getString(R.string.enter_national_id)
         binding.hba1cLayout.tvTitle.text = getString(R.string.hba1c)
         binding.btnSubmitLayout.actionButton.text = getString(R.string.fp_submit)
         binding.btnSubmitLayout.actionButton.setOnClickListener(this)
+        binding.ivNationalIDConfirm.setOnClickListener(this)
         handleBPView()
         enableDisableTimeView(false)
         handleBloodGlucoseView()
+        attachListeners()
+    }
+
+    private fun attachListeners() {
+        binding.etNationalIdUserInput.addTextChangedListener { nationalID ->
+            if (nationalID.isNullOrEmpty()) {
+                viewModel.nationalId.value = null
+            } else {
+                viewModel.nationalId.value = nationalID.toString()
+            }
+        }
+    }
+
+    private fun handleConfirmAction(nationalID: String?) {
+        binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrEmpty()
+        binding.llPatientInfo.visibility = View.GONE
     }
 
     private fun handleBloodGlucoseView() {
@@ -204,6 +232,10 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
             binding.btnSubmitLayout.actionButton.id -> {
                 validateAssessmentInput()
             }
+            R.id.ivNationalIDConfirm -> {
+                binding.ivNationalIDConfirm.isEnabled = false
+                showPatientInfoCard()
+            }
         }
     }
 
@@ -249,8 +281,15 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
                     )
                 } else {
                     if (binding.assessmentTimeLayout.timeRadioGroup.checkedRadioButtonId != -1) {
-                        // proceed values
-                        hideErrorMessage(binding.assessmentTimeLayout.tvErrorMessage)
+                        if (((hour.toString()).toInt() > DefinedParams.MaxHourLimit) ||
+                            ((minute.toString()).toInt() > DefinedParams.MaxMinutesLimit)
+                        ) {
+                            showErrorMessage(
+                                getString(R.string.default_user_input_error),
+                                binding.assessmentTimeLayout.tvErrorMessage
+                            )
+                        } else
+                            hideErrorMessage(binding.assessmentTimeLayout.tvErrorMessage)
                     } else {
                         showErrorMessage(
                             getString(R.string.default_user_input_error),
@@ -380,6 +419,20 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
             }
         }
         return ValidationUIModel(true)
+    }
+
+    private fun showPatientInfoCard() {
+        binding.llPatientInfo.visibility = View.VISIBLE
+        binding.patientName.tvKey.text = getString(R.string.name)
+        binding.patientName.tvValue.text = getString(R.string.name)
+        binding.gender.tvValue.text = getString(R.string.gender)
+        binding.gender.tvKey.text = getString(R.string.gender)
+        binding.dobAge.tvValue.text = getString(R.string.dob_age)
+        binding.dobAge.tvKey.text = getString(R.string.dob_age)
+    }
+
+    private fun hidePatientInfoCard() {
+        binding.llPatientInfo.visibility = View.GONE
     }
 
 
