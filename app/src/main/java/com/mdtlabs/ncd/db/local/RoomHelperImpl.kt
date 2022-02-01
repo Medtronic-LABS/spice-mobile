@@ -127,4 +127,16 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity> {
         return metaDataDAO.getMenuListByRole(role,userId)
     }
+
+    override suspend fun deleteConsentEntry() {
+        return metaDataDAO.deleteConsentEntry()
+    }
+
+    override suspend fun deleteFormEntity() {
+        return metaDataDAO.deleteFormEntity()
+    }
+
+    override suspend fun deleteRiskFactor() {
+        return metaDataDAO.deleteRiskFactor()
+    }
 }

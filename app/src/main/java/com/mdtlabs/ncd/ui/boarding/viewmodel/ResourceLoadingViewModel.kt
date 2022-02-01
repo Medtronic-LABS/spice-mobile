@@ -48,6 +48,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                 val response = onBoardingRepo.getMetaDataResponse()
                 if (response.isSuccessful) {
                     val responseBody = response.body()
+                    onBoardingRepo.deleteConsentEntity()
+                    onBoardingRepo.deleteFormEntity()
                     responseBody?.screening?.let { screening ->
                         screening.consent_form.let { consentHTMLRawString ->
                             val consentEntity = ConsentEntity(
@@ -83,6 +85,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             )
                         )
                     }
+                    onBoardingRepo.deleteRiskFactor()
                     responseBody?.cvd_risk_algorithm?.let { cvdRiskAlgorithm ->
                         cvdRiskAlgorithm.non_lab?.let {
                             val baseType: Type =

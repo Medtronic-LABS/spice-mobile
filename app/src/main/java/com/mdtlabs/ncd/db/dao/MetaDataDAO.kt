@@ -45,4 +45,12 @@ interface MetaDataDAO {
     @Query("DELETE FROM SiteEntity")
     suspend fun deleteSiteList()
 
+    @Query("DELETE FROM ConsentEntity")
+    suspend fun deleteConsentEntry()
+
+    @Query("DELETE FROM FormEntity")
+    suspend fun deleteFormEntity()
+
+    @Query("DELETE FROM RiskFactorEntity")
+    suspend fun deleteRiskFactor()
 }

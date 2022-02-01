@@ -59,4 +59,10 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteAllMenu() = roomHelper.deleteAllMenu()
     suspend fun saveMenuList(menuEntity: ArrayList<MenuEntity>) = roomHelper.saveMenus(menuEntity)
     suspend fun getMenuListByRole(role: String,userId: String) = roomHelper.getMenuListByRole(role,userId)
+
+    suspend fun deleteConsentEntity() = roomHelper.deleteConsentEntry()
+
+    suspend fun deleteFormEntity() = roomHelper.deleteFormEntity()
+
+    suspend fun deleteRiskFactor() = roomHelper.deleteRiskFactor()
 }

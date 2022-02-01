@@ -31,4 +31,7 @@ interface RoomHelper {
     suspend fun saveMenus(menuEntity: ArrayList<MenuEntity>)
     suspend fun deleteAllMenu()
     suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity>
+    suspend fun deleteConsentEntry()
+    suspend fun deleteFormEntity()
+    suspend fun deleteRiskFactor()
 }
