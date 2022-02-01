@@ -10,7 +10,6 @@ import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
-import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
@@ -240,7 +239,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
 
     private fun processSiteSelection(resultIntent: Intent) {
         val siteModel: SiteEntity? =
-            resultIntent.getSerializableExtra(AppConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
+            resultIntent.getSerializableExtra(IntentConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
         siteModel ?: return
         siteModel.apply {
             binding.etSiteChange.text = name

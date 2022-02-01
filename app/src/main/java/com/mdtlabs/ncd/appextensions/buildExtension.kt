@@ -9,16 +9,7 @@ import com.mdtlabs.ncd.BuildConfig
 fun isDebug(callback: (yes: Boolean) -> Unit) {
     if (BuildConfig.DEBUG) {
         callback.invoke(true)
-    }
-}
-
-
-/**
- * extension method to check the current context is release
- * return yes to the callback
- */
-fun isNotDebug(callback: (yes: Boolean) -> Unit) {
-    if (!BuildConfig.DEBUG) {
-        callback.invoke(true)
+    } else {
+        callback.invoke(false)
     }
 }

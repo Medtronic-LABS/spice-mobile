@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.formsupport
+package com.mdtlabs.ncd.formgeneration.formsupport
 
 import android.app.Activity
 import android.content.Intent
@@ -7,15 +7,15 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_LABEL
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_ITEMS
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_LABEL
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.databinding.ActivitySpinnerSelectionBinding
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.formsupport.adapter.SpinnerSelectionAdapter
-import com.mdtlabs.ncd.ui.formsupport.listener.SpinnerListener
-import com.mdtlabs.ncd.ui.formsupport.viewmodel.SpinnerSelectionViewmodel
+import com.mdtlabs.ncd.formgeneration.formsupport.adapter.SpinnerSelectionAdapter
+import com.mdtlabs.ncd.formgeneration.formsupport.listener.SpinnerListener
+import com.mdtlabs.ncd.formgeneration.formsupport.viewmodel.SpinnerSelectionViewmodel
 
 
 class SpinnerSelectionActivity : BaseActivity(), SpinnerListener {

@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.screening.model
+package com.mdtlabs.ncd.data.screening
 
 data class SiteDetails(
     var category: String = "",
@@ -7,4 +7,4 @@ data class SiteDetails(
     var site_id: String? = null,
     var tenant_id: String? = null,
     var category_display_type: String? = null,
-    )
+)

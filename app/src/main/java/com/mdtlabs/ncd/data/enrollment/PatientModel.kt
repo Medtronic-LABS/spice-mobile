@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.enrollment.model
+package com.mdtlabs.ncd.data.enrollment
 
 data class PatientModel(
     val patientId: Long,

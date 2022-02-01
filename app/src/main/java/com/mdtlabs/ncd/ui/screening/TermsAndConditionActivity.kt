@@ -16,7 +16,6 @@ import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.enrollment.EnrollmentFormBuilderActivity
-import com.mdtlabs.ncd.ui.enrollment.PatientListActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.TermsAndConditionViewModel
 import dagger.hilt.android.AndroidEntryPoint
 

@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.enrollment.model.EnrollmentSummaryResponse
+import com.mdtlabs.ncd.data.enrollment.EnrollmentSummaryResponse
 import com.mdtlabs.ncd.ui.enrollment.repo.EnrollmentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

@@ -2,7 +2,6 @@ package com.mdtlabs.ncd.di
 
 import android.content.Context
 import com.mdtlabs.ncd.BuildConfig
-import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.NCDMergerDatabase
 import com.mdtlabs.ncd.db.dao.LanguageDAO
@@ -123,15 +122,5 @@ object AppModule {
     fun provideRoomHelper(roomHelper: RoomHelperImpl): RoomHelper {
         return roomHelper
     }
-
-    @Singleton
-    @Provides
-    fun provideTranslateLanguage(
-        @ApplicationContext context: Context,
-        database: NCDMergerDatabase
-    ): TranslateLanguage {
-        return TranslateLanguage(database, context)
-    }
-
 
 }

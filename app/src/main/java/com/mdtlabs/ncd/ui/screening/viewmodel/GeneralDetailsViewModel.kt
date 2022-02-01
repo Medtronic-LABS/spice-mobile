@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

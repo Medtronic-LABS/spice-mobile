@@ -13,17 +13,8 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
-import com.google.android.material.textfield.TextInputLayout
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.ViewUtil.getResId
-
-fun TextInputLayout.markMandatory() {
-    hint ?: return
-    hint = buildSpannedString {
-        append(hint)
-        color(Color.RED) { append(" *") } // Mind the space prefix.
-    }
-}
 
 fun TextView.markMandatory() {
     text = buildSpannedString {

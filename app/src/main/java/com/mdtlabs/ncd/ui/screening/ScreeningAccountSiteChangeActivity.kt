@@ -9,6 +9,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.IntentConstants.IntentSelectedSite
 import com.mdtlabs.ncd.databinding.ActivityScreeningAccountSiteChangeBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
@@ -75,8 +77,8 @@ class ScreeningAccountSiteChangeActivity : BaseActivity(),SiteChangeListener {
 
     override fun onSiteChange(siteEntity: SiteEntity) {
         val intent = Intent()
-        intent.putExtra(AppConstants.INTENT_SPINNER_SELECTED_ITEM, siteEntity)
-        intent.putExtra(AppConstants.INTENT_ID, IntentConstants.IntentSiteChangeValue)
+        intent.putExtra(INTENT_SPINNER_SELECTED_ITEM, siteEntity)
+        intent.putExtra(INTENT_ID, IntentConstants.IntentSiteChangeValue)
         setResult(Activity.RESULT_OK, intent)
         finish()
     }

@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.formsupport.adapter
+package com.mdtlabs.ncd.formgeneration.formsupport.adapter
 
 import android.view.LayoutInflater
 import android.view.View
@@ -6,7 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.databinding.RowSpinnerSelectionBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.ui.formsupport.listener.SpinnerListener
+import com.mdtlabs.ncd.formgeneration.formsupport.listener.SpinnerListener
 
 class SpinnerSelectionAdapter(
     private val itemList: ArrayList<Map<String, Any>>,

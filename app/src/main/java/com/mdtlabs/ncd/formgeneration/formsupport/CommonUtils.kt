@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.formsupport
+package com.mdtlabs.ncd.formgeneration.formsupport
 
 import android.content.Context
 import com.mdtlabs.ncd.R

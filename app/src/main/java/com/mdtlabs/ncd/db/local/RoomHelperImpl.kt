@@ -7,7 +7,7 @@ import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.tables.*
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import javax.inject.Inject
 
 class RoomHelperImpl @Inject constructor(

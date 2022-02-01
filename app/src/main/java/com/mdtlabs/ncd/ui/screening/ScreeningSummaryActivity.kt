@@ -10,8 +10,8 @@ import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.appextensions.setSuccess
-import com.mdtlabs.ncd.common.AppConstants
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.StringConverter.getPHQ4ReadableName
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -22,9 +22,9 @@ import com.mdtlabs.ncd.formgeneration.FormSummaryReporter
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils
 import com.mdtlabs.ncd.ui.landing.LandingActivity
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import com.mdtlabs.ncd.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
@@ -301,7 +301,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     private fun processSiteSelection(resultIntent: Intent) {
         isSiteChanged = true
         val siteModel: SiteEntity? =
-            resultIntent.getSerializableExtra(AppConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
+            resultIntent.getSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
         siteModel ?: return
         siteModel.apply {
             binding.etSiteChange.text = name

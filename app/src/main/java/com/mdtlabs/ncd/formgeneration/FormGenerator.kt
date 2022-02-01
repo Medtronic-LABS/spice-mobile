@@ -31,10 +31,10 @@ import com.mdtlabs.ncd.appextensions.dp
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.appextensions.textSizeSsp
-import com.mdtlabs.ncd.common.AppConstants.INTENT_ID
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_ITEMS
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_LABEL
-import com.mdtlabs.ncd.common.AppConstants.INTENT_SPINNER_SELECTED_ITEM
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_ITEMS
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_LABEL
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.EmojiInputFilter
 import com.mdtlabs.ncd.common.Validator
@@ -68,11 +68,11 @@ import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.ConditionalModel
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.ui.ConditionModelConfig
-import com.mdtlabs.ncd.ui.formsupport.SpinnerSelectionActivity
-import com.mdtlabs.ncd.ui.formsupport.TimerActivity
-import com.mdtlabs.ncd.ui.formsupport.ValidationUIModel
-import com.mdtlabs.ncd.ui.formsupport.adapter.BPResultAdapter
-import com.mdtlabs.ncd.ui.formsupport.adapter.MentalHealthAdapter
+import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
+import com.mdtlabs.ncd.formgeneration.formsupport.TimerActivity
+import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
+import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
+import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
@@ -458,60 +458,6 @@ class FormGenerator(
                 model.systolic = systolicReading?.toDoubleOrNull()
                 model.diastolic = diastolicReading?.toDoubleOrNull()
                 model.pulse = pulseReading?.toDoubleOrNull()
-            }
-        }
-    }
-
-    private fun createBPTimeIntervalView(serverViewModel: FormLayout) {
-        val binding = BpTimeLayoutBinding.inflate(LayoutInflater.from(context))
-        serverViewModel.apply {
-            setViewVisibility(visibility, binding.root)
-            binding.root.tag = id + rootSuffix
-            binding.rvPressureResult.tag = id
-            binding.tvErrorMessage.tag = id + errorSuffix
-            binding.rvPressureResultHolder.tag = id + innerRootSuffix
-            binding.pressureEntryHolder.tag = id + innerEntrySuffix
-            binding.tvTitle.text = title
-            if (isMandatory) {
-                binding.tvTitle.markMandatory()
-                binding.tvTitlePulse.markMandatory()
-            }
-            val map = HashMap<String, Double>()
-            binding.etPulse.addTextChangedListener { editable ->
-                handleBPValidation(editable, map, DefinedParams.Systolic, binding.btnNextInterval)
-            }
-            binding.etDiastolic.addTextChangedListener { editable ->
-                handleBPValidation(editable, map, DefinedParams.Diastolic, binding.btnNextInterval)
-            }
-            binding.etPulse.addTextChangedListener { editable ->
-                handleBPValidation(editable, map, DefinedParams.Pulse, binding.btnNextInterval)
-            }
-
-            binding.btnNextInterval.setOnClickListener {
-                val resultMap = HashMap<String, Double>()
-                resultMap[DefinedParams.Systolic] = binding.etSystolic.text.toString().toDouble()
-                resultMap[DefinedParams.Diastolic] = binding.etDiastolic.text.toString().toDouble()
-                resultMap[DefinedParams.Pulse] = binding.etPulse.text.toString().toDouble()
-                if (resultHashMap.containsKey(id)) {
-                    val list = resultHashMap[id] as ArrayList<Map<String, Double>>
-                    if (!list.isNullOrEmpty()) {
-                        list.add(resultMap)
-                    }
-                } else {
-                    val list = ArrayList<Map<String, Double>>()
-                    list.add(resultMap)
-                    resultHashMap[id] = list
-                }
-                val intent = Intent(context, TimerActivity::class.java)
-                intent.putExtra(INTENT_ID, id)
-                resultLauncher.launch(intent)
-                binding.etSystolic.setText("")
-                binding.etPulse.setText("")
-                binding.etDiastolic.setText("")
-            }
-
-            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
-                parentLayout.addView(binding.root)
             }
         }
     }

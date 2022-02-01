@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.formsupport
+package com.mdtlabs.ncd.formgeneration.formsupport
 
 import android.app.Activity
 import android.content.Intent
@@ -6,11 +6,10 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.AppConstants
+import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
 import com.mdtlabs.ncd.databinding.ActivityTimerBinding
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.formsupport.viewmodel.SpinnerSelectionViewmodel
-import com.mdtlabs.ncd.ui.formsupport.viewmodel.TimerScreenViewModel
+import com.mdtlabs.ncd.formgeneration.formsupport.viewmodel.TimerScreenViewModel
 
 class TimerActivity : BaseActivity(), View.OnClickListener {
 
@@ -27,7 +26,7 @@ class TimerActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun getIntentValues() {
-        viewModel.elementId = intent.getStringExtra(AppConstants.INTENT_ID)
+        viewModel.elementId = intent.getStringExtra(INTENT_ID)
     }
 
     private fun initializeTimerScreenViews() {
@@ -42,7 +41,7 @@ class TimerActivity : BaseActivity(), View.OnClickListener {
         when(view?.id) {
             R.id.tvSkip -> {
                 val intent = Intent()
-                intent.putExtra(AppConstants.INTENT_ID, viewModel.elementId)
+                intent.putExtra(INTENT_ID, viewModel.elementId)
                 setResult(Activity.RESULT_OK, intent)
                 finish()
             }

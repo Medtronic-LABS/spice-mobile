@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.formsupport.adapter
+package com.mdtlabs.ncd.formgeneration.formsupport.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

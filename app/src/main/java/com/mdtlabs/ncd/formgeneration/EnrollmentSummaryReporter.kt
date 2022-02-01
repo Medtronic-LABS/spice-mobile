@@ -9,7 +9,7 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.id
-import com.mdtlabs.ncd.ui.enrollment.model.EnrollmentSummaryResponse
+import com.mdtlabs.ncd.data.enrollment.EnrollmentSummaryResponse
 
 class EnrollmentSummaryReporter(
     var context: Context,

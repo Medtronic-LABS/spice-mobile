@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.formsupport.viewmodel
+package com.mdtlabs.ncd.formgeneration.formsupport.viewmodel
 
 import androidx.lifecycle.ViewModel
 

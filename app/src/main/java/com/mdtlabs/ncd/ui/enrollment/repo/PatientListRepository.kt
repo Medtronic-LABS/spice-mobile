@@ -1,8 +1,7 @@
 package com.mdtlabs.ncd.ui.enrollment.repo
 
 import com.mdtlabs.ncd.network.ApiHelper
-import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
+import com.mdtlabs.ncd.data.enrollment.PatientModel
 import javax.inject.Inject
 
 class PatientListRepository @Inject constructor(

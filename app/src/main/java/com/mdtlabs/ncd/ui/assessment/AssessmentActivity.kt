@@ -17,7 +17,7 @@ import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.databinding.ActivityAssessmentBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.formsupport.ValidationUIModel
+import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -83,6 +83,7 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
                 enableDisableTimeView(true)
             }
         }
+
     }
 
     private fun enableDisableTimeView(status: Boolean) {

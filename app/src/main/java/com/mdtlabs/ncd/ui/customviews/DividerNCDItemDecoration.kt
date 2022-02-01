@@ -1,6 +1,5 @@
 package com.mdtlabs.ncd.ui.customviews
 
-import android.R
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -42,6 +41,6 @@ class DividerNCDItemDecoration : ItemDecoration {
     }
 
     companion object {
-        private val ATTRS = intArrayOf(R.attr.listDivider)
+        private val ATTRS = intArrayOf(android.R.attr.listDivider)
     }
 }

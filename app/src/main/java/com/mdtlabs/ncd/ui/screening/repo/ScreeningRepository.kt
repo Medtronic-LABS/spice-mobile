@@ -3,7 +3,7 @@ package com.mdtlabs.ncd.ui.screening.repo
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.network.ApiHelper
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import javax.inject.Inject
 
 class ScreeningRepository @Inject constructor(

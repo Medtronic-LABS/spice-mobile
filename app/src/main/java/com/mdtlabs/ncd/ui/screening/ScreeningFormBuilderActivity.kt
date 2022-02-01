@@ -17,7 +17,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.StringConverter
-import com.mdtlabs.ncd.common.TranslateLanguage
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
@@ -28,26 +27,22 @@ import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.location.LocationConstant
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateAverageBloodPressure
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBMIValues
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculateBloodGlucose
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils.calculatePHQ4Score
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils.checkAssessmentCondition
-import com.mdtlabs.ncd.ui.formsupport.CommonUtils.processLastMealTime
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMIValues
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculatePHQ4Score
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.processLastMealTime
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
 import java.util.*
-import javax.inject.Inject
 import kotlin.collections.HashMap
 
 @AndroidEntryPoint
 class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
-
-    @Inject
-    lateinit var translateLanguage: TranslateLanguage
 
     private lateinit var binding: ActivityScreeningFormBuilderBinding
 
@@ -96,7 +91,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             true,
             getString(R.string.screening),
         )
-        Timber.d(translateLanguage.translate("First Name"))
         initializeFormGenerator()
         initializeBroadcastReceiver()
     }

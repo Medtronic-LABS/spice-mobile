@@ -9,7 +9,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.data.model.LoginResponse
 import com.mdtlabs.ncd.db.tables.SiteEntity
-import com.mdtlabs.ncd.ui.screening.model.SiteDetails
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import java.lang.reflect.Type
 
 

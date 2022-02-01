@@ -1,7 +1,7 @@
 package com.mdtlabs.ncd.ui.enrollment.repo
 
 import com.mdtlabs.ncd.network.ApiHelper
-import com.mdtlabs.ncd.ui.enrollment.model.EnrollmentSummaryResponse
+import com.mdtlabs.ncd.data.enrollment.EnrollmentSummaryResponse
 import retrofit2.Response
 import javax.inject.Inject
 

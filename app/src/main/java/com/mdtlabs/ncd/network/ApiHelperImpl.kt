@@ -3,7 +3,7 @@ package com.mdtlabs.ncd.network
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
-import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
+import com.mdtlabs.ncd.data.enrollment.PatientModel
 import retrofit2.Response
 import javax.inject.Inject
 

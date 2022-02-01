@@ -2,7 +2,6 @@ package com.mdtlabs.ncd
 
 import android.app.Application
 import com.mdtlabs.ncd.appextensions.isDebug
-import com.mdtlabs.ncd.appextensions.isNotDebug
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.log.CrashReportingTree
 import dagger.hilt.android.HiltAndroidApp
@@ -21,11 +20,11 @@ class NcdBaseApplication : Application() {
      * method to print debug and release logs
      */
     private fun initTimber() {
-        isDebug {
-            Timber.plant(Timber.DebugTree())
-        }
-        isNotDebug {
-            Timber.plant(CrashReportingTree())
+        isDebug { debug ->
+            if (debug)
+                Timber.plant(Timber.DebugTree())
+            else
+                Timber.plant(CrashReportingTree())
         }
     }
 

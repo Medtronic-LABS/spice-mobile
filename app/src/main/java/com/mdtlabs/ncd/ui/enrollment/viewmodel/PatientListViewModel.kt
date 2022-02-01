@@ -4,7 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.network.resource.Resource
-import com.mdtlabs.ncd.ui.enrollment.model.PatientModel
+import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.ui.enrollment.repo.PatientListRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

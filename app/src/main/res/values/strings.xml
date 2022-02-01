@@ -1,9 +1,7 @@
 <resources>
     <string name="app_name">NCD-Merger-android</string>
     <string name="loading">loading.....</string>
-
     <!--    // login related strings-->
-    <string name="logo_description">Medtronic Logo</string>
     <string name="welcome">Welcome</string>
     <string name="login_to_your_account">Login to your account</string>
     <string name="email">Email</string>
@@ -16,136 +14,21 @@
     <string name="email_cannot_be_empty">Please enter email.</string>
     <string name="password_cannot_be_empty">Please enter password.</string>
     <string name="email_invalid">Please enter a valid email.</string>
+    <string name="offline_login_message">You does not have internet to connect our system.Though you can login offline for offline features.Do you wish to continue?</string>
+    <string name="incorrect_username_password">Incorrect email or password</string>
     <!--    // forgotPassword related strings-->
     <string name="fp_forgotPassword">Forgot Password</string>
     <string name="fp_submit">Submit</string>
     <string name="fp_login">Go back to Login</string>
-
-    <string name="please_select">Please select</string>
+    <!--    // resource Loading related strings-->
+    <string name="no_sites_associated">No sites assigned to this user. Please contact admin.</string>
+    <!--    // Bp layout related strings-->
     <string name="systolic">Systolic</string>
     <string name="diastolic">Diastolic</string>
     <string name="pluse">Pulse (BPM)</string>
-    <string name="dateofbirth">Date of Birth</string>
-    <string name="age_in_years">Age (in years)</string>
-    <string name="age">Age</string>
-    <string name="default_user_input_error">Please enter a valid input.</string>
-    <string name="or">( or )</string>
-    <string name="please_check_your_inputs">Please check your inputs</string>
-    <string name="ic_add_medication">add</string>
-    <string name="arrow_back">Back</string>
-    <string name="arrow_home">Home</string>
-    <string name="screening">Screening</string>
-    <string name="expand">Expand</string>
-    <string name="general_details">New Screening</string>
-    <string name="country">Country</string>
-    <string name="state">State</string>
-    <string name="category">Category</string>
-    <string name="facility">Facility</string>
-    <string name="community">Community</string>
-    <string name="pharmacy">Pharmacy</string>
-    <string name="screening_type">Screening Type</string>
     <string name="next">Next</string>
-    <string name="enter_systolic">Enter Systolic</string>
-    <string name="enter_diastolic">Enter Diastolic</string>
-    <string name="enter_pulse">Enter Pulse</string>
-    <string name="take_next_interval">Take next interval</string>
     <string name="bp_check_instructions">Blood Pressure Measurement Instructions</string>
-    <string name="bp_check_instructions_line_breaking">Blood Pressure \nMeasurement Instructions</string>
-    <string name="skip">SKIP</string>
-    <string name="take">Take</string>
-    <string name="pulse">Pulse</string>
-    <string name="mmhg">mmHg</string>
-    <string name="bpm">BPM</string>
-    <string name="select_date_of_birth">Select Date of Birth</string>
-    <string name="select_dob">DD / MM / YY</string>
-    <string name="enter_the_age">Enter the Age</string>
-    <string name="screening_summary">Screening Summary</string>
-    <string name="home">Home</string>
-    <string name="average_blood_pressure">Average Blood Pressure</string>
-    <string name="sugar_append">%1$.0f mmHg</string>
-    <string name="pulse_append">%1$.0f BPM</string>
-    <string name="average_mmhg">%1$d/%2$d mmHg</string>
-    <string name="average_bp">%1$d/%2$d</string>
-    <string name="bmi">BMI</string>
-
-    <string name="incorrect_username_password">Incorrect email or password</string>
-    <string name="ok">OK</string>
-    <string name="cancel">Cancel</string>
-    <string name="okay">Okay</string>
-    <string name="general_details_label">Screened participants will be linked to the site:</string>
-    <string name="terms_condition"><![CDATA[Terms & Condition]]></string>
-    <string name="accept_terms_condition"><![CDATA[Accept Terms & Conditions]]></string>
-    <string name="capture_three_blood_pressure_reading">Capture 3 Blood pressure readings</string>
-    <string name="reading_number">Reading Number</string>
-    <string name="systolic_mmHg">Systolic (mmHg)</string>
-    <string name="diastolic_mmHg">Diastolic (mmHg)</string>
-    <string name="pulse_bpm">Pulse (BPM)</string>
-    <string name="sno_2">2</string>
-    <string name="sno_3">3</string>
-    <string name="sno_1">1</string>
-    <string name="hr">Hrs</string>
-    <string name="min">Mins</string>
-    <string name="am">AM</string>
-    <string name="pm">PM</string>
-    <string name="choose_site">Change Facility</string>
-    <string name="selected">Selected</string>
-    <string name="profile">Profile</string>
-    <string name="offline_login_message">You does not have internet to connect our system.Though you can login offline for offline features.Do you wish to continue?</string>
-    <string name="home_burger">Home Burger</string>
-    <string name="my_activities">My Activities</string>
-    <string name="not_at_all">Not\nat all</string>
-    <string name="several_days">Several\nDays</string>
-    <string name="more_than_half_day">More than\nhalf the days</string>
-    <string name="nearly_every_day">Nearly\nEvery Day</string>
-
-    <string name="label">-</string>
-    <string name="zero_label">0</string>
-    <string name="screening_catagory">Screening Category</string>
-    <string name="clinic">Facility</string>
-    <string name="camp">Camp</string>
-    <string name="camp_text">Screening Camp</string>
-    <string name="door_to_door">Door to Door</string>
-    <string name="door_to_door_text">Door to Door Screening</string>
-    <string name="screen_patient">Screen Patient</string>
-    <string name="type">Type</string>
-    <string name="today_s_stats">Today’s Screening Stats</string>
-    <string name="patient_screened">Patient Screened</string>
-    <string name="eligible_patient">Eligible Patient</string>
-    <string name="no_location_text">No current location</string>
-    <string name="start">Start</string>
-    <string name="permission_rationale">Location permission needed for core functionality</string>
-    <string name="permission_denied_explanation">Permission was denied, but is needed for core functionality.</string>
-    <string name="settings">Settings</string>
-    <string name="password_toggle">Password Toggle</string>
-    <string name="show">Show</string>
-    <string name="hide">Hide</string>
-    <string name="facility_referred_to">Nearest Facility Referred to</string>
-    <string name="close">Close</string>
-    <string name="data_sync_started">Data sync started</string>
-
-    <string name="enter_your_initials">Enter Your Initial</string>
-    <string name="todo">TODO</string>
-    <string name="no_patients_found">No Patients Found</string>
-    <string name="search_patient">Search Patient</string>
-    <string name="patient">Patient</string>
-    <string name="search">Search</string>
-    <string name="filter_patient">Filter Patient</string>
-    <string name="ward">Ward</string>
-    <string name="diagnosis">Diagnosis</string>
-    <string name="sort_by">Sort by:</string>
-    <string name="cvd_risk_level_high_to_low">CVD Risk level - High to Low</string>
-    <string name="time_since_last_assessment">Time since last assessment / Medical Review -Long to short</string>
-    <string name="apply_filter">Apply Filter</string>
-    <string name="select_wards">Select Ward(s)</string>
-    <string name="select_diagnosis">Select Diagnosis</string>
-    <string name="people_screened">Screened</string>
-    <string name="people_referred">Referred</string>
-    <string name="screening_category">Screening Category</string>
-    <string name="screen_next_patient">Screen Patient</string>
-
-    <string name="bp_hypertension_question">Have you been diagnosed with High Blood Pressure or Hypertension before?</string>
-    <string name="yes">Yes</string>
-    <string name="no">No</string>
+    <!--    // Bp reading layout related strings-->
     <string name="blood_pressure_instructions">Blood Pressure Measurement Instructions</string>
     <string name="sys">Sys</string>
     <string name="dis">Dia</string>
@@ -156,57 +39,127 @@
     <string name="string_1">1</string>
     <string name="string_2">2</string>
     <string name="string_3">3</string>
-    <string name="separator_character">/</string>
-    <string name="bp_measure">While measuring blood pressure:</string>
-
-    <!--Form related-->
-    <string name="confirm">Confirm</string>
-    <string name="start_screening">Start Screening</string>
-
-    <string name="separator_hyphen">-</string>
-    <string name="referred_for_nfurther_assessment">Referred for\nFurther Assessment</string>
-    <string name="done">Done</string>
+    <string name="sugar_append">%1$.0f mmHg</string>
+    <string name="pulse_append">%1$.0f BPM</string>
+    <!--    // Age layout related strings-->
+    <string name="dateofbirth">Date of Birth</string>
+    <string name="age_in_years">Age (in years)</string>
     <string name="dd_mm_yyyy">DD/MM/YY</string>
-    <string name="result">Result</string>
-    <string name="phq4_score">PHQ 4 Score</string>
-    <string name="bio_data">Bio Data</string>
-    <string name="no_assessment_required">No Assessment required</string>
-    <string name="unit_mmol_l">%1$s mmol/L</string>
-    <string name="gps_enabled">Your GPS seems to be disabled, do you want to enable it?</string>
-
-    <string name="no_sites_associated">No sites assigned to this user. Please contact admin.</string>
-    <string name="terms_condition_info_screening"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the screening participant.]]></string>
-    <string name="terms_condition_info_enrollment"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the enrollment participant.]]></string>
+    <!--    // Time layout related strings-->
     <string name="yesterday">Yesterday</string>
     <string name="today">Today</string>
-    <string name="choose_option">Select option</string>
-    <string name="dot">•</string>
-    <string name="enrollment">Enrollment</string>
+    <string name="skip">SKIP</string>
+    <string name="hr">Hrs</string>
+    <string name="min">Mins</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+    <string name="pulse">Pulse</string>
+    <!--    // contentDescription related strings-->
+    <string name="ic_add_medication">add</string>
+    <string name="logo_description">Medtronic Logo</string>
+    <string name="arrow_back">Back</string>
+    <string name="arrow_home">Home</string>
+    <string name="close">Close</string>
+    <string name="selected">Selected</string>
+    <string name="profile">Profile</string>
+    <string name="home_burger">Home Burger</string>
+    <!--    // Hint related strings-->
+    <string name="enter_the_age">Enter the Age</string>
+    <!--    // Site related strings-->
+    <string name="choose_site">Change Facility</string>
+    <!--    // Home Page related strings-->
+    <string name="my_activities">My Activities</string>
+    <!--    // Mental Health related strings-->
+    <string name="not_at_all">Not\nat all</string>
+    <string name="several_days">Several\nDays</string>
+    <string name="more_than_half_day">More than\nhalf the days</string>
+    <string name="nearly_every_day">Nearly\nEvery Day</string>
+    <!--    // General Details related strings-->
+    <string name="label">-</string>
+    <string name="screening_catagory">Screening Category</string>
+    <string name="clinic">Facility</string>
+    <string name="camp">Camp</string>
+    <string name="community">Community</string>
+    <string name="door_to_door">Door to Door</string>
+    <string name="general_details_label">Screened participants will be linked to the site:</string>
+    <string name="pharmacy">Pharmacy</string>
+    <!--    // Location related strings-->
+    <string name="no_location_text">No current location</string>
+    <string name="permission_rationale">Location permission needed for core functionality</string>
+    <string name="permission_denied_explanation">Permission was denied, but is needed for core functionality.</string>
+    <string name="settings">Settings</string>
+    <!--    // Tag related strings-->
+    <string name="hide">Hide</string>
+    <!--    // Foreground Service related strings-->
+    <string name="data_sync_started">Data sync started</string>
+    <!--    // Screening Stats related strings-->
+    <string name="people_screened">Screened</string>
+    <string name="people_referred">Referred</string>
+    <string name="screening_category">Screening Category</string>
+    <string name="screen_next_patient">Screen Patient</string>
+    <string name="today_s_stats">Today’s Screening Stats</string>
+    <string name="zero_label">0</string>
+    <!--    // Consent Page related strings-->
+    <string name="enter_your_initials">Enter Your Initial</string>
     <string name="patient_initial">Patient’s Initial</string>
+    <string name="terms_condition_info_screening"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the screening participant.]]></string>
+    <string name="terms_condition_info_enrollment"><![CDATA[The healthcare worker will be accepting the terms & conditions on behalf of the enrollment participant.]]></string>
+    <string name="terms_condition"><![CDATA[Terms & Condition]]></string>
+    <string name="accept_terms_condition"><![CDATA[Accept Terms & Conditions]]></string>
+    <!--    // Spinner related strings-->
+    <string name="choose_option">Select option</string>
+    <string name="please_select">Please select</string>
+    <!--Form related-->
+    <string name="result">Result</string>
+    <string name="done">Done</string>
+    <string name="confirm">Confirm</string>
+    <string name="national_id">National ID</string>
+    <string name="general_min_validation">Entered value should be greater than %1$s</string>
+    <string name="general_max_validation">Entered value should be lesser than %1$s</string>
+    <string name="general_min_max_validation">Entered value should be greater than %1$s and should be lesser than %2$s</string>
+    <string name="bio_data">Bio Data</string>
+    <string name="age">Age</string>
+    <string name="default_user_input_error">Please enter a valid input.</string>
+    <string name="please_check_your_inputs">Please check your inputs</string>
+    <string name="sno_2">2</string>
+    <string name="sno_3">3</string>
+    <string name="sno_1">1</string>
+    <string name="bmi">BMI</string>
+    <string name="average_mmhg">%1$d/%2$d mmHg</string>
+    <string name="screening_summary">Screening Summary</string>
+    <string name="average_blood_pressure">Average Blood Pressure</string>
+    <!--    // Screening Form related strings-->
+    <string name="screening">Screening</string>
+    <string name="bp_check_instructions_line_breaking">Blood Pressure \nMeasurement Instructions</string>
+    <string name="screening_type">Screening Type</string>
+    <string name="unit_mmol_l">%1$s mmol/L</string>
+    <string name="no_assessment_required">No Assessment required</string>
+    <string name="phq4_score">PHQ 4 Score</string>
+    <string name="referred_for_nfurther_assessment">Referred for\nFurther Assessment</string>
+    <string name="bp_measure">While measuring blood pressure:</string>
+    <string name="facility_referred_to">Nearest Facility Referred to</string>
+    <string name="average_bp_">Average BP</string>
+    <string name="average_bp">%1$d/%2$d</string>
+    <!--    // Assessment Form related strings-->
+    <string name="assessment">"Assessment"</string>
     <string name="systolic_diastolic_min_validation">Systolic and Diastolic value should be greater than %1$s</string>
     <string name="systolic_diastolic_max_validation">Systolic and Diastolic values should be lesser than %1$s</string>
     <string name="systolic_greater_than_diastolic">The Systolic value entered should always be greater than Diastolic value.</string>
     <string name="pulse_min_validation">Pulse values should be greater than %1$s</string>
     <string name="pulse_max_validation">Pulse values should be lesser than %1$s</string>
-    <string name="cvd_risk_level">CVD Risk Level</string>
-    <string name="general_min_validation">Entered value should be greater than %1$s</string>
-    <string name="general_max_validation">Entered value should be lesser than %1$s</string>
-    <string name="general_min_max_validation">Entered value should be greater than %1$s and should be lesser than %2$s</string>
-    <string name="ncd_access_location">This app is accessing your location in background.</string>
-    <string name="assessment">"Assessment"</string>
     <string name="blood_pressure">Blood Pressure</string>
-    <string name="national_id">National ID</string>
     <string name="blood_glucose">Blood Glucose</string>
     <string name="blood_glucose_with_unit">Blood Glucose (mg/dL)</string>
     <string name="hba1c">HbA1c (mmol/mo)</string>
     <string name="time_last_meal">Time of Last Meal</string>
+    <!--    // Enrollment Form related strings-->
+    <string name="enrollment">Enrollment</string>
     <string name="enter_bool_glucose_reading">Enter Glucose Reading</string>
     <string name="enter_hbA1c_reading">Enter HbA1c Reading</string>
     <string name="enter_national_id">Enter National ID</string>
     <string name="name">Name</string>
     <string name="dob_age">DoB - Age</string>
     <string name="gender">Gender</string>
-
     <string name="date_of_enrollment">Date of Enrollment</string>
     <string name="program_id">Program ID</string>
     <string name="mobile_number">Mobile Number</string>
@@ -222,6 +175,19 @@
     <string name="hba1c_check_frequency">HbA1c Check Frequency</string>
     <string name="diabetic_foot_check_frequency">Diabetic Foot Check Frequency</string>
     <string name="antenatal_frequency">Antenatal Frequency</string>
+    <string name="cvd_risk_level">CVD Risk Level</string>
+    <string name="diagnosis">Diagnosis</string>
+    <!--    // Symbol strings-->
+    <string name="dot">•</string>
+    <string name="separator_hyphen">-</string>
+    <string name="separator_character">/</string>
+    <!--    // Alert/Dialog related strings-->
+    <string name="ncd_access_location">This app is accessing your location in background.</string>
+    <string name="gps_enabled">Your GPS seems to be disabled, do you want to enable it?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
     <string name="assessment_summary">Assessment Summary</string>
     <string name="bg_with_type">Blood Glucose %1$s</string>
     <string name="internet_error">Please check your internet connection.</string>
