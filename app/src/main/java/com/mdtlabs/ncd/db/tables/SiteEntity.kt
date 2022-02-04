@@ -15,4 +15,5 @@ data class SiteEntity(
     var createdAt: Long = System.currentTimeMillis(),
     var userId: String,
     var tenantId: String,
+    var isDefault: Boolean = false,
 ) : Serializable

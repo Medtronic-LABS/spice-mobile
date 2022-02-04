@@ -94,12 +94,17 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                 it,
                                 baseType
                             )
-                            onBoardingRepo.insertRiskFactor(RiskFactorEntity(nonLabEntity = resultString, id = 1))
+                            onBoardingRepo.insertRiskFactor(
+                                RiskFactorEntity(
+                                    nonLabEntity = resultString,
+                                    id = 1
+                                )
+                            )
                         }
                     }
                     onBoardingRepo.deleteSiteCache()
                     val accountSiteList = ArrayList<SiteEntity>()
-                    responseBody?.account_sites?.forEach { accountSiteResponse ->
+                    responseBody?.operating_sites?.forEach { accountSiteResponse ->
                         accountSiteResponse.name?.let {
                             accountSiteList.add(
                                 SiteEntity(
@@ -124,7 +129,8 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     role = siteResponse.role_name,
                                     roleName = siteResponse.role_display_name,
                                     userId = SecuredPreference.getUserId(),
-                                    tenantId = siteResponse.tenant_id
+                                    tenantId = siteResponse.tenant_id,
+                                    isDefault = siteResponse._id == responseBody.defaultSite._id
                                 )
                             )
                         }

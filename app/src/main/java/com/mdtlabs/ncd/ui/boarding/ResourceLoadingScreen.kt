@@ -78,20 +78,11 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     }
 
     private fun handleSiteList(siteList: List<SiteEntity>) {
-        when {
-            siteList.size > 1 -> {
-                chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
-                    ArrayList(siteList),
-                    listener = this
-                )
-                chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
-            }
-            siteList.isNotEmpty() -> {
-                viewModel.storeSelectedEntity(siteList[0])
-            }
-            else -> {
-                showSiteError()
-            }
+        val siteFilteredList = siteList.filter { it.isDefault }
+        if (siteFilteredList.isNotEmpty()) {
+            viewModel.storeSelectedEntity(siteList[0])
+        } else {
+            showSiteError()
         }
     }
 

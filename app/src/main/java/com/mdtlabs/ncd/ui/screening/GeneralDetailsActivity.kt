@@ -1,15 +1,20 @@
 package com.mdtlabs.ncd.ui.screening
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.RadioGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.common.AppConstants
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityGeneralDetailsBinding
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -41,14 +46,16 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     private fun init() {
         binding.tvTitleCategory.markMandatory()
         binding.tvTitleType.markMandatory()
+        binding.etSiteChange.setOnClickListener(this)
         binding.btnNext.setOnClickListener(this)
         binding.rgCategoryRow1.setOnCheckedChangeListener(this)
         binding.rgCategoryRow2.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
         binding.rbClinic.isChecked = true
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-            binding.tvSiteName.text = siteEntity.name
+            binding.etSiteChange.text = siteEntity.name
             viewModel.siteDetail.site_id = siteEntity.id
+            viewModel.siteDetail.site_name = siteEntity.name
             viewModel.siteDetail.tenant_id = siteEntity.tenantId
         }
         attachObserver()
@@ -80,9 +87,13 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                viewModel.siteDetail.site_name = binding.tvSiteName.text.toString()
                 binding.btnNext.isEnabled = false
                 viewModel.saveChosenSiteDetails()
+            }
+            R.id.etSiteChange -> {
+                val intent = Intent(this, ScreeningAccountSiteChangeActivity::class.java)
+                intent.putExtra(IntentConstants.IntentSelectedSite, viewModel.siteDetail.site_id)
+                resultLauncher.launch(intent)
             }
         }
     }
@@ -215,6 +226,28 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
 
     private fun handleHomeClick() {
         super.onBackPressed()
+    }
+
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data: Intent? = result.data
+                data?.let { resultIntent ->
+                    processSiteSelection(resultIntent)
+                }
+            }
+        }
+
+    private fun processSiteSelection(resultIntent: Intent) {
+        val siteModel: SiteEntity? =
+            resultIntent.getSerializableExtra(AppConstants.INTENT_SPINNER_SELECTED_ITEM) as SiteEntity?
+        siteModel ?: return
+        siteModel.apply {
+            binding.etSiteChange.text = name
+            viewModel.siteDetail.site_name = name
+            viewModel.siteDetail.site_id = id
+            viewModel.siteDetail.tenant_id = tenantId
+        }
     }
 
 }
