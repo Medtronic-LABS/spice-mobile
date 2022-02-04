@@ -921,7 +921,7 @@ class FormGenerator(
     private fun hideValidationField(serverViewModel: FormLayout) {
         serverViewModel.apply {
             val view = getViewByTag(serverViewModel.id + errorSuffix)
-            if (view is TextView && view.visibility == View.VISIBLE) {
+            if (view!=null && view is TextView && view.visibility == View.VISIBLE) {
                 view.visibility = View.GONE
             }
         }

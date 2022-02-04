@@ -42,13 +42,13 @@ class ScreeningRepository @Inject constructor(
     suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long) =
         roomHelper.deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds)
 
-    suspend fun updateScreeningRecordById(id: String, uploadStatus: Boolean) =
+    suspend fun updateScreeningRecordById(id: Long, uploadStatus: Boolean) =
         roomHelper.updateScreeningRecordById(id, uploadStatus)
 
-    suspend fun updateGeneralDetailsById(id: String, generalDetails: String) =
+    suspend fun updateGeneralDetailsById(id: Long, generalDetails: String) =
         roomHelper.updateGeneralDetailsById(id, generalDetails)
 
-    suspend fun getScreeningRecordById(id: String): ScreeningEntity =
+    suspend fun getScreeningRecordById(id: Long): ScreeningEntity =
         roomHelper.getScreeningRecordById(id)
 
 }

@@ -24,9 +24,9 @@ interface RoomHelper {
     suspend fun getAccountSiteList(userId: String): List<SiteEntity>
     suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>?
     suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long)
-    suspend fun updateScreeningRecordById(id: String, uploadStatus: Boolean)
-    suspend fun updateGeneralDetailsById(id: String, generalDetails: String)
-    suspend fun getScreeningRecordById(id: String): ScreeningEntity
+    suspend fun updateScreeningRecordById(id: Long, uploadStatus: Boolean)
+    suspend fun updateGeneralDetailsById(id: Long, generalDetails: String)
+    suspend fun getScreeningRecordById(id: Long): ScreeningEntity
     suspend fun deleteAllSiteCache()
     suspend fun saveMenus(menuEntity: ArrayList<MenuEntity>)
     suspend fun deleteAllMenu()

@@ -33,7 +33,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var screeningEntity = MutableLiveData<Resource<ScreeningEntity>>()
     var list = ArrayList<RiskClassificationModel>()
     var siteDetail: SiteDetails? = null
-    var screeningEntityRowId: String? = null
+    var screeningEntityRowId: Long? = null
     var foregroundOnlyLocationServiceBound = false
 
     fun fetchWorkFlow(formType: String) {
@@ -55,8 +55,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     fun savePatientScreeningInformation(
         screeningEntityRawString: String,
         generalDetail: String,
-        isReferred: Boolean,
-        nationalID: String
+        isReferred: Boolean
     ) {
 
         viewModelScope.launch(Dispatchers.IO)
@@ -64,14 +63,13 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
             screeningSaveResponse.postLoading()
             try {
                 val screeningEntity = ScreeningEntity(
-                    id = nationalID,
                     screeningDetails = screeningEntityRawString,
                     generalDetails = generalDetail,
                     userId = SecuredPreference.getUserId(),
                     isReferred = isReferred
                 )
                 val rowId = screeningRepository.savePatientScreeningInformation(screeningEntity)
-                screeningEntityRowId = nationalID
+                screeningEntityRowId = rowId
                 screeningSaveResponse.postSuccess(rowId)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -80,7 +78,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun updatePatientScreeningInformation(id: String, generalDetail: String) {
+    fun updatePatientScreeningInformation(id: Long, generalDetail: String) {
         viewModelScope.launch(Dispatchers.IO) {
             screeningLiveDate.postLoading()
             try {
@@ -116,7 +114,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun getScreeningEntity(rowId: String) {
+    fun getScreeningEntity(rowId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 screeningEntity.postLoading()

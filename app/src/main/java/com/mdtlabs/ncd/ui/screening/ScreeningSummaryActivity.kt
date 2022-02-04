@@ -61,8 +61,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
         intent?.let {
             if (it.hasExtra(DefinedParams.ScreeningEntityId)) {
-                val rowId = it.getStringExtra(DefinedParams.ScreeningEntityId)
-                if (rowId !=null) {
+                val rowId = it.getLongExtra(DefinedParams.ScreeningEntityId, -1)
+                if (rowId > -1) {
                     viewModel.screeningEntityRowId = rowId
                 }
             }

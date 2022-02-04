@@ -5,8 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "ScreeningEntity")
 data class ScreeningEntity(
-    @PrimaryKey
-    var id: String,
+    @PrimaryKey(autoGenerate = true)
+    var id: Long = 0,
     var screeningDetails: String,
     var generalDetails: String,
     var uploadStatus: Boolean = false,

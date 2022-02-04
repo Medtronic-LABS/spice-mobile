@@ -100,15 +100,15 @@ class RoomHelperImpl @Inject constructor(
         return screeningDAO.deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds)
     }
 
-    override suspend fun updateScreeningRecordById(id: String, uploadStatus: Boolean) {
+    override suspend fun updateScreeningRecordById(id: Long, uploadStatus: Boolean) {
         return screeningDAO.updateScreeningRecordById(id, uploadStatus)
     }
 
-    override suspend fun updateGeneralDetailsById(id: String, generalDetails: String) {
+    override suspend fun updateGeneralDetailsById(id: Long, generalDetails: String) {
         return screeningDAO.updateGeneralDetailsById(id, generalDetails)
     }
 
-    override suspend fun getScreeningRecordById(id: String): ScreeningEntity {
+    override suspend fun getScreeningRecordById(id: Long): ScreeningEntity {
         return screeningDAO.getScreeningRecordById(id)
     }
 

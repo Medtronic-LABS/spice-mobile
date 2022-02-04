@@ -47,11 +47,11 @@ interface ScreeningDAO {
     suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>
 
     @Query("UPDATE ScreeningEntity SET uploadStatus = :uploadStatus WHERE id = :id")
-    suspend fun updateScreeningRecordById(id: String, uploadStatus: Boolean)
+    suspend fun updateScreeningRecordById(id: Long, uploadStatus: Boolean)
 
     @Query("UPDATE ScreeningEntity SET generalDetails = :generalDetails WHERE id = :id")
-    suspend fun updateGeneralDetailsById(id: String, generalDetails: String)
+    suspend fun updateGeneralDetailsById(id: Long, generalDetails: String)
 
     @Query("SELECT * FROM ScreeningEntity where id=:id")
-    suspend fun getScreeningRecordById(id: String): ScreeningEntity
+    suspend fun getScreeningRecordById(id: Long): ScreeningEntity
 }

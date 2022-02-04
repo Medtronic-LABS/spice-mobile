@@ -152,7 +152,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             resultHashMap[DefinedParams.Latitude] = location.latitude.toString()
             resultHashMap[DefinedParams.Longitude] = location.longitude.toString()
         }
-        viewModel.screeningEntityRowId = resultHashMap[DefinedParams.National_Id] as String?
         foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
         processValuesAndProceed(resultHashMap)
         hideLoading()
@@ -187,14 +186,11 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
         StringConverter.convertGivenMapToString(map)?.let {
             viewModel.getSavedSiteDetail()?.let { siteDetail ->
-                if (viewModel.screeningEntityRowId != null){
                     viewModel.savePatientScreeningInformation(
                         it,
                         siteDetail,
-                        isReferred = isReferred,
-                        viewModel.screeningEntityRowId!!
+                        isReferred = isReferred
                     )
-                }
             }
         }
     }

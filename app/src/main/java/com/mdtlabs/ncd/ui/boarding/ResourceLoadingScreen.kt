@@ -80,7 +80,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private fun handleSiteList(siteList: List<SiteEntity>) {
         val siteFilteredList = siteList.filter { it.isDefault }
         if (siteFilteredList.isNotEmpty()) {
-            viewModel.storeSelectedEntity(siteList[0])
+            viewModel.storeSelectedEntity(siteFilteredList[0])
         } else {
             showSiteError()
         }
