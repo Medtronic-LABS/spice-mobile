@@ -799,6 +799,14 @@ class FormGenerator(
                                                 hideValidationField(serverViewModel)
                                             }
                                         }
+                                    } else if (contentLength != null) {
+                                        val actualValueString = actualValue.toString()
+                                        if (contentLength == actualValueString.length) {
+                                            hideValidationField(serverViewModel)
+                                        } else {
+                                            isValid = false
+                                            requestFocusView(serverViewModel)
+                                        }
                                     } else {
                                         hideValidationField(serverViewModel)
                                     }
