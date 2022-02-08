@@ -440,7 +440,8 @@ object SecuredPreference {
         USERNAME,
         PASSWORD,
         USER_RESPONSE,
-        COUNTRY_CODE
+        COUNTRY_CODE,
+        ISLOGGEDIN
     }
 
 }

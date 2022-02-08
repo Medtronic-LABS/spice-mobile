@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.di
 
 import android.content.Context
+import android.content.Intent
 import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.NCDMergerDatabase
@@ -14,6 +15,7 @@ import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.network.ApiHelperImpl
 import com.mdtlabs.ncd.network.ApiService
 import com.mdtlabs.ncd.network.NetworkConstants.BASE_URL
+import com.mdtlabs.ncd.ui.boarding.LoginActivity
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -36,7 +38,7 @@ object AppModule {
 
     @Singleton
     @Provides
-    fun provideOkHttpClient() = if (BuildConfig.DEBUG) {
+    fun provideOkHttpClient(@ApplicationContext context: Context) = if (BuildConfig.DEBUG) {
         val loggingInterceptor = HttpLoggingInterceptor()
         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
         OkHttpClient.Builder()
@@ -49,7 +51,11 @@ object AppModule {
                         SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
                             ?: ""
                     ).build()
-                chain.proceed(request)
+                val response = chain.proceed(request)
+                if (!response.isSuccessful && response.code == 401) {
+                    redirectLogin(context)
+                }
+                response
             })
             .build()
     } else {
@@ -61,8 +67,19 @@ object AppModule {
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
                         ?: ""
                 ).build()
-            chain.proceed(request)
+            val response = chain.proceed(request)
+            if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)&&!response.isSuccessful && response.code == 401) {
+                redirectLogin(context)
+            }
+            response
         }).build()
+    }
+
+    private fun redirectLogin(context: Context) {
+        SecuredPreference.clear()
+        val i = Intent(context, LoginActivity::class.java)
+        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        context.startActivity(i)
     }
 
 
@@ -117,6 +134,7 @@ object AppModule {
     fun provideMetaDataDao(db: NCDMergerDatabase): MetaDataDAO {
         return db.metaDataDao()
     }
+
     @Singleton
     @Provides
     fun provideRoomHelper(roomHelper: RoomHelperImpl): RoomHelper {

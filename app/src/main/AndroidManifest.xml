@@ -39,9 +39,8 @@
         <activity android:name=".ui.screening.GeneralDetailsActivity" />
         <activity android:name=".ui.assessment.AssessmentSummaryActivity" />
         <activity android:name=".ui.landing.LandingActivity" />
-        <activity
-            android:name=".ui.boarding.LoginActivity"
-            android:exported="true">
+        <activity android:name=".ui.boarding.LoginActivity" />
+        <activity android:name=".ui.SplashScreen" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
