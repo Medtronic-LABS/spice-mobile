@@ -1,0 +1,90 @@
+package com.mdtlabs.ncd.ui
+
+import android.content.Context
+import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType
+import com.mdtlabs.ncd.formgeneration.model.FormLayout
+
+class FormResultGenerator() {
+
+    private var groupedResultMap: HashMap<String, Any> = HashMap()
+
+    fun groupValues(
+        context: Context,
+        serverData: List<FormLayout>,
+        resultMap: HashMap<String, *>
+    ): String? {
+
+        serverData.forEach { serverViewModel ->
+            when (serverViewModel.viewType) {
+                ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
+                else -> {
+                    addToGroup(
+                        serverViewModel.family,
+                        serverViewModel.id,
+                        resultMap[serverViewModel.id]
+                    )
+                    resultMap.remove(serverViewModel.id)
+                }
+            }
+        }
+
+        for (key in resultMap.keys) {
+            groupResults(serverData, key, resultMap[key])
+        }
+
+        return StringConverter.convertGivenMapToString(groupedResultMap)
+    }
+
+    private fun addToGroup(family: String?, id: String, any: Any?) {
+
+        family?.let {
+            if (!groupedResultMap.containsKey(it))
+                createGroup(it)
+            val subMap = groupedResultMap[it] as HashMap<String, Any>
+            any?.let { value ->
+                subMap.put(id, value)
+            }
+        }
+    }
+
+    private fun groupResults(serverData: List<FormLayout>, id: String, any: Any?) {
+
+        val familyGroup = findGroupId(serverData, id)
+
+        var subMap: HashMap<String, Any>? = null
+
+        if (familyGroup != null) {
+            if (!groupedResultMap.containsKey(familyGroup))
+                createGroup(familyGroup)
+            subMap = groupedResultMap[familyGroup] as HashMap<String, Any>?
+        }
+
+        any?.let { value ->
+            if (subMap != null)
+                subMap.put(id, value)
+            else groupedResultMap.put(id, value)
+        }
+
+    }
+
+    private fun createGroup(id: String) {
+        val tempMap = HashMap<String, Any>()
+        if (!groupedResultMap.containsKey(id))
+            groupedResultMap[id] = tempMap
+    }
+
+    companion object {
+        fun findGroupId(serverData: List<FormLayout>, id: String): String? {
+            val baseId = when (id) {
+                DefinedParams.BMI -> DefinedParams.Height
+                DefinedParams.Glucose_Value, DefinedParams.Glucose_Type -> DefinedParams.BloodGlucoseID
+                DefinedParams.PHQ4_Result, DefinedParams.PHQ4_Score -> DefinedParams.MentalHealthViewId
+                DefinedParams.Avg_Blood_pressure -> DefinedParams.BP
+                else -> id
+            }
+            return serverData.find { it.id == baseId }?.family
+        }
+    }
+}

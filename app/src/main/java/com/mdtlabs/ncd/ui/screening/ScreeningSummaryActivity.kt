@@ -15,16 +15,18 @@ import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.StringConverter.getPHQ4ReadableName
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.databinding.ActivityScreeningSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.FormSummaryReporter
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
+import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.landing.LandingActivity
-import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
-import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import com.mdtlabs.ncd.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
@@ -92,7 +94,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                             StringConverter.convertGivenStringToMap(screeningDetails)?.let { map ->
                                 viewModel.formResponseLiveData.value?.data?.let {
                                     formSummaryReporter.populateSummary(it.formLayout, map)
-                                    calculateOtherMetrics(map)
+                                    calculateOtherMetrics(it.formLayout, map)
                                 }
                             }
                         }
@@ -158,30 +160,34 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun calculateOtherMetrics(map: Map<String, Any>) {
-        showBloodGlucoseValue(map)
-        showBMIValue(map)
-        showPHQ4Score(map)
+    private fun calculateOtherMetrics(serverData: List<FormLayout>, map: Map<String, Any>) {
+        showBloodGlucoseValue(serverData, map)
+        showBMIValue(serverData, map)
+        showPHQ4Score(serverData, map)
         showCVDRiskValue(map)
         showFurtherAssessment()
     }
 
-    private fun showBloodGlucoseValue(map: Map<String, Any>) {
-        if (map.containsKey(DefinedParams.Glucose_Type)) {
-            val type = map[DefinedParams.Glucose_Type] as String
-            val glucoseValue = (map[DefinedParams.Glucose_Value] as String).toDouble()
-            if (type == DefinedParams.RBS) {
-                formSummaryReporter.setRBSBloodGlucose(glucoseValue)
-                showBindingValue(
-                    "Blood Glucose (RBS)",
-                    getString(R.string.unit_mmol_l, glucoseValue.toString())
-                )
-            } else if (type == DefinedParams.FBS) {
-                formSummaryReporter.setFBSBloodGlucose(glucoseValue)
-                showBindingValue(
-                    "Blood Glucose (FBS)",
-                    getString(R.string.unit_mmol_l, glucoseValue.toString())
-                )
+    private fun showBloodGlucoseValue(serverData: List<FormLayout>, map: Map<String, Any>) {
+
+        FormResultGenerator.findGroupId(serverData, DefinedParams.Glucose_Type)?.let {
+            val subMap = map[it] as Map<String, Any>
+            if (subMap.containsKey(DefinedParams.Glucose_Type)) {
+                val type = subMap[DefinedParams.Glucose_Type] as String
+                val glucoseValue = (subMap[DefinedParams.Glucose_Value] as String).toDouble()
+                if (type == DefinedParams.RBS) {
+                    formSummaryReporter.setRBSBloodGlucose(glucoseValue)
+                    showBindingValue(
+                        "Blood Glucose (RBS)",
+                        getString(R.string.unit_mmol_l, glucoseValue.toString())
+                    )
+                } else if (type == DefinedParams.FBS) {
+                    formSummaryReporter.setFBSBloodGlucose(glucoseValue)
+                    showBindingValue(
+                        "Blood Glucose (FBS)",
+                        getString(R.string.unit_mmol_l, glucoseValue.toString())
+                    )
+                }
             }
         }
     }
@@ -205,15 +211,18 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         )
     }
 
-    private fun showPHQ4Score(map: Map<String, Any>) {
-        if (map.containsKey(DefinedParams.PHQ4_Score)) {
-            val phq4Score = map[DefinedParams.PHQ4_Score]
-            if (phq4Score is Double) {
-                formSummaryReporter.setPHQ4Score(phq4Score.toInt())
-                showBindingValue(
-                    getString(R.string.phq4_score),
-                    getPHQ4ReadableName(score = phq4Score.toInt())
-                )
+    private fun showPHQ4Score(serverData: List<FormLayout>, map: Map<String, Any>) {
+        FormResultGenerator.findGroupId(serverData, DefinedParams.PHQ4_Score)?.let {
+            val subMap = map[it] as Map<String, Any>
+            if (subMap.containsKey(DefinedParams.PHQ4_Score)) {
+                val phq4Score = subMap[DefinedParams.PHQ4_Score]
+                if (phq4Score is Double) {
+                    formSummaryReporter.setPHQ4Score(phq4Score.toInt())
+                    showBindingValue(
+                        getString(R.string.phq4_score),
+                        getPHQ4ReadableName(score = phq4Score.toInt())
+                    )
+                }
             }
         }
     }
@@ -229,11 +238,14 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun showBMIValue(map: Map<String, Any>) {
-        if (map.containsKey(DefinedParams.BMI)) {
-            val bmiValue = map[DefinedParams.BMI]
-            if (bmiValue is Double) {
-                showBindingValue(getString(R.string.bmi), bmiValue.toLong().toString())
+    private fun showBMIValue(serverData: List<FormLayout>, map: Map<String, Any>) {
+        FormResultGenerator.findGroupId(serverData, DefinedParams.BMI)?.let {
+            val subMap = map[it] as Map<String, Any>
+            if (subMap.containsKey(DefinedParams.BMI)) {
+                val bmiValue = subMap[DefinedParams.BMI]
+                if (bmiValue is Double) {
+                    showBindingValue(getString(R.string.bmi), bmiValue.toLong().toString())
+                }
             }
         }
     }

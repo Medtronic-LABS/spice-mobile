@@ -12,6 +12,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.ui.FormResultGenerator
 import kotlin.math.roundToInt
 
 class FormSummaryReporter(
@@ -37,8 +38,8 @@ class FormSummaryReporter(
             formLayout.apply {
                 isSummary?.let {
                     when (viewType) {
-                        VIEW_TYPE_FORM_AGE -> createAgeSummaryView(formLayout, resultMap)
-                        VIEW_TYPE_FORM_BP -> createBPSummaryView(formLayout, resultMap)
+                        VIEW_TYPE_FORM_AGE -> createAgeSummaryView(serverData, formLayout, resultMap)
+                        VIEW_TYPE_FORM_BP -> createBPSummaryView(serverData, formLayout, resultMap)
                         else -> createSummaryView(formLayout, resultMap)
                     }
                 }
@@ -75,9 +76,9 @@ class FormSummaryReporter(
         }
     }
 
-    private fun createBPSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createBPSummaryView(serverData: List<FormLayout>, formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
-            calculateAverageBloodPressure(id, resultMap)
+            calculateAverageBloodPressure(serverData, id, resultMap)
             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
             binding.root.tag = id + rootSuffix
             binding.tvKey.text = getString(R.string.average_blood_pressure)
@@ -88,41 +89,48 @@ class FormSummaryReporter(
         }
     }
 
-    private fun calculateAverageBloodPressure(id: String, resultMap: Map<String, Any>) {
+    private fun calculateAverageBloodPressure(serverData: List<FormLayout>, id: String, resultMap: Map<String, Any>) {
         var systolic = 0.0
         var diastolic = 0.0
         systolicAverageSummary = systolic.toInt()
         diastolicAverageSummary = diastolic.toInt()
-        if (resultMap.containsKey(id)) {
-            val actualMapList = resultMap[id]
-            if (actualMapList is ArrayList<*>) {
-                actualMapList.forEach { map ->
-                    if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
-                        systolic += (map[DefinedParams.Systolic] as Double)
+        FormResultGenerator.findGroupId(serverData, id)?.let {
+            val subMap = resultMap[it] as Map<String, Any>
+            if (subMap.containsKey(id)) {
+                val actualMapList = subMap[id]
+                if (actualMapList is ArrayList<*>) {
+                    actualMapList.forEach { map ->
+                        if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
+                            systolic += (map[DefinedParams.Systolic] as Double)
+                        }
+                        if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
+                            diastolic += (map[DefinedParams.Diastolic] as Double)
+                        }
                     }
-                    if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
-                        diastolic += (map[DefinedParams.Diastolic] as Double)
-                    }
+                    systolicAverageSummary = (systolic / actualMapList.size).roundToInt()
+                    diastolicAverageSummary = (diastolic / actualMapList.size).roundToInt()
                 }
-                systolicAverageSummary = (systolic / actualMapList.size).roundToInt()
-                diastolicAverageSummary = (diastolic / actualMapList.size).roundToInt()
             }
         }
     }
 
-    private fun createAgeSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createAgeSummaryView(serverData: List<FormLayout>, formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
-            if (resultMap.containsKey(id)) {
-                val actualValue = resultMap[id]
-                if (actualValue is Map<*, *>) {
-                    if (actualValue.containsKey(DefinedParams.AgeInYears)) {
-                        val ageInYears = actualValue[DefinedParams.AgeInYears]
-                        if (ageInYears is Number) {
-                            val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                            binding.tvKey.text = getString(R.string.age)
-                            binding.tvValue.text = ageInYears.toInt().toString()
-                            getFamilyView(bioDataRootSuffix)
-                                ?.addView(binding.root)
+            FormResultGenerator.findGroupId(serverData, id)?.let {
+                val subMap = resultMap[it] as Map<String, Any>
+                if (subMap.containsKey(id)) {
+                    val actualValue = subMap[id]
+                    if (actualValue is Map<*, *>) {
+                        if (actualValue.containsKey(DefinedParams.AgeInYears)) {
+                            val ageInYears = actualValue[DefinedParams.AgeInYears]
+                            if (ageInYears is Number) {
+                                val binding =
+                                    SummaryLayoutBinding.inflate(LayoutInflater.from(context))
+                                binding.tvKey.text = getString(R.string.age)
+                                binding.tvValue.text = ageInYears.toInt().toString()
+                                getFamilyView(bioDataRootSuffix)
+                                    ?.addView(binding.root)
+                            }
                         }
                     }
                 }
@@ -140,12 +148,15 @@ class FormSummaryReporter(
 
     private fun createSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
-            if (resultMap.containsKey(id)) {
-                val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                binding.root.tag = id + rootSuffix
-                binding.tvKey.text = title
-                binding.tvValue.text = getActualValue(resultMap[id], optionsList)
-                getFamilyView(bioDataRootSuffix)?.addView(binding.root)
+            if (resultMap.containsKey(family)) {
+                val subMap = resultMap[family] as Map<String, Any>
+                if (subMap.containsKey(id)) {
+                    val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
+                    binding.root.tag = id + rootSuffix
+                    binding.tvKey.text = title
+                    binding.tvValue.text = getActualValue(subMap[id], optionsList)
+                    getFamilyView(bioDataRootSuffix)?.addView(binding.root)
+                }
             }
         }
     }

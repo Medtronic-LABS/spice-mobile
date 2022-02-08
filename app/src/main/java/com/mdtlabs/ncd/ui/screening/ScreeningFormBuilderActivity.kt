@@ -16,17 +16,12 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.material.snackbar.Snackbar
 import com.mdtlabs.ncd.BuildConfig
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
-import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
-import com.mdtlabs.ncd.location.LocationConstant
-import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMIValues
@@ -34,7 +29,13 @@ import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGluc
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculatePHQ4Score
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.processLastMealTime
-import com.mdtlabs.ncd.data.screening.SiteDetails
+import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
+import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
+import com.mdtlabs.ncd.location.LocationConstant
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -103,6 +104,8 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         attachObservers()
     }
 
+    private var screeningJSON: List<FormLayout>? = null
+
     private fun attachObservers() {
         viewModel.formResponseLiveData.observe(this, { resourceState ->
             when (resourceState.state) {
@@ -116,6 +119,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                     hideLoading()
                     val formList = resourceState.data?.formLayout
                     formList?.let {
+                        screeningJSON = formList
                         formGenerator.populateViews(it)
                     }
                 }
@@ -178,7 +182,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 isReferred = it.equals(DefinedParams.Yes, ignoreCase = true)
             }
         }
-        StringConverter.convertGivenMapToString(map)?.let {
+
+        val result = screeningJSON?.let { FormResultGenerator().groupValues(context = this, serverData = it, map) }
+        Timber.i(result)
+        result?.let {
             viewModel.getSavedSiteDetail()?.let { siteDetail ->
                     viewModel.savePatientScreeningInformation(
                         it,
