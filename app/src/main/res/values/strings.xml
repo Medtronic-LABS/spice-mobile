@@ -183,15 +183,15 @@
     <string name="dot">•</string>
     <string name="enrollment">Enrollment</string>
     <string name="patient_initial">Patient’s Initial</string>
-    <string name="systolic_diastolic_min_validation">Systolic and Diastolic value should greater than %1$s</string>
-    <string name="systolic_diastolic_max_validation">Systolic and Diastolic values should lesser than %1$s</string>
-    <string name="systolic_greater_than_diastolic">The systolic value entered should always be greater than diastolic value.</string>
-    <string name="pulse_min_validation">Pulse values should greater than %1$s</string>
-    <string name="pulse_max_validation">Pulse values should lesser than %1$s</string>
+    <string name="systolic_diastolic_min_validation">Systolic and Diastolic value should be greater than %1$s</string>
+    <string name="systolic_diastolic_max_validation">Systolic and Diastolic values should be lesser than %1$s</string>
+    <string name="systolic_greater_than_diastolic">The Systolic value entered should always be greater than Diastolic value.</string>
+    <string name="pulse_min_validation">Pulse values should be greater than %1$s</string>
+    <string name="pulse_max_validation">Pulse values should be lesser than %1$s</string>
     <string name="cvd_risk_level">CVD Risk Level</string>
-    <string name="general_min_validation">Entered value should greater than %1$s</string>
-    <string name="general_max_validation">Entered value should lesser than %1$s</string>
-    <string name="general_min_max_validation">Entered value should greater than %1$s and should lesser than %2$s</string>
+    <string name="general_min_validation">Entered value should be greater than %1$s</string>
+    <string name="general_max_validation">Entered value should be lesser than %1$s</string>
+    <string name="general_min_max_validation">Entered value should be greater than %1$s and should be lesser than %2$s</string>
     <string name="ncd_access_location">This app is accessing your location in background.</string>
     <string name="assessment">"Assessment"</string>
     <string name="blood_pressure">Blood Pressure</string>
@@ -224,5 +224,7 @@
     <string name="antenatal_frequency">Antenatal Frequency</string>
     <string name="assessment_summary">Assessment Summary</string>
     <string name="bg_with_type">Blood Glucose %1$s</string>
+
+    <string name="internet_error">Please check your internet connection.</string>
 
 </resources>

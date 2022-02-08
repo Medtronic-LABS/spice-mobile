@@ -76,6 +76,7 @@ import com.mdtlabs.ncd.ui.formsupport.adapter.MentalHealthAdapter
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
+import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
@@ -690,6 +691,7 @@ class FormGenerator(
                         else -> {
                             serverViewModel.apply {
                                 if (resultHashMap.containsKey(id)) {
+                                    val df = DecimalFormat("###.#")
                                     val actualValue = resultHashMap[id]
                                     if (maxValue != null || minValue != null) {
                                         if (maxValue != null && minValue != null) {
@@ -701,8 +703,8 @@ class FormGenerator(
                                                             serverViewModel,
                                                             getString(
                                                                 R.string.general_min_max_validation,
-                                                                minValue!!.toString(),
-                                                                maxValue!!.toString()
+                                                                df.format(minValue!!),
+                                                                df.format(maxValue!!)
                                                             )
                                                         )
                                                     } else {
@@ -717,8 +719,8 @@ class FormGenerator(
                                                             serverViewModel,
                                                             getString(
                                                                 R.string.general_min_max_validation,
-                                                                minValue!!.toString(),
-                                                                maxValue!!.toString()
+                                                                df.format(minValue!!),
+                                                                df.format(maxValue!!)
                                                             )
                                                         )
                                                     } else {
@@ -737,7 +739,7 @@ class FormGenerator(
                                                             serverViewModel,
                                                             getString(
                                                                 R.string.general_min_validation,
-                                                                minValue!!.toString()
+                                                                df.format(minValue!!)
                                                             )
                                                         )
                                                     } else {
@@ -752,7 +754,7 @@ class FormGenerator(
                                                             serverViewModel,
                                                             getString(
                                                                 R.string.general_min_validation,
-                                                                minValue!!.toString()
+                                                                df.format(minValue!!)
                                                             )
                                                         )
                                                     } else {
@@ -771,7 +773,7 @@ class FormGenerator(
                                                             serverViewModel,
                                                             getString(
                                                                 R.string.general_max_validation,
-                                                                maxValue!!.toString()
+                                                                df.format(maxValue!!)
                                                             )
                                                         )
                                                     } else {
@@ -786,7 +788,7 @@ class FormGenerator(
                                                             serverViewModel,
                                                             getString(
                                                                 R.string.general_max_validation,
-                                                                maxValue!!.toString()
+                                                                df.format(maxValue!!)
                                                             )
                                                         )
                                                     } else {
@@ -852,6 +854,7 @@ class FormGenerator(
             if (it.diastolic == null || it.systolic == null || it.pulse == null) {
                 return ValidationUIModel(false)
             } else {
+                val df = DecimalFormat("###.#")
                 val minValue = model.minValue
                 val maxValue = model.maxValue
                 val pulseMinValue = model.pulseMinvalue
@@ -862,7 +865,7 @@ class FormGenerator(
                             false,
                             getString(
                                 R.string.systolic_diastolic_min_validation,
-                                minValue.toString()
+                                df.format(minValue)
                             )
                         )
                     }
@@ -873,7 +876,7 @@ class FormGenerator(
                             false,
                             getString(
                                 R.string.systolic_diastolic_max_validation,
-                                maxValue.toString()
+                                df.format(maxValue)
                             )
                         )
                     }
@@ -890,7 +893,7 @@ class FormGenerator(
                     if (it.pulse!! < pulseMinValue) {
                         return ValidationUIModel(
                             false,
-                            getString(R.string.pulse_min_validation, pulseMinValue.toString())
+                            getString(R.string.pulse_min_validation, df.format(pulseMinValue))
                         )
                     }
                 }
@@ -898,7 +901,7 @@ class FormGenerator(
                     if (it.pulse!! > pulseMaxValue) {
                         return ValidationUIModel(
                             false,
-                            getString(R.string.pulse_max_validation, pulseMaxValue.toString())
+                            getString(R.string.pulse_max_validation, df.format(pulseMaxValue))
                         )
                     }
                 }

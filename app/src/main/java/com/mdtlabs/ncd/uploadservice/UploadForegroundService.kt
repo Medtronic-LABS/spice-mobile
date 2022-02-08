@@ -74,6 +74,7 @@ class UploadForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        createNotificationChannel()
         startDataUpload()
         Timber.i("Service onCreate")
     }

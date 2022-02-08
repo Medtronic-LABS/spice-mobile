@@ -9,6 +9,7 @@ import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.databinding.ActivityForgotPasswordBinding
+import com.mdtlabs.ncd.network.NetworkConstants
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.viewmodel.ForgotPasswordViewModel
@@ -51,6 +52,10 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    if (resourceState.message.equals(NetworkConstants.NETWORK_ERROR)) {
+                        showErrorDialogue(message = getString(R.string.internet_error)) {
+                        }
+                    }
                 }
             }
         })

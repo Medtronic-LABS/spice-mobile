@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.home
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -23,6 +24,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.mdtlabs.ncd.ui.assessment.AssessmentActivity
+import com.mdtlabs.ncd.uploadservice.UploadForegroundService
 
 
 @AndroidEntryPoint
@@ -172,5 +174,24 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
 
     private fun fetchUserMenuList(roleName: String) {
         viewModel.getUserMenuListByRole(roleName)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        callSyncService()
+    }
+
+    private fun callSyncService() {
+        if (connectivityManager.isNetworkAvailable()){
+            val startIntent = Intent(this, UploadForegroundService::class.java).apply {
+                UploadForegroundService.ACTION_START
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                startForegroundService(startIntent)
+            } else {
+                // Pre-O behavior.
+                startService(startIntent)
+            }
+        }
     }
 }
