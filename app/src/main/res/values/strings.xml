@@ -224,7 +224,12 @@
     <string name="antenatal_frequency">Antenatal Frequency</string>
     <string name="assessment_summary">Assessment Summary</string>
     <string name="bg_with_type">Blood Glucose %1$s</string>
-
     <string name="internet_error">Please check your internet connection.</string>
+    <!--    // landing page related strings-->
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="terms_conditions">Terms &amp; Conditions</string>
+    <string name="logout">Logout</string>
+    <string name="app_version">Application Version \u0020</string>
 
 </resources>

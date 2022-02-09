@@ -9,7 +9,7 @@ import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityScreeningStatsBinding
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.home.HomeScreenActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.StatsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -75,7 +75,7 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun onHomeClicked() {
-        startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
+        startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 
     private fun onBackClicked() {

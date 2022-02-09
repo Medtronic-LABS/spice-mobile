@@ -1,0 +1,31 @@
+package com.mdtlabs.ncd.ui
+
+import androidx.fragment.app.Fragment
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+open class BaseFragment : Fragment() {
+
+    fun showLoading() {
+        (requireActivity() as BaseActivity).showLoading()
+    }
+
+    fun hideLoading() {
+        (requireActivity() as BaseActivity).hideLoading()
+    }
+
+    fun showToolbar(
+        title: String? = null,
+        isBackVisible: Boolean = false,
+        isToolbarVisible: Boolean = false,
+        centerTitle: Boolean? = true
+    ) {
+        (requireActivity() as BaseActivity).setToolBarOptions(
+            isToolbarVisible = isToolbarVisible,
+            title = title,
+            centerTitle = centerTitle,
+            isBackVisible = isBackVisible
+        )
+    }
+
+}

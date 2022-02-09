@@ -424,6 +424,13 @@ object SecuredPreference {
         return usersResponse._id
     }
 
+    fun getUserName(): String {
+        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
+        val type: Type = object : TypeToken<LoginResponse>() {}.type
+        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
+        return usersResponse.first_name.toString()
+    }
+
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,

@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -86,6 +87,53 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    fun setToolBarOptions(
+        isToolbarVisible: Boolean = false,
+        title: String? = null,
+        centerTitle: Boolean? = true,
+        isHomeVisible: Boolean = false,
+        isBackVisible: Boolean = true,
+        callback: (() -> Unit?)? = null,
+        callbackHome: (() -> Unit?)? = null
+    ) {
+        if (isToolbarVisible) {
+            binding.toolbar.visibility = View.VISIBLE
+        } else {
+            binding.toolbar.visibility = View.GONE
+        }
+        title?.let {
+            binding.titleToolbar.text = it
+        }
+
+        binding.titleToolbar.gravity = Gravity.CENTER
+
+        centerTitle?.let {
+            if (!it)
+                binding.titleToolbar.gravity = Gravity.START
+        }
+
+        if (isHomeVisible) {
+            binding.ivHome.visibility = View.VISIBLE
+        } else {
+            binding.ivHome.visibility = View.INVISIBLE
+        }
+
+        if (isBackVisible) {
+            binding.ivBack.visibility = View.VISIBLE
+        } else {
+            binding.ivBack.visibility = View.INVISIBLE
+        }
+        binding.ivBack.setOnClickListener {
+
+            if (callback != null)
+                callback.invoke()
+            else
+                onBackPressed()
+        }
+        binding.ivHome.setOnClickListener {
+            callbackHome?.invoke()
+        }
+    }
 
     fun showLoading() {
         binding.loadingProgress.visibility = View.VISIBLE

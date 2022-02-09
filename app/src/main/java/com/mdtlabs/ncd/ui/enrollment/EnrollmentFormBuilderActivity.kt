@@ -14,7 +14,7 @@ import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
-import com.mdtlabs.ncd.ui.home.HomeScreenActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -45,7 +45,7 @@ class EnrollmentFormBuilderActivity : BaseActivity(), FormEventListener {
             getString(R.string.enrollment),
             true,
             callbackHome = {
-                startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
+                startAsNewActivity(Intent(this, LandingActivity::class.java))
             })
         initializeFormGenerator()
     }

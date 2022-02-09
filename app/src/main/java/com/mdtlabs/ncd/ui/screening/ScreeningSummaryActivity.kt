@@ -23,7 +23,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.formsupport.CommonUtils
-import com.mdtlabs.ncd.ui.home.HomeScreenActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.screening.model.SiteDetails
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import com.mdtlabs.ncd.uploadservice.UploadForegroundService
@@ -314,6 +314,6 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     override fun onBackPressed() {}
 
     private fun onHomeClicked() {
-        startAsNewActivity(Intent(this, HomeScreenActivity::class.java))
+        startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 }

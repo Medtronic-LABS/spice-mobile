@@ -10,7 +10,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.boarding.viewmodel.ResourceLoadingViewModel
-import com.mdtlabs.ncd.ui.home.HomeScreenActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -96,7 +96,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         startAsNewActivity(
             Intent(
                 this@ResourceLoadingScreen,
-                HomeScreenActivity::class.java
+                LandingActivity::class.java
             )
         )
     }

@@ -28,7 +28,6 @@
         <activity android:name=".ui.screening.TermsAndConditionActivity" />
         <activity android:name=".ui.screening.ScreeningSummaryActivity" />
         <activity android:name=".ui.formsupport.TimerActivity" />
-        <activity android:name=".ui.home.HomeScreenActivity" />
         <activity android:name=".ui.enrollment.PatientListActivity" />
         <activity android:name=".ui.boarding.ForgotPasswordActivity" />
         <activity android:name=".ui.BaseActivity" />
@@ -42,6 +41,7 @@
 
         <activity android:name=".ui.screening.GeneralDetailsActivity" />
         <activity android:name=".ui.assessment.AssessmentSummaryActivity" />
+        <activity android:name=".ui.landing.LandingActivity" />
         <activity
             android:name=".ui.boarding.LoginActivity"
             android:exported="true">

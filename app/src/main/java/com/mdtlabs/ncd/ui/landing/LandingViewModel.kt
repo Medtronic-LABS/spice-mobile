@@ -1,0 +1,49 @@
+package com.mdtlabs.ncd.ui.landing
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mdtlabs.ncd.appextensions.postError
+import com.mdtlabs.ncd.appextensions.postLoading
+import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.db.tables.SiteEntity
+import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+
+@HiltViewModel
+class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRepository) : ViewModel() {
+
+    val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
+    val siteStoredLiveData = MutableLiveData<Boolean>()
+
+    fun getSiteList(userSite: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                siteListLiveData.postLoading()
+                val siteList = onBoardingRepo.getSiteList(userSite, SecuredPreference.getUserId())
+                siteListLiveData.postSuccess(siteList)
+            } catch (e: Exception) {
+                siteListLiveData.postError()
+            }
+        }
+    }
+
+    fun storeSelectedEntity(siteEntity: SiteEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                onBoardingRepo.storeSelectedSiteEntity(siteEntity)
+                val selectedSite = onBoardingRepo.getSelectedSiteEntity()
+                Timber.d(selectedSite?.name ?: "")
+                siteStoredLiveData.postValue(true)
+            } catch (e: Exception) {
+                siteStoredLiveData.postValue(false)
+            }
+        }
+    }
+}

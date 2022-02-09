@@ -1,49 +1,88 @@
-package com.mdtlabs.ncd.ui.home
+package com.mdtlabs.ncd.ui.landing
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
+import android.widget.TextView
 import androidx.activity.viewModels
-import com.google.android.flexbox.FlexDirection
+import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.core.view.GravityCompat
+import com.google.android.material.navigation.NavigationView
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.databinding.ActivityHomeScreenBinding
+import com.mdtlabs.ncd.databinding.LandingActivityBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
-import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.boarding.ChooseSiteDialogueFragment
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
-import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
-import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
-import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
-import dagger.hilt.android.AndroidEntryPoint
-import com.google.android.flexbox.FlexboxLayoutManager
-import com.google.android.flexbox.JustifyContent
-import com.mdtlabs.ncd.ui.assessment.AssessmentActivity
+import com.mdtlabs.ncd.ui.home.HomeScreenFragment
 import com.mdtlabs.ncd.uploadservice.UploadForegroundService
-
+import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionListener,
-    MenuSelectionListener {
+class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedListener, View.OnClickListener,
+    SiteSelectionListener {
 
-    lateinit var binding: ActivityHomeScreenBinding
-
-    private val viewModel: HomeViewModel by viewModels()
+    private lateinit var binding: LandingActivityBinding
 
     private var chooseSiteDialogueFragment: ChooseSiteDialogueFragment? = null
 
+    private val viewModel: LandingViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityHomeScreenBinding.inflate(layoutInflater)
+        binding = LandingActivityBinding.inflate(layoutInflater)
         setMainContentView(binding.root)
+
+        initializeDrawerView()
+
+        updateSideBarNavigationHeader()
+
+        updateSideBarFooter()
+
         initializeHomeViews()
+
         attachObserver()
+
+        displayScreen(R.id.home)
     }
+
+    private fun initializeDrawerView() {
+        val toolBar = binding.appBarMain.toolbar
+        setSupportActionBar(toolBar)
+        val toggle = ActionBarDrawerToggle(this, binding.drawerLayout, toolBar, R.string.navigation_drawer_open, R.string.navigation_drawer_close)
+        binding.drawerLayout.addDrawerListener(toggle)
+        toggle.syncState()
+    }
+
+    private fun updateSideBarNavigationHeader() {
+        val navHeader = binding.navView.getHeaderView(0)
+        val userName = navHeader.findViewById<TextView>(R.id.tvUserName)
+        val title = navHeader.findViewById<TextView>(R.id.tvTitle)
+        userName.text = SecuredPreference.getUserName()
+        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+            siteEntity.apply {
+                title.text = name
+            }
+        }
+    }
+
+    private fun updateSideBarFooter() {
+        try {
+            val pInfo = packageManager.getPackageInfo(this.packageName, 0)
+            binding.appBarBottom.tvAppVersion.text = getString(R.string.app_version) + pInfo.versionName
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+    }
+
+    /**
+     * method to Observe live data
+     */
 
     private fun attachObserver() {
         viewModel.siteListLiveData.observe(this, { resourceState ->
@@ -72,57 +111,56 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
                 showSiteError()
             }
         })
-
-        viewModel.menuList.observe(this, { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let {
-                        setAdapterViews(it)
-                    }
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-            }
-        })
     }
 
-    private fun showSiteError() {
-
-    }
+    private fun showSiteError() { }
 
     /**
      * method to initialize home view toolbar and views
      */
     private fun initializeHomeViews() {
-        applyUserData()
         viewModel.getSiteList(true)
-        binding.ivProfile.setOnClickListener(this)
-    }
-
-    private fun setAdapterViews(menuList: List<MenuEntity>) {
-        val layoutManager = FlexboxLayoutManager(this@HomeScreenActivity)
-        layoutManager.flexDirection = FlexDirection.ROW
-        layoutManager.justifyContent = JustifyContent.FLEX_START
-        binding.rvActivitiesList.layoutManager = layoutManager
-        binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this)
+        applyUserData()
+        binding.appBarMain.ivProfile.setOnClickListener(this)
     }
 
     private fun applyUserData() {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             siteEntity.apply {
-                binding.tvTitle.text = name
-                binding.tvRole.text = roleName ?: getString(R.string.label)
-                role?.let { role ->
-                    fetchUserMenuList(role)
-                }
+                binding.appBarMain.tvTitle.text = name
+                binding.appBarMain.tvRole.text = roleName ?: getString(R.string.label)
             }
         }
     }
 
+    /**
+     * Handle navigation view item clicks here.
+     */
+    override fun onNavigationItemSelected(item: MenuItem): Boolean {
+        displayScreen(item.itemId)
+        binding.drawerLayout.closeDrawer(GravityCompat.START)
+        return true
+    }
 
+    private fun displayScreen(id: Int) {
+        when(id) {
+            R.id.home -> {
+                supportFragmentManager.beginTransaction().replace(R.id.relativelayout, HomeScreenFragment()).commit()
+            }
+        }
+    }
+
+    override fun onBackPressed() {
+        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    /**
+     * OnClickListener
+     */
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.ivProfile -> {
@@ -142,39 +180,14 @@ class HomeScreenActivity : BaseActivity(), View.OnClickListener, SiteSelectionLi
         chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
     }
 
+    /**
+     * SiteSelectionListener
+     */
     override fun onSiteSelected(siteEntity: SiteEntity) {
         viewModel.storeSelectedEntity(siteEntity)
     }
 
-    override fun onCancelButtonSelected() {
-
-    }
-
-    override fun onMenuSelected(name: String) {
-        handleMenuSelection(name)
-    }
-
-    private fun handleMenuSelection(name: String) {
-        when (name) {
-            UIConstants.screeningUniqueID -> {
-                startActivity(Intent(this, GeneralDetailsActivity::class.java))
-            }
-            UIConstants.enrollmentUniqueID -> {
-                val intent = Intent(this, TermsAndConditionActivity::class.java)
-                intent.putExtra(IntentConstants.IntentEnrollment, true)
-                startActivity(intent)
-            }
-            UIConstants.AssessmentUniqueID -> {
-                val intent = Intent(this, AssessmentActivity::class.java)
-                startActivity(intent)
-            }
-        }
-    }
-
-
-    private fun fetchUserMenuList(roleName: String) {
-        viewModel.getUserMenuListByRole(roleName)
-    }
+    override fun onCancelButtonSelected() { }
 
     override fun onResume() {
         super.onResume()
