@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.assessment.AssessmentActivity
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
+import com.mdtlabs.ncd.ui.landing.LandingViewModel
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientActivity
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
@@ -27,7 +28,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
 
     lateinit var binding: FragmentHomeScreenBinding
 
-    private val viewModel: HomeViewModel by activityViewModels()
+    private val viewModel: LandingViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,12 +41,11 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        initializeHomeViews()
         attachObserver()
     }
 
     private fun attachObserver() {
-        viewModel.menuList.observe(viewLifecycleOwner, { resourceState ->
+        viewModel.menuList.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> showLoading()
                 ResourceState.SUCCESS -> {
@@ -56,19 +56,6 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                }
-            }
-        })
-    }
-
-    /**
-     * method to initialize home view toolbar and views
-     */
-    private fun initializeHomeViews() {
-        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-            siteEntity.apply {
-                role?.let { role ->
-                    fetchUserMenuList(role)
                 }
             }
         }
@@ -104,9 +91,5 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(Intent(requireContext(), SearchPatientActivity::class.java))
             }
         }
-    }
-
-    private fun fetchUserMenuList(roleName: String) {
-        viewModel.getUserMenuListByRole(roleName)
     }
 }

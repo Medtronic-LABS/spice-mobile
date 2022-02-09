@@ -60,4 +60,5 @@
     <color name="edit_text_error_color">#ED8860</color>
     <color name="high_risk_color">#CE282B</color>
     <color name="search_background">#F8F8FE</color>
+    <color name="medium_blue">#2514BE</color>
 </resources>

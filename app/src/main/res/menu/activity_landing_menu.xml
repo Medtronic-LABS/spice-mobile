@@ -3,17 +3,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:showIn="navigation_view">
 
-    <group android:id="@+id/grpTerms">
+    <group android:id="@+id/nav_main_menu">
         <item
-            android:id="@+id/action_terms_and_condition"
-            android:title="@string/terms_condition">
-        </item>
-    </group>
+            android:id="@+id/home"
+            android:checked="true"
+            android:icon="@drawable/ic_home_img"
+            android:title="@string/arrow_home" />
 
-    <group android:id="@+id/grplogout">
         <item
             android:id="@+id/logout"
+            android:icon="@drawable/ic_logout"
             android:title="@string/logout" />
+
     </group>
 
 </menu>

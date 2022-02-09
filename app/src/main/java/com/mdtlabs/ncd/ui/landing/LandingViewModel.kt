@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.LogoutResponse
+import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
@@ -17,10 +20,14 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRepository) : ViewModel() {
+class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRepository) :
+    ViewModel() {
 
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
+    val menuList = MutableLiveData<Resource<List<MenuEntity>>>()
+    val userLogout = MutableLiveData<Resource<LogoutResponse>>()
+
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -43,6 +50,36 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
                 siteStoredLiveData.postValue(true)
             } catch (e: Exception) {
                 siteStoredLiveData.postValue(false)
+            }
+        }
+    }
+
+    fun getUserMenuListByRole(role: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                menuList.postLoading()
+                val menuListData =
+                    onBoardingRepo.getMenuListByRole(role, SecuredPreference.getUserId())
+                menuList.postSuccess(menuListData)
+            } catch (e: Exception) {
+                menuList.postError()
+            }
+        }
+    }
+
+    fun userLogout() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                userLogout.postLoading()
+                val response = onBoardingRepo.userLogout()
+                if (response.isSuccessful) {
+                    SecuredPreference.clear()
+                    userLogout.postSuccess(response.body())
+                } else {
+                    userLogout.postError(StringConverter.getErrorMessage(response.errorBody()))
+                }
+            } catch (e: Exception) {
+
             }
         }
     }

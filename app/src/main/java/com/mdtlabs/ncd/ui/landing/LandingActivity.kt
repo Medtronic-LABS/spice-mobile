@@ -6,7 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.view.GravityCompat
@@ -18,6 +17,7 @@ import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.boarding.ChooseSiteDialogueFragment
+import com.mdtlabs.ncd.ui.boarding.LoginActivity
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.home.HomeScreenFragment
 import com.mdtlabs.ncd.uploadservice.UploadForegroundService
@@ -40,8 +40,6 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
 
         initializeDrawerView()
 
-        updateSideBarNavigationHeader()
-
         updateSideBarFooter()
 
         initializeHomeViews()
@@ -54,27 +52,24 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
     private fun initializeDrawerView() {
         val toolBar = binding.appBarMain.toolbar
         setSupportActionBar(toolBar)
-        val toggle = ActionBarDrawerToggle(this, binding.drawerLayout, toolBar, R.string.navigation_drawer_open, R.string.navigation_drawer_close)
+        val toggle = ActionBarDrawerToggle(
+            this,
+            binding.drawerLayout,
+            toolBar,
+            R.string.navigation_drawer_open,
+            R.string.navigation_drawer_close
+        )
         binding.drawerLayout.addDrawerListener(toggle)
         toggle.syncState()
+        binding.navView.setNavigationItemSelectedListener(this)
     }
 
-    private fun updateSideBarNavigationHeader() {
-        val navHeader = binding.navView.getHeaderView(0)
-        val userName = navHeader.findViewById<TextView>(R.id.tvUserName)
-        val title = navHeader.findViewById<TextView>(R.id.tvTitle)
-        userName.text = SecuredPreference.getUserName()
-        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-            siteEntity.apply {
-                title.text = name
-            }
-        }
-    }
 
     private fun updateSideBarFooter() {
         try {
             val pInfo = packageManager.getPackageInfo(this.packageName, 0)
-            binding.appBarBottom.tvAppVersion.text = getString(R.string.app_version) + pInfo.versionName
+            binding.appBarBottom.tvAppVersion.text =
+                "${getString(R.string.app_version)} ${pInfo.versionName}"
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }
@@ -85,7 +80,7 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
      */
 
     private fun attachObserver() {
-        viewModel.siteListLiveData.observe(this, { resourceState ->
+        viewModel.siteListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> showLoading()
                 ResourceState.ERROR -> hideLoading()
@@ -102,15 +97,34 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
                     }
                 }
             }
-        })
-        viewModel.siteStoredLiveData.observe(this, { status ->
+        }
+        viewModel.siteStoredLiveData.observe(this) { status ->
             if (status) {
                 chooseSiteDialogueFragment?.dismiss()
                 applyUserData()
+                displayScreen(R.id.home)
             } else {
                 showSiteError()
             }
-        })
+        }
+        viewModel.userLogout.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    redirectToLogin()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+            }
+        }
+    }
+
+    private fun redirectToLogin() {
+        startAsNewActivity(Intent(this, LoginActivity::class.java))
     }
 
     private fun showSiteError() { }
@@ -129,6 +143,9 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
             siteEntity.apply {
                 binding.appBarMain.tvTitle.text = name
                 binding.appBarMain.tvRole.text = roleName ?: getString(R.string.label)
+                role?.let { role ->
+                    fetchUserMenuList(role)
+                }
             }
         }
     }
@@ -137,6 +154,12 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
      * Handle navigation view item clicks here.
      */
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.logout -> {
+                viewModel.userLogout()
+            }
+        }
+        item.isChecked = true
         displayScreen(item.itemId)
         binding.drawerLayout.closeDrawer(GravityCompat.START)
         return true
@@ -145,7 +168,8 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
     private fun displayScreen(id: Int) {
         when(id) {
             R.id.home -> {
-                supportFragmentManager.beginTransaction().replace(R.id.relativelayout, HomeScreenFragment()).commit()
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.relativelayout, HomeScreenFragment()).commit()
             }
         }
     }
@@ -206,5 +230,9 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
                 startService(startIntent)
             }
         }
+    }
+
+    private fun fetchUserMenuList(roleName: String) {
+        viewModel.getUserMenuListByRole(roleName)
     }
 }

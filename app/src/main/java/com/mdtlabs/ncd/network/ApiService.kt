@@ -43,6 +43,9 @@ interface ApiService {
     @POST("/screening/search")
     suspend fun getScreeningDetails(@Body request: ScreeningRequestModel): Response<ScreeningDetailsModel>
 
+    @POST("/logout")
+    suspend fun userLogout():Response<LogoutResponse>
+
     @POST("patient/search")
     suspend fun searchPatient(@Body request: SearchRequest): Response<ScreeningDetailsModel>
 }

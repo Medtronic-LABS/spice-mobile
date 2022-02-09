@@ -60,7 +60,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun deleteAllMenu() = roomHelper.deleteAllMenu()
     suspend fun saveMenuList(menuEntity: ArrayList<MenuEntity>) = roomHelper.saveMenus(menuEntity)
-    suspend fun getMenuListByRole(role: String,userId: String) = roomHelper.getMenuListByRole(role,userId)
+    suspend fun getMenuListByRole(role: String, userId: String) = roomHelper.getMenuListByRole(role,userId)
+
     suspend fun getScreeningDetails(request: ScreeningRequestModel) = apiHelper.getScreeningDetails(request)
 
     suspend fun deleteConsentEntity() = roomHelper.deleteConsentEntry()
@@ -70,4 +71,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteRiskFactor() = roomHelper.deleteRiskFactor()
 
     suspend fun searchPatient(searchRequest: SearchRequest) = apiHelper.searchPatient(searchRequest)
+
+    suspend fun userLogout() = apiHelper.userLogout()
 }

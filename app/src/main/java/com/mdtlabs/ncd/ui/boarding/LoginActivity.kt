@@ -41,7 +41,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun attachObserver() {
-        viewModel.loginResponse.observe(this, { resourceState ->
+        viewModel.loginResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     binding.errorCardMessage.visibility = View.GONE
@@ -61,9 +61,9 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                     }
                 }
             }
-        })
+        }
 
-        viewModel.noInternetResponse.observe(this, { internetCheck ->
+        viewModel.noInternetResponse.observe(this) { internetCheck ->
             if (internetCheck) {
                 showErrorDialogue(
                     message = getString(R.string.offline_login_message),
@@ -74,7 +74,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                     }
                 }
             }
-        })
+        }
     }
 
     private fun handleOfflineLoginSuccess() {

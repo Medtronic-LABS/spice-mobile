@@ -58,7 +58,7 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                         )
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.PASSWORD.name,
-                            EncryptionUtil.getSecurePassword(password)
+                            getSecurePassword(password)
                         )
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.TOKEN.name,
@@ -81,7 +81,7 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                 } else {
                     val isToShowAlert =
                         (username == SecuredPreference.getString(SecuredPreference.EnvironmentKey.USERNAME.name)
-                                && EncryptionUtil.getSecurePassword(password) == SecuredPreference.getString(
+                                && getSecurePassword(password) == SecuredPreference.getString(
                             SecuredPreference.EnvironmentKey.PASSWORD.name
                         ))
 

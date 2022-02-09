@@ -1307,7 +1307,6 @@ class FormGenerator(
             }
 
             val inputFilter = arrayListOf<InputFilter>()
-            inputFilter.add(EmojiInputFilter())
             maxLength?.let {
                 inputFilter.add(InputFilter.LengthFilter(it))
             }

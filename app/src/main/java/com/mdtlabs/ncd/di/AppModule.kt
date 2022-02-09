@@ -52,7 +52,7 @@ object AppModule {
                             ?: ""
                     ).build()
                 val response = chain.proceed(request)
-                if (!response.isSuccessful && response.code == 401) {
+                if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)&&!response.isSuccessful && response.code == 401) {
                     redirectLogin(context)
                 }
                 response
