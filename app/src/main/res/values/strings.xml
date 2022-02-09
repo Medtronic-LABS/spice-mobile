@@ -198,4 +198,12 @@
     <string name="logout">Logout</string>
     <string name="app_version">Application Version \u0020</string>
 
+    <!--medical review related -->
+    <string name="search_patient">Search Patient</string>
+    <string name="search">Search</string>
+    <string name="patient_id">Patient ID</string>
+    <string name="cvd_risk">CVD Risk</string>
+    <string name="initial_counter">Initial Encounter</string>
+
+
 </resources>

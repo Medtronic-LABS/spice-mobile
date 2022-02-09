@@ -58,4 +58,5 @@
     <color name="purple_blue">#6269DB</color>
     <color name="card_background">#EFEFEF</color>
     <color name="high_risk_color">#CE282B</color>
+    <color name="search_background">#F8F8FE</color>
 </resources>

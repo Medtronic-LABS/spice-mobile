@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.assessment.AssessmentActivity
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
+import com.mdtlabs.ncd.ui.medicalreview.SearchPatientActivity
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 
@@ -98,6 +99,9 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.AssessmentUniqueID -> {
                 val intent = Intent(requireContext(), AssessmentActivity::class.java)
                 startActivity(intent)
+            }
+            UIConstants.MedicalReviewUniqueID -> {
+                startActivity(Intent(requireContext(), SearchPatientActivity::class.java))
             }
         }
     }

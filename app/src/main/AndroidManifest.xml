@@ -19,6 +19,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
+        <activity android:name=".ui.medicalreview.SearchPatientActivity" />
         <activity android:name=".ui.assessment.AssessmentActivity" />
         <activity android:name=".ui.screening.ScreeningAccountSiteChangeActivity" />
         <activity android:name=".ui.enrollment.EnrollmentSummaryActivity" />
