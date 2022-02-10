@@ -34,6 +34,25 @@ object DateUtils {
 
     fun getDatePatternDDMMYY() = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
 
+    fun convertDateToString(inputText: String?) : String {
+        try {
+            inputText?.let {
+                if (it.isNotEmpty()) {
+                    val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZZZ", Locale.ENGLISH)
+                    val date = inputFormat.parse(it)
+                    date?.let {
+                        val outputFormat = SimpleDateFormat("dd/MM/yy", Locale.ENGLISH)
+                        return outputFormat.format(date)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return ""
+
+    }
+
     fun getYearMonthAndDate(dateString: String): Triple<Int?, Int?, Int?> {
         try {
             val date = formatStringToDate(dateString)
@@ -49,4 +68,43 @@ object DateUtils {
     }
 
     fun getDatePatternDDMMYYYY() = SimpleDateFormat(DATE_FORMAT_ddMMyyyy, Locale.ENGLISH)
+
+    fun getAge(dateOfBirth: String): String {
+        var year = 0
+        try {
+            val sdf = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+            val date = Calendar.getInstance()
+            val today = Calendar.getInstance()
+
+            sdf.parse(dateOfBirth)?.let {
+                date.time = it
+                year = today.get(Calendar.YEAR) - date.get(Calendar.YEAR)
+
+                if ((date.get(Calendar.MONTH) > today.get(Calendar.MONTH)) ||
+                    (date.get(Calendar.MONTH) == today.get(Calendar.MONTH)
+                            && date.get(Calendar.DATE) > today.get(Calendar.DATE))
+                ) {
+                    year--
+                }
+            }
+
+        } catch (ex: Exception) {
+            ex.printStackTrace()
+        } finally {
+
+        }
+
+        return if (year > 0) year.toString() else "0"
+    }
+
+    fun getDOBFromAge(ageInYrs: String): String {
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR, 0)
+        calendar.set(Calendar.HOUR_OF_DAY, 0)
+        calendar.set(Calendar.MINUTE, 0)
+        calendar.set(Calendar.SECOND, 0)
+        calendar.set(Calendar.MILLISECOND, 0)
+        calendar.add(Calendar.YEAR, -(ageInYrs.toInt()))
+        return getDatePatternDDMMYY().format(calendar.time)
+    }
 }

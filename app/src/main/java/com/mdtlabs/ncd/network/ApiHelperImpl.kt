@@ -41,6 +41,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getScreeningDetails(request)
     }
 
+    override suspend fun getNationalIdDetails(request: ScreeningRequestModel): Response<ScreeningDetailsModel> {
+        return apiService.getNationalIdDetails(request)
+    }
+
     override suspend fun getMetaData(): Response<MetaDataResponse> {
         return apiService.getMetaData()
     }

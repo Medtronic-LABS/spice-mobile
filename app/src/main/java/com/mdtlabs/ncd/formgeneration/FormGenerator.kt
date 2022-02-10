@@ -77,7 +77,6 @@ import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
 import java.text.DecimalFormat
-import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
@@ -1532,34 +1531,6 @@ class FormGenerator(
         return parentLayout.findViewWithTag(family)
     }
 
-    private fun getAge(dateOfBirth: String): String {
-        var year = 0
-        try {
-            val sdf = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
-            val date = Calendar.getInstance()
-            val today = Calendar.getInstance()
-
-            sdf.parse(dateOfBirth)?.let {
-                date.time = it
-                year = today.get(Calendar.YEAR) - date.get(Calendar.YEAR)
-
-                if ((date.get(Calendar.MONTH) > today.get(Calendar.MONTH)) ||
-                    (date.get(Calendar.MONTH) == today.get(Calendar.MONTH)
-                            && date.get(Calendar.DATE) > today.get(Calendar.DATE))
-                ) {
-                    year--
-                }
-            }
-
-        } catch (ex: Exception) {
-            ex.printStackTrace()
-        } finally {
-
-        }
-
-        return if (year > 0) year.toString() else "0"
-    }
-
     private fun openDatePicker(
         serverViewModel: FormLayout,
         userInput: AppCompatTextView,
@@ -1581,7 +1552,7 @@ class FormGenerator(
                 parsedDate?.let {
                     isDOBNeedToChange = false
                     userInput.text = DateUtils.getDatePatternDDMMYY().format(it)
-                    ageView?.setText(getAge(stringDate))
+                    ageView?.setText(DateUtils.getAge(stringDate))
                     addOrUpdateDOB(id, DateUtils.getDateString(parsedDate.time))
                 }
             }

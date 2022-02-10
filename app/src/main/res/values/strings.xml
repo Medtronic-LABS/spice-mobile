@@ -191,6 +191,7 @@
     <string name="assessment_summary">Assessment Summary</string>
     <string name="bg_with_type">Blood Glucose %1$s</string>
     <string name="internet_error">Please check your internet connection.</string>
+    <string name="enter_name">Enter Name</string>
     <!--    // landing page related strings-->
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>

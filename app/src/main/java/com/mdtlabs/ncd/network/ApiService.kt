@@ -41,4 +41,7 @@ interface ApiService {
 
     @POST("/screening/details")
     suspend fun getScreeningDetails(@Body request: ScreeningRequestModel): Response<ScreeningDetailsModel>
+
+    @POST("/screening/details")
+    suspend fun getNationalIdDetails(@Body request: ScreeningRequestModel): Response<ScreeningDetailsModel>
 }

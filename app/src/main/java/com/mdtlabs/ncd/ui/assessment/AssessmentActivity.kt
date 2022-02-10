@@ -1,23 +1,34 @@
 package com.mdtlabs.ncd.ui.assessment
 
+import android.content.res.ColorStateList
 import android.graphics.Point
 import android.os.Bundle
 import android.text.InputFilter
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.viewModels
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
-import androidx.lifecycle.Observer
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.dp
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.appextensions.textSizeSsp
+import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.ViewUtil
+import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.databinding.ActivityAssessmentBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -26,7 +37,7 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
     lateinit var binding: ActivityAssessmentBinding
 
     private val viewModel: AssessmentViewModel by viewModels()
-
+    private var isDOBNeedToChange: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,12 +45,88 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(binding.root, true, getString(R.string.assessment))
         initializeView()
         attachObserver()
+        loadListeners()
+    }
+
+    private fun loadListeners() {
+        binding.llGender.rgGroup.setOnCheckedChangeListener { rgGroup, checkedId ->
+            rgGroup.children.iterator().forEach {
+                val child = it as RadioButton
+                if (child.id == checkedId) {
+                    child.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
+                    child.setTextColor(getColor(R.color.purple))
+                } else {
+                    child.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                    child.setTextColor(getColor(R.color.navy_blue))
+                }
+            }
+        }
     }
 
     private fun attachObserver() {
-        viewModel.nationalId.observe(this, Observer { nationalID ->
+        viewModel.nationalId.observe(this, { nationalID ->
             handleConfirmAction(nationalID)
         })
+
+        viewModel.nationalIdDetails.observe(this, { resourceData ->
+            when (resourceData.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    autoPopulateDetails(errorText = resourceData.message)
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    autoPopulateDetails(data = resourceData.data)
+                }
+            }
+        })
+    }
+
+    private fun autoPopulateDetails(
+        data: ScreeningDetailsModel? = null,
+        errorText: String? = null
+    ) {
+
+        data?.let {
+            showPatientInfoCard(it)
+        } ?: run {
+            hidePatientInfoCard()
+            displayNationalIdError(errorText)
+        }
+    }
+
+    private fun displayNationalIdError(errorText: String?) {
+        errorText?.let { error ->
+            binding.tvNationalIdErrorMessage.visibility = View.VISIBLE
+            binding.tvNationalIdErrorMessage.text = errorText
+            binding.llPatientEdit.visibility = View.VISIBLE
+        } ?: run {
+            binding.tvNationalIdErrorMessage.visibility = View.GONE
+            binding.llPatientEdit.visibility = View.GONE
+        }
+    }
+
+    private fun openDatePicker(
+        year: Int? = null,
+        month: Int? = null,
+        date: Int? = null
+    ) {
+        ViewUtil.showDatePicker(
+            context = this,
+            disableFutureDate = true,
+            year = year, month = month, date = date
+        ) { _, year, month, dayOfMonth ->
+            val stringDate = "$dayOfMonth-$month-$year"
+            val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
+            parsedDate?.let {
+                isDOBNeedToChange = false
+                binding.llAge.etDateOfBirth.text = DateUtils.getDatePatternDDMMYY().format(it)
+                binding.llAge.etAgeInYears.setText(DateUtils.getAge(stringDate))
+            }
+        }
     }
 
     private fun initializeView() {
@@ -58,10 +145,53 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         enableDisableTimeView(false)
         handleBloodGlucoseView()
         attachListeners()
+        loadPatientEditView()
+    }
+
+    private fun loadPatientEditView() {
+        binding.llName.tvTitle.text = getString(R.string.name)
+        binding.llName.etUserInput.hint = getString(R.string.enter_name)
+        binding.llName.ivConfirm.visibility = View.GONE
+        binding.llName.tvErrorMessage.visibility = View.GONE
+        binding.llGender.tvTitle.text = getString(R.string.gender)
+        binding.llGender.rgGroup.orientation = LinearLayout.HORIZONTAL
+        binding.llAge.etAgeInYears.inputType = 2
+
+        val rbList = arrayListOf("Male", "Female", "Non-Binary")
+        rbList.forEach { rbText ->
+            val radioButton = RadioButton(this)
+            radioButton.text = rbText
+            radioButton.setPadding(20.dp, 0, 20.dp, 0)
+            val colorStateList = ColorStateList(
+                arrayOf(
+                    intArrayOf(-android.R.attr.state_checked),
+                    intArrayOf(android.R.attr.state_checked)
+                ), intArrayOf(
+                    getColor(R.color.purple),
+                    getColor(R.color.purple)
+                )
+            )
+
+            radioButton.buttonTintList = colorStateList
+            radioButton.invalidate()
+            radioButton.textSizeSsp = DefinedParams.SSP16
+            radioButton.layoutParams = RadioGroup.LayoutParams(
+                RadioGroup.LayoutParams.WRAP_CONTENT,
+                RadioGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+            radioButton.setTextColor(getColor(R.color.navy_blue))
+            radioButton.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+            binding.llGender.rgGroup.addView(radioButton)
+        }
+
+
     }
 
     private fun attachListeners() {
         binding.etNationalIdUserInput.addTextChangedListener { nationalID ->
+            binding.ivNationalIDConfirm.isEnabled = true
+            binding.tvNationalIdErrorMessage.visibility = View.GONE
             if (nationalID.isNullOrEmpty()) {
                 viewModel.nationalId.value = null
             } else {
@@ -73,6 +203,7 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
     private fun handleConfirmAction(nationalID: String?) {
         binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrEmpty()
         binding.llPatientInfo.visibility = View.GONE
+        binding.llPatientEdit.visibility = View.GONE
     }
 
     private fun handleBloodGlucoseView() {
@@ -235,7 +366,32 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
             }
             R.id.ivNationalIDConfirm -> {
                 binding.ivNationalIDConfirm.isEnabled = false
-                showPatientInfoCard()
+                fetchDataFromNationalId()
+            }
+            binding.llAge.etDateOfBirth.id -> {
+                val yearMonthDate =
+                    DateUtils.getYearMonthAndDate(binding.llAge.etDateOfBirth.text.toString())
+                openDatePicker(
+                    yearMonthDate.first,
+                    yearMonthDate.second,
+                    yearMonthDate.third
+                )
+            }
+            binding.llAge.etAgeInYears.id -> {
+                binding.llAge.etAgeInYears.text?.toString()?.let { age ->
+                    if (age.isEmpty())
+                        binding.llAge.etDateOfBirth.text = ""
+                    else
+                        binding.llAge.etDateOfBirth.text = DateUtils.getDOBFromAge(age)
+                }
+            }
+        }
+    }
+
+    private fun fetchDataFromNationalId() {
+        binding.etNationalIdUserInput.text?.toString()?.let {
+            if (it.isNotEmpty()) {
+                viewModel.getDetailsBasedOnNationalId(it)
             }
         }
     }
@@ -251,6 +407,40 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         } else {
             hideErrorMessage(binding.tvNationalIdErrorMessage)
         }
+
+        if (binding.llPatientEdit.visibility == View.VISIBLE) {
+            var isValid = true
+
+            isValid = binding.llName.etUserInput.text?.toString()?.isNotEmpty() ?: false
+            if (isValid)
+                hideErrorMessage(binding.llName.tvErrorMessage)
+            else {
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.llName.tvErrorMessage
+                )
+            }
+
+            isValid = binding.llGender.rgGroup.checkedRadioButtonId > 0
+            if (isValid)
+                hideErrorMessage(binding.llGender.tvErrorMessage)
+            else
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.llGender.tvErrorMessage
+                )
+
+            isValid = binding.llAge.etDateOfBirth.text?.toString()?.isNotEmpty() ?: false
+            isValid = binding.llAge.etAgeInYears.text?.toString()?.isNotEmpty() ?: isValid
+            if (isValid)
+                hideErrorMessage(binding.llAge.tvErrorMessage)
+            else
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.llAge.tvErrorMessage
+                )
+        }
+
         viewModel.list?.let {
             val validationBPResultModel = checkValidBpInput(it)
             if (validationBPResultModel.status) {
@@ -422,19 +612,33 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         return ValidationUIModel(true)
     }
 
-    private fun showPatientInfoCard() {
+    private fun showPatientInfoCard(screeningDetailsModel: ScreeningDetailsModel) {
         binding.llPatientInfo.visibility = View.VISIBLE
+        binding.llPatientEdit.visibility = View.GONE
+
         binding.patientName.tvKey.text = getString(R.string.name)
-        binding.patientName.tvValue.text = getString(R.string.name)
-        binding.gender.tvValue.text = getString(R.string.gender)
+        screeningDetailsModel.first_name?.let {
+            binding.patientName.tvValue.text = it
+        }
+
         binding.gender.tvKey.text = getString(R.string.gender)
-        binding.dobAge.tvValue.text = getString(R.string.dob_age)
+        screeningDetailsModel.gender?.let {
+            binding.gender.tvValue.text = it
+        }
+
         binding.dobAge.tvKey.text = getString(R.string.dob_age)
+        screeningDetailsModel.date_of_birth?.let { dob ->
+            var date = DateUtils.convertDateToString(dob)
+            screeningDetailsModel.age?.let { age ->
+                date = "$date - $age"
+            }
+            binding.dobAge.tvValue.text = date
+        }
     }
 
     private fun hidePatientInfoCard() {
         binding.llPatientInfo.visibility = View.GONE
     }
 
-
+    
 }
