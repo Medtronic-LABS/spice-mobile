@@ -205,5 +205,24 @@
     <string name="cvd_risk">CVD Risk</string>
     <string name="initial_counter">Initial Encounter</string>
 
+    <!--  pregnant details dialog related  -->
+    <string name="pregnancy_details">Pregnancy Details</string>
+    <string name="confirm_diagnoses">Confirm Diagnoses</string>
+    <string name="save">Save</string>
+    <string name="gravida">Gravida</string>
+    <string name="parity">Parity</string>
+    <string name="temperature_in_celcius">Temperature (in Celcius)</string>
+    <string name="date_of_last_mestrual_period">Date of Last Mestrual Period</string>
+    <string name="estimated_delivery_date">Estimated Delivery Date</string>
+    <string name="number_of_fetuses_in_pregnancy">Number of Fetuses in Pregnancy</string>
+    <string name="diagnosis_question">Have you ever been diagnosed with any of the following?</string>
+    <string name="none">None</string>
+    <string name="eclampsia">Eclampsia</string>
+    <string name="pre_eclampsia">Pre-Eclampsia</string>
+    <string name="gestational_diabetes">Gestational Diabetes</string>
+    <string name="is_the_patient_on_treatment">Is the patient on treatment?</string>
+    <string name="gestational_age">Gestational Age</string>
+    <string name="no_of_pregnancies">No. of Pregnancies</string>
+    <string name="no_of_live_birth">No. of Live Birth</string>
 
 </resources>
