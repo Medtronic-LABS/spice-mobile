@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/_16sdp"
+    android:paddingHorizontal="@dimen/_8sdp">
+
+    <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+        android:id="@+id/etSearch"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/_5sdp"
+        android:drawablePadding="@dimen/_8sdp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:hint="@string/search_lab_radiology_test_and_add"
+        android:drawableStart="@drawable/ic_search"
+        android:drawableTint="@color/search_drawable_selector"
+        app:layout_constraintEnd_toStartOf="@+id/btnAdd"
+        android:background="@drawable/edittext_background"
+        android:layout_marginVertical="@dimen/_16sdp"
+        android:layout_marginHorizontal="@dimen/_16sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/btnAdd"
+        android:layout_width="wrap_content"
+        app:layout_constraintStart_toEndOf="@id/etSearch"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:text="@string/add_test"
+        android:enabled="true"
+        android:layout_marginVertical="@dimen/_16sdp"
+        android:paddingHorizontal="@dimen/_16sdp"
+        android:textColor="@color/white"
+        android:paddingVertical="@dimen/_4sdp"
+        app:layout_constraintBaseline_toBaselineOf="@id/etSearch"
+        android:background="@color/edit_text_action_selector"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

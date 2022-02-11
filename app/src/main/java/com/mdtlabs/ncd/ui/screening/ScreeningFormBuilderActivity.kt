@@ -22,6 +22,7 @@ import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGlucose

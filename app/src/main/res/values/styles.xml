@@ -327,5 +327,29 @@
         <item name="android:singleLine">true</item>
     </style>
 
+    <style name="MR_NoData_Style">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/cobalt_blue</item>
+        <item name="android:textSize">@dimen/_20ssp</item>
+        <item name="android:layout_margin">@dimen/_50sdp</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+    </style>
+
+    <style name="MR_Header_Style">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/charcoal_grey</item>
+        <item name="android:textSize">@dimen/_14ssp</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+    </style>
+
+    <style name="MR_Field_Style">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/navy_blue</item>
+        <item name="android:textSize">@dimen/_16ssp</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+    </style>
+
     <!--End of Form Styles-->
 </resources>

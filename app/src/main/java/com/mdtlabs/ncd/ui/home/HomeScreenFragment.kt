@@ -10,7 +10,6 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.mdtlabs.ncd.common.IntentConstants
-import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.FragmentHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
