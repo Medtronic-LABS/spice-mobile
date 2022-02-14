@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvAssessmentDate"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/_20ssp"
+        android:text="15 Nov, 2021"
+        android:textColor="@color/navy_blue"
+        android:fontFamily="@font/inter_regular"
+        android:padding="@dimen/_8sdp"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.4"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvAverageBP"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/_20ssp"
+        android:text="120 / 90"
+        android:textColor="@color/navy_blue"
+        android:fontFamily="@font/inter_regular"
+        android:padding="@dimen/_8sdp"
+        android:gravity="center"
+        app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
+        app:layout_constraintStart_toEndOf="@id/tvAssessmentDate"
+        app:layout_constraintWidth_percent="0.3"/>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvPulse"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/_20ssp"
+        android:text="93"
+        android:gravity="center"
+        android:textColor="@color/navy_blue"
+        android:fontFamily="@font/inter_regular"
+        android:padding="@dimen/_8sdp"
+        app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
+        app:layout_constraintStart_toEndOf="@id/tvAverageBP"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
