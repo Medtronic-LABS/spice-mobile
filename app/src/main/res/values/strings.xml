@@ -223,6 +223,11 @@
     <string name="enter_first_name">Enter first name</string>
     <string name="last_name">Last Name</string>
     <string name="enter_last_name">Enter last name</string>
+
+     <!--Treatmentplan relatedString-->
+    <string name="blood_glucose_frequency">Blood Glucose Check Frequency</string>
+    <string name="hba1c_frequency">HbA1c Frequency</string>
+
     <!--medical review related -->
     <string name="search_patient">Search Patient</string>
     <string name="search">Search</string>

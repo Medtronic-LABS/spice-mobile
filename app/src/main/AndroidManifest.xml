@@ -20,6 +20,7 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
         <activity android:name=".ui.assessment.AssessmentHolderActivity" />
+        <activity android:name=".ui.medicalreview.TreatmentPlanActivity" />
         <activity android:name=".ui.medicalreview.SearchPatientActivity" />
         <activity android:name=".ui.screening.ScreeningAccountSiteChangeActivity" />
         <activity android:name=".ui.enrollment.EnrollmentSummaryActivity" />
