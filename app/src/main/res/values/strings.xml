@@ -199,16 +199,6 @@
     <string name="logout">Logout</string>
     <string name="app_version">Application Version \u0020</string>
 
-    <!--medical review related -->
-    <string name="search_patient">Search Patient</string>
-    <string name="search">Search</string>
-    <string name="patient_id">Patient ID</string>
-    <string name="cvd_risk">CVD Risk</string>
-    <string name="initial_counter">Initial Encounter</string>
-    <string name="assessment_date">Assessment Date</string>
-    <string name="systolic_diastolic">Systolic / Diastolic (mmHg)</string>
-    <string name="add_new_reading">Add New Reading</string>
-
     <!--  pregnant details dialog related  -->
     <string name="pregnancy_details">Pregnancy Details</string>
     <string name="confirm_diagnoses">Confirm Diagnoses</string>
@@ -233,5 +223,17 @@
     <string name="enter_first_name">Enter first name</string>
     <string name="last_name">Last Name</string>
     <string name="enter_last_name">Enter last name</string>
-
+    <!--medical review related -->
+    <string name="search_patient">Search Patient</string>
+    <string name="search">Search</string>
+    <string name="patient_id">Patient ID</string>
+    <string name="cvd_risk">CVD Risk</string>
+    <string name="initial_counter">Initial Encounter</string>
+    <string name="assessment_date">Assessment Date</string>
+    <string name="systolic_diastolic">Systolic / Diastolic (mmHg)</string>
+    <string name="add_new_reading">Add New Reading</string>
+    <string name="glucose_rbs">RBS (mmol/L)</string>
+    <string name="glucose_fbs">FBS (mmol/L)</string>
+    <string name="glucose_hba1c">HbA1c (mmol/L)</string>
+    <string name="glucose_ogtt">OGTT (mmol/L)</string>
 </resources>
