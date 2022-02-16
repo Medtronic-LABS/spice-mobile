@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.boarding.repo
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.data.model.ScreeningRequestModel
@@ -68,4 +69,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteFormEntity() = roomHelper.deleteFormEntity()
 
     suspend fun deleteRiskFactor() = roomHelper.deleteRiskFactor()
+
+    suspend fun searchPatient(searchRequest: SearchRequest) = apiHelper.searchPatient(searchRequest)
 }

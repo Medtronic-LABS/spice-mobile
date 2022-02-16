@@ -1,9 +1,10 @@
 package com.mdtlabs.ncd.ui.assessment
 
+import android.app.Activity
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Point
 import android.os.Bundle
-import android.text.InputFilter
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
@@ -11,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
@@ -25,27 +27,50 @@ import com.mdtlabs.ncd.common.ViewUtil
 import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.databinding.ActivityAssessmentBinding
+import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
+import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class AssessmentActivity : BaseActivity(), View.OnClickListener {
+class AssessmentActivity : BaseActivity(), View.OnClickListener, FormEventListener {
 
     lateinit var binding: ActivityAssessmentBinding
 
     private val viewModel: AssessmentViewModel by viewModels()
+
     private var isDOBNeedToChange: Boolean = true
+
+    private lateinit var formGenerator: FormGenerator
+
+
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data: Intent? = result.data
+                data?.let { resultIntent ->
+                    formGenerator.onSpinnerActivityResult(resultIntent)
+                }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAssessmentBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.assessment))
         initializeView()
+        initializeFormGenerator()
         attachObserver()
         loadListeners()
+    }
+
+    private fun initializeFormGenerator() {
+        formGenerator =
+            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
+        viewModel.fetchWorkFlow(DefinedParams.Assessment)
     }
 
     private fun loadListeners() {
@@ -64,42 +89,72 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun attachObserver() {
-        viewModel.nationalId.observe(this, { nationalID ->
+        viewModel.nationalId.observe(this) { nationalID ->
             handleConfirmAction(nationalID)
-        })
+        }
 
-        viewModel.nationalIdDetails.observe(this, { resourceData ->
+        viewModel.nationalIdDetails.observe(this) { resourceData ->
             when (resourceData.state) {
                 ResourceState.LOADING -> {
                     showLoading()
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    autoPopulateDetails(errorText = resourceData.message)
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     autoPopulateDetails(data = resourceData.data)
                 }
             }
-        })
+        }
+        viewModel.patientIdDetails.observe(this) { resourceData ->
+            when (resourceData.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    autoPopulateDetails(data = resourceData.data)
+                }
+            }
+        }
+        viewModel.formResponseLiveData.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val formList = resourceState.data?.formLayout
+                    formList?.let {
+                        formGenerator.populateViews(it)
+                    }
+                }
+            }
+        }
     }
 
     private fun autoPopulateDetails(
         data: ScreeningDetailsModel? = null,
-        errorText: String? = null
     ) {
-
-        data?.let {
-            showPatientInfoCard(it)
-        } ?: run {
+        data?.message?.let {
             hidePatientInfoCard()
-            displayNationalIdError(errorText)
+            displayNationalIdError(it)
+        } ?: kotlin.run {
+            data?.let {
+                showPatientInfoCard(data)
+            }
         }
     }
 
     private fun displayNationalIdError(errorText: String?) {
-        errorText?.let { error ->
+        errorText?.let { _ ->
             binding.tvNationalIdErrorMessage.visibility = View.VISIBLE
             binding.tvNationalIdErrorMessage.text = errorText
             binding.llPatientEdit.visibility = View.VISIBLE
@@ -132,18 +187,8 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
     private fun initializeView() {
         binding.tvNationIdTitle.markMandatory()
         binding.ivNationalIDConfirm.isEnabled = false
-        binding.assessmentTimeLayout.tvTitle.text = getString(R.string.time_last_meal)
-        binding.bloodGlucoseLayout.etUserInput.hint = getString(R.string.enter_bool_glucose_reading)
-        binding.bloodGlucoseLayout.tvTitle.text = getString(R.string.blood_glucose_with_unit)
-        binding.hba1cLayout.etUserInput.hint = getString(R.string.enter_hbA1c_reading)
         binding.etNationalIdUserInput.hint = getString(R.string.enter_national_id)
-        binding.hba1cLayout.tvTitle.text = getString(R.string.hba1c)
-        binding.btnSubmitLayout.actionButton.text = getString(R.string.fp_submit)
-        binding.btnSubmitLayout.actionButton.setOnClickListener(this)
         binding.ivNationalIDConfirm.setOnClickListener(this)
-        handleBPView()
-        enableDisableTimeView(false)
-        handleBloodGlucoseView()
         attachListeners()
         loadPatientEditView()
     }
@@ -206,164 +251,9 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         binding.llPatientEdit.visibility = View.GONE
     }
 
-    private fun handleBloodGlucoseView() {
-        binding.bloodGlucoseLayout.etUserInput.addTextChangedListener {
-            if (it.isNullOrEmpty()) {
-                enableDisableTimeView(false)
-            } else {
-                enableDisableTimeView(true)
-            }
-        }
-
-    }
-
-    private fun enableDisableTimeView(status: Boolean) {
-        binding.assessmentTimeLayout.etHour.isEnabled = status
-        binding.assessmentTimeLayout.etMinute.isEnabled = status
-        binding.assessmentTimeLayout.rbToday.isEnabled = status
-        binding.assessmentTimeLayout.rbYesterday.isEnabled = status
-        binding.assessmentTimeLayout.amBtn.isEnabled = status
-        binding.assessmentTimeLayout.pmBtn.isEnabled = status
-    }
-
-
-    private fun handleBPView() {
-        binding.BPLayout.tvSnoReadingTwo.isEnabled = false
-        binding.BPLayout.etSystolicTwo.isEnabled = false
-        binding.BPLayout.etDiastolicTwo.isEnabled = false
-        binding.BPLayout.etPulseTwo.isEnabled = false
-        binding.BPLayout.separatorRowTwo.isEnabled = false
-        binding.BPLayout.tvSnoReadingThree.isEnabled = false
-        binding.BPLayout.etSystolicThree.isEnabled = false
-        binding.BPLayout.etDiastolicThree.isEnabled = false
-        binding.BPLayout.etPulseThree.isEnabled = false
-        binding.BPLayout.separatorRowThree.isEnabled = false
-        binding.BPLayout.bpReadingThree.visibility = View.VISIBLE
-        viewModel.list = DefinedParams.getEmptyBPReading(3)
-        val inputFilter = arrayListOf<InputFilter>()
-        inputFilter.add(InputFilter.LengthFilter(3))
-        if (inputFilter.isNotEmpty()) {
-            binding.BPLayout.etSystolicOne.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etDiastolicOne.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etPulseOne.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etSystolicTwo.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etDiastolicTwo.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etPulseTwo.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etSystolicThree.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etDiastolicThree.filters = inputFilter.toTypedArray()
-            binding.BPLayout.etPulseThree.filters = inputFilter.toTypedArray()
-        }
-        binding.BPLayout.etSystolicOne.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReading.text, list)
-            }
-        }
-        binding.BPLayout.etDiastolicOne.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReading.text, list)
-            }
-        }
-        binding.BPLayout.etPulseOne.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReading.text, list)
-            }
-        }
-
-        binding.BPLayout.etSystolicTwo.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReadingTwo.text, list)
-            }
-        }
-        binding.BPLayout.etDiastolicTwo.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReadingTwo.text, list)
-            }
-        }
-        binding.BPLayout.etPulseTwo.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReadingTwo.text, list)
-            }
-        }
-        binding.BPLayout.etSystolicThree.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReadingThree.text, list)
-            }
-        }
-        binding.BPLayout.etDiastolicThree.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReadingThree.text, list)
-            }
-        }
-        binding.BPLayout.etPulseThree.addTextChangedListener {
-            viewModel.list?.let { list ->
-                checkInputsAndEnableNextField(binding.BPLayout.tvSnoReadingThree.text, list)
-            }
-        }
-    }
-
-    private fun checkInputsAndEnableNextField(
-        text: CharSequence,
-        list: ArrayList<BPModel>
-    ) {
-        when (text) {
-            getString(R.string.sno_1) -> {
-                val systolicReadingOne = binding.BPLayout.etSystolicOne.text?.toString()
-                val diastolicReadingOne = binding.BPLayout.etDiastolicOne.text?.toString()
-                val pulseReadingOne = binding.BPLayout.etPulseOne.text?.toString()
-                if (list.size > 0) {
-                    val model = list[0]
-                    model.systolic = systolicReadingOne?.toDoubleOrNull()
-                    model.diastolic = diastolicReadingOne?.toDoubleOrNull()
-                    model.pulse = pulseReadingOne?.toDoubleOrNull()
-                }
-                if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty() && !pulseReadingOne.isNullOrEmpty()) {
-                    binding.BPLayout.tvSnoReadingTwo.isEnabled = true
-                    binding.BPLayout.etSystolicTwo.isEnabled = true
-                    binding.BPLayout.etDiastolicTwo.isEnabled = true
-                    binding.BPLayout.etPulseTwo.isEnabled = true
-                    binding.BPLayout.separatorRowTwo.isEnabled = true
-                }
-
-            }
-
-            getString(R.string.sno_2) -> {
-                val systolicReading = binding.BPLayout.etSystolicTwo.text?.toString()
-                val diastolicReading = binding.BPLayout.etDiastolicTwo.text?.toString()
-                val pulseReading = binding.BPLayout.etPulseTwo.text?.toString()
-                if (list.size > 1) {
-                    val model = list[1]
-                    model.systolic = systolicReading?.toDoubleOrNull()
-                    model.diastolic = diastolicReading?.toDoubleOrNull()
-                    model.pulse = pulseReading?.toDoubleOrNull()
-                }
-                if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty() && !pulseReading.isNullOrEmpty()) {
-                    binding.BPLayout.tvSnoReadingThree.isEnabled = true
-                    binding.BPLayout.etSystolicThree.isEnabled = true
-                    binding.BPLayout.etDiastolicThree.isEnabled = true
-                    binding.BPLayout.etPulseThree.isEnabled = true
-                    binding.BPLayout.separatorRowThree.isEnabled = true
-                }
-            }
-            getString(R.string.sno_3) -> {
-                val systolicReading = binding.BPLayout.etSystolicThree.text?.toString()
-                val diastolicReading = binding.BPLayout.etDiastolicThree.text?.toString()
-                val pulseReading = binding.BPLayout.etPulseThree.text?.toString()
-                if (list.size > 2) {
-                    val model = list[2]
-                    model.systolic = systolicReading?.toDoubleOrNull()
-                    model.diastolic = diastolicReading?.toDoubleOrNull()
-                    model.pulse = pulseReading?.toDoubleOrNull()
-                }
-            }
-
-        }
-    }
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            binding.btnSubmitLayout.actionButton.id -> {
-                validateAssessmentInput()
-            }
             R.id.ivNationalIDConfirm -> {
                 binding.ivNationalIDConfirm.isEnabled = false
                 fetchDataFromNationalId()
@@ -391,7 +281,7 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
     private fun fetchDataFromNationalId() {
         binding.etNationalIdUserInput.text?.toString()?.let {
             if (it.isNotEmpty()) {
-                viewModel.getDetailsBasedOnNationalId(it)
+                viewModel.searchPatient(it.trim())
             }
         }
     }
@@ -440,62 +330,6 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
                     binding.llAge.tvErrorMessage
                 )
         }
-
-        viewModel.list?.let {
-            val validationBPResultModel = checkValidBpInput(it)
-            if (validationBPResultModel.status) {
-                hideErrorMessage(binding.BPLayout.tvErrorMessage)
-            } else {
-                showErrorMessage(
-                    validationBPResultModel.message ?: getString(R.string.default_user_input_error),
-                    binding.BPLayout.tvErrorMessage,
-                    binding.BPLayout.tvInstructionBloodPressure
-                )
-            }
-        } ?: kotlin.run {
-            showErrorMessage(
-                getString(R.string.default_user_input_error),
-                binding.BPLayout.tvErrorMessage,
-                binding.BPLayout.tvInstructionBloodPressure
-            )
-        }
-
-        val bloodGlucose = binding.bloodGlucoseLayout.etUserInput.text
-        if (!bloodGlucose.isNullOrEmpty()) {
-            if (binding.assessmentTimeLayout.radioGrpDate.checkedRadioButtonId != -1) {
-                val hour = binding.assessmentTimeLayout.etHour.text
-                val minute = binding.assessmentTimeLayout.etMinute.text
-                if (hour.isNullOrEmpty() || minute.isNullOrEmpty()) {
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.assessmentTimeLayout.tvErrorMessage
-                    )
-                } else {
-                    if (binding.assessmentTimeLayout.timeRadioGroup.checkedRadioButtonId != -1) {
-                        if (((hour.toString()).toInt() > DefinedParams.MaxHourLimit) ||
-                            ((minute.toString()).toInt() > DefinedParams.MaxMinutesLimit)
-                        ) {
-                            showErrorMessage(
-                                getString(R.string.default_user_input_error),
-                                binding.assessmentTimeLayout.tvErrorMessage
-                            )
-                        } else
-                            hideErrorMessage(binding.assessmentTimeLayout.tvErrorMessage)
-                    } else {
-                        showErrorMessage(
-                            getString(R.string.default_user_input_error),
-                            binding.assessmentTimeLayout.tvErrorMessage
-                        )
-                    }
-                }
-            } else {
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.assessmentTimeLayout.tvErrorMessage
-                )
-            }
-        }
-
     }
 
     private fun hideErrorMessage(view: TextView) {
@@ -627,18 +461,35 @@ class AssessmentActivity : BaseActivity(), View.OnClickListener {
         }
 
         binding.dobAge.tvKey.text = getString(R.string.dob_age)
+        var date: String? = null
         screeningDetailsModel.date_of_birth?.let { dob ->
-            var date = DateUtils.convertDateToString(dob)
-            screeningDetailsModel.age?.let { age ->
-                date = "$date - $age"
-            }
-            binding.dobAge.tvValue.text = date
+            date = DateUtils.convertDateToString(dob)
         }
+        screeningDetailsModel.age?.let { age ->
+            date?.let {
+                date = "$date - $age"
+            } ?: kotlin.run {
+                date = "$age"
+            }
+        }
+        binding.dobAge.tvValue.text = date
     }
 
     private fun hidePatientInfoCard() {
         binding.llPatientInfo.visibility = View.GONE
     }
 
-    
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
+
+    }
+
+    override fun fieldAction(id: String, value: Any) {
+
+    }
+
+    override fun onBPInstructionClicked(informationList: ArrayList<String>) {
+
+    }
+
+
 }

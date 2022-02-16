@@ -18,7 +18,6 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
-            android:id="@+id/llForm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/_10sdp"
@@ -59,7 +58,6 @@
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
                     <LinearLayout
-                        android:id="@+id/llFamilyRoot"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:animateLayoutChanges="true"
@@ -165,122 +163,13 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+            <LinearLayout
+                android:id="@+id/llForm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/CardView_Style"
-                android:layout_marginVertical="@dimen/_6sdp"
-                app:cardUseCompatPadding="true">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/dividerResult"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/card_background">
-
-                        <TextView
-                            android:id="@+id/resultCardTitle"
-                            style="@style/Form_Header_Style"
-                            android:layout_width="@dimen/_0dp"
-                            android:gravity="center"
-                            android:paddingHorizontal="@dimen/_16sdp"
-                            android:paddingVertical="@dimen/_10sdp"
-                            android:text="@string/blood_pressure"
-                            android:textSize="@dimen/_16ssp"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <LinearLayout
-                        android:id="@+id/llResultFamilyRoot"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:animateLayoutChanges="true"
-                        android:orientation="vertical"
-                        android:paddingVertical="@dimen/_12sdp"
-                        app:layout_constraintTop_toBottomOf="@+id/divider">
-
-                        <include
-                            android:id="@+id/BPLayout"
-                            layout="@layout/bp_reading_layout" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/CardView_Style"
-                android:layout_marginVertical="@dimen/_6sdp"
-                app:cardUseCompatPadding="true">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/dividerBloodGlucose"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/card_background">
-
-                        <TextView
-                            android:id="@+id/bloodGlucoseCardTitle"
-                            style="@style/Form_Header_Style"
-                            android:layout_width="@dimen/_0dp"
-                            android:gravity="center"
-                            android:paddingHorizontal="@dimen/_16sdp"
-                            android:paddingVertical="@dimen/_10sdp"
-                            android:text="@string/blood_glucose"
-                            android:textSize="@dimen/_16ssp"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <LinearLayout
-                        android:id="@+id/llBloodGlucoseFamilyRoot"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:animateLayoutChanges="true"
-                        android:orientation="vertical"
-                        android:paddingVertical="@dimen/_12sdp"
-                        app:layout_constraintTop_toBottomOf="@+id/divider">
-
-                        <include
-                            android:id="@+id/bloodGlucoseLayout"
-                            layout="@layout/edittext_layout" />
-
-                        <include
-                            android:id="@+id/assessmentTimeLayout"
-                            layout="@layout/time_view_layout" />
-
-                        <include
-                            android:id="@+id/hba1cLayout"
-                            layout="@layout/edittext_layout" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-
-            <include
-                android:id="@+id/btnSubmitLayout"
-                layout="@layout/button_layout" />
-
+            </LinearLayout>
 
         </LinearLayout>
 

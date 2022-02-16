@@ -21,4 +21,5 @@ data class ScreeningDetailsModel(
     val weight: Double? = null,
     val landmark: String? = null,
     val tobacco_usage: Boolean? = null,
+    val message:String? = null
 )

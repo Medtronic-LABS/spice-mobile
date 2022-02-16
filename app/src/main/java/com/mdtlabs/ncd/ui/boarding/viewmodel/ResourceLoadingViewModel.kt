@@ -17,7 +17,6 @@ import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import java.lang.reflect.Type
 import javax.inject.Inject
 
@@ -76,6 +75,22 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                             FormEntity(
                                 formType = DefinedParams.Enrolment,
                                 formString = enrollment.input_form,
+                                userId = SecuredPreference.getUserId()
+                            )
+                        )
+                    }
+                    responseBody?.assessment?.let { assessment ->
+                        onBoardingRepo.saveConsentEntity(
+                            ConsentEntity(
+                                formType = DefinedParams.Assessment,
+                                consentHtmlRaw = assessment.consent_form,
+                                userId = SecuredPreference.getUserId()
+                            )
+                        )
+                        onBoardingRepo.saveFormEntity(
+                            FormEntity(
+                                formType = DefinedParams.Assessment,
+                                formString = assessment.input_form,
                                 userId = SecuredPreference.getUserId()
                             )
                         )

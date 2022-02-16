@@ -1,9 +1,10 @@
 package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.assesssment.SearchRequest
+import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
-import com.mdtlabs.ncd.data.enrollment.PatientModel
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -28,7 +29,7 @@ interface ApiService {
     suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 
     @GET("/riskAlgorithm")
-    suspend fun getLabFactor():Response<RiskFactorResponse>
+    suspend fun getLabFactor(): Response<RiskFactorResponse>
 
     @POST("/get-static-data")
     suspend fun getMetaData(): Response<MetaDataResponse>
@@ -37,11 +38,14 @@ interface ApiService {
     suspend fun getPatients(): Response<ArrayList<PatientModel>>
 
     @POST("/screening/create")
-    suspend fun createPatientScreening(@Body createRequest : JsonObject): Response<ScreeningPatientResponse>
+    suspend fun createPatientScreening(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 
     @POST("/screening/details")
     suspend fun getScreeningDetails(@Body request: ScreeningRequestModel): Response<ScreeningDetailsModel>
 
     @POST("/screening/details")
     suspend fun getNationalIdDetails(@Body request: ScreeningRequestModel): Response<ScreeningDetailsModel>
+
+    @POST("patient/search")
+    suspend fun searchPatient(@Body request: SearchRequest): Response<ScreeningDetailsModel>
 }

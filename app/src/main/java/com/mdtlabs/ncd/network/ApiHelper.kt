@@ -1,9 +1,10 @@
 package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.assesssment.SearchRequest
+import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
-import com.mdtlabs.ncd.data.enrollment.PatientModel
 import retrofit2.Response
 
 interface ApiHelper {
@@ -18,4 +19,5 @@ interface ApiHelper {
     suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>
     suspend fun getScreeningDetails(request: ScreeningRequestModel): Response<ScreeningDetailsModel>
     suspend fun getNationalIdDetails(request: ScreeningRequestModel): Response<ScreeningDetailsModel>
+    suspend fun searchPatient(request: SearchRequest): Response<ScreeningDetailsModel>
 }
