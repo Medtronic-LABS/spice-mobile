@@ -28,4 +28,8 @@ open class BaseFragment : Fragment() {
         )
     }
 
+    fun setTitle(title: String) {
+        (requireActivity() as BaseActivity).setTitle(title = title)
+    }
+
 }

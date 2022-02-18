@@ -63,6 +63,7 @@ class OnBoardingRepository @Inject constructor(
     suspend fun getMenuListByRole(role: String, userId: String) = roomHelper.getMenuListByRole(role,userId)
 
     suspend fun getScreeningDetails(request: ScreeningRequestModel) = apiHelper.getScreeningDetails(request)
+    suspend fun createPatient(request: JsonObject) = apiHelper.createPatient(request)
 
     suspend fun deleteConsentEntity() = roomHelper.deleteConsentEntry()
 

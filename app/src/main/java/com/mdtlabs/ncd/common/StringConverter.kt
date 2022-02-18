@@ -5,10 +5,13 @@ import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.data.model.ErrorResponse
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
+import java.text.DecimalFormat
 import java.util.*
 
 
 object StringConverter {
+
+    val decimalFormat = DecimalFormat("###.#")
 
     fun convertGivenStringToMap(data: String): Map<String, Any>? {
         return try {

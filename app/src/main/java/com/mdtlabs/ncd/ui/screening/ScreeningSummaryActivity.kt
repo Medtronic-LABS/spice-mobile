@@ -326,6 +326,10 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     override fun onBackPressed() {}
 
     private fun onHomeClicked() {
-        startAsNewActivity(Intent(this, LandingActivity::class.java))
+        showErrorDialogue(getString(R.string.exit_reason), true) {
+            if (it) {
+                startAsNewActivity(Intent(this, LandingActivity::class.java))
+            }
+        }
     }
 }

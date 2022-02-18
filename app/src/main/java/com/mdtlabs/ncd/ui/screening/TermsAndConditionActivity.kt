@@ -9,6 +9,7 @@ import android.webkit.*
 import androidx.activity.viewModels
 import androidx.core.widget.addTextChangedListener
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.ViewUtil.statusCheck
@@ -145,6 +146,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         when (view?.id) {
             R.id.btnAccept -> {
                 binding.btnAccept.isEnabled = false
+                hideKeyboard(view)
                 if (viewModel.enrollmentConsent) {
                     startActivity(
                         Intent(

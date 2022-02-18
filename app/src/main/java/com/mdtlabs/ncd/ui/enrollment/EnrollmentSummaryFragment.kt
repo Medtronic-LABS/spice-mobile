@@ -1,0 +1,271 @@
+package com.mdtlabs.ncd.ui.enrollment
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.activity.addCallback
+import androidx.core.content.res.ResourcesCompat
+import androidx.fragment.app.activityViewModels
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.StringConverter.decimalFormat
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.PatientCreateResponse
+import com.mdtlabs.ncd.databinding.CardLayoutBinding
+import com.mdtlabs.ncd.databinding.FragmentEnrollmentSummaryBinding
+import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
+import com.mdtlabs.ncd.ui.BaseFragment
+import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
+import com.mdtlabs.ncd.ui.landing.LandingActivity
+
+class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
+
+    lateinit var binding: FragmentEnrollmentSummaryBinding
+    private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
+    private val BIO_DATA_CARD_INDEX = 1
+    private val RESULT_CARD_INDEX = 2
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val callback = requireActivity().onBackPressedDispatcher.addCallback(this) {
+            (activity as EnrollmentFormBuilderActivity).showOnBackPressedAlert()
+        }
+        callback.isEnabled = true
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentEnrollmentSummaryBinding.inflate(inflater, container, false)
+        setTitle(
+            title = getString(R.string.enrollment_summary),
+        )
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setListeners()
+        addChildViews()
+    }
+
+    private fun setListeners() {
+        binding.actionButton.setOnClickListener(this)
+    }
+
+    private fun addChildViews() {
+        binding.llRoot.removeAllViews()
+        addCardView(getString(R.string.bio_data), BIO_DATA_CARD_INDEX)
+        addCardView(getString(R.string.result), RESULT_CARD_INDEX)
+    }
+
+    private fun addCardView(cardTitle: String, cardCode: Int) {
+        val cardBinding = CardLayoutBinding.inflate(layoutInflater)
+        cardBinding.cardTitle.text = cardTitle
+        viewModel.enrollPatientLiveData.value?.data?.let {
+            inflateCardChild(
+                cardCode, cardBinding.llFamilyRoot,
+                it
+            )
+        }
+        binding.llRoot.addView(cardBinding.root)
+    }
+
+    private fun inflateCardChild(
+        cardCode: Int,
+        llFamilyRoot: LinearLayout,
+        responseModel: PatientCreateResponse
+    ) {
+
+        when (cardCode) {
+            BIO_DATA_CARD_INDEX -> {
+                addBioDataCardDetails(llFamilyRoot, responseModel)
+            }
+
+            RESULT_CARD_INDEX -> {
+                addResultCardDetails(llFamilyRoot, responseModel)
+            }
+        }
+
+    }
+
+    private fun addResultCardDetails(
+        llFamilyRoot: LinearLayout,
+        responseModel: PatientCreateResponse
+    ) {
+        llFamilyRoot.let { layout ->
+
+            layout.addView(inflateChildView(getString(R.string.diagnosis), "-"))
+
+            responseModel.bp_log?.apply {
+                cvd_risk_score?.let { score ->
+                    var cvdRisk = score.toString()
+                    cvd_risk_level.let { level ->
+                        cvdRisk = "$cvdRisk - $level"
+                    }
+                    layout.addView(
+                        inflateChildView(
+                            getString(R.string.cvd_risk_level),
+                            cvdRisk,
+                            applyBoldStyle = true
+                        )
+                    )
+                }
+
+                layout.addView(
+                    inflateChildView(
+                        getString(R.string.average_bp_text),
+                        getString(
+                            R.string.average_mmhg_string,
+                            decimalFormat.format(avg_systolic),
+                            decimalFormat.format(avg_diastolic)
+                        )
+                    )
+                )
+            }
+
+            responseModel.glucose_log?.apply {
+                var glucoseType = ""
+                glucose_type?.let { type ->
+                    glucoseType = type
+                }
+                glucose_value?.let {
+                    layout.addView(
+                        inflateChildView(
+                            getString(R.string.bg_with_type, glucoseType.uppercase()),
+                            getString(R.string.unit_mmol_l, it.toString())
+                        )
+                    )
+                }
+            }
+
+            responseModel.bp_log?.apply {
+                bmi?.let {
+                    layout.addView(inflateChildView(getString(R.string.bmi), it.toString()))
+                }
+            }
+
+            responseModel.phq4?.apply {
+                var phq4Text = ""
+                phq4_score?.let {
+                   phq4Text = "$it"
+                }
+
+                phq4_risk_level?.let {
+                    phq4Text = "$phq4Text - $it"
+                }
+
+                layout.addView(inflateChildView(getString(R.string.phq4_score), phq4Text))
+            }
+        }
+    }
+
+    private fun addBioDataCardDetails(
+        llFamilyRoot: LinearLayout,
+        responseModel: PatientCreateResponse
+    ) {
+        llFamilyRoot.let { layout ->
+            responseModel.enrollment?.apply {
+                enrollment_date?.let {
+                    layout.addView(
+                        inflateChildView(
+                            getString(R.string.date_of_enrollment),
+                            DateUtils.convertDateTimeToDate(it, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
+                        )
+                    )
+                }
+
+                var name = ""
+                first_name?.let { name = it }
+                middle_name?.let { name = "$name $it" }
+                last_name?.let { name = "$name $it" }
+                layout.addView(inflateChildView(getString(R.string.name), name))
+
+                gender?.let {
+                    layout.addView(
+                        inflateChildView(
+                            getString(R.string.gender),
+                            it
+                        )
+                    )
+                }
+
+                age?.let {
+                    layout.addView(inflateChildView(getString(R.string.age), it.toString()))
+                }
+
+                program_id?.let {
+                    layout.addView(inflateChildView(getString(R.string.program_id), it.toString()))
+                }
+
+                national_id?.let {
+                    layout.addView(inflateChildView(getString(R.string.national_id), it))
+                }
+
+                phone_number?.let { phnNo ->
+                    val countryCode = SecuredPreference.getString(
+                        SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
+                        null
+                    ) ?: ""
+                    layout.addView(
+                        inflateChildView(
+                            getString(R.string.mobile_number),
+                            "+$countryCode $phnNo"
+                        )
+                    )
+                }
+
+                site_name?.let {
+                    layout.addView(inflateChildView(getString(R.string.facility_name), it))
+                }
+            }
+        }
+    }
+
+    private fun inflateChildView(
+        labelKey: String,
+        value: String,
+        applyBoldStyle: Boolean? = null,
+        textColor: Int? = null
+    ): View {
+        val summaryBinding = SummaryLayoutBinding.inflate(layoutInflater)
+        summaryBinding.tvKey.text = labelKey
+        summaryBinding.tvValue.text = value
+        summaryBinding.tvRowSeparator.text = ":"
+        applyBoldStyle?.let {
+            summaryBinding.tvValue.typeface =
+                ResourcesCompat.getFont(requireContext(), R.font.inter_bold)
+        }
+        textColor?.let {
+            summaryBinding.tvValue.setTextColor(it)
+        }
+        return summaryBinding.root
+    }
+
+    companion object {
+        @JvmStatic
+        fun newInstance() =
+            EnrollmentSummaryFragment().apply {
+            }
+    }
+
+    override fun onClick(mView: View?) {
+
+        when (mView) {
+            binding.actionButton -> {
+                (activity as EnrollmentFormBuilderActivity).startAsNewActivity(
+                    Intent(
+                        requireContext(),
+                        LandingActivity::class.java
+                    )
+                )
+            }
+        }
+
+    }
+}

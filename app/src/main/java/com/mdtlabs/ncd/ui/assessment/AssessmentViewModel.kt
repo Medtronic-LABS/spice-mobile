@@ -14,8 +14,7 @@ import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
-import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
-import com.mdtlabs.ncd.data.ui.BPModel
+import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.assessment.repo.AssessmentRepository
@@ -37,7 +36,7 @@ class AssessmentViewModel @Inject constructor(
     ViewModel() {
     var list = ArrayList<RiskClassificationModel>()
     var nationalId = MutableLiveData<String?>()
-    var patientIdDetails = MutableLiveData<Resource<ScreeningDetailsModel>>()
+    var patientIdDetails = MutableLiveData<Resource<SearchResponse>>()
 
     var bioDataMap: HashMap<String, Any>? = null
     val assessmentResponse = MutableLiveData<Resource<AssessmentPatientResponse>>()

@@ -133,4 +133,8 @@ object DefinedParams {
     const val PHQ4_Mental_Health = "phq4_mental_health"
     const val PHQ4 = "phq4"
     const val DOB_Details = "dob_details"
+    const val Temperature = "temperature"
+    const val Bio_Metrics = "bio_metrics"
+    const val Patient_Track_Id  = "patient_track_id"
+    const val btnSubmit = "btnSubmit"
 }

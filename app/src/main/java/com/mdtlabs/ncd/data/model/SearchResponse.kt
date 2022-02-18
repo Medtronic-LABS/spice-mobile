@@ -1,13 +1,10 @@
 package com.mdtlabs.ncd.data.model
 
-data class ScreeningDetailsModel(
+data class SearchResponse(
     val country: String? = null,
     val county: String? = null,
     val sub_county: String? = null,
     val site: String? = null,
-    val patient_id: String? = null,
-    val category: String? = null,
-    val type: String? = null,
     val first_name: String? = null,
     val middle_name: String? = null,
     val last_name: String? = null,
@@ -22,5 +19,7 @@ data class ScreeningDetailsModel(
     val landmark: String? = null,
     val is_regular_smoker: String? = null,
     val message: String? = null,
-    val _id: String? = null
+    val _id: String? = null,
+    val assessment_required: Boolean? = true,
+    val patient_track_id: String? = null
 )

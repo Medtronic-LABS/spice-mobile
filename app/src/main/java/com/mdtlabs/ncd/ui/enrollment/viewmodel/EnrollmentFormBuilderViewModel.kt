@@ -4,31 +4,47 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
+import com.mdtlabs.ncd.data.model.PatientCreateResponse
+import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.data.model.ScreeningRequestModel
+import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
+import com.mdtlabs.ncd.ui.enrollment.repo.EnrollmentRepository
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
 class EnrollmentFormBuilderViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
-    private val onBoardingRepo: OnBoardingRepository
+    private val onBoardingRepo: OnBoardingRepository,
+    private val enrollmentRepository: EnrollmentRepository
 ) :
     ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
-    var screeningDetailsLiveData = MutableLiveData<Resource<ScreeningDetailsModel>>()
+    var screeningDetailsLiveData = MutableLiveData<Resource<SearchResponse>>()
+    var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
+    var enrollmentSummaryLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
+    var groupedEnrollmentHashMap = HashMap<String, Any>()
+    var enrollmentHashMap = HashMap<String, Any>()
+    var patient_track_id: String? = null
+    var assessment_required: Boolean = true
+    var list = ArrayList<RiskClassificationModel>()
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -41,6 +57,21 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
+            }
+        }
+    }
+
+    fun getRiskEntityList() {
+        viewModelScope.launch {
+            val resultOne = withContext(Dispatchers.IO) { screeningRepository.riskFactorListing() }
+            val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+            if (resultOne.isNotEmpty()) {
+                val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(
+                    resultOne[0].nonLabEntity,
+                    baseType
+                )
+                list.clear()
+                list.addAll(resultList)
             }
         }
     }
@@ -59,6 +90,28 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
                 screeningDetailsLiveData.postError()
+            }
+        }
+    }
+
+    fun enrollPatient(request: String) {
+        val rootJson: JsonObject? = JsonParser().parse(request).asJsonObject
+
+        rootJson?.let {
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    enrollPatientLiveData.postLoading()
+                    val response = onBoardingRepo.createPatient(it)
+                    if (response.isSuccessful) {
+                        response.body()?.let {
+                            enrollPatientLiveData.postSuccess(it)
+                        }
+                    } else
+                        enrollPatientLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    enrollPatientLiveData.postError()
+                }
             }
         }
     }

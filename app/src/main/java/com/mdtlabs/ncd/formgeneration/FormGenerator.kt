@@ -40,7 +40,7 @@ import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
+import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
@@ -71,7 +71,9 @@ import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.ConditionalModel
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.ConditionModelConfig
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
@@ -108,7 +110,6 @@ class FormGenerator(
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
     private var focusNeeded: View? = null
-    private var validatedNationalId = ""
 
     fun populateViews(serverData: List<FormLayout>) {
         this.serverData = serverData
@@ -546,7 +547,7 @@ class FormGenerator(
                     ACTION_FORM_SUBMISSION -> {
                         if (validateInputs()) {
                             hideKeyboard(binding.actionButton)
-                            listener.onFormSubmit(resultHashMap, serverData)
+                            listener.onFormSubmit(resultHashMap, serverData = serverData)
                         } else {
                             focusNeeded?.let { focusNeeded ->
                                 scrollView?.let { scrollView ->
@@ -568,6 +569,7 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             setViewEnableDisable(isEnabled, binding.root)
         }
+        listener.onRenderingComplete()
     }
 
     private fun validateInputs(): Boolean {
@@ -596,7 +598,7 @@ class FormGenerator(
                         }
                         VIEW_TYPE_TIME -> {
                             if (isViewEnabled(id)) {
-                                if (resultHashMap.containsKey(id)) {
+                                if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
                                     val map = resultHashMap[id] as HashMap<*, *>
                                     if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
                                             DefinedParams.Minute
@@ -1271,10 +1273,8 @@ class FormGenerator(
                 binding.ivConfirm.setOnClickListener { _ ->
                     binding.etUserInput.text?.toString()?.let {
                         if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
-                            if (validatedNationalId == it)
-                                binding.ivConfirm.isEnabled = false
-                            else
-                                listener.fieldAction(id, it)
+                            binding.ivConfirm.isEnabled = false
+                            listener.fieldAction(id, it)
                         }
                     }
                 }
@@ -1332,7 +1332,9 @@ class FormGenerator(
 
             binding.etUserInput.addTextChangedListener { editTable ->
                 Timber.d(editTable.toString())
-                binding.ivConfirm.isEnabled = true
+                if (isNeedAction){
+                    hideFormSubmitButton(DefinedParams.btnSubmit)
+                }
                 when {
                     id.contains(
                         DefinedParams.Phone_Number,
@@ -1349,7 +1351,7 @@ class FormGenerator(
                     }
                     else -> {
                         if (id.equals(DefinedParams.National_Id, true)) {
-                            binding.ivConfirm.isEnabled = validatedNationalId != editTable.toString()
+                            binding.ivConfirm.isEnabled = true
                         }
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
                                 DefinedParams.Weight,
@@ -1863,44 +1865,33 @@ class FormGenerator(
     }
 
     fun onValidationCompleted(
-        screeningDetails: ScreeningDetailsModel? = null,
+        screeningDetails: SearchResponse? = null,
         isSuccess: Boolean = true,
         errorText: String? = null
     ) {
         if (!isSuccess) {
-            val editTextView = getViewByTag(DefinedParams.National_Id)
-            validatedNationalId =
-                editTextView?.let { (it as AppCompatEditText).text.toString() } ?: ""
-            resetChildViews(parentLayout)
-            errorText?.let {
-                editTextView?.let { (it as AppCompatEditText).setText(validatedNationalId) }
-                getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
-                    ivConfirm.isEnabled = false
-                }
-
-                getViewByTag(DefinedParams.National_Id + errorSuffix)?.let { tvError ->
-                    (tvError as TextView).apply {
-                        text = errorText
-                        visibility = View.VISIBLE
-                    }
-                }
-            }
+            showValidationError(errorText)
             return
         }
 
+        autoPopulateFields(screeningDetails)
+    }
+
+    private fun autoPopulateFields(screeningDetails: SearchResponse?) {
         screeningDetails?.let { screening ->
             getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
                 ivConfirm.isEnabled = false
                 getViewByTag(DefinedParams.National_Id + errorSuffix)?.let {
                     (it as TextView).apply {
-                        text = ""
-                        visibility = View.GONE
+                        screening.first_name?.let {
+                            text = ""
+                            visibility = View.GONE
+                        }?: kotlin.run {
+                            text = context.getString(R.string.no_patient_found_error)
+                            visibility = View.VISIBLE
+                        }
                     }
                 }
-            }
-
-            screening.national_id?.let {
-                validatedNationalId = it
             }
 
             screening.first_name?.let { prefillText ->
@@ -2033,7 +2024,7 @@ class FormGenerator(
             }
 
             screening.date_of_birth?.let { dob ->
-                val prefillText = DateUtils.convertDateToString(dob)
+                val prefillText = DateUtils.convertDateTimeToDate(dob, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
                 isDOBNeedToChange = false
                 getViewByTag(DefinedParams.DOB_Details.lowercase())?.let {
                     (it as TextView).text = prefillText
@@ -2049,7 +2040,8 @@ class FormGenerator(
 
             screening.age?.let { ageInYears ->
                 getViewByTag(R.id.etAgeInYears)?.let {
-                    (it as EditText).setText(ageInYears.toString())
+                    val decFormat = DecimalFormat("##")
+                    (it as EditText).setText(decFormat.format(ageInYears))
                 }
             } ?: run {
                 getViewByTag(R.id.etAgeInYears)?.let {
@@ -2057,6 +2049,49 @@ class FormGenerator(
                 }
             }
         }
+
+        showFormSubmitButton(DefinedParams.btnSubmit)
+    }
+
+
+    private fun showValidationError(errorText: String?) {
+
+        errorText?.let {
+            if (errorText.startsWith(getString(R.string.patient_already_enrolled), ignoreCase = true)) {
+                (context as BaseActivity).showErrorDialogue(message = it) {
+                    if (it) {
+                        (context as BaseActivity).startAsNewActivity(
+                            Intent(
+                                context,
+                                LandingActivity::class.java
+                            )
+                        )
+                    }
+                }
+                return
+            }
+        }
+
+        val editTextView = getViewByTag(DefinedParams.National_Id)
+
+        val nationalId =
+            editTextView?.let { (it as AppCompatEditText).text.toString() } ?: ""
+
+        resetChildViews(parentLayout)
+        errorText?.let {
+            editTextView?.let { (it as AppCompatEditText).setText(nationalId) }
+            getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
+                ivConfirm.isEnabled = false
+            }
+
+            getViewByTag(DefinedParams.National_Id + errorSuffix)?.let { tvError ->
+                (tvError as TextView).apply {
+                    text = errorText
+                    visibility = View.VISIBLE
+                }
+            }
+        }
+        showFormSubmitButton(DefinedParams.btnSubmit)
     }
 
     private fun changeRadioButtonStyle(button: RadioButton, isChecked: Boolean) {
@@ -2067,4 +2102,13 @@ class FormGenerator(
         }
     }
 
+    fun showFormSubmitButton(tag: String) {
+        val view = parentLayout.findViewWithTag<AppCompatButton>(tag)
+        view?.visibility = View.VISIBLE
+    }
+
+    fun hideFormSubmitButton(tag: String) {
+        val view = parentLayout.findViewWithTag<AppCompatButton>(tag)
+        view?.visibility = View.GONE
+    }
 }

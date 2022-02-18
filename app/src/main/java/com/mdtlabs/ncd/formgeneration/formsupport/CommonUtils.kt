@@ -36,7 +36,7 @@ object CommonUtils {
 
 
 
-    fun calculateBMIValues(map: HashMap<String, Any>) {
+    fun calculateBMI(map: HashMap<String, Any>) {
         val bmiValue: Double?
         if (map.containsKey(DefinedParams.Weight) &&
             map.containsKey(DefinedParams.Height)
@@ -95,6 +95,22 @@ object CommonUtils {
         }
     }
 
+    fun calculateCVDRiskFactor(map: HashMap<String, Any>, list : ArrayList<RiskClassificationModel>, avgSystolic: Int?) {
+        if (map.containsKey(DefinedParams.BMI) && list.isNotEmpty()) {
+            val riskFactor = calculateRiskFactor(
+                map,
+                list,
+                (map[DefinedParams.BMI] as Int),
+                avgSystolic
+            )
+
+            riskFactor?.let { riskFactorMap ->
+                map[DefinedParams.CVD_Risk_Score] = riskFactorMap[DefinedParams.CVD_Risk_Score] as Int
+                map[DefinedParams.CVD_Risk_Level] = riskFactorMap[DefinedParams.CVD_Risk_Level] as String
+                map[DefinedParams.CVD_Risk_Score_Display] = riskFactorMap[DefinedParams.CVD_Risk_Score_Display] as String
+            }
+        }
+    }
 
     fun calculateBloodGlucose(map: HashMap<String, Any>, formGenerator: FormGenerator) {
         if (map.containsKey(DefinedParams.BloodGlucoseID)) {

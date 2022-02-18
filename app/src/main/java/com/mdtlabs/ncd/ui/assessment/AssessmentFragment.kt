@@ -30,10 +30,11 @@ import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.ViewUtil
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.ScreeningDetailsModel
+import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.FragmentAssessmentBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.btnSubmit
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
@@ -42,6 +43,7 @@ import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
 import java.text.DecimalFormat
 import java.util.*
+import kotlin.collections.HashMap
 
 class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListener {
 
@@ -120,6 +122,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun attachListeners() {
         binding.etNationalIdUserInput.addTextChangedListener { nationalID ->
             binding.ivNationalIDConfirm.isEnabled = true
+            formGenerator.hideFormSubmitButton(btnSubmit)
             binding.tvNationalIdErrorMessage.visibility = View.GONE
             if (nationalID.isNullOrEmpty()) {
                 viewModel.nationalId.value = null
@@ -201,7 +204,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         viewModel.getRiskEntityList()
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout>?) {
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
             if (validateAssessmentInput()) {
                 viewModel.bioDataMap?.let {
@@ -228,6 +231,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             getString(R.string.bp_measure),
             informationList
         ).show(childFragmentManager, GeneralInfoDialog.TAG)
+    }
+
+    override fun onRenderingComplete() {
+        formGenerator.hideFormSubmitButton(btnSubmit)
     }
 
     private fun attachObserver() {
@@ -272,19 +279,19 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrEmpty()
         binding.llPatientInfo.visibility = View.GONE
         binding.llPatientEdit.visibility = View.GONE
-        binding.llForm.visibility = View.GONE
+        formGenerator.hideFormSubmitButton(btnSubmit)
     }
 
     private fun autoPopulateDetails(
-        data: ScreeningDetailsModel? = null,
+        data: SearchResponse? = null,
     ) {
         data?.message?.let {
             hidePatientInfoCard()
-            binding.llForm.visibility = View.VISIBLE
+            formGenerator.showFormSubmitButton(btnSubmit)
             displayNationalIdError(it)
         } ?: kotlin.run {
             data?.let {
-                binding.llForm.visibility = View.VISIBLE
+                formGenerator.showFormSubmitButton(btnSubmit)
                 showPatientInfoCard(data)
             }
         }
@@ -306,7 +313,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
     }
 
-    private fun showPatientInfoCard(screeningDetailsModel: ScreeningDetailsModel) {
+    private fun showPatientInfoCard(screeningDetailsModel: SearchResponse) {
         val df = DecimalFormat("###.#")
         viewModel.bioDataMap = HashMap()
         binding.llPatientInfo.visibility = View.VISIBLE
@@ -335,7 +342,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.dobAge.tvKey.text = getString(R.string.dob_age)
         var date: String? = null
         screeningDetailsModel.date_of_birth?.let { dob ->
-            date = DateUtils.convertDateToString(dob)
+            date = DateUtils.convertDateTimeToDate(dob, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
         }
         screeningDetailsModel.age?.let { age ->
             date?.let {
@@ -552,13 +559,13 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun processValuesAndProceed(
         resultHashMap: HashMap<String, Any>,
-        serverData: List<FormLayout>?
+        serverData: List<FormLayout?>?
     ) {
         val map = HashMap<String, Any>()
         map.putAll(resultHashMap)
         CommonUtils.processLastMealTime(map)
         CommonUtils.calculateBloodGlucose(map, formGenerator)
-        CommonUtils.calculateBMIValues(map)
+        CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQ4Score(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {

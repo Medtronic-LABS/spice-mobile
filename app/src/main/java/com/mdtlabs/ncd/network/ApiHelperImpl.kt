@@ -39,15 +39,19 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createPatientScreening(createRequest)
     }
 
-    override suspend fun getScreeningDetails(request: ScreeningRequestModel): Response<ScreeningDetailsModel> {
+    override suspend fun getScreeningDetails(request: ScreeningRequestModel): Response<SearchResponse> {
         return apiService.getScreeningDetails(request)
+    }
+
+    override suspend fun createPatient(request: JsonObject): Response<PatientCreateResponse> {
+        return apiService.createPatient(request)
     }
 
     override suspend fun userLogout(): Response<LogoutResponse> {
         return apiService.userLogout()
     }
 
-    override suspend fun searchPatient(request: SearchRequest): Response<ScreeningDetailsModel> {
+    override suspend fun searchPatient(request: SearchRequest): Response<SearchResponse> {
         return apiService.searchPatient(request)
     }
 

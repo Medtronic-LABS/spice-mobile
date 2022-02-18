@@ -87,6 +87,10 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    fun setTitle(title: String){
+        binding.titleToolbar.text = title
+    }
+
     fun setToolBarOptions(
         isToolbarVisible: Boolean = false,
         title: String? = null,

@@ -126,7 +126,9 @@
     <string name="sno_1">1</string>
     <string name="bmi">BMI</string>
     <string name="average_mmhg">%1$d/%2$d mmHg</string>
+    <string name="average_mmhg_string">%1$s/%2$s mmHg</string>
     <string name="screening_summary">Screening Summary</string>
+    <string name="enrollment_summary">Enrollment Summary</string>
     <string name="average_blood_pressure">Average Blood Pressure</string>
     <!--    // Screening Form related strings-->
     <string name="screening">Screening</string>
@@ -205,7 +207,7 @@
     <string name="save">Save</string>
     <string name="gravida">Gravida</string>
     <string name="parity">Parity</string>
-    <string name="temperature_in_celcius">Temperature (in Celcius)</string>
+    <string name="temperature_in_celsius">Temperature (in Celsius)</string>
     <string name="date_of_last_mestrual_period">Date of Last Mestrual Period</string>
     <string name="estimated_delivery_date">Estimated Delivery Date</string>
     <string name="number_of_fetuses_in_pregnancy">Number of Fetuses in Pregnancy</string>
@@ -223,6 +225,7 @@
     <string name="enter_first_name">Enter first name</string>
     <string name="last_name">Last Name</string>
     <string name="enter_last_name">Enter last name</string>
+    <string name="exit_reason">If you leave this screen, your entered data will not be saved.</string>
 
      <!--Treatmentplan relatedString-->
     <string name="blood_glucose_frequency">Blood Glucose Check Frequency</string>
@@ -242,4 +245,6 @@
     <string name="glucose_fbs">FBS (mmol/L)</string>
     <string name="glucose_hba1c">HbA1c (mmol/L)</string>
     <string name="glucose_ogtt">OGTT (mmol/L)</string>
+    <string name="patient_already_enrolled">The patient is already enrolled</string>
+    <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
 </resources>

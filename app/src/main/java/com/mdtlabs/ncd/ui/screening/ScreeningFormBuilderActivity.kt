@@ -22,10 +22,10 @@ import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
-import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMIValues
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculatePHQ4Score
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.processLastMealTime
@@ -39,8 +39,6 @@ import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
-import java.util.*
-import kotlin.collections.HashMap
 
 @AndroidEntryPoint
 class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
@@ -94,6 +92,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         )
         initializeFormGenerator()
         initializeBroadcastReceiver()
+        checkPermissionAndRequestLocationUpdate()
     }
 
     private fun initializeFormGenerator() {
@@ -107,7 +106,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     private var screeningJSON: List<FormLayout>? = null
 
     private fun attachObservers() {
-        viewModel.formResponseLiveData.observe(this, { resourceState ->
+        viewModel.formResponseLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -124,9 +123,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                     }
                 }
             }
-        })
+        }
 
-        viewModel.screeningSaveResponse.observe(this, { resourceState ->
+        viewModel.screeningSaveResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -141,14 +140,17 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                     startActivity(intent)
                 }
             }
-        })
+        }
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout>?) {
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         showLoading()
         foregroundOnlyLocationService?.getUserLocation()?.let { location ->
             resultHashMap[DefinedParams.Latitude] = location.latitude.toString()
             resultHashMap[DefinedParams.Longitude] = location.longitude.toString()
+        } ?: kotlin.run {
+            resultHashMap[DefinedParams.Latitude] = 0.0.toString()
+            resultHashMap[DefinedParams.Longitude] = 0.0.toString()
         }
         foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
         processValuesAndProceed(resultHashMap)
@@ -160,11 +162,11 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         map.putAll(resultHashMap)
         processLastMealTime(map)
         calculateBloodGlucose(map, formGenerator)
-        calculateBMIValues(map)
+        calculateBMI(map)
         calculateAverageBloodPressure(this, map)
         formGenerator.setPhQ4Score(calculatePHQ4Score(map))
         calculateFurtherAssessment(map)
-        calculateCVDRiskFactor(map)
+        calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
         SecuredPreference.putScreeningEntry(map)
         SecuredPreference.getChosenSiteEntity()?.apply {
             viewModel.siteDetail = SiteDetails(
@@ -188,31 +190,16 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
 
         val result = screeningJSON?.let { FormResultGenerator().groupValues(context = this, serverData = it, map) }
-        Timber.i(result)
-        result?.let {
-            viewModel.getSavedSiteDetail()?.let { siteDetail ->
+        Timber.i(result.toString())
+        result?.let { res->
+            res.first?.let {
+                viewModel.getSavedSiteDetail()?.let { siteDetail ->
                     viewModel.savePatientScreeningInformation(
                         it,
                         siteDetail,
                         isReferred = isReferred
                     )
-            }
-        }
-    }
-
-    private fun calculateCVDRiskFactor(map: HashMap<String, Any>) {
-        if (map.containsKey(DefinedParams.BMI) && viewModel.list.isNotEmpty()) {
-            val riskFactor = CommonUtils.calculateRiskFactor(
-                map,
-                viewModel.list,
-                (map[DefinedParams.BMI] as Int),
-                formGenerator.getSystolicAverage()
-            )
-
-            riskFactor?.let { riskFactorMap ->
-                map[DefinedParams.CVD_Risk_Score] = riskFactorMap[DefinedParams.CVD_Risk_Score] as Int
-                map[DefinedParams.CVD_Risk_Level] = riskFactorMap[DefinedParams.CVD_Risk_Level] as String
-                map[DefinedParams.CVD_Risk_Score_Display] = riskFactorMap[DefinedParams.CVD_Risk_Score_Display] as String
+                }
             }
         }
     }
@@ -261,7 +248,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 ForegroundOnlyLocationService.ACTION_FOREGROUND_ONLY_LOCATION_BROADCAST
             )
         )
-        checkPermissionAndRequestLocationUpdate()
     }
 
     override fun onPause() {
@@ -365,6 +351,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             getString(R.string.bp_measure),
             informationList
         ).show(supportFragmentManager, GeneralInfoDialog.TAG)
+    }
+
+    override fun onRenderingComplete() {
+
     }
 
     private fun calculateFurtherAssessment(map: HashMap<String, Any>) {

@@ -5,7 +5,9 @@ import java.util.*
 
 object DateUtils {
     private const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
-    private const val DATE_FORMAT_ddMMyy = "dd/MM/yy"
+    const val DATE_FORMAT_ddMMyy = "dd/MM/yy"
+    const val DATE_FORMAT_yyyyMMddHHmmssSSS = "yyyy-MM-dd'T'HH:mm:ss.SSS"
+    const val DATE_FORMAT_yyyyMMddHHmmssZZZZZ = "yyyy-MM-dd'T'HH:mm:ssZZZZZ"
 
     fun getTodayDateInMilliseconds(): Long {
         val calendar = Calendar.getInstance()
@@ -21,8 +23,8 @@ object DateUtils {
     fun getDateString(time: Long): String {
         val date = Date(time)
         val format = SimpleDateFormat(
-            "yyyy-MM-dd'T'HH:mm:ssZZZZZ",
-            Locale.ENGLISH
+            DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+           Locale.ENGLISH
         )
         return format.format(date)
     }
@@ -30,11 +32,11 @@ object DateUtils {
         try {
             input?.let {
                 if (it.isNotEmpty()) {
-                    val inputFormat = SimpleDateFormat("dd/MM/yy", Locale.ENGLISH)
+                    val inputFormat = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
                     val date = inputFormat.parse(it)
                     date?.let {
                         val outputFormat =
-                            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZZZ", Locale.ENGLISH)
+                            SimpleDateFormat(DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
                         return outputFormat.format(date)
                     }
                 }
@@ -52,15 +54,15 @@ object DateUtils {
 
     fun getDatePatternDDMMYY() = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
 
-    fun convertDateToString(inputText: String?) : String {
+    fun convertDateTimeToDate(inputText: String?, inputFormat: String, outputFormat: String) : String {
         try {
             inputText?.let {
                 if (it.isNotEmpty()) {
-                    val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZZZZZ", Locale.ENGLISH)
-                    val date = inputFormat.parse(it)
+                    val sdfInput = SimpleDateFormat(inputFormat, Locale.ENGLISH)
+                    val date = sdfInput.parse(it)
                     date?.let {
-                        val outputFormat = SimpleDateFormat("dd/MM/yy", Locale.ENGLISH)
-                        return outputFormat.format(date)
+                        val sdfOutput = SimpleDateFormat(outputFormat, Locale.ENGLISH)
+                        return sdfOutput.format(date)
                     }
                 }
             }
@@ -90,7 +92,7 @@ object DateUtils {
     fun getAge(dateOfBirth: String): String {
         var year = 0
         try {
-            val sdf = SimpleDateFormat("dd-MM-yyyy", Locale.getDefault())
+            val sdf = SimpleDateFormat(DATE_FORMAT_ddMMyyyy, Locale.getDefault())
             val date = Calendar.getInstance()
             val today = Calendar.getInstance()
 

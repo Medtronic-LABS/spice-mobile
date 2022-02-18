@@ -7,7 +7,7 @@ data class AssessmentPatientResponse(
     val phq4: PHQ4Model?
 )
 
-data class GlucoseLogModel(val glucose_value: Double, val glucose_type: String)
+data class GlucoseLogModel(val glucose_value: Double?, val glucose_type: String?)
 
 data class BPLogModel(
     val avg_systolic: Double,

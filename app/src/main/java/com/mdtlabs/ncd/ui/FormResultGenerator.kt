@@ -12,17 +12,18 @@ class FormResultGenerator {
 
     fun groupValues(
         context: Context,
-        serverData: List<FormLayout>,
-        resultMap: HashMap<String, *>
-    ): String? {
+        serverData: List<FormLayout?>,
+        resultMap: HashMap<String, *>,
+        requestFrom: String? = null
+    ): Pair<String?, HashMap<String, Any>> {
 
         serverData.forEach { serverViewModel ->
-            when (serverViewModel.viewType) {
+            when (serverViewModel?.viewType) {
                 ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
                 else -> {
                     addToGroup(
-                        serverViewModel.family,
-                        serverViewModel.id,
+                        serverViewModel?.family,
+                        serverViewModel?.id!!,
                         resultMap[serverViewModel.id]
                     )
                     resultMap.remove(serverViewModel.id)
@@ -34,25 +35,27 @@ class FormResultGenerator {
             groupResults(serverData, key, resultMap[key])
         }
 
-        return StringConverter.convertGivenMapToString(groupedResultMap)
+        return Pair(StringConverter.convertGivenMapToString(groupedResultMap), groupedResultMap)
     }
 
     fun groupValuesAsMap(
         context: Context,
-        serverData: List<FormLayout>,
+        serverData: List<FormLayout?>,
         resultMap: HashMap<String, *>
     ): HashMap<String, Any> {
 
         serverData.forEach { serverViewModel ->
-            when (serverViewModel.viewType) {
-                ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
-                else -> {
-                    addToGroup(
-                        serverViewModel.family,
-                        serverViewModel.id,
-                        resultMap[serverViewModel.id]
-                    )
-                    resultMap.remove(serverViewModel.id)
+            serverViewModel?.let {
+                when (serverViewModel.viewType) {
+                    ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
+                    else -> {
+                        addToGroup(
+                            serverViewModel.family,
+                            serverViewModel.id,
+                            resultMap[serverViewModel.id]
+                        )
+                        resultMap.remove(serverViewModel.id)
+                    }
                 }
             }
         }
@@ -76,7 +79,7 @@ class FormResultGenerator {
         }
     }
 
-    private fun groupResults(serverData: List<FormLayout>, id: String, any: Any?) {
+    private fun groupResults(serverData: List<FormLayout?>, id: String, any: Any?) {
 
         val familyGroup = findGroupId(serverData, id)
 
@@ -103,7 +106,7 @@ class FormResultGenerator {
     }
 
     companion object {
-        fun findGroupId(serverData: List<FormLayout>, id: String): String? {
+        fun findGroupId(serverData: List<FormLayout?>, id: String): String? {
             val baseId = when (id) {
                 DefinedParams.BMI -> DefinedParams.Height
                 DefinedParams.Glucose_Value, DefinedParams.Glucose_Type, DefinedParams.Glucose_Date_Time -> DefinedParams.BloodGlucoseID
@@ -111,7 +114,7 @@ class FormResultGenerator {
                 DefinedParams.Avg_Blood_pressure, DefinedParams.Avg_Pulse, DefinedParams.Avg_Systolic, DefinedParams.Avg_Diastolic -> DefinedParams.BPLog_Details
                 else -> id
             }
-            return serverData.find { it.id == baseId }?.family
+            return serverData.find { it?.id == baseId }?.family
         }
     }
 }

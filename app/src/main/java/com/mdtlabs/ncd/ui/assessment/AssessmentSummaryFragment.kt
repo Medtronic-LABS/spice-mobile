@@ -99,7 +99,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         )
                         addView(
                             inflateChildView(
-                                getString(R.string.dob_age),
+                                getString(R.string.age),
                                 df.format(age)
                             )
                         )
@@ -130,13 +130,17 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 getString(R.string.cvd_risk_level),
                                 "${df.format(cvd_risk_score)} - $cvd_risk_level",
                                 applyBoldStyle = true,
-                                textColor = requireContext().getColor(R.color.high_risk_color)
+                                textColor = requireContext().getColor(R.color.green_attention_color)
                             )
                         )
                         addView(
                             inflateChildView(
                                 getString(R.string.average_bp_text),
-                                "${df.format(avg_systolic)}/${df.format(avg_diastolic)}"
+                                getString(
+                                    R.string.average_mmhg_string,
+                                    df.format(avg_systolic),
+                                    df.format(avg_diastolic)
+                                )
                             )
                         )
                         addView(
@@ -148,14 +152,16 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
                     }
                     data.glucose_log?.apply {
-                        addView(
-                            inflateChildView(
-                                getString(
-                                    R.string.bg_with_type,
-                                    glucose_type
-                                ), df.format(glucose_value)
+                        glucose_value?.apply {
+                            addView(
+                                inflateChildView(
+                                    getString(
+                                        R.string.bg_with_type,
+                                        glucose_type?.uppercase() ?: "-"
+                                    ), df.format(glucose_value)
+                                )
                             )
-                        )
+                        }
                     }
                     data.phq4?.apply {
                         addView(
