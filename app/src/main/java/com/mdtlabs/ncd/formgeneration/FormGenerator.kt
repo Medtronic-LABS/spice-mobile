@@ -71,6 +71,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
+import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
@@ -231,79 +232,44 @@ class FormGenerator(
                 storeTimeValue(DefinedParams.Minute, it?.toString(), id)
             }
 
-            binding.rbToday.setOnCheckedChangeListener { _, isChecked ->
-                Timber.d("====>today $isChecked")
-                changeRadioButtonStyle(binding.rbToday, isChecked)
-                changeRadioButtonStyle(binding.rbYesterday, false)
-                if (isChecked) {
-                    storeTimeValue(
-                        DefinedParams.Last_Meal_Date,
-                        DefinedParams.Today,
-                        serverViewModel.id
-                    )
-                } else {
+            binding.radioGrpDate.setOnCheckedChangeListener { radioGroup, checkedId ->
+                if (checkedId <= 0) {
                     storeTimeValue(
                         DefinedParams.Last_Meal_Date,
                         null,
                         serverViewModel.id
                     )
+                    changeRadioButtonStyle(binding.rbToday, false)
+                    changeRadioButtonStyle(binding.rbYesterday, false)
+                } else {
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        if (checkedId == binding.rbToday.id) DefinedParams.Today else DefinedParams.Yesterday,
+                        serverViewModel.id
+                    )
+                    changeRadioButtonStyle(binding.rbToday, checkedId == binding.rbToday.id)
+                    changeRadioButtonStyle(binding.rbYesterday, checkedId == binding.rbYesterday.id)
                 }
             }
 
-            binding.rbYesterday.setOnCheckedChangeListener { _, isChecked ->
-                Timber.d("====>yesterday $isChecked")
-                changeRadioButtonStyle(binding.rbToday, false)
-                changeRadioButtonStyle(binding.rbYesterday, isChecked)
-                if (isChecked) {
-                    storeTimeValue(
-                        DefinedParams.Last_Meal_Date,
-                        DefinedParams.Yesterday,
-                        serverViewModel.id
-                    )
-                } else {
-                    storeTimeValue(
-                        DefinedParams.Last_Meal_Date,
-                        null,
-                        serverViewModel.id
-                    )
-                }
-            }
+            binding.timeRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
 
-            binding.amBtn.setOnCheckedChangeListener { _, isChecked ->
-                Timber.d("====>AM$isChecked")
-                changeRadioButtonStyle(binding.amBtn, isChecked)
-                changeRadioButtonStyle(binding.pmBtn, false)
-                if (isChecked) {
-                    storeTimeValue(
-                        DefinedParams.AM_PM,
-                        DefinedParams.AM,
-                        serverViewModel.id
-                    )
-                } else {
+                if (checkedId <= 0) {
                     storeTimeValue(
                         DefinedParams.AM_PM,
                         null,
                         serverViewModel.id
                     )
-                }
-            }
-
-            binding.pmBtn.setOnCheckedChangeListener { _, isChecked ->
-                Timber.d("====>PM $isChecked")
-                changeRadioButtonStyle(binding.amBtn, false)
-                changeRadioButtonStyle(binding.pmBtn, isChecked)
-                if (isChecked) {
-                    storeTimeValue(
-                        DefinedParams.AM_PM,
-                        DefinedParams.PM,
-                        serverViewModel.id
-                    )
+                    changeRadioButtonStyle(binding.amBtn, false)
+                    changeRadioButtonStyle(binding.pmBtn, false)
                 } else {
                     storeTimeValue(
                         DefinedParams.AM_PM,
-                        null,
+                        if (checkedId == binding.amBtn.id) DefinedParams.AM else DefinedParams.PM,
                         serverViewModel.id
                     )
+                    changeRadioButtonStyle(binding.amBtn, checkedId == binding.amBtn.id)
+                    changeRadioButtonStyle(binding.pmBtn, checkedId == binding.pmBtn.id)
                 }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -1455,9 +1421,9 @@ class FormGenerator(
             } else if (lengthGreaterThan != null) {
                 if (actualValue != null && actualValue.length > lengthGreaterThan!!) {
                     if (config == ConditionModelConfig.VISIBILITY)
-                        setViewVisibility(visibility, targetedView, true)
+                        setViewVisibility(visibility, targetedView, false)
                     else
-                        setViewEnableDisable(enabled, targetedView, true)
+                        setViewEnableDisable(enabled, targetedView, false)
                 } else {
                     val targetModel = serverData?.find { it.id == targetId }
                     if (config == ConditionModelConfig.VISIBILITY)
@@ -1477,7 +1443,9 @@ class FormGenerator(
         recursiveLoopChildren(rootLyt as ViewGroup, { view ->
             view?.apply {
                 if (resetValue) {
-                    resetChildFormViewComponents(view,enabled)
+                    resetChildFormViewComponents(view, enabled)
+                } else {
+                    resetSpecificChildViews(view, enabled)
                 }
                 if (enabled == null) {
                     this.isEnabled = true
@@ -1496,6 +1464,26 @@ class FormGenerator(
                         return@apply
                     }
                     this.isEnabled = enabled
+                }
+            }
+        }
+    }
+
+    private fun resetSpecificChildViews(view: View?, enabled: Boolean?) {
+        view?.apply {
+            val model = serverData?.find { it?.id == tag }
+            when (model?.viewType) {
+                VIEW_TYPE_TIME -> {
+                    if(!view.isEnabled)
+                    {
+                        getViewByTag(R.id.radioGrpDate)?.let {
+                            if (enabled != null && enabled) {
+                                resetRadioGroup(it, model, R.id.rbToday)
+                            } else {
+                                resetRadioGroup(it, model)
+                            }
+                        }
+                    }
                 }
             }
         }
