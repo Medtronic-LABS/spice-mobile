@@ -203,7 +203,7 @@
 
     <!--  pregnant details dialog related  -->
     <string name="pregnancy_details">Pregnancy Details</string>
-    <string name="confirm_diagnoses">Confirm Diagnoses</string>
+    <string name="confirm_diagnosis">Confirm Diagnoses</string>
     <string name="save">Save</string>
     <string name="gravida">Gravida</string>
     <string name="parity">Parity</string>
@@ -288,4 +288,13 @@
     <string name="lab_test_referred">Lab Test Referred</string>
     <string name="prescribed_medicine">Prescribed Medicine</string>
     <string name="next_follow_up">Next Follow Up</string>
+
+<!--    diagnosis confirmation-->
+    <string name="select_diagnosis_found">Select diagnosis found on the patient</string>
+    <string name="refer">Refer</string>
+    <string name="referred_for">Referred for</string>
+    <string name="date_referred">Date Referred</string>
+    <string name="details">Details</string>
+    <string name="assessed_on">Assessed On</string>
+    <string name="no_nutritional_assessment_referred">No Nutritional Assessment Referred</string>
 </resources>
