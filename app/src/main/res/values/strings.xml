@@ -236,7 +236,7 @@
     <string name="enter_last_name">Enter last name</string>
     <string name="exit_reason">If you leave this screen, your entered data will not be saved.</string>
 
-     <!--Treatmentplan relatedString-->
+    <!--Treatmentplan relatedString-->
     <string name="blood_glucose_frequency">Blood Glucose Check Frequency</string>
     <string name="hba1c_frequency">HbA1c Frequency</string>
     <string name="back_to_medical_review">Back to Medical Review</string>
@@ -296,5 +296,13 @@
     <string name="date_referred">Date Referred</string>
     <string name="details">Details</string>
     <string name="assessed_on">Assessed On</string>
-    <string name="no_nutritional_assessment_referred">No Nutritional Assessment Referred</string>
+    <string name="no_nutrition_assessment_referred">No Nutritional Assessment Referred</string>
+    <string name="nutrition_referral">Nutrition Referral</string>
+    <string name="select_nutrition_assessment_and_refer">Select Nutritional Assessment and Refer</string>
+    <string name="add_assessment">Add Assessment</string>
+    <string name="nutritionist">Nutritionist</string>
+    <string name="notes_by_clinician">Notes by Clinician</string>
+    <string name="view">View</string>
+    <string name="not_yet_done">Not yet done</string>
+
 </resources>

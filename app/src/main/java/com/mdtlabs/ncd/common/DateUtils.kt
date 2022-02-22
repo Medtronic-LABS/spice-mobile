@@ -132,4 +132,9 @@ object DateUtils {
         val calendar = Calendar.getInstance()
         return getDateString(calendar.time.time)
     }
+
+    fun convertMilliSecondsToDate(milliSeconds: Long, format: String): String {
+        val simpleDateFormat = SimpleDateFormat(format, Locale.getDefault())
+        return simpleDateFormat.format(milliSeconds)
+    }
 }

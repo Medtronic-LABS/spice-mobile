@@ -27,6 +27,9 @@
         <activity
             android:name=".ui.medicalreview.LabTestCreateActivity"
             android:screenOrientation="sensorLandscape" />
+        <activity
+            android:name=".ui.NutritionReferralActivity"
+            android:exported="false" />
         <activity android:name=".ui.screening.ScreeningAccountSiteChangeActivity" />
         <activity android:name=".ui.screening.StatsActivity" />
         <activity android:name=".ui.screening.TermsAndConditionActivity" />
@@ -43,7 +46,9 @@
         <activity android:name=".ui.screening.GeneralDetailsActivity" />
         <activity android:name=".ui.landing.LandingActivity" />
         <activity android:name=".ui.boarding.LoginActivity" />
-        <activity android:name=".ui.SplashScreen" android:exported="true">
+        <activity
+            android:name=".ui.SplashScreen"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -55,12 +60,11 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="location" />
-
         <service
             android:name=".uploadservice.UploadForegroundService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
-
     </application>
+
 </manifest>

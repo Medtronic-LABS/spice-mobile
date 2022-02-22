@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/TextStyle_Regular_16"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:checkable="true"
     android:fontFamily="@font/inter_regular"
-    android:textSize="@dimen/_16ssp"
+    android:textSize="@dimen/_20ssp"
     app:checkedIcon="@drawable/ic_tag_checked"
     app:checkedIconTint="@color/white"
     app:chipCornerRadius="@dimen/_16sdp"
     app:iconEndPadding="@dimen/_8sdp"
-    app:iconStartPadding="@dimen/_8sdp"
+    app:iconStartPadding="@dimen/_5sdp"
     app:chipIconSize="@dimen/_12sdp"
-    app:chipStrokeWidth="@dimen/_1sdp" />
+    app:chipStrokeWidth="@dimen/_1sdp"
+    app:chipMinHeight="@dimen/_35sdp"
+    android:paddingVertical="@dimen/_5sdp"
+    android:paddingHorizontal="@dimen/_5sdp"
+    android:layout_marginBottom="@dimen/_15sdp"
+    android:textColor="@color/diagnosis_text_color_selector"
+    app:chipStrokeColor="@color/mild_gray"
+    />
+

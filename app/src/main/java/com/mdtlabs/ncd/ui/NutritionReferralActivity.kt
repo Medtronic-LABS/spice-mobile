@@ -1,0 +1,94 @@
+package com.mdtlabs.ncd.ui
+
+import android.os.Bundle
+import android.view.View
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.databinding.ActivityNutritionReferralBinding
+
+class NutritionReferralActivity : BaseActivity(), View.OnClickListener {
+    private lateinit var binding: ActivityNutritionReferralBinding
+
+    private lateinit var nutritionReferralAdapter: NutritionReferralAdapter
+    lateinit var tagListCustomView: TagListCustomView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityNutritionReferralBinding.inflate(layoutInflater)
+        setMainContentView(
+            binding.root, true, getString(R.string.nutrition_referral),
+            isHomeVisible = false,
+            isBackVisible = true
+        )
+        setAdapterViews()
+        listeners()
+
+        showNoReferralMessage(true)
+    }
+
+    private fun setAdapterViews() {
+
+        val diagnosisList = arrayListOf(
+            "Diabetes Education",
+            "Hypertension Education",
+            "Self-Care Management",
+            "Physical Activity",
+            "Smoking Cessation",
+            "Stress Management"
+        )
+
+        tagListCustomView = TagListCustomView(this, binding.cgAssessment!!) { isEmptyCheck ->
+            enableRefer(isEmptyCheck)
+        }
+        tagListCustomView.addChipItemList(diagnosisList)
+
+        val referralListLayoutManager = LinearLayoutManager(this)
+        binding.rvReferrals?.layoutManager = referralListLayoutManager
+        nutritionReferralAdapter = NutritionReferralAdapter(arrayListOf()) { isNoReferral ->
+            showNoReferralMessage(isNoReferral)
+        }
+        binding.rvReferrals?.adapter = nutritionReferralAdapter
+    }
+
+    private fun listeners() {
+        binding.btnRefer?.setOnClickListener(this)
+    }
+
+
+    private fun showNoReferralMessage(isNoReferral: Boolean) {
+        if (isNoReferral) {
+            binding.rvReferrals?.visibility = View.GONE
+            binding.tvNoAssessmentLabel?.visibility = View.VISIBLE
+        } else {
+            binding.rvReferrals?.visibility = View.VISIBLE
+            binding.tvNoAssessmentLabel?.visibility = View.GONE
+        }
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnRefer -> {
+                nutritionReferralAdapter.addReferral(
+                    NutritionReferralModel(
+                        tagListCustomView.getSelectedTags(),
+                        DateUtils.convertMilliSecondsToDate(
+                            System.currentTimeMillis(),
+                            "dd MMM, yyyy"
+                        ),
+                        getString(R.string.label),
+                        getString(R.string.not_yet_done),
+                        getString(R.string.label)
+                    )
+                )
+                binding.btnRefer?.isEnabled = false
+                showNoReferralMessage(false)
+                tagListCustomView.clearSelection()
+            }
+        }
+    }
+
+    private fun enableRefer(isEmptyCheck: Boolean) {
+        binding.btnRefer?.isEnabled = !isEmptyCheck
+    }
+}

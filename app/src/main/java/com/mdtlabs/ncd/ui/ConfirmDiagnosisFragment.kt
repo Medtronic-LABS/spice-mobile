@@ -13,6 +13,7 @@ class ConfirmDiagnosisFragment : DialogFragment(),
     View.OnClickListener {
 
     lateinit var binding: FragmentConfirmDiagnosisBinding
+    lateinit var tagListCustomView: TagListCustomView
 
     companion object {
         const val TAG = "ConfirmDiagnosis"
@@ -71,13 +72,10 @@ class ConfirmDiagnosisFragment : DialogFragment(),
             "Depression"
         )
 
-        val layoutManager = FlexboxLayoutManager(requireContext())
-        layoutManager.flexDirection = FlexDirection.ROW
-        layoutManager.justifyContent = JustifyContent.FLEX_START
-        binding.rvDiagnosis.layoutManager = layoutManager
-        binding.rvDiagnosis.adapter = DiagnosisAdapter(diagnosisList) { selectedDiagnosisList ->
-            enableConfirm(!selectedDiagnosisList.isNullOrEmpty())
+        tagListCustomView = TagListCustomView(requireContext(), binding.cgDiagnosis) { isEmptyCheck ->
+            enableConfirm(isEmptyCheck)
         }
+        tagListCustomView.addChipItemList(diagnosisList)
     }
 
     override fun onClick(view: View?) {
@@ -94,8 +92,8 @@ class ConfirmDiagnosisFragment : DialogFragment(),
         }
     }
 
-    private fun enableConfirm(isEnabled: Boolean) {
-        binding.btnConfirm.isEnabled = isEnabled
+    private fun enableConfirm(isEmptyCheck: Boolean) {
+        binding.btnConfirm.isEnabled = !isEmptyCheck
     }
 
 }
