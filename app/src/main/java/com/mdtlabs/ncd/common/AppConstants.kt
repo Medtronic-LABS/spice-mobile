@@ -6,4 +6,6 @@ object AppConstants {
 
     @kotlin.jvm.JvmStatic
     val SHA_MAC = "HmacSHA512"
+
+    val ANDROID = "Android"
 }

@@ -19,7 +19,7 @@ interface ApiService {
     @GET("/translation")
     suspend fun getTranslations(): Response<HashMap<*, *>>
 
-    @POST("/login")
+    @POST("/mobile/login")
     suspend fun doLogin(@Body loginRequest: LoginRequest): Response<LoginResponse>
 
     @GET("/{workflow}")

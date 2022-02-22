@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.data.model.DeviceInfo
 import com.mdtlabs.ncd.common.EncryptionUtil
 import com.mdtlabs.ncd.common.EncryptionUtil.getSecurePassword
 import com.mdtlabs.ncd.common.StringConverter.getErrorMessage
@@ -33,7 +34,7 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
 
     var loginResponse = MutableLiveData<Resource<LoginResponse>>()
 
-    fun doLogin(username: String, password: String) {
+    fun doLogin(username: String, password: String, deviceInfo: DeviceInfo) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
@@ -42,7 +43,8 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                     val response = onBoardingRepo.doLogin(
                         LoginRequest(
                             username, getSecurePassword(password),
-                            OptionsModel()
+                            OptionsModel(),
+                            deviceInfo
                         )
                     )
                     if (response.isSuccessful) {
@@ -65,6 +67,10 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
                             loginResponseModel?.country_code
+                        )
+                        SecuredPreference.putString(
+                            SecuredPreference.EnvironmentKey.DEVICE_ID.name,
+                            loginResponseModel?.device_info_id
                         )
 
 

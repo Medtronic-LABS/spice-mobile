@@ -1,12 +1,16 @@
 package com.mdtlabs.ncd.ui.boarding
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.common.DeviceInformation.getDeviceDetails
+import com.mdtlabs.ncd.data.model.DeviceInfo
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.databinding.ActivityLoginBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -147,8 +151,10 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
             binding.tvUserPasswordError.visibility = View.GONE
             viewModel.doLogin(
                 userName.toString(),
-                password.toString()
+                password.toString(),
+                getDeviceDetails(this)
             )
         }
     }
+
 }

@@ -441,7 +441,8 @@ object SecuredPreference {
         PASSWORD,
         USER_RESPONSE,
         COUNTRY_CODE,
-        ISLOGGEDIN
+        ISLOGGEDIN,
+        DEVICE_ID
     }
 
 }
