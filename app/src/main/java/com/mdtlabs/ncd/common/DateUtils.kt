@@ -125,4 +125,9 @@ object DateUtils {
         calendar.add(Calendar.YEAR, -(ageInYrs.toInt()))
         return getDatePatternDDMMYY().format(calendar.time)
     }
+
+    fun getTodayDate_DDMMYYYY(): String {
+        val calendar = Calendar.getInstance()
+        return getDateString(calendar.time.time)
+    }
 }

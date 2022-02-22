@@ -183,6 +183,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             }
         }
 
+        SecuredPreference.getString(SecuredPreference.EnvironmentKey.DEVICE_ID.name)?.let {
+            map[DefinedParams.Device_Info_Id] = it
+        }
+
         val result = screeningJSON?.let { FormResultGenerator().groupValues(context = this, serverData = it, map) }
         Timber.i(result)
         result?.let {
@@ -207,6 +211,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
             riskFactor?.let { riskFactorMap ->
                 map[DefinedParams.CVD_Risk_Score] = riskFactorMap[DefinedParams.CVD_Risk_Score] as Int
+                map[DefinedParams.CVD_Risk_Level] = riskFactorMap[DefinedParams.CVD_Risk_Level] as String
                 map[DefinedParams.CVD_Risk_Score_Display] = riskFactorMap[DefinedParams.CVD_Risk_Score_Display] as String
             }
         }

@@ -69,7 +69,6 @@ import com.mdtlabs.ncd.formgeneration.model.ConditionalModel
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.ui.ConditionModelConfig
 import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
-import com.mdtlabs.ncd.formgeneration.formsupport.TimerActivity
 import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
@@ -2031,15 +2030,15 @@ class FormGenerator(
             screening.date_of_birth?.let { dob ->
                 val prefillText = DateUtils.convertDateToString(dob)
                 isDOBNeedToChange = false
-                getViewByTag(DefinedParams.Age.lowercase())?.let {
+                getViewByTag(DefinedParams.DOB_Details.lowercase())?.let {
                     (it as TextView).text = prefillText
                 }
                 addOrUpdateDOB(
-                    DefinedParams.Age.lowercase(),
+                    DefinedParams.DOB_Details.lowercase(),
                     DateUtils.getDateStringInFormat(prefillText)
                 )
             } ?: run {
-                removeDOB(DefinedParams.Age.lowercase())
+                removeDOB(DefinedParams.DOB_Details.lowercase())
                 isDOBNeedToChange = true
             }
 

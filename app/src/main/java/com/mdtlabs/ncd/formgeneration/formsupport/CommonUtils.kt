@@ -9,6 +9,7 @@ import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import java.util.*
+import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
@@ -34,12 +35,13 @@ object CommonUtils {
 
 
     fun calculatePHQ4Score(map: HashMap<String, Any>): Int {
-        val optionsMap = HashMap<String,String>()
+        val phq4Map = ArrayList<HashMap<String, String>>()
         var phq4Score = 0
-        if (map.containsKey(DefinedParams.MentalHealthViewId)) {
-            val mentalHealthResultMap = map[DefinedParams.MentalHealthViewId]
+        if (map.containsKey(DefinedParams.PHQ4_Mental_Health)) {
+            val mentalHealthResultMap = map[DefinedParams.PHQ4_Mental_Health]
             if (mentalHealthResultMap is Map<*, *>) {
                 mentalHealthResultMap.keys.forEach { key ->
+                    val optionsMap = HashMap<String,String>()
                     val actualValue = mentalHealthResultMap[key]
                     if (actualValue is HashMap<*,*>) {
                         when (actualValue[DefinedParams.NAME] as String) {
@@ -48,14 +50,14 @@ object CommonUtils {
                             DefinedParams.MoreThanHalfADay -> phq4Score += DefinedParams.ScoreMoreThanHalfADay
                             DefinedParams.NearlyEveryDay -> phq4Score += DefinedParams.ScoreNearlyEveryDay
                         }
-
-                        if(actualValue.containsKey(DefinedParams.Question_Id) && actualValue.containsKey(DefinedParams.Answer_Id))
-                            optionsMap[actualValue[DefinedParams.Question_Id] as String] = actualValue[DefinedParams.Answer_Id] as String
+                        optionsMap[DefinedParams.Question_Id] = actualValue[DefinedParams.Question_Id]  as String
+                        optionsMap[DefinedParams.Answer_Id] = actualValue[DefinedParams.Answer_Id]  as String
+                        phq4Map.add(optionsMap)
                     }
                 }
             }
             map[DefinedParams.PHQ4_Score] = phq4Score
-            map[DefinedParams.PHQ4_Result] = optionsMap
+            map[DefinedParams.PHQ4_Mental_Health] = phq4Map
             return phq4Score
         }
         return phq4Score
@@ -131,7 +133,7 @@ object CommonUtils {
             if (bloodGlucoseValue != null) {
                 bloodGlucoseValue /= 18
                 bloodGlucoseValue = String.format("%.1f", bloodGlucoseValue).toDouble()
-                map[DefinedParams.Glucose_Value] = bloodGlucoseValue.toString()
+                map[DefinedParams.Glucose_Value] = bloodGlucoseValue
                 if (checkFBS(map)) {
                     map[DefinedParams.Glucose_Type] = "fbs"
                     formGenerator.setFbsBloodGlucose(bloodGlucoseValue)
@@ -141,6 +143,7 @@ object CommonUtils {
                 }
                 map[DefinedParams.lastMealTime] =
                     DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
+                map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDate_DDMMYYYY()
             }
         }
     }
@@ -167,11 +170,12 @@ object CommonUtils {
     * Added for Screening API - Average Blood pressure
     */
     fun calculateAverageBloodPressure(context: Context, resultMap: HashMap<String, Any>) {
-        if (resultMap.containsKey(DefinedParams.BP)) {
-            val actualMapList = resultMap[DefinedParams.BP]
+        if (resultMap.containsKey(DefinedParams.BPLog_Details)) {
+            val actualMapList = resultMap[DefinedParams.BPLog_Details]
             if (actualMapList is ArrayList<*>) {
                 var systolic = 0.0
                 var diastolic = 0.0
+                var pulse = 0.0
                 actualMapList.forEach { map ->
                     if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic))
                         systolic += (map[DefinedParams.Systolic] as Double)
@@ -184,7 +188,16 @@ object CommonUtils {
                     else if (map is BPModel && map.diastolic != null) {
                         map.diastolic?.let { diastolic += it }
                     }
+
+                    if (map is Map<*, *> && map.containsKey(DefinedParams.Pulse))
+                        pulse += (map[DefinedParams.Pulse] as Double)
+                    else if (map is BPModel && map.pulse != null) {
+                        map.pulse?.let { pulse += it }
+                    }
                 }
+                resultMap[DefinedParams.Avg_Systolic] = (systolic / actualMapList.size).roundToInt()
+                resultMap[DefinedParams.Avg_Diastolic] = (diastolic / actualMapList.size).roundToInt()
+                resultMap[DefinedParams.Avg_Pulse] = (pulse / actualMapList.size).roundToInt()
                 resultMap[DefinedParams.Avg_Blood_pressure] = context.getString(
                     R.string.average_bp,
                     (systolic / actualMapList.size).roundToInt(),
@@ -201,8 +214,8 @@ object CommonUtils {
         bmiValue: Int?,
         systolicAverage: Int?
     ): Map<String, Any>? {
-        val age: Int? = if (map.containsKey(DefinedParams.Age)) {
-            val ageMap = map[DefinedParams.Age] as Map<*, *>
+        val age: Int? = if (map.containsKey(DefinedParams.DOB_Details)) {
+            val ageMap = map[DefinedParams.DOB_Details] as Map<*, *>
             when {
                 ageMap.containsKey(DefinedParams.Age) -> {
                     (ageMap[DefinedParams.Age] as Int)
@@ -221,8 +234,8 @@ object CommonUtils {
             null
         }
 
-        val smoker: Boolean? = if (map.containsKey(DefinedParams.Tobacco_Usage)) {
-            val tobaccoUsage = map[DefinedParams.Tobacco_Usage] as String?
+        val smoker: Boolean? = if (map.containsKey(DefinedParams.Is_Regular_Smoker)) {
+            val tobaccoUsage = map[DefinedParams.Is_Regular_Smoker] as String?
             tobaccoUsage?.let { it.equals(DefinedParams.Yes, true) }
         } else {
             null
@@ -256,6 +269,7 @@ object CommonUtils {
             ) {
                 val resultMap = HashMap<String, Any>()
                 resultMap[DefinedParams.CVD_Risk_Score] = riskFactorModel.risk_score
+                resultMap[DefinedParams.CVD_Risk_Level] = riskFactorModel.risk_level
                 resultMap[DefinedParams.CVD_Risk_Score_Display] = "${riskFactorModel.risk_score} - ${riskFactorModel.risk_level}"
                 return resultMap
             }

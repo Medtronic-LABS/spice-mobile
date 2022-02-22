@@ -174,7 +174,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             val subMap = map[it] as Map<String, Any>
             if (subMap.containsKey(DefinedParams.Glucose_Type)) {
                 val type = subMap[DefinedParams.Glucose_Type] as String
-                val glucoseValue = (subMap[DefinedParams.Glucose_Value] as String).toDouble()
+                val glucoseValue = (subMap[DefinedParams.Glucose_Value] as Double)
                 if (type == DefinedParams.RBS) {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
