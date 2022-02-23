@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
@@ -48,6 +49,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun searchPatient(request: SearchRequest): Response<ScreeningDetailsModel> {
         return apiService.searchPatient(request)
+    }
+
+    override suspend fun createPatientAssessment(createRequest: JsonObject): Response<AssessmentPatientResponse> {
+        return apiService.createPatientAssessment(createRequest)
     }
 
     override suspend fun getMetaData(): Response<MetaDataResponse> {

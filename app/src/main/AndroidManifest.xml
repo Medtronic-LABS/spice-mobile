@@ -19,26 +19,24 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
+        <activity android:name=".ui.assessment.AssessmentHolderActivity" />
         <activity android:name=".ui.medicalreview.SearchPatientActivity" />
-        <activity android:name=".ui.assessment.AssessmentActivity" />
         <activity android:name=".ui.screening.ScreeningAccountSiteChangeActivity" />
         <activity android:name=".ui.enrollment.EnrollmentSummaryActivity" />
         <activity android:name=".ui.screening.StatsActivity" />
         <activity android:name=".ui.screening.TermsAndConditionActivity" />
         <activity android:name=".ui.screening.ScreeningSummaryActivity" />
-        <activity android:name="com.mdtlabs.ncd.formgeneration.formsupport.TimerActivity" />
+        <activity android:name=".formgeneration.formsupport.TimerActivity" />
         <activity android:name=".ui.boarding.ForgotPasswordActivity" />
         <activity android:name=".ui.BaseActivity" />
         <activity android:name=".ui.boarding.ResourceLoadingScreen" />
-        <activity android:name="com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity" />
+        <activity android:name=".formgeneration.formsupport.SpinnerSelectionActivity" />
         <activity android:name=".ui.enrollment.EnrollmentFormBuilderActivity" />
         <activity android:name=".ui.enrollment.EnrollAssessmentActivity" />
         <activity
             android:name=".ui.screening.ScreeningFormBuilderActivity"
             android:configChanges="orientation|screenSize|keyboardHidden" />
-
         <activity android:name=".ui.screening.GeneralDetailsActivity" />
-        <activity android:name=".ui.assessment.AssessmentSummaryActivity" />
         <activity android:name=".ui.landing.LandingActivity" />
         <activity android:name=".ui.boarding.LoginActivity" />
         <activity android:name=".ui.SplashScreen" android:exported="true">

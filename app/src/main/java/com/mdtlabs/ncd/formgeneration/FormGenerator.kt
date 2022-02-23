@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.Point
 import android.text.Editable
 import android.text.InputFilter
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -31,12 +32,11 @@ import com.mdtlabs.ncd.appextensions.dp
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.appextensions.textSizeSsp
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_LABEL
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
-import com.mdtlabs.ncd.common.DateUtils
-import com.mdtlabs.ncd.common.EmojiInputFilter
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -64,21 +64,18 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TEXTLABEL
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
-import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
-import com.mdtlabs.ncd.formgeneration.model.ConditionalModel
-import com.mdtlabs.ncd.formgeneration.model.FormLayout
-import com.mdtlabs.ncd.ui.ConditionModelConfig
 import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
 import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
+import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
+import com.mdtlabs.ncd.formgeneration.model.ConditionalModel
+import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.ui.ConditionModelConfig
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
 import java.text.DecimalFormat
-import java.util.*
-import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 
@@ -103,7 +100,7 @@ class FormGenerator(
 
     private val resultHashMap = HashMap<String, Any>()
 
-    private var serverData: List<FormLayout?>? = null
+    private var serverData: List<FormLayout>? = null
 
     private var systolicAverageSummary: Int? = null
     private var diastolicAverageSummary: Int? = null
@@ -549,7 +546,7 @@ class FormGenerator(
                     ACTION_FORM_SUBMISSION -> {
                         if (validateInputs()) {
                             hideKeyboard(binding.actionButton)
-                            listener.onFormSubmit(resultHashMap)
+                            listener.onFormSubmit(resultHashMap, serverData)
                         } else {
                             focusNeeded?.let { focusNeeded ->
                                 scrollView?.let { scrollView ->
@@ -577,7 +574,7 @@ class FormGenerator(
         var isValid = true
         focusNeeded = null
         serverData?.forEach { serverViewModel ->
-            serverViewModel?.apply {
+            serverViewModel.apply {
                 if (isMandatory && !resultHashMap.containsKey(id) && isViewVisible(id) && isViewEnabled(
                         id
                     )
@@ -1050,10 +1047,10 @@ class FormGenerator(
     private fun addOrUpdateAgeValue(id: String, age: String) {
         if (resultHashMap.containsKey(id)) {
             val map = resultHashMap[id] as HashMap<String, Any>
-            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toInt() else 0
+            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
         } else {
             val map = HashMap<String, Any>()
-            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toInt() else 0
+            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
             resultHashMap[id] = map
         }
     }
@@ -1319,8 +1316,16 @@ class FormGenerator(
                 }
             }
 
-            inputType?.let { binding.etUserInput.inputType = it }
-
+            inputType?.let {
+                when (it) {
+                    InputType.TYPE_CLASS_PHONE -> binding.etUserInput.inputType =
+                        InputType.TYPE_CLASS_NUMBER
+                    InputType.TYPE_CLASS_NUMBER -> binding.etUserInput.inputType =
+                        InputType.TYPE_CLASS_NUMBER
+                    InputType.TYPE_NUMBER_FLAG_DECIMAL -> binding.etUserInput.inputType =
+                        InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                }
+            }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
@@ -1349,7 +1354,8 @@ class FormGenerator(
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
                                 DefinedParams.Weight,
                                 ignoreCase = true
-                            )
+                            ) || (inputType != null && (inputType == InputType.TYPE_CLASS_NUMBER ||
+                                    inputType == InputType.TYPE_NUMBER_FLAG_DECIMAL))
                         )
                             resultHashMap[id] = editTable.toString().toDouble()
                         else
@@ -1404,7 +1410,7 @@ class FormGenerator(
                     else
                         setViewEnableDisable(enabled, targetedView, true)
                 } else {
-                    val targetModel = serverData?.find { it?.id == targetId }
+                    val targetModel = serverData?.find { it.id == targetId }
                     if (config == ConditionModelConfig.VISIBILITY)
                         setViewVisibility(targetModel?.visibility, targetedView, true)
                     else
@@ -1417,7 +1423,7 @@ class FormGenerator(
                     else
                         setViewEnableDisable(enabled, targetedView, true)
                 } else {
-                    val targetModel = serverData?.find { it?.id == targetId }
+                    val targetModel = serverData?.find { it.id == targetId }
                     if (config == ConditionModelConfig.VISIBILITY)
                         setViewVisibility(targetModel?.visibility, targetedView, true)
                     else
@@ -1578,7 +1584,7 @@ class FormGenerator(
                     if (selectedItem.isNotEmpty()) {
                         resultHashMap[spinnerId] = selectedItem[0][DefinedParams.id] as Any
                         spinnerTextView.text = selectedItem[0][DefinedParams.NAME] as String? ?: ""
-                        val serverViewModel = serverData?.find { it?.id == spinnerId }
+                        val serverViewModel = serverData?.find { it.id == spinnerId }
                         serverViewModel?.let {
                             setConditionalVisibility(
                                 serverViewModel,
@@ -1586,7 +1592,7 @@ class FormGenerator(
                             )
                         } ?: return
                     } else {
-                        val serverViewModel = serverData?.find { it?.id == spinnerId }
+                        val serverViewModel = serverData?.find { it.id == spinnerId }
                         serverViewModel?.let {
                             setConditionalVisibility(serverViewModel, null)
                         } ?: return
@@ -1656,7 +1662,7 @@ class FormGenerator(
 
     private fun resetChildFormViewGroupComponents(viewGroup: ViewGroup?) {
         viewGroup?.apply {
-            val model = serverData?.find { it?.id == tag }
+            val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
                 VIEW_TYPE_FORM_RADIOGROUP -> resetRadioGroup(this, model)
                 //  VIEW_TYPE_FORM_CHECKBOX -> resetCheckbox(this, model)
@@ -1666,7 +1672,7 @@ class FormGenerator(
 
     private fun resetChildFormViewComponents(view: View?, enabled: Boolean? = null) {
         view?.apply {
-            val model = serverData?.find { it?.id == tag }
+            val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
                 VIEW_TYPE_FORM_DATEPICKER,
                 VIEW_TYPE_FORM_SPINNER,
@@ -1695,7 +1701,7 @@ class FormGenerator(
         getViewByTag(R.id.radioGrpDate)?.let {
             if (enabled!=null&&enabled){
                 resetRadioGroup(it, model, R.id.rbToday)
-            }else {
+            }else{
                 resetRadioGroup(it, model)
             }
         }
@@ -1946,7 +1952,7 @@ class FormGenerator(
             }
 
             serverData?.forEach { data ->
-                data?.let {
+                data.let {
                     when (data.id) {
                         DefinedParams.Country -> {
                             val selectedMap =

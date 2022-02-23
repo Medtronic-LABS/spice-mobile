@@ -4,7 +4,6 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:elevation="@dimen/_8sdp"
-    android:minWidth="@dimen/_180sdp"
     app:cardBackgroundColor="@color/white"
     app:cardCornerRadius="@dimen/_16sdp"
     app:cardElevation="@dimen/_4sdp"

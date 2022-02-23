@@ -6,7 +6,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 
-class FormResultGenerator() {
+class FormResultGenerator {
 
     private var groupedResultMap: HashMap<String, Any> = HashMap()
 
@@ -35,6 +35,33 @@ class FormResultGenerator() {
         }
 
         return StringConverter.convertGivenMapToString(groupedResultMap)
+    }
+
+    fun groupValuesAsMap(
+        context: Context,
+        serverData: List<FormLayout>,
+        resultMap: HashMap<String, *>
+    ): HashMap<String, Any> {
+
+        serverData.forEach { serverViewModel ->
+            when (serverViewModel.viewType) {
+                ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
+                else -> {
+                    addToGroup(
+                        serverViewModel.family,
+                        serverViewModel.id,
+                        resultMap[serverViewModel.id]
+                    )
+                    resultMap.remove(serverViewModel.id)
+                }
+            }
+        }
+
+        for (key in resultMap.keys) {
+            groupResults(serverData, key, resultMap[key])
+        }
+
+        return groupedResultMap
     }
 
     private fun addToGroup(family: String?, id: String, any: Any?) {

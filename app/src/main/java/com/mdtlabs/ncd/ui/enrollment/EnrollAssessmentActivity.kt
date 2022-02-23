@@ -10,6 +10,7 @@ import com.mdtlabs.ncd.databinding.ActivityEnrollmentAssesmentBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
+import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollAssessmentViewModel
@@ -70,7 +71,7 @@ class EnrollAssessmentActivity : BaseActivity(), FormEventListener {
 
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout>?) {
         startActivity(Intent(this, EnrollmentSummaryActivity::class.java))
     }
 

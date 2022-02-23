@@ -16,7 +16,7 @@ import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.UIConstants
-import com.mdtlabs.ncd.ui.assessment.AssessmentActivity
+import com.mdtlabs.ncd.ui.assessment.AssessmentHolderActivity
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.landing.LandingViewModel
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientActivity
@@ -64,7 +64,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
     private fun setAdapterViews(menuList: List<MenuEntity>) {
         val layoutManager = FlexboxLayoutManager(context)
         layoutManager.flexDirection = FlexDirection.ROW
-        layoutManager.justifyContent = JustifyContent.FLEX_START
+        layoutManager.justifyContent = JustifyContent.CENTER
         binding.rvActivitiesList.layoutManager = layoutManager
         binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this)
     }
@@ -84,7 +84,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.AssessmentUniqueID -> {
-                val intent = Intent(requireContext(), AssessmentActivity::class.java)
+                val intent = Intent(requireContext(), AssessmentHolderActivity::class.java)
                 startActivity(intent)
             }
             UIConstants.MedicalReviewUniqueID -> {

@@ -121,8 +121,8 @@ class FormSummaryReporter(
                 if (subMap.containsKey(id)) {
                     val actualValue = subMap[id]
                     if (actualValue is Map<*, *>) {
-                        if (actualValue.containsKey(DefinedParams.AgeInYears)) {
-                            val ageInYears = actualValue[DefinedParams.AgeInYears]
+                        if (actualValue.containsKey(DefinedParams.Age)) {
+                            val ageInYears = actualValue[DefinedParams.Age]
                             if (ageInYears is Number) {
                                 val binding =
                                     SummaryLayoutBinding.inflate(LayoutInflater.from(context))

@@ -55,6 +55,7 @@ object ViewUtil {
 
         dialog = DatePickerDialog(
             context,
+            android.R.style.Theme_Holo_Dialog,
             dateSetListener,
             thisYear,
             thisMonth,

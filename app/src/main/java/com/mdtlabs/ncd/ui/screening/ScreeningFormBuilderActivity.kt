@@ -144,7 +144,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         })
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>) {
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout>?) {
         showLoading()
         foregroundOnlyLocationService?.getUserLocation()?.let { location ->
             resultHashMap[DefinedParams.Latitude] = location.latitude.toString()

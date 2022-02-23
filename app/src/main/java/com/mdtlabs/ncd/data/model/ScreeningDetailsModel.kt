@@ -16,10 +16,11 @@ data class ScreeningDetailsModel(
     val phone_number_category: String? = null,
     val gender: String? = null,
     val date_of_birth: String? = null,
-    val age: Int? = null,
+    val age: Double? = null,
     val height: Double? = null,
     val weight: Double? = null,
     val landmark: String? = null,
-    val tobacco_usage: Boolean? = null,
-    val message:String? = null
+    val is_regular_smoker: String? = null,
+    val message: String? = null,
+    val _id: String? = null
 )

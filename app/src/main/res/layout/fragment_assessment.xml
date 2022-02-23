@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.assessment.AssessmentActivity">
+    android:layout_height="match_parent">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollView"
@@ -148,12 +147,21 @@
                                 layout="@layout/edittext_layout" />
 
                             <include
+                                android:id="@+id/llLastName"
+                                layout="@layout/edittext_layout" />
+
+                            <include
                                 android:id="@+id/llGender"
                                 layout="@layout/radio_group_layout" />
 
                             <include
                                 android:id="@+id/llAge"
                                 layout="@layout/age_dob_layout" />
+
+                            <include
+                                android:id="@+id/llTobacco"
+                                layout="@layout/radio_group_layout" />
+
 
                         </LinearLayout>
 
@@ -165,6 +173,7 @@
 
             <LinearLayout
                 android:id="@+id/llForm"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">

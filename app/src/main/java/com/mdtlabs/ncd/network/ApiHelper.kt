@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
@@ -20,4 +21,5 @@ interface ApiHelper {
     suspend fun getScreeningDetails(request: ScreeningRequestModel): Response<ScreeningDetailsModel>
     suspend fun userLogout(): Response<LogoutResponse>
     suspend fun searchPatient(request: SearchRequest): Response<ScreeningDetailsModel>
+    suspend fun createPatientAssessment(createRequest: JsonObject): Response<AssessmentPatientResponse>
 }

@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
@@ -48,4 +49,7 @@ interface ApiService {
 
     @POST("patient/search")
     suspend fun searchPatient(@Body request: SearchRequest): Response<ScreeningDetailsModel>
+
+    @POST("assessment/create")
+    suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<AssessmentPatientResponse>
 }

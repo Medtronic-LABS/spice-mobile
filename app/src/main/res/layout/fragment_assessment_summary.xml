@@ -27,7 +27,7 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/actionButton"
+                android:id="@+id/btnDoneSummary"
                 style="@style/Button_Style"
                 android:layout_marginVertical="@dimen/_15sdp"
                 android:minWidth="@dimen/_200sdp"
