@@ -587,7 +587,7 @@ class FormGenerator(
                     when (serverViewModel.viewType) {
                         VIEW_TYPE_FORM_BP -> {
                             val list = resultHashMap[id] as ArrayList<BPModel>
-                            val validationBPResultModel = checkValidBpInput(list, serverViewModel)
+                            val validationBPResultModel = Validator.checkValidBPInput(context, list, serverViewModel)
                             if (validationBPResultModel.status) {
                                 calculateBPValues(formLayout = serverViewModel, resultHashMap)
                                 hideValidationField(serverViewModel)
@@ -799,68 +799,6 @@ class FormGenerator(
             }
         }
         return true
-    }
-
-    private fun checkValidBpInput(list: ArrayList<BPModel>, model: FormLayout): ValidationUIModel {
-        list.forEach {
-            if (it.diastolic == null || it.systolic == null || it.pulse == null) {
-                return ValidationUIModel(false)
-            } else {
-                val df = DecimalFormat("###.#")
-                val minValue = model.minValue
-                val maxValue = model.maxValue
-                val pulseMinValue = model.pulseMinvalue
-                val pulseMaxValue = model.pulseMaxValue
-                minValue?.let { _ ->
-                    if (it.diastolic!! < minValue || it.systolic!! < minValue) {
-                        return ValidationUIModel(
-                            false,
-                            getString(
-                                R.string.systolic_diastolic_min_validation,
-                                df.format(minValue)
-                            )
-                        )
-                    }
-                }
-                maxValue?.let { _ ->
-                    if (it.diastolic!! > maxValue || it.systolic!! > maxValue) {
-                        return ValidationUIModel(
-                            false,
-                            getString(
-                                R.string.systolic_diastolic_max_validation,
-                                df.format(maxValue)
-                            )
-                        )
-                    }
-                }
-
-                if (it.diastolic!! > it.systolic!!) {
-                    return ValidationUIModel(
-                        false,
-                        getString(R.string.systolic_greater_than_diastolic)
-                    )
-                }
-
-                pulseMinValue?.let { _ ->
-                    if (it.pulse!! < pulseMinValue) {
-                        return ValidationUIModel(
-                            false,
-                            getString(R.string.pulse_min_validation, df.format(pulseMinValue))
-                        )
-                    }
-                }
-                pulseMaxValue?.let { _ ->
-                    if (it.pulse!! > pulseMaxValue) {
-                        return ValidationUIModel(
-                            false,
-                            getString(R.string.pulse_max_validation, df.format(pulseMaxValue))
-                        )
-                    }
-                }
-
-            }
-        }
-        return ValidationUIModel(true)
     }
 
     private fun isViewEnabled(id: String): Boolean {

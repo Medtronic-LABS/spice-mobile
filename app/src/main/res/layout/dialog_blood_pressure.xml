@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true"
@@ -9,44 +9,47 @@
     android:background="@color/white">
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/dividerTitle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@color/card_background"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            style="@style/Form_Header_Style"
+            android:layout_width="@dimen/_0dp"
+            android:gravity="start"
+            android:paddingHorizontal="@dimen/_21sdp"
+            android:paddingVertical="@dimen/_16sdp"
+            android:text="@string/blood_pressure"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/ivClose"
+            style="@style/ImageView_Style"
+            android:contentDescription="@string/close"
+            android:padding="@dimen/_16sdp"
+            android:src="@drawable/ic_close_unfilled"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/headerDetails"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="visible"
+        app:layout_constraintBottom_toTopOf="@id/addNewLayout"
+        app:layout_constraintTop_toBottomOf="@id/dividerTitle">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/dividerTitle"
+            android:id="@+id/subHeaderDetails"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/card_background"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <TextView
-                android:id="@+id/tvTitle"
-                style="@style/Form_Header_Style"
-                android:layout_width="@dimen/_0dp"
-                android:gravity="start"
-                android:paddingHorizontal="@dimen/_21sdp"
-                android:paddingVertical="@dimen/_16sdp"
-                android:text="@string/blood_pressure"
-                android:textSize="@dimen/_16ssp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <ImageView
-                android:id="@+id/ivClose"
-                style="@style/ImageView_Style"
-                android:contentDescription="@string/close"
-                android:padding="@dimen/_16sdp"
-                android:src="@drawable/ic_close_unfilled"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/headerDetails"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintTop_toBottomOf="@id/dividerTitle">
+            android:layout_height="wrap_content">
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvAssessmentDate"
@@ -61,6 +64,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintWidth_percent="0.4"/>
+
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvSystolic"
                 android:layout_width="0dp"
@@ -88,6 +92,7 @@
                 app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
                 app:layout_constraintStart_toEndOf="@id/tvSystolic"
                 app:layout_constraintEnd_toEndOf="parent"/>
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <View
@@ -95,7 +100,7 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/_1sdp"
             android:background="@color/edittext_stroke"
-            app:layout_constraintTop_toBottomOf="@id/headerDetails" />
+            app:layout_constraintTop_toBottomOf="@id/subHeaderDetails" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvBPList"
@@ -104,62 +109,23 @@
             android:scrollbarSize="@dimen/_4sdp"
             android:scrollbarThumbVertical="@color/blue"
             android:scrollbars="vertical"
-            app:layout_constraintTop_toBottomOf="@+id/dividerOne"
-            app:layout_constraintBottom_toTopOf="@id/dividerTwo"/>
-
-        <View
-            android:id="@+id/dividerTwo"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_1sdp"
-            android:background="@color/edittext_stroke"
-            app:layout_constraintTop_toBottomOf="@id/rvBPList" />
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/dividerBottom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/_0dp"
-            app:layout_constraintTop_toBottomOf="@id/dividerTwo">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/btnAddNew"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/add_new_reading"
-                android:gravity="center"
-                android:textColor="@color/cobalt_blue"
-                android:textSize="@dimen/_20ssp"
-                android:background="@drawable/button_white_background"
-                android:fontFamily="@font/inter_medium"
-                android:paddingHorizontal="@dimen/_21sdp"
-                android:paddingVertical="@dimen/_8sdp"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:layout_marginBottom="@dimen/_12sdp"
-                android:layout_marginStart="@dimen/_21sdp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/btnDone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/done"
-                android:gravity="center"
-                android:textColor="@color/cobalt_blue"
-                android:textSize="@dimen/_20ssp"
-                android:background="@drawable/button_white_background"
-                android:fontFamily="@font/inter_medium"
-                android:paddingHorizontal="@dimen/_21sdp"
-                android:paddingVertical="@dimen/_8sdp"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:layout_marginBottom="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_21sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            app:layout_constraintTop_toBottomOf="@+id/dividerOne"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</ScrollView>
+    <FrameLayout
+        android:id="@+id/BPLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@+id/dividerTitle"
+        app:layout_constraintBottom_toTopOf="@id/addNewLayout"
+        android:visibility="gone"/>
+
+    <include
+        android:id="@+id/addNewLayout"
+        layout="@layout/add_new_reading_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

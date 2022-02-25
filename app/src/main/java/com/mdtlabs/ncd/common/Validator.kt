@@ -1,6 +1,13 @@
 package com.mdtlabs.ncd.common
 
+import android.content.Context
 import android.util.Patterns
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.data.ui.BPModel
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
+import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import java.text.DecimalFormat
 import java.util.regex.Pattern
 
 object Validator {
@@ -24,4 +31,65 @@ object Validator {
         return true
     }
 
+    fun checkValidBPInput(context: Context, list: ArrayList<BPModel>, model: FormLayout? = null): ValidationUIModel {
+        list.forEach {
+            if (it.diastolic == null || it.systolic == null || it.pulse == null) {
+                return ValidationUIModel(false)
+            } else {
+                val df = DecimalFormat("###.#")
+                val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
+                val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
+                val pulseMinValue = model?.pulseMinvalue ?: DefinedParams.PulseMinimumValue
+                val pulseMaxValue = model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
+                minValue?.let { _ ->
+                    if (it.diastolic!! < minValue || it.systolic!! < minValue) {
+                        return ValidationUIModel(
+                            false,
+                            context.getString(
+                                R.string.systolic_diastolic_min_validation,
+                                df.format(minValue)
+                            )
+                        )
+                    }
+                }
+                maxValue?.let { _ ->
+                    if (it.diastolic!! > maxValue || it.systolic!! > maxValue) {
+                        return ValidationUIModel(
+                            false,
+                            context.getString(
+                                R.string.systolic_diastolic_max_validation,
+                                df.format(maxValue)
+                            )
+                        )
+                    }
+                }
+
+                if (it.diastolic!! > it.systolic!!) {
+                    return ValidationUIModel(
+                        false,
+                        context.getString(R.string.systolic_greater_than_diastolic)
+                    )
+                }
+
+                pulseMinValue?.let { _ ->
+                    if (it.pulse!! < pulseMinValue) {
+                        return ValidationUIModel(
+                            false,
+                            context.getString(R.string.pulse_min_validation, df.format(pulseMinValue))
+                        )
+                    }
+                }
+                pulseMaxValue?.let { _ ->
+                    if (it.pulse!! > pulseMaxValue) {
+                        return ValidationUIModel(
+                            false,
+                            context.getString(R.string.pulse_max_validation, df.format(pulseMaxValue))
+                        )
+                    }
+                }
+
+            }
+        }
+        return ValidationUIModel(true)
+    }
 }

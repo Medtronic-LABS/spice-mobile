@@ -137,4 +137,9 @@ object DefinedParams {
     const val Bio_Metrics = "bio_metrics"
     const val Patient_Track_Id  = "patient_track_id"
     const val btnSubmit = "btnSubmit"
+
+    const val BPAverageMinimumValue = 50.0
+    const val BPAverageMaximumValue = 300.0
+    const val PulseMinimumValue = 50.0
+    const val PulseMaximumValue = 300.0
 }
