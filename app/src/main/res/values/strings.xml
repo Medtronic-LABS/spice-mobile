@@ -227,6 +227,7 @@
      <!--Treatmentplan relatedString-->
     <string name="blood_glucose_frequency">Blood Glucose Check Frequency</string>
     <string name="hba1c_frequency">HbA1c Frequency</string>
+    <string name="back_to_medical_review">Back to Medical Review</string>
 
     <!--medical review related -->
     <string name="search_patient">Search Patient</string>

@@ -25,6 +25,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View?) {
         when(view?.id){
           R.id.cardPatient -> {
+            startActivity(Intent(this@SearchPatientActivity,TreatmentPlanActivity::class.java))
           }
         }
     }
