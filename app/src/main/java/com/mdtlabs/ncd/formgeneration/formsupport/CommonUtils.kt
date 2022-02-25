@@ -112,7 +112,7 @@ object CommonUtils {
         }
     }
 
-    fun calculateBloodGlucose(map: HashMap<String, Any>, formGenerator: FormGenerator) {
+    fun calculateBloodGlucose(map: HashMap<String, Any>, formGenerator: FormGenerator? = null) {
         if (map.containsKey(DefinedParams.BloodGlucoseID)) {
             val bloodGlucoseString = map[DefinedParams.BloodGlucoseID]
             var bloodGlucoseValue: Double? = null
@@ -127,10 +127,14 @@ object CommonUtils {
                 map[DefinedParams.Glucose_Value] = bloodGlucoseValue
                 if (checkFBS(map)) {
                     map[DefinedParams.Glucose_Type] = "fbs"
-                    formGenerator.setFbsBloodGlucose(bloodGlucoseValue)
+                    formGenerator?.let { generator ->
+                        generator.setFbsBloodGlucose(bloodGlucoseValue)
+                    }
                 } else {
                     map[DefinedParams.Glucose_Type] = "rbs"
-                    formGenerator.setRbsBloodGlucose(bloodGlucoseValue)
+                    formGenerator?.let { generator ->
+                        generator.setRbsBloodGlucose(bloodGlucoseValue)
+                    }
                 }
                 map[DefinedParams.lastMealTime] =
                     DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)

@@ -4,7 +4,9 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.databinding.RowBloodGlucoseBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.medicalreview.model.BloodGlucose
 
 class BloodGlucoseAdapter(private val bloodGlucoseList: List<BloodGlucose>): RecyclerView.Adapter<BloodGlucoseAdapter.BloodGlucoseHolder>() {
@@ -25,10 +27,20 @@ class BloodGlucoseAdapter(private val bloodGlucoseList: List<BloodGlucose>): Rec
 
     override fun onBindViewHolder(holder: BloodGlucoseHolder, position: Int) {
         val model = bloodGlucoseList[position]
-        holder.binding.tvAssessmentDate.text = model.assessmentDate
-        holder.binding.tvRandomBloodSugar.text = model.rbsValue
-        holder.binding.tvFastingBloodSugar.text = model.fbsValue
-        holder.binding.tvHbA1c.text = model.hba1cValue
+        holder.binding.tvAssessmentDate.text = DateUtils.getTodayDate_DDMMYYYY()
+        holder.binding.tvRandomBloodSugar.text = "-"
+        holder.binding.tvFastingBloodSugar.text = "-"
+        holder.binding.tvHbA1c.text = "-"
+        model.glucose_type?.let { glucoseType ->
+            if (glucoseType == DefinedParams.RBS) {
+                holder.binding.tvRandomBloodSugar.text = model.glucose_value
+            } else {
+                holder.binding.tvFastingBloodSugar.text = model.glucose_value
+            }
+        }
+        model.hba1c?.let {
+            holder.binding.tvHbA1c.text = it
+        }
     }
 
     override fun getItemCount(): Int {

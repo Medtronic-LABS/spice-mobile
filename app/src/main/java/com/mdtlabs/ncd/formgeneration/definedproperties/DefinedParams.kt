@@ -88,6 +88,7 @@ object DefinedParams {
     const val AM = "AM"
     const val PM = "PM"
     const val ReferAssessment = "refer_assessment"
+    const val Hemoglobin = "hba1c"
 
     const val Latitude = "latitude"
     const val Longitude = "longitude"
