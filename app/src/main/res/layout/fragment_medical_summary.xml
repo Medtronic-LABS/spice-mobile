@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:background="@color/search_background"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/tvPatientName"
+        android:layout_height="wrap_content"
+        android:layout_width="@dimen/_0dp"
+        android:layout_marginStart="@dimen/_64sdp"
+        android:layout_marginTop="@dimen/_24sdp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:textSize="@dimen/_20ssp"
+        android:textColor="@color/cobalt_blue"
+        android:text="Akinyi Otieno - 32 - Female"
+        android:gravity="start"/>
+
+    <include
+        android:id="@+id/nationalID"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        android:layout_marginStart="@dimen/_40sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvPatientName"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/cvdRisk"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        app:layout_constraintTop_toTopOf="@id/nationalID"
+        app:layout_constraintStart_toEndOf="@id/nationalID"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/programID"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        app:layout_constraintStart_toStartOf="@id/nationalID"
+        app:layout_constraintTop_toBottomOf="@id/nationalID"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/diagnoses"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        app:layout_constraintTop_toTopOf="@id/programID"
+        app:layout_constraintStart_toEndOf="@id/programID"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/programID"
+        layout="@layout/medical_summary_details"/>
+
+    <include
+        android:id="@+id/clinicianName"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        android:layout_marginStart="@dimen/_40sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/details"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/dateOfReview"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        app:layout_constraintTop_toTopOf="@id/clinicianName"
+        app:layout_constraintStart_toEndOf="@id/clinicianName"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/designation"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        app:layout_constraintStart_toStartOf="@id/clinicianName"
+        app:layout_constraintTop_toBottomOf="@id/clinicianName"
+        app:layout_constraintWidth_percent="0.45"/>
+
+    <include
+        android:id="@+id/signature"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        layout="@layout/medical_summary_left_right_layout"
+        app:layout_constraintTop_toTopOf="@id/designation"
+        app:layout_constraintStart_toEndOf="@id/designation"
+        app:layout_constraintWidth_percent="0.45"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+

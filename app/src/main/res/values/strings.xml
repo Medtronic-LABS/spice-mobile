@@ -281,4 +281,11 @@
     <string name="physical_examinations">Physical Examinations</string>
     <string name="medical_review_history">Medical Review History</string>
     <string name="patient_detail">Patient Detail</string>
+    <string name="diagnoses">Diagnoses</string>
+    <string name="clinician_name">Clinician Name</string>
+    <string name="designation">Designation</string>
+    <string name="signature">Signature</string>
+    <string name="lab_test_referred">Lab Test Referred</string>
+    <string name="prescribed_medicine">Prescribed Medicine</string>
+    <string name="next_follow_up">Next Follow Up</string>
 </resources>
