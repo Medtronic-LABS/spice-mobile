@@ -427,7 +427,7 @@ class FormGenerator(
                 model.diastolic = diastolicReadingOne?.toDoubleOrNull()
                 model.pulse = pulseReadingOne?.toDoubleOrNull()
             }
-            if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty() && !pulseReadingOne.isNullOrEmpty()) {
+            if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty()) {
                 binding.tvSnoReadingTwo.isEnabled = true
                 binding.etSystolicTwo.isEnabled = true
                 binding.etDiastolicTwo.isEnabled = true
@@ -444,7 +444,7 @@ class FormGenerator(
                 model.diastolic = diastolicReading?.toDoubleOrNull()
                 model.pulse = pulseReading?.toDoubleOrNull()
             }
-            if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty() && !pulseReading.isNullOrEmpty()) {
+            if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty()) {
                 binding.tvSnoReadingThree.isEnabled = true
                 binding.etSystolicThree.isEnabled = true
                 binding.etDiastolicThree.isEnabled = true

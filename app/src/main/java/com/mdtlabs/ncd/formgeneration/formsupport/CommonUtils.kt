@@ -170,7 +170,6 @@ object CommonUtils {
             if (actualMapList is ArrayList<*>) {
                 var systolic = 0.0
                 var diastolic = 0.0
-                var pulse = 0.0
                 actualMapList.forEach { map ->
                     if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic))
                         systolic += (map[DefinedParams.Systolic] as Double)
@@ -183,16 +182,9 @@ object CommonUtils {
                     else if (map is BPModel && map.diastolic != null) {
                         map.diastolic?.let { diastolic += it }
                     }
-
-                    if (map is Map<*, *> && map.containsKey(DefinedParams.Pulse))
-                        pulse += (map[DefinedParams.Pulse] as Double)
-                    else if (map is BPModel && map.pulse != null) {
-                        map.pulse?.let { pulse += it }
-                    }
                 }
                 resultMap[DefinedParams.Avg_Systolic] = (systolic / actualMapList.size).roundToInt()
                 resultMap[DefinedParams.Avg_Diastolic] = (diastolic / actualMapList.size).roundToInt()
-                resultMap[DefinedParams.Avg_Pulse] = (pulse / actualMapList.size).roundToInt()
                 resultMap[DefinedParams.Avg_Blood_pressure] = context.getString(
                     R.string.average_bp,
                     (systolic / actualMapList.size).roundToInt(),

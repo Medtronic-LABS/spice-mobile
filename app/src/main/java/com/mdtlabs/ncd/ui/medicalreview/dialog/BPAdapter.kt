@@ -29,7 +29,7 @@ class BPAdapter(
         val bpModel = BPList[position]
         holder.binding.tvAssessmentDate.text = bpModel.assessmentDate
         holder.binding.tvAverageBP.text = bpModel.averageBP
-        holder.binding.tvPulse.text = bpModel.pulse
+        holder.binding.tvPulse.text = bpModel.pulse ?: ""
     }
 
     override fun getItemCount(): Int {

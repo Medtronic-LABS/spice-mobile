@@ -33,7 +33,7 @@ object Validator {
 
     fun checkValidBPInput(context: Context, list: ArrayList<BPModel>, model: FormLayout? = null): ValidationUIModel {
         list.forEach {
-            if (it.diastolic == null || it.systolic == null || it.pulse == null) {
+            if (it.diastolic == null || it.systolic == null) {
                 return ValidationUIModel(false)
             } else {
                 val df = DecimalFormat("###.#")
@@ -41,7 +41,7 @@ object Validator {
                 val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
                 val pulseMinValue = model?.pulseMinvalue ?: DefinedParams.PulseMinimumValue
                 val pulseMaxValue = model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
-                minValue?.let { _ ->
+                minValue.let { _ ->
                     if (it.diastolic!! < minValue || it.systolic!! < minValue) {
                         return ValidationUIModel(
                             false,
@@ -52,7 +52,7 @@ object Validator {
                         )
                     }
                 }
-                maxValue?.let { _ ->
+                maxValue.let { _ ->
                     if (it.diastolic!! > maxValue || it.systolic!! > maxValue) {
                         return ValidationUIModel(
                             false,
@@ -71,20 +71,23 @@ object Validator {
                     )
                 }
 
-                pulseMinValue?.let { _ ->
-                    if (it.pulse!! < pulseMinValue) {
-                        return ValidationUIModel(
-                            false,
-                            context.getString(R.string.pulse_min_validation, df.format(pulseMinValue))
-                        )
+                it.pulse?.let { pulseVal ->
+                    pulseMinValue.let { _ ->
+                        if (pulseVal < pulseMinValue) {
+                            return ValidationUIModel(
+                                false,
+                                context.getString(R.string.pulse_min_validation, df.format(pulseMinValue))
+                            )
+                        }
                     }
-                }
-                pulseMaxValue?.let { _ ->
-                    if (it.pulse!! > pulseMaxValue) {
-                        return ValidationUIModel(
-                            false,
-                            context.getString(R.string.pulse_max_validation, df.format(pulseMaxValue))
-                        )
+
+                    pulseMaxValue.let { _ ->
+                        if (pulseVal > pulseMaxValue) {
+                            return ValidationUIModel(
+                                false,
+                                context.getString(R.string.pulse_max_validation, df.format(pulseMaxValue))
+                            )
+                        }
                     }
                 }
 

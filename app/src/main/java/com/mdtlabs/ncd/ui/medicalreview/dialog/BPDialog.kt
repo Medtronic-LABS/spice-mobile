@@ -2,7 +2,10 @@ package com.mdtlabs.ncd.ui.medicalreview.dialog
 
 import android.os.Bundle
 import android.text.InputFilter
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
@@ -198,7 +201,7 @@ class BPDialog: DialogFragment(), View.OnClickListener {
                     model.diastolic = diastolicReadingOne?.toDoubleOrNull()
                     model.pulse = pulseReadingOne?.toDoubleOrNull()
                 }
-                if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty() && !pulseReadingOne.isNullOrEmpty()) {
+                if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty()) {
                     BPNewReadingBinding.tvSnoReadingTwo.isEnabled = true
                     BPNewReadingBinding.etSystolicTwo.isEnabled = true
                     BPNewReadingBinding.etDiastolicTwo.isEnabled = true
@@ -218,7 +221,7 @@ class BPDialog: DialogFragment(), View.OnClickListener {
                     model.diastolic = diastolicReading?.toDoubleOrNull()
                     model.pulse = pulseReading?.toDoubleOrNull()
                 }
-                if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty() && !pulseReading.isNullOrEmpty()) {
+                if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty()) {
                     BPNewReadingBinding.tvSnoReadingThree.isEnabled = true
                     BPNewReadingBinding.etSystolicThree.isEnabled = true
                     BPNewReadingBinding.etDiastolicThree.isEnabled = true
