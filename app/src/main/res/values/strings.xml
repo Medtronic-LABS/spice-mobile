@@ -160,7 +160,7 @@
     <string name="enter_hbA1c_reading">Enter HbA1c Reading</string>
     <string name="enter_national_id">Enter National ID</string>
     <string name="name">Name</string>
-    <string name="dob_age">DoB - Age</string>
+    <string name="dob_age">Age</string>
     <string name="gender">Gender</string>
     <string name="date_of_enrollment">Date of Enrollment</string>
     <string name="program_id">Program ID</string>
