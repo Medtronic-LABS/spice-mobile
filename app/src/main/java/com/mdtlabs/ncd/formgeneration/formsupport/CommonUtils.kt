@@ -27,7 +27,7 @@ object CommonUtils {
             status = true
         } else if (phQ4Score ?: 0 > 4) {
             status = true
-        } else if (fbs > 6.1 || rbs >= 7.8) {
+        } else if (fbs > DefinedParams.FBSMaximumValue || rbs >= DefinedParams.RBSMaximumValue) {
             status = true
         }
         return status
@@ -400,6 +400,30 @@ object CommonUtils {
             3, 4, 5 -> DefinedParams.Mild
             6, 7, 8 -> DefinedParams.Moderate
             else -> DefinedParams.Normal
+        }
+    }
+
+    fun calculateProvisionalDiagnosis(
+        map: HashMap<String, Any>,
+        isConfirmDiagnosis: Boolean? = null,
+        avgSystolic: Int? = null,
+        avgDiastolic: Int? = null,
+        fbsValue: Double = 0.0,
+        rbsValue: Double = 0.0
+    ) {
+
+        if (isConfirmDiagnosis == false) {
+            val diagnosisMap = ArrayList<String>()
+
+            if (avgSystolic ?: 0 > DefinedParams.UpperLimitSystolic || avgDiastolic ?: 0 > DefinedParams.UpperLimitDiastolic) {
+                diagnosisMap.add(DefinedParams.HTN_Diagnosis)
+            }
+
+            if (fbsValue > DefinedParams.FBSMaximumValue || rbsValue >= DefinedParams.RBSMaximumValue)
+                diagnosisMap.add(DefinedParams.DM_Diagnosis)
+
+            if (diagnosisMap.size > 0)
+                map[DefinedParams.Provisional_Diagnosis] = diagnosisMap
         }
     }
 

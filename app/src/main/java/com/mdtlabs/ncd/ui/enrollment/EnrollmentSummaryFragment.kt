@@ -100,7 +100,19 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     ) {
         llFamilyRoot.let { layout ->
 
-            layout.addView(inflateChildView(getString(R.string.diagnosis), "-"))
+            val diagnosisList =
+                if (responseModel.is_confirm_diagnosis == true) responseModel.confirm_diagnosis else responseModel.provisional_diagnosis
+
+            diagnosisList?.let {
+                if (it.size > 0) {
+                    var diagnosisText = it.joinToString(separator = ", ")
+                    if(responseModel.is_confirm_diagnosis == false)
+                        diagnosisText = "$diagnosisText ${requireContext().getString(R.string.provisional_text)}"
+                    layout.addView(inflateChildView(getString(R.string.diagnosis), diagnosisText))
+                }
+                else
+                    layout.addView(inflateChildView(getString(R.string.diagnosis), "-"))
+            }
 
             responseModel.bp_log?.apply {
                 cvd_risk_score?.let { score ->

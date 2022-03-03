@@ -36,6 +36,7 @@ import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.btnSubmit
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateProvisionalDiagnosis
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -324,14 +325,18 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llPatientEdit.visibility = View.GONE
 
         binding.patientName.tvKey.text = getString(R.string.name)
+        var name =""
         screeningDetailsModel.first_name?.let {
-            binding.patientName.tvValue.text = it
+            name = it
             viewModel.bioDataMap!![DefinedParams.First_Name] = it
         }
 
         screeningDetailsModel.last_name?.let {
+            name = "$name $it"
             viewModel.bioDataMap!![DefinedParams.Last_Name] = it
         }
+
+        binding.patientName.tvValue.text = name
 
         screeningDetailsModel.national_id?.let {
             viewModel.bioDataMap!![DefinedParams.National_Id] = it
@@ -343,7 +348,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             viewModel.bioDataMap!![DefinedParams.Gender] = it
         }
 
-        binding.dobAge.tvKey.text = getString(R.string.dob_age)
+        binding.dobAge.tvKey.text = getString(R.string.age)
         var date: String? = null
         screeningDetailsModel.date_of_birth?.let { dob ->
             date = DateUtils.convertDateTimeToDate(
@@ -575,6 +580,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
+        viewModel.patientIdDetails.value?.data?.let { searchResponse ->
+            calculateProvisionalDiagnosis(map, searchResponse.is_confirm_diagnosis,
+                formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
+                formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose())
+        }
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQ4Score(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {
             id.let {

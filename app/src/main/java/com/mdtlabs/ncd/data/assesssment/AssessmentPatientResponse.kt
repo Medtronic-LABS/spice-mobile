@@ -4,7 +4,8 @@ data class AssessmentPatientResponse(
     val patient_details: PatientDetails?,
     val glucose_log: GlucoseLogModel?,
     val bp_log: BPLogModel?,
-    val phq4: PHQ4Model?
+    val phq4: PHQ4Model?,
+    val confirm_diagnosis: ArrayList<String>? = null
 )
 
 data class GlucoseLogModel(val glucose_value: Double?, val glucose_type: String?)

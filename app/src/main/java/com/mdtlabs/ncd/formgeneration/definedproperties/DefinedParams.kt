@@ -143,8 +143,13 @@ object DefinedParams {
     const val BPAverageMaximumValue = 300.0
     const val PulseMinimumValue = 50.0
     const val PulseMaximumValue = 300.0
+    const val FBSMaximumValue = 6.1
+    const val RBSMaximumValue = 7.8
 
     const val country = "country"
     const val sub_county = "sub_county"
     const val county = "county"
+    const val Provisional_Diagnosis = "provisional_diagnosis"
+    const val HTN_Diagnosis = "HTN"
+    const val DM_Diagnosis = "DM"
 }

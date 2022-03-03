@@ -129,6 +129,13 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
+        viewModel.screeningDetailsLiveData.value?.data?.let { searchResponse ->
+            CommonUtils.calculateProvisionalDiagnosis(
+                map, searchResponse.is_confirm_diagnosis,
+                formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
+                formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
+            )
+        }
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQ4Score(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap
         Timber.i("$enrollmentMap")

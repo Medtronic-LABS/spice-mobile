@@ -1917,12 +1917,12 @@ class FormGenerator(
                 ivConfirm.isEnabled = false
                 getViewByTag(DefinedParams.National_Id + errorSuffix)?.let {
                     (it as TextView).apply {
-                        screening.first_name?.let {
+                        screening.message?.let {
+                            text = it
+                            visibility = View.VISIBLE
+                        }?: kotlin.run {
                             text = ""
                             visibility = View.GONE
-                        }?: kotlin.run {
-                            text = context.getString(R.string.no_patient_found_error)
-                            visibility = View.VISIBLE
                         }
                     }
                 }

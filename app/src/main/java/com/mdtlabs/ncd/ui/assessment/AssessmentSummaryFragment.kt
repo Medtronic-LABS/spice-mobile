@@ -88,7 +88,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.name),
-                                first_name
+                                "$first_name $last_name"
                             )
                         )
                         addView(
@@ -123,7 +123,12 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
             2 -> {
                 llFamilyRoot.apply {
-                    addView(inflateChildView(getString(R.string.diagnosis), "-"))
+                    data.confirm_diagnosis?.let {
+                        if (it.size > 0) {
+                            val diagnosisString = it.joinToString(separator = ", ")
+                            addView(inflateChildView(getString(R.string.diagnosis), diagnosisString))
+                        }
+                    }
                     data.bp_log?.apply {
                         addView(
                             inflateChildView(
