@@ -139,4 +139,49 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun deleteRiskFactor() {
         return metaDataDAO.deleteRiskFactor()
     }
+
+    override suspend fun saveCountryList(countryListEntity: List<CountryEntity>) {
+        return metaDataDAO.insertCountry(countryListEntity)
+    }
+
+    override suspend fun saveCountyList(countyEntity: List<CountyEntity>) {
+        return metaDataDAO.insertCounty(countyEntity)
+    }
+
+    override suspend fun saveSubCountyList(subCountyEntity: List<SubCountyEntity>) {
+        return metaDataDAO.insertSubCounty(subCountyEntity)
+    }
+
+    override suspend fun getCountryList(): Any {
+        return metaDataDAO.getCountryList()
+    }
+
+
+    override suspend fun getCountyList(): Any {
+        return metaDataDAO.getCountyList()
+    }
+
+    override suspend fun getCountyList(selectedParent: String): Any {
+        return metaDataDAO.getCountyList(selectedParent)
+    }
+
+    override suspend fun getSubCountyList(): Any {
+        return metaDataDAO.getSubCountyList()
+    }
+
+    override suspend fun getSubCountyList(selectedParent: String): Any {
+        return metaDataDAO.getSubCountyList(selectedParent)
+    }
+
+    override suspend fun deleteCountryList() {
+        metaDataDAO.deleteCountryList()
+    }
+
+    override suspend fun deleteCountyList() {
+        metaDataDAO.deleteCountyList()
+    }
+
+    override suspend fun deleteSubCountyList() {
+        metaDataDAO.deleteSubCountyList()
+    }
 }

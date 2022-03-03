@@ -237,6 +237,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         formGenerator.hideFormSubmitButton(btnSubmit)
     }
 
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+
+    }
+
     private fun attachObserver() {
         viewModel.nationalId.observe(viewLifecycleOwner) { nationalID ->
             handleConfirmAction(nationalID)
@@ -342,7 +346,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.dobAge.tvKey.text = getString(R.string.dob_age)
         var date: String? = null
         screeningDetailsModel.date_of_birth?.let { dob ->
-            date = DateUtils.convertDateTimeToDate(dob, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
+            date = DateUtils.convertDateTimeToDate(
+                dob,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                DateUtils.DATE_FORMAT_ddMMyy
+            )
         }
         screeningDetailsModel.age?.let { age ->
             date?.let {

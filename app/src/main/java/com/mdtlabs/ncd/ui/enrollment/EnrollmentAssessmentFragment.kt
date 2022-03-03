@@ -166,4 +166,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
     }
 
+    override fun loadLocalCache(id: String, localDataCache: Any,selectedParent:String?) {
+
+    }
+
 }

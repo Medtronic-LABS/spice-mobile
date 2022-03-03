@@ -31,6 +31,8 @@ data class FormLayout(
     var maxValue: Double? = null,
     var pulseMinvalue: Double? = null,
     var pulseMaxValue: Double? = null,
-    var totalCount: Int ? = null,
-    var contentLength:Int ? = null,
+    var totalCount: Int? = null,
+    var contentLength: Int? = null,
+    var localDataCache: String? = null,
+    var dependentID: String? = null
 ) : BaseViewParams

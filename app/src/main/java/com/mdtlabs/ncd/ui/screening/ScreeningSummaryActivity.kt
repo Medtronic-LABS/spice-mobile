@@ -93,7 +93,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun attachObserver() {
 
-        viewModel.screeningEntity.observe(this, { resourceState ->
+        viewModel.screeningEntity.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -116,9 +116,9 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     }
                 }
             }
-        })
+        }
 
-        viewModel.formResponseLiveData.observe(this, { resourceState ->
+        viewModel.formResponseLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -133,9 +133,9 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     } ?: hideLoading()
                 }
             }
-        })
+        }
 
-        viewModel.screeningLiveDate.observe(this, { resourceState ->
+        viewModel.screeningLiveDate.observe(this) { resourceState ->
             when (resourceState.state) {
 
                 ResourceState.LOADING -> {
@@ -157,9 +157,9 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
             }
-        })
+        }
 
-        viewModel.accountSiteListLiveData.observe(this, { resourceState ->
+        viewModel.accountSiteListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -196,7 +196,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
             }
-        })
+        }
     }
 
     private fun navigateToStatsActivity() {

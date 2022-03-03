@@ -165,6 +165,19 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         }
                     }
                     onBoardingRepo.saveMenuList(menuList)
+
+                    responseBody?.countries?.let {
+                        onBoardingRepo.deleteCountryList()
+                        onBoardingRepo.saveCountryList(it)
+                    }
+                    responseBody?.counties?.let {
+                        onBoardingRepo.deleteCountyList()
+                        onBoardingRepo.saveCountyList(it)
+                    }
+                    responseBody?.sub_counties?.let {
+                        onBoardingRepo.deleteSubCountyList()
+                        onBoardingRepo.saveSubCountyList(it)
+                    }
                     metaDataComplete.postSuccess()
                 } else {
                     metaDataComplete.postError()

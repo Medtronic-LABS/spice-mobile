@@ -38,10 +38,6 @@ class CustomSpinnerAdapter(context: Context) :
         return binding.root
     }
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        return super.getView(position, convertView, parent)
-    }
-
     override fun getItemViewType(position: Int): Int {
         return position
     }

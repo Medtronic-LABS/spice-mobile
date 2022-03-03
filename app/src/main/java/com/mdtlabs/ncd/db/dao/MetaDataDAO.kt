@@ -4,10 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.mdtlabs.ncd.db.tables.ConsentEntity
-import com.mdtlabs.ncd.db.tables.FormEntity
-import com.mdtlabs.ncd.db.tables.SiteEntity
-import com.mdtlabs.ncd.db.tables.MenuEntity
+import com.mdtlabs.ncd.db.tables.*
 
 @Dao
 interface MetaDataDAO {
@@ -53,4 +50,39 @@ interface MetaDataDAO {
 
     @Query("DELETE FROM RiskFactorEntity")
     suspend fun deleteRiskFactor()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCountry(countyEntity: List<CountryEntity>)
+
+    @Query("SELECT * FROM Country")
+    suspend fun getCountryList(): List<CountryEntity>
+
+    @Query("DELETE FROM Country")
+    suspend fun deleteCountryList()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCounty(countyEntity: List<CountyEntity>)
+
+    @Query("SELECT * FROM County")
+    suspend fun getCountyList(): List<CountyEntity>
+
+
+    @Query("DELETE FROM County")
+    suspend fun deleteCountyList()
+
+    @Query("SELECT * FROM County where country =:selectedParent")
+    suspend fun getCountyList(selectedParent: String): List<CountyEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSubCounty(subCountyEntity: List<SubCountyEntity>)
+
+    @Query("SELECT * FROM SubCounty")
+    suspend fun getSubCountyList(): List<SubCountyEntity>
+
+    @Query("SELECT * FROM SubCounty where county=:selectedParent")
+    suspend fun getSubCountyList(selectedParent: String): List<SubCountyEntity>
+
+    @Query("DELETE FROM SubCounty")
+    suspend fun deleteSubCountyList()
+
 }

@@ -30,7 +30,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     }
 
     private fun attachObserver() {
-        viewModel.metaDataComplete.observe(this, { resourceState ->
+        viewModel.metaDataComplete.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                 }
@@ -40,9 +40,9 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                 ResourceState.ERROR -> {
                 }
             }
-        })
+        }
 
-        viewModel.siteListLiveData.observe(this, { resourceState ->
+        viewModel.siteListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
 
@@ -65,16 +65,16 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
 
                 }
             }
-        })
+        }
 
-        viewModel.siteStoredLiveData.observe(this, { status ->
+        viewModel.siteStoredLiveData.observe(this) { status ->
             if (status) {
                 chooseSiteDialogueFragment?.dismiss()
                 showDashBoard()
             } else {
                 showSiteError()
             }
-        })
+        }
     }
 
     private fun handleSiteList(siteList: List<SiteEntity>) {

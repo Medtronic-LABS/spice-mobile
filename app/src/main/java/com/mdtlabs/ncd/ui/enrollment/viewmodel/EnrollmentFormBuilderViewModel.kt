@@ -12,12 +12,11 @@ import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.PatientCreateResponse
-import com.mdtlabs.ncd.data.model.RiskClassificationModel
-import com.mdtlabs.ncd.data.model.ScreeningRequestModel
-import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.data.model.*
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import com.mdtlabs.ncd.ui.enrollment.repo.EnrollmentRepository
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
@@ -39,12 +38,12 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var screeningDetailsLiveData = MutableLiveData<Resource<SearchResponse>>()
     var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
-    var enrollmentSummaryLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
     var groupedEnrollmentHashMap = HashMap<String, Any>()
-    var enrollmentHashMap = HashMap<String, Any>()
     var patient_track_id: String? = null
     var assessment_required: Boolean = true
     var list = ArrayList<RiskClassificationModel>()
+    var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
+
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -115,4 +114,44 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
             }
         }
     }
+
+    fun loadDataCacheByType(type: String, tag: String, selectedParent: String?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                localDataCacheResponse.postLoading()
+                when (type) {
+                    DefinedParams.country -> {
+                        val response = onBoardingRepo.getCountryList()
+                        localDataCacheResponse.postValue(
+                            Resource(
+                                ResourceState.SUCCESS,
+                                LocalSpinnerResponse(tag, response)
+                            )
+                        )
+                    }
+                    DefinedParams.sub_county -> {
+                        val response = onBoardingRepo.getSubCountyList(selectedParent)
+                        localDataCacheResponse.postValue(
+                            Resource(
+                                ResourceState.SUCCESS,
+                                LocalSpinnerResponse(tag, response)
+                            )
+                        )
+                    }
+                    DefinedParams.county -> {
+                        val response = onBoardingRepo.getCountyList(selectedParent)
+                        localDataCacheResponse.postValue(
+                            Resource(
+                                ResourceState.SUCCESS,
+                                LocalSpinnerResponse(tag, response)
+                            )
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+
+            }
+        }
+    }
+
 }

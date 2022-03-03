@@ -34,4 +34,15 @@ interface RoomHelper {
     suspend fun deleteConsentEntry()
     suspend fun deleteFormEntity()
     suspend fun deleteRiskFactor()
+    suspend fun saveCountryList(countryListEntity: List<CountryEntity>)
+    suspend fun saveCountyList(countyEntity: List<CountyEntity>)
+    suspend fun saveSubCountyList(subCountyEntity: List<SubCountyEntity>)
+    suspend fun getCountryList(): Any
+    suspend fun getCountyList(): Any
+    suspend fun getCountyList(selectedParent: String): Any
+    suspend fun getSubCountyList(): Any
+    suspend fun getSubCountyList(selectedParent: String): Any
+    suspend fun deleteCountryList()
+    suspend fun deleteCountyList()
+    suspend fun deleteSubCountyList()
 }

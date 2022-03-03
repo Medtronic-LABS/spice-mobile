@@ -10,7 +10,9 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.setSuccess
+import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.ScreeningRequestModel
 import com.mdtlabs.ncd.databinding.FragmentEnrollmentFormBinding
@@ -67,7 +69,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     }
 
     private fun attachObservers() {
-        viewModel.formResponseLiveData.observe(this, { resourceState ->
+        viewModel.formResponseLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -83,9 +85,9 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     }
                 }
             }
-        })
+        }
 
-        viewModel.screeningDetailsLiveData.observe(this, { resourceState ->
+        viewModel.screeningDetailsLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -106,9 +108,9 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     formGenerator.onValidationCompleted(screeningDetails = resourceState.data)
                 }
             }
-        })
+        }
 
-        viewModel.enrollPatientLiveData.observe(this, { resourceState ->
+        viewModel.enrollPatientLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -123,7 +125,26 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     (activity as EnrollmentFormBuilderActivity).replaceFragmentInId<EnrollmentAssessmentFragment>()
                 }
             }
-        })
+        }
+
+        viewModel.localDataCacheResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
+                        .show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        formGenerator.setSpinnerData(it)
+                    }
+                }
+            }
+        }
     }
 
     companion object {
@@ -171,11 +192,21 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onBPInstructionClicked(informationList: ArrayList<String>) {
-
+        GeneralInfoDialog.newInstance(
+            getString(R.string.bp_check_instructions_line_breaking),
+            getString(R.string.bp_measure),
+            informationList
+        ).show(childFragmentManager, GeneralInfoDialog.TAG)
     }
 
     override fun onRenderingComplete() {
         formGenerator.hideFormSubmitButton(DefinedParams.btnSubmit)
+    }
+
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+        if (localDataCache is String) {
+            viewModel.loadDataCacheByType(id, localDataCache,selectedParent)
+        }
     }
 
     private var resultLauncher =

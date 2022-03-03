@@ -16,6 +16,7 @@ import android.widget.*
 import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.AppCompatEditText
+import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -41,10 +42,14 @@ import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
+import com.mdtlabs.ncd.db.tables.CountryEntity
+import com.mdtlabs.ncd.db.tables.CountyEntity
+import com.mdtlabs.ncd.db.tables.SubCountyEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.GONE
@@ -1023,25 +1028,24 @@ class FormGenerator(
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
-            hint?.let {
-//                binding.etUserInput.hint = it
-            }
             val dropDownList = ArrayList<Map<String, Any>>()
-            dropDownList.add(hashMapOf<String, Any>(DefinedParams.NAME to "--Select--", DefinedParams.ID to "-1"))
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to "--Select--",
+                    DefinedParams.ID to "-1"
+                )
+            )
             if (isMandatory) {
                 binding.tvTitle.markMandatory()
             }
-
             val adapter = CustomSpinnerAdapter(context)
-
             optionsList?.let { list ->
                 if (list.isNotEmpty()) {
                     dropDownList.addAll(list)
-                    adapter.setData(dropDownList)
-                    binding.etUserInput.adapter = adapter
                 }
             }
-
+            adapter.setData(dropDownList)
+            binding.etUserInput.adapter = adapter
             binding.etUserInput.onItemSelectedListener =
                 object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(
@@ -1054,11 +1058,24 @@ class FormGenerator(
                         selectedItem?.let {
                             val selectedId = it[DefinedParams.id]
                             if ((selectedId is String && selectedId == "-1")) {
-                                if (resultHashMap.containsKey(id))
+                                if (resultHashMap.containsKey(id)) {
                                     resultHashMap.remove(id)
-                            } else
+                                    if (dependentID != null) {
+                                        resetDependantSpinnerView(dependentID!!)
+                                    }
+                                }
+                            } else {
                                 resultHashMap[id] =
                                     it[DefinedParams.id] as Any
+                                if (dependentID != null) {
+                                    resetDependantSpinnerView(dependentID!!)
+                                    listener.loadLocalCache(
+                                        dependentID!!,
+                                        dependentID!!,
+                                        it[DefinedParams.id] as String
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -1088,6 +1105,9 @@ class FormGenerator(
             }
             setViewVisibility(visibility, binding.root)
             setViewEnableDisable(isEnabled, binding.root)
+            if (localDataCache != null) {
+                listener.loadLocalCache(id, localDataCache!!)
+            }
         }
     }
 
@@ -2124,5 +2144,52 @@ class FormGenerator(
     fun hideFormSubmitButton(tag: String) {
         val view = parentLayout.findViewWithTag<AppCompatButton>(tag)
         view?.visibility = View.GONE
+    }
+
+    fun setSpinnerData(data: LocalSpinnerResponse) {
+        val view = getViewByTag(data.tag)
+        if (view is AppCompatSpinner) {
+            if (view.adapter is CustomSpinnerAdapter) {
+                val mapList = ArrayList<Map<String, Any>>()
+                mapList.add(hashMapOf<String, Any>(
+                    DefinedParams.NAME to "--Select--",
+                    DefinedParams.ID to "-1"
+                ))
+                if (data.response is List<*>) {
+                    data.response.forEach { properties ->
+                        val map = HashMap<String, Any>()
+                        if (properties is CountryEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        } else if (properties is CountyEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        } else if (properties is SubCountyEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        }
+                        mapList.add(map)
+                    }
+                }
+                (view.adapter as CustomSpinnerAdapter).setData(mapList)
+            }
+        }
+    }
+
+    private fun resetDependantSpinnerView(dependentID: String) {
+        val view = getViewByTag(dependentID)
+        if (view is AppCompatSpinner) {
+            if (view.adapter is CustomSpinnerAdapter) {
+                val dropDownList = ArrayList<Map<String, Any>>()
+                dropDownList.add(
+                    hashMapOf<String, Any>(
+                        DefinedParams.NAME to "--Select--",
+                        DefinedParams.ID to "-1"
+                    )
+                )
+                (view.adapter as CustomSpinnerAdapter).setData(dropDownList)
+                view.setSelection(0)
+            }
+        }
     }
 }

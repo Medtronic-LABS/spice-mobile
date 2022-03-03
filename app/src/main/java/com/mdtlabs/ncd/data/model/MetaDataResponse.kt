@@ -1,5 +1,9 @@
 package com.mdtlabs.ncd.data.model
 
+import com.mdtlabs.ncd.db.tables.CountryEntity
+import com.mdtlabs.ncd.db.tables.CountyEntity
+import com.mdtlabs.ncd.db.tables.SubCountyEntity
+
 data class MetaDataResponse(
     val sites: ArrayList<SiteResponse>,
     val screening: FormResponse,
@@ -9,4 +13,7 @@ data class MetaDataResponse(
     val menus: ArrayList<ActivityObject>,
     val cvd_risk_algorithm: RiskFactorResponse,
     val defaultSite: SiteResponse,
+    var countries: ArrayList<CountryEntity>,
+    var counties: ArrayList<CountyEntity>,
+    var sub_counties: ArrayList<SubCountyEntity>
 )

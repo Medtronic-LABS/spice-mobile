@@ -7,4 +7,5 @@ interface FormEventListener {
     fun fieldAction(id: String, value: Any)
     fun onBPInstructionClicked(informationList: ArrayList<String>)
     fun onRenderingComplete()
+    fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String? = null)
 }

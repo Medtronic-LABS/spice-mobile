@@ -358,6 +358,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     }
 
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+
+    }
+
     private fun calculateFurtherAssessment(map: HashMap<String, Any>) {
         if (checkAssessmentCondition(
                 formGenerator.getSystolicAverage(),

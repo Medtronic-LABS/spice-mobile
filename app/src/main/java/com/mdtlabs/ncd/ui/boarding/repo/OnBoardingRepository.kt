@@ -74,4 +74,45 @@ class OnBoardingRepository @Inject constructor(
     suspend fun searchPatient(searchRequest: SearchRequest) = apiHelper.searchPatient(searchRequest)
 
     suspend fun userLogout() = apiHelper.userLogout()
+
+    suspend fun saveCountryList(countryListEntity: List<CountryEntity>) =
+        roomHelper.saveCountryList(countryListEntity)
+
+    suspend fun saveCountyList(countyEntity: List<CountyEntity>) =
+        roomHelper.saveCountyList(countyEntity)
+
+    suspend fun saveSubCountyList(subCountyEntity: List<SubCountyEntity>) =
+        roomHelper.saveSubCountyList(subCountyEntity)
+
+    suspend fun getCountryList(): Any {
+       return roomHelper.getCountryList()
+    }
+
+    suspend fun getCountyList(selectedParent: String?): Any {
+        return if (selectedParent == null) {
+            roomHelper.getCountyList()
+        } else {
+            roomHelper.getCountyList(selectedParent)
+        }
+    }
+
+    suspend fun getSubCountyList(selectedParent: String?): Any {
+        return if (selectedParent == null) {
+            roomHelper.getSubCountyList()
+        } else {
+            roomHelper.getSubCountyList(selectedParent)
+        }
+    }
+
+    suspend fun deleteCountryList(){
+        roomHelper.deleteCountryList()
+    }
+
+    suspend fun deleteCountyList(){
+        roomHelper.deleteCountyList()
+    }
+
+    suspend fun deleteSubCountyList(){
+        roomHelper.deleteSubCountyList()
+    }
 }

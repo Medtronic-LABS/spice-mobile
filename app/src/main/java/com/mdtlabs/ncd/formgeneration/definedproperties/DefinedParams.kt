@@ -143,4 +143,8 @@ object DefinedParams {
     const val BPAverageMaximumValue = 300.0
     const val PulseMinimumValue = 50.0
     const val PulseMaximumValue = 300.0
+
+    const val country = "country"
+    const val sub_county = "sub_county"
+    const val county = "county"
 }
