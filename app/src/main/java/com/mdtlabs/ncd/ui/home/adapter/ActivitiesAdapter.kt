@@ -60,6 +60,23 @@ class ActivitiesAdapter(
                 context,
                 R.drawable.ic_screening_home
             )
+            UIConstants.AssessmentUniqueID -> return ContextCompat.getDrawable(
+                context,
+                R.drawable.ic_assessment
+            )
+            UIConstants.enrollmentUniqueID -> return ContextCompat.getDrawable(
+                context,
+                R.drawable.ic_enrollemnt
+            )
+
+            UIConstants.MedicalReviewUniqueID -> return ContextCompat.getDrawable(
+                context,
+                R.drawable.ic_my_patient
+            )
+            UIConstants.PrescriptionUniqueID -> return ContextCompat.getDrawable(
+                context,
+                R.drawable.ic_medication
+            )
             else -> null
         }
     }

@@ -67,7 +67,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
     private fun attachObservers() {
 
-        viewModel.enrollPatientLiveData.observe(this, { resourceState ->
+        viewModel.enrollPatientLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -82,9 +82,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     (activity as EnrollmentFormBuilderActivity).replaceFragmentInId<EnrollmentSummaryFragment>()
                 }
             }
-        })
+        }
 
-        viewModel.formResponseLiveData.observe(this, { resourceState ->
+        viewModel.formResponseLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -100,7 +100,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     }
                 }
             }
-        })
+        }
 
     }
 

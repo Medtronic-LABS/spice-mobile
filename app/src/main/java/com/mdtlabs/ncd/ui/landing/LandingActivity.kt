@@ -171,6 +171,11 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.relativelayout, HomeScreenFragment()).commit()
             }
+            R.id.changeFacility -> {
+                viewModel.siteListLiveData.value?.data?.let {
+                    showSiteDialogue(it)
+                }
+            }
         }
     }
 

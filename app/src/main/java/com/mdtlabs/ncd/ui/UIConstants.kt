@@ -5,5 +5,6 @@ object UIConstants {
     const val enrollmentUniqueID = "enrollment"
     const val AssessmentUniqueID = "assessment"
     const val MedicalReviewUniqueID = "medical review"
+    const val PrescriptionUniqueID = "prescription"
     const val OptionsList = "optionsList"
 }
