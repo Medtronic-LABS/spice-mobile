@@ -1,16 +1,26 @@
 package com.mdtlabs.ncd.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.location.Location
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.GeneralErrorDialog
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityBaseBinding
+import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
+import com.mdtlabs.ncd.ui.boarding.LoginActivity
 import dagger.hilt.android.AndroidEntryPoint
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -24,10 +34,13 @@ open class BaseActivity : AppCompatActivity() {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
+    lateinit var sessionExpiredBroadcastReceiver: SessionExpiredBroadcastReceiver
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityBaseBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        sessionExpiredBroadcastReceiver = SessionExpiredBroadcastReceiver()
         setListener()
     }
 
@@ -87,7 +100,7 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    fun setTitle(title: String){
+    fun setTitle(title: String) {
         binding.titleToolbar.text = title
     }
 
@@ -203,6 +216,43 @@ open class BaseActivity : AppCompatActivity() {
 
     fun showBackButton() {
         binding.ivBack.visibility = View.VISIBLE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+            sessionExpiredBroadcastReceiver,
+            IntentFilter(
+                IntentConstants.ACTION_SESSION_EXPIRED
+            )
+        )
+    }
+
+    override fun onPause() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(
+            sessionExpiredBroadcastReceiver
+        )
+        super.onPause()
+    }
+
+    /**
+     * Receiver for session expired broadcasts from [Retrofit API].
+     */
+    inner class SessionExpiredBroadcastReceiver : BroadcastReceiver() {
+        
+        override fun onReceive(context: Context, intent: Intent) {
+            val sessionExpired = intent.getBooleanExtra(IntentConstants.NCD_SESSION, false)
+            if (sessionExpired) {
+                showErrorDialogue(getString(R.string.session_expired), false) { status ->
+                    if (status) {
+                        SecuredPreference.clear()
+                        val i = Intent(context, LoginActivity::class.java)
+                        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        context.startActivity(i)
+                    }
+                }
+            }
+        }
     }
 
 }

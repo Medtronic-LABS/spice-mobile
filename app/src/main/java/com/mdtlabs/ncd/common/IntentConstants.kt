@@ -1,5 +1,7 @@
 package com.mdtlabs.ncd.common
 
+import android.provider.ContactsContract
+
 object IntentConstants {
     const val IntentSiteList = "site_list"
     const val IntentSelectedSite = "selected_site"
@@ -11,4 +13,6 @@ object IntentConstants {
     const val INTENT_SPINNER_SELECTED_ITEM = "intent_spinner_selected_item"
     const val INTENT_ID = "intent_id"
     const val INTENT_SPINNER_LABEL = "intent_spinner_label"
+    const val ACTION_SESSION_EXPIRED = "${ContactsContract.Directory.PACKAGE_NAME}.action.NCD_SESSION_EXPIRED"
+    const val NCD_SESSION = "ncd_session"
 }

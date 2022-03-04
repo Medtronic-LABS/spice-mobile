@@ -256,5 +256,6 @@
     <string name="glucose_ogtt">OGTT (mmol/L)</string>
     <string name="patient_already_enrolled">The patient is already enrolled</string>
     <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
+    <string name="session_expired">Session Expired!. Please login again.</string>
     <string name="change_facility">Change Facility</string>
 </resources>

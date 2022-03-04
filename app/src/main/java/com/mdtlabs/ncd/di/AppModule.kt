@@ -2,7 +2,10 @@ package com.mdtlabs.ncd.di
 
 import android.content.Context
 import android.content.Intent
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.mdtlabs.ncd.BuildConfig
+import com.mdtlabs.ncd.common.IntentConstants.ACTION_SESSION_EXPIRED
+import com.mdtlabs.ncd.common.IntentConstants.NCD_SESSION
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.db.NCDMergerDatabase
 import com.mdtlabs.ncd.db.dao.LanguageDAO
@@ -11,6 +14,7 @@ import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.local.RoomHelperImpl
+import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.network.ApiHelperImpl
 import com.mdtlabs.ncd.network.ApiService
@@ -76,10 +80,9 @@ object AppModule {
     }
 
     private fun redirectLogin(context: Context) {
-        SecuredPreference.clear()
-        val i = Intent(context, LoginActivity::class.java)
-        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        context.startActivity(i)
+        val intent = Intent(ACTION_SESSION_EXPIRED)
+        intent.putExtra(NCD_SESSION, true)
+        LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
 
