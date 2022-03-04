@@ -9,6 +9,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.view.GravityCompat
+import androidx.core.view.forEach
 import com.google.android.material.navigation.NavigationView
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -46,7 +47,7 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
 
         attachObserver()
 
-        displayScreen(R.id.home)
+        onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
     }
 
     private fun initializeDrawerView() {
@@ -102,7 +103,7 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
             if (status) {
                 chooseSiteDialogueFragment?.dismiss()
                 applyUserData()
-                displayScreen(R.id.home)
+                onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
             } else {
                 showSiteError()
             }
@@ -159,10 +160,19 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
                 viewModel.userLogout()
             }
         }
-        item.isChecked = true
+        selectNavigationMenu(item)
         displayScreen(item.itemId)
         binding.drawerLayout.closeDrawer(GravityCompat.START)
         return true
+    }
+
+    private fun selectNavigationMenu(item: MenuItem) {
+        if (binding.navView.menu.size() > 0)
+        {
+            binding.navView.menu.forEach { menuItem ->
+                menuItem.isChecked = (menuItem.itemId == item.itemId)
+            }
+        }
     }
 
     private fun displayScreen(id: Int) {
@@ -216,7 +226,9 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
         viewModel.storeSelectedEntity(siteEntity)
     }
 
-    override fun onCancelButtonSelected() { }
+    override fun onCancelButtonSelected() {
+        selectNavigationMenu(binding.navView.menu.findItem(R.id.home))
+    }
 
     override fun onResume() {
         super.onResume()

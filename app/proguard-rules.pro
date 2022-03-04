@@ -68,6 +68,7 @@
 -keep public class com.robertlevonyan.views.** { public *;}
 -keep public class com.robertlevonyan.chip.** { public *;}
 
+-keepclassmembers class com.mdtlabs.ncd.db.tables.SiteEntity {*;}
 -keepclassmembers class com.mdtlabs.ncd.db.tables.CountryEntity {*;}
 -keepclassmembers class com.mdtlabs.ncd.db.tables.CountyEntity {*;}
 -keepclassmembers class com.mdtlabs.ncd.db.tables.SubCountyEntity {*;}
