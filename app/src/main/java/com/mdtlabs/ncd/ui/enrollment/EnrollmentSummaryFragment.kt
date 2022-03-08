@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.enrollment
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -27,6 +28,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
     private val BIO_DATA_CARD_INDEX = 1
     private val RESULT_CARD_INDEX = 2
+    private val TREATMENT_CARD_INDEX = 3
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,11 +64,23 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         binding.llRoot.removeAllViews()
         addCardView(getString(R.string.bio_data), BIO_DATA_CARD_INDEX)
         addCardView(getString(R.string.result), RESULT_CARD_INDEX)
+        addCardView(getString(R.string.treatment_plan), TREATMENT_CARD_INDEX,
+            requireContext().getColor(R.color.cobalt_blue), requireContext().getColor(R.color.white))
     }
 
-    private fun addCardView(cardTitle: String, cardCode: Int) {
+    private fun addCardView(cardTitle: String,
+                            cardCode: Int,
+                            cardColor: Int? = null,
+                            textColor: Int? = null
+    ) {
         val cardBinding = CardLayoutBinding.inflate(layoutInflater)
         cardBinding.cardTitle.text = cardTitle
+        cardColor?.let {
+            cardBinding.viewCardBG.setBackgroundColor(it)
+        }
+        textColor?.let {
+            cardBinding.cardTitle.setTextColor(it)
+        }
         viewModel.enrollPatientLiveData.value?.data?.let {
             inflateCardChild(
                 cardCode, cardBinding.llFamilyRoot,
@@ -89,6 +103,10 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
             RESULT_CARD_INDEX -> {
                 addResultCardDetails(llFamilyRoot, responseModel)
+            }
+
+            TREATMENT_CARD_INDEX -> {
+                addTreatmentPlanCardDetails(llFamilyRoot, responseModel)
             }
         }
 
@@ -236,6 +254,23 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     layout.addView(inflateChildView(getString(R.string.facility_name), it))
                 }
             }
+        }
+    }
+
+    private fun addTreatmentPlanCardDetails(
+        llFamilyRoot: LinearLayout,
+        responseModel: PatientCreateResponse
+    ) {
+        llFamilyRoot.let { layout ->
+           responseModel.frequency?.let { treatmentPlans ->
+               treatmentPlans.forEach { treatmentPlanResponse ->
+                   treatmentPlanResponse.frequency_type?.let { frequencyType ->
+                       val frequencyValue = treatmentPlanResponse.frequency_name ?: "-"
+                       val frequencyTypeValue = getString(R.string.frequency)
+                       layout.addView(inflateChildView("$frequencyType $frequencyTypeValue", frequencyValue))
+                   }
+               }
+           }
         }
     }
 
