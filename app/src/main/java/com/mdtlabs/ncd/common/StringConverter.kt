@@ -66,4 +66,17 @@ object StringConverter {
         val json = gson.toJson(map)
         return convertStringToMap(json)
     }
+
+
+    fun convertStringToListOfMap(data: String): ArrayList<Map<String, Any>>? {
+        return try {
+            val gson = Gson()
+            val type: Type = object : TypeToken<ArrayList<Map<String, Any>>>() {}.type
+            val map: ArrayList<Map<String, Any>>? = gson.fromJson(data, type)
+            map
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 }

@@ -9,13 +9,15 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.db.tables.ScreeningEntity
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.data.screening.SiteDetails
+import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +27,7 @@ import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
-class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRepository: ScreeningRepository) :
+class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRepository: ScreeningRepository, private val onBoardingRepository: OnBoardingRepository) :
     ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
@@ -37,6 +39,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
     var screeningEntityRowId: Long? = null
     var foregroundOnlyLocationServiceBound = false
     var accountSiteListLiveData = MutableLiveData<Resource<ArrayList<SiteEntity>>>()
+    var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -142,5 +145,19 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
+    fun fetchMentalHealthQuestions(id: String, type: String)
+    {
+        viewModelScope.launch (Dispatchers.IO) {
+        mentalHealthQuestions.postLoading()
+            try {
+                val questions = onBoardingRepository.getMHQuestionsByType(type = type)
+                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
+            }
+            catch (e: Exception)
+            {
+                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
+            }
+        }
+    }
 
 }

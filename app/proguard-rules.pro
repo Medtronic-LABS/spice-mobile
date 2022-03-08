@@ -72,3 +72,4 @@
 -keepclassmembers class com.mdtlabs.ncd.db.tables.CountryEntity {*;}
 -keepclassmembers class com.mdtlabs.ncd.db.tables.CountyEntity {*;}
 -keepclassmembers class com.mdtlabs.ncd.db.tables.SubCountyEntity {*;}
+-keepclassmembers class com.mdtlabs.ncd.db.tables.MentalHealthEntity {*;}

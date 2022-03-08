@@ -115,4 +115,7 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteSubCountyList(){
         roomHelper.deleteSubCountyList()
     }
+
+    suspend fun insertMHList(list: List<MentalHealthEntity>) = roomHelper.insertMHList(list)
+    suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
 }

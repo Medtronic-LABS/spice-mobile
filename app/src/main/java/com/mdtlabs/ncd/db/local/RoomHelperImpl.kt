@@ -2,12 +2,12 @@ package com.mdtlabs.ncd.db.local
 
 import com.google.gson.Gson
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.db.dao.LanguageDAO
 import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.tables.*
-import com.mdtlabs.ncd.data.screening.SiteDetails
 import javax.inject.Inject
 
 class RoomHelperImpl @Inject constructor(
@@ -184,4 +184,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun deleteSubCountyList() {
         metaDataDAO.deleteSubCountyList()
     }
+
+    override suspend fun insertMHList(list: List<MentalHealthEntity>) = metaDataDAO.insertMHList(list)
+
+    override suspend fun getMHQuestionsByType(type: String): MentalHealthEntity = metaDataDAO.getMHQuestionsByType(type)
 }

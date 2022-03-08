@@ -133,6 +133,7 @@ object DefinedParams {
     const val Is_Regular_Smoker = "is_regular_smoker"
     const val PHQ4_Mental_Health = "phq4_mental_health"
     const val PHQ4 = "phq4"
+    const val PHQ9 = "phq9"
     const val DOB_Details = "dob_details"
     const val Temperature = "temperature"
     const val Bio_Metrics = "bio_metrics"
@@ -152,4 +153,5 @@ object DefinedParams {
     const val Provisional_Diagnosis = "provisional_diagnosis"
     const val HTN_Diagnosis = "HTN"
     const val DM_Diagnosis = "DM"
+    const val Primary_Id = "_id"
 }

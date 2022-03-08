@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
@@ -22,7 +23,6 @@ import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.databinding.ActivityScreeningFormBuilderBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
@@ -142,6 +142,22 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 }
             }
         }
+        viewModel.mentalHealthQuestions.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    formGenerator.loadMentalHealthQuestions(resourceState.data)
+                }
+            }
+        }
+
     }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
@@ -359,7 +375,14 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-
+        if(localDataCache is String)
+        {
+            when(localDataCache) {
+                DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
+                    viewModel.fetchMentalHealthQuestions(id, localDataCache)
+                }
+            }
+        }
     }
 
     private fun calculateFurtherAssessment(map: HashMap<String, Any>) {

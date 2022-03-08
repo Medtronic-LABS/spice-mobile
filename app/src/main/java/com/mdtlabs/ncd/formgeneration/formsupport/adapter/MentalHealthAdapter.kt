@@ -34,7 +34,7 @@ class MentalHealthAdapter(
         setOptionsTagId(holder, model)
         val question = (model.map[DefinedParams.NAME] as String?) ?: ""
         holder.binding.tvQuestion.text = question
-        val questionId = (model.map[DefinedParams.id] as String?) ?: ""
+        val questionId = (model.map[DefinedParams.Primary_Id] as String?) ?: ""
         val isMandatory = (model.map[DefinedParams.isMandatory] as Boolean?) ?: false
         if (isMandatory) {
             holder.binding.tvQuestion.markMandatory()
@@ -83,9 +83,9 @@ class MentalHealthAdapter(
 
             optionsList.forEach { element ->
                 if (element is Map<*, *>) {
-                    if (element.containsKey(DefinedParams.NAME) && element.containsKey(DefinedParams.id)) {
+                    if (element.containsKey(DefinedParams.NAME) && element.containsKey(DefinedParams.Primary_Id)) {
                         (element[DefinedParams.NAME] as String).let { name ->
-                            (element[DefinedParams.id] as String).let { id ->
+                            (element[DefinedParams.Primary_Id] as String).let { id ->
                                 when (name.lowercase()) {
                                     DefinedParams.NotAtAll.lowercase() -> {
                                         holder.binding.btnNotAtAll.tag = id

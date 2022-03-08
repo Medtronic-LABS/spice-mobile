@@ -39,6 +39,7 @@ import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_LABEL
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -49,6 +50,7 @@ import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
 import com.mdtlabs.ncd.db.tables.CountryEntity
 import com.mdtlabs.ncd.db.tables.CountyEntity
+import com.mdtlabs.ncd.db.tables.MentalHealthEntity
 import com.mdtlabs.ncd.db.tables.SubCountyEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
@@ -71,7 +73,6 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
-import com.mdtlabs.ncd.formgeneration.formsupport.ValidationUIModel
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
@@ -146,13 +147,19 @@ class FormGenerator(
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.rvMentalHealth.tag = id
             binding.rvMentalHealth.layoutManager = LinearLayoutManager(context)
-            binding.rvMentalHealth.adapter = optionsList?.let {
-                MentalHealthAdapter(
-                    getUIModel(it),
-                    id
-                ) { question, questionId, option, id, answerId ->
-                    processMentalHealthResult(id, question, questionId, option, answerId)
+            optionsList?.let {
+                binding.rvMentalHealth.adapter = it.let {
+                    MentalHealthAdapter(
+                        getUIModel(it),
+                        id
+                    ) { question, questionId, option, id, answerId ->
+                        processMentalHealthResult(id, question, questionId, option, answerId)
+                    }
                 }
+            }
+
+            localDataCache?.let {
+                listener.loadLocalCache(id, it)
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
@@ -2177,6 +2184,29 @@ class FormGenerator(
                 )
                 (view.adapter as CustomSpinnerAdapter).setData(dropDownList)
                 view.setSelection(0)
+            }
+        }
+    }
+
+    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?) {
+
+        questions?.let { response ->
+            questions.response as MentalHealthEntity
+            val map = questions.response.formString?.let {
+                StringConverter.convertStringToListOfMap(it)
+            }
+            map?.let { list ->
+                val model = getUIModel(list)
+                getViewByTag(response.tag)?.let {
+                    if (it is RecyclerView) {
+                        it.adapter = MentalHealthAdapter(
+                            model,
+                            response.tag
+                        ) { question, questionId, option, id, answerId ->
+                            processMentalHealthResult(id, question, questionId, option, answerId)
+                        }
+                    }
+                }
             }
         }
     }

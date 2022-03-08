@@ -178,6 +178,22 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.deleteSubCountyList()
                         onBoardingRepo.saveSubCountyList(it)
                     }
+
+                    responseBody?.mental_health?.let {
+                        val mentalHealthList = ArrayList<MentalHealthEntity>()
+                        it.forEach { listItem ->
+                            mentalHealthList.add(
+                                MentalHealthEntity(
+                                    formType = listItem.type,
+                                    formString = listItem.questions,
+                                    userId = SecuredPreference.getUserId()
+                                )
+                            )
+                        }
+                        if (mentalHealthList.size > 0)
+                            onBoardingRepo.insertMHList(list = mentalHealthList)
+                    }
+
                     metaDataComplete.postSuccess()
                 } else {
                     metaDataComplete.postError()

@@ -43,7 +43,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var assessment_required: Boolean = true
     var list = ArrayList<RiskClassificationModel>()
     var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
-
+    var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -150,6 +150,21 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
 
+            }
+        }
+    }
+
+    fun fetchMentalHealthQuestions(id: String, type: String)
+    {
+        viewModelScope.launch (Dispatchers.IO) {
+            mentalHealthQuestions.postLoading()
+            try {
+                val questions = onBoardingRepo.getMHQuestionsByType(type = type)
+                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
+            }
+            catch (e: Exception)
+            {
+                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
             }
         }
     }

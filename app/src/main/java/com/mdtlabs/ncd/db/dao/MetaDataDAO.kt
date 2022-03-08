@@ -85,4 +85,9 @@ interface MetaDataDAO {
     @Query("DELETE FROM SubCounty")
     suspend fun deleteSubCountyList()
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMHList(list: List<MentalHealthEntity>)
+
+    @Query("SELECT * FROM MentalHealthEntity where formType=:type")
+    suspend fun getMHQuestionsByType(type: String): MentalHealthEntity
 }

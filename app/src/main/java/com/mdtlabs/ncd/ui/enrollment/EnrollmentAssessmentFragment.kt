@@ -102,6 +102,21 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             }
         }
 
+        viewModel.mentalHealthQuestions.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    formGenerator.loadMentalHealthQuestions(resourceState.data)
+                }
+            }
+        }
     }
 
     private var resultLauncher =
@@ -174,7 +189,14 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any,selectedParent:String?) {
-
+        if(localDataCache is String)
+        {
+            when(localDataCache) {
+                DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
+                    viewModel.fetchMentalHealthQuestions(id, localDataCache)
+                }
+            }
+        }
     }
 
 }

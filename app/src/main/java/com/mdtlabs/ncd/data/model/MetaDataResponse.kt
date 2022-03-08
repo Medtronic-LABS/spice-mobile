@@ -15,5 +15,6 @@ data class MetaDataResponse(
     val defaultSite: SiteResponse,
     var countries: ArrayList<CountryEntity>,
     var counties: ArrayList<CountyEntity>,
-    var sub_counties: ArrayList<SubCountyEntity>
+    var sub_counties: ArrayList<SubCountyEntity>,
+    var mental_health: ArrayList<MentalHealthModel>
 )

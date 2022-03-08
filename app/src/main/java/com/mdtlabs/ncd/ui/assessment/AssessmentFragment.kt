@@ -9,10 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
-import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
-import android.widget.TextView
+import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
@@ -239,7 +236,14 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-
+        if(localDataCache is String)
+        {
+            when(localDataCache) {
+                DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
+                    viewModel.fetchMentalHealthQuestions(id, localDataCache)
+                }
+            }
+        }
     }
 
     private fun attachObserver() {
@@ -275,6 +279,22 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     formList?.let {
                         formGenerator.populateViews(it)
                     }
+                }
+            }
+        }
+
+        viewModel.mentalHealthQuestions.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    formGenerator.loadMentalHealthQuestions(resourceState.data)
                 }
             }
         }

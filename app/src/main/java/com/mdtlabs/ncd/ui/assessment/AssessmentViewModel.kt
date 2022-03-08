@@ -13,10 +13,12 @@ import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
+import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.assessment.repo.AssessmentRepository
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
@@ -40,7 +42,7 @@ class AssessmentViewModel @Inject constructor(
 
     var bioDataMap: HashMap<String, Any>? = null
     val assessmentResponse = MutableLiveData<Resource<AssessmentPatientResponse>>()
-
+    var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
 
     fun fetchWorkFlow(formType: String) {
@@ -104,6 +106,21 @@ class AssessmentViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 assessmentResponse.postError()
+            }
+        }
+    }
+
+    fun fetchMentalHealthQuestions(id: String, type: String)
+    {
+        viewModelScope.launch (Dispatchers.IO) {
+            mentalHealthQuestions.postLoading()
+            try {
+                val questions = onBoardingRepo.getMHQuestionsByType(type = type)
+                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
+            }
+            catch (e: Exception)
+            {
+                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
             }
         }
     }
