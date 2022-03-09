@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/_10sdp"
+    android:paddingHorizontal="@dimen/_16sdp"
+    android:paddingVertical="@dimen/_8sdp"
+    tools:context=".ui.medicalreview.MedicalReviewHistoryFragment">
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/CardView_Style"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/_10sdp">
+
+            <View
+                android:id="@+id/viewCardBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/cardTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/cardTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/medical_review_history"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewCardBG"
+                app:layout_constraintStart_toStartOf="@id/viewCardBG"
+                app:layout_constraintTop_toTopOf="@id/viewCardBG" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivPrevious"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginEnd="@dimen/_7sdp"
+                android:src="@drawable/ic_previous_button"
+                app:layout_constraintEnd_toStartOf="@id/ivChoose"
+                app:layout_constraintTop_toBottomOf="@id/cardTitle" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivChoose"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:layout_marginEnd="@dimen/_7sdp"
+                android:src="@drawable/ic_choose_button"
+                app:layout_constraintEnd_toStartOf="@id/ivNext"
+                app:layout_constraintTop_toTopOf="@id/ivPrevious" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivNext"
+                android:layout_width="@dimen/_38sdp"
+                android:layout_height="@dimen/_38sdp"
+                android:src="@drawable/ic_next_button"
+                app:layout_constraintEnd_toEndOf="@id/endGuideLine"
+                app:layout_constraintTop_toTopOf="@id/ivPrevious" />
+
+            <TextView
+                android:id="@+id/tvDateLbl"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="@dimen/_0dp"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:text="@string/date_of_review"
+                app:layout_constraintEnd_toStartOf="@+id/tvSeparator1"
+                app:layout_constraintHorizontal_weight="0.3"
+                app:layout_constraintStart_toStartOf="@id/startGuideLine"
+                app:layout_constraintTop_toBottomOf="@id/cardTitle" />
+
+            <TextView
+                android:id="@+id/tvSeparator1"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="wrap_content"
+                android:layout_marginHorizontal="@dimen/_10sdp"
+                android:gravity="center"
+                android:text="@string/separator_colon"
+                app:layout_constraintEnd_toStartOf="@+id/tvDate"
+                app:layout_constraintStart_toEndOf="@id/tvDateLbl"
+                app:layout_constraintTop_toTopOf="@id/tvDateLbl" />
+
+            <TextView
+                android:id="@+id/tvDate"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                app:layout_constraintEnd_toEndOf="@id/endGuideLine"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/tvSeparator1"
+                app:layout_constraintTop_toTopOf="@id/tvDateLbl" />
+
+            <TextView
+                android:id="@+id/tvComplaintsLbl"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="@dimen/_0dp"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:text="@string/chief_complaints"
+                app:layout_constraintEnd_toStartOf="@+id/tvSeparator2"
+                app:layout_constraintHorizontal_weight="0.3"
+                app:layout_constraintStart_toStartOf="@id/startGuideLine"
+                app:layout_constraintTop_toBottomOf="@id/tvDateLbl" />
+
+            <TextView
+                android:id="@+id/tvSeparator2"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="wrap_content"
+                android:layout_marginHorizontal="@dimen/_10sdp"
+                android:gravity="center"
+                android:text="@string/separator_colon"
+                app:layout_constraintEnd_toStartOf="@+id/tvComplaints"
+                app:layout_constraintStart_toEndOf="@id/tvComplaintsLbl"
+                app:layout_constraintTop_toTopOf="@id/tvComplaintsLbl" />
+
+            <TextView
+                android:id="@+id/tvComplaints"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                app:layout_constraintEnd_toEndOf="@id/endGuideLine"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/tvSeparator2"
+                app:layout_constraintTop_toTopOf="@id/tvComplaintsLbl" />
+
+            <TextView
+                android:id="@+id/tvNotesLbl"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="@dimen/_0dp"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:text="@string/clinical_notes"
+                app:layout_constraintEnd_toStartOf="@+id/tvSeparator3"
+                app:layout_constraintHorizontal_weight="0.3"
+                app:layout_constraintStart_toStartOf="@id/startGuideLine"
+                app:layout_constraintTop_toBottomOf="@id/tvComplaintsLbl" />
+
+            <TextView
+                android:id="@+id/tvSeparator3"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="wrap_content"
+                android:layout_marginHorizontal="@dimen/_10sdp"
+                android:gravity="center"
+                android:text="@string/separator_colon"
+                app:layout_constraintEnd_toStartOf="@+id/tvNotes"
+                app:layout_constraintStart_toEndOf="@id/tvNotesLbl"
+                app:layout_constraintTop_toTopOf="@id/tvNotesLbl" />
+
+            <TextView
+                android:id="@+id/tvNotes"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                app:layout_constraintEnd_toEndOf="@id/endGuideLine"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/tvSeparator3"
+                app:layout_constraintTop_toTopOf="@id/tvNotesLbl" />
+
+            <TextView
+                android:id="@+id/tvExaminationsLbl"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="@dimen/_0dp"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:text="@string/physical_examinations"
+                app:layout_constraintEnd_toStartOf="@+id/tvSeparator4"
+                app:layout_constraintHorizontal_weight="0.3"
+                app:layout_constraintStart_toStartOf="@id/startGuideLine"
+                app:layout_constraintTop_toBottomOf="@id/tvNotesLbl" />
+
+            <TextView
+                android:id="@+id/tvSeparator4"
+                style="@style/TextStyle_Regular_14"
+                android:layout_width="wrap_content"
+                android:layout_marginHorizontal="@dimen/_10sdp"
+                android:gravity="center"
+                android:text="@string/separator_colon"
+                app:layout_constraintEnd_toStartOf="@+id/tvExaminations"
+                app:layout_constraintStart_toEndOf="@id/tvExaminationsLbl"
+                app:layout_constraintTop_toTopOf="@id/tvExaminationsLbl" />
+
+            <TextView
+                android:id="@+id/tvExaminations"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                app:layout_constraintEnd_toEndOf="@id/endGuideLine"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@+id/tvSeparator4"
+                app:layout_constraintTop_toTopOf="@id/tvExaminationsLbl" />
+
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/startGuideLine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_begin="@dimen/_15sdp" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/endGuideLine"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_end="@dimen/_15sdp" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+
+</LinearLayout>

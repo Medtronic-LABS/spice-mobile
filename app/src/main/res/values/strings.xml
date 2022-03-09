@@ -260,4 +260,11 @@
     <string name="session_expired">Session Expired!. Please login again.</string>
     <string name="change_facility">Change Facility</string>
     <string name="frequency">Frequency</string>
+    <string name="date_of_review">Date of Review</string>
+    <string name="separator_colon">:</string>
+    <string name="chief_complaints">Chief Complaints</string>
+    <string name="clinical_notes">Clinical Notes</string>
+    <string name="physical_examinations">Physical Examinations</string>
+    <string name="medical_review_history">Medical Review History</string>
+    <string name="patient_detail">Patient Detail</string>
 </resources>

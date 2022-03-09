@@ -205,7 +205,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     layout.addView(
                         inflateChildView(
                             getString(R.string.date_of_enrollment),
-                            DateUtils.convertDateTimeToDate(it, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
+                            DateUtils.convertDateTimeToDate(it, DateUtils.DATE_FORMAT_yyyyMMddHHmmssSSS, DateUtils.DATE_FORMAT_ddMMyy)
                         )
                     )
                 }
