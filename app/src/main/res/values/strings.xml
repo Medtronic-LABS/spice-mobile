@@ -349,4 +349,6 @@
     <string name="not_yet_done">Not yet done</string>
     <string name="Retry">Retry</string>
 
+    <string name="date_of_prescription">Date of Prescription</string>
+    <string name="medication_prescribed">Medication Prescribed :</string>
 </resources>
