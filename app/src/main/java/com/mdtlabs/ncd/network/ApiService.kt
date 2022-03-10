@@ -56,6 +56,9 @@ interface ApiService {
     @POST("assessment/create")
     suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<AssessmentPatientResponse>
 
+    @POST("patient/details")
+    suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<PatientDetailsModel>
+
     @POST("patient/list")
     suspend fun patientList(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
 

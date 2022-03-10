@@ -18,7 +18,6 @@ import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.assessment.AssessmentHolderActivity
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.landing.LandingViewModel
-import com.mdtlabs.ncd.ui.medicalreview.MedicalReviewBaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientActivity
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity

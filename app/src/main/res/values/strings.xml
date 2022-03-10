@@ -256,7 +256,7 @@
     <string name="patient_already_enrolled">The patient is already enrolled</string>
     <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
     <string name="initial_counter">Initial Encounter</string>
-    <string name="enrollment_date">Enrolment Date :</string>
+    <string name="enrollment_date">Enrollment Date</string>
     <string name="program_id_medical_review">Program ID</string>
     <string name="national_id_medical_review">National ID</string>
     <string name="contact_number">Contact Number</string>

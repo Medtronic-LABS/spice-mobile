@@ -22,6 +22,10 @@
         <item name="android:textSize">@dimen/_16ssp</item>
     </style>
 
+    <style name="TextStyle_Regular_18" parent="TextStyle_Regular_12">
+        <item name="android:textSize">@dimen/_18ssp</item>
+    </style>
+
     <style name="TextStyle_Regular_14_Blue" parent="TextStyle">
         <item name="android:textSize">@dimen/_14ssp</item>
         <item name="android:textColor">@color/text_input_color</item>
@@ -39,6 +43,10 @@
     <style name="TextStyle_16_NavyBlue" parent="TextStyle_Regular_14">
         <item name="android:textColor">@color/text_input_color</item>
         <item name="android:textSize">@dimen/_16ssp</item>
+    </style>
+    <style name="TextStyle_18_NavyBlue" parent="TextStyle_Regular_14">
+        <item name="android:textColor">@color/text_input_color</item>
+        <item name="android:textSize">@dimen/_18ssp</item>
     </style>
 
     <style name="TextStyle_Field_No_BG" parent="TextStyle_Regular_16">

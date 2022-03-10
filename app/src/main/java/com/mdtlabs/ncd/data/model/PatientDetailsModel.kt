@@ -1,0 +1,24 @@
+package com.mdtlabs.ncd.data.model
+
+data class PatientDetailsModel(
+    val _id: String,
+    val tenant_id: String? = null,
+    val first_name: String? = null,
+    val middle_name: String? = null,
+    val last_name: String? = null,
+    val age: Double? = null,
+    val gender: String? = null,
+    val enrollment_at: String? = null,
+    val program_id: Int? = null,
+    val national_id: String? = null,
+    val phone_number: String? = null,
+    val last_assessment_date: String? = null,
+    val cvd_risk_level: String? = null,
+    val cvd_risk_score: String? = null,
+    val avg_systolic: Double? = 0.0,
+    val avg_diastolic: Double? = 0.0,
+    val bmi: Double? = null,
+    val phq4_score: Int? = null,
+    val glucose_value: Double? = null,
+    val provisional_diagnosis: ArrayList<String>?=null
+)

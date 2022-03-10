@@ -79,4 +79,17 @@ object StringConverter {
             null
         }
     }
+
+    fun appendTexts(firstText: String, vararg input: String?, separator: String? = null): String {
+        val strBuilder = StringBuilder(firstText)
+        for (text in input) {
+            text?.let {
+                if(separator.isNullOrEmpty())
+                    strBuilder.append(" $it")
+                else
+                    strBuilder.append(" $separator $it")
+            }
+        }
+        return strBuilder.trim().toString()
+    }
 }
