@@ -45,6 +45,13 @@ interface RoomHelper {
     suspend fun deleteCountryList()
     suspend fun deleteCountyList()
     suspend fun deleteSubCountyList()
+    suspend fun saveSymptomList(symptoms: List<SymptomEntity>)
+    suspend fun deleteSymptoms()
+    suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>)
+    suspend fun deleteMedicalCompliance()
+    suspend fun getMedicalParentComplianceList(): List<MedicalComplianceEntity>
+    suspend fun getMedicalChildComplianceList(parentId:String): List<MedicalComplianceEntity>
+    suspend fun getSymptomList(): List<SymptomEntity>
     suspend fun insertMHList(list: List<MentalHealthEntity>)
     suspend fun getMHQuestionsByType(type: String): MentalHealthEntity
 }

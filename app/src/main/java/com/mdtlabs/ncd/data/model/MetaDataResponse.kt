@@ -1,8 +1,6 @@
 package com.mdtlabs.ncd.data.model
 
-import com.mdtlabs.ncd.db.tables.CountryEntity
-import com.mdtlabs.ncd.db.tables.CountyEntity
-import com.mdtlabs.ncd.db.tables.SubCountyEntity
+import com.mdtlabs.ncd.db.tables.*
 
 data class MetaDataResponse(
     val sites: ArrayList<SiteResponse>,
@@ -16,5 +14,7 @@ data class MetaDataResponse(
     var countries: ArrayList<CountryEntity>,
     var counties: ArrayList<CountyEntity>,
     var sub_counties: ArrayList<SubCountyEntity>,
+    var symptoms: ArrayList<SymptomEntity>,
+    var medical_compliances: ArrayList<MedicalComplianceEntity>,
     var mental_health: ArrayList<MentalHealthModel>
 )

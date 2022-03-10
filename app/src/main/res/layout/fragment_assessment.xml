@@ -171,6 +171,11 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+            <include
+                android:id="@+id/symptomCard"
+                layout="@layout/layout_symptoms_complaince" />
+
+
             <LinearLayout
                 android:id="@+id/llForm"
                 android:layout_width="match_parent"

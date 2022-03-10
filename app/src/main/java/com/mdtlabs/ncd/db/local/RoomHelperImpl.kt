@@ -185,6 +185,35 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deleteSubCountyList()
     }
 
+    override suspend fun saveSymptomList(symptoms: List<SymptomEntity>) {
+        metaDataDAO.insertSymptoms(symptoms)
+    }
+
+    override suspend fun deleteSymptoms() {
+        metaDataDAO.deleteSymptomList()
+    }
+
+    override suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>) {
+        metaDataDAO.insertMedicalCompliance(list)
+    }
+
+    override suspend fun deleteMedicalCompliance() {
+        metaDataDAO.deleteMedicalComplianceList()
+    }
+
+    override suspend fun getMedicalParentComplianceList(): List<MedicalComplianceEntity> {
+        return metaDataDAO.getMedicalComplianceList()
+    }
+
+    override suspend fun getMedicalChildComplianceList(parentId:String): List<MedicalComplianceEntity> {
+        return metaDataDAO.getMedicalComplianceList(parentId)
+    }
+
+    override suspend fun getSymptomList(): List<SymptomEntity> {
+        return metaDataDAO.getSymptomList()
+    }
+
+
     override suspend fun insertMHList(list: List<MentalHealthEntity>) = metaDataDAO.insertMHList(list)
 
     override suspend fun getMHQuestionsByType(type: String): MentalHealthEntity = metaDataDAO.getMHQuestionsByType(type)

@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.view.ViewParent
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
@@ -28,7 +29,9 @@ import com.mdtlabs.ncd.common.ViewUtil
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.data.ui.SymptomModel
 import com.mdtlabs.ncd.databinding.FragmentAssessmentBinding
+import com.mdtlabs.ncd.db.tables.MedicalComplianceEntity
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.btnSubmit
@@ -37,12 +40,17 @@ import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateProvision
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
+import com.mdtlabs.ncd.ui.RoleConstant
+import dagger.hilt.android.AndroidEntryPoint
 import java.text.DecimalFormat
 import java.util.*
-import kotlin.collections.HashMap
+import javax.inject.Inject
 
+
+@AndroidEntryPoint
 class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListener {
 
     lateinit var binding: FragmentAssessmentBinding
@@ -63,6 +71,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         }
 
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
+
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -78,7 +90,130 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         initializeFormGenerator()
         attachObserver()
         loadListeners()
+    }
 
+    private fun loadSymptomsAndCompliance() {
+        SecuredPreference.getSelectedSiteEntity()?.apply {
+            if (role != null && role!! == RoleConstant.HEALTH_COACH) {
+                binding.symptomCard.root.visibility = View.VISIBLE
+                binding.symptomCard.cardSymptomTitle.text = getString(R.string.symptoms)
+                binding.symptomCard.symptomsSpinner.tvTitle.text =
+                    getString(R.string.since_the_last_assessment_symptom_info)
+                binding.symptomCard.symptomsSpinner.tvTitle.markMandatory()
+                binding.symptomCard.symptomsSpinner.etUserInput.setOnClickListener {
+                    SymptomsChooseDialog.newInstance()
+                        .show(childFragmentManager, SymptomsChooseDialog.TAG)
+                }
+                binding.symptomCard.compliance.tvTitle.text = getString(R.string.complaince_title)
+                binding.symptomCard.compliance.tvTitle.markMandatory()
+                binding.symptomCard.compliance.rgGroup.orientation = RadioGroup.VERTICAL
+                viewModel.getMedicationParentComplianceList()
+                binding.symptomCard.otherSymptom.tvTitle.text = getString(R.string.other_symptom)
+                binding.symptomCard.otherSymptom.tvTitle.markMandatory()
+            } else {
+                binding.symptomCard.root.visibility = View.GONE
+            }
+
+        } ?: kotlin.run {
+            binding.symptomCard.root.visibility = View.GONE
+        }
+    }
+
+    private fun loadRadioButtons(
+        list: List<MedicalComplianceEntity>,
+        complianceRadioGroup: RadioGroup,
+        parent: Int
+    ) {
+        complianceRadioGroup.removeAllViews()
+        list.forEachIndexed { index, model ->
+            val radioButton = RadioButton(complianceRadioGroup.context)
+            radioButton.id = index
+            radioButton.tag = model._id
+            radioButton.setPadding(20.dp, 0, 20.dp, 0)
+            val colorStateList = ColorStateList(
+                arrayOf(
+                    intArrayOf(-android.R.attr.state_checked),
+                    intArrayOf(android.R.attr.state_checked)
+                ), intArrayOf(
+                    ContextCompat.getColor(
+                        complianceRadioGroup.context,
+                        R.color.purple
+                    ),  // disabled
+                    ContextCompat.getColor(complianceRadioGroup.context, R.color.purple) // enabled
+                )
+            )
+
+            radioButton.buttonTintList = colorStateList
+            radioButton.invalidate()
+            radioButton.textSizeSsp = DefinedParams.SSP16
+            radioButton.text = model.name
+            radioButton.layoutParams = RadioGroup.LayoutParams(
+                RadioGroup.LayoutParams.WRAP_CONTENT,
+                RadioGroup.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+            radioButton.setTextColor(
+                ContextCompat.getColor(
+                    complianceRadioGroup.context,
+                    R.color.navy_blue
+                )
+            )
+            radioButton.typeface =
+                ResourcesCompat.getFont(complianceRadioGroup.context, R.font.inter_regular)
+            complianceRadioGroup.addView(radioButton)
+        }
+
+        complianceRadioGroup.setOnCheckedChangeListener { radioGroup, id ->
+            if (id > -1) {
+                val selectedModel = list[id]
+                if (parent == 1) {
+                    if (selectedModel.is_child_exists) {
+                        viewModel.getMedicationChildComplianceList(selectedModel._id)
+                    } else {
+                        binding.symptomCard.childCompliance.clearCheck()
+                        binding.symptomCard.childCompliance.visibility = View.GONE
+                        binding.symptomCard.tvChildErrorMessage.visibility = View.GONE
+                    }
+                    binding.symptomCard.otherComplianceReason.setText("")
+                    binding.symptomCard.otherComplianceReason.visibility = View.GONE
+                } else if (parent == 2) {
+                    if (selectedModel.name.startsWith("other", true)) {
+                        binding.symptomCard.otherComplianceReason.visibility = View.VISIBLE
+                    } else {
+                        binding.symptomCard.otherComplianceReason.setText("")
+                        binding.symptomCard.otherComplianceReason.visibility = View.GONE
+                    }
+                }
+                addOrRemoveValuesFromResultMap(selectedModel)
+            }
+        }
+    }
+
+    private fun addOrRemoveValuesFromResultMap(
+        selectedModel: MedicalComplianceEntity
+    ) {
+        val map: HashMap<String, Any>
+        if (viewModel.complianceMap != null) {
+            map = HashMap<String, Any>()
+            if (selectedModel.parent_compliance_id == null) {
+                viewModel.complianceMap!!.clear()
+            }
+            if (selectedModel.is_child_exists) {
+                map[DefinedParams.is_child_exists] = true
+            }
+            map[DefinedParams.compliance_id] = selectedModel._id
+            map[DefinedParams.NAME] = selectedModel.name
+            viewModel.complianceMap!!.add(map)
+        } else {
+            viewModel.complianceMap = ArrayList()
+            map = HashMap<String, Any>()
+            map[DefinedParams.compliance_id] = selectedModel._id
+            map[DefinedParams.NAME] = selectedModel.name
+            if (selectedModel.is_child_exists) {
+                map[DefinedParams.is_child_exists] = true
+            }
+            viewModel.complianceMap!!.add(map)
+        }
     }
 
     private fun initializeView() {
@@ -94,8 +229,16 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.ivNationalIDConfirm -> {
-                binding.ivNationalIDConfirm.isEnabled = false
-                fetchDataFromNationalId()
+                if (connectivityManager.isNetworkAvailable()) {
+                    binding.ivNationalIDConfirm.isEnabled = false
+                    fetchDataFromNationalId()
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.no_internet_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
             binding.llAge.etDateOfBirth.id -> {
                 val yearMonthDate =
@@ -205,18 +348,67 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
             if (validateAssessmentInput()) {
-                viewModel.bioDataMap?.let {
-                    resultHashMap.putAll(it)
+                if (binding.symptomCard.root.visibility == View.VISIBLE) {
+                    if (validateCompliance() && validateSymptom()) {
+                        if (viewModel.complianceMap != null) {
+                            resultHashMap[DefinedParams.compliances] = viewModel.complianceMap!!
+                        }
+                        if (!viewModel.selectedSymptoms.value.isNullOrEmpty()) {
+                            resultHashMap[DefinedParams.symptoms] =
+                                getSymptomsList(viewModel.selectedSymptoms.value!!)
+                        }
+                        saveAssessmentBaseValues(resultHashMap, serverData)
+                    }
+                } else {
+                    saveAssessmentBaseValues(resultHashMap, serverData)
                 }
-                processValuesAndProceed(resultHashMap, serverData)
+
             }
         } else {
-            viewModel.bioDataMap?.let {
-                resultHashMap.putAll(it)
+            if (binding.symptomCard.root.visibility == View.VISIBLE) {
+                if (validateCompliance() && validateSymptom()) {
+                    if (viewModel.complianceMap != null) {
+                        resultHashMap[DefinedParams.compliances] = viewModel.complianceMap!!
+                    }
+                    if (!viewModel.selectedSymptoms.value.isNullOrEmpty()) {
+                        resultHashMap[DefinedParams.symptoms] =
+                            getSymptomsList(viewModel.selectedSymptoms.value!!)
+                    }
+                    saveAssessmentBaseValues(resultHashMap, serverData)
+                }
+            } else {
+                saveAssessmentBaseValues(resultHashMap, serverData)
             }
-            processValuesAndProceed(resultHashMap, serverData)
         }
 
+    }
+
+    private fun saveAssessmentBaseValues(
+        resultHashMap: HashMap<String, Any>,
+        serverData: List<FormLayout?>?
+    ) {
+        viewModel.bioDataMap?.let {
+            resultHashMap.putAll(it)
+        }
+        processValuesAndProceed(resultHashMap, serverData)
+    }
+
+    private fun getSymptomsList(list: List<SymptomModel>): ArrayList<HashMap<String, Any>> {
+        val resultList = ArrayList<HashMap<String, Any>>()
+        list.forEach {
+            val map = HashMap<String, Any>()
+            map[DefinedParams.NAME] = it.symptom
+            map[DefinedParams.symptom_id] = it._id
+            it.otherSymptom?.let { other ->
+                map[DefinedParams.other_symptom] = other
+            }
+            it.type?.let { type ->
+                map[DefinedParams.type] = type
+            }
+            resultList.add(map)
+        }
+
+        return resultList
     }
 
     override fun fieldAction(id: String, value: Any) {
@@ -233,16 +425,24 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     override fun onRenderingComplete() {
         formGenerator.hideFormSubmitButton(btnSubmit)
+        loadSymptomsAndCompliance()
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-        if(localDataCache is String)
-        {
-            when(localDataCache) {
+        if (localDataCache is String) {
+            when (localDataCache) {
                 DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
                     viewModel.fetchMentalHealthQuestions(id, localDataCache)
                 }
             }
+        }
+    }
+
+    override fun onFormError() {
+        validateAssessmentInput()
+        if (binding.symptomCard.root.visibility == View.VISIBLE) {
+            validateCompliance()
+            validateSymptom()
         }
     }
 
@@ -258,6 +458,9 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceData?.message?.let { message ->
+                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -283,6 +486,32 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         }
 
+        viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
+            loadRadioButtons(list, binding.symptomCard.compliance.rgGroup, 1)
+        }
+
+        viewModel.medicationChildComplianceResponse.observe(viewLifecycleOwner) { list ->
+            if (list.isNotEmpty()) {
+                binding.symptomCard.childCompliance.clearCheck()
+                binding.symptomCard.childCompliance.visibility = View.VISIBLE
+                loadRadioButtons(list, binding.symptomCard.childCompliance, 2)
+            } else {
+                binding.symptomCard.childCompliance.clearCheck()
+                binding.symptomCard.childCompliance.visibility = View.GONE
+                binding.symptomCard.tvChildErrorMessage.visibility = View.GONE
+            }
+        }
+
+        viewModel.selectedSymptoms.observe(viewLifecycleOwner) { selectedSymptoms ->
+            if (selectedSymptoms.isNullOrEmpty()) {
+                binding.symptomCard.symptomsSpinner.etUserInput.text = ""
+                binding.symptomCard.otherSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.otherSymptom.etUserInput.setText("")
+            } else {
+                binding.symptomCard.symptomsSpinner.etUserInput.text =
+                    getSelectedSymptomsText(selectedSymptoms)
+            }
+        }
         viewModel.mentalHealthQuestions.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -290,7 +519,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -298,6 +526,36 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
             }
         }
+    }
+
+    private fun getSelectedSymptomsText(selectedSymptoms: List<SymptomModel>): String {
+        val otherSelected =
+            selectedSymptoms.filter { it.symptom.startsWith(getString(R.string.Other), true) }
+        val noSymptomsCount =
+            selectedSymptoms.filter { it.symptom.startsWith("No symptoms", true) }.size
+        val stringBuilder: StringBuilder = StringBuilder()
+        if (noSymptomsCount == selectedSymptoms.size) {
+            stringBuilder.append(getString(R.string.no))
+        } else {
+            if (otherSelected.isNullOrEmpty()) {
+                stringBuilder.append((selectedSymptoms.size - noSymptomsCount))
+            } else {
+                stringBuilder.append((selectedSymptoms.size - noSymptomsCount) - 1)
+            }
+        }
+        stringBuilder.append(getString(R.string.empty_space))
+        stringBuilder.append(getString(R.string.symptoms))
+        if (!otherSelected.isNullOrEmpty()) {
+            stringBuilder.append(getString(R.string.empty_space))
+            stringBuilder.append(getString(R.string.other_selected))
+            binding.symptomCard.otherSymptom.llRoot.visibility = View.VISIBLE
+        } else {
+            binding.symptomCard.otherSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.otherSymptom.etUserInput.setText("")
+        }
+        stringBuilder.append(getString(R.string.empty_space))
+        stringBuilder.append(getString(R.string.selected))
+        return stringBuilder.toString()
     }
 
     private fun handleConfirmAction(nationalID: String?) {
@@ -345,7 +603,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llPatientEdit.visibility = View.GONE
 
         binding.patientName.tvKey.text = getString(R.string.name)
-        var name =""
+        var name = ""
         screeningDetailsModel.first_name?.let {
             name = it
             viewModel.bioDataMap!![DefinedParams.First_Name] = it
@@ -540,6 +798,58 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         view.text = message
     }
 
+    private fun validateCompliance(): Boolean {
+        var isValidData = true
+
+        if (viewModel.complianceMap != null) {
+            if (viewModel.complianceMap!!.size > 0) {
+                val selectedModel = viewModel.complianceMap!![0]
+                if (selectedModel.containsKey(DefinedParams.is_child_exists) && selectedModel[DefinedParams.is_child_exists] as Boolean) {
+                    if (viewModel.complianceMap!!.size < 2) {
+                        isValidData = false
+                        showErrorMessage(
+                            getString(R.string.default_user_input_error),
+                            binding.symptomCard.tvChildErrorMessage
+                        )
+                    } else {
+                        if (binding.symptomCard.otherComplianceReason.visibility == View.VISIBLE) {
+                            val reason = binding.symptomCard.otherComplianceReason.text
+                            if (reason.isNullOrEmpty()) {
+                                showErrorMessage(
+                                    getString(R.string.default_user_input_error),
+                                    binding.symptomCard.tvChildErrorMessage
+                                )
+                            } else {
+                                viewModel.complianceMap!![1][DefinedParams.other_compliance] =
+                                    reason.toString()
+                                hideErrorMessage(binding.symptomCard.tvChildErrorMessage)
+                            }
+                        } else {
+                            hideErrorMessage(binding.symptomCard.tvChildErrorMessage)
+                        }
+                    }
+                } else {
+                    hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
+                }
+            } else {
+                isValidData = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.compliance.tvErrorMessage
+                )
+            }
+        } else {
+            isValidData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.symptomCard.compliance.tvErrorMessage
+            )
+        }
+
+        return isValidData
+    }
+
+
     /**
      * Used to scroll to the given view.
      *
@@ -601,9 +911,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         viewModel.patientIdDetails.value?.data?.let { searchResponse ->
-            calculateProvisionalDiagnosis(map, searchResponse.is_confirm_diagnosis,
+            calculateProvisionalDiagnosis(
+                map, searchResponse.is_confirm_diagnosis,
                 formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
-                formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose())
+                formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
+            )
         }
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQ4Score(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {
@@ -620,8 +932,16 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     }
                     result?.let { groupedMap ->
                         StringConverter.convertGivenMapToString(groupedMap)?.let {
-                            val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
-                            viewModel.createPatientAssessment(rootJson)
+                            if (connectivityManager.isNetworkAvailable()) {
+                                val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
+                                viewModel.createPatientAssessment(rootJson)
+                            } else {
+                                Toast.makeText(
+                                    requireContext(),
+                                    getString(R.string.no_internet_error),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
                     }
                 } catch (e: Exception) {
@@ -629,6 +949,51 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
             }
         }
+    }
+
+    fun validateSymptom(): Boolean {
+        var isValidData = true
+        if (viewModel.selectedSymptoms.value != null) {
+            val selectedSymptom = viewModel.selectedSymptoms.value!!
+            if (selectedSymptom.isEmpty()) {
+                isValidData = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.symptomsSpinner.tvErrorMessage
+                )
+            } else {
+                val other = selectedSymptom.filter {
+                    it.symptom.startsWith(
+                        getString(R.string.Other),
+                        true
+                    )
+                }
+                if (other.isNotEmpty()) {
+                    hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                    val otherText = binding.symptomCard.otherSymptom.etUserInput.text
+                    if (otherText.isNullOrEmpty()) {
+                        isValidData = false
+                        showErrorMessage(
+                            getString(R.string.default_user_input_error),
+                            binding.symptomCard.otherSymptom.tvErrorMessage
+                        )
+                    } else {
+                        other[0].otherSymptom = otherText.toString()
+                        hideErrorMessage(binding.symptomCard.otherSymptom.tvErrorMessage)
+                    }
+                } else {
+                    hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                }
+            }
+        } else {
+            isValidData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.symptomCard.symptomsSpinner.tvErrorMessage
+            )
+        }
+
+        return isValidData
     }
 
     private fun calculateCVDRiskFactor(map: HashMap<String, Any>) {

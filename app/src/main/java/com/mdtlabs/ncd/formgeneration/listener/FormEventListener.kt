@@ -8,4 +8,5 @@ interface FormEventListener {
     fun onBPInstructionClicked(informationList: ArrayList<String>)
     fun onRenderingComplete()
     fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String? = null)
+    fun onFormError()
 }

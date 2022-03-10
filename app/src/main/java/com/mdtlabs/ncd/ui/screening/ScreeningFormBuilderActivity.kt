@@ -385,6 +385,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
     }
 
+    override fun onFormError() {
+
+    }
+
     private fun calculateFurtherAssessment(map: HashMap<String, Any>) {
         if (checkAssessmentCondition(
                 formGenerator.getSystolicAverage(),

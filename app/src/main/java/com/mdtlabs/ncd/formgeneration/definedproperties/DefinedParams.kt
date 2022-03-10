@@ -132,12 +132,12 @@ object DefinedParams {
     const val Glucose_Date_Time = "glucose_date_time"
     const val Is_Regular_Smoker = "is_regular_smoker"
     const val PHQ4_Mental_Health = "phq4_mental_health"
-    const val PHQ4 = "phq4"
-    const val PHQ9 = "phq9"
+    const val PHQ4 = "PHQ4"
+    const val PHQ9 = "PHQ9"
     const val DOB_Details = "dob_details"
     const val Temperature = "temperature"
     const val Bio_Metrics = "bio_metrics"
-    const val Patient_Track_Id  = "patient_track_id"
+    const val Patient_Track_Id = "patient_track_id"
     const val btnSubmit = "btnSubmit"
 
     const val BPAverageMinimumValue = 50.0
@@ -154,4 +154,17 @@ object DefinedParams {
     const val HTN_Diagnosis = "HTN"
     const val DM_Diagnosis = "DM"
     const val Primary_Id = "_id"
+
+    const val compliance_id: String = "compliance_id"
+    const val is_child_exists: String = "is_child_exists"
+    const val other_compliance: String = "other_compliance"
+    const val compliances = "compliances"
+    const val Compliance_Type_Diabetes= "Diabetes"
+    const val Compliance_Type_Hypertension= "Hypertension"
+    const val Compliance_Type_Other= "Other"
+    const val symptoms = "symptoms"
+    const val symptom_id = "symptom_id"
+    const val other_symptom = "other_symptom"
+    const val type = "type"
+
 }

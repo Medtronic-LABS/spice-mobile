@@ -1,11 +1,13 @@
 package com.mdtlabs.ncd.ui.assessment
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
@@ -16,8 +18,12 @@ import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.data.ui.SymptomModel
+import com.mdtlabs.ncd.db.tables.MedicalComplianceEntity
+import com.mdtlabs.ncd.db.tables.SymptomEntity
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.assessment.repo.AssessmentRepository
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
@@ -34,16 +40,19 @@ class AssessmentViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
     private val onBoardingRepo: OnBoardingRepository,
     private val assessmentRepository: AssessmentRepository
-) :
-    ViewModel() {
+) : ViewModel() {
     var list = ArrayList<RiskClassificationModel>()
     var nationalId = MutableLiveData<String?>()
     var patientIdDetails = MutableLiveData<Resource<SearchResponse>>()
-
     var bioDataMap: HashMap<String, Any>? = null
     val assessmentResponse = MutableLiveData<Resource<AssessmentPatientResponse>>()
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
+    var medicationParentComplianceResponse = MutableLiveData<List<MedicalComplianceEntity>>()
+    var medicationChildComplianceResponse = MutableLiveData<List<MedicalComplianceEntity>>()
+    var symptomListResponse = MutableLiveData<List<SymptomEntity>>()
+    var complianceMap: ArrayList<HashMap<String, Any>>? = null
+    var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -109,6 +118,41 @@ class AssessmentViewModel @Inject constructor(
             }
         }
     }
+
+    fun getMedicationParentComplianceList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                medicationParentComplianceResponse.postValue(onBoardingRepo.getMedicationParentComplianceList())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun getSymptomList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                symptomListResponse.postValue(onBoardingRepo.getSymptomList())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun getMedicationChildComplianceList(parentId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                medicationChildComplianceResponse.postValue(
+                    onBoardingRepo.getMedicationChildComplianceList(
+                        parentId
+                    )
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
 
     fun fetchMentalHealthQuestions(id: String, type: String)
     {

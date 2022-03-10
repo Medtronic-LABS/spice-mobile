@@ -116,6 +116,34 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.deleteSubCountyList()
     }
 
+    suspend fun deleteSymptoms() {
+        roomHelper.deleteSymptoms()
+    }
+
+    suspend fun saveSymptoms(list: List<SymptomEntity>) {
+        roomHelper.saveSymptomList(list)
+    }
+
+    suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>) {
+        roomHelper.saveMedicalCompliance(list)
+    }
+
+    suspend fun deleteMedicalCompliance() {
+        roomHelper.deleteMedicalCompliance()
+    }
+
+    suspend fun getMedicationParentComplianceList(): List<MedicalComplianceEntity> {
+        return roomHelper.getMedicalParentComplianceList()
+    }
+
+    suspend fun getSymptomList(): List<SymptomEntity> {
+        return roomHelper.getSymptomList()
+    }
+
+    suspend fun getMedicationChildComplianceList(parentId:String): List<MedicalComplianceEntity> {
+        return roomHelper.getMedicalChildComplianceList(parentId)
+    }
+
     suspend fun insertMHList(list: List<MentalHealthEntity>) = roomHelper.insertMHList(list)
     suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
 }

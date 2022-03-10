@@ -537,6 +537,7 @@ class FormGenerator(
                                 getString(R.string.please_check_your_inputs),
                                 Toast.LENGTH_SHORT
                             ).show()
+                            listener.onFormError()
                         }
                     }
                 }

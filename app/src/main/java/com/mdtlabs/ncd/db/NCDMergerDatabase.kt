@@ -28,6 +28,8 @@ import net.sqlcipher.database.SupportFactory
         SubCountyEntity::class,
         CountryEntity::class,
         CountyEntity::class,
+        SymptomEntity::class,
+        MedicalComplianceEntity::class,
         MentalHealthEntity::class
     ], version = 1
 )

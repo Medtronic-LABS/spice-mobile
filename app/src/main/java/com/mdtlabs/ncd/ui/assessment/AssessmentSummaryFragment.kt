@@ -9,6 +9,8 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
+import com.mdtlabs.ncd.data.assesssment.MedicalComplianceResponse
+import com.mdtlabs.ncd.data.assesssment.SymptomResponse
 import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.FragmentAssessmentSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
@@ -126,7 +128,12 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     data.confirm_diagnosis?.let {
                         if (it.size > 0) {
                             val diagnosisString = it.joinToString(separator = ", ")
-                            addView(inflateChildView(getString(R.string.diagnosis), diagnosisString))
+                            addView(
+                                inflateChildView(
+                                    getString(R.string.diagnosis),
+                                    diagnosisString
+                                )
+                            )
                         }
                     }
                     data.bp_log?.apply {
@@ -176,10 +183,67 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             )
                         )
                     }
+
+                    data.symptoms?.apply {
+                        addView(
+                            inflateChildView(
+                                getString(R.string.symptoms),
+                                getSelectedSymptomsText(this)
+                            )
+                        )
+                    }
+
+                    data.medical_compliances?.apply {
+                        addView(
+                            inflateChildView(
+                                getString(R.string.medical_adherence),
+                                getSelectedMedicalComplianceText(this)
+                            )
+                        )
+                    }
                 }
             }
         }
 
+    }
+
+    private fun getSelectedMedicalComplianceText(list: ArrayList<MedicalComplianceResponse>): String {
+        val resultString = StringBuilder()
+        list.forEachIndexed { index, medicalComplianceResponse ->
+            resultString.append(medicalComplianceResponse.name)
+            if (medicalComplianceResponse.other_compliance != null) {
+                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(medicalComplianceResponse.other_compliance)
+            }
+            if (index != list.size - 1) {
+                resultString.append(getString(R.string.comma_symbol))
+            }
+            resultString.append(getString(R.string.empty_space))
+        }
+        return resultString.toString()
+    }
+
+    private fun getSelectedSymptomsText(list: ArrayList<SymptomResponse>): String {
+        val resultString = StringBuilder()
+        list.forEachIndexed { index, symptomResponse ->
+            resultString.append(symptomResponse.name)
+            if (symptomResponse.other_symptom != null) {
+                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(symptomResponse.other_symptom)
+            } else if (symptomResponse.name.startsWith(
+                    "No Symptom",
+                    true
+                ) && symptomResponse.type != null
+            ) {
+                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(symptomResponse.type)
+            }
+            if (index != list.size - 1) {
+                resultString.append(getString(R.string.comma_symbol))
+            }
+            resultString.append(getString(R.string.empty_space))
+        }
+        return resultString.toString()
     }
 
     private fun inflateChildView(

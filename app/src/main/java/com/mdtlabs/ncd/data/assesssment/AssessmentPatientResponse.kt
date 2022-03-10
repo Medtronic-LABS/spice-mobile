@@ -5,7 +5,9 @@ data class AssessmentPatientResponse(
     val glucose_log: GlucoseLogModel?,
     val bp_log: BPLogModel?,
     val phq4: PHQ4Model?,
-    val confirm_diagnosis: ArrayList<String>? = null
+    val confirm_diagnosis: ArrayList<String>? = null,
+    val symptoms: ArrayList<SymptomResponse>? = null,
+    val medical_compliances: ArrayList<MedicalComplianceResponse>? = null
 )
 
 data class GlucoseLogModel(val glucose_value: Double?, val glucose_type: String?)
@@ -31,4 +33,15 @@ data class PatientDetails(
 data class PHQ4Model(
     val phq4_score: Double,
     val phq4_risk_level: String
+)
+
+data class SymptomResponse(
+    val other_symptom: String? = null,
+    val name: String,
+    val type:String? = null
+)
+
+data class MedicalComplianceResponse(
+    val name: String,
+    val other_compliance: String? = null
 )

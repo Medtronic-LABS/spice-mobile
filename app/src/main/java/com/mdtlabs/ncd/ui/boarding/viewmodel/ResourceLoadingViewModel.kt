@@ -178,6 +178,14 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.deleteSubCountyList()
                         onBoardingRepo.saveSubCountyList(it)
                     }
+                    responseBody?.symptoms?.let {
+                        onBoardingRepo.deleteSymptoms()
+                        onBoardingRepo.saveSymptoms(it)
+                    }
+                    responseBody?.medical_compliances?.let {
+                        onBoardingRepo.deleteMedicalCompliance()
+                        onBoardingRepo.saveMedicalCompliance(it)
+                    }
 
                     responseBody?.mental_health?.let {
                         val mentalHealthList = ArrayList<MentalHealthEntity>()

@@ -209,6 +209,10 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         }
     }
 
+    override fun onFormError() {
+
+    }
+
     private var resultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {

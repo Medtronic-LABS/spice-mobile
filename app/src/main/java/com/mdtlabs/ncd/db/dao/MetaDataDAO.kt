@@ -86,6 +86,28 @@ interface MetaDataDAO {
     suspend fun deleteSubCountyList()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertSymptoms(symptomEntity: List<SymptomEntity>)
+
+    @Query("DELETE FROM SymptomEntity")
+    suspend fun deleteSymptomList()
+
+    @Query("SELECT * FROM SymptomEntity")
+    suspend fun getSymptomList(): List<SymptomEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMedicalCompliance(list: List<MedicalComplianceEntity>)
+
+    @Query("DELETE FROM MedicalComplianceEntity")
+    suspend fun deleteMedicalComplianceList()
+
+    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id IS NULL")
+    suspend fun getMedicalComplianceList(): List<MedicalComplianceEntity>
+
+    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id =:parentId")
+    suspend fun getMedicalComplianceList(parentId: String): List<MedicalComplianceEntity>
+
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMHList(list: List<MentalHealthEntity>)
 
     @Query("SELECT * FROM MentalHealthEntity where formType=:type")

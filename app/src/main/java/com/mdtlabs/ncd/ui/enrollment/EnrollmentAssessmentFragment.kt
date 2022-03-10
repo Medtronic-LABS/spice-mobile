@@ -199,4 +199,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         }
     }
 
+    override fun onFormError() {
+
+    }
+
 }
