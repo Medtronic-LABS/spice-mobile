@@ -35,6 +35,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        hideHomeIcon(true)
         attachObserver()
         attachListeners()
     }
@@ -170,7 +171,8 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                     getString(
                                         R.string.bg_with_type,
                                         glucose_type?.uppercase() ?: "-"
-                                    ), df.format(glucose_value)
+                                    ),
+                                    getString(R.string.unit_mmol_l, df.format(glucose_value))
                                 )
                             )
                         }

@@ -94,6 +94,14 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    if (resourceState.message != null && resourceState.message.startsWith(
+                            getString(
+                                R.string.no_patient_found_error
+                            )
+                        )
+                    ) {
+                        viewModel.assessment_required = true
+                    }
                     formGenerator.onValidationCompleted(
                         isSuccess = false,
                         errorText = resourceState.message

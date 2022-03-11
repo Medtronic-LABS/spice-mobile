@@ -16,7 +16,9 @@ class AssessmentHolderActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAssessmentHolderBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.assessment))
+        setMainContentView(binding.root, true, getString(R.string.assessment), isHomeVisible = true, callbackHome = {
+            onHomeIconClicked()
+        })
         initializeView()
     }
 

@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.data.model.PatientCreateResponse
 import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.FragmentEnrollmentSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
+import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.mdtlabs.ncd.ui.landing.LandingActivity
@@ -34,7 +35,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         super.onCreate(savedInstanceState)
 
         val callback = requireActivity().onBackPressedDispatcher.addCallback(this) {
-            (activity as EnrollmentFormBuilderActivity).showOnBackPressedAlert()
+            (activity as BaseActivity).startAsNewActivity(Intent(activity,LandingActivity::class.java))
         }
         callback.isEnabled = true
     }
@@ -44,14 +45,12 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         savedInstanceState: Bundle?
     ): View {
         binding = FragmentEnrollmentSummaryBinding.inflate(inflater, container, false)
-        setTitle(
-            title = getString(R.string.enrollment_summary),
-        )
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        hideHomeIcon(true)
         setListeners()
         addChildViews()
     }

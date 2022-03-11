@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
-import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.data.model.ScreeningRequestModel
 import com.mdtlabs.ncd.databinding.FragmentEnrollmentAssessmentBinding
@@ -49,7 +48,6 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         savedInstanceState: Bundle?
     ): View {
         binding = FragmentEnrollmentAssessmentBinding.inflate(inflater, container, false)
-        showToolbar(title = getString(R.string.enrollment), isToolbarVisible = true)
         return binding.root
     }
 

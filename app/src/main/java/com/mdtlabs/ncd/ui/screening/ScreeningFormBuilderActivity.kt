@@ -90,6 +90,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             binding.root,
             true,
             getString(R.string.screening),
+            isHomeVisible = true,
+            callbackHome = {
+                onHomeIconClicked()
+            }
         )
         initializeFormGenerator()
         initializeBroadcastReceiver()

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">NCD-Merger-android</string>
+    <string name="app_name">SPICE</string>
     <string name="loading">loading.....</string>
     <!--    // login related strings-->
     <string name="welcome">Welcome</string>
@@ -191,7 +191,7 @@
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="assessment_summary">Assessment Summary</string>
-    <string name="bg_with_type">Blood Glucose %1$s</string>
+    <string name="bg_with_type">Blood Glucose (%1$s)</string>
     <string name="internet_error">Please check your internet connection.</string>
     <string name="enter_name">Enter Name</string>
     <!--    // landing page related strings-->

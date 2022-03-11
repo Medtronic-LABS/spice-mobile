@@ -31,7 +31,9 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.terms_condition))
+        setMainContentView(binding.root, true, getString(R.string.terms_condition), isHomeVisible = true, callbackHome = {
+           onHomeIconClicked()
+        })
         initializeView()
         attachObserver()
     }
@@ -44,7 +46,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                 viewModel.patientInitial.value = patientInitial.toString()
             }
         }
-        viewModel.consentDoneLiveDate.observe(this, { resourceState ->
+        viewModel.consentDoneLiveDate.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -59,13 +61,13 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
             }
-        })
+        }
 
-        viewModel.patientInitial.observe(this,{ initial ->
-            if (viewModel.enrollmentConsent){
-                binding.btnAccept.isEnabled = (initial!=null&& initial.isNotEmpty())
+        viewModel.patientInitial.observe(this) { initial ->
+            if (viewModel.enrollmentConsent) {
+                binding.btnAccept.isEnabled = (initial != null && initial.isNotEmpty())
             }
-        })
+        }
     }
 
     private fun loadRespectiveWebpage(url: String) {

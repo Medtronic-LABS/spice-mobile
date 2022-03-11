@@ -32,4 +32,8 @@ open class BaseFragment : Fragment() {
         (requireActivity() as BaseActivity).setTitle(title = title)
     }
 
+    fun hideHomeIcon(status: Boolean) {
+        (requireActivity() as BaseActivity).hideHomeButton(status)
+    }
+
 }

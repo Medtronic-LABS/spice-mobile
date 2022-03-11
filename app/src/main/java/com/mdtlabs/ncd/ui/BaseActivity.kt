@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityBaseBinding
 import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.boarding.LoginActivity
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -102,6 +103,15 @@ open class BaseActivity : AppCompatActivity() {
 
     fun setTitle(title: String) {
         binding.titleToolbar.text = title
+    }
+
+    fun hideHomeButton(status: Boolean) {
+        if (status) {
+            binding.ivHome.visibility = View.INVISIBLE
+        } else {
+            binding.ivHome.visibility = View.VISIBLE
+
+        }
     }
 
     fun setToolBarOptions(
@@ -218,6 +228,14 @@ open class BaseActivity : AppCompatActivity() {
         binding.ivBack.visibility = View.VISIBLE
     }
 
+    fun onHomeIconClicked() {
+        showErrorDialogue(getString(R.string.exit_reason), true) {
+            if (it) {
+                startAsNewActivity(Intent(this, LandingActivity::class.java))
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         LocalBroadcastManager.getInstance(this).registerReceiver(
@@ -239,7 +257,7 @@ open class BaseActivity : AppCompatActivity() {
      * Receiver for session expired broadcasts from [Retrofit API].
      */
     inner class SessionExpiredBroadcastReceiver : BroadcastReceiver() {
-        
+
         override fun onReceive(context: Context, intent: Intent) {
             val sessionExpired = intent.getBooleanExtra(IntentConstants.NCD_SESSION, false)
             if (sessionExpired) {
