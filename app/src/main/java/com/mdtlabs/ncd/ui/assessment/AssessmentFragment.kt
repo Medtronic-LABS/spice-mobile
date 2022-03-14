@@ -435,6 +435,9 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
                     viewModel.fetchMentalHealthQuestions(id, localDataCache)
                 }
+                DefinedParams.Fetch_MH_Questions -> {
+                    formGenerator.fetchMHQuestions(viewModel.mentalHealthQuestions.value?.data)
+                }
             }
         }
     }

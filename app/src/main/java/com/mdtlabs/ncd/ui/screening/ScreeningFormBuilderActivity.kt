@@ -385,6 +385,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
                     viewModel.fetchMentalHealthQuestions(id, localDataCache)
                 }
+                DefinedParams.Fetch_MH_Questions -> {
+                    formGenerator.fetchMHQuestions(viewModel.mentalHealthQuestions.value?.data)
+                }
             }
         }
     }

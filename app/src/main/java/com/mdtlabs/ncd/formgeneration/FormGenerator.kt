@@ -114,6 +114,7 @@ class FormGenerator(
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
     private var focusNeeded: View? = null
+    private var mentalHealthQuestions : ArrayList<MentalHealthOption>? = null
 
     private var selectedIndex: Int? = null
 
@@ -824,23 +825,42 @@ class FormGenerator(
     }
 
     private fun checkValidMentalHealth(formLayout: FormLayout, id: String): Boolean {
-        formLayout.optionsList?.let { optionsList ->
-            optionsList.forEach { option ->
-                val isMandatory =
-                    (option[DefinedParams.isMandatory] as Boolean?) ?: false
-                if (isMandatory) {
-                    if (resultHashMap.containsKey(id)) {
-                        val map = resultHashMap[id] as HashMap<String, String>
-                        val question = (option[DefinedParams.NAME] as String?) ?: ""
-                        if (!map.containsKey(question)) {
-                            return false
-                        }
-                    } else {
+
+        formLayout.optionsList?.forEach { option ->
+            val isMandatory =
+                (option[DefinedParams.isMandatory] as Boolean?) ?: false
+            if (isMandatory) {
+                if (resultHashMap.containsKey(id)) {
+                    val map = resultHashMap[id] as HashMap<String, String>
+                    val question = (option[DefinedParams.NAME] as String?) ?: ""
+                    if (!map.containsKey(question)) {
                         return false
                     }
+                } else {
+                    return false
                 }
             }
         }
+
+        if (mentalHealthQuestions == null)
+            listener.loadLocalCache(id, localDataCache = DefinedParams.Fetch_MH_Questions)
+
+        mentalHealthQuestions?.forEach { option ->
+            val isMandatory =
+                (option.map[DefinedParams.isMandatory] as Boolean?) ?: false
+            if (isMandatory) {
+                if (resultHashMap.containsKey(id)) {
+                    val map = resultHashMap[id] as HashMap<String, String>
+                    val question = (option.map[DefinedParams.NAME] as String?) ?: ""
+                    if (!map.containsKey(question)) {
+                        return false
+                    }
+                } else {
+                    return false
+                }
+            }
+        }
+
         return true
     }
 
@@ -2216,6 +2236,25 @@ class FormGenerator(
         }
     }
 
+    fun saveMentalHealthQuestions(questions : ArrayList<MentalHealthOption>)
+    {
+        mentalHealthQuestions = questions
+    }
+
+
+    fun fetchMHQuestions(questions: LocalSpinnerResponse?)
+    {
+        questions?.let {
+            questions.response as MentalHealthEntity
+            val map = questions.response.formString?.let {
+                StringConverter.convertStringToListOfMap(it)
+            }
+            map?.let { list ->
+                saveMentalHealthQuestions(questions = getUIModel(list))
+            }
+        }
+    }
+
     fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?) {
 
         questions?.let { response ->
@@ -2225,6 +2264,7 @@ class FormGenerator(
             }
             map?.let { list ->
                 val model = getUIModel(list)
+                saveMentalHealthQuestions(questions = model)
                 getViewByTag(response.tag)?.let {
                     if (it is RecyclerView) {
                         it.adapter = MentalHealthAdapter(
