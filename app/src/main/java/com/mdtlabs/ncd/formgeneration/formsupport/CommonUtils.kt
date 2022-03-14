@@ -122,8 +122,6 @@ object CommonUtils {
                 bloodGlucoseValue = bloodGlucoseString
             }
             if (bloodGlucoseValue != null) {
-                bloodGlucoseValue /= 18
-                bloodGlucoseValue = String.format("%.1f", bloodGlucoseValue).toDouble()
                 map[DefinedParams.Glucose_Value] = bloodGlucoseValue
                 if (checkFBS(map)) {
                     map[DefinedParams.Glucose_Type] = "fbs"

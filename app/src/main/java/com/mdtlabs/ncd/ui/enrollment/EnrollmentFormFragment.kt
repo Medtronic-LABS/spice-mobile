@@ -81,7 +81,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     hideLoading()
                     val formList = resourceState.data?.formLayout
                     formList?.let {
-                        formGenerator.populateViews(it)
+                        formGenerator.initialPopulateView(it)
                     }
                 }
             }

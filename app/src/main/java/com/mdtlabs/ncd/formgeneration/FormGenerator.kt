@@ -115,6 +115,8 @@ class FormGenerator(
     private var rbsBloodGlucose: Double? = null
     private var focusNeeded: View? = null
 
+    private var selectedIndex: Int? = null
+
     fun populateViews(serverData: List<FormLayout>) {
         this.serverData = serverData
         parentLayout.removeAllViews()
@@ -136,6 +138,71 @@ class FormGenerator(
             }
         }
     }
+
+
+    fun initialPopulateView(serverData: List<FormLayout>) {
+        this.serverData = serverData
+        parentLayout.removeAllViews()
+        serverData.forEachIndexed { index, serverViewModel ->
+            when (serverViewModel.viewType) {
+                VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
+                else -> {
+                    if (serverViewModel.isNeedAction && serverViewModel.viewType == VIEW_TYPE_FORM_EDITTEXT) {
+                        createEditText(serverViewModel)
+                        selectedIndex = index
+                        return
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadOtherData() {
+        if (selectedIndex != null) {
+            serverData?.forEachIndexed { index, serverViewModel ->
+                if (index > selectedIndex!!) {
+                    when (serverViewModel.viewType) {
+                        VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
+                        VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
+                        VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
+                        VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
+                        VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
+                        VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
+                        VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
+                        VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
+                        VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
+                        VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
+                        VIEW_TYPE_TIME -> createTimeView(serverViewModel)
+                        VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
+                        VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+                    }
+                }
+            }
+        }
+    }
+
+
+    fun resetOtherView() {
+        if (selectedIndex != null) {
+            serverData?.forEachIndexed { index, formLayout ->
+                if (index > selectedIndex!!) {
+                    if (formLayout.family != null) {
+                        getFamilyView(formLayout.family)?.removeView(getViewByTag(formLayout.id + rootSuffix))
+                    } else {
+                        parentLayout.removeView(getViewByTag(formLayout.id + rootSuffix))
+                    }
+                } else if (formLayout.isNeedAction) {
+                    getViewByTag(formLayout.id + errorSuffix)?.let {
+                        (it as TextView).apply {
+                            text = ""
+                            visibility = View.GONE
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 
     private fun createMentalHealthView(serverViewModel: FormLayout) {
         val binding = MentalHealthLayoutBinding.inflate(LayoutInflater.from(context))
@@ -1360,6 +1427,7 @@ class FormGenerator(
                     else -> {
                         if (id.equals(DefinedParams.National_Id, true)) {
                             binding.ivConfirm.isEnabled = true
+                            resetOtherView()
                         }
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
                                 DefinedParams.Weight,
@@ -1904,7 +1972,7 @@ class FormGenerator(
             showValidationError(errorText)
             return
         }
-
+        loadOtherData()
         autoPopulateFields(screeningDetails)
         changeButtonTitle(isAssessmentRequired)
     }

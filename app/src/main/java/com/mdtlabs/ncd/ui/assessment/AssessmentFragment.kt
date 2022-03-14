@@ -34,11 +34,11 @@ import com.mdtlabs.ncd.databinding.FragmentAssessmentBinding
 import com.mdtlabs.ncd.db.tables.MedicalComplianceEntity
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.btnSubmit
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateProvisionalDiagnosis
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.ui.BaseFragment
@@ -263,7 +263,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun attachListeners() {
         binding.etNationalIdUserInput.addTextChangedListener { nationalID ->
             binding.ivNationalIDConfirm.isEnabled = true
-            formGenerator.hideFormSubmitButton(btnSubmit)
+            binding.llForm.visibility = View.GONE
+            //formGenerator.hideFormSubmitButton(btnSubmit)
             binding.tvNationalIdErrorMessage.visibility = View.GONE
             if (nationalID.isNullOrEmpty()) {
                 viewModel.nationalId.value = null
@@ -306,7 +307,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         rbList.forEach { rbText ->
             val radioButton = RadioButton(requireContext())
             radioButton.text = rbText
-            radioButton.tag = rbText.lowercase(Locale.getDefault())
+            radioButton.tag = rbText
             radioButton.setPadding(20.dp, 0, 20.dp, 0)
             val colorStateList = ColorStateList(
                 arrayOf(
@@ -424,7 +425,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     override fun onRenderingComplete() {
-        formGenerator.hideFormSubmitButton(btnSubmit)
+        // formGenerator.hideFormSubmitButton(btnSubmit)
         loadSymptomsAndCompliance()
     }
 
@@ -478,10 +479,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val formList = resourceState.data?.formLayout
-                    formList?.let {
-                        formGenerator.populateViews(it)
-                    }
+                    loadFormDataToScreen(resourceState.data,View.GONE)
                 }
             }
         }
@@ -528,6 +526,14 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
     }
 
+    private fun loadFormDataToScreen(data: FormResponseRootModel?, visibility: Int) {
+        binding.llForm.visibility = visibility
+        val formList = data?.formLayout
+        formList?.let {
+            formGenerator.populateViews(it)
+        }
+    }
+
     private fun getSelectedSymptomsText(selectedSymptoms: List<SymptomModel>): String {
         val otherSelected =
             selectedSymptoms.filter { it.symptom.startsWith(getString(R.string.Other), true) }
@@ -562,7 +568,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrEmpty()
         binding.llPatientInfo.visibility = View.GONE
         binding.llPatientEdit.visibility = View.GONE
-        formGenerator.hideFormSubmitButton(btnSubmit)
+        //formGenerator.hideFormSubmitButton(btnSubmit)
+        binding.llForm.visibility = View.GONE
     }
 
     private fun autoPopulateDetails(
@@ -570,11 +577,13 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     ) {
         data?.message?.let {
             hidePatientInfoCard()
-            formGenerator.showFormSubmitButton(btnSubmit)
+            loadFormDataToScreen(viewModel.formResponseLiveData.value?.data, View.VISIBLE)
+            //formGenerator.showFormSubmitButton(btnSubmit)
             displayNationalIdError(it)
         } ?: kotlin.run {
             data?.let {
-                formGenerator.showFormSubmitButton(btnSubmit)
+                loadFormDataToScreen(viewModel.formResponseLiveData.value?.data, View.VISIBLE)
+                //formGenerator.showFormSubmitButton(btnSubmit)
                 showPatientInfoCard(data)
             }
         }
