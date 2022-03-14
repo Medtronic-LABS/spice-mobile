@@ -10,5 +10,6 @@ data class LoginResponse(
     val token: String,
     val _id: String,
     val country_code: String?,
-    val device_info_id:String
+    val device_info_id: String,
+    val country: String?
 )

@@ -283,11 +283,14 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
     private fun showCVDRiskValue(map: Map<String, Any>) {
         if (map.containsKey(DefinedParams.CVD_Risk_Score_Display)) {
-            val cvdRiskScore = map[DefinedParams.CVD_Risk_Score_Display]
-            if (cvdRiskScore is String) {
+            val cvdRiskScoreDisplay = map[DefinedParams.CVD_Risk_Score_Display]
+            val cvdRiskScore = map[DefinedParams.CVD_Risk_Score] as Double
+            if (cvdRiskScoreDisplay is String) {
                 showBindingValue(
                     getString(R.string.cvd_risk_level),
-                    cvdRiskScore)
+                    cvdRiskScoreDisplay,
+                    CommonUtils.cvdRiskColorCode(cvdRiskScore, context = this@ScreeningSummaryActivity)
+                )
             }
         }
     }
@@ -304,10 +307,13 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun showBindingValue(title: String, value: String) {
+    private fun showBindingValue(title: String, value: String, valueTextColor: Int? = null) {
         val summaryBinding = SummaryLayoutBinding.inflate(layoutInflater)
         summaryBinding.tvKey.text = title
         summaryBinding.tvValue.text = value
+        valueTextColor?.let {
+            summaryBinding.tvValue.setTextColor(it)
+        }
         binding.root.findViewWithTag<LinearLayout>(formSummaryReporter.getFormResultView())
             ?.addView(summaryBinding.root)
     }

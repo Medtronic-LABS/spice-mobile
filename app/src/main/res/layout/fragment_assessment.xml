@@ -74,7 +74,7 @@
                                 android:id="@+id/tvNationIdTitle"
                                 style="@style/Form_Label_Style"
                                 android:paddingEnd="@dimen/_10sdp"
-                                android:text="@string/national_id"
+                                android:text="@string/national_id_program_id"
                                 tools:ignore="RtlSymmetry" />
 
                             <LinearLayout

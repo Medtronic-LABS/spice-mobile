@@ -1,7 +1,6 @@
 package com.mdtlabs.ncd.ui.enrollment
 
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +17,7 @@ import com.mdtlabs.ncd.data.model.PatientCreateResponse
 import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.FragmentEnrollmentSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
@@ -141,7 +141,11 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         inflateChildView(
                             getString(R.string.cvd_risk_level),
                             cvdRisk,
-                            applyBoldStyle = true
+                            applyBoldStyle = true,
+                            textColor = CommonUtils.cvdRiskColorCode(
+                                score.toDouble(),
+                                requireContext()
+                            )
                         )
                     )
                 }

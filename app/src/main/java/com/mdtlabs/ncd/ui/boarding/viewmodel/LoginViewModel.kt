@@ -73,6 +73,10 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                             loginResponseModel?.device_info_id
                         )
 
+                        SecuredPreference.putString(
+                            SecuredPreference.EnvironmentKey.COUNTRY_ID.name,
+                            loginResponseModel?.country
+                        )
 
                         loginResponse.postSuccess(loginResponseModel)
                     } else {

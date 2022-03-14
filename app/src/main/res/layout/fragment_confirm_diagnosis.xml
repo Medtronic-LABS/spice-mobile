@@ -36,7 +36,7 @@
                     android:gravity="start"
                     android:paddingHorizontal="@dimen/_24sdp"
                     android:paddingVertical="@dimen/_12sdp"
-                    android:text="@string/confirm_diagnosis"
+                    android:text="@string/confirm_diagnoses"
                     app:layout_constraintEnd_toStartOf="@+id/btnClose"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />

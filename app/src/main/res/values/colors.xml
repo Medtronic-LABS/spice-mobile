@@ -58,12 +58,10 @@
     <color name="purple_blue">#6269DB</color>
     <color name="card_background">#EFEFEF</color>
     <color name="edit_text_error_color">#ED8860</color>
-    <color name="high_risk_color">#CE282B</color>
     <color name="search_background">#F8F8FE</color>
     <color name="medium_blue">#2514BE</color>
 
     <color name="vertical_line_color">#597f96</color>
-    <color name="low_risk_color">#7bbe42</color>
     <color name="moderate_risk_color">#f7a41d</color>
     <color name="graph_circle_roundcolor">#a8a8a8</color>
     <color name="pulse_graph_color">#597f96</color>
@@ -71,7 +69,9 @@
     <color name="graph_limit_linecolor">#dfdfdf</color>
     <color name="target_bp_color">#797979</color>
 
-
-
-
+    <color name="very_low_risk_color">#00A944</color>
+    <color name="low_risk_color">#F6BB36</color>
+    <color name="medium_risk_color">#FD8A31</color>
+    <color name="medium_high_risk_color">#E31B28</color>
+    <color name="high_risk_color">#4B0007</color>
 </resources>

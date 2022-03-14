@@ -114,6 +114,7 @@
     <string name="done">Done</string>
     <string name="confirm">Confirm</string>
     <string name="national_id">National ID</string>
+    <string name="national_id_program_id">National ID/Program ID</string>
     <string name="general_min_validation">Entered value should be greater than %1$s</string>
     <string name="general_max_validation">Entered value should be lesser than %1$s</string>
     <string name="general_min_max_validation">Entered value should be greater than %1$s and should be lesser than %2$s</string>
@@ -203,7 +204,7 @@
 
     <!--  pregnant details dialog related  -->
     <string name="pregnancy_details">Pregnancy Details</string>
-    <string name="confirm_diagnosis">Confirm Diagnoses</string>
+    <string name="confirm_diagnoses">Confirm Diagnoses</string>
     <string name="save">Save</string>
     <string name="gravida">Gravida</string>
     <string name="parity">Parity</string>
@@ -272,7 +273,6 @@
     <string name="comma_symbol">,</string>
     <string name="hypen_symbol">-</string>
     <string name="medical_adherence">Medication Adherence</string>
-    <string name="no_internet_error">Please check your internet connectivity.</string>
     <string name="frequency">Frequency</string>
     <string name="date_of_review">Date of Review</string>
     <string name="separator_colon">:</string>
@@ -288,6 +288,7 @@
     <string name="lab_test_referred">Lab Test Referred</string>
     <string name="prescribed_medicine">Prescribed Medicine</string>
     <string name="next_follow_up">Next Follow Up</string>
+    <string name="no_internet_error">Please check your internet connectivity.</string>
 
 <!--    diagnosis confirmation-->
     <string name="select_diagnosis_found">Select diagnosis found on the patient</string>

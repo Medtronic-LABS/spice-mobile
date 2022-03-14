@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.ui.enrollment.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
@@ -17,6 +19,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import com.mdtlabs.ncd.ui.enrollment.repo.EnrollmentRepository
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
@@ -35,6 +38,8 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
 ) :
     ViewModel() {
 
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var screeningDetailsLiveData = MutableLiveData<Resource<SearchResponse>>()
     var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
@@ -76,17 +81,23 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         }
     }
 
-    fun getScreeningDetails(request: ScreeningRequestModel) {
+    fun getScreeningDetails(context: Context, request: ScreeningRequestModel) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                screeningDetailsLiveData.postLoading()
-                val response = onBoardingRepo.getScreeningDetails(request)
-                if (response.isSuccessful) {
-                    response.body()?.let {
-                        screeningDetailsLiveData.postSuccess(it)
-                    }
-                } else
-                    screeningDetailsLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
+                if(connectivityManager.isNetworkAvailable()) {
+                    screeningDetailsLiveData.postLoading()
+                    val response = onBoardingRepo.getScreeningDetails(request)
+                    if (response.isSuccessful) {
+                        response.body()?.let {
+                            screeningDetailsLiveData.postSuccess(it)
+                        }
+                    } else
+                        screeningDetailsLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
+                }
+                else
+                {
+                    screeningDetailsLiveData.postError(context.getString(R.string.no_internet_error))
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 screeningDetailsLiveData.postError()
@@ -94,20 +105,24 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         }
     }
 
-    fun enrollPatient(request: String) {
+    fun enrollPatient(context: Context, request: String) {
         val rootJson: JsonObject? = JsonParser().parse(request).asJsonObject
 
         rootJson?.let {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    enrollPatientLiveData.postLoading()
-                    val response = onBoardingRepo.createPatient(it)
-                    if (response.isSuccessful) {
-                        response.body()?.let {
-                            enrollPatientLiveData.postSuccess(it)
-                        }
-                    } else
-                        enrollPatientLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
+                    if (connectivityManager.isNetworkAvailable()) {
+                        enrollPatientLiveData.postLoading()
+                        val response = onBoardingRepo.createPatient(it)
+                        if (response.isSuccessful) {
+                            response.body()?.let {
+                                enrollPatientLiveData.postSuccess(it)
+                            }
+                        } else
+                            enrollPatientLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
+                    }
+                    else
+                        enrollPatientLiveData.postError(context.getString(R.string.no_internet_error))
                 } catch (e: Exception) {
                     e.printStackTrace()
                     enrollPatientLiveData.postError()

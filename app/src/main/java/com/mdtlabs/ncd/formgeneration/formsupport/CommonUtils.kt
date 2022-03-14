@@ -427,4 +427,12 @@ object CommonUtils {
         }
     }
 
+    fun cvdRiskColorCode(score: Double, context: Context): Int {
+        return when {
+            score < DefinedParams.low_risk_limit -> context.getColor(R.color.low_risk_color)
+            score < DefinedParams.medium_risk_limit -> context.getColor(R.color.medium_risk_color)
+            score < DefinedParams.medium_high_risk_limit -> context.getColor(R.color.medium_high_risk_color)
+            else -> context.getColor(R.color.high_risk_color)
+        }
+    }
 }

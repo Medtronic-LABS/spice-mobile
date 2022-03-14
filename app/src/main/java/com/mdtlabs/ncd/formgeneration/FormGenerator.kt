@@ -1047,6 +1047,9 @@ class FormGenerator(
                                     )
                                 }
                             }
+                            if (selectedId is String) {
+                                setConditionalVisibility(serverViewModel, selectedId)
+                            }
                         }
                     }
 
@@ -1894,7 +1897,8 @@ class FormGenerator(
     fun onValidationCompleted(
         screeningDetails: SearchResponse? = null,
         isSuccess: Boolean = true,
-        errorText: String? = null
+        errorText: String? = null,
+        isAssessmentRequired: Boolean
     ) {
         if (!isSuccess) {
             showValidationError(errorText)
@@ -1902,7 +1906,15 @@ class FormGenerator(
         }
 
         autoPopulateFields(screeningDetails)
+        changeButtonTitle(isAssessmentRequired)
     }
+
+    private fun changeButtonTitle(isAssessmentRequired: Boolean) {
+        val view = parentLayout.findViewWithTag<AppCompatButton>(DefinedParams.btnSubmit)
+        view?.text =
+            if (isAssessmentRequired) getString(R.string.next) else getString(R.string.fp_submit)
+    }
+
 
     private fun autoPopulateFields(screeningDetails: SearchResponse?) {
         screeningDetails?.let { screening ->
@@ -1969,82 +1981,14 @@ class FormGenerator(
                 }
             }
 
-            serverData?.forEach { data ->
-                data.let {
-                    when (data.id) {
-                        DefinedParams.Country -> {
-                            val selectedMap =
-                                data.optionsList?.find {
-                                    it.containsKey(DefinedParams.id)
-                                            && it[DefinedParams.id] != null
-                                            && it[DefinedParams.id] == screening.country
-                                }
-                            selectedMap?.let { _ ->
-                                if (selectedMap.containsKey(DefinedParams.NAME)) {
-                                    getViewByTag(DefinedParams.Country)?.let {
-                                        it as AppCompatTextView
-                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
-                                        resultHashMap[DefinedParams.Country] =
-                                            screening.country ?: ""
-                                    }
-                                }
-                            }
-                        }
-
-                        DefinedParams.County -> {
-                            val selectedMap =
-                                data.optionsList?.find {
-                                    it.containsKey(DefinedParams.id)
-                                            && it[DefinedParams.id] != null
-                                            && it[DefinedParams.id] == screening.county
-                                }
-                            selectedMap?.let { _ ->
-                                if (selectedMap.containsKey(DefinedParams.NAME)) {
-                                    getViewByTag(DefinedParams.County)?.let {
-                                        it as AppCompatTextView
-                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
-                                        resultHashMap[DefinedParams.County] = screening.county ?: ""
-                                    }
-                                }
-                            }
-                        }
-
-                        DefinedParams.Sub_County -> {
-                            val selectedMap =
-                                data.optionsList?.find {
-                                    it.containsKey(DefinedParams.id)
-                                            && it[DefinedParams.id] != null
-                                            && it[DefinedParams.id] == screening.sub_county
-                                }
-                            selectedMap?.let { _ ->
-                                if (selectedMap.containsKey(DefinedParams.NAME)) {
-                                    getViewByTag(DefinedParams.Sub_County)?.let {
-                                        it as AppCompatTextView
-                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
-                                        resultHashMap[DefinedParams.Sub_County] =
-                                            screening.sub_county ?: ""
-                                    }
-                                }
-                            }
-                        }
-
-                        DefinedParams.Phone_Number_Category -> {
-                            val selectedMap =
-                                data.optionsList?.find {
-                                    it.containsKey(DefinedParams.id)
-                                            && it[DefinedParams.id] != null
-                                            && it[DefinedParams.id] == screening.phone_number_category
-                                }
-                            selectedMap?.let { _ ->
-                                if (selectedMap.containsKey(DefinedParams.NAME)) {
-                                    getViewByTag(DefinedParams.Phone_Number_Category)?.let {
-                                        it as AppCompatTextView
-                                        it.text = selectedMap[DefinedParams.NAME] as String? ?: ""
-                                        resultHashMap[DefinedParams.Phone_Number_Category] =
-                                            screening.phone_number_category ?: ""
-                                    }
-                                }
-                            }
+            screening.phone_number_category?.let {
+                val view = getViewByTag(DefinedParams.Phone_Number_Category)
+                if (view is AppCompatSpinner) {
+                    val adapter = view.adapter
+                    if (adapter != null && adapter is CustomSpinnerAdapter) {
+                        val selectedIndex = adapter.getIndexOfItem(it)
+                        if (selectedIndex != -1) {
+                            view.setSelection(selectedIndex)
                         }
                     }
                 }
@@ -2098,6 +2042,8 @@ class FormGenerator(
                 return
             }
         }
+
+        resultHashMap.clear()
 
         val editTextView = getViewByTag(DefinedParams.National_Id)
 
@@ -2166,8 +2112,21 @@ class FormGenerator(
                         }
                         mapList.add(map)
                     }
+                    (view.adapter as CustomSpinnerAdapter).setData(mapList)
+                    if (data.response.size > 0) {
+                        if (data.response[0] is CountryEntity) {
+                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.COUNTRY_ID.name)
+                                ?.let {
+                                    val selectedIndex =
+                                        (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
+                                    if (selectedIndex != -1) {
+                                        view.setSelection(selectedIndex)
+                                        view.isEnabled = false
+                                    }
+                                }
+                        }
+                    }
                 }
-                (view.adapter as CustomSpinnerAdapter).setData(mapList)
             }
         }
     }

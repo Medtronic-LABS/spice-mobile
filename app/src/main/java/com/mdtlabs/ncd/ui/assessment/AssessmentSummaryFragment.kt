@@ -14,6 +14,7 @@ import com.mdtlabs.ncd.data.assesssment.SymptomResponse
 import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.FragmentAssessmentSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import java.text.DecimalFormat
@@ -143,7 +144,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 getString(R.string.cvd_risk_level),
                                 "${df.format(cvd_risk_score)} - $cvd_risk_level",
                                 applyBoldStyle = true,
-                                textColor = requireContext().getColor(R.color.green_attention_color)
+                                textColor = CommonUtils.cvdRiskColorCode(cvd_risk_score, requireContext())
                             )
                         )
                         addView(

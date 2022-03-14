@@ -168,4 +168,9 @@ object DefinedParams {
     const val other_symptom = "other_symptom"
     const val type = "type"
 
+
+    // CVD Risks
+    const val low_risk_limit = 10
+    const val medium_risk_limit = 20
+    const val medium_high_risk_limit = 30
 }

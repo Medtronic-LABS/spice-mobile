@@ -94,18 +94,13 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    if (resourceState.message != null && resourceState.message.startsWith(
-                            getString(
-                                R.string.no_patient_found_error
-                            )
-                        )
-                    ) {
-                        viewModel.assessment_required = true
+                    resourceState.message?.let{
+                        Toast.makeText(
+                            requireContext(),
+                            it,
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
-                    formGenerator.onValidationCompleted(
-                        isSuccess = false,
-                        errorText = resourceState.message
-                    )
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -113,7 +108,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                         viewModel.assessment_required = responseData.assessment_required ?: true
                         viewModel.patient_track_id = responseData.patient_track_id
                     }
-                    formGenerator.onValidationCompleted(screeningDetails = resourceState.data)
+                    formGenerator.onValidationCompleted(screeningDetails = resourceState.data, isAssessmentRequired = viewModel.assessment_required)
                 }
             }
         }
@@ -125,8 +120,13 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
+                    resourceState.message?.let {
+                        Toast.makeText(
+                            requireContext(),
+                            it,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -205,14 +205,14 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 hideLoading()
                 (activity as EnrollmentFormBuilderActivity).replaceFragmentInId<EnrollmentAssessmentFragment>()
             } else
-                viewModel.enrollPatient(it)
+                viewModel.enrollPatient(requireContext(),it)
         }
     }
 
     override fun fieldAction(id: String, value: Any) {
         if (id.equals(DefinedParams.National_Id, ignoreCase = true)) {
             val model = ScreeningRequestModel(national_id = (value as String))
-            viewModel.getScreeningDetails(model)
+            viewModel.getScreeningDetails(requireContext(), model)
         }
     }
 

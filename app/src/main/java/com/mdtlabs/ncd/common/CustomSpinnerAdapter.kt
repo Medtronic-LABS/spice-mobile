@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.SpinnerDropDownBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 
 
 class CustomSpinnerAdapter(context: Context) :
@@ -44,5 +45,14 @@ class CustomSpinnerAdapter(context: Context) :
 
     override fun getDropDownView(position: Int, mView: View?, parentGroup: ViewGroup): View {
         return createView(position, mView, parentGroup)
+    }
+
+    fun getIndexOfItem(id: String): Int {
+        itemList.forEachIndexed { index, map ->
+            if (map[DefinedParams.ID] == id) {
+                return index
+            }
+        }
+        return -1
     }
 }

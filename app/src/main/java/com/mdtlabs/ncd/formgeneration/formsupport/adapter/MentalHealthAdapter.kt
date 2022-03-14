@@ -34,6 +34,7 @@ class MentalHealthAdapter(
         setOptionsTagId(holder, model)
         val question = (model.map[DefinedParams.NAME] as String?) ?: ""
         holder.binding.tvQuestion.text = question
+        holder.binding.tvQuestion.markMandatory()
         val questionId = (model.map[DefinedParams.Primary_Id] as String?) ?: ""
         val isMandatory = (model.map[DefinedParams.isMandatory] as Boolean?) ?: false
         if (isMandatory) {
@@ -62,7 +63,7 @@ class MentalHealthAdapter(
         holder.binding.btnSeveralDays.setOnClickListener {
             model.selectedOption = DefinedParams.SeveralDays
             notifyItemChanged(position)
-            val answerId = it?.tag.toString() ?: ""
+            val answerId = it?.tag.toString()
             callback?.invoke(question, questionId, DefinedParams.SeveralDays, id, answerId)
         }
         holder.binding.btnNearlyEveryDay.setOnClickListener {

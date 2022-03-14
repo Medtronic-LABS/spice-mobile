@@ -23,7 +23,6 @@ import com.mdtlabs.ncd.db.tables.MedicalComplianceEntity
 import com.mdtlabs.ncd.db.tables.SymptomEntity
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.Resource
-import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.assessment.repo.AssessmentRepository
 import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository

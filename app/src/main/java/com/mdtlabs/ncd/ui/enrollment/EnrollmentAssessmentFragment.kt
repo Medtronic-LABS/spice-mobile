@@ -10,7 +10,9 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.data.model.ScreeningRequestModel
 import com.mdtlabs.ncd.databinding.FragmentEnrollmentAssessmentBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
@@ -72,8 +74,13 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
+                    resourceState.message?.let {
+                        Toast.makeText(
+                            requireContext(),
+                            it,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -167,7 +174,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         result?.second?.let {
             it.putAll(enrollmentMap)
             StringConverter.convertGivenMapToString(it)?.let { str ->
-                viewModel.enrollPatient(str)
+                viewModel.enrollPatient(requireContext(), str)
             }
         }
     }
@@ -175,11 +182,16 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     override fun fieldAction(id: String, value: Any) {
         if (id.equals(DefinedParams.National_Id, ignoreCase = true)) {
             val model = ScreeningRequestModel(national_id = (value as String))
-            viewModel.getScreeningDetails(model)
+            viewModel.getScreeningDetails(requireContext(), model)
         }
     }
 
     override fun onBPInstructionClicked(informationList: ArrayList<String>) {
+        GeneralInfoDialog.newInstance(
+            getString(R.string.bp_check_instructions_line_breaking),
+            getString(R.string.bp_measure),
+            informationList
+        ).show(childFragmentManager, GeneralInfoDialog.TAG)
     }
 
     override fun onRenderingComplete() {
