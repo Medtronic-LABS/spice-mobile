@@ -6,244 +6,99 @@
     android:layout_height="match_parent"
     tools:context=".ui.medicalreview.SearchPatientActivity">
 
-    <LinearLayout
-        android:id="@+id/toolbarSearch"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/search_background"
-        android:orientation="horizontal"
-        android:padding="@dimen/_16sdp"
+        android:paddingHorizontal="@dimen/_15sdp"
+        android:paddingVertical="@dimen/_15sdp"
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatEditText
+            android:hint="Enter Patient/National Id"
             android:id="@+id/etPatientSearch"
             style="@style/Form_Input_Style"
-            android:layout_width="@dimen/_0dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="0.8"
+            android:layout_marginEnd="@dimen/_5sdp"
             android:background="@drawable/edittext_background"
             android:drawableStart="@drawable/ic_search_patient"
-            android:paddingHorizontal="@dimen/_12sdp"
-            android:paddingVertical="@dimen/_10sdp" />
-
+            android:drawablePadding="@dimen/_8sdp"
+            android:imeOptions="actionDone"
+            android:inputType="text"
+            android:maxLines="1"
+            android:padding="@dimen/_12sdp"
+            android:singleLine="true"
+            app:layout_constraintBottom_toBottomOf="@id/btnSearch"
+            app:layout_constraintEnd_toStartOf="@+id/btnSearch"
+            app:layout_constraintHorizontal_weight="7"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/btnSearch" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnSearch"
             style="@style/Button_Style"
-            android:layout_gravity="center_vertical"
-            android:layout_marginHorizontal="@dimen/_10sdp"
-            android:layout_weight="0.2"
-            android:text="@string/search" />
+            android:layout_width="0dp"
+            android:layout_marginStart="@dimen/_5sdp"
+            android:text="@string/search"
+            app:layout_constraintBottom_toBottomOf="@id/etPatientSearch"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_weight="3" />
 
-    </LinearLayout>
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvTotalPatients"
+            style="@style/TextStyle_Regular_14"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:padding="@dimen/_5sdp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/etPatientSearch" />
 
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <androidx.core.widget.NestedScrollView
+    <ProgressBar
+        android:id="@+id/pbSearchPatient"
+        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_0dp"
-        android:background="@color/white"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/clHeader" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvPatientsList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toolbarSearch">
+        app:layout_constraintTop_toBottomOf="@+id/clHeader" />
 
-        <com.google.android.flexbox.FlexboxLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clSearchPatient"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/clHeader">
+
+        <include
+            layout="@layout/list_item_patients"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:flexDirection="row"
-            app:flexWrap="wrap"
-            app:justifyContent="space_between"
-            app:layout_constraintTop_toTopOf="parent">
+            android:layout_height="wrap_content" />
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/CardView_Style"
-                android:layout_width="wrap_content"
-                android:layout_marginVertical="@dimen/_6sdp"
-                android:minWidth="@dimen/_360sdp"
-                app:cardUseCompatPadding="true"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minWidth="@dimen/_360sdp"
-                    android:padding="@dimen/_20sdp">
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvPatientNationalId"
-                        style="@style/TextStyle_Bold_16_NoBG"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="83018292"
-                        app:layout_constraintBottom_toBottomOf="@id/tvPatientName"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvPatientName"
-                        style="@style/TextStyle_Bold_16_NoBG"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="start"
-                        android:text="Akinyi Otieno"
-                        app:layout_constraintEnd_toStartOf="@+id/tvPatientNationalId"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvDiagnosis"
-                        style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_8sdp"
-                        android:text="HTN, DMT2 (Provisional)"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tvPatientNationalId" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvPatientAge"
-                        style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_8sdp"
-                        android:text="32 - Female"
-                        app:layout_constraintEnd_toStartOf="@+id/tvDiagnosis"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tvPatientName" />
-
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPatient"
-                style="@style/CardView_Style"
-                android:layout_width="wrap_content"
-                android:layout_marginVertical="@dimen/_6sdp"
-                android:minWidth="@dimen/_360sdp"
-                app:cardUseCompatPadding="true"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minWidth="@dimen/_360sdp"
-                    android:padding="@dimen/_20sdp">
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvCardPatientName"
-                        style="@style/TextStyle_Bold_16_NoBG"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="start"
-                        android:text="Akinyi Otieno"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvLabelNationalID"
-                        style="@style/TextStyle_Regular_12"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_12sdp"
-                        android:text="@string/national_id"
-                        android:textColor="@color/charcoal_grey"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tvCardPatientName" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvCardNationalID"
-                        style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_4sdp"
-                        android:text="83018292"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tvLabelNationalID" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvLabelPatientID"
-                        style="@style/TextStyle_Regular_12"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_60sdp"
-                        android:paddingTop="@dimen/_12sdp"
-                        android:text="@string/patient_id"
-                        android:textColor="@color/charcoal_grey"
-                        app:layout_constraintStart_toEndOf="@+id/tvLabelNationalID"
-                        app:layout_constraintTop_toBottomOf="@+id/tvCardPatientName" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvCardPatientID"
-                        style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_4sdp"
-                        android:text="MD19283"
-                        app:layout_constraintStart_toStartOf="@+id/tvLabelPatientID"
-                        app:layout_constraintTop_toBottomOf="@+id/tvLabelPatientID" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvLabelCvdRisk"
-                        style="@style/TextStyle_Regular_12"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_12sdp"
-                        android:text="@string/cvd_risk"
-                        android:textColor="@color/charcoal_grey"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tvCardNationalID" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvLabelDiagnosis"
-                        style="@style/TextStyle_Regular_12"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/_60sdp"
-                        android:paddingTop="@dimen/_12sdp"
-                        android:text="@string/diagnosis"
-                        android:textColor="@color/charcoal_grey"
-                        app:layout_constraintStart_toEndOf="@+id/tvLabelNationalID"
-                        app:layout_constraintTop_toBottomOf="@+id/tvCardPatientID" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvCardDiagnosis"
-                        style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_4sdp"
-                        android:text="HTN, DMT2 (Provisional)"
-                        app:layout_constraintStart_toStartOf="@+id/tvLabelDiagnosis"
-                        app:layout_constraintTop_toBottomOf="@+id/tvLabelDiagnosis" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvCardCvdRisk"
-                        style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingTop="@dimen/_4sdp"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/tvLabelCvdRisk"
-                        tools:text="27% - High" />
-
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-
-        </com.google.android.flexbox.FlexboxLayout>
-
-    </androidx.core.widget.NestedScrollView>
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvNoPatientsFound"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:padding="@dimen/_25sdp"
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_16ssp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

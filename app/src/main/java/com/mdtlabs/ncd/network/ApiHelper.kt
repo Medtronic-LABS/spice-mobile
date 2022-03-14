@@ -23,4 +23,5 @@ interface ApiHelper {
     suspend fun userLogout(): Response<LogoutResponse>
     suspend fun searchPatient(request: SearchRequest): Response<SearchResponse>
     suspend fun createPatientAssessment(createRequest: JsonObject): Response<AssessmentPatientResponse>
+    suspend fun patientsList(patientsListReqModel: PatientListReqModel): PatientListRespModel
 }

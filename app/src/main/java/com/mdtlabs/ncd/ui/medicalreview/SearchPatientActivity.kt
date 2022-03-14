@@ -1,32 +1,146 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
-import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.view.View
+import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivitySearchPatientBinding
+import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.assessment.AssessmentViewModel
+import com.mdtlabs.ncd.ui.enrollment.viewmodel.PatientListViewModel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 class SearchPatientActivity : BaseActivity(), View.OnClickListener {
 
+    private val spContext: Context = this
+
     lateinit var binding: ActivitySearchPatientBinding
+
+    private val patientListViewModel: PatientListViewModel by viewModels()
+    private val assessmentViewModel: AssessmentViewModel by viewModels()
+
+    private lateinit var patientsListAdapter: PatientsListAdapter
+
+    private var totalPatientsFound = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySearchPatientBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.search_patient))
-        initView()
+
+        initViews()
+        fetchPatientsList()
+        setObserver()
     }
 
-    private fun initView() {
-        binding.cardPatient.setOnClickListener(this)
-    }
 
-    override fun onClick(view: View?) {
-        when(view?.id){
-          R.id.cardPatient -> {
-            startActivity(Intent(this@SearchPatientActivity,TreatmentPlanActivity::class.java))
-          }
+    private fun initViews() {
+        binding.btnSearch.setOnClickListener(this)
+
+        //Patient list adapter
+        patientsListAdapter = PatientsListAdapter()
+        binding.rvPatientsList?.apply {
+            layoutManager = LinearLayoutManager(spContext)
+            adapter = patientsListAdapter
         }
     }
+
+    private fun fetchPatientsList() {
+        lifecycleScope.launch {
+            patientListViewModel.patients.collectLatest { pagedData ->
+                patientsListAdapter.submitData(pagedData)
+            }
+        }
+    }
+
+    private fun setObserver() {
+        //Search Patient
+        assessmentViewModel.patientIdDetails.observe(this) { resourceData ->
+            when (resourceData.state) {
+                ResourceState.LOADING -> {
+                    binding.pbSearchPatient?.visibility = View.VISIBLE
+                }
+                ResourceState.ERROR -> {
+                    binding.pbSearchPatient?.visibility = View.GONE
+                }
+                ResourceState.SUCCESS -> {
+                    binding.pbSearchPatient?.visibility = View.GONE
+                    searchPatientResp(resourceData)
+                }
+            }
+        }
+
+        //Total Patients
+        patientListViewModel.totalPatientCount.observe(this) {
+            binding.tvTotalPatients?.apply {
+                totalPatientsFound = it
+                text = "$totalPatientsFound Patient(s) Found"
+            }
+        }
+    }
+
+    private fun searchPatientResp(resourceData: Resource<SearchResponse>?) {
+        resourceData?.data?.let { searchResponse ->
+            if (searchResponse.message.isNullOrEmpty()) {
+                with(binding) {
+                    tvCardPatientName?.text =
+                        searchResponse.first_name + " " + searchResponse.last_name
+                    tvCardNationalID?.text = searchResponse.national_id
+                    tvCardPatientID?.text = searchResponse._id
+                    tvCardCvdRisk?.text = ""
+                    tvCardDiagnosis?.text = "HTN, DMT2 (Provisional)"
+                }
+                showSearchPatientList(true)
+            } else {
+                binding.tvNoPatientsFound?.text = searchResponse.message
+                showSearchPatientList(null)
+            }
+        }
+    }
+
+    private fun showSearchPatientList(isSearchPatientList: Boolean?) {
+        if (isSearchPatientList == null) {
+            with(binding) {
+                tvNoPatientsFound?.visibility = View.VISIBLE
+                rvPatientsList?.visibility = View.GONE
+                clSearchPatient?.visibility = View.GONE
+                tvTotalPatients?.text = "No Patient Found"
+            }
+        } else {
+            with(binding) {
+                tvNoPatientsFound?.visibility = View.GONE
+                rvPatientsList?.visibility =
+                    if (isSearchPatientList) View.GONE else View.VISIBLE
+                clSearchPatient?.visibility =
+                    if (isSearchPatientList) View.VISIBLE else View.GONE
+
+                tvTotalPatients?.text =
+                    if (isSearchPatientList) "1 Patient Found" else "$totalPatientsFound Patient(s) Found"
+            }
+        }
+    }
+
+    override fun onClick(v: View?) {
+        when (v?.id) {
+            R.id.btnSearch -> {
+                hideKeyboard(v)
+                if (!binding.etPatientSearch.text.isNullOrEmpty())
+                    assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString())
+                else
+                    showSearchPatientList(false)
+            }
+        }
+    }
+}
+
+interface GetPatientsCount {
+    fun patientsCount(count: String)
 }

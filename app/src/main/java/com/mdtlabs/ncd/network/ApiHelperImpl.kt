@@ -67,4 +67,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatients()
     }
 
+    override suspend fun patientsList(patientsListReqModel: PatientListReqModel): PatientListRespModel {
+        return apiService.patientList(patientsListReqModel)
+    }
+
 }

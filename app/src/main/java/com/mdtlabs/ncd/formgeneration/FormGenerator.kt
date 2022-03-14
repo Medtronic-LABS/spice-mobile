@@ -48,10 +48,7 @@ import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
-import com.mdtlabs.ncd.db.tables.CountryEntity
-import com.mdtlabs.ncd.db.tables.CountyEntity
-import com.mdtlabs.ncd.db.tables.MentalHealthEntity
-import com.mdtlabs.ncd.db.tables.SubCountyEntity
+import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.GONE
