@@ -146,4 +146,19 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun insertMHList(list: List<MentalHealthEntity>) = roomHelper.insertMHList(list)
     suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
+
+    suspend fun saveProgramList(programEntity: List<ProgramEntity>) =
+        roomHelper.saveProgramList(programEntity)
+
+    suspend fun getProgramList(selectedParent: String?): Any {
+        return if (selectedParent == null) {
+            roomHelper.getProgramList()
+        } else {
+            roomHelper.getProgramList(selectedParent)
+        }
+    }
+
+    suspend fun deleteProgramList(){
+        roomHelper.deleteProgramList()
+    }
 }

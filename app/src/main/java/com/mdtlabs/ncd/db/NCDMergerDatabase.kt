@@ -25,12 +25,13 @@ import net.sqlcipher.database.SupportFactory
         ConsentEntity::class,
         SiteEntity::class,
         MenuEntity::class,
+        CountyEntity::class,
         SubCountyEntity::class,
         CountryEntity::class,
-        CountyEntity::class,
+        MentalHealthEntity::class,
+        ProgramEntity::class,
         SymptomEntity::class,
-        MedicalComplianceEntity::class,
-        MentalHealthEntity::class
+        MedicalComplianceEntity::class
     ], version = 1
 )
 abstract class NCDMergerDatabase : RoomDatabase() {

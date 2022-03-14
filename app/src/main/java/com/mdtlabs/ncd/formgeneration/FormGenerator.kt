@@ -2160,6 +2160,9 @@ class FormGenerator(
                         } else if (properties is SubCountyEntity) {
                             map[DefinedParams.id] = properties._id
                             map[DefinedParams.NAME] = properties.name
+                        } else if (properties is ProgramEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
                         }
                         mapList.add(map)
                     }

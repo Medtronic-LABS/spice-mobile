@@ -14,7 +14,8 @@ data class MetaDataResponse(
     var countries: ArrayList<CountryEntity>,
     var counties: ArrayList<CountyEntity>,
     var sub_counties: ArrayList<SubCountyEntity>,
+    var mental_health: ArrayList<MentalHealthModel>,
+    var programs: ArrayList<ProgramEntity>,
     var symptoms: ArrayList<SymptomEntity>,
-    var medical_compliances: ArrayList<MedicalComplianceEntity>,
-    var mental_health: ArrayList<MentalHealthModel>
+    var medical_compliances: ArrayList<MedicalComplianceEntity>
 )

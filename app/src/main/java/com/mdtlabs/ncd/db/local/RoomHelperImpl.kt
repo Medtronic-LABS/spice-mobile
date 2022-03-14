@@ -217,4 +217,20 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun insertMHList(list: List<MentalHealthEntity>) = metaDataDAO.insertMHList(list)
 
     override suspend fun getMHQuestionsByType(type: String): MentalHealthEntity = metaDataDAO.getMHQuestionsByType(type)
+
+    override suspend fun saveProgramList(programEntity: List<ProgramEntity>) {
+        return metaDataDAO.insertProgram(programEntity)
+    }
+
+    override suspend fun getProgramList(): Any {
+        return metaDataDAO.getProgramList()
+    }
+
+    override suspend fun getProgramList(selectedParent: String): Any {
+        return metaDataDAO.getProgramList(selectedParent)
+    }
+
+    override suspend fun deleteProgramList() {
+        metaDataDAO.deleteProgramList()
+    }
 }

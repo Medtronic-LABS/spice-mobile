@@ -153,6 +153,23 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
             }
         }
+
+        viewModel.programListResponse.observe(viewLifecycleOwner){ resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        formGenerator.setSpinnerData(it)
+                    }
+                }
+            }
+        }
     }
 
     companion object {

@@ -44,6 +44,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var list = ArrayList<RiskClassificationModel>()
     var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
+    var programListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -118,9 +119,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     fun loadDataCacheByType(type: String, tag: String, selectedParent: String?) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                localDataCacheResponse.postLoading()
                 when (type) {
                     DefinedParams.country -> {
+                        localDataCacheResponse.postLoading()
                         val response = onBoardingRepo.getCountryList()
                         localDataCacheResponse.postValue(
                             Resource(
@@ -130,6 +131,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         )
                     }
                     DefinedParams.sub_county -> {
+                        localDataCacheResponse.postLoading()
                         val response = onBoardingRepo.getSubCountyList(selectedParent)
                         localDataCacheResponse.postValue(
                             Resource(
@@ -139,8 +141,19 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         )
                     }
                     DefinedParams.county -> {
+                        localDataCacheResponse.postLoading()
                         val response = onBoardingRepo.getCountyList(selectedParent)
                         localDataCacheResponse.postValue(
+                            Resource(
+                                ResourceState.SUCCESS,
+                                LocalSpinnerResponse(tag, response)
+                            )
+                        )
+                    }
+                    DefinedParams.program -> {
+                        programListResponse.postLoading()
+                        val response = onBoardingRepo.getProgramList(selectedParent)
+                        programListResponse.postValue(
                             Resource(
                                 ResourceState.SUCCESS,
                                 LocalSpinnerResponse(tag, response)

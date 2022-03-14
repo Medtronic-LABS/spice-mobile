@@ -201,6 +201,10 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         if (mentalHealthList.size > 0)
                             onBoardingRepo.insertMHList(list = mentalHealthList)
                     }
+                    responseBody?.programs?.let {
+                        onBoardingRepo.deleteProgramList()
+                        onBoardingRepo.saveProgramList(it)
+                    }
 
                     metaDataComplete.postSuccess()
                 } else {

@@ -54,4 +54,8 @@ interface RoomHelper {
     suspend fun getSymptomList(): List<SymptomEntity>
     suspend fun insertMHList(list: List<MentalHealthEntity>)
     suspend fun getMHQuestionsByType(type: String): MentalHealthEntity
+    suspend fun saveProgramList(programEntity: List<ProgramEntity>)
+    suspend fun getProgramList(): Any
+    suspend fun getProgramList(selectedParent: String): Any
+    suspend fun deleteProgramList()
 }

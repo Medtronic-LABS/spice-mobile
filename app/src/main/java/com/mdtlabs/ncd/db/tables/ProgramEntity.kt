@@ -1,0 +1,13 @@
+package com.mdtlabs.ncd.db.tables
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "Program")
+data class ProgramEntity(
+    @PrimaryKey
+    val _id: String,
+    val name: String,
+    val site: String,
+    val tenant_id: String
+)

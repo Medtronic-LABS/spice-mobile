@@ -112,4 +112,16 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM MentalHealthEntity where formType=:type")
     suspend fun getMHQuestionsByType(type: String): MentalHealthEntity
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertProgram(programEntity: List<ProgramEntity>)
+
+    @Query("SELECT * FROM Program")
+    suspend fun getProgramList(): List<ProgramEntity>
+
+    @Query("SELECT * FROM Program where _id=:selectedParent")
+    suspend fun getProgramList(selectedParent: String): List<ProgramEntity>
+
+    @Query("DELETE FROM Program")
+    suspend fun deleteProgramList()
 }
