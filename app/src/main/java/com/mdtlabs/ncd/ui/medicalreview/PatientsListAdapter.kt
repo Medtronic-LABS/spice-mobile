@@ -8,7 +8,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ListItemPatientsBinding
 
-class PatientsListAdapter :
+class PatientsListAdapter(
+    val listener: PatientSelectionListener
+) :
     PagingDataAdapter<SearchResponse, PatientsListAdapter.PatientsListViewHolder>(
         PatientListComparator
     ) {
@@ -20,8 +22,11 @@ class PatientsListAdapter :
     }
 
     override fun onBindViewHolder(holder: PatientsListViewHolder, position: Int) {
-        getItem(position)?.let {
-            holder.bind(it)
+        getItem(position)?.let { searchItem ->
+            holder.bind(searchItem)
+            holder.binding.root.setOnClickListener {
+                listener.onSelectedPatient(searchItem)
+            }
         }
     }
 

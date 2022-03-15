@@ -81,6 +81,7 @@
         app:layout_constraintTop_toBottomOf="@+id/clHeader">
 
         <include
+            android:id="@+id/includePatientItem"
             layout="@layout/list_item_patients"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />

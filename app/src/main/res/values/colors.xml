@@ -60,6 +60,7 @@
     <color name="edit_text_error_color">#ED8860</color>
     <color name="search_background">#F8F8FE</color>
     <color name="medium_blue">#2514BE</color>
+    <color name="background_ligt_blue">#F8F8FE</color>
 
     <color name="vertical_line_color">#597f96</color>
     <color name="moderate_risk_color">#f7a41d</color>

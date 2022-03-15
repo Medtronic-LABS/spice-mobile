@@ -1,0 +1,1050 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardDiagnosisHolder"
+        style="@style/CardView_Style"
+        android:layout_width="@dimen/_0dp"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.5">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewDiabetesCardBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvDiabetesTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvDiabetesTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/diabetes"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewDiabetesCardBG"
+                app:layout_constraintStart_toStartOf="@id/viewDiabetesCardBG"
+                app:layout_constraintTop_toTopOf="@id/viewDiabetesCardBG" />
+
+            <LinearLayout
+                android:id="@+id/llDiabetesRoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintTop_toBottomOf="@+id/viewDiabetesCardBG">
+
+                <TextView
+                    android:id="@+id/tvDiabetesRootTitle"
+                    style="@style/Form_Label_Style"
+                    android:text="@string/diabetes_with_hashtrick"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <RadioGroup
+                    android:id="@+id/rgDiabetes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvDiabetesRootTitle">
+
+                    <RadioButton
+                        android:id="@+id/rbDiabetesNa"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.2"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/n_a" />
+
+
+                    <RadioButton
+                        android:id="@+id/rbDiabetesNewPatient"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.4"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/new_patient" />
+
+
+                    <RadioButton
+                        android:id="@+id/rbDiabetesKnownPatient"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.4"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/known_patient" />
+
+                </RadioGroup>
+
+
+                <TextView
+                    android:id="@+id/tvDiabetesErrorMessage"
+                    style="@style/TextStyle_Error_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardHypertensionHolder"
+        style="@style/CardView_Style"
+        android:layout_width="@dimen/_0dp"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/cardDiagnosisHolder"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.5">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewHypertensionCardBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvHypertensionTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvHypertensionTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/hypertension"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewHypertensionCardBG"
+                app:layout_constraintStart_toStartOf="@id/viewHypertensionCardBG"
+                app:layout_constraintTop_toTopOf="@id/viewHypertensionCardBG" />
+
+            <LinearLayout
+                android:id="@+id/llHypertensionRoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintTop_toBottomOf="@+id/viewHypertensionCardBG">
+
+                <TextView
+                    android:id="@+id/tvHypertensionLabel"
+                    style="@style/Form_Label_Style"
+                    android:text="@string/hypertension_with_hashtrick"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <RadioGroup
+                    android:id="@+id/rgHypertension"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvHypertensionLabel">
+
+                    <RadioButton
+                        android:id="@+id/rbHypertensionNa"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.2"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/n_a" />
+
+
+                    <RadioButton
+                        android:id="@+id/rbHypertensionNewPatient"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.4"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/new_patient" />
+
+
+                    <RadioButton
+                        android:id="@+id/rbHypertensionKnownPatient"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.4"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/known_patient" />
+
+                </RadioGroup>
+
+
+                <TextView
+                    android:id="@+id/tvHypertensionErrorMessage"
+                    style="@style/TextStyle_Error_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardMentalHealthHolder"
+        style="@style/CardView_Style"
+        android:layout_width="@dimen/_0dp"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardDiagnosisHolder"
+        app:layout_constraintWidth_percent="0.5">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewMentalHealthBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvMentalHealthTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvMentalHealthTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/mental_health"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewMentalHealthBG"
+                app:layout_constraintStart_toStartOf="@id/viewMentalHealthBG"
+                app:layout_constraintTop_toTopOf="@id/viewMentalHealthBG" />
+
+            <LinearLayout
+                android:id="@+id/llMentalHealthRoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintTop_toBottomOf="@+id/viewMentalHealthBG">
+
+                <TextView
+                    android:id="@+id/tvMentalHealthLabel"
+                    style="@style/Form_Label_Style"
+                    android:text="@string/recommended_assessment"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/btnStartAssessment"
+                        style="@style/Button_Style_cancel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_20sdp"
+                        android:padding="@dimen/_8sdp"
+                        android:text="@string/start_assessment"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+
+                    <TextView
+                        android:id="@+id/tvRecommendedPHQ"
+                        style="@style/TextStyle_Regular_16_Blue"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_8sdp"
+                        android:text="PHQ 9"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/btnStartAssessment"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <TextView
+                    android:id="@+id/tvMentalHealthErrorMessage"
+                    style="@style/TextStyle_Error_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardPregnancyHolder"
+        style="@style/CardView_Style"
+        android:layout_width="@dimen/_0dp"
+        android:layout_marginBottom="@dimen/_6sdp"
+        android:minWidth="@dimen/_540sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/cardMentalHealthHolder"
+        app:layout_constraintTop_toTopOf="@id/cardMentalHealthHolder"
+        app:layout_constraintWidth_percent="0.5">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewPregnancyBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvPregnancyTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvPregnancyTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/pregnancy"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewPregnancyBG"
+                app:layout_constraintStart_toStartOf="@id/viewPregnancyBG"
+                app:layout_constraintTop_toTopOf="@id/viewPregnancyBG" />
+
+            <LinearLayout
+                android:id="@+id/llPregnancyRoot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintTop_toBottomOf="@+id/viewPregnancyBG">
+
+                <TextView
+                    android:id="@+id/tvPregnancyLabel"
+                    style="@style/Form_Label_Style"
+                    android:text="@string/pregnancy_with_hashtrick"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <RadioGroup
+                    android:id="@+id/rgPregnancy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvHypertensionLabel">
+
+                    <RadioButton
+                        android:id="@+id/rbPregnancyNa"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/not_pregnant" />
+
+
+                    <RadioButton
+                        android:id="@+id/rbPregnancy"
+                        style="@style/RadioButton_General"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/pregnant" />
+
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/tvPregnancyErrorMessage"
+                    style="@style/TextStyle_Error_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardCurrentMedicationDetailsHolder"
+        style="@style/CardView_Style"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardMentalHealthHolder">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_6sdp"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewCurrentMedicationDetailsBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvCurrentMedicationDetailsTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvCurrentMedicationDetailsTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/current_medication_details"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewCurrentMedicationDetailsBG"
+                app:layout_constraintStart_toStartOf="@id/viewCurrentMedicationDetailsBG"
+                app:layout_constraintTop_toTopOf="@id/viewCurrentMedicationDetailsBG" />
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/currentMedicationTags"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_54sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/viewCurrentMedicationDetailsBG" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/llCurrentMedications"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/_16sdp"
+                android:layout_marginStart="@dimen/_24sdp"
+                android:layout_marginBottom="@dimen/_16sdp"
+                android:orientation="vertical"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/currentMedicationTags"
+                app:layout_constraintWidth_percent="0.45">
+
+                <TextView
+                    android:id="@+id/tvCurrentMedicationsTitle"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/_10sdp"
+                    android:text="@string/adhering_to_current_medications" />
+
+                <RadioGroup
+                    android:id="@+id/rgCurrentMedications"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvCurrentMedicationsTitle">
+
+                    <RadioButton
+                        android:id="@+id/rbCurrentMedicationYes"
+                        style="@style/RadioButton_General"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/yes"
+                        android:textColor="@color/enabled_disbled_color"
+                        android:textSize="@dimen/_14ssp" />
+
+                    <RadioButton
+                        android:id="@+id/rbCurrentMedicationNo"
+                        style="@style/RadioButton_General"
+                        android:layout_marginStart="@dimen/_20sdp"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/no"
+                        android:textColor="@color/enabled_disbled_color"
+                        android:textSize="@dimen/_14ssp" />
+
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/tvErrorCurrentMedications"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:textColor="@color/a_red_error"
+                    android:textSize="@dimen/_12ssp"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/rgCurrentMedications" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/llAllergiesToDrugs"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/_16sdp"
+                android:layout_marginStart="@dimen/_24sdp"
+                android:orientation="vertical"
+                app:layout_constraintStart_toEndOf="@id/llCurrentMedications"
+                app:layout_constraintTop_toBottomOf="@+id/currentMedicationTags"
+                app:layout_constraintWidth_percent="0.45">
+
+                <TextView
+                    android:id="@+id/tvAllergiesToDrugsTitle"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/_10sdp"
+                    android:text="@string/allergies_to_drugs" />
+
+                <RadioGroup
+                    android:id="@+id/rgAllergiesToDrugs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvAllergiesToDrugsTitle">
+
+                    <RadioButton
+                        android:id="@+id/rbAllergiesToDrugsYes"
+                        style="@style/RadioButton_General"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/yes"
+                        android:textColor="@color/enabled_disbled_color"
+                        android:textSize="@dimen/_14ssp" />
+
+                    <RadioButton
+                        android:id="@+id/rbAllergiesToDrugsNo"
+                        style="@style/RadioButton_General"
+                        android:layout_marginStart="@dimen/_20sdp"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/no"
+                        android:textColor="@color/enabled_disbled_color"
+                        android:textSize="@dimen/_14ssp" />
+
+                </RadioGroup>
+
+                <TextView
+                    android:id="@+id/tvErrorAllergiesToDrugs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:textColor="@color/a_red_error"
+                    android:textSize="@dimen/_12ssp"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/rgAllergiesToDrugs" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardComorbiditiesHolder"
+        style="@style/CardView_Style"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardCurrentMedicationDetailsHolder">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewComorbiditiesBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvComorbiditiesTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvComorbiditiesTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/comorbidities"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewComorbiditiesBG"
+                app:layout_constraintStart_toStartOf="@id/viewComorbiditiesBG"
+                app:layout_constraintTop_toTopOf="@id/viewComorbiditiesBG" />
+
+            <LinearLayout
+                android:id="@+id/llComorbiditiesRoot"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_200sdp"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintTop_toBottomOf="@+id/viewComorbiditiesBG">
+
+            </LinearLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardComplicationsHolder"
+        style="@style/CardView_Style"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardComorbiditiesHolder">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewComplicationsBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvComplicationsTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvComplicationsTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/complications"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewComplicationsBG"
+                app:layout_constraintStart_toStartOf="@id/viewComplicationsBG"
+                app:layout_constraintTop_toTopOf="@id/viewComplicationsBG" />
+
+            <LinearLayout
+                android:id="@+id/llComplicationsRoot"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_144sdp"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/_8sdp"
+                android:paddingVertical="@dimen/_12sdp"
+                app:layout_constraintTop_toBottomOf="@+id/viewComplicationsBG">
+
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardLifeStyleHolder"
+        style="@style/CardView_Style"
+        android:layout_marginVertical="@dimen/_6sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardComplicationsHolder">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/viewLifeStyleBG"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@id/tvLifeStyleTitle"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvLifeStyleTitle"
+                style="@style/Form_Header_Style"
+                android:layout_width="@dimen/_0dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_10sdp"
+                android:text="@string/lifestyle_management"
+                android:textSize="@dimen/_16ssp"
+                app:layout_constraintEnd_toEndOf="@id/viewLifeStyleBG"
+                app:layout_constraintStart_toStartOf="@id/viewLifeStyleBG"
+                app:layout_constraintTop_toTopOf="@id/viewLifeStyleBG" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/cigarettes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_22sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvLifeStyleTitle">
+
+                <TextView
+                    android:id="@+id/tvCigaretteQuestion"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:layout_marginBottom="@dimen/_0dp"
+                    android:text="@string/lifestyle_question_cigarettes"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <LinearLayout
+                    android:id="@+id/oldCigaretteCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_9sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvCigaretteQuestion">
+
+                    <TextView
+                        android:id="@+id/btnCigaretteNo"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/left_mh_view_selector"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/no" />
+
+                    <TextView
+                        android:id="@+id/btnCigaretteYesInPast"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/yes_in_past" />
+
+                    <TextView
+                        android:id="@+id/btnCigaretteYes"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/yes" />
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/alcohol"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_22sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/cigarettes">
+
+                <TextView
+                    android:id="@+id/tvAlcoholQuestion"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:layout_marginBottom="@dimen/_0dp"
+                    android:text="@string/lifestyle_question_alcohol"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <LinearLayout
+                    android:id="@+id/oldCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_9sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvAlcoholQuestion">
+
+                    <TextView
+                        android:id="@+id/btnAlcoholNo"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/left_mh_view_selector"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/no" />
+
+                    <TextView
+                        android:id="@+id/btnAlcoholYesInPast"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/yes_in_past" />
+
+                    <TextView
+                        android:id="@+id/btnAlcoholYes"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/yes" />
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/diet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_22sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/alcohol">
+
+                <TextView
+                    android:id="@+id/tvDietQuestion"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:layout_marginBottom="@dimen/_0dp"
+                    android:text="@string/lifestyle_question_diet"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <LinearLayout
+                    android:id="@+id/oldDietCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_9sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvDietQuestion">
+
+                    <TextView
+                        android:id="@+id/btnDietHealthy"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/left_mh_view_selector"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/healthy" />
+
+                    <TextView
+                        android:id="@+id/btnDietTypical"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/typical" />
+
+                    <TextView
+                        android:id="@+id/btnDietUnhealthy"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/unhealthy" />
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/dietComments"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_22sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/diet">
+
+                <TextView
+                    android:id="@+id/tvDietCommentsQuestion"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:layout_marginBottom="@dimen/_0dp"
+                    android:text="@string/lifestyle_question_diet_comments"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etUserInput"
+                    style="@style/Form_Input_Style_BG"
+                    android:layout_marginVertical="@dimen/_8sdp"
+                    android:layout_marginEnd="@dimen/_8sdp"
+                    android:layout_toStartOf="@id/dietComments"
+                    android:padding="@dimen/_8sdp"
+                    app:layout_constraintTop_toBottomOf="@id/tvDietCommentsQuestion" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_22sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/dietComments">
+
+                <TextView
+                    android:id="@+id/tvExercisingQuestion"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:layout_marginBottom="@dimen/_0dp"
+                    android:text="@string/lifestyle_question_diet_exercising"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <LinearLayout
+                    android:id="@+id/oldExercisingCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_9sdp"
+                    android:orientation="horizontal"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvExercisingQuestion">
+
+                    <TextView
+                        android:id="@+id/btnLessThanOne"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@drawable/left_mh_view_selector"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/less_than_one" />
+
+                    <TextView
+                        android:id="@+id/btnOneToThree"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/one_to_three" />
+
+                    <TextView
+                        android:id="@+id/btnFourToNine"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/four_to_nine" />
+
+                    <TextView
+                        android:id="@+id/btnTenToFifteen"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/ten_to_fifteen" />
+
+                    <TextView
+                        android:id="@+id/btnLessThanFifteen"
+                        style="@style/Form_MH_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_10sdp"
+                        android:text="@string/less_than_fifteen" />
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

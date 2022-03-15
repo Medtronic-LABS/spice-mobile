@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
@@ -8,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivitySearchPatientBinding
 import com.mdtlabs.ncd.network.resource.Resource
@@ -18,7 +20,7 @@ import com.mdtlabs.ncd.ui.enrollment.viewmodel.PatientListViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class SearchPatientActivity : BaseActivity(), View.OnClickListener {
+class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelectionListener {
 
     private val spContext: Context = this
 
@@ -46,8 +48,8 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
         binding.btnSearch.setOnClickListener(this)
 
         //Patient list adapter
-        patientsListAdapter = PatientsListAdapter()
-        binding.rvPatientsList?.apply {
+        patientsListAdapter = PatientsListAdapter(this)
+        binding.rvPatientsList.apply {
             layoutManager = LinearLayoutManager(spContext)
             adapter = patientsListAdapter
         }
@@ -66,13 +68,13 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
         assessmentViewModel.patientIdDetails.observe(this) { resourceData ->
             when (resourceData.state) {
                 ResourceState.LOADING -> {
-                    binding.pbSearchPatient?.visibility = View.VISIBLE
+                    binding.pbSearchPatient.visibility = View.VISIBLE
                 }
                 ResourceState.ERROR -> {
-                    binding.pbSearchPatient?.visibility = View.GONE
+                    binding.pbSearchPatient.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
-                    binding.pbSearchPatient?.visibility = View.GONE
+                    binding.pbSearchPatient.visibility = View.GONE
                     searchPatientResp(resourceData)
                 }
             }
@@ -80,7 +82,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
 
         //Total Patients
         patientListViewModel.totalPatientCount.observe(this) {
-            binding.tvTotalPatients?.apply {
+            binding.tvTotalPatients.apply {
                 totalPatientsFound = it
                 text = "$totalPatientsFound Patient(s) Found"
             }
@@ -90,17 +92,16 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
     private fun searchPatientResp(resourceData: Resource<SearchResponse>?) {
         resourceData?.data?.let { searchResponse ->
             if (searchResponse.message.isNullOrEmpty()) {
-                with(binding) {
-                    tvCardPatientName?.text =
-                        searchResponse.first_name + " " + searchResponse.last_name
-                    tvCardNationalID?.text = searchResponse.national_id
-                    tvCardPatientID?.text = searchResponse._id
-                    tvCardCvdRisk?.text = ""
-                    tvCardDiagnosis?.text = "HTN, DMT2 (Provisional)"
+                with(binding.includePatientItem) {
+                    tvCardPatientName.text = searchResponse.first_name + " " + searchResponse.last_name
+                    tvCardNationalID.text = searchResponse.national_id
+                    tvCardPatientID.text = searchResponse._id
+                    tvCardCvdRisk.text = ""
+                    tvCardDiagnosis.text = "HTN, DMT2 (Provisional)"
                 }
                 showSearchPatientList(true)
             } else {
-                binding.tvNoPatientsFound?.text = searchResponse.message
+                binding.tvNoPatientsFound.text = searchResponse.message
                 showSearchPatientList(null)
             }
         }
@@ -109,21 +110,17 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
     private fun showSearchPatientList(isSearchPatientList: Boolean?) {
         if (isSearchPatientList == null) {
             with(binding) {
-                tvNoPatientsFound?.visibility = View.VISIBLE
-                rvPatientsList?.visibility = View.GONE
-                clSearchPatient?.visibility = View.GONE
-                tvTotalPatients?.text = "No Patient Found"
+                tvNoPatientsFound.visibility = View.VISIBLE
+                rvPatientsList.visibility = View.GONE
+                clSearchPatient.visibility = View.GONE
+                tvTotalPatients.text = "No Patient Found"
             }
         } else {
             with(binding) {
-                tvNoPatientsFound?.visibility = View.GONE
-                rvPatientsList?.visibility =
-                    if (isSearchPatientList) View.GONE else View.VISIBLE
-                clSearchPatient?.visibility =
-                    if (isSearchPatientList) View.VISIBLE else View.GONE
-
-                tvTotalPatients?.text =
-                    if (isSearchPatientList) "1 Patient Found" else "$totalPatientsFound Patient(s) Found"
+                tvNoPatientsFound.visibility = View.GONE
+                rvPatientsList.visibility = if (isSearchPatientList) View.GONE else View.VISIBLE
+                clSearchPatient.visibility = if (isSearchPatientList) View.VISIBLE else View.GONE
+                tvTotalPatients.text = if (isSearchPatientList) "1 Patient Found" else "$totalPatientsFound Patient(s) Found"
             }
         }
     }
@@ -139,8 +136,18 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener {
             }
         }
     }
+
+    override fun onSelectedPatient(item: SearchResponse) {
+        val intent = Intent(this, MedicalReviewBaseActivity::class.java)
+        intent.putExtra(IntentConstants.IntentPatientID, item._id)
+        startActivity(intent)
+    }
 }
 
 interface GetPatientsCount {
     fun patientsCount(count: String)
+}
+
+interface PatientSelectionListener {
+    fun onSelectedPatient(item: SearchResponse)
 }

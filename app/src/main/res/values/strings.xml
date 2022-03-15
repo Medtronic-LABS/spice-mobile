@@ -246,8 +246,6 @@
     <string name="search_patient">Search Patient</string>
     <string name="search">Search</string>
     <string name="patient_id">Patient ID</string>
-    <string name="cvd_risk">CVD Risk</string>
-    <string name="initial_counter">Initial Encounter</string>
     <string name="assessment_date">Assessment Date</string>
     <string name="systolic_diastolic">Systolic / Diastolic (mmHg)</string>
     <string name="add_new_reading">Add New Reading</string>
@@ -257,6 +255,30 @@
     <string name="glucose_ogtt">OGTT (mmol/L)</string>
     <string name="patient_already_enrolled">The patient is already enrolled</string>
     <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
+    <string name="initial_counter">Initial Encounter</string>
+    <string name="enrollment_date">Enrolment Date :</string>
+    <string name="program_id_medical_review">Program ID</string>
+    <string name="national_id_medical_review">National ID</string>
+    <string name="contact_number">Contact Number</string>
+    <string name="last_assessment">Last assessment</string>
+    <string name="cvd_risk">CVD Risk</string>
+    <string name="view_detail">View Detail</string>
+    <string name="prescription">Prescription</string>
+    <string name="nutrition">Nutrition</string>
+    <string name="n_a">N/A</string>
+    <string name="new_patient">New Patient</string>
+    <string name="known_patient">Known Patient</string>
+    <string name="diabetes_with_hashtrick">Diabetes*</string>
+    <string name="hypertension_with_hashtrick">Hypertension*</string>
+    <string name="hypertension">Hypertension</string>
+    <string name="mental_health">Mental Health</string>
+    <string name="recommended_assessment">Recomended Assessment*</string>
+    <string name="start_assessment">Start Assessment</string>
+    <string name="pregnancy">Pregnancy</string>
+    <string name="pregnancy_with_hashtrick">Pregnant*</string>
+    <string name="not_pregnant">Not Pregnant</string>
+    <string name="pregnant">Pregnant</string>
+
     <string name="provisional_text">(Provisional)</string>
     <string name="session_expired">Session Expired!. Please login again.</string>
     <string name="change_facility">Change Facility</string>
@@ -289,8 +311,28 @@
     <string name="prescribed_medicine">Prescribed Medicine</string>
     <string name="next_follow_up">Next Follow Up</string>
     <string name="no_internet_error">Please check your internet connectivity.</string>
+    <string name="current_medication_details">Current Medication Details</string>
+    <string name="adhering_to_current_medications">Adhering to current medications?*</string>
+    <string name="allergies_to_drugs">Any known allergies to drugs?*</string>
+    <string name="comorbidities">Comorbidities</string>
+    <string name="complications">Complications</string>
+    <string name="lifestyle_management">Lifestyle Management</string>
+    <string name="lifestyle_question_cigarettes">Have you ever smoked cigarettes or used other tobacco products?*</string>
+    <string name="lifestyle_question_alcohol">Have you ever consumed alcohol?*</string>
+    <string name="lifestyle_question_diet">How would you describe your diet and nutrition?*</string>
+    <string name="lifestyle_question_diet_comments">Comments on diet and nutrition*</string>
+    <string name="lifestyle_question_diet_exercising">About how many hours per week do you spend doing physical labor, walking, and/or exercising?*</string>
+    <string name="yes_in_past">Yes, In the past</string>
+    <string name="unhealthy">Unhealthy</string>
+    <string name="typical">Typical</string>
+    <string name="healthy">Healthy</string>
+    <string name="less_than_one">1</string>
+    <string name="one_to_three">1-3</string>
+    <string name="four_to_nine">4-9</string>
+    <string name="ten_to_fifteen">4-15</string>
+    <string name="less_than_fifteen">15</string>
 
-<!--    diagnosis confirmation-->
+    <!-- diagnosis confirmation-->
     <string name="select_diagnosis_found">Select diagnosis found on the patient</string>
     <string name="refer">Refer</string>
     <string name="referred_for">Referred for</string>
