@@ -46,7 +46,6 @@ import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.RoleConstant
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.DecimalFormat
-import java.util.*
 import javax.inject.Inject
 
 
@@ -197,6 +196,15 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             map = HashMap<String, Any>()
             if (selectedModel.parent_compliance_id == null) {
                 viewModel.complianceMap!!.clear()
+            } else {
+                val newList = ArrayList<HashMap<String, Any>>()
+                viewModel.complianceMap!!.forEach { map ->
+                    if (map.containsKey(DefinedParams.compliance_id) && map[DefinedParams.compliance_id] == selectedModel.parent_compliance_id) {
+                        newList.add(map)
+                    }
+                }
+                viewModel.complianceMap!!.clear()
+                viewModel.complianceMap!!.addAll(newList)
             }
             if (selectedModel.is_child_exists) {
                 map[DefinedParams.is_child_exists] = true
@@ -482,7 +490,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    loadFormDataToScreen(resourceState.data,View.GONE)
                 }
             }
         }
@@ -634,7 +641,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
         binding.gender.tvKey.text = getString(R.string.gender)
         screeningDetailsModel.gender?.let {
-            binding.gender.tvValue.text = it
+            binding.gender.tvValue.text = it.replaceFirstChar(Char::titlecase)
             viewModel.bioDataMap!![DefinedParams.Gender] = it
         }
 

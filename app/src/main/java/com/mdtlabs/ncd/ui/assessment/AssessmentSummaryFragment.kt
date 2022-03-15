@@ -98,7 +98,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.gender),
-                                gender
+                                gender.replaceFirstChar(Char::titlecase)
                             )
                         )
                         addView(
@@ -144,7 +144,10 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 getString(R.string.cvd_risk_level),
                                 "${df.format(cvd_risk_score)} - $cvd_risk_level",
                                 applyBoldStyle = true,
-                                textColor = CommonUtils.cvdRiskColorCode(cvd_risk_score, requireContext())
+                                textColor = CommonUtils.cvdRiskColorCode(
+                                    cvd_risk_score,
+                                    requireContext()
+                                )
                             )
                         )
                         addView(
@@ -214,11 +217,18 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         val resultString = StringBuilder()
         list.forEachIndexed { index, medicalComplianceResponse ->
             resultString.append(medicalComplianceResponse.name)
-            if (medicalComplianceResponse.other_compliance != null) {
+            if (index == 0) {
+                resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.empty_space))
+            }
+            if (medicalComplianceResponse.other_compliance != null) {
+                resultString.append(getString(R.string.empty_space))
+                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.empty_space))
                 resultString.append(medicalComplianceResponse.other_compliance)
             }
-            if (index != list.size - 1) {
+            if (index > 0 && index < list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
             }
             resultString.append(getString(R.string.empty_space))
@@ -231,14 +241,18 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         list.forEachIndexed { index, symptomResponse ->
             resultString.append(symptomResponse.name)
             if (symptomResponse.other_symptom != null) {
+                resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.empty_space))
                 resultString.append(symptomResponse.other_symptom)
             } else if (symptomResponse.name.startsWith(
                     "No Symptom",
                     true
                 ) && symptomResponse.type != null
             ) {
+                resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.empty_space))
                 resultString.append(symptomResponse.type)
             }
             if (index != list.size - 1) {
