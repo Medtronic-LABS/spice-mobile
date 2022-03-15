@@ -124,4 +124,42 @@ interface MetaDataDAO {
 
     @Query("DELETE FROM Program")
     suspend fun deleteProgramList()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>)
+
+    @Query("DELETE FROM comorbidity")
+    suspend fun deleteComorbidity()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveCurrentMedication(list: ArrayList<CurrentMedicationEntity>)
+
+    @Query("DELETE FROM current_medication")
+    suspend fun deleteCurrentMedication()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveComplication(list: ArrayList<ComplicationEntity>)
+
+    @Query("DELETE FROM complication")
+    suspend fun deleteComplication()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun savePhysicalExamination(list: ArrayList<PhysicalExaminationEntity>)
+
+    @Query("DELETE FROM physical_examination")
+    suspend fun deletePhysicalExamination()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveLifeStyle(list: ArrayList<LifestyleEntity>)
+
+    @Query("DELETE FROM lifestyle")
+    suspend fun deleteLifeStyle()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveComplaints(list: ArrayList<ComplaintsEntity>)
+
+    @Query("DELETE FROM complaints")
+    suspend fun deleteComplaints()
+
+
 }

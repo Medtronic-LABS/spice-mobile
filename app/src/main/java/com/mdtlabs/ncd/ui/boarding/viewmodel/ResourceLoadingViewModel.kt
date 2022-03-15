@@ -9,6 +9,7 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.MedicalReviewStaticResponse
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -28,6 +29,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
     private val translationComplete = MutableLiveData<Boolean>()
 
     val metaDataComplete = MutableLiveData<Resource<Boolean>>()
+    val medicalReviewStaticDataResponse = MutableLiveData<Resource<MedicalReviewStaticResponse>>()
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
 
@@ -35,7 +37,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
         getMetaDataInformation()
     }
 
-    private fun getMetaDataInformation() {
+    fun getMetaDataInformation() {
         viewModelScope.launch(Dispatchers.IO) {
             metaDataComplete.postLoading()
             try {
@@ -271,4 +273,37 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
             }
         }
     }
+
+    fun getMedicalReviewStaticData() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val response = onBoardingRepo.getMedicalReviewStaticData()
+                if (response.isSuccessful) {
+                    val data = response.body()
+                    data?.let { medicalReviewStaticData ->
+                        onBoardingRepo.deleteComorbidity()
+                        onBoardingRepo.saveComorbidity(medicalReviewStaticData.comorbidity)
+                        onBoardingRepo.deleteCurrentMedication()
+                        onBoardingRepo.saveCurrentMedication(medicalReviewStaticData.current_medication)
+                        onBoardingRepo.deleteComplication()
+                        onBoardingRepo.saveComplication(medicalReviewStaticData.complication)
+                        onBoardingRepo.deletePhysicalExamination()
+                        onBoardingRepo.savePhysicalExamination(medicalReviewStaticData.physical_examination)
+                        onBoardingRepo.deleteCompliants()
+                        onBoardingRepo.saveCompliants(medicalReviewStaticData.complaints)
+                        onBoardingRepo.deleteLifeStyle()
+                        onBoardingRepo.saveLifeStyle(medicalReviewStaticData.lifestyle)
+                        medicalReviewStaticDataResponse.postSuccess(response.body())
+                    } ?: kotlin.run {
+                        medicalReviewStaticDataResponse.postSuccess(response.body())
+                    }
+                } else {
+                    medicalReviewStaticDataResponse.postError()
+                }
+            } catch (e: Exception) {
+                medicalReviewStaticDataResponse.postError()
+            }
+        }
+    }
+
 }

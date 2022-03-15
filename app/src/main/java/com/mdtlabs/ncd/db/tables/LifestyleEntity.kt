@@ -1,0 +1,15 @@
+package com.mdtlabs.ncd.db.tables
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "lifestyle")
+data class LifestyleEntity(
+    @PrimaryKey
+    val _id: String,
+    val display_order: Int,
+    val lifestyle: String,
+    val lifestyle_answer: ArrayList<String>,
+    val is_answer_dependent: Boolean,
+    val lifestyle_type: String
+)

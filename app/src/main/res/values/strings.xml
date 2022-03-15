@@ -347,5 +347,6 @@
     <string name="notes_by_clinician">Notes by Clinician</string>
     <string name="view">View</string>
     <string name="not_yet_done">Not yet done</string>
+    <string name="Retry">Retry</string>
 
 </resources>

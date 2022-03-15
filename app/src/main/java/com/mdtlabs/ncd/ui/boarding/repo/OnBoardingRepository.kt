@@ -161,4 +161,39 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteProgramList(){
         roomHelper.deleteProgramList()
     }
+
+    suspend fun getMedicalReviewStaticData() = apiHelper.getMedicalReviewStaticData()
+
+    suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>) =
+        roomHelper.saveComorbidity(list)
+
+    suspend fun deleteComorbidity() = roomHelper.deleteComorbidity()
+
+    suspend fun saveCurrentMedication(list: ArrayList<CurrentMedicationEntity>) =
+        roomHelper.saveCurrentMedication(list)
+
+    suspend fun deleteCurrentMedication() = roomHelper.deleteCurrentMedication()
+
+    suspend fun saveComplication(list: ArrayList<ComplicationEntity>) =
+        roomHelper.saveComplication(list)
+
+    suspend fun deleteComplication() = roomHelper.deleteComplication()
+
+    suspend fun savePhysicalExamination(list: ArrayList<PhysicalExaminationEntity>) =
+        roomHelper.savePhysicalExamination(list)
+
+    suspend fun deletePhysicalExamination() = roomHelper.deletePhysicalExamination()
+
+    suspend fun saveLifeStyle(list: ArrayList<LifestyleEntity>) =
+        roomHelper.saveLifeStyle(list)
+
+    suspend fun deleteLifeStyle() = roomHelper.deleteLifeStyle()
+
+    suspend fun saveCompliants(list: ArrayList<ComplaintsEntity>) =
+        roomHelper.saveCompliants(list = list)
+
+    suspend fun deleteCompliants() = roomHelper.deleteCompliants()
+
+    suspend fun getUnSyncedDataCount() = roomHelper.getUnSyncedDataCount()
+
 }

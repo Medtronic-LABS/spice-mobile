@@ -1,0 +1,12 @@
+package com.mdtlabs.ncd.data.model
+
+import com.mdtlabs.ncd.db.tables.*
+
+data class MedicalReviewStaticResponse(
+    val comorbidity: ArrayList<ComorbidityEntity>,
+    val complication: ArrayList<ComplicationEntity>,
+    val current_medication: ArrayList<CurrentMedicationEntity>,
+    val physical_examination: ArrayList<PhysicalExaminationEntity>,
+    val lifestyle: ArrayList<LifestyleEntity>,
+    val complaints: ArrayList<ComplaintsEntity>
+)

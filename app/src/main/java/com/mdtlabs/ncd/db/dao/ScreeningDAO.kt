@@ -54,4 +54,7 @@ interface ScreeningDAO {
 
     @Query("SELECT * FROM ScreeningEntity where id=:id")
     suspend fun getScreeningRecordById(id: Long): ScreeningEntity
+
+    @Query("SELECT COUNT(screeningDetails) FROM screeningentity WHERE uploadStatus=0")
+    suspend fun getUnSyncedDataCount(): Long
 }

@@ -58,4 +58,19 @@ interface RoomHelper {
     suspend fun getProgramList(): Any
     suspend fun getProgramList(selectedParent: String): Any
     suspend fun deleteProgramList()
+    suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>)
+    suspend fun deleteComorbidity()
+    suspend fun saveCurrentMedication(list: ArrayList<CurrentMedicationEntity>)
+    suspend fun deleteCurrentMedication()
+    suspend fun saveComplication(list: ArrayList<ComplicationEntity>)
+    suspend fun deleteComplication()
+    suspend fun savePhysicalExamination(list: ArrayList<PhysicalExaminationEntity>)
+    suspend fun deletePhysicalExamination()
+    suspend fun saveLifeStyle(list: ArrayList<LifestyleEntity>)
+    suspend fun deleteLifeStyle()
+    suspend fun saveCompliants(list: ArrayList<ComplaintsEntity>)
+    suspend fun deleteCompliants()
+    suspend fun getUnSyncedDataCount(): Long
+
+
 }

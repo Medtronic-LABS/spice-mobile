@@ -19,5 +19,18 @@
         app:lottie_loop="true"
         app:lottie_rawRes="@raw/loader_downloading" />
 
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/actionButton"
+        style="@style/Button_Style"
+        android:layout_marginTop="@dimen/_50sdp"
+        android:minWidth="@dimen/_200sdp"
+        android:paddingHorizontal="@dimen/_20sdp"
+        android:paddingVertical="@dimen/_10sdp"
+        android:text="@string/Retry"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/animationView" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

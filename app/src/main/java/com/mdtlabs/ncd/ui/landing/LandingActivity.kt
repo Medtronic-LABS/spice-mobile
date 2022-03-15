@@ -122,6 +122,13 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
                 }
             }
         }
+
+        viewModel.dataCount.observe(this) { count ->
+            if (count > 1) {
+                callSyncService()
+            }
+        }
+
     }
 
     private fun redirectToLogin() {
@@ -232,7 +239,11 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
 
     override fun onResume() {
         super.onResume()
-        callSyncService()
+        checkOfflineDataAvailability()
+    }
+
+    private fun checkOfflineDataAvailability() {
+        viewModel.checkOfflineDataCount()
     }
 
     private fun callSyncService() {

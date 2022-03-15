@@ -27,7 +27,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     val siteStoredLiveData = MutableLiveData<Boolean>()
     val menuList = MutableLiveData<Resource<List<MenuEntity>>>()
     val userLogout = MutableLiveData<Resource<LogoutResponse>>()
-
+    val dataCount = MutableLiveData<Long>()
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -83,4 +83,11 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
             }
         }
     }
+
+    fun checkOfflineDataCount() {
+        viewModelScope.launch(Dispatchers.IO) {
+            dataCount.postValue(onBoardingRepo.getUnSyncedDataCount())
+        }
+    }
+
 }

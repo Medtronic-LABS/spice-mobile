@@ -233,4 +233,55 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun deleteProgramList() {
         metaDataDAO.deleteProgramList()
     }
+
+    override suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>) {
+        metaDataDAO.saveComorbidity(list)
+    }
+
+    override suspend fun deleteComorbidity() {
+        metaDataDAO.deleteComorbidity()
+    }
+
+    override suspend fun saveCurrentMedication(list: ArrayList<CurrentMedicationEntity>) {
+        metaDataDAO.saveCurrentMedication(list)
+    }
+
+    override suspend fun deleteCurrentMedication() {
+        metaDataDAO.deleteCurrentMedication()
+    }
+
+    override suspend fun saveComplication(list: ArrayList<ComplicationEntity>) {
+        metaDataDAO.saveComplication(list)
+    }
+
+    override suspend fun deleteComplication() {
+        metaDataDAO.deleteComplication()
+    }
+
+    override suspend fun savePhysicalExamination(list: ArrayList<PhysicalExaminationEntity>) {
+        metaDataDAO.savePhysicalExamination(list)
+    }
+
+    override suspend fun deletePhysicalExamination() {
+        metaDataDAO.deletePhysicalExamination()
+    }
+
+    override suspend fun saveLifeStyle(list: ArrayList<LifestyleEntity>) {
+        metaDataDAO.saveLifeStyle(list)
+    }
+
+    override suspend fun deleteLifeStyle() {
+        metaDataDAO.deleteLifeStyle()
+    }
+
+    override suspend fun saveCompliants(list: ArrayList<ComplaintsEntity>) {
+        metaDataDAO.saveComplaints(list)
+    }
+
+    override suspend fun deleteCompliants() {
+        metaDataDAO.deleteComplaints()
+    }
+
+    override suspend fun getUnSyncedDataCount() = screeningDAO.getUnSyncedDataCount()
+
 }

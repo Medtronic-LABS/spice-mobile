@@ -2,12 +2,15 @@ package com.mdtlabs.ncd.ui.boarding
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityResourceLoadingScreenBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.RoleConstant
 import com.mdtlabs.ncd.ui.boarding.listener.SiteSelectionListener
 import com.mdtlabs.ncd.ui.boarding.viewmodel.ResourceLoadingViewModel
 import com.mdtlabs.ncd.ui.landing.LandingActivity
@@ -27,6 +30,13 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         binding = ActivityResourceLoadingScreenBinding.inflate(layoutInflater)
         setMainContentView(binding.root)
         attachObserver()
+        setViewListener()
+    }
+
+    private fun setViewListener() {
+        binding.actionButton.setOnClickListener {
+            viewModel.getMetaDataInformation()
+        }
     }
 
     private fun attachObserver() {
@@ -38,6 +48,21 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                     viewModel.getSiteList(true)
                 }
                 ResourceState.ERROR -> {
+                    binding.actionButton.visibility = View.VISIBLE
+                }
+            }
+        }
+
+        viewModel.medicalReviewStaticDataResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+
+                }
+                ResourceState.SUCCESS -> {
+                    showDashBoard()
+                }
+                ResourceState.ERROR -> {
+                    binding.actionButton.visibility = View.VISIBLE
                 }
             }
         }
@@ -62,7 +87,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                     }
                 }
                 ResourceState.ERROR -> {
-
+                    binding.actionButton.visibility = View.VISIBLE
                 }
             }
         }
@@ -70,11 +95,26 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         viewModel.siteStoredLiveData.observe(this) { status ->
             if (status) {
                 chooseSiteDialogueFragment?.dismiss()
-                showDashBoard()
+                if (hasProviderRole()) {
+                    viewModel.getMedicalReviewStaticData()
+                } else {
+                    showDashBoard()
+                }
             } else {
                 showSiteError()
             }
         }
+    }
+
+    private fun hasProviderRole(): Boolean {
+        val list = viewModel.siteListLiveData.value?.data
+        if (list != null && list.isNotEmpty()) {
+            val filteredList = list.filter { it.role == RoleConstant.PROVIDER }
+            if (filteredList.isNotEmpty()) {
+                return true
+            }
+        }
+        return false
     }
 
     private fun handleSiteList(siteList: List<SiteEntity>) {

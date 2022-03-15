@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.mdtlabs.ncd.db.dao.LanguageDAO
@@ -31,9 +32,16 @@ import net.sqlcipher.database.SupportFactory
         MentalHealthEntity::class,
         ProgramEntity::class,
         SymptomEntity::class,
-        MedicalComplianceEntity::class
+        MedicalComplianceEntity::class,
+        ComorbidityEntity::class,
+        ComplicationEntity::class,
+        ComplaintsEntity::class,
+        PhysicalExaminationEntity::class,
+        LifestyleEntity::class,
+        CurrentMedicationEntity::class
     ], version = 1
 )
+@TypeConverters(Converters::class)
 abstract class NCDMergerDatabase : RoomDatabase() {
 
     abstract fun languageDao(): LanguageDAO

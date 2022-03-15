@@ -58,4 +58,8 @@ interface ApiService {
 
     @POST("patient/list")
     suspend fun patientList(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
+
+    @POST("/get-medical-review-static-data")
+    suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
+
 }
