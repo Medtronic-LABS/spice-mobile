@@ -353,5 +353,7 @@
 
     <string name="date_of_prescription">Date of Prescription</string>
     <string name="medication_prescribed">Medication Prescribed :</string>
+    <string name="date_of_referral">Date of Referral</string>
+    <string name="investigations_referred">Investigations Referred :</string>
     <string name="mental_health_submitted_successfully">%1$s Mental health assessment submitted successfully.</string>
 </resources>
