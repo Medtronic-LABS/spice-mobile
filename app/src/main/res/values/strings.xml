@@ -272,6 +272,7 @@
     <string name="hypertension_with_hashtrick">Hypertension*</string>
     <string name="hypertension">Hypertension</string>
     <string name="mental_health">Mental Health</string>
+    <string name="mental_health_title">Over the last 2 weeks, how often have you been bothered by the following problems?</string>
     <string name="recommended_assessment">Recomended Assessment*</string>
     <string name="start_assessment">Start Assessment</string>
     <string name="pregnancy">Pregnancy</string>

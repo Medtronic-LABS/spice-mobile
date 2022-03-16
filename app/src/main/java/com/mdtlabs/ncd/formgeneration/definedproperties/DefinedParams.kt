@@ -132,6 +132,8 @@ object DefinedParams {
     const val Glucose_Date_Time = "glucose_date_time"
     const val Is_Regular_Smoker = "is_regular_smoker"
     const val PHQ4_Mental_Health = "phq4_mental_health"
+    const val PHQ9_Mental_Health = "phq9_mental_health"
+    const val Health_Text = "health_text"
     const val PHQ4 = "PHQ4"
     const val PHQ9 = "PHQ9"
     const val DOB_Details = "dob_details"
