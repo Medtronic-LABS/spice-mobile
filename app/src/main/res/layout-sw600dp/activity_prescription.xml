@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/search_background"
+        android:paddingHorizontal="@dimen/_15sdp"
+        android:paddingVertical="@dimen/_15sdp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatAutoCompleteTextView
+            android:id="@+id/etPrescriptionSearch"
+            style="@style/Form_Input_Style"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:background="@drawable/et_background"
+            android:drawableStart="@drawable/ic_search_patient"
+            android:drawablePadding="@dimen/_8sdp"
+            android:hint="@string/medication_search_hint"
+            android:imeOptions="actionDone"
+            android:inputType="text"
+            android:maxLines="1"
+            android:padding="@dimen/_12sdp"
+            android:singleLine="true"
+            app:layout_constraintBottom_toBottomOf="@id/btnAddMedicine"
+            app:layout_constraintEnd_toStartOf="@+id/btnAddMedicine"
+            app:layout_constraintHorizontal_weight="7"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/btnAddMedicine" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAddMedicine"
+            style="@style/Button_Style"
+            android:layout_width="0dp"
+            android:layout_marginStart="@dimen/_5sdp"
+            android:background="@drawable/button_selector_cobalt"
+            android:enabled="false"
+            android:text="@string/add_medicine"
+            app:layout_constraintBottom_toBottomOf="@id/etPrescriptionSearch"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_weight="3" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clMedication"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/clFooter"
+        app:layout_constraintTop_toBottomOf="@id/clSearch">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/_15sdp"
+            app:cardCornerRadius="@dimen/_8sdp"
+            app:cardElevation="@dimen/_4sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/_10sdp"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <TextView
+                        android:id="@+id/tvMedicationName"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:text="@string/medication_name"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/etDosage"
+                        app:layout_constraintHorizontal_weight="0.2"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/etDosage"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:gravity="end"
+                        android:padding="@dimen/_3sdp"
+                        android:text="@string/dosage"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/tvUnit"
+                        app:layout_constraintHorizontal_weight="0.1"
+                        app:layout_constraintStart_toEndOf="@+id/tvMedicationName"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/tvUnit"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:text="@string/unit"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/tvForm"
+                        app:layout_constraintHorizontal_weight="0.1"
+                        app:layout_constraintStart_toEndOf="@+id/etDosage"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/tvForm"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:text="@string/form"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/etFrequency"
+                        app:layout_constraintHorizontal_weight="0.2"
+                        app:layout_constraintStart_toEndOf="@+id/tvUnit"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/etFrequency"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:padding="@dimen/_3sdp"
+                        android:text="@string/frequency"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/etPrescribedDays"
+                        app:layout_constraintHorizontal_weight="0.2"
+                        app:layout_constraintStart_toEndOf="@+id/tvForm"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/etPrescribedDays"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:padding="@dimen/_3sdp"
+                        android:text="@string/prescribed_days"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/etInformation"
+                        app:layout_constraintHorizontal_weight="0.1"
+                        app:layout_constraintStart_toEndOf="@+id/etFrequency"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/etInformation"
+                        style="@style/MR_Field_Style"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:padding="@dimen/_3sdp"
+                        android:text="@string/instruction_to_take"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/viewDeleteMedication"
+                        app:layout_constraintHorizontal_weight="0.3"
+                        app:layout_constraintStart_toEndOf="@+id/etPrescribedDays"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <View
+                        android:id="@+id/viewDeleteMedication"
+                        android:layout_width="@dimen/_36sdp"
+                        android:layout_height="@dimen/_36sdp"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/viewRemoveMedication"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <View
+                        android:id="@+id/viewRemoveMedication"
+                        android:layout_width="@dimen/_36sdp"
+                        android:layout_height="@dimen/_36sdp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <View
+                    android:id="@+id/headerDivider"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_1sdp"
+                    android:background="@color/divider_color"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/lHeader" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvPrescriptionList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="visible"
+                    tools:listitem="@layout/medication_list_adapter" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvNoData"
+                    style="@style/MR_NoData_Style"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:text="@string/no_medication_prescribed"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clFooter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/_15sdp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnPrescribe"
+            style="@style/Button_Style"
+            android:background="@drawable/button_selector_cobalt"
+            android:enabled="false"
+            android:minWidth="@dimen/_200sdp"
+            android:paddingHorizontal="@dimen/_30sdp"
+            android:text="@string/prescribe"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnRenewAll"
+            style="@style/Button_Style_Border"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:text="@string/renew_all"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnPrescribe"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnBack"
+            style="@style/Button_Style_Border"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/back_to_medical_review"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

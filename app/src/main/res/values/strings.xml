@@ -207,6 +207,7 @@
     <string name="pregnancy_details">Pregnancy Details</string>
     <string name="confirm_diagnoses">Confirm Diagnoses</string>
     <string name="save">Save</string>
+    <string name="prescribe">Prescribe</string>
     <string name="gravida">Gravida</string>
     <string name="parity">Parity</string>
     <string name="temperature_in_celsius">Temperature (in Celsius)</string>
@@ -243,6 +244,7 @@
     <string name="blood_glucose_frequency">Blood Glucose Check Frequency</string>
     <string name="hba1c_frequency">HbA1c Frequency</string>
     <string name="back_to_medical_review">Back to Medical Review</string>
+    <string name="renew_all">Renew All</string>
 
     <!--medical review related -->
     <string name="search_patient">Search Patient</string>
@@ -282,6 +284,10 @@
     <string name="pregnancy_with_hashtrick">Pregnant*</string>
     <string name="not_pregnant">Not Pregnant</string>
     <string name="pregnant">Pregnant</string>
+    <string name="medication_search_hint">Search medication and add</string>
+    <string name="add_medicine">Add Medicine</string>
+    <string name="delete_medication">Delete Medication</string>
+    <string name="remove_medication">REmove Medication</string>
 
     <string name="provisional_text">(Provisional)</string>
     <string name="session_expired">Session Expired!. Please login again.</string>
@@ -377,6 +383,17 @@
     <string name="finish_review">Finish review</string>
     <string name="date_of_referral">Date of Referral</string>
     <string name="investigations_referred">Investigations Referred :</string>
+    <string name="days_prescribed">Days Prescribed</string>
+    <string name="medication_name">Medication Name</string>
+    <string name="dosage">Dosage</string>
+    <string name="unit">Unit</string>
+    <string name="form">Form</string>
+    <string name="prescribed_days">Days</string>
+    <string name="instruction_to_take">Instruction to take</string>
+    <string name="no_medication_prescribed">No Medication Prescribed</string>
+    <string name="add_medication">Add Medication</string>
+    <string name="back_to_txt">Back to %1$s</string>
+
     <string name="mental_health_submitted_successfully">%1$s Mental health assessment submitted successfully.</string>
     <string name="phq9">PHQ 9</string>
     <string name="phq9_display">PHQ 9</string>

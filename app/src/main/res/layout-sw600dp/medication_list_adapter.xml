@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/_10sdp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvMedicationName"
+            style="@style/MR_Field_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/etDosage"
+            app:layout_constraintHorizontal_weight="0.2"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Fevago" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etDosage"
+            style="@style/MR_Field_Style"
+            android:gravity="end"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:background="@drawable/et_background"
+            android:padding="@dimen/_3sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvUnit"
+            app:layout_constraintHorizontal_weight="0.1"
+            app:layout_constraintStart_toEndOf="@+id/tvMedicationName"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="0.5" />
+
+        <TextView
+            android:id="@+id/tvUnit"
+            style="@style/MR_Field_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvForm"
+            app:layout_constraintHorizontal_weight="0.1"
+            app:layout_constraintStart_toEndOf="@+id/etDosage"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="mg" />
+
+        <TextView
+            android:id="@+id/tvForm"
+            style="@style/MR_Field_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/etFrequency"
+            app:layout_constraintHorizontal_weight="0.2"
+            app:layout_constraintStart_toEndOf="@+id/tvUnit"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Injection" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etFrequency"
+            style="@style/MR_Field_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:background="@drawable/et_background"
+            android:drawableEnd="@drawable/ic_spinner_arrow_down"
+            android:padding="@dimen/_3sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/etPrescribedDays"
+            app:layout_constraintHorizontal_weight="0.2"
+            app:layout_constraintStart_toEndOf="@+id/tvForm"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="PRN" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etPrescribedDays"
+            style="@style/MR_Field_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:background="@drawable/et_background"
+            android:padding="@dimen/_3sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/etInformation"
+            app:layout_constraintHorizontal_weight="0.1"
+            app:layout_constraintStart_toEndOf="@+id/etFrequency"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="30" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etInformation"
+            style="@style/MR_Field_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:background="@drawable/et_background"
+            android:padding="@dimen/_3sdp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/ivDeleteMedication"
+            app:layout_constraintHorizontal_weight="0.3"
+            app:layout_constraintStart_toEndOf="@+id/etPrescribedDays"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Before food" />
+
+        <ImageView
+            android:id="@+id/ivDeleteMedication"
+            android:layout_width="@dimen/_36sdp"
+            android:layout_height="@dimen/_36sdp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:contentDescription="@string/delete_medication"
+            android:src="@drawable/icon_delete_red"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/ivRemoveMedication"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/ivRemoveMedication"
+            android:layout_width="@dimen/_36sdp"
+            android:layout_height="@dimen/_36sdp"
+            android:contentDescription="@string/remove_medication"
+            android:src="@drawable/icon_remove_blue"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <View
+        android:id="@+id/headerDivider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1sdp"
+        android:background="@color/divider_color"
+        app:layout_constraintTop_toBottomOf="@id/clHeader" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

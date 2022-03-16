@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.ui.medicalreview.repo
 
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.model.AssessmentListRequest
+import com.mdtlabs.ncd.data.model.MedicationSearchReqModel
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.data.model.SearchModel
 import com.mdtlabs.ncd.db.local.RoomHelper
@@ -23,4 +24,5 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun createMentalHealth(request: HashMap<String, Any>) = apiHelper.createMentalHealth(request)
     suspend fun searchLabTest(request: SearchModel) = apiHelper.searchLabTest(request)
     suspend fun getLabTestResult(request: HashMap<String, String>) = apiHelper.getLabTestResult(request)
+    suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel) = apiHelper.searchMedication(medicationSearchReqModel)
 }

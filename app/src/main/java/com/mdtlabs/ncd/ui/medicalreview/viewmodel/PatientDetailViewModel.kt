@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -23,6 +24,10 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
     var patientId : String? = null
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
+    var selectedLabTest: LabTestSearchResponse? = null
+    val medicationSearchResponse = MutableLiveData<Resource<MedicationSearchRespModel>>()
+    var selectedMedication: MedicationSearchRespModel.MedicationData? = null
+
     var patientTrackId : String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -116,4 +121,43 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             }
         }
     }
+
+    fun searchLabTest(searchValue: String) {
+        try {
+            val request = SearchModel(
+                searchValue = searchValue, country = SecuredPreference.getString(
+                    SecuredPreference.EnvironmentKey.COUNTRY_ID.name
+                )
+            )
+
+            viewModelScope.launch(Dispatchers.IO) {
+                searchResponse.postLoading()
+                val response = medicalReviewRepo.searchLabTest(request)
+                if (response.isSuccessful) {
+                    searchResponse.postSuccess(data = response.body())
+                } else
+                    searchResponse.postError()
+            }
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun searchMedication(requestModel: MedicationSearchReqModel) {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                medicationSearchResponse.postLoading()
+                val response = medicalReviewRepo.searchMedication(requestModel)
+                if (response.isSuccessful) {
+                    medicationSearchResponse.postSuccess(data = response.body())
+                } else
+                    medicationSearchResponse.postError()
+            }
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
 }

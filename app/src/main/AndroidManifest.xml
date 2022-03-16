@@ -19,6 +19,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
+        <activity android:name=".ui.medicalreview.PrescriptionActivity" />
         <activity android:name=".ui.TestActivity" />
         <activity android:name=".ui.assessment.AssessmentHolderActivity" />
         <activity
