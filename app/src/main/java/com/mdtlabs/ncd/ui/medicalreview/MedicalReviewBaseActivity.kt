@@ -98,13 +98,13 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
      */
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.ivInvestigation -> {
-                /*startActivity(
+            binding.ivInvestigation.id, binding.tvInvestigation.id -> {
+                startActivity(
                     Intent(
                         this,
                         LabTestCreateActivity::class.java
                     )
-                )*/
+                )
             }
             R.id.ivTreatmentPlan -> {
                 /*startActivity(

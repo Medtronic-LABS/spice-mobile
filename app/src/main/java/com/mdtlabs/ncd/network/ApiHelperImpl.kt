@@ -104,4 +104,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createMentalHealth(request)
     }
 
+    override suspend fun searchLabTest(request: SearchModel): Response<ArrayList<LabTestSearchResponse>> {
+        return apiService.searchLabTest(request)
+    }
+
 }

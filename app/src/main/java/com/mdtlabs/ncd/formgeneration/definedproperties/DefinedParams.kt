@@ -173,7 +173,8 @@ object DefinedParams {
     const val other_symptom = "other_symptom"
     const val type = "type"
     const val Fetch_MH_Questions = "Fetch_MH_Questions"
-
+    const val Result_Value = "result_value"
+    const val Unit = "unit"
 
     // CVD Risks
     const val low_risk_limit = 10

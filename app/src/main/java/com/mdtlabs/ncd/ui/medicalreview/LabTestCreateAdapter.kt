@@ -1,9 +1,12 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.InvestigationAdapterBinding
 
@@ -13,39 +16,61 @@ class LabTestCreateAdapter : RecyclerView.Adapter<LabTestCreateAdapter.ViewHolde
 
     inner class ViewHolder(val binding: InvestigationAdapterBinding) :
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
-        val mContext = binding.root.context
+        val context: Context = binding.root.context
 
         override fun onClick(mView: View?) {
             when (mView) {
-                binding.root -> {
-                    //add name to list & show in bottom
+                binding.tvTestName -> {
 
                 }
             }
         }
 
-        fun bind(position:Int, item: LabTestModel) {
+        fun bind(position: Int, item: LabTestModel) {
 
-            item.canDelete?.let { binding.ivDelete?.visibility = if(it) View.VISIBLE else View.GONE }
+            binding.tvTestName.text = item.testName ?: "-"
+            binding.tvRefOn.text = "-"
+            binding.tvTestedOn.text = "-"
 
-            item.canEdit?.let { binding.ivEdit?.visibility = if(it) View.VISIBLE else View.GONE }
+            item.referredOn?.let {
+                binding.tvRefOn.text = DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            }
 
-            item.canRemove?.let { binding.ivRemove?.visibility = if(it) View.VISIBLE else View.GONE }
+            item.testedOn?.let {
+                binding.tvTestedOn.text = DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            }
 
-            if(position % 2 == 0)
-                binding.ivRemove?.visibility = View.GONE
+            binding.tvRefBy.text = item.referredBy ?: "-"
+            binding.tvRefBy.setTextColor(getTextColor(context, item.referredBy))
 
-            if(position % 3 == 0)
-                binding.ivDelete?.visibility = View.VISIBLE
+            binding.tvValue.text = item.enteredBy ?: context.getString(R.string.not_available)
+            binding.tvValue.setTextColor(getTextColor(context, item.enteredBy))
 
-            if(position == 0)
-                binding.ivEdit?.visibility = View.GONE
+            binding.ivDelete.visibility = View.GONE
+            binding.ivDropDown.visibility =
+                if (item.is_referred == true && !item.testedOn.isNullOrEmpty()) View.VISIBLE else View.GONE
+
+            binding.ivEdit.visibility =
+                if (item.is_referred == true && !item.testedOn.isNullOrEmpty()) View.VISIBLE else View.GONE
+
+            binding.ivRemove.visibility = if (item.is_reviewed == true) View.GONE else View.VISIBLE
         }
     }
 
-    fun setData()
-    {
-        adapterList.add(LabTestModel())
+    private fun getTextColor(context: Context, enteredBy: Any?): Int {
+        return if(enteredBy == null) context.getColor(R.color.disabled_text_color) else context.getColor(R.color.navy_blue)
+    }
+
+    fun setData(model: LabTestModel) {
+        adapterList.add(model)
         notifyItemRangeChanged(0, adapterList.size)
     }
 
@@ -65,5 +90,5 @@ class LabTestCreateAdapter : RecyclerView.Adapter<LabTestCreateAdapter.ViewHolde
         }
     }
 
-    override fun getItemCount(): Int = adapterList.size ?: 0
+    override fun getItemCount(): Int = adapterList.size
 }

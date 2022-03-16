@@ -77,4 +77,5 @@
     <color name="high_risk_color">#4B0007</color>
     <color name="secondary_black">#000000</color>
     <color name="primary_medium_blue">#6165DE</color>
+    <color name="disabled_text_color">#8C8C8C</color>
 </resources>

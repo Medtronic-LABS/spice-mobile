@@ -7,21 +7,21 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.Filter
 import android.widget.Filterable
+import com.mdtlabs.ncd.data.model.LabTestSearchResponse
 import com.mdtlabs.ncd.databinding.AutoCompleteAdapterBinding
-import timber.log.Timber
 
 class AutoCompleteAdapter(context: Context) : BaseAdapter(), Filterable {
 
-    private var itemList = ArrayList<String>()
-    private var originalList = ArrayList<String>()
+    private var itemList = ArrayList<LabTestSearchResponse>()
+    private var originalList = ArrayList<LabTestSearchResponse>()
 
     override fun getCount(): Int = itemList.size
 
-    override fun getItem(position: Int): String = itemList[position]
+    override fun getItem(position: Int): String = itemList[position].name ?: ""
 
     override fun getItemId(position: Int): Long = position.toLong()
 
-    fun setData(itemList: ArrayList<String>) {
+    fun setData(itemList: ArrayList<LabTestSearchResponse>) {
         this.itemList = itemList
         originalList = itemList
     }
@@ -68,32 +68,12 @@ class AutoCompleteAdapter(context: Context) : BaseAdapter(), Filterable {
                 constraint: CharSequence?,
                 results: FilterResults?
             ) {
-                Timber.i("ADAPTER SIZE == ${results?.values}")
-                if ((results?.count ?: 0) > 0 && results?.values != null) {
-                    itemList = ArrayList(results.values as List<String>)
-                    notifyDataSetChanged()
-                } else {
-                    notifyDataSetInvalidated()
-                }
             }
 
             override fun performFiltering(charSeq: CharSequence?): FilterResults {
-                var result: List<String>? = null
-                charSeq?.let {
-                    result = originalList.filter { it.contains(charSeq, ignoreCase = true) }.toList()
-                }
-
                 val filterResults = FilterResults()
-                if (result != null) {
-                    filterResults.values = result
-                    filterResults.count = result?.size ?: 0
-                }
-                else
-                {
-                    filterResults.values = originalList
-                    filterResults.count = originalList.size
-                }
-
+                filterResults.values = originalList
+                filterResults.count = originalList.size
                 return filterResults
             }
         }

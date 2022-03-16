@@ -88,4 +88,7 @@ interface ApiService {
     @POST("/patient/mental-health/create")
     suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("/labtest/search")
+    suspend fun searchLabTest(@Body request: SearchModel): Response<ArrayList<LabTestSearchResponse>>
+
 }

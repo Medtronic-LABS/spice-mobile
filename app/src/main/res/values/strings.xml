@@ -222,12 +222,12 @@
     <string name="gestational_age">Gestational Age</string>
     <string name="no_of_pregnancies">No. of Pregnancies</string>
     <string name="no_of_live_birth">No. of Live Birth</string>
-    <string name="search_lab_radiology_test_and_add">Search lab/radiology test and Add</string>
+    <string name="search_lab_radiology_test_and_add">Search lab/radiology test and add</string>
     <string name="add_test">Add Test</string>
     <string name="test_name">Test Name</string>
-    <string name="referred_on">Referred on</string>
-    <string name="tested_on">Tested on</string>
-    <string name="value">Value</string>
+    <string name="referred_on">Referred Date</string>
+    <string name="tested_on">Tested Date</string>
+    <string name="value">Value Entered By</string>
     <string name="test_details">Test details</string>
     <string name="no_investigation_referred">No investigation referred</string>
     <string name="investigation">Investigation</string>
@@ -381,4 +381,6 @@
     <string name="phq9">PHQ 9</string>
     <string name="phq9_display">PHQ 9</string>
     <string name="phq4_display">PHQ 4</string>
+    <string name="referred_by">Referred by</string>
+    <string name="not_available">Not Available</string>
 </resources>
