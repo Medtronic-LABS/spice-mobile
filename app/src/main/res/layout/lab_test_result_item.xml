@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/_10sdp"
+    android:paddingStart="@dimen/_15sdp"
+    android:paddingEnd="@dimen/_0dp">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvTitleLbl"
+        style="@style/Form_Label_Style"
+        android:layout_width="wrap_content"
+        android:paddingEnd="@dimen/_10sdp"
+        android:text="@string/test_name"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="RtlSymmetry" />
+
+    <View
+        android:id="@+id/viewTestedOn"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/edittext_background"
+        app:layout_constraintBottom_toBottomOf="@id/etValue"
+        app:layout_constraintEnd_toEndOf="@id/etValue"
+        app:layout_constraintStart_toStartOf="@id/etValue"
+        app:layout_constraintTop_toTopOf="@id/etValue" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etValue"
+        style="@style/Form_Input_Style"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_10sdp"
+        android:hint="@string/enter_value"
+        android:minWidth="@dimen/_250sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitleLbl" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvError"
+        android:layout_width="@dimen/_0dp"
+        style="@style/TextStyle_Error_16"
+        app:layout_constraintStart_toStartOf="@id/etValue"
+        app:layout_constraintEnd_toEndOf="@id/etValue"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/etValue"
+        android:text="@string/required"/>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/endBarrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="right"
+        app:constraint_referenced_ids="tvTitleLbl, etValue, viewTestedOn" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvUnitLbl"
+        style="@style/Form_Label_Style"
+        android:layout_width="wrap_content"
+        android:layout_marginStart="@dimen/_12sdp"
+        android:paddingEnd="@dimen/_10sdp"
+        android:text="@string/unit_text"
+        app:layout_constraintStart_toEndOf="@id/endBarrier"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="RtlSymmetry" />
+
+    <View
+        android:id="@+id/viewUnit"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/edittext_background"
+        app:layout_constraintBottom_toBottomOf="@id/etUnit"
+        app:layout_constraintEnd_toEndOf="@id/etUnit"
+        app:layout_constraintStart_toStartOf="@id/etUnit"
+        app:layout_constraintTop_toTopOf="@id/etUnit" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/etUnit"
+        android:layout_width="@dimen/_100sdp"
+        style="@style/Form_Input_Style"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_10sdp"
+        app:layout_constraintStart_toStartOf="@id/tvUnitLbl"
+        app:layout_constraintTop_toBottomOf="@id/tvUnitLbl" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

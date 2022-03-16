@@ -175,6 +175,8 @@ object DefinedParams {
     const val Fetch_MH_Questions = "Fetch_MH_Questions"
     const val Result_Value = "result_value"
     const val Unit = "unit"
+    const val Labtest_Id = "labtest_id"
+    const val Display_Order = "display_order"
 
     // CVD Risks
     const val low_risk_limit = 10

@@ -15,12 +15,17 @@ import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.ViewUtil.getResId
+import java.util.*
 
 fun TextView.markMandatory() {
     text = buildSpannedString {
         append(text)
         color(Color.RED) { append(" *") } // Mind the space prefix.
     }
+}
+
+fun TextView.capitalizeFirstChar() {
+    text = text.toString().replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString()  }
 }
 
 var TextView.textSizeSsp: Int?

@@ -33,6 +33,7 @@ object ViewUtil {
         year: Int? = null,
         month: Int? = null,
         date: Int? = null,
+        style: Int?=null,
         callBack: (dialog: DatePicker, year: Int, month: Int, dayOfMonth: Int) -> Unit,
     ): DatePickerDialog {
 
@@ -55,7 +56,7 @@ object ViewUtil {
 
         dialog = DatePickerDialog(
             context,
-            android.R.style.Theme_Holo_Dialog,
+            style ?: android.R.style.Theme_Holo_Dialog,
             dateSetListener,
             thisYear,
             thisMonth,

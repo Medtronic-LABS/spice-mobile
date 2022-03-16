@@ -10,21 +10,13 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.InvestigationAdapterBinding
 
-class LabTestCreateAdapter : RecyclerView.Adapter<LabTestCreateAdapter.ViewHolder>() {
+class LabTestCreateAdapter(private val callback: (model: LabTestModel) -> Unit) : RecyclerView.Adapter<LabTestCreateAdapter.ViewHolder>() {
 
     private var adapterList = ArrayList<LabTestModel>()
 
     inner class ViewHolder(val binding: InvestigationAdapterBinding) :
-        RecyclerView.ViewHolder(binding.root), View.OnClickListener {
+        RecyclerView.ViewHolder(binding.root) {
         val context: Context = binding.root.context
-
-        override fun onClick(mView: View?) {
-            when (mView) {
-                binding.tvTestName -> {
-
-                }
-            }
-        }
 
         fun bind(position: Int, item: LabTestModel) {
 
@@ -61,6 +53,9 @@ class LabTestCreateAdapter : RecyclerView.Adapter<LabTestCreateAdapter.ViewHolde
             binding.ivEdit.visibility =
                 if (item.is_referred == true && !item.testedOn.isNullOrEmpty()) View.VISIBLE else View.GONE
 
+            binding.ivEdit.setOnClickListener{
+                callback.invoke(item)
+            }
             binding.ivRemove.visibility = if (item.is_reviewed == true) View.GONE else View.VISIBLE
         }
     }

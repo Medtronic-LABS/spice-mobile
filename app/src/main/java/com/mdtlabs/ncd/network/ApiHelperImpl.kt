@@ -108,4 +108,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.searchLabTest(request)
     }
 
+    override suspend fun getLabTestResult(request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>> {
+        return apiService.getLabTestResult(request)
+    }
+
 }

@@ -35,4 +35,5 @@ interface ApiHelper {
     suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>
     suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun searchLabTest(request: SearchModel): Response<ArrayList<LabTestSearchResponse>>
+    suspend fun getLabTestResult(request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>>
 }

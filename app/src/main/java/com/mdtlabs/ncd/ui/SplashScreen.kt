@@ -6,7 +6,6 @@ import android.content.Intent
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.ui.boarding.LoginActivity
 import com.mdtlabs.ncd.ui.landing.LandingActivity
-import com.mdtlabs.ncd.ui.medicalreview.MedicalReviewBaseActivity
 
 
 class SplashScreen : AppCompatActivity() {

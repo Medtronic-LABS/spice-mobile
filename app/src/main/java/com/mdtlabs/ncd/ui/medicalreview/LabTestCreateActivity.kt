@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -11,15 +12,17 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.data.model.LabTestSearchResponse
 import com.mdtlabs.ncd.databinding.ActivityInvestigationBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import com.mdtlabs.ncd.ui.medicalreview.dialog.AddLabTestResultDialog
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
 class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
 
     private lateinit var binding: ActivityInvestigationBinding
-    private val labTestCreateAdapter = LabTestCreateAdapter()
-    private val viewModel: PatientDetailViewModel by viewModels()
+    private lateinit var labTestCreateAdapter: LabTestCreateAdapter
+    private val viewModel: LabTestViewModel by viewModels()
     private lateinit var myAdapter: AutoCompleteAdapter
     private var canSearch: Boolean = true
 
@@ -27,8 +30,16 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         binding = ActivityInvestigationBinding.inflate(layoutInflater)
         setMainContentView(binding.root, isToolbarVisible = true, getString(R.string.investigation))
+        onNewIntent(intent)
         initializeView()
         attachObservers()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.getStringExtra(DefinedParams.Patient_Track_Id)?.let {
+            viewModel.patientTrackId = it
+        }
     }
 
     private fun loadSearchDropDown(searchResult: ArrayList<LabTestSearchResponse>) {
@@ -40,6 +51,23 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
 
 
     private fun attachObservers() {
+
+        viewModel.labTestResultResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        AddLabTestResultDialog(viewModel.editModel!!).show(supportFragmentManager, AddLabTestResultDialog.TAG)
+                    }
+                }
+            }
+        }
 
         viewModel.searchResponse.observe(this) { resourceState ->
             when (resourceState.state) {
@@ -61,7 +89,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
 
         binding.llSearch.btnAdd.setOnClickListener(this)
 
-        binding.llSearch.etSearch.setOnItemClickListener { adapterView, view, index, l ->
+        binding.llSearch.etSearch.setOnItemClickListener { _, _, index, _ ->
             canSearch = false
             viewModel.selectedLabTest = null
             viewModel.searchResponse.value?.data?.let {
@@ -101,6 +129,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeView() {
+        labTestCreateAdapter = LabTestCreateAdapter {
+            onEditClicked(it)
+        }
         myAdapter = AutoCompleteAdapter(this)
         binding.rvTestList.layoutManager = LinearLayoutManager(binding.rvTestList.context ?: this)
         binding.rvTestList.adapter = labTestCreateAdapter
@@ -148,5 +179,12 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
     private fun hideRecyclerView() {
         binding.rvTestList.visibility = View.GONE
         binding.tvNoData.visibility = View.VISIBLE
+    }
+
+    private fun onEditClicked(model: LabTestModel?) {
+        if (model?.labtest_id != null) {
+            viewModel.editModel = model
+            viewModel.getLabTestResults(model.labtest_id ?: "")
+        }
     }
 }

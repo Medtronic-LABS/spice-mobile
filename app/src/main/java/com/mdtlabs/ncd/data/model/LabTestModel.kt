@@ -13,6 +13,6 @@ data class LabTestModel(
     var canDelete: Boolean? = false,
     var is_reviewed: Boolean? = false,
     var is_referred: Boolean? = false,
-    var patient_labtest_results: ArrayList<Map<String, Any>>? = null,
+    var patient_labtest_results: ArrayList<HashMap<String, Any>>? = null,
     var labtest_id: String? = null
 )
