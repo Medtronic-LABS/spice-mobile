@@ -1,10 +1,10 @@
 package com.mdtlabs.ncd.data.model
 
 data class BloodGlucose(
-    val assessmentDate: String? = null,
-    val last_meal_time: String? = null,
-    val blood_glucose: String? = null,
+    val _id: String? = null,
     val glucose_value: String? = null,
     val glucose_type: String? = null,
-    val hba1c: String? = null
+    val glucose_date_time: String? = null,
+    val created_at: String? = null,
+    val hba1c: String? = null,
 )

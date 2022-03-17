@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.BPLogListRequest
+import com.mdtlabs.ncd.data.model.AssessmentListRequest
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.DialogBloodPressureBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -115,7 +115,7 @@ class BPDialog(): DialogFragment(), View.OnClickListener {
         super.onResume()
         patientDetails?.let { patientDetails ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-                val request = BPLogListRequest(patientDetails._id, siteEntity.tenantId, false)
+                val request = AssessmentListRequest(patientDetails._id, siteEntity.tenantId, false)
                 viewModel.getPatientBPLogList(request)
             }
         }

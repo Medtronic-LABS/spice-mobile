@@ -1,7 +1,7 @@
 package com.mdtlabs.ncd.ui.medicalreview.repo
 
 import com.google.gson.JsonObject
-import com.mdtlabs.ncd.data.model.BPLogListRequest
+import com.mdtlabs.ncd.data.model.AssessmentListRequest
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.MentalHealthEntity
@@ -14,8 +14,10 @@ class MedicalReviewRepository @Inject constructor(
 ) {
 
     suspend fun getPatientDetails(request: PatientDetailsModel) = apiHelper.getPatientDetails(request)
-    suspend fun getPatientBPLogList(request: BPLogListRequest) = apiHelper.getPatientBPLogList(request)
+    suspend fun getPatientBPLogList(request: AssessmentListRequest) = apiHelper.getPatientBPLogList(request)
     suspend fun createPatientBPLog(createRequest: JsonObject) = apiHelper.createPatientBPLog(createRequest)
+    suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest) = apiHelper.getPatientBloodGlucoseList(request)
+    suspend fun createBloodGlucoseBPLog(createRequest: JsonObject) = apiHelper.createBloodGlucoseBPLog(createRequest)
     suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
     suspend fun createMentalHealth(request: HashMap<String, Any>) = apiHelper.createMentalHealth(request)
 }

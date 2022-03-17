@@ -22,5 +22,6 @@ data class PatientDetailsModel(
     val bmi: String? = null,
     val phq4_score: Int? = null,
     val glucose_value: Double? = null,
-    val provisional_diagnosis: ArrayList<String>?=null
+    val provisional_diagnosis: ArrayList<String>?=null,
+    val is_regular_smoker: Boolean = false
 ) : Serializable

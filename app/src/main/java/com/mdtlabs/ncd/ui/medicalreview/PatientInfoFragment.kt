@@ -9,6 +9,7 @@ import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.FragmentPatientInfoBinding
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils

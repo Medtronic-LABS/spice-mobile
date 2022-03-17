@@ -6,10 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
-import com.mdtlabs.ncd.data.model.BPLogListRequest
-import com.mdtlabs.ncd.data.model.BPLogListResponse
-import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
-import com.mdtlabs.ncd.data.model.PatientDetailsModel
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
@@ -23,6 +20,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
 
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
+    val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
 
     var patientTrackId : String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
@@ -46,7 +44,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
         }
     }
 
-    fun getPatientBPLogList(request: BPLogListRequest) {
+    fun getPatientBPLogList(request: AssessmentListRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             patientBPLogListResponse.postLoading()
             try {
@@ -60,6 +58,24 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             } catch (e: Exception) {
                 e.printStackTrace()
                 patientBPLogListResponse.postError()
+            }
+        }
+    }
+
+    fun getPatientBloodGlucoseList(request: AssessmentListRequest) {
+        viewModelScope.launch(Dispatchers.IO) {
+            patientBloodGlucoseListResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
+                if (response.isSuccessful) {
+                    response.body().let {
+                        patientBloodGlucoseListResponse.postSuccess(data = it)
+                    }
+                } else
+                    patientBloodGlucoseListResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                patientBloodGlucoseListResponse.postError()
             }
         }
     }

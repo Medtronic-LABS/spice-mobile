@@ -80,4 +80,20 @@ class AssessmentReadingViewModel @Inject constructor(
         }
     }
 
+    fun createNewBloodGlucoseForPatient(createBPLog: JsonObject) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                BPLogResponseLiveData.postLoading()
+                val response = medicalReviewRepo.createBloodGlucoseBPLog(createBPLog)
+                if (response.isSuccessful) {
+                    BPLogResponseLiveData.postSuccess(response.body())
+                } else {
+                    BPLogResponseLiveData.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                BPLogResponseLiveData.postError()
+            }
+        }
+    }
 }

@@ -67,10 +67,16 @@ interface ApiService {
     suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
 
     @POST("patient-bplog/list")
-    suspend fun getPatientBPLogList(@Body request: BPLogListRequest): Response<BPLogListResponse>
+    suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<BPLogListResponse>
 
     @POST("patient-bplog/create")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
+
+    @POST("patient-glucoselog/list")
+    suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
+
+    @POST("glucoselog/create")
+    suspend fun createBloodGlucoseBPLog(@Body request: JsonObject): Response<BPLogModel>
 
     @POST("/patient/mental-health/create")
     suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>

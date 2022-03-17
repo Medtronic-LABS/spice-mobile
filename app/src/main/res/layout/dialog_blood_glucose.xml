@@ -2,153 +2,82 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:animateLayoutChanges="true"
-    android:fillViewport="true"
-    android:background="@color/white">
+    android:layout_height="match_parent">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/dividerTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/card_background"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:id="@+id/tvTitle"
-            style="@style/Form_Header_Style"
-            android:layout_width="@dimen/_0dp"
-            android:gravity="start"
-            android:paddingHorizontal="@dimen/_21sdp"
-            android:paddingVertical="@dimen/_16sdp"
-            android:text="@string/blood_glucose"
-            android:textSize="@dimen/_16ssp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/ivClose"
-            style="@style/ImageView_Style"
-            android:layout_marginEnd="@dimen/_23sdp"
-            android:contentDescription="@string/close"
-            android:padding="@dimen/_12sdp"
-            android:src="@drawable/ic_close_unfilled"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/tvTitle" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/headerDetails"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="visible"
-        app:layout_constraintBottom_toTopOf="@id/addNewLayout"
-        app:layout_constraintTop_toBottomOf="@id/dividerTitle">
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/dividerSubHeaderTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvAssessmentDate"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/_16ssp"
-                android:text="@string/assessment_date"
-                android:textColor="@color/charcoal_grey"
-                android:fontFamily="@font/inter_regular"
-                android:padding="@dimen/_8sdp"
-                android:gravity="center"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintWidth_percent="0.25"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvRandomBloodSugar"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/_16ssp"
-                android:text="@string/glucose_rbs"
-                android:textColor="@color/charcoal_grey"
-                android:fontFamily="@font/inter_regular"
-                android:padding="@dimen/_8sdp"
-                android:gravity="center"
-                app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
-                app:layout_constraintStart_toEndOf="@id/tvAssessmentDate"
-                app:layout_constraintWidth_percent="0.25"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvFastingBloodSugar"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/_16ssp"
-                android:text="@string/glucose_fbs"
-                android:gravity="center"
-                android:textColor="@color/charcoal_grey"
-                android:fontFamily="@font/inter_regular"
-                android:padding="@dimen/_8sdp"
-                app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
-                app:layout_constraintStart_toEndOf="@id/tvRandomBloodSugar"
-                app:layout_constraintWidth_percent="0.25"/>
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvHbA1c"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/_16ssp"
-                android:text="@string/glucose_hba1c"
-                android:gravity="center"
-                android:textColor="@color/charcoal_grey"
-                android:fontFamily="@font/inter_regular"
-                android:padding="@dimen/_8sdp"
-                app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
-                app:layout_constraintStart_toEndOf="@id/tvFastingBloodSugar"
-                app:layout_constraintEnd_toEndOf="parent"/>
-
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <View
-            android:id="@+id/dividerOne"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_1sdp"
-            android:background="@color/edittext_stroke"
-            app:layout_constraintTop_toBottomOf="@id/dividerSubHeaderTitle" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvBloodGlucose"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbarSize="@dimen/_4sdp"
-            android:scrollbarThumbVertical="@color/blue"
-            android:scrollbars="vertical"
-            app:layout_constraintTop_toBottomOf="@+id/dividerOne"/>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <FrameLayout
-        android:id="@+id/llBloodGlucoseFamilyRoot"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_10sdp"
+        android:layout_marginVertical="@dimen/_10sdp"
         android:animateLayoutChanges="true"
         android:orientation="vertical"
-        android:paddingVertical="@dimen/_12sdp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/addNewLayout"
-        app:layout_constraintTop_toBottomOf="@+id/dividerTitle"/>
+        app:layout_constraintTop_toTopOf="parent">
 
-    <include
-        android:id="@+id/addNewLayout"
-        layout="@layout/add_new_reading_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        <com.google.android.material.card.MaterialCardView
+            style="@style/CardView_Style"
+            android:layout_marginVertical="@dimen/_6sdp"
+            app:cardUseCompatPadding="true">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/titleCard"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:id="@+id/divider"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@color/card_background">
+
+                        <TextView
+                            android:id="@+id/tvTitle"
+                            style="@style/Form_Header_Style"
+                            android:layout_width="@dimen/_0dp"
+                            android:gravity="start"
+                            android:paddingHorizontal="@dimen/_21sdp"
+                            android:paddingVertical="@dimen/_16sdp"
+                            android:text="@string/blood_glucose"
+                            android:textSize="@dimen/_16ssp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <ImageView
+                            android:id="@+id/ivClose"
+                            style="@style/ImageView_Style"
+                            android:layout_marginEnd="@dimen/_23sdp"
+                            android:contentDescription="@string/close"
+                            android:padding="@dimen/_12sdp"
+                            android:src="@drawable/ic_close_unfilled"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/tvTitle" />
+
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/listLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    layout="@layout/dialog_blood_glucose_list"
+                    app:layout_constraintTop_toBottomOf="@id/titleCard" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-

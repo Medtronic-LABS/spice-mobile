@@ -182,4 +182,5 @@ object DefinedParams {
 
     // Add new reading
     const val bp_log = "bp_log"
+    const val glucose_log = "glucose_log"
 }

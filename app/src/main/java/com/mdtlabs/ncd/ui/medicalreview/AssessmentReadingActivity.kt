@@ -106,12 +106,15 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
+        map[DefinedParams.patient_track_id] = patientDetails._id
         when(formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
                 CommonUtils.calculateBMI(map)
                 CommonUtils.calculateAverageBloodPressure(this, map)
-                map[DefinedParams.patient_track_id] = patientDetails._id
                 map[DefinedParams.Is_Regular_Smoker] = DefinedParams.No
+                if (patientDetails.is_regular_smoker) {
+                    map[DefinedParams.Is_Regular_Smoker] = DefinedParams.Yes
+                }
                 // For CVD risk calculation.
                 val dobDetails = HashMap<String, Any>()
                 patientDetails.age?.let {
@@ -139,6 +142,30 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
                             getString(R.string.no_internet_error),
                             Toast.LENGTH_SHORT
                         ).show()
+                    }
+                }
+            }
+            DefinedParams.glucose_log -> { // Add new Glucose log
+                if (map.isNullOrEmpty()) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.default_user_input_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    CommonUtils.processLastMealTime(map)
+                    CommonUtils.calculateBloodGlucose(map, formGenerator)
+                    StringConverter.convertGivenMapToString(map)?.let {
+                        if (connectivityManager.isNetworkAvailable()) {
+                            val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
+                            viewModel.createNewBloodGlucoseForPatient(rootJson)
+                        } else {
+                            Toast.makeText(
+                                this,
+                                getString(R.string.no_internet_error),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 }
             }

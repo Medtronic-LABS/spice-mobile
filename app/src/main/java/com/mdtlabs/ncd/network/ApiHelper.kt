@@ -27,7 +27,9 @@ interface ApiHelper {
     suspend fun getPatientDetails(request: PatientDetailsModel): Response<PatientDetailsModel>
     suspend fun patientsList(patientsListReqModel: PatientListReqModel): PatientListRespModel
     suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
-    suspend fun getPatientBPLogList(request: BPLogListRequest): Response<BPLogListResponse>
+    suspend fun getPatientBPLogList(request: AssessmentListRequest): Response<BPLogListResponse>
     suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel>
+    suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<BloodGlucoseListResponse>
+    suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>
     suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

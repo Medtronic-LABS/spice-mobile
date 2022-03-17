@@ -332,6 +332,7 @@
     <string name="four_to_nine">4-9</string>
     <string name="ten_to_fifteen">4-15</string>
     <string name="less_than_fifteen">15</string>
+    <string name="no_record_blood_glucose">No Blood Glucose found for this ID</string>
 
     <!-- diagnosis confirmation-->
     <string name="select_diagnosis_found">Select diagnosis found on the patient</string>

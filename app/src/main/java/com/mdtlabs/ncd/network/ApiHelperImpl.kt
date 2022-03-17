@@ -79,12 +79,19 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getMedicalReviewStaticData()
     }
 
-    override suspend fun getPatientBPLogList(request: BPLogListRequest): Response<BPLogListResponse> = apiService.getPatientBPLogList(request)
+    override suspend fun getPatientBPLogList(request: AssessmentListRequest): Response<BPLogListResponse> = apiService.getPatientBPLogList(request)
 
     override suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel> {
         return  apiService.createPatientBPLog(createRequest)
     }
 
+    override suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<BloodGlucoseListResponse> {
+        return apiService.getPatientBloodGlucoseList(request)
+    }
+
+    override suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel> {
+        return apiService.createBloodGlucoseBPLog(createRequest)
+    }
     override suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.createMentalHealth(request)
     }
