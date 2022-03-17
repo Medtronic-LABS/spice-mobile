@@ -4,25 +4,29 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.FragmentDialogMentalHealthAssessmentBinding
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
 import com.mdtlabs.ncd.formgeneration.model.FormLayout
+import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.assessment.AssessmentViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogFragment(),
     View.OnClickListener, FormEventListener {
 
     private lateinit var mentalHealthAssessmentBinding: FragmentDialogMentalHealthAssessmentBinding
 
-    private val viewModel: AssessmentViewModel by activityViewModels()
+    private val viewModel: PatientDetailViewModel by activityViewModels()
 
     private lateinit var formGenerator: FormGenerator
 
@@ -80,7 +84,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
         }
 
     private fun setObserver() {
-        viewModel.mentalHealthQuestions.observe(viewLifecycleOwner) { resourceState ->
+        viewModel.mentalHealthQuestions.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                 }
@@ -88,6 +92,26 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 }
                 ResourceState.SUCCESS -> {
                     formGenerator.loadMentalHealthQuestions(resourceState.data)
+                }
+            }
+        }
+
+        viewModel.mentalHealthCreateResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.mental_health_submitted_successfully, assessmentType),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    viewModel.mentalHealthCreateResponse.value = Resource(ResourceState.ERROR)
+                    dismiss()
                 }
             }
         }
@@ -102,7 +126,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 id = DefinedParams.Health_Text,
                 title = getString(R.string.mental_health_title),
                 visibility = DefinedParams.VISIBLE,
-                optionsList = ArrayList()
+                optionsList = null,
             )
         )
 
@@ -113,7 +137,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 title = getString(R.string.mental_health),
                 visibility = DefinedParams.VISIBLE,
                 isMandatory = true,
-                optionsList = ArrayList(),
+                optionsList = null,
                 localDataCache = assessmentType
             )
         )
@@ -124,7 +148,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 id = DefinedParams.btnSubmit,
                 title = getString(R.string.fp_submit),
                 visibility = DefinedParams.VISIBLE,
-                optionsList = ArrayList(),
+                optionsList = null,
                 action = DefinedParams.ACTION_FORM_SUBMISSION
             )
         )
@@ -157,8 +181,22 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
         }
     }
 
+    fun showLoading() {
+        mentalHealthAssessmentBinding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    fun hideLoading() {
+        mentalHealthAssessmentBinding.loadingProgress.visibility = View.GONE
+    }
+
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
-        //response
+        val resultMap = HashMap(resultHashMap)
+        CommonUtils.calculatePHQScore(resultMap, type = assessmentType)
+        SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+            resultMap[DefinedParams.TenantId] = it
+        }
+        resultMap[DefinedParams.patient_track_id] = viewModel.patientTrackId
+        viewModel.createMentalHealth(resultMap)
     }
 
     override fun fieldAction(id: String, value: Any) {
@@ -182,11 +220,8 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
 
     override fun onFormError() {
     }
-}
 
-/*
-MentalHealthAssessmentDialog(DefinedParams.PHQ4).show(
-                    parentFragmentManager,
-                    MentalHealthAssessmentDialog::class.java.name.toString()
-                )
- */
+    companion object {
+        const val TAG = "MentalHealthAssessmentDialog"
+    }
+}

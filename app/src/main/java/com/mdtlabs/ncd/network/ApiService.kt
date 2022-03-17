@@ -71,4 +71,8 @@ interface ApiService {
 
     @POST("patient-bplog/create")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
+
+    @POST("/patient/mental-health/create")
+    suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
 }

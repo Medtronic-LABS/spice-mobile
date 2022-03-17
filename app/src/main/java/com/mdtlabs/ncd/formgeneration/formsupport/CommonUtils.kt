@@ -360,36 +360,47 @@ object CommonUtils {
         return status
     }
 
-    fun calculatePHQ4Score(map: HashMap<String, Any>): Int {
-        val phq4Map = ArrayList<HashMap<String, String>>()
-        var phq4Score = 0
-        if (map.containsKey(DefinedParams.PHQ4_Mental_Health)) {
-            val mentalHealthResultMap = map[DefinedParams.PHQ4_Mental_Health]
+    fun calculatePHQScore(map: HashMap<String, Any>, type: String? = DefinedParams.PHQ4): Int {
+        val phqMap = ArrayList<HashMap<String, String>>()
+        var phqScore = 0
+        val key = if(type == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else DefinedParams.PHQ4_Mental_Health
+        if (map.containsKey(key)) {
+            val mentalHealthResultMap = map[key]
             if (mentalHealthResultMap is Map<*, *>) {
                 mentalHealthResultMap.keys.forEach { key ->
                     val optionsMap = HashMap<String, String>()
                     val actualValue = mentalHealthResultMap[key]
                     if (actualValue is HashMap<*, *>) {
                         when (actualValue[DefinedParams.NAME] as String) {
-                            DefinedParams.NotAtAll -> phq4Score += DefinedParams.ScoreNotAtAll
-                            DefinedParams.SeveralDays -> phq4Score += DefinedParams.ScoreSeveralDays
-                            DefinedParams.MoreThanHalfADay -> phq4Score += DefinedParams.ScoreMoreThanHalfADay
-                            DefinedParams.NearlyEveryDay -> phq4Score += DefinedParams.ScoreNearlyEveryDay
+                            DefinedParams.NotAtAll -> phqScore += DefinedParams.ScoreNotAtAll
+                            DefinedParams.SeveralDays -> phqScore += DefinedParams.ScoreSeveralDays
+                            DefinedParams.MoreThanHalfADay -> phqScore += DefinedParams.ScoreMoreThanHalfADay
+                            DefinedParams.NearlyEveryDay -> phqScore += DefinedParams.ScoreNearlyEveryDay
                         }
                         optionsMap[DefinedParams.Question_Id] =
                             actualValue[DefinedParams.Question_Id] as String
                         optionsMap[DefinedParams.Answer_Id] =
                             actualValue[DefinedParams.Answer_Id] as String
-                        phq4Map.add(optionsMap)
+                        phqMap.add(optionsMap)
                     }
                 }
             }
-            map[DefinedParams.PHQ4_Score] = phq4Score
-            map[DefinedParams.PHQ4_Risk_Level] = getPhQ4RiskLevel(phq4Score)
-            map[DefinedParams.PHQ4_Mental_Health] = phq4Map
-            return phq4Score
+            if(type == DefinedParams.PHQ9)
+            {
+                map[DefinedParams.PHQ9_Score] = phqScore
+                map[DefinedParams.PHQ9_Risk_Level] = getPhQ4RiskLevel(phqScore)
+                map[DefinedParams.PHQ9_Mental_Health] = phqMap
+                if (map.containsKey(DefinedParams.PHQ4_Mental_Health))
+                    map.remove(DefinedParams.PHQ4_Mental_Health)
+            }
+            else {
+                map[DefinedParams.PHQ4_Score] = phqScore
+                map[DefinedParams.PHQ4_Risk_Level] = getPhQ4RiskLevel(phqScore)
+                map[DefinedParams.PHQ4_Mental_Health] = phqMap
+            }
+            return phqScore
         }
-        return phq4Score
+        return phqScore
     }
 
     private fun getPhQ4RiskLevel(phq4Score: Int): String {

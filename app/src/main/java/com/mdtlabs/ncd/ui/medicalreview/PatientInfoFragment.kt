@@ -51,6 +51,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     private fun initializeViews() {
         binding.assessmentCard.tvBGViewDetail.setOnClickListener(this)
         binding.assessmentCard.tvBPViewDetail.setOnClickListener(this)
+        binding.assessmentCard.tvDiagnosisConfirm.setOnClickListener(this)
     }
 
     private fun attachListeners() {
@@ -77,7 +78,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         if (response == null) {
             return
         }
+        binding.assessmentCard.tvDiagnosisConfirm.visibility = View.GONE
+        binding.assessmentCard.tvBGViewDetail.visibility = View.GONE
+        binding.assessmentCard.tvBPViewDetail.visibility = View.GONE
 
+        viewModel.patientTrackId = response._id
         response.first_name?.let {
             val text = StringConverter.appendTexts(firstText = it, response.last_name)
             setTitle(
@@ -98,7 +103,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             )
         } ?: "-"
 
-        binding.tvProgramId.text = response.program_id?.toString() ?: "-"
+        binding.tvProgramId.text = response.program_id ?: "-"
         binding.tvNationalId.text = response.national_id ?: "-"
         binding.tvContact.text = response.phone_number ?: "-"
         binding.tvCVD.text = "-"
@@ -111,20 +116,24 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             val textColor = CommonUtils.cvdRiskColorCode(it.toDouble(), requireContext())
             binding.tvCVD.setTextColor(textColor)
         }
-
-        binding.tvBMI.text = response.bmi?.toInt()?.toString() ?: "-"
+        binding.tvBMI.text = response.bmi ?: "-"
 
         var text: String? = null
         if (response.provisional_diagnosis?.size ?: 0 > 0)
             text = response.provisional_diagnosis?.joinToString(separator = ", ")
+
         binding.assessmentCard.tvDiagnosis.text =
             text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
 
+        if (text != null)
+            binding.assessmentCard.tvDiagnosisConfirm.visibility = View.VISIBLE
+
         binding.assessmentCard.tvBPValue.text = "-"
-        response.avg_systolic?.toInt().let { systolic ->
-            response.avg_diastolic?.toInt().let { diastolic ->
+        response.avg_systolic?.toInt()?.let { systolic ->
+            response.avg_diastolic?.toInt()?.let { diastolic ->
                 binding.assessmentCard.tvBPValue.text =
                     getString(R.string.average_mmhg, systolic, diastolic)
+                binding.assessmentCard.tvBPViewDetail.visibility = View.VISIBLE
             }
         }
 
@@ -132,6 +141,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         response.glucose_value?.let {
             val df = DecimalFormat("###.#")
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
+            binding.assessmentCard.tvBGViewDetail.visibility = View.VISIBLE
         }
 
     }
@@ -156,6 +166,9 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             }
             binding.assessmentCard.tvBGViewDetail.id -> {
                 BloodGlucoseDialog.newInstance().show(childFragmentManager, BloodGlucoseDialog.TAG)
+            }
+            binding.assessmentCard.tvDiagnosisConfirm.id -> {
+
             }
         }
     }

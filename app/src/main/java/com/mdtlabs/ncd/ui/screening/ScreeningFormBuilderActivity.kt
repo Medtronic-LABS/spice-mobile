@@ -27,7 +27,7 @@ import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateAverageBl
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
-import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculatePHQ4Score
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculatePHQScore
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.processLastMealTime
 import com.mdtlabs.ncd.formgeneration.listener.FormEventListener
@@ -185,7 +185,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         calculateBloodGlucose(map, formGenerator)
         calculateBMI(map)
         calculateAverageBloodPressure(this, map)
-        formGenerator.setPhQ4Score(calculatePHQ4Score(map))
+        formGenerator.setPhQ4Score(calculatePHQScore(map))
         calculateFurtherAssessment(map)
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
         SecuredPreference.putScreeningEntry(map)

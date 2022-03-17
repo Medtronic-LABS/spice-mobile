@@ -34,7 +34,6 @@ class MentalHealthAdapter(
         setOptionsTagId(holder, model)
         val question = (model.map[DefinedParams.NAME] as String?) ?: ""
         holder.binding.tvQuestion.text = question
-        holder.binding.tvQuestion.markMandatory()
         val questionId = (model.map[DefinedParams.Primary_Id] as String?) ?: ""
         val isMandatory = (model.map[DefinedParams.isMandatory] as Boolean?) ?: false
         if (isMandatory) {

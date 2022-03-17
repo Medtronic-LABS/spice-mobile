@@ -8,8 +8,10 @@ import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.data.model.BPLogListRequest
 import com.mdtlabs.ncd.data.model.BPLogListResponse
+import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +24,9 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
 
+    var patientTrackId : String = ""
+    var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
+    var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     fun getPatientDetails(request: PatientDetailsModel)
     {
         viewModelScope.launch(Dispatchers.IO) {
@@ -55,6 +60,40 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             } catch (e: Exception) {
                 e.printStackTrace()
                 patientBPLogListResponse.postError()
+            }
+        }
+    }
+
+    fun fetchMentalHealthQuestions(id: String, type: String)
+    {
+        viewModelScope.launch (Dispatchers.IO) {
+            mentalHealthQuestions.postLoading()
+            try {
+                val questions = medicalReviewRepo.getMHQuestionsByType(type = type)
+                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
+            }
+            catch (e: Exception)
+            {
+                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
+            }
+        }
+    }
+
+    fun createMentalHealth(request: HashMap<String, Any>)
+    {
+        viewModelScope.launch (Dispatchers.IO) {
+            mentalHealthCreateResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.createMentalHealth(request)
+                if(response.isSuccessful)
+                    mentalHealthCreateResponse.postSuccess(response.body())
+                else
+                    mentalHealthCreateResponse.postError()
+            }
+            catch (e: Exception)
+            {
+                e.printStackTrace()
+                mentalHealthCreateResponse.postValue(Resource(ResourceState.ERROR))
             }
         }
     }

@@ -85,4 +85,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return  apiService.createPatientBPLog(createRequest)
     }
 
+    override suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.createMentalHealth(request)
+    }
+
 }

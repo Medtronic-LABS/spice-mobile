@@ -156,7 +156,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
             )
         }
-        formGenerator.setPhQ4Score(CommonUtils.calculatePHQ4Score(map))
+        formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap
         Timber.i("$enrollmentMap")
         val bioMetricMap = enrollmentMap[DefinedParams.Bio_Metrics] as HashMap<String, Any>

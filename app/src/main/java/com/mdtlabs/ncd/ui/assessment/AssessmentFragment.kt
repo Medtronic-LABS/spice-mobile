@@ -936,7 +936,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
             )
         }
-        formGenerator.setPhQ4Score(CommonUtils.calculatePHQ4Score(map))
+        formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {
             id.let {
                 map[DefinedParams.Site] = it

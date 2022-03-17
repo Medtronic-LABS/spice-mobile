@@ -37,13 +37,13 @@
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
-                android:text="@string/diagnoses"
+                android:text="@string/hypen_symbol"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvDiagnosisLbl" />
 
             <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvDiagnosisAction"
+                android:id="@+id/tvDiagnosisConfirm"
                 style="@style/TextStyle_Regular_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
@@ -89,7 +89,7 @@
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
-                android:text="@string/blood_pressure"
+                android:text="@string/hypen_symbol"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvBPLbl" />
@@ -140,7 +140,7 @@
                 android:id="@+id/tvBGValue"
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
-                android:text="@string/blood_glucose"
+                android:text="@string/hypen_symbol"
                 android:gravity="center"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
