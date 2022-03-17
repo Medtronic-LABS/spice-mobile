@@ -1,5 +1,7 @@
 package com.mdtlabs.ncd.data.model
 
+import java.io.Serializable
+
 data class PatientDetailsModel(
     val _id: String,
     val tenant_id: String? = null,
@@ -21,4 +23,4 @@ data class PatientDetailsModel(
     val phq4_score: Int? = null,
     val glucose_value: Double? = null,
     val provisional_diagnosis: ArrayList<String>?=null
-)
+) : Serializable

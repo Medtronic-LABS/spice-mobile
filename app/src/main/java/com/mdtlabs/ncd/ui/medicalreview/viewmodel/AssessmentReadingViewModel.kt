@@ -1,0 +1,83 @@
+package com.mdtlabs.ncd.ui.medicalreview.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.appextensions.postError
+import com.mdtlabs.ncd.appextensions.postLoading
+import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.assesssment.BPLogModel
+import com.mdtlabs.ncd.data.model.RiskClassificationModel
+import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
+import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.lang.reflect.Type
+import javax.inject.Inject
+
+@HiltViewModel
+class AssessmentReadingViewModel @Inject constructor(
+    private val screeningRepository: ScreeningRepository,
+    private val medicalReviewRepo : MedicalReviewRepository
+) : ViewModel() {
+
+    var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
+    var list = ArrayList<RiskClassificationModel>()
+    val BPLogResponseLiveData = MutableLiveData<Resource<BPLogModel>>()
+
+    fun fetchWorkFlow(formType: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                formResponseLiveData.postLoading()
+                val response =
+                    screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
+                val formModel =
+                    Gson().fromJson(response.formString, FormResponseRootModel::class.java)
+                formResponseLiveData.postSuccess(formModel)
+            } catch (e: Exception) {
+                formResponseLiveData.postError(e.message)
+            }
+        }
+    }
+
+    fun getRiskEntityList() {
+        viewModelScope.launch {
+            val resultOne = withContext(Dispatchers.IO) { screeningRepository.riskFactorListing() }
+            val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+            if (resultOne.isNotEmpty()) {
+                val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(
+                    resultOne[0].nonLabEntity,
+                    baseType
+                )
+                list.clear()
+                list.addAll(resultList)
+            }
+        }
+    }
+
+    fun createNewBPLogForPatient(createBPLog: JsonObject) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                BPLogResponseLiveData.postLoading()
+                val response = medicalReviewRepo.createPatientBPLog(createBPLog)
+                if (response.isSuccessful) {
+                    BPLogResponseLiveData.postSuccess(response.body())
+                } else {
+                    BPLogResponseLiveData.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                BPLogResponseLiveData.postError()
+            }
+        }
+    }
+
+}

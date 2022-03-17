@@ -15,7 +15,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils.processLastMealTime
 import com.mdtlabs.ncd.ui.customviews.DividerNCDItemDecoration
-import com.mdtlabs.ncd.ui.medicalreview.model.BloodGlucose
+import com.mdtlabs.ncd.data.model.BloodGlucose
 import java.lang.reflect.Type
 
 class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {

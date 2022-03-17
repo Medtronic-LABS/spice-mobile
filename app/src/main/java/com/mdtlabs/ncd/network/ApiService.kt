@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
+import com.mdtlabs.ncd.data.assesssment.BPLogModel
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
@@ -65,4 +66,9 @@ interface ApiService {
     @POST("/get-medical-review-static-data")
     suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
 
+    @POST("patient-bplog/list")
+    suspend fun getPatientBPLogList(@Body request: BPLogListRequest): Response<BPLogListResponse>
+
+    @POST("patient-bplog/create")
+    suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
 }

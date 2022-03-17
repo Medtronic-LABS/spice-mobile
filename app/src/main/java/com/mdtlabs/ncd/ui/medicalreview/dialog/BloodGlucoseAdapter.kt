@@ -7,7 +7,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.databinding.RowBloodGlucoseBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.ui.medicalreview.model.BloodGlucose
+import com.mdtlabs.ncd.data.model.BloodGlucose
 
 class BloodGlucoseAdapter(private val bloodGlucoseList: List<BloodGlucose>): RecyclerView.Adapter<BloodGlucoseAdapter.BloodGlucoseHolder>() {
 

@@ -176,4 +176,7 @@ object DefinedParams {
     const val low_risk_limit = 10
     const val medium_risk_limit = 20
     const val medium_high_risk_limit = 30
+
+    // Add new reading
+    const val bp_log = "bp_log"
 }

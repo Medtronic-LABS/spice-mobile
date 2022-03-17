@@ -15,4 +15,6 @@ object IntentConstants {
     const val INTENT_SPINNER_LABEL = "intent_spinner_label"
     const val ACTION_SESSION_EXPIRED = "${ContactsContract.Directory.PACKAGE_NAME}.action.NCD_SESSION_EXPIRED"
     const val NCD_SESSION = "ncd_session"
+    const val INTENT_FORM_ID = "intent_form_id"
+    const val IntentPatientDetails = "selectedPatientDetails"
 }

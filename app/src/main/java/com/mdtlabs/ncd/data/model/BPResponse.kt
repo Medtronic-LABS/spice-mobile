@@ -1,0 +1,9 @@
+package com.mdtlabs.ncd.data.model
+
+data class BPResponse(
+    val _id: String,
+    val avg_systolic: Double,
+    val avg_diastolic: Double,
+    val avg_pulse: Double?,
+    val created_at: String
+)

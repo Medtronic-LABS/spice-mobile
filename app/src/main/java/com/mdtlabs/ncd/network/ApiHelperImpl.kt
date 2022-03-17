@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
+import com.mdtlabs.ncd.data.assesssment.BPLogModel
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
@@ -76,6 +77,12 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse> {
         return apiService.getMedicalReviewStaticData()
+    }
+
+    override suspend fun getPatientBPLogList(request: BPLogListRequest): Response<BPLogListResponse> = apiService.getPatientBPLogList(request)
+
+    override suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel> {
+        return  apiService.createPatientBPLog(createRequest)
     }
 
 }

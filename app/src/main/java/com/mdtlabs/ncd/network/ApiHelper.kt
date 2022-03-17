@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.network
 
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
+import com.mdtlabs.ncd.data.assesssment.BPLogModel
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
@@ -26,4 +27,6 @@ interface ApiHelper {
     suspend fun getPatientDetails(request: PatientDetailsModel): Response<PatientDetailsModel>
     suspend fun patientsList(patientsListReqModel: PatientListReqModel): PatientListRespModel
     suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
+    suspend fun getPatientBPLogList(request: BPLogListRequest): Response<BPLogListResponse>
+    suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel>
 }

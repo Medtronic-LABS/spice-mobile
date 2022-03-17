@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.medicalreview.model
+package com.mdtlabs.ncd.data.model
 
 data class BloodGlucose(
     val assessmentDate: String? = null,

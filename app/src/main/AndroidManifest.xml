@@ -30,6 +30,8 @@
         <activity
             android:name=".ui.medicalreview.MedicalReviewBaseActivity"
             android:screenOrientation="sensorLandscape"/>
+        <activity android:name=".ui.medicalreview.AssessmentReadingActivity"
+            android:screenOrientation="sensorLandscape" />
         <activity
             android:name=".ui.NutritionReferralActivity"
             android:exported="false" />
