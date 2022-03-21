@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
@@ -18,17 +17,18 @@ import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.BPDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.BloodGlucoseDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import timber.log.Timber
 import java.text.DecimalFormat
 
 class PatientInfoFragment : BaseFragment(), View.OnClickListener {
-    private var patientId: String? = null
+
     private lateinit var binding: FragmentPatientInfoBinding
     private val viewModel: PatientDetailViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
-            patientId = it.getString(PATIENT_ID)
+            viewModel.patientId = it.getString(PATIENT_ID)
         }
     }
 
@@ -44,9 +44,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         initializeViews()
         attachListeners()
-        patientId?.let {
-            viewModel.getPatientDetails(request = PatientDetailsModel(_id = it))
-        }
+        viewModel.getPatientDetails()
     }
 
     private fun initializeViews() {
@@ -64,8 +62,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -80,8 +76,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             return
         }
         binding.assessmentCard.tvDiagnosisConfirm.visibility = View.GONE
-        binding.assessmentCard.tvBGViewDetail.visibility = View.GONE
-        binding.assessmentCard.tvBPViewDetail.visibility = View.GONE
 
         viewModel.patientTrackId = response._id
         response.first_name?.let {
@@ -106,11 +100,24 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
         binding.tvProgramId.text = response.program_id ?: "-"
         binding.tvNationalId.text = response.national_id ?: "-"
-        binding.tvContact.text = response.phone_number ?: "-"
+        response.phone_number?.let {
+            val countryCode = SecuredPreference.getString(
+                SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
+                null
+            )
+            var number = ""
+            countryCode?.let { code ->
+                number = "+${code} "
+            }
+            number += it
+            binding.tvContact.text = number
+        } ?: kotlin.run {
+            binding.tvContact.text = "-"
+        }
         binding.tvCVD.text = "-"
         response.cvd_risk_score?.let {
             binding.tvCVD.text = StringConverter.appendTexts(
-                it,
+                "${it}%",
                 response.cvd_risk_level, separator = "-"
             )
 
@@ -134,7 +141,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             response.avg_diastolic?.toInt()?.let { diastolic ->
                 binding.assessmentCard.tvBPValue.text =
                     getString(R.string.average_mmhg, systolic, diastolic)
-                binding.assessmentCard.tvBPViewDetail.visibility = View.VISIBLE
             }
         }
 
@@ -142,7 +148,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         response.glucose_value?.let {
             val df = DecimalFormat("###.#")
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
-            binding.assessmentCard.tvBGViewDetail.visibility = View.VISIBLE
         }
 
     }
@@ -172,5 +177,10 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Timber.i("PatientInfoFragment - onresume")
     }
 }

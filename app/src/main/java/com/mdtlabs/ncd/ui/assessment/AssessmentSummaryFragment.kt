@@ -142,7 +142,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.cvd_risk_level),
-                                "${df.format(cvd_risk_score)} - $cvd_risk_level",
+                                "${df.format(cvd_risk_score)}% - $cvd_risk_level",
                                 applyBoldStyle = true,
                                 textColor = CommonUtils.cvdRiskColorCode(
                                     cvd_risk_score,

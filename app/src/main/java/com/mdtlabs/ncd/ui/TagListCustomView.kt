@@ -8,51 +8,72 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.CustomLayoutTagviewComponentBinding
+import com.mdtlabs.ncd.db.tables.*
 
 
 class TagListCustomView(
     val context: Context,
     private val chipGroup: ChipGroup,
-    val callBack: ((isEmptyCheck:Boolean) -> Unit)? = null
+    val callBack: ((isEmpty: Boolean) -> Unit)? = null
 ) {
 
-    fun addChipItemList(chipItemList: ArrayList<String>) {
+    fun addChipItemList(
+        chipItemList: List<Any>
+    ) {
         chipGroup.removeAllViews()
-        chipItemList.forEach { chipText ->
-            val binding = CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
-            val chip: Chip = binding.root
-            chip.chipBackgroundColor =
-                getColorStateList(
+        chipItemList.forEach { data ->
+            getChipText(data)?.let { chipText ->
+                val binding =
+                    CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
+                val chip: Chip = binding.root
+                chip.chipBackgroundColor =
+                    getColorStateList(
+                        context.getColor(R.color.medium_blue),
+                        context.getColor(R.color.white)
+                    )
+                chip.tag = data
+                chip.text = chipText
+                chip.setChipBackgroundColorResource(R.color.diagnosis_confirmation_selector)
+                chip.chipStrokeWidth = 3f
+                chip.setTextColor(
+                    getColorStateList(
+                        context.getColor(R.color.white),
+                        context.getColor(R.color.navy_blue)
+                    )
+                )
+                chip.chipStrokeColor = getColorStateList(
                     context.getColor(R.color.medium_blue),
-                    context.getColor(R.color.white)
+                    context.getColor(R.color.mild_gray)
                 )
-            chip.text = chipText
+                chip.setOnCheckedChangeListener { btn, isChecked ->
+                    callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
+                    if (isChecked) {
+                        chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+                        chip.chipStrokeWidth = 0f
+                    } else {
+                        chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
+                        chip.chipStrokeWidth = 3f
+                    }
 
-            chip.setChipBackgroundColorResource(R.color.diagnosis_confirmation_selector)
-            chip.chipStrokeWidth = 1f
-            chip.setTextColor(
-                getColorStateList(
-                    context.getColor(R.color.white),
-                    context.getColor(R.color.navy_blue)
-                )
-            )
-            chip.chipStrokeColor = getColorStateList(
-                context.getColor(R.color.medium_blue),
-                context.getColor(R.color.mild_gray)
-            )
-            chip.setOnCheckedChangeListener{ btn, isChecked ->
-                callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
-                if (isChecked) {
-                    chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
-                    chip.chipStrokeWidth = 0f
-                } else {
-                    chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
-                    chip.chipStrokeWidth = 1f
                 }
-
+                chipGroup.addView(binding.root)
             }
-            chipGroup.addView(binding.root)
         }
+    }
+
+    private fun getChipText(data: Any): String? {
+        if (data is ComorbidityEntity) {
+            return data.comorbidity
+        } else if (data is ComplicationEntity) {
+            return data.complication
+        } else if (data is CurrentMedicationEntity) {
+            return data.medication_name
+        } else if (data is PhysicalExaminationEntity) {
+            return data.name
+        }else if (data is ComplaintsEntity){
+            return data.name
+        }
+        return null
     }
 
     private fun getColorStateList(
@@ -75,15 +96,11 @@ class TagListCustomView(
         return ColorStateList(states, colors)
     }
 
-    fun getSelectedItemList(): MutableList<Int> {
-        return chipGroup.checkedChipIds
-    }
-
-    fun getSelectedTags(): List<String> {
-        val tags = arrayListOf<String>()
+    fun getSelectedTags(): List<Any> {
+        val tags = arrayListOf<Any>()
         for (chipId in chipGroup.checkedChipIds) {
             val chip = chipGroup.findViewById<Chip>(chipId)
-            tags.add(chip.text.toString())
+            tags.add(chip.tag)
         }
         return tags
     }

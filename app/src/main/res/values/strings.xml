@@ -73,7 +73,7 @@
     <string name="not_at_all">Not\nat all</string>
     <string name="several_days">Several\nDays</string>
     <string name="more_than_half_day">More than\nhalf the days</string>
-    <string name="nearly_every_day">Nearly\nEvery Day</string>
+    <string name="nearly_every_day">Nearly\nEveryDay</string>
     <!--    // General Details related strings-->
     <string name="label">-</string>
     <string name="screening_catagory">Screening Category</string>
@@ -170,6 +170,7 @@
     <string name="blood_glucose_rbs">Blood Glucose (RBS)</string>
     <string name="average_bp_text">Average BP</string>
     <string name="treatment_plan">Treatment Plan</string>
+    <string name="treatment_plan_caps">TREATMENT PLAN</string>
     <string name="medical_review_frequency">Medical Review Frequency</string>
     <string name="bp_check_frequency">"BP Check Frequency "</string>
     <string name="target_bp">Target BP</string>
@@ -230,6 +231,7 @@
     <string name="test_details">Test details</string>
     <string name="no_investigation_referred">No investigation referred</string>
     <string name="investigation">Investigation</string>
+    <string name="investigation_caps">INVESTIGATION</string>
     <string name="tobacoo_question">Are you a regular smoker or have you been a regular smoker in the past 12 months?</string>
     <string name="first_name">First Name</string>
     <string name="enter_first_name">Enter first name</string>
@@ -251,8 +253,7 @@
     <string name="add_new_reading">Add New Reading</string>
     <string name="glucose_rbs">RBS (mmol/L)</string>
     <string name="glucose_fbs">FBS (mmol/L)</string>
-    <string name="glucose_hba1c">HbA1c (mmol/L)</string>
-    <string name="glucose_ogtt">OGTT (mmol/L)</string>
+    <string name="glucose_hba1c">HbA1c (mmol/mol)</string>
     <string name="patient_already_enrolled">The patient is already enrolled</string>
     <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
     <string name="initial_counter">Initial Encounter</string>
@@ -264,7 +265,9 @@
     <string name="cvd_risk">CVD Risk</string>
     <string name="view_detail">View Detail</string>
     <string name="prescription">Prescription</string>
+    <string name="prescription_caps">PRESCRIPTION</string>
     <string name="nutrition">Nutrition</string>
+    <string name="nutrition_caps">NUTRITION</string>
     <string name="n_a">N/A</string>
     <string name="new_patient">New Patient</string>
     <string name="known_patient">Known Patient</string>
@@ -273,7 +276,7 @@
     <string name="hypertension">Hypertension</string>
     <string name="mental_health">Mental Health</string>
     <string name="mental_health_title">Over the last 2 weeks, how often have you been bothered by the following problems?</string>
-    <string name="recommended_assessment">Recomended Assessment*</string>
+    <string name="recommended_assessment">Recommended Assessment:</string>
     <string name="start_assessment">Start Assessment</string>
     <string name="pregnancy">Pregnancy</string>
     <string name="pregnancy_with_hashtrick">Pregnant*</string>
@@ -313,8 +316,8 @@
     <string name="next_follow_up">Next Follow Up</string>
     <string name="no_internet_error">Please check your internet connectivity.</string>
     <string name="current_medication_details">Current Medication Details</string>
-    <string name="adhering_to_current_medications">Adhering to current medications?*</string>
-    <string name="allergies_to_drugs">Any known allergies to drugs?*</string>
+    <string name="adhering_to_current_medications">Adhering to current medications?</string>
+    <string name="allergies_to_drugs">Any known allergies to drugs?</string>
     <string name="comorbidities">Comorbidities</string>
     <string name="complications">Complications</string>
     <string name="lifestyle_management">Lifestyle Management</string>
@@ -333,6 +336,7 @@
     <string name="ten_to_fifteen">4-15</string>
     <string name="less_than_fifteen">15</string>
     <string name="no_record_blood_glucose">No Blood Glucose found for this ID</string>
+    <string name="no_record_blood_pressure">No Blood Pressure found for this ID</string>
 
     <!-- diagnosis confirmation-->
     <string name="select_diagnosis_found">Select diagnosis found on the patient</string>
@@ -350,10 +354,31 @@
     <string name="view">View</string>
     <string name="not_yet_done">Not yet done</string>
     <string name="Retry">Retry</string>
+    <string name="patient_complaints">Type patient’s complaints</string>
+    <string name="type_your_notes">Type your notes</string>
 
     <string name="date_of_prescription">Date of Prescription</string>
     <string name="medication_prescribed">Medication Prescribed :</string>
+    <string name="year_of_diagnosis">Year of Diagnosis</string>
+    <string name="other_complication">Other Complication</string>
+    <string name="other_medication">Other Medication</string>
+    <string name="other_comorbidity">Other Comorbidity</string>
+    <string name="comment_current_medication">Comments on current medication</string>
+    <string name="other_allergies">Comments on allergies</string>
+    <string name="diabetes_controlled_type">Diabetes controlled Type</string>
+    <string name="diabetes_type">Diabetes Type</string>
+    <string name="tobacoo_question_child_one">Quantity of tobacco products being taken</string>
+    <string name="tobacoo_question_child_one_smoke">Please enter the Date stopped</string>
+    <string name="tobacoo_question_comment">Comments on Tobacco Usage</string>
+    <string name="alcohol_question_comment">Comments on Alcohol Usage</string>
+    <string name="drinks_per_week">Drinks per week</string>
+    <string name="comments_diet_nutrition">Comments on diet and nutrition</string>
+    <string name="write_comments">Write Comments</string>
+    <string name="finish_review">Finish review</string>
     <string name="date_of_referral">Date of Referral</string>
     <string name="investigations_referred">Investigations Referred :</string>
     <string name="mental_health_submitted_successfully">%1$s Mental health assessment submitted successfully.</string>
+    <string name="phq9">PHQ 9</string>
+    <string name="phq9_display">PHQ 9</string>
+    <string name="phq4_display">PHQ 4</string>
 </resources>

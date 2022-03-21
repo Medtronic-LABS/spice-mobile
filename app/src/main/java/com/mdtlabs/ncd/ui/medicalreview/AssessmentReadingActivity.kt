@@ -106,9 +106,9 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
-        map[DefinedParams.patient_track_id] = patientDetails._id
         when(formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
+                map[DefinedParams.patient_track_id] = patientDetails._id
                 CommonUtils.calculateBMI(map)
                 CommonUtils.calculateAverageBloodPressure(this, map)
                 map[DefinedParams.Is_Regular_Smoker] = DefinedParams.No
@@ -153,6 +153,7 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
                         Toast.LENGTH_SHORT
                     ).show()
                 } else {
+                    map[DefinedParams.patient_track_id] = patientDetails._id
                     CommonUtils.processLastMealTime(map)
                     CommonUtils.calculateBloodGlucose(map, formGenerator)
                     StringConverter.convertGivenMapToString(map)?.let {

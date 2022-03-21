@@ -38,10 +38,10 @@ class NutritionReferralActivity : BaseActivity(), View.OnClickListener {
             "Stress Management"
         )
 
-        tagListCustomView = TagListCustomView(this, binding.cgAssessment!!) { isEmptyCheck ->
-            enableRefer(isEmptyCheck)
+        tagListCustomView = TagListCustomView(this, binding.cgAssessment!!) { isEmpty ->
+            enableRefer(isEmpty)
         }
-        tagListCustomView.addChipItemList(diagnosisList)
+        // tagListCustomView.addChipItemList(diagnosisList)
 
         val referralListLayoutManager = LinearLayoutManager(this)
         binding.rvReferrals?.layoutManager = referralListLayoutManager
@@ -71,7 +71,7 @@ class NutritionReferralActivity : BaseActivity(), View.OnClickListener {
             R.id.btnRefer -> {
                 nutritionReferralAdapter.addReferral(
                     NutritionReferralModel(
-                        tagListCustomView.getSelectedTags(),
+                        ArrayList<String>(),
                         DateUtils.convertMilliSecondsToDate(
                             System.currentTimeMillis(),
                             "dd MMM, yyyy"

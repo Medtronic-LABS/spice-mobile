@@ -271,7 +271,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun attachListeners() {
         binding.etNationalIdUserInput.addTextChangedListener { nationalID ->
             binding.ivNationalIDConfirm.isEnabled = true
-            binding.llForm.visibility = View.GONE
             //formGenerator.hideFormSubmitButton(btnSubmit)
             binding.tvNationalIdErrorMessage.visibility = View.GONE
             if (nationalID.isNullOrEmpty()) {
@@ -372,6 +371,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     saveAssessmentBaseValues(resultHashMap, serverData)
                 }
 
+            } else {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.please_check_your_inputs),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         } else {
             if (binding.symptomCard.root.visibility == View.VISIBLE) {
@@ -451,7 +456,13 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     override fun onFormError() {
-        validateAssessmentInput()
+        if (!validateAssessmentInput()) {
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.please_check_your_inputs),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
         if (binding.symptomCard.root.visibility == View.VISIBLE) {
             validateCompliance()
             validateSymptom()
@@ -580,6 +591,16 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llPatientEdit.visibility = View.GONE
         //formGenerator.hideFormSubmitButton(btnSubmit)
         binding.llForm.visibility = View.GONE
+        resetSelectionifAny()
+    }
+
+    private fun resetSelectionifAny() {
+        binding.llName.etUserInput.setText("")
+        binding.llLastName.etUserInput.setText("")
+        binding.llGender.rgGroup.clearCheck()
+        binding.llAge.etAgeInYears.setText("")
+        binding.llAge.etDateOfBirth.text = ""
+        binding.llTobacco.rgGroup.clearCheck()
     }
 
     private fun autoPopulateDetails(
@@ -720,7 +741,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun validateAssessmentInput(): Boolean {
         var isValidData = true
-        viewModel.bioDataMap = HashMap()
         val nationalId = binding.etNationalIdUserInput.text
         if (nationalId.isNullOrEmpty()) {
             showErrorMessage(
@@ -730,11 +750,14 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             )
             isValidData = false
         } else {
-            viewModel.bioDataMap!![DefinedParams.National_Id] = nationalId.toString()
             hideErrorMessage(binding.tvNationalIdErrorMessage)
         }
 
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
+            viewModel.bioDataMap = HashMap()
+            if (isValidData) {
+                viewModel.bioDataMap!![DefinedParams.National_Id] = nationalId.toString()
+            }
             var isValid: Boolean =
                 binding.llName.etUserInput.text?.toString()?.isNotEmpty() ?: false
             if (isValid) {
@@ -777,12 +800,24 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             isValid = binding.llAge.etDateOfBirth.text?.toString()?.isNotEmpty() ?: false
             isValid = binding.llAge.etAgeInYears.text?.toString()?.isNotEmpty() ?: isValid
             if (isValid) {
-                val ageMap = HashMap<String, Any>()
-                ageMap[DefinedParams.DateOfBirth] = binding.llAge.etDateOfBirth.text.toString()
-                ageMap[DefinedParams.Age] =
-                    binding.llAge.etAgeInYears.text.toString().toDouble()
-                viewModel.bioDataMap!![DefinedParams.DOB_Details] = ageMap
-                hideErrorMessage(binding.llAge.tvErrorMessage)
+                val ageValue = binding.llAge.etAgeInYears.text.toString().toDouble()
+                if (ageValue > DefinedParams.MinimumAge && ageValue < DefinedParams.MaximumAge) {
+                    val ageMap = HashMap<String, Any>()
+                    ageMap[DefinedParams.DateOfBirth] = binding.llAge.etDateOfBirth.text.toString()
+                    ageMap[DefinedParams.Age] = ageValue
+                    viewModel.bioDataMap!![DefinedParams.DOB_Details] = ageMap
+                    hideErrorMessage(binding.llAge.tvErrorMessage)
+                } else {
+                    isValidData = false
+                    showErrorMessage(
+                        getString(
+                            R.string.general_min_max_validation,
+                            DefinedParams.MinimumAge.toString(),
+                            DefinedParams.MaximumAge.toString()
+                        ),
+                        binding.llAge.tvErrorMessage
+                    )
+                }
             } else {
                 isValidData = false
                 showErrorMessage(

@@ -3,9 +3,6 @@ package com.mdtlabs.ncd.ui
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
-import com.google.android.flexbox.FlexDirection
-import com.google.android.flexbox.FlexboxLayoutManager
-import com.google.android.flexbox.JustifyContent
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.FragmentConfirmDiagnosisBinding
 
@@ -72,10 +69,11 @@ class ConfirmDiagnosisFragment : DialogFragment(),
             "Depression"
         )
 
-        tagListCustomView = TagListCustomView(requireContext(), binding.cgDiagnosis) { isEmptyCheck ->
-            enableConfirm(isEmptyCheck)
-        }
-        tagListCustomView.addChipItemList(diagnosisList)
+        tagListCustomView =
+            TagListCustomView(requireContext(), binding.cgDiagnosis) { isEmpty ->
+                enableConfirm(isEmpty)
+            }
+        //tagListCustomView.addChipItemList(diagnosisList)
     }
 
     override fun onClick(view: View?) {

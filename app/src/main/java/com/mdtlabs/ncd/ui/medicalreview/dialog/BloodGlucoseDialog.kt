@@ -15,7 +15,6 @@ import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.DialogBloodGlucoseBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.customviews.DividerNCDItemDecoration
 import com.mdtlabs.ncd.ui.medicalreview.AssessmentReadingActivity
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -46,6 +45,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        isCancelable = false
         initializeView()
         attachListeners()
     }
@@ -69,12 +69,21 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             R.id.ivClose -> {
+                viewModel.getPatientDetails()
                 dismiss()
             }
             R.id.btnAddNew -> {
                 showGlucoseView()
             }
         }
+    }
+
+    private fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    private fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
     }
 
     private fun initializeView() {
@@ -98,15 +107,15 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
         viewModel.patientBloodGlucoseListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-                    (requireActivity() as BaseActivity).showLoading()
+                    showLoading()
                 }
                 ResourceState.ERROR -> {
-                    (requireActivity() as BaseActivity).hideLoading()
+                    hideLoading()
                     Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
                         .show()
                 }
                 ResourceState.SUCCESS -> {
-                    (requireActivity() as BaseActivity).hideLoading()
+                    hideLoading()
                     resourceState.data?.let { BloodGlucose ->
                         BloodGlucose.data?.let {
                             setAdapter(it)

@@ -24,7 +24,7 @@
             android:gravity="center"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintWidth_percent="0.4"/>
+            app:layout_constraintWidth_percent="0.5"/>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvSystolic"
@@ -38,20 +38,6 @@
             android:gravity="center"
             app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
             app:layout_constraintStart_toEndOf="@id/tvAssessmentDate"
-            app:layout_constraintWidth_percent="0.3"/>
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvPulse"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:textSize="@dimen/_16ssp"
-            android:text="@string/pluse"
-            android:gravity="center"
-            android:textColor="@color/charcoal_grey"
-            android:fontFamily="@font/inter_regular"
-            android:padding="@dimen/_8sdp"
-            app:layout_constraintTop_toTopOf="@id/tvAssessmentDate"
-            app:layout_constraintStart_toEndOf="@id/tvSystolic"
             app:layout_constraintEnd_toEndOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -78,6 +64,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/add_new_reading"
+        android:drawableStart="@drawable/ic_add_reading"
+        android:drawablePadding="@dimen/_8sdp"
         android:gravity="center"
         android:textColor="@color/cobalt_blue"
         android:textSize="@dimen/_20ssp"

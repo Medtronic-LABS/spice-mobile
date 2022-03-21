@@ -75,4 +75,6 @@
     <color name="medium_risk_color">#FD8A31</color>
     <color name="medium_high_risk_color">#E31B28</color>
     <color name="high_risk_color">#4B0007</color>
+    <color name="secondary_black">#000000</color>
+    <color name="primary_medium_blue">#6165DE</color>
 </resources>

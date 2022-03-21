@@ -16,7 +16,6 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatEditText
-            android:hint="Enter Patient/National Id"
             android:id="@+id/etPatientSearch"
             style="@style/Form_Input_Style"
             android:layout_width="0dp"
@@ -25,6 +24,7 @@
             android:background="@drawable/edittext_background"
             android:drawableStart="@drawable/ic_search_patient"
             android:drawablePadding="@dimen/_8sdp"
+            android:hint="Enter Patient/National Id"
             android:imeOptions="actionDone"
             android:inputType="text"
             android:maxLines="1"
@@ -48,9 +48,10 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvTotalPatients"
-            style="@style/TextStyle_Regular_14"
+            style="@style/TextStyle_Medium_20"
             android:layout_marginTop="@dimen/_10sdp"
             android:padding="@dimen/_5sdp"
+            android:textColor="@color/navy_blue"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/etPatientSearch" />
 
@@ -75,9 +76,10 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/clSearchPatient"
-        android:layout_width="match_parent"
+        android:layout_width="@dimen/_540sdp"
         android:layout_height="wrap_content"
         android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/clHeader">
 
         <include

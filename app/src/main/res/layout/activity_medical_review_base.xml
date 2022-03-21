@@ -11,47 +11,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:padding="@dimen/_12sdp"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="@dimen/_0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.2"
-            android:orientation="vertical">
-
-            <ImageView
-                android:id="@+id/ivInvestigation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:contentDescription="@string/investigation"
-                android:src="@drawable/ic_investigation"
-                app:layout_constraintBottom_toTopOf="@+id/tvInvestigation"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvInvestigation"
-                style="@style/TextStyle_Bold_16_MediumBlue"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/investigation"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <View
-            android:layout_width="@dimen/_1sdp"
-            android:layout_height="match_parent"
-            android:alpha="0.2"
-            android:background="@color/medium_blue" />
-
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="@dimen/_0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="0.2"
             android:orientation="vertical">
 
@@ -68,10 +34,10 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvPrescription"
-                style="@style/TextStyle_Bold_16_MediumBlue"
+                style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/prescription"
+                android:text="@string/prescription_caps"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent" />
 
@@ -86,7 +52,41 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.2"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivInvestigation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/investigation"
+                android:src="@drawable/ic_investigation"
+                app:layout_constraintBottom_toTopOf="@+id/tvInvestigation"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvInvestigation"
+                style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/investigation_caps"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <View
+            android:layout_width="@dimen/_1sdp"
             android:layout_height="match_parent"
+            android:alpha="0.2"
+            android:background="@color/medium_blue" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
             android:layout_weight="0.2"
             android:orientation="vertical">
 
@@ -103,10 +103,10 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvNutrition"
-                style="@style/TextStyle_Bold_16_MediumBlue"
+                style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/nutrition"
+                android:text="@string/nutrition_caps"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent" />
 
@@ -120,7 +120,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="@dimen/_0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="0.2"
             android:orientation="vertical">
 
@@ -137,10 +137,10 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvTreatmentPlan"
-                style="@style/TextStyle_Bold_16_MediumBlue"
+                style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/treatment_plan"
+                android:text="@string/treatment_plan_caps"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent" />
 
@@ -153,6 +153,7 @@
             android:layout_weight="0.4">
 
             <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnNext"
                 style="@style/Button_Style"
                 android:layout_width="match_parent"
                 android:layout_gravity="center"

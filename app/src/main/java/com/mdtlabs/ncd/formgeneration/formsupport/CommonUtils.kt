@@ -214,7 +214,11 @@ object CommonUtils {
         }
 
         val gender: String? = if (map.containsKey(DefinedParams.Gender)) {
-            map[DefinedParams.Gender] as String
+            val value = map[DefinedParams.Gender] as String
+            if (value.equals(DefinedParams.Female, ignoreCase = true))
+                value
+            else
+                DefinedParams.Male
         } else {
             null
         }
@@ -255,7 +259,7 @@ object CommonUtils {
                 val resultMap = HashMap<String, Any>()
                 resultMap[DefinedParams.CVD_Risk_Score] = riskFactorModel.risk_score
                 resultMap[DefinedParams.CVD_Risk_Score_Display] =
-                    "${riskFactorModel.risk_score} - ${riskFactorModel.risk_level}"
+                    "${riskFactorModel.risk_score}% - ${riskFactorModel.risk_level}"
                 resultMap[DefinedParams.CVD_Risk_Level] = riskFactorModel.risk_level
                 return resultMap
             }
@@ -442,6 +446,17 @@ object CommonUtils {
             score < DefinedParams.medium_risk_limit -> context.getColor(R.color.medium_risk_color)
             score < DefinedParams.medium_high_risk_limit -> context.getColor(R.color.medium_high_risk_color)
             else -> context.getColor(R.color.high_risk_color)
+        }
+    }
+
+    fun getGenderConstant(gender: String?): String
+    {
+        if(gender == null)
+            return ""
+        return when(gender.lowercase()){
+            DefinedParams.Female.lowercase() -> "F"
+            DefinedParams.Male.lowercase() -> "M"
+            else -> ""
         }
     }
 }

@@ -72,6 +72,13 @@ interface ApiService {
     @POST("patient-bplog/create")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
 
+    @POST("initial-medical-review/create")
+    suspend fun createFirstMedicalReview(@Body request: initialEncounterRequest): Response<initialEncounterResponse>
+
+    @POST("medical-review/create")
+    suspend fun createContinuousMedicalReview(@Body request: CreateContinuousMedicalRequest): Response<initialEncounterResponse>
+
+
     @POST("patient-glucoselog/list")
     suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
 

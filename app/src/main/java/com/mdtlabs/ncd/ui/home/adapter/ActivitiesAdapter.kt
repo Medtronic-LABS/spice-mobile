@@ -58,7 +58,7 @@ class ActivitiesAdapter(
         return when (model) {
             UIConstants.screeningUniqueID -> return ContextCompat.getDrawable(
                 context,
-                R.drawable.ic_screening_home
+                R.drawable.ic_screening_icon
             )
             UIConstants.AssessmentUniqueID -> return ContextCompat.getDrawable(
                 context,
@@ -71,7 +71,7 @@ class ActivitiesAdapter(
 
             UIConstants.MedicalReviewUniqueID -> return ContextCompat.getDrawable(
                 context,
-                R.drawable.ic_my_patient
+                R.drawable.ic_screening_home
             )
             UIConstants.PrescriptionUniqueID -> return ContextCompat.getDrawable(
                 context,

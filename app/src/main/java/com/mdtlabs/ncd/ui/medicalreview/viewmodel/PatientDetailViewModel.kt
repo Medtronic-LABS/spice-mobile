@@ -21,25 +21,28 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
-
+    var patientId : String? = null
     var patientTrackId : String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
-    fun getPatientDetails(request: PatientDetailsModel)
+    fun getPatientDetails()
     {
-        viewModelScope.launch(Dispatchers.IO) {
-            patientDetailsResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.getPatientDetails(request)
-                if (response.isSuccessful) {
-                    response.body().let {
-                        patientDetailsResponse.postSuccess(data = it)
-                    }
-                } else
+        patientId?.let {
+            val request = PatientDetailsModel(it)
+            viewModelScope.launch(Dispatchers.IO) {
+                patientDetailsResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.getPatientDetails(request)
+                    if (response.isSuccessful) {
+                        response.body().let {
+                            patientDetailsResponse.postSuccess(data = it)
+                        }
+                    } else
+                        patientDetailsResponse.postError()
+                } catch (e: Exception) {
+                    e.printStackTrace()
                     patientDetailsResponse.postError()
-            } catch (e: Exception) {
-                e.printStackTrace()
-                patientDetailsResponse.postError()
+                }
             }
         }
     }
@@ -86,11 +89,11 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             mentalHealthQuestions.postLoading()
             try {
                 val questions = medicalReviewRepo.getMHQuestionsByType(type = type)
-                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
+                mentalHealthQuestions.postSuccess(LocalSpinnerResponse(tag = id, response = questions))
             }
             catch (e: Exception)
             {
-                mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
+                mentalHealthQuestions.postError()
             }
         }
     }
@@ -108,7 +111,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             }
             catch (e: Exception)
             {
-                e.printStackTrace()
                 mentalHealthCreateResponse.postValue(Resource(ResourceState.ERROR))
             }
         }

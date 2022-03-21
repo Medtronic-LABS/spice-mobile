@@ -9,6 +9,7 @@ data class SearchResponse(
     val middle_name: String? = null,
     val last_name: String? = null,
     val national_id: String? = null,
+    val program_id: String? = null,
     val phone_number: String? = null,
     val phone_number_category: String? = null,
     val gender: String? = null,
@@ -22,5 +23,6 @@ data class SearchResponse(
     val _id: String? = null,
     val assessment_required: Boolean? = true,
     val patient_track_id: String? = null,
-    val is_confirm_diagnosis: Boolean? = false
+    val is_confirm_diagnosis: Boolean? = false,
+    val is_initial_review: Boolean = false
 )

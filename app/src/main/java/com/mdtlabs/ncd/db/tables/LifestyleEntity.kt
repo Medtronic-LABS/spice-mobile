@@ -9,7 +9,8 @@ data class LifestyleEntity(
     val _id: String,
     val display_order: Int,
     val lifestyle: String,
-    val lifestyle_answer: ArrayList<String>,
-    val is_answer_dependent: Boolean,
+    val lifestyle_answer: ArrayList<LifeStyleAnswer>,
     val lifestyle_type: String
 )
+
+data class LifeStyleAnswer(val name: String, val is_answer_dependent: Boolean)

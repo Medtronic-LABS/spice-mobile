@@ -180,7 +180,20 @@ object DefinedParams {
     const val medium_risk_limit = 20
     const val medium_high_risk_limit = 30
 
+    const val LIFE_STYLE_SMOKE = "SMOKE"
+    const val LIFE_STYLE_ALCOHOL = "ALCOHOL"
+    const val LIFE_STYLE_NUT = "NUT"
+
+    const val N_A = "n/a"
+    const val NEW = "new"
+    const val KNOWN = "known"
+
+    const val Female = "Female"
+    const val Male = "Male"
     // Add new reading
     const val bp_log = "bp_log"
     const val glucose_log = "glucose_log"
+
+    const val MaximumAge = 120
+    const val MinimumAge = 0
 }

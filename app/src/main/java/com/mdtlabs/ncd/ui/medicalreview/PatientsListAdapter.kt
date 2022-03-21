@@ -5,8 +5,10 @@ import android.view.ViewGroup
 import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ListItemPatientsBinding
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 
 class PatientsListAdapter(
     val listener: PatientSelectionListener
@@ -33,11 +35,17 @@ class PatientsListAdapter(
     inner class PatientsListViewHolder(val binding: ListItemPatientsBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SearchResponse) = with(binding) {
-            tvCardPatientName.text = item.first_name + " " + item.last_name
+            item.first_name?.let { fName ->
+                val text = StringConverter.appendTexts(firstText = fName, item.last_name)
+                tvCardPatientName.text = StringConverter.appendTexts(
+                    firstText = text,
+                    "${item.age?.toInt()}",
+                    CommonUtils.getGenderConstant(item.gender),
+                    separator = "-"
+                )
+            }
             tvCardNationalID.text = item.national_id
-            tvCardPatientID.text = item._id
-            tvCardCvdRisk.text = ""
-            tvCardDiagnosis.text = "HTN, DMT2 (Provisional)"
+            tvCardPatientID.text = item.program_id ?: "-"
         }
     }
 

@@ -2,14 +2,17 @@ package com.mdtlabs.ncd.ui.medicalreview.dialog
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.databinding.RowBloodPressureBinding
 import com.mdtlabs.ncd.data.model.BPResponse
 import java.text.DecimalFormat
 
 class BPAdapter(
+    private val context: Context,
     private val BPList: ArrayList<BPResponse>
 ) : RecyclerView.Adapter<BPAdapter.BPHolder>()  {
 
@@ -28,19 +31,25 @@ class BPAdapter(
     }
 
     override fun onBindViewHolder(holder: BPHolder, position: Int) {
-        val bpModel = BPList[position]
-        holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.created_at,
-            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
-        )
-        val df = DecimalFormat("###.#")
-        holder.binding.tvAverageBP.text = "${df.format(bpModel.avg_systolic)}/${df.format(bpModel.avg_diastolic)}"
-        holder.binding.tvPulse.text =  "-"
-        bpModel.avg_pulse?.let {
-            holder.binding.tvPulse.text = it.toString()
+        holder.binding.tvNoRecord.visibility = View.GONE
+        if (BPList.isNullOrEmpty()) {
+            holder.binding.tvNoRecord.visibility = View.VISIBLE
+            holder.binding.tvNoRecord.text = context.getString(R.string.no_record_blood_pressure)
+        } else {
+            val bpModel = BPList[position]
+            holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.created_at,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
+            )
+            val df = DecimalFormat("###.#")
+            holder.binding.tvAverageBP.text = "${df.format(bpModel.avg_systolic)}/${df.format(bpModel.avg_diastolic)}"
         }
     }
 
     override fun getItemCount(): Int {
-        return BPList.size
+        return if (BPList.isNullOrEmpty()) {
+            1
+        } else {
+            BPList.size
+        }
     }
 }

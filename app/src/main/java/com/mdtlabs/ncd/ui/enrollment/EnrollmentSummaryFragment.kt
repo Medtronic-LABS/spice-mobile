@@ -35,7 +35,12 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         super.onCreate(savedInstanceState)
 
         val callback = requireActivity().onBackPressedDispatcher.addCallback(this) {
-            (activity as BaseActivity).startAsNewActivity(Intent(activity,LandingActivity::class.java))
+            (activity as BaseActivity).startAsNewActivity(
+                Intent(
+                    activity,
+                    LandingActivity::class.java
+                )
+            )
         }
         callback.isEnabled = true
     }
@@ -63,14 +68,17 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         binding.llRoot.removeAllViews()
         addCardView(getString(R.string.bio_data), BIO_DATA_CARD_INDEX)
         addCardView(getString(R.string.result), RESULT_CARD_INDEX)
-        addCardView(getString(R.string.treatment_plan), TREATMENT_CARD_INDEX,
-            requireContext().getColor(R.color.cobalt_blue), requireContext().getColor(R.color.white))
+        addCardView(
+            getString(R.string.treatment_plan), TREATMENT_CARD_INDEX,
+            requireContext().getColor(R.color.cobalt_blue), requireContext().getColor(R.color.white)
+        )
     }
 
-    private fun addCardView(cardTitle: String,
-                            cardCode: Int,
-                            cardColor: Int? = null,
-                            textColor: Int? = null
+    private fun addCardView(
+        cardTitle: String,
+        cardCode: Int,
+        cardColor: Int? = null,
+        textColor: Int? = null
     ) {
         val cardBinding = CardLayoutBinding.inflate(layoutInflater)
         cardBinding.cardTitle.text = cardTitle
@@ -123,11 +131,11 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
             diagnosisList?.let {
                 if (it.size > 0) {
                     var diagnosisText = it.joinToString(separator = ", ")
-                    if(responseModel.is_confirm_diagnosis == false)
-                        diagnosisText = "$diagnosisText ${requireContext().getString(R.string.provisional_text)}"
+                    if (responseModel.is_confirm_diagnosis == false)
+                        diagnosisText =
+                            "$diagnosisText ${requireContext().getString(R.string.provisional_text)}"
                     layout.addView(inflateChildView(getString(R.string.diagnosis), diagnosisText))
-                }
-                else
+                } else
                     layout.addView(inflateChildView(getString(R.string.diagnosis), "-"))
             }
 
@@ -135,7 +143,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 cvd_risk_score?.let { score ->
                     var cvdRisk = score.toString()
                     cvd_risk_level.let { level ->
-                        cvdRisk = "$cvdRisk - $level"
+                        cvdRisk = "$cvdRisk% - $level"
                     }
                     layout.addView(
                         inflateChildView(
@@ -186,7 +194,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
             responseModel.phq4?.apply {
                 var phq4Text = ""
                 phq4_score?.let {
-                   phq4Text = "$it"
+                    phq4Text = "$it"
                 }
 
                 phq4_risk_level?.let {
@@ -208,7 +216,11 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     layout.addView(
                         inflateChildView(
                             getString(R.string.date_of_enrollment),
-                            DateUtils.convertDateTimeToDate(it, DateUtils.DATE_FORMAT_yyyyMMddHHmmssSSS, DateUtils.DATE_FORMAT_ddMMyy)
+                            DateUtils.convertDateTimeToDate(
+                                it,
+                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssSSS,
+                                DateUtils.DATE_FORMAT_ddMMyy
+                            )
                         )
                     )
                 }
@@ -265,15 +277,20 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         responseModel: PatientCreateResponse
     ) {
         llFamilyRoot.let { layout ->
-           responseModel.frequency?.let { treatmentPlans ->
-               treatmentPlans.forEach { treatmentPlanResponse ->
-                   treatmentPlanResponse.frequency_type?.let { frequencyType ->
-                       val frequencyValue = treatmentPlanResponse.frequency_name ?: "-"
-                       val frequencyTypeValue = getString(R.string.frequency)
-                       layout.addView(inflateChildView("$frequencyType $frequencyTypeValue", frequencyValue))
-                   }
-               }
-           }
+            responseModel.frequency?.let { treatmentPlans ->
+                treatmentPlans.forEach { treatmentPlanResponse ->
+                    treatmentPlanResponse.frequency_type?.let { frequencyType ->
+                        val frequencyValue = treatmentPlanResponse.frequency_name ?: "-"
+                        val frequencyTypeValue = getString(R.string.frequency)
+                        layout.addView(
+                            inflateChildView(
+                                "$frequencyType $frequencyTypeValue",
+                                frequencyValue
+                            )
+                        )
+                    }
+                }
+            }
         }
     }
 

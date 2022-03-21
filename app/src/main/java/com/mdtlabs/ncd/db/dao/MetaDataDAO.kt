@@ -161,5 +161,22 @@ interface MetaDataDAO {
     @Query("DELETE FROM complaints")
     suspend fun deleteComplaints()
 
+    @Query("SELECT * FROM comorbidity")
+    suspend fun getComorbidity(): List<ComorbidityEntity>
+
+    @Query("SELECT * FROM complication")
+    suspend fun getComplication(): List<ComplicationEntity>
+
+    @Query("SELECT * FROM lifestyle")
+    suspend fun getLifeStyle(): List<LifestyleEntity>
+
+    @Query("SELECT * FROM current_medication")
+    suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity>
+
+    @Query("SELECT * FROM physical_examination")
+    suspend fun getPhysicalExaminationList(): List<PhysicalExaminationEntity>
+
+    @Query("SELECT * FROM complaints")
+    suspend fun getChiefComplaints(): List<ComplaintsEntity>
 
 }

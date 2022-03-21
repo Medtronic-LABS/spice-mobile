@@ -676,6 +676,32 @@ class FormGenerator(
                                 requestFocusView(serverViewModel)
                             }
                         }
+                        VIEW_TYPE_FORM_AGE -> {
+                            if (resultHashMap.containsKey(id)) {
+                                val map = resultHashMap[id] as Map<String, Any>?
+                                if (map != null && map.containsKey(DefinedParams.Age)) {
+                                    val age = map[DefinedParams.Age] as Double?
+                                    if (age != null && age > DefinedParams.MinimumAge && age < DefinedParams.MaximumAge) {
+                                        hideValidationField(serverViewModel)
+                                    } else {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel, getString(
+                                                R.string.general_min_max_validation,
+                                                DefinedParams.MinimumAge.toString(),
+                                                DefinedParams.MaximumAge.toString()
+                                            )
+                                        )
+                                    }
+                                } else {
+                                    isValid = false
+                                    requestFocusView(serverViewModel)
+                                }
+                            } else {
+                                isValid = false
+                                requestFocusView(serverViewModel)
+                            }
+                        }
                         else -> {
                             serverViewModel.apply {
                                 if (resultHashMap.containsKey(id)) {

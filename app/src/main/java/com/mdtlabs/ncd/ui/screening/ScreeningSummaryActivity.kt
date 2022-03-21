@@ -209,7 +209,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun getScreeningEntityRecord() {
-        if (viewModel.screeningEntityRowId != null){
+        if (viewModel.screeningEntityRowId != null) {
             viewModel.getScreeningEntity(rowId = viewModel.screeningEntityRowId!!)
         }
     }
@@ -288,8 +288,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             if (cvdRiskScoreDisplay is String) {
                 showBindingValue(
                     getString(R.string.cvd_risk_level),
-                    cvdRiskScoreDisplay,
-                    CommonUtils.cvdRiskColorCode(cvdRiskScore, context = this@ScreeningSummaryActivity)
+                    "$cvdRiskScoreDisplay",
+                    CommonUtils.cvdRiskColorCode(
+                        cvdRiskScore,
+                        context = this@ScreeningSummaryActivity
+                    )
                 )
             }
         }

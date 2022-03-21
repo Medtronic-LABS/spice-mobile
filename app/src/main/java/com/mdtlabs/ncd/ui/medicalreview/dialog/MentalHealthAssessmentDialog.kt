@@ -58,7 +58,16 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
 
     private fun initializeView() {
         mentalHealthAssessmentBinding.btnClose.setOnClickListener(this)
-        mentalHealthAssessmentBinding.labelHeader.text = "$assessmentType Assessment"
+        mentalHealthAssessmentBinding.labelHeader.text = "${getDisplayText(assessmentType)} Assessment"
+    }
+
+    private fun getDisplayText(assessmentType: String): String {
+        if(assessmentType == DefinedParams.PHQ9)
+            return getString(R.string.phq9_display)
+        else if(assessmentType == DefinedParams.PHQ4)
+            return getString(R.string.phq4_display)
+
+        return assessmentType
     }
 
     private fun initializeFormGenerator() {
@@ -87,10 +96,13 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
         viewModel.mentalHealthQuestions.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
+                    showLoading()
                 }
                 ResourceState.ERROR -> {
+                    hideLoading()
                 }
                 ResourceState.SUCCESS -> {
+                    hideLoading()
                     formGenerator.loadMentalHealthQuestions(resourceState.data)
                 }
             }

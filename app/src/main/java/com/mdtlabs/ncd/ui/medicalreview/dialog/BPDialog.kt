@@ -2,7 +2,6 @@ package com.mdtlabs.ncd.ui.medicalreview.dialog
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.*
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
@@ -12,17 +11,16 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.AssessmentListRequest
+import com.mdtlabs.ncd.data.model.BPResponse
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.DialogBloodPressureBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.customviews.DividerNCDItemDecoration
 import com.mdtlabs.ncd.ui.medicalreview.AssessmentReadingActivity
-import com.mdtlabs.ncd.data.model.BPResponse
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class BPDialog(): DialogFragment(), View.OnClickListener {
+class BPDialog: DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: DialogBloodPressureBinding
     private val viewModel: PatientDetailViewModel by activityViewModels()
@@ -48,6 +46,7 @@ class BPDialog(): DialogFragment(), View.OnClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        isCancelable = false
         initializeView()
         attachListeners()
     }
@@ -80,18 +79,17 @@ class BPDialog(): DialogFragment(), View.OnClickListener {
         viewModel.patientBPLogListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-                    (requireActivity() as BaseActivity).showLoading()
+                    showLoading()
                 }
                 ResourceState.ERROR -> {
-                    (requireActivity() as BaseActivity).hideLoading()
+                    hideLoading()
                     Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
                         .show()
                 }
                 ResourceState.SUCCESS -> {
-                    (requireActivity() as BaseActivity).hideLoading()
+                    hideLoading()
                     resourceState.data?.let { BPLogResponse ->
                         BPLogResponse.data?.let {
-                            Log.d("list response", "${it.size}")
                             setAdapter(it)
                         }
                     }
@@ -103,6 +101,7 @@ class BPDialog(): DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             R.id.ivClose -> {
+                viewModel.getPatientDetails()
                 dismiss()
             }
             R.id.btnAddNew -> {
@@ -121,12 +120,20 @@ class BPDialog(): DialogFragment(), View.OnClickListener {
         }
     }
 
+    private fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    private fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
+    }
+
     private fun setAdapter(listOfBPResponse: ArrayList<BPResponse>) {
         binding.listLayout.rvBPList.layoutManager = LinearLayoutManager(binding.root.context)
         binding.listLayout.rvBPList.addItemDecoration(
             DividerNCDItemDecoration(activity, R.drawable.divider)
         )
-        binding.listLayout.rvBPList.adapter = BPAdapter(listOfBPResponse)
+        binding.listLayout.rvBPList.adapter = BPAdapter(requireContext(), listOfBPResponse)
     }
 
     private fun showAddNewBPView() {

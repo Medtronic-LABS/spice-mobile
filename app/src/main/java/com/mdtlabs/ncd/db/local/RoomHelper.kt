@@ -1,7 +1,7 @@
 package com.mdtlabs.ncd.db.local
 
-import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.data.screening.SiteDetails
+import com.mdtlabs.ncd.db.tables.*
 
 interface RoomHelper {
 
@@ -20,7 +20,13 @@ interface RoomHelper {
     suspend fun getSelectedSiteEntity(): SiteEntity?
     suspend fun saveChosenSiteDetail(siteDetail: SiteDetails)
     suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String): Long
-    suspend fun getScreenedPatientReferredCount(startDate: Long, endDate: Long, userId: String,isReferred : Boolean): Long
+    suspend fun getScreenedPatientReferredCount(
+        startDate: Long,
+        endDate: Long,
+        userId: String,
+        isReferred: Boolean
+    ): Long
+
     suspend fun getAccountSiteList(userId: String): List<SiteEntity>
     suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>?
     suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long)
@@ -71,6 +77,12 @@ interface RoomHelper {
     suspend fun saveCompliants(list: ArrayList<ComplaintsEntity>)
     suspend fun deleteCompliants()
     suspend fun getUnSyncedDataCount(): Long
+    suspend fun getComorbidity(): List<ComorbidityEntity>
+    suspend fun getComplication(): List<ComplicationEntity>
+    suspend fun getLifeStyle(): List<LifestyleEntity>
+    suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity>
+    suspend fun getPhysicalExaminationList(): List<PhysicalExaminationEntity>
+    suspend fun getChiefComplaints(): List<ComplaintsEntity>
 
 
 }

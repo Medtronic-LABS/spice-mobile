@@ -4,14 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivitySearchPatientBinding
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -50,8 +53,14 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         //Patient list adapter
         patientsListAdapter = PatientsListAdapter(this)
         binding.rvPatientsList.apply {
-            layoutManager = LinearLayoutManager(spContext)
-            adapter = patientsListAdapter
+            val tabletSize = resources.getBoolean(R.bool.isLargeTablet)
+            if (tabletSize) {
+                layoutManager = GridLayoutManager(this@SearchPatientActivity, 3)
+                adapter = patientsListAdapter
+            } else {
+                layoutManager = GridLayoutManager(this@SearchPatientActivity, 1)
+                adapter = patientsListAdapter
+            }
         }
     }
 
@@ -84,7 +93,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         patientListViewModel.totalPatientCount.observe(this) {
             binding.tvTotalPatients.apply {
                 totalPatientsFound = it
-                text = "$totalPatientsFound Patient(s) Found"
+                text = "$totalPatientsFound Patients"
             }
         }
     }
@@ -93,16 +102,36 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         resourceData?.data?.let { searchResponse ->
             if (searchResponse.message.isNullOrEmpty()) {
                 with(binding.includePatientItem) {
-                    tvCardPatientName.text = searchResponse.first_name + " " + searchResponse.last_name
+                    searchResponse.first_name?.let { fName ->
+                        val text =
+                            StringConverter.appendTexts(firstText = fName, searchResponse.last_name)
+                        tvCardPatientName.text = StringConverter.appendTexts(
+                            firstText = text,
+                            "${searchResponse.age?.toInt()}",
+                            CommonUtils.getGenderConstant(searchResponse.gender),
+                            separator = "-"
+                        )
+                    }
                     tvCardNationalID.text = searchResponse.national_id
-                    tvCardPatientID.text = searchResponse._id
-                    tvCardCvdRisk.text = ""
-                    tvCardDiagnosis.text = "HTN, DMT2 (Provisional)"
+                    tvCardPatientID.text = searchResponse.program_id ?: "-"
                 }
                 showSearchPatientList(true)
             } else {
                 binding.tvNoPatientsFound.text = searchResponse.message
                 showSearchPatientList(null)
+            }
+            binding.clSearchPatient.setOnClickListener {
+                if (searchResponse.is_initial_review) {
+                    Toast.makeText(
+                        this,
+                        "Patient Initial Medical Review is done. Continuous Medical Review Under Development.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    val intent = Intent(this, MedicalReviewBaseActivity::class.java)
+                    intent.putExtra(IntentConstants.IntentPatientID, searchResponse._id)
+                    startActivity(intent)
+                }
             }
         }
     }
@@ -120,7 +149,8 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                 tvNoPatientsFound.visibility = View.GONE
                 rvPatientsList.visibility = if (isSearchPatientList) View.GONE else View.VISIBLE
                 clSearchPatient.visibility = if (isSearchPatientList) View.VISIBLE else View.GONE
-                tvTotalPatients.text = if (isSearchPatientList) "1 Patient Found" else "$totalPatientsFound Patient(s) Found"
+                tvTotalPatients.text =
+                    if (isSearchPatientList) "1 Patient" else "$totalPatientsFound Patients"
             }
         }
     }
@@ -138,9 +168,17 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
     }
 
     override fun onSelectedPatient(item: SearchResponse) {
-        val intent = Intent(this, MedicalReviewBaseActivity::class.java)
-        intent.putExtra(IntentConstants.IntentPatientID, item._id)
-        startActivity(intent)
+        if (item.is_initial_review) {
+            Toast.makeText(
+                this,
+                "Patient Initial Medical Review is done. Continuous Medical Review Under Development.",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            val intent = Intent(this, MedicalReviewBaseActivity::class.java)
+            intent.putExtra(IntentConstants.IntentPatientID, item._id)
+            startActivity(intent)
+        }
     }
 }
 

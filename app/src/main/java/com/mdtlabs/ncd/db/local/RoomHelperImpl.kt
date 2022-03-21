@@ -283,5 +283,17 @@ class RoomHelperImpl @Inject constructor(
     }
 
     override suspend fun getUnSyncedDataCount() = screeningDAO.getUnSyncedDataCount()
+    override suspend fun getComorbidity(): List<ComorbidityEntity> = metaDataDAO.getComorbidity()
+    override suspend fun getComplication(): List<ComplicationEntity> = metaDataDAO.getComplication()
+    override suspend fun getLifeStyle(): List<LifestyleEntity> = metaDataDAO.getLifeStyle()
+    override suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity> =
+        metaDataDAO.getCurrentMedicationList()
+
+    override suspend fun getPhysicalExaminationList(): List<PhysicalExaminationEntity> =
+        metaDataDAO.getPhysicalExaminationList()
+
+    override suspend fun getChiefComplaints(): List<ComplaintsEntity> =
+        metaDataDAO.getChiefComplaints()
+
 
 }

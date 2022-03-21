@@ -84,10 +84,12 @@ object StringConverter {
         val strBuilder = StringBuilder(firstText)
         for (text in input) {
             text?.let {
-                if(separator.isNullOrEmpty())
-                    strBuilder.append(" $it")
-                else
-                    strBuilder.append(" $separator $it")
+                if(text.isNotEmpty()) {
+                    if (separator.isNullOrEmpty())
+                        strBuilder.append(" $it")
+                    else
+                        strBuilder.append(" $separator $it")
+                }
             }
         }
         return strBuilder.trim().toString()
