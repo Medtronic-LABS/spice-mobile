@@ -380,6 +380,18 @@
         <item name="android:fontFamily">@font/inter_regular</item>
     </style>
 
+
+    <style name="Activities_Card_Style">
+        <item name="android:layout_width">@dimen/_80sdp</item>
+        <item name="android:layout_height">@dimen/_80sdp</item>
+    </style>
+
+    <style name="Activities_Text_Style" parent="TextStyle_Bold_16_NoBG">
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:textColor">@color/blue</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
     <!--End of Form Styles-->
 
     <declare-styleable name="SignatureView">

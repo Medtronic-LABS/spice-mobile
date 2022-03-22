@@ -6,12 +6,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.FragmentHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.MenuEntity
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.UIConstants
@@ -61,10 +63,19 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
     }
 
     private fun setAdapterViews(menuList: List<MenuEntity>) {
-        val layoutManager = FlexboxLayoutManager(context)
-        layoutManager.flexDirection = FlexDirection.ROW
-        layoutManager.justifyContent = JustifyContent.CENTER
-        binding.rvActivitiesList.layoutManager = layoutManager
+        if(CommonUtils.checkIsTablet(requireContext()))
+        {
+            val layoutManager = FlexboxLayoutManager(context)
+            layoutManager.flexDirection = FlexDirection.ROW
+            layoutManager.justifyContent = JustifyContent.CENTER
+            binding.rvActivitiesList.layoutManager = layoutManager
+        }
+        else
+        {
+            val layoutManager = GridLayoutManager(context, 2)
+            binding.rvActivitiesList.layoutManager = layoutManager
+        }
+
         binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this)
     }
 

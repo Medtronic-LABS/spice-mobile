@@ -459,4 +459,11 @@ object CommonUtils {
             else -> ""
         }
     }
+
+    fun checkIsTablet(context: Context): Boolean
+    {
+        val res = context.resources?.getBoolean(R.bool.isTablet)
+        return res ?: false
+    }
+
 }
