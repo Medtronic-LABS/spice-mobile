@@ -1,0 +1,16 @@
+package com.mdtlabs.ncd.common
+
+object MedicalReviewConstant {
+    const val Yes_Currently = "Yes, currently"
+    const val Yes_Past = "Yes, In the past"
+
+    const val DiabetesType1 = "Type 1"
+    const val DiabetesType2 = "Type 2"
+    const val DiabetesGestational = "Gestational Diabetes (GDM)"
+    const val DefaultID = "-1"
+    const val DefaultIDLabel = "--Select--"
+    const val DiabetesPreDiabetic = "Pre-Diabetic"
+    const val DiabetesWellControlled = "Diabetes: Well-controlled"
+    const val DiabetesPoorControlled = "Diabetes: Uncontrolled/Poorly controlled"
+    const val otherTypeText = "other"
+}

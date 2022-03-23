@@ -1,13 +1,11 @@
 package com.mdtlabs.ncd.ui.assessment
 
-import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
@@ -52,6 +50,7 @@ class AssessmentViewModel @Inject constructor(
     var symptomListResponse = MutableLiveData<List<SymptomEntity>>()
     var complianceMap: ArrayList<HashMap<String, Any>>? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
+    var isMyPatientMedicalReview = false
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -153,16 +152,18 @@ class AssessmentViewModel @Inject constructor(
     }
 
 
-    fun fetchMentalHealthQuestions(id: String, type: String)
-    {
-        viewModelScope.launch (Dispatchers.IO) {
+    fun fetchMentalHealthQuestions(id: String, type: String) {
+        viewModelScope.launch(Dispatchers.IO) {
             mentalHealthQuestions.postLoading()
             try {
                 val questions = onBoardingRepo.getMHQuestionsByType(type = type)
-                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
-            }
-            catch (e: Exception)
-            {
+                mentalHealthQuestions.postValue(
+                    Resource(
+                        ResourceState.SUCCESS,
+                        LocalSpinnerResponse(tag = id, response = questions)
+                    )
+                )
+            } catch (e: Exception) {
                 mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
             }
         }

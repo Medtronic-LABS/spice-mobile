@@ -14,6 +14,7 @@ import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivitySearchPatientBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -40,14 +41,18 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         super.onCreate(savedInstanceState)
         binding = ActivitySearchPatientBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.search_patient))
-
         initViews()
-        fetchPatientsList()
+        if (assessmentViewModel.isMyPatientMedicalReview) {
+            fetchPatientsList()
+        }
         setObserver()
     }
 
 
     private fun initViews() {
+
+        assessmentViewModel.isMyPatientMedicalReview =
+            intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
         binding.btnSearch.setOnClickListener(this)
 
         //Patient list adapter
@@ -161,8 +166,13 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                 hideKeyboard(v)
                 if (!binding.etPatientSearch.text.isNullOrEmpty())
                     assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString())
-                else
-                    showSearchPatientList(false)
+                else {
+                    if (assessmentViewModel.isMyPatientMedicalReview) {
+                        showSearchPatientList(false)
+                    } else {
+                        showSearchPatientList(null)
+                    }
+                }
             }
         }
     }

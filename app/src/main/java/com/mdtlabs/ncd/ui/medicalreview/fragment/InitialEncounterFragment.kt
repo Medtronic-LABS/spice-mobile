@@ -13,6 +13,16 @@ import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.CustomSpinnerAdapter
+import com.mdtlabs.ncd.common.MedicalReviewConstant
+import com.mdtlabs.ncd.common.MedicalReviewConstant.DefaultID
+import com.mdtlabs.ncd.common.MedicalReviewConstant.DefaultIDLabel
+import com.mdtlabs.ncd.common.MedicalReviewConstant.DiabetesGestational
+import com.mdtlabs.ncd.common.MedicalReviewConstant.DiabetesPoorControlled
+import com.mdtlabs.ncd.common.MedicalReviewConstant.DiabetesPreDiabetic
+import com.mdtlabs.ncd.common.MedicalReviewConstant.DiabetesWellControlled
+import com.mdtlabs.ncd.common.MedicalReviewConstant.Yes_Currently
+import com.mdtlabs.ncd.common.MedicalReviewConstant.Yes_Past
+import com.mdtlabs.ncd.common.MedicalReviewConstant.otherTypeText
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.ChildViewLifeStyleBinding
 import com.mdtlabs.ncd.databinding.FragmentInitialEncounterBinding
@@ -111,7 +121,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         }
     }
 
-    private fun getLifeStyleUIModel(list: List<LifestyleEntity>?): List<LifeStyleUIModel>? {
+    private fun getLifeStyleUIModel(list: List<LifestyleEntity>?): List<LifeStyleUIModel> {
         val lifeStyle = ArrayList<LifeStyleUIModel>()
         list?.forEach { model ->
             lifeStyle.add(
@@ -182,11 +192,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         val binding = ChildViewLifeStyleBinding.inflate(LayoutInflater.from(context))
         when (model.lifestyle_type) {
             DefinedParams.LIFE_STYLE_SMOKE -> {
-                when {
-                    answerModel.name.equals("Yes, currently") -> {
+                when (answerModel.name) {
+                    Yes_Currently -> {
                         binding.tvChildTitle.text = getString(R.string.tobacoo_question_child_one)
                     }
-                    answerModel.name.equals("Yes, In the past") -> {
+                    Yes_Past -> {
                         binding.tvChildTitle.text =
                             getString(R.string.tobacoo_question_child_one_smoke)
                     }
@@ -196,11 +206,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 }
             }
             DefinedParams.LIFE_STYLE_ALCOHOL -> {
-                when {
-                    answerModel.name.equals("Yes, currently") -> {
+                when (answerModel.name) {
+                    Yes_Currently -> {
                         binding.tvChildTitle.text = getString(R.string.drinks_per_week)
                     }
-                    answerModel.name.equals("Yes, In the past") -> {
+                    Yes_Past -> {
                         binding.tvChildTitle.text =
                             getString(R.string.tobacoo_question_child_one_smoke)
                     }
@@ -225,7 +235,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         return binding.root
     }
 
-    private fun getSelectedLifeStyleList(list: List<LifeStyleUIModel>): ArrayList<InitialLifeStyle>? {
+    private fun getSelectedLifeStyleList(list: List<LifeStyleUIModel>): ArrayList<InitialLifeStyle> {
         val resultList = ArrayList<InitialLifeStyle>()
         list.forEach { model ->
             val selectedModel = model.lifestyle_answer.filter { it.isSelected }
@@ -276,7 +286,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             TagListCustomView(
                 requireContext(),
                 binding.llComorbidityRoot
-            ) { isEmpty ->
+            ) {
                 val selectedTag = comorbidityTagListCustomView.getSelectedTags()
                 setSelectedComorbidity(selectedTag)
             }
@@ -293,7 +303,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             TagListCustomView(
                 requireContext(),
                 binding.llComplicationsRoot
-            ) { isEmpty ->
+            ) {
                 setSelectedComplication()
             }
 
@@ -309,7 +319,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             TagListCustomView(
                 requireContext(),
                 binding.currentMedicationTags
-            ) { isEmpty ->
+            ) {
                 setSelectedCurrentMedication()
             }
 
@@ -327,7 +337,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         addTextChangeListener()
         addCurrentMedicationListener()
         loadDiabetesControlledType()
-        loadDiabetesType()
     }
 
     private fun markMandatoryTitles() {
@@ -340,32 +349,34 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         binding.tvPregnancyLabel.markMandatory()
     }
 
-    private fun loadDiabetesType() {
+    private fun loadDiabetesType(gender: String?) {
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "--Select--",
-                DefinedParams.ID to "-1"
+                DefinedParams.NAME to DefaultIDLabel,
+                DefinedParams.ID to DefaultID
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "Type 1",
-                DefinedParams.ID to "Type 1"
+                DefinedParams.NAME to MedicalReviewConstant.DiabetesType1,
+                DefinedParams.ID to MedicalReviewConstant.DiabetesType1
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "Type 2",
-                DefinedParams.ID to "Type 2"
+                DefinedParams.NAME to MedicalReviewConstant.DiabetesType2,
+                DefinedParams.ID to MedicalReviewConstant.DiabetesType2
             )
         )
-        dropDownList.add(
-            hashMapOf<String, Any>(
-                DefinedParams.NAME to "Gestational Diabetes(GDM)",
-                DefinedParams.ID to "Gestational Diabetes(GDM)"
+        if (gender == DefinedParams.Female) {
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to DiabetesGestational,
+                    DefinedParams.ID to DiabetesGestational
+                )
             )
-        )
+        }
         val adapter = CustomSpinnerAdapter(requireContext())
         adapter.setData(dropDownList)
         binding.etDiabetesTypeUserInput.adapter = adapter
@@ -403,26 +414,26 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "--Select--",
-                DefinedParams.ID to "-1"
+                DefinedParams.NAME to DefaultIDLabel,
+                DefinedParams.ID to DefaultID
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "Pre-Diabetic",
-                DefinedParams.ID to "Pre-Diabetic"
+                DefinedParams.NAME to DiabetesPreDiabetic,
+                DefinedParams.ID to DiabetesPreDiabetic
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "Diabetes: Well-controlled",
-                DefinedParams.ID to "Diabetes: Well-controlled"
+                DefinedParams.NAME to DiabetesWellControlled,
+                DefinedParams.ID to DiabetesWellControlled
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to "Diabetes: Uncontrolled/Poorly controlled",
-                DefinedParams.ID to "Diabetes: Uncontrolled/Poorly controlled"
+                DefinedParams.NAME to DiabetesPoorControlled,
+                DefinedParams.ID to DiabetesPoorControlled
             )
         )
         val adapter = CustomSpinnerAdapter(requireContext())
@@ -444,26 +455,37 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     val selectedItem = adapter.getData(position = pos)
                     selectedItem?.let {
                         val selectedId = it[DefinedParams.id] as String?
-                        diagnosis?.diabetes_diag_controlled_type = it[DefinedParams.ID] as String?
                         if (selectedId != "-1") {
-                            diagnosis?.diabetes_diagnosis = selectedId
+                            diagnosis?.diabetes_diag_controlled_type = selectedId
                         } else {
-                            diagnosis?.diabetes_diagnosis = null
+                            diagnosis?.diabetes_diag_controlled_type = null
                         }
+                        showOrHideDiabetesType(diagnosis?.diabetes_diag_controlled_type)
                     }
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
                 }
-
             }
+    }
+
+    private fun showOrHideDiabetesType(diabetesDiagnosis: String?) {
+        if (diabetesDiagnosis == "Pre-Diabetic" || diabetesDiagnosis == "-1" || diabetesDiagnosis == null) {
+            binding.tvDiabetesTypeTitle.visibility = View.GONE
+            binding.etDiabetesTypeUserInput.visibility = View.GONE
+            binding.etDiabetesTypeUserInput.setSelection(0)
+        } else {
+            binding.tvDiabetesTypeTitle.visibility = View.VISIBLE
+            binding.etDiabetesTypeUserInput.visibility = View.VISIBLE
+        }
+
     }
 
     private fun addOrUpdateOtherCurrentMedication(otherCurrentMedication: String?) {
         val comorbidityList =
             viewModel.initialEncounterRequest.current_medication_details?.medications
         if (comorbidityList != null) {
-            val otherModel = comorbidityList.filter { it.name.startsWith("other", true) }
+            val otherModel = comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
             otherModel.forEach {
                 it.other_complication = otherCurrentMedication
             }
@@ -487,7 +509,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         currentMedicationObject?.medications = list
         val otherModel = selectedTag.filter {
             it is CurrentMedicationEntity && it.medication_name.startsWith(
-                "Other",
+                otherTypeText,
                 true
             )
         }
@@ -511,7 +533,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
         val otherModel = selectedTag.filter {
             it is ComplicationEntity && it.complication.startsWith(
-                "Other",
+                otherTypeText,
                 true
             )
         }
@@ -526,7 +548,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private fun addOrUpdateOtherComplication(otherComplication: String?) {
         val comorbidityList = viewModel.initialEncounterRequest.complications
         if (comorbidityList != null) {
-            val otherModel = comorbidityList.filter { it.name.startsWith("other", true) }
+            val otherModel = comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
             otherModel.forEach {
                 it.other_complication = otherComplication
             }
@@ -543,7 +565,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         viewModel.initialEncounterRequest.comorbidities = list
         val otherModel = selectedTag.filter {
             it is ComorbidityEntity && it.comorbidity.startsWith(
-                "Other",
+                otherTypeText,
                 true
             )
         }
@@ -558,7 +580,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private fun addOrUpdateOtherComorbidity(otherComorbidity: String?) {
         val comorbidityList = viewModel.initialEncounterRequest.comorbidities
         if (comorbidityList != null) {
-            val otherModel = comorbidityList.filter { it.name.startsWith("other", true) }
+            val otherModel = comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
             otherModel.forEach {
                 it.other_comorbidity = otherComorbidity
             }
@@ -566,7 +588,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun addCurrentMedicationListener() {
-        binding.rgCurrentMedications.setOnCheckedChangeListener { radioGroup, i ->
+        binding.rgCurrentMedications.setOnCheckedChangeListener { _, _ ->
             when (binding.rgCurrentMedications.checkedRadioButtonId) {
                 R.id.rbCurrentMedicationYes -> {
                     addOrUpdateCurrentMedicationInformation(true, 1)
@@ -576,7 +598,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 }
             }
         }
-        binding.rgAllergiesToDrugs.setOnCheckedChangeListener { radioGroup, i ->
+        binding.rgAllergiesToDrugs.setOnCheckedChangeListener { _, _ ->
             when (binding.rgAllergiesToDrugs.checkedRadioButtonId) {
                 R.id.rbAllergiesToDrugsYes -> {
                     addOrUpdateCurrentMedicationInformation(true, 2)
@@ -662,7 +684,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
         }
 
-        binding.rgPregnancy.setOnCheckedChangeListener { radioGroup, i ->
+        binding.rgPregnancy.setOnCheckedChangeListener { _, _ ->
             when (binding.rgPregnancy.checkedRadioButtonId) {
                 R.id.rbPregnancy -> {
                     addOrUpdatePregnancyDetail(true)
@@ -692,7 +714,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun trackDiagnosisInformation() {
-        binding.rgDiabetes.setOnCheckedChangeListener { radioGroup, id ->
+        binding.rgDiabetes.setOnCheckedChangeListener { _, _ ->
             when (binding.rgDiabetes.checkedRadioButtonId) {
                 R.id.rbDiabetesNa -> {
                     updateDiabetesDiagnosesInformation(false, DefinedParams.N_A)
@@ -706,7 +728,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
         }
 
-        binding.rgHypertension.setOnCheckedChangeListener { radioGroup, id ->
+        binding.rgHypertension.setOnCheckedChangeListener { _, _ ->
             when (binding.rgHypertension.checkedRadioButtonId) {
                 R.id.rbHypertensionNa -> {
                     updateHyperTensionInformation(false, DefinedParams.N_A)
@@ -806,7 +828,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         diagnosis?.diabetes_patient_type = DiabetesType
     }
 
-    private fun showErrorMessage(message: String, view: TextView, titleView: TextView? = null) {
+    private fun showErrorMessage(message: String, view: TextView) {
         view.visibility = View.VISIBLE
         view.text = message
     }
@@ -836,11 +858,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            } else if (diagnosis.diabetes_patient_type == DefinedParams.KNOWN &&
-                (diagnosis.diabetes_diag_controlled_type == null ||
-                        diagnosis.diabetes_year_of_diagnosis == null ||
-                        diagnosis.diabetes_diag_controlled_type == null ||
-                        diagnosis.diabetes_diagnosis == null)
+            } else if (diagnosis.diabetes_patient_type == DefinedParams.KNOWN && (diagnosis.diabetes_diag_controlled_type == null ||
+                        diagnosis.diabetes_year_of_diagnosis == null)
             ) {
                 isValid = false
                 showErrorMessage(
@@ -848,7 +867,19 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     binding.tvDiabetesErrorMessage
                 )
             } else {
-                hideErrorMessage(binding.tvDiabetesErrorMessage)
+                if (diagnosis.diabetes_diag_controlled_type != null &&
+                    diagnosis.diabetes_diag_controlled_type != DiabetesPreDiabetic
+                    && diagnosis.diabetes_diagnosis == null
+                ) {
+                    isValid = false
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvDiabetesErrorMessage
+                    )
+                } else {
+                    hideErrorMessage(binding.tvDiabetesErrorMessage)
+                }
+
             }
 
             if (diagnosis.is_htn_diagnosis == null) {
@@ -915,7 +946,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 val currentMedicationList = currentMedicationDetails.medications
                 if (currentMedicationList != null) {
                     val selectedOtherMedication =
-                        currentMedicationList.filter { it.name.startsWith("other", true) }
+                        currentMedicationList.filter { it.name.startsWith(otherTypeText, true) }
                     if (selectedOtherMedication.isNotEmpty()) {
                         if (selectedOtherMedication[0].other_complication == null) {
                             isValid = false
@@ -937,7 +968,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
         val comorbidityList = viewModel.initialEncounterRequest.comorbidities
         if (comorbidityList != null) {
-            val selectedComorbidity = comorbidityList.filter { it.name.startsWith("other", true) }
+            val selectedComorbidity = comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
             if (selectedComorbidity.isNotEmpty()) {
                 if (selectedComorbidity[0].other_comorbidity == null) {
                     isValid =false
@@ -959,7 +990,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
         if (complicationList != null) {
             val selectedOtherComplication =
-                complicationList.filter { it.name.startsWith("other", true) }
+                complicationList.filter { it.name.startsWith(otherTypeText, true) }
             if (selectedOtherComplication.isNotEmpty()) {
                 if (selectedOtherComplication[0].other_complication == null) {
                     isValid = false
@@ -1013,6 +1044,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             } else {
                 binding.cardPregnancyHolder.visibility = View.GONE
             }
+            loadDiabetesType(gender)
         }
     }
 

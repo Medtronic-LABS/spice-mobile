@@ -199,4 +199,5 @@ object DefinedParams {
 
     const val MaximumAge = 120
     const val MinimumAge = 0
+    const val IS_MY_PATIENT = "is_my_patient"
 }

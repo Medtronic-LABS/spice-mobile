@@ -152,7 +152,7 @@
                         android:layout_marginVertical="@dimen/_4sdp"
                         android:text="@string/diabetes_type"
                         android:textSize="@dimen/_12ssp"
-                        android:visibility="visible" />
+                        android:visibility="gone" />
 
                     <androidx.appcompat.widget.AppCompatSpinner
                         android:id="@+id/etDiabetesTypeUserInput"
@@ -162,7 +162,7 @@
                         android:layout_marginVertical="@dimen/_8sdp"
                         android:layout_marginEnd="@dimen/_30sdp"
                         android:minHeight="@dimen/_40sdp"
-                        android:visibility="visible" />
+                        android:visibility="gone" />
 
                 </LinearLayout>
 
