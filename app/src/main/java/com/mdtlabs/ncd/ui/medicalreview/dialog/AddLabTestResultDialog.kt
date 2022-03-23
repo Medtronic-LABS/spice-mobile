@@ -13,7 +13,7 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.AddLabTestResultBinding
-import com.mdtlabs.ncd.ui.medicalreview.LabTestResultsAdapter
+import com.mdtlabs.ncd.ui.medicalreview.adapter.LabTestResultsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
 class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFragment(),
@@ -77,7 +77,7 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
     private fun initializeViews() {
         resultsAdapter = LabTestResultsAdapter()
         labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it) }
-        binding.tvTestName.text = labTestModel.testName ?: "-"
+        binding.tvTestName.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
     }
 

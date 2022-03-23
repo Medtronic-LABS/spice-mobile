@@ -1,16 +1,16 @@
-package com.mdtlabs.ncd.ui.medicalreview
+package com.mdtlabs.ncd.ui.medicalreview.adapter
 
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
+import android.widget.ArrayAdapter
 import android.widget.Filter
-import android.widget.Filterable
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.model.LabTestSearchResponse
 import com.mdtlabs.ncd.databinding.AutoCompleteAdapterBinding
 
-class AutoCompleteAdapter(context: Context) : BaseAdapter(), Filterable {
+class AutoCompleteAdapter(context: Context) : ArrayAdapter<String>(context, R.layout.spinner_drop_down_item) {
 
     private var itemList = ArrayList<LabTestSearchResponse>()
     private var originalList = ArrayList<LabTestSearchResponse>()

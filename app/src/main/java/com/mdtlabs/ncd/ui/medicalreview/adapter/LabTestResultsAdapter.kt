@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.medicalreview
+package com.mdtlabs.ncd.ui.medicalreview.adapter
 
 import android.content.Context
 import android.view.LayoutInflater

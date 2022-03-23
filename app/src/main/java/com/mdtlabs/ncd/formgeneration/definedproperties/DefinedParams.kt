@@ -158,6 +158,7 @@ object DefinedParams {
     const val Temperature = "temperature"
     const val Bio_Metrics = "bio_metrics"
     const val Patient_Track_Id = "patient_track_id"
+    const val Patient_Visit_Id = "patient_visit_id"
     const val btnSubmit = "btnSubmit"
 
     const val BPAverageMinimumValue = 50.0
@@ -192,6 +193,7 @@ object DefinedParams {
     const val Unit = "unit"
     const val Labtest_Id = "labtest_id"
     const val Display_Order = "display_order"
+    const val Lab_Test = "lab_test"
 
     // CVD Risks
     const val low_risk_limit = 10

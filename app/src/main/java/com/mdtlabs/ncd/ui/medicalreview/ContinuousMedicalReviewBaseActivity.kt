@@ -33,6 +33,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     private fun initializeView() {
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
         viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId)
+        viewModel.patientId = patientId
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
             putBoolean(PatientInfoFragment.SHOW_TOP_CARD, false)
@@ -49,14 +50,8 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             binding.refreshLayout.isRefreshing = false
         }
         binding.btnMedicalReview.setOnClickListener(this)
-
-        binding.ivPrescription.setOnClickListener {
-            val intent = Intent(this, PrescriptionCopyActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
-            intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
-            startActivity(intent)
-
-        }
+        binding.ivInvestigation.setOnClickListener(this)
+        binding.ivPrescription.setOnClickListener(this)
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(
@@ -80,6 +75,24 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     intent.putExtra(IntentConstants.ShowContinuousMedicalReview, true)
                     startActivity(intent)
                 }
+            }
+            binding.ivInvestigation.id, binding.tvInvestigation.id -> {
+                startActivity(
+                    Intent(
+                        this,
+                        LabTestCreateActivity::class.java
+                    ).apply {
+                        putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
+                        putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
+                    }
+                )
+            }
+
+            binding.ivPrescription.id -> {
+                val intent = Intent(this, PrescriptionCopyActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
+                intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
+                startActivity(intent)
             }
         }
     }

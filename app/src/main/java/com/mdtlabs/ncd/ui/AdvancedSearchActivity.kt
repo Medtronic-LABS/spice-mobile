@@ -26,7 +26,7 @@ import com.mdtlabs.ncd.ui.enrollment.viewmodel.PatientListViewModel
 import com.mdtlabs.ncd.ui.medicalreview.ContinuousMedicalReviewBaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.MedicalReviewBaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.PatientSelectionListener
-import com.mdtlabs.ncd.ui.medicalreview.PatientsListAdapter
+import com.mdtlabs.ncd.ui.medicalreview.adapter.PatientsListAdapter
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 

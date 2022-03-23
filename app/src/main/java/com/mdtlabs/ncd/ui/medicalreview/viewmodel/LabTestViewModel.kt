@@ -7,6 +7,7 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.LabTestListResponse
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.data.model.LabTestSearchResponse
 import com.mdtlabs.ncd.data.model.SearchModel
@@ -24,8 +25,12 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     var editModel: LabTestModel? = null
     val labTestResultResponse = MutableLiveData<Resource<ArrayList<HashMap<String, Any>>>>()
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
+    val labTestListResponse = MutableLiveData<Resource<LabTestListResponse>>()
+    val referLabTestResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var selectedLabTest: LabTestSearchResponse? = null
     var patientTrackId: String = ""
+    var patientVisitId: String = ""
+    val isToRefer = MutableLiveData(false)
 
     fun searchLabTest(searchValue: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -71,4 +76,51 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
         }
     }
 
+    fun getLabTestList() {
+        val request = HashMap<String, String>()
+        request[DefinedParams.Patient_Track_Id] = patientTrackId
+        SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+            request[DefinedParams.TenantId] = it
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            labTestListResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientLabTests(request)
+                if (response.isSuccessful) {
+                    response.body().let { list ->
+                        labTestListResponse.postSuccess(list)
+                    }
+                } else
+                    labTestListResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                labTestListResponse.postError()
+            }
+        }
+    }
+
+    fun referLabTest(labTestList: ArrayList<LabTestModel>) {
+        val request = HashMap<String, Any>()
+        request[DefinedParams.Lab_Test] = labTestList
+        request[DefinedParams.Patient_Track_Id] = patientTrackId
+        request[DefinedParams.Patient_Visit_Id] = patientVisitId
+        SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+            request[DefinedParams.TenantId] = it
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            labTestListResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.referLabTest(request)
+                if (response.isSuccessful) {
+                    response.body().let { list ->
+                        referLabTestResponse.postSuccess(list)
+                    }
+                } else
+                    referLabTestResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                referLabTestResponse.postError()
+            }
+        }
+    }
 }

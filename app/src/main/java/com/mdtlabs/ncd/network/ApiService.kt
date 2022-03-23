@@ -169,4 +169,11 @@ interface ApiService {
 
     @POST("/patient/advance-search/site")
     suspend fun advancedSearchSite(@Body request: PatientListReqModel): PatientListRespModel
+
+    @POST("/patient-labtest/list")
+    suspend fun getPatientLabTests(@Body request: HashMap<String, String>): Response<LabTestListResponse>
+
+    @POST("/patient-labtest/create")
+    suspend fun referLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
 }

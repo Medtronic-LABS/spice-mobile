@@ -46,6 +46,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     var ShowContinuousMedicalReview: Boolean = false
     var medicalReViewRequest: MedicalReviewBaseRequest? = null
     val postSignatureSuccessResponse = MutableLiveData<Resource<Map<String, Any>>>()
+    var patientTrackId = ""
 
     fun getComorbidityList() {
         viewModelScope.launch(Dispatchers.IO) {

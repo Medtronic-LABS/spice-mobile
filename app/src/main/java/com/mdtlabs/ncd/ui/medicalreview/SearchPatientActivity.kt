@@ -23,6 +23,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.assessment.AssessmentViewModel
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.PatientListViewModel
+import com.mdtlabs.ncd.ui.medicalreview.adapter.PatientsListAdapter
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 

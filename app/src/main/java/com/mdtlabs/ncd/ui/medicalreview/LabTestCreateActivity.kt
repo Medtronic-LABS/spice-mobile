@@ -9,16 +9,19 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.data.model.LabTestSearchResponse
 import com.mdtlabs.ncd.databinding.ActivityInvestigationBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.adapter.AutoCompleteAdapter
 import com.mdtlabs.ncd.ui.medicalreview.dialog.AddLabTestResultDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
-class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
+class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInterface {
 
     private lateinit var binding: ActivityInvestigationBinding
     private lateinit var labTestCreateAdapter: LabTestCreateAdapter
@@ -32,13 +35,23 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(binding.root, isToolbarVisible = true, getString(R.string.investigation))
         onNewIntent(intent)
         initializeView()
+        setListeners()
         attachObservers()
+        viewModel.getLabTestList()
+    }
+
+    private fun setListeners() {
+        binding.llSearch.btnAdd.setOnClickListener(this)
+        binding.bottomSheet.btnNext.setOnClickListener(this)
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent?.getStringExtra(DefinedParams.Patient_Track_Id)?.let {
+        intent?.getStringExtra(IntentConstants.IntentPatientID)?.let {
             viewModel.patientTrackId = it
+        }
+        intent?.getStringExtra(IntentConstants.IntentVisitId)?.let {
+            viewModel.patientVisitId = it
         }
     }
 
@@ -52,6 +65,47 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
 
     private fun attachObservers() {
 
+        viewModel.labTestListResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        it.patientLabTest?.let { list ->
+                            if (list.size > 0) {
+                                showRecyclerView()
+                                labTestCreateAdapter.submitData(list)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        viewModel.referLabTestResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        viewModel.getLabTestList()
+                        Toast.makeText(this, "Lab tests referred successfully", Toast.LENGTH_SHORT)
+                            .show()
+                    }
+                }
+            }
+        }
+
         viewModel.labTestResultResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -63,7 +117,10 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        AddLabTestResultDialog(viewModel.editModel!!).show(supportFragmentManager, AddLabTestResultDialog.TAG)
+                        AddLabTestResultDialog(viewModel.editModel!!).show(
+                            supportFragmentManager,
+                            AddLabTestResultDialog.TAG
+                        )
                     }
                 }
             }
@@ -76,7 +133,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -87,7 +143,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
             }
         }
 
-        binding.llSearch.btnAdd.setOnClickListener(this)
+        viewModel.isToRefer.observe(this) { isToRefer ->
+            binding.bottomSheet.btnNext.isEnabled = (isToRefer != null && isToRefer)
+        }
 
         binding.llSearch.etSearch.setOnItemClickListener { _, _, index, _ ->
             canSearch = false
@@ -129,13 +187,17 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeView() {
-        labTestCreateAdapter = LabTestCreateAdapter {
-            onEditClicked(it)
-        }
+        labTestCreateAdapter = LabTestCreateAdapter(this)
         myAdapter = AutoCompleteAdapter(this)
         binding.rvTestList.layoutManager = LinearLayoutManager(binding.rvTestList.context ?: this)
         binding.rvTestList.adapter = labTestCreateAdapter
         hideRecyclerView()
+        binding.bottomSheet.btnNext.isEnabled = true
+    }
+
+    private fun fetchResults(model: LabTestModel) {
+
+
     }
 
     override fun onClick(mView: View?) {
@@ -144,7 +206,27 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
             binding.llSearch.btnAdd -> {
                 addPatientLabTest()
             }
+            binding.bottomSheet.btnNext -> {
+                referLabTest()
+            }
         }
+    }
+
+    private fun referLabTest() {
+        val adapterList = labTestCreateAdapter.getData()
+        val labTests = ArrayList<LabTestModel>()
+        adapterList.forEach {
+            if (it.referred_date == null)
+            {
+                if(it.labtest_id.isNullOrEmpty())
+                    it.labtest_id = DefinedParams.Other
+                labTests.add(it)
+            }
+        }
+        if (labTests.size > 0)
+            viewModel.referLabTest(labTests)
+        else
+            Toast.makeText(this, "No Lab test to refer", Toast.LENGTH_SHORT).show()
     }
 
     private fun addPatientLabTest() {
@@ -155,18 +237,18 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
                 showRecyclerView()
                 binding.llSearch.etSearch.setText("")
                 val model = LabTestModel()
-                model.is_referred = false
                 model.is_reviewed = false
-                if(viewModel.selectedLabTest != null)
-                {
-                    model.testName = viewModel.selectedLabTest?.name
-                    model.labtest_id = viewModel.selectedLabTest?._id
-                }
-                else
-                {
-                    model.testName = it
+                SecuredPreference.getUserDetails().let { user ->
+                    model.referred_by = user._id
                 }
 
+                if (viewModel.selectedLabTest != null) {
+                    model.labtest_name = viewModel.selectedLabTest?.name
+                    model.labtest_id = viewModel.selectedLabTest?._id
+                } else {
+                    model.labtest_name = it
+                }
+                viewModel.isToRefer.value = true
                 labTestCreateAdapter.setData(model)
             }
         }
@@ -176,6 +258,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
         binding.rvTestList.visibility = View.VISIBLE
         binding.tvNoData.visibility = View.GONE
     }
+
     private fun hideRecyclerView() {
         binding.rvTestList.visibility = View.GONE
         binding.tvNoData.visibility = View.VISIBLE
@@ -187,4 +270,20 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener {
             viewModel.getLabTestResults(model.labtest_id ?: "")
         }
     }
+
+    override fun onItemSelected(model: LabTestModel, isRemove: Boolean, loadResult: Boolean) {
+        if (loadResult)
+            fetchResults(model)
+        else if (!isRemove)
+            onEditClicked(model)
+    }
+
+    override fun setButtonEnabled(isEnabled: Boolean) {
+        viewModel.isToRefer.value = isEnabled
+    }
+}
+
+interface LabTestInterface {
+    fun onItemSelected(model: LabTestModel, isRemove: Boolean, loadResult: Boolean)
+    fun setButtonEnabled(isEnabled: Boolean)
 }

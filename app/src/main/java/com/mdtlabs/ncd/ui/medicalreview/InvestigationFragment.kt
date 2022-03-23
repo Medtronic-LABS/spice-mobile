@@ -25,6 +25,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewPatientHistoryViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import com.mdtlabs.ncd.ui.medicalreview.adapter.BulletPointsAdapter
 
 class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectionListener {
 

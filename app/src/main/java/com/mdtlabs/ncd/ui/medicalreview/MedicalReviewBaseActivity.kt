@@ -81,6 +81,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         patientViewModel.patientId = patientId
         val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         patientViewModel.patientVisitId = visitId
+        patientId?.let {
+            viewModel.patientTrackId = it
+        }
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
             if (viewModel.ShowContinuousMedicalReview)
@@ -98,7 +101,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 putBoolean(IntentConstants.isFromCMR, true)
             }
             replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientMedicalHistoryFragment.id, bundle = bundle)
-            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id)
+            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id, tag = FirstContinuousMedicalReviewFragment.TAG)
         } else {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
             replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
@@ -110,8 +113,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
      */
     private fun setListeners() {
         binding.ivPrescription.setOnClickListener(this)
-//        binding.ivInvestigation.setOnClickListener(this)
+        binding.ivInvestigation.setOnClickListener(this)
 //        binding.ivTreatmentPlan.setOnClickListener(this)
+        binding.tvInvestigation.setOnClickListener(this)
         binding.btnNext.setOnClickListener(this)
     }
 
@@ -132,7 +136,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     Intent(
                         this,
                         LabTestCreateActivity::class.java
-                    )
+                    ).apply {
+                        putExtra(IntentConstants.IntentPatientID, viewModel.patientTrackId)
+                        putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
+                    }
                 )
             }
             R.id.ivTreatmentPlan -> {

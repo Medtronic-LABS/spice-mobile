@@ -95,4 +95,7 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getUnitList(type: String) = roomHelper.getUnitList(type)
 
+    suspend fun getPatientLabTests(request: HashMap<String, String>) = apiHelper.getPatientLabTests(request)
+    
+    suspend fun referLabTest(request: HashMap<String, Any>) = apiHelper.referLabTest(request)
 }

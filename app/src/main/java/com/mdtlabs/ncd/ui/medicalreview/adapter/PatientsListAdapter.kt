@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.medicalreview
+package com.mdtlabs.ncd.ui.medicalreview.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -9,6 +9,7 @@ import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ListItemPatientsBinding
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
+import com.mdtlabs.ncd.ui.medicalreview.PatientSelectionListener
 
 class PatientsListAdapter(
     val listener: PatientSelectionListener
