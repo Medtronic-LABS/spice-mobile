@@ -59,6 +59,12 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         }
     }
 
+    fun getCurrentMedicationList(type: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            currentMedicationResponse.postValue(medicalReviewRepo.getCurrentMedicationList(type))
+        }
+    }
+
     fun getPhysicalExaminationEntity() {
         viewModelScope.launch(Dispatchers.IO) {
             physicalExaminationResponse.postValue(medicalReviewRepo.getPhysicalExaminationList())

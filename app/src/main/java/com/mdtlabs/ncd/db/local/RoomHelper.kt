@@ -56,7 +56,7 @@ interface RoomHelper {
     suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>)
     suspend fun deleteMedicalCompliance()
     suspend fun getMedicalParentComplianceList(): List<MedicalComplianceEntity>
-    suspend fun getMedicalChildComplianceList(parentId:String): List<MedicalComplianceEntity>
+    suspend fun getMedicalChildComplianceList(parentId: String): List<MedicalComplianceEntity>
     suspend fun getSymptomList(): List<SymptomEntity>
     suspend fun insertMHList(list: List<MentalHealthEntity>)
     suspend fun getMHQuestionsByType(type: String): MentalHealthEntity
@@ -83,6 +83,7 @@ interface RoomHelper {
     suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity>
     suspend fun getPhysicalExaminationList(): List<PhysicalExaminationEntity>
     suspend fun getChiefComplaints(): List<ComplaintsEntity>
+    suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity>
 
 
 }

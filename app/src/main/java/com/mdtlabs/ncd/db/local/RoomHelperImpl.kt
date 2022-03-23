@@ -289,6 +289,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity> =
         metaDataDAO.getCurrentMedicationList()
 
+    override suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity> = metaDataDAO.getCurrentMedicationList(type)
+
     override suspend fun getPhysicalExaminationList(): List<PhysicalExaminationEntity> =
         metaDataDAO.getPhysicalExaminationList()
 

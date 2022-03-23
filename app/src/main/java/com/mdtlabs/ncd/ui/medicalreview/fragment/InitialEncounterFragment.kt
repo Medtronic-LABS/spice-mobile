@@ -141,6 +141,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun loadCurrentMedicationList(list: List<Any>) {
+        binding.etOtherCurrentMedication.visibility = View.GONE
         currentMedicationTagListCustomView.addChipItemList(list)
     }
 
@@ -166,14 +167,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         if (answerModel.is_answer_dependent) {
             lifeStyleBinding.llDependentHolder.visibility = View.VISIBLE
             lifeStyleBinding.llDependentHolder.removeAllViews()
-            lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel))
+            lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel,list))
         } else {
             lifeStyleBinding.llDependentHolder.visibility = View.GONE
         }
         viewModel.initialEncounterRequest.lifestyle = getSelectedLifeStyleList(list)
     }
 
-    private fun getDependView(model: LifeStyleUIModel, answerModel: LifeStyleAnswerUIModel): View {
+    private fun getDependView(
+        model: LifeStyleUIModel,
+        answerModel: LifeStyleAnswerUIModel,
+        list: List<LifeStyleUIModel>
+    ): View {
         val binding = ChildViewLifeStyleBinding.inflate(LayoutInflater.from(context))
         when (model.lifestyle_type) {
             DefinedParams.LIFE_STYLE_SMOKE -> {
@@ -215,6 +220,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             } else {
                 answerModel.comments = childAnswer.toString()
             }
+            viewModel.initialEncounterRequest.lifestyle = getSelectedLifeStyleList(list)
         }
         return binding.root
     }
@@ -258,7 +264,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun getDataList() {
-        viewModel.getCurrentMedicationList()
         viewModel.getComorbidityList()
         viewModel.getComplicationList()
         viewModel.getLifeStyleList()
@@ -731,22 +736,63 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private fun showHideHyperTensionYearOfDiagnosis(diabetesType: String) {
         if (diabetesType == DefinedParams.KNOWN) {
             binding.llHTNYearDiagnosisHolder.visibility = View.VISIBLE
+            showHyperTensionMedicationList()
         } else {
             binding.llHTNYearDiagnosisHolder.visibility = View.GONE
             binding.etUserInputHTN.setText("")
+            hideHyperTensionMedication()
+        }
+    }
+
+    private fun hideHyperTensionMedication() {
+        if (binding.rgDiabetes.checkedRadioButtonId == R.id.rbDiabetesKnownPatient) {
+            viewModel.getCurrentMedicationList(DefinedParams.Compliance_Type_Diabetes)
+        } else {
+            binding.cardCurrentMedicationDetailsHolder.visibility = View.GONE
+        }
+    }
+
+    private fun showHyperTensionMedicationList() {
+        if (binding.cardCurrentMedicationDetailsHolder.visibility != View.VISIBLE) {
+            binding.cardCurrentMedicationDetailsHolder.visibility = View.VISIBLE
+        }
+        if (binding.rgDiabetes.checkedRadioButtonId == R.id.rbDiabetesKnownPatient) {
+            viewModel.getCurrentMedicationList()
+        } else {
+            viewModel.getCurrentMedicationList(DefinedParams.Compliance_Type_Hypertension)
         }
     }
 
     private fun showHideDiabetesYearOfDiagnoses(DiabetesType: String) {
         if (DiabetesType == DefinedParams.KNOWN) {
             binding.llDiabetesYearDiagnosisHolder.visibility = View.VISIBLE
+            showDiabetesMedicationList()
         } else {
             binding.llDiabetesYearDiagnosisHolder.visibility = View.GONE
             binding.etUserInputDiabetes.setText("")
             binding.etDiabetesTypeUserInput.setSelection(0)
             binding.etDiabetesControlledUserInput.setSelection(0)
+            hideDiabetesMedicationList()
         }
+    }
 
+    private fun hideDiabetesMedicationList() {
+        if (binding.rgHypertension.checkedRadioButtonId == R.id.rbHypertensionKnownPatient) {
+            viewModel.getCurrentMedicationList(DefinedParams.Compliance_Type_Hypertension)
+        } else {
+            binding.cardCurrentMedicationDetailsHolder.visibility = View.GONE
+        }
+    }
+
+    private fun showDiabetesMedicationList() {
+        if (binding.cardCurrentMedicationDetailsHolder.visibility != View.VISIBLE) {
+            binding.cardCurrentMedicationDetailsHolder.visibility = View.VISIBLE
+        }
+        if (binding.rgHypertension.checkedRadioButtonId == R.id.rbHypertensionKnownPatient) {
+            viewModel.getCurrentMedicationList()
+        } else {
+            viewModel.getCurrentMedicationList(DefinedParams.Compliance_Type_Diabetes)
+        }
     }
 
     private fun updateDiabetesDiagnosesInformation(status: Boolean, DiabetesType: String) {
@@ -821,69 +867,71 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 hideErrorMessage(binding.tvHypertensionErrorMessage)
             }
         }
+        if (binding.cardCurrentMedicationDetailsHolder.visibility == View.VISIBLE) {
 
-        if (initialEncounterRequest.current_medication_details == null) {
-            isValid = false
-            showErrorMessage(
-                getString(R.string.default_user_input_error),
-                binding.tvErrorAllergiesToDrugs
-            )
-            showErrorMessage(
-                getString(R.string.default_user_input_error),
-                binding.tvErrorCurrentMedications
-            )
-        } else {
-            val currentMedicationDetails = initialEncounterRequest.current_medication_details!!
-            if (currentMedicationDetails.is_adhering_current_med == null) {
-                isValid = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvErrorCurrentMedications
-                )
-            } else if (currentMedicationDetails.is_adhering_current_med == true && currentMedicationDetails.adhering_med_comment == null) {
-                isValid = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvErrorCurrentMedications
-                )
-            } else {
-                hideErrorMessage(binding.tvErrorCurrentMedications)
-            }
-
-            if (currentMedicationDetails.is_drug_allergies == null) {
+            if (initialEncounterRequest.current_medication_details == null) {
                 isValid = false
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvErrorAllergiesToDrugs
                 )
-            } else if (currentMedicationDetails.is_drug_allergies == true && currentMedicationDetails.allergies_comment == null) {
-                isValid = false
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
-                    binding.tvErrorAllergiesToDrugs
+                    binding.tvErrorCurrentMedications
                 )
             } else {
-                hideErrorMessage(binding.tvErrorAllergiesToDrugs)
-            }
-            val currentMedicationList = currentMedicationDetails.medications
-            if (currentMedicationList != null) {
-                val selectedOtherMedication =
-                    currentMedicationList.filter { it.name.startsWith("other", true) }
-                if (selectedOtherMedication.isNotEmpty()) {
-                    if (selectedOtherMedication[0].other_complication == null) {
-                        isValid = false
-                        showErrorMessage(
-                            getString(R.string.default_user_input_error),
-                            binding.tvErrorOtherCurrentMedications
-                        )
+                val currentMedicationDetails = initialEncounterRequest.current_medication_details!!
+                if (currentMedicationDetails.is_adhering_current_med == null) {
+                    isValid = false
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvErrorCurrentMedications
+                    )
+                } else if (currentMedicationDetails.is_adhering_current_med == true && currentMedicationDetails.adhering_med_comment == null) {
+                    isValid = false
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvErrorCurrentMedications
+                    )
+                } else {
+                    hideErrorMessage(binding.tvErrorCurrentMedications)
+                }
+
+                if (currentMedicationDetails.is_drug_allergies == null) {
+                    isValid = false
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvErrorAllergiesToDrugs
+                    )
+                } else if (currentMedicationDetails.is_drug_allergies == true && currentMedicationDetails.allergies_comment == null) {
+                    isValid = false
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvErrorAllergiesToDrugs
+                    )
+                } else {
+                    hideErrorMessage(binding.tvErrorAllergiesToDrugs)
+                }
+                val currentMedicationList = currentMedicationDetails.medications
+                if (currentMedicationList != null) {
+                    val selectedOtherMedication =
+                        currentMedicationList.filter { it.name.startsWith("other", true) }
+                    if (selectedOtherMedication.isNotEmpty()) {
+                        if (selectedOtherMedication[0].other_complication == null) {
+                            isValid = false
+                            showErrorMessage(
+                                getString(R.string.default_user_input_error),
+                                binding.tvErrorOtherCurrentMedications
+                            )
+                        } else {
+                            hideErrorMessage(binding.tvErrorOtherCurrentMedications)
+                        }
                     } else {
                         hideErrorMessage(binding.tvErrorOtherCurrentMedications)
                     }
                 } else {
                     hideErrorMessage(binding.tvErrorOtherCurrentMedications)
                 }
-            } else {
-                hideErrorMessage(binding.tvErrorOtherCurrentMedications)
             }
         }
 
@@ -892,6 +940,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             val selectedComorbidity = comorbidityList.filter { it.name.startsWith("other", true) }
             if (selectedComorbidity.isNotEmpty()) {
                 if (selectedComorbidity[0].other_comorbidity == null) {
+                    isValid =false
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorOtherComorbidity
@@ -913,6 +962,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 complicationList.filter { it.name.startsWith("other", true) }
             if (selectedOtherComplication.isNotEmpty()) {
                 if (selectedOtherComplication[0].other_complication == null) {
+                    isValid = false
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorOtherComplication
@@ -934,14 +984,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         } else {
             val unAnsweredList = resultLifeStyleList.filter { it.lifestyle_answer == null }
             if (unAnsweredList.isNotEmpty()) {
+                isValid = false
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvErrorLifeStyle
                 )
             } else {
-                val unCommentedList =
-                    resultLifeStyleList.filter { it.is_answer_dependent && it.comments == null }
+                val unCommentedList = resultLifeStyleList.filter { it.is_answer_dependent && it.comments == null }
                 if (unCommentedList.isNotEmpty()) {
+                    isValid = false
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorLifeStyle
