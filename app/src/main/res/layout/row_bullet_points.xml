@@ -12,7 +12,7 @@
         android:gravity="start"
         android:text="•"
         android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_20ssp"
+        android:textSize="@dimen/_16ssp"
         android:layout_marginStart="@dimen/_24sdp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/tvTitle"/>
@@ -25,7 +25,7 @@
         android:gravity="start"
         android:text="Breakfast and Dinner Breakfast and Dinner Breakfast and Dinner Breakfast and Dinner"
         android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_20ssp"
+        android:textSize="@dimen/_16ssp"
         android:layout_marginStart="@dimen/_8sdp"
         android:layout_marginTop="@dimen/_4sdp"
         app:layout_constraintTop_toTopOf="parent"

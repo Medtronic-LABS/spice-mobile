@@ -8,30 +8,30 @@
         android:id="@+id/ivNext"
         android:layout_width="@dimen/_48sdp"
         android:layout_height="@dimen/_48sdp"
-        android:src="@drawable/ic_next_disable"
-        android:layout_marginEnd="@dimen/_24sdp"
         android:layout_marginTop="@dimen/_8sdp"
+        android:layout_marginEnd="@dimen/_24sdp"
         android:layout_marginBottom="@dimen/_10sdp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:src="@drawable/ic_next_selector"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="parent"/>
+        app:layout_constraintTop_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/ivReload"
         android:layout_width="@dimen/_48sdp"
         android:layout_height="@dimen/_48sdp"
-        android:src="@drawable/ic_reload"
         android:layout_marginEnd="@dimen/_16sdp"
-        app:layout_constraintTop_toTopOf="@id/ivNext"
-        app:layout_constraintEnd_toStartOf="@id/ivNext"/>
+        android:src="@drawable/ic_reload"
+        app:layout_constraintEnd_toStartOf="@id/ivNext"
+        app:layout_constraintTop_toTopOf="@id/ivNext" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/ivPrevious"
         android:layout_width="@dimen/_48sdp"
         android:layout_height="@dimen/_48sdp"
-        android:src="@drawable/ic_previous_enable"
         android:layout_marginEnd="@dimen/_16sdp"
-        app:layout_constraintTop_toTopOf="@id/ivNext"
-        app:layout_constraintEnd_toStartOf="@id/ivReload"/>
+        android:src="@drawable/ic_previous_selector"
+        app:layout_constraintEnd_toStartOf="@id/ivReload"
+        app:layout_constraintTop_toTopOf="@id/ivNext" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

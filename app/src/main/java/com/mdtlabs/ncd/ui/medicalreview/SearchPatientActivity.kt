@@ -127,11 +127,9 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
             }
             binding.clSearchPatient.setOnClickListener {
                 if (searchResponse.is_initial_review) {
-                    Toast.makeText(
-                        this,
-                        "Patient Initial Medical Review is done. Continuous Medical Review Under Development.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
+                    intent.putExtra(IntentConstants.IntentPatientID, searchResponse._id)
+                    startActivity(intent)
                 } else {
                     val intent = Intent(this, MedicalReviewBaseActivity::class.java)
                     intent.putExtra(IntentConstants.IntentPatientID, searchResponse._id)
@@ -179,11 +177,9 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
 
     override fun onSelectedPatient(item: SearchResponse) {
         if (item.is_initial_review) {
-            Toast.makeText(
-                this,
-                "Patient Initial Medical Review is done. Continuous Medical Review Under Development.",
-                Toast.LENGTH_SHORT
-            ).show()
+            val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
+            intent.putExtra(IntentConstants.IntentPatientID, item._id)
+            startActivity(intent)
         } else {
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, item._id)

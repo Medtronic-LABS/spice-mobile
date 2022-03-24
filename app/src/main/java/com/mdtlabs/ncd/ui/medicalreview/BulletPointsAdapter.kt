@@ -4,11 +4,12 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.data.model.LabTestHistory
 import com.mdtlabs.ncd.databinding.RowBulletPointsBinding
 
 class BulletPointsAdapter(
-    private val pointsList: List<String>
-): RecyclerView.Adapter<BulletPointsAdapter.BulletPointViewHolder>() {
+    private val list: ArrayList<LabTestHistory>
+) : RecyclerView.Adapter<BulletPointsAdapter.BulletPointViewHolder>() {
 
     class BulletPointViewHolder(val binding: RowBulletPointsBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -26,11 +27,11 @@ class BulletPointsAdapter(
     }
 
     override fun onBindViewHolder(holder: BulletPointViewHolder, position: Int) {
-        val point = pointsList[position]
-        holder.binding.tvTitle.text = point
+        val model = list[position]
+        holder.binding.tvTitle.text = model.labtest_name
     }
 
     override fun getItemCount(): Int {
-        return pointsList.size
+        return list.size
     }
 }

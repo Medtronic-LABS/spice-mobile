@@ -20,7 +20,11 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
     suspend fun createMentalHealth(request: HashMap<String, Any>) = apiHelper.createMentalHealth(request)
     suspend fun searchLabTest(request: SearchModel) = apiHelper.searchLabTest(request)
-    suspend fun getLabTestResult(request: HashMap<String, String>) = apiHelper.getLabTestResult(request)
+    suspend fun getLabTestResult(request: HashMap<String, String>) =
+        apiHelper.getLabTestResult(request)
+
+    suspend fun getPatientLabTestHistory(request: PatientLabTestHistoryRequest) =
+        apiHelper.getPatientLabTestHistory(request)
     suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel) = apiHelper.searchMedication(medicationSearchReqModel)
     suspend fun createPregnancy(request: PregnancyCreateRequest) = apiHelper.createPregnancy(request)
 }

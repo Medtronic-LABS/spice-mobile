@@ -36,7 +36,7 @@ class PrescriptionFragment: BaseFragment() {
     private fun setAdapterViews(menuList: List<String>) {
         val layoutManager = FlexboxLayoutManager(context)
         binding.rvPrescription.layoutManager = layoutManager
-        binding.rvPrescription.adapter = BulletPointsAdapter(menuList)
+       // binding.rvPrescription.adapter = BulletPointsAdapter(menuList)
     }
 
 }
