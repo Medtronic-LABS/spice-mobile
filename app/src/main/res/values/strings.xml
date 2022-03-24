@@ -409,4 +409,6 @@
     <string name="add_pregnancy_details">Add Pregnancy Details</string>
     <string name="time_of_diagnosis">Time of Diagnosis</string>
     <string name="summary">Summary</string>
+    <string name="review_completed">Review Completed</string>
+    <string name="review_success">The review has been Successfully submitted</string>
 </resources>
