@@ -15,6 +15,7 @@ import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.medicalreview.fragment.FirstContinuousMedicalReviewFragment
 import com.mdtlabs.ncd.ui.medicalreview.fragment.InitialEncounterFragment
+import com.mdtlabs.ncd.ui.medicalreview.fragment.LifeStyleFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -77,10 +78,14 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
         }
+        val bundleLifeStyle = Bundle().apply {
+            putString(LifeStyleFragment.PATIENT_TRACK_ID, patientId)
+        }
 
         replaceFragmentInId<PatientInfoFragment>(binding.patientDetailFragment.id, bundle = bundle, tag = PatientInfoFragment.TAG)
 
         replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
+        replaceFragmentInId<LifeStyleFragment>(binding.fragmentContainer.id, bundle = bundleLifeStyle)
     }
 
     /**

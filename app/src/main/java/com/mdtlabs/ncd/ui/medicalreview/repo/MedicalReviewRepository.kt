@@ -31,4 +31,5 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientMedicalReviewHistoryList(request)
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientPrescriptionHistoryList(request)
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest) = apiHelper.confirmDiagnosis(request)
+    suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) = apiHelper.getPatientLifeStyleDetails(requestPatient)
 }

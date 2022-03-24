@@ -111,4 +111,7 @@ interface ApiService {
 
     @POST("/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
+    @POST("/patient/lifestyle/details")
+    suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse>
+
 }
