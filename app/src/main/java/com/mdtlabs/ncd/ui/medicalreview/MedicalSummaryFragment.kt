@@ -30,10 +30,6 @@ class MedicalSummaryFragment: BaseFragment() {
     }
 
     private fun setupFragmentViewTitles() {
-        binding.nationalID.tvTitle.text = getString(R.string.national_id)
-        binding.cvdRisk.tvTitle.text = getString(R.string.cvd_risk)
-        binding.programID.tvTitle.text = getString(R.string.program_id)
-        binding.diagnoses.tvTitle.text = getString(R.string.diagnoses)
         binding.clinicianName.tvTitle.text = getString(R.string.clinician_name)
         binding.dateOfReview.tvTitle.text = getString(R.string.date_of_review)
         binding.designation.tvTitle.text = getString(R.string.designation)
@@ -48,11 +44,6 @@ class MedicalSummaryFragment: BaseFragment() {
 
     // TODO("Need to remove this static data later.")
     private fun setupData() {
-        binding.tvPatientName.text = "Akinyi Otieno - 32 - Female"
-        binding.nationalID.tvDescription.text = "234881234"
-        binding.cvdRisk.tvDescription.text = "27%- High"
-        binding.programID.tvDescription.text = "382031"
-        binding.diagnoses.tvDescription.text = "DMT 2, HTN"
         binding.clinicianName.tvDescription.text = "Dr Makena Ruto"
         binding.dateOfReview.tvDescription.text = "22 Jan, 2022"
         binding.designation.tvDescription.text = "Endocrinologist"
@@ -65,8 +56,5 @@ class MedicalSummaryFragment: BaseFragment() {
                 "Ultrasound."
         binding.details.prescribedMedicine.tvDescription.text = "Glibenclamide, Oral - 10 mg / TDS / 30 days / After Breakfast, Lunch and Dinner\n" +
                 "Morphine, Oral         - 50 mg / PRN / 5 days / After Breakfast"
-        binding.cvdRisk.tvDescription.setTextColor(ContextCompat.getColor(requireContext(), R.color.high_risk_color))
-        binding.diagnoses.tvDescription.setTextColor(ContextCompat.getColor(requireContext(), R.color.navy_blue))
-        binding.diagnoses.tvDescription.typeface = ResourcesCompat.getFont(requireContext(), R.font.inter_bold)
     }
 }

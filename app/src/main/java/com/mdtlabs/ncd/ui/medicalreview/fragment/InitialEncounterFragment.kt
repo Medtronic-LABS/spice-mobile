@@ -30,6 +30,7 @@ import com.mdtlabs.ncd.databinding.LayoutLifeStyleBinding
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.PregnantDetailsDialogFragment
 import com.mdtlabs.ncd.ui.TagListCustomView
 import com.mdtlabs.ncd.ui.medicalreview.LifeStyleCustomView
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MentalHealthAssessmentDialog
@@ -66,6 +67,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
     private fun setListeners() {
         binding.btnStartAssessment.setOnClickListener(this)
+        binding.btnEditPregnancy.setOnClickListener(this)
     }
 
     private fun attachObserver() {
@@ -698,6 +700,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
     private fun addOrUpdatePregnancyDetail(status: Boolean) {
         viewModel.initialEncounterRequest.is_pregnant = status
+        binding.btnEditPregnancy.visibility = View.GONE
+        if (status) {
+            binding.btnEditPregnancy.visibility = View.VISIBLE
+        }
     }
 
     private fun addOrUpdateYearOfDiagnosis(text: String?, value: Int) {
@@ -966,6 +972,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
         }
 
+        if (binding.cardPregnancyHolder.visibility == View.VISIBLE) {
+            if (initialEncounterRequest.is_pregnant == null) {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.tvPregnancyErrorMessage
+                )
+            } else {
+                hideErrorMessage(binding.tvPregnancyErrorMessage)
+            }
+        }
+
         val comorbidityList = viewModel.initialEncounterRequest.comorbidities
         if (comorbidityList != null) {
             val selectedComorbidity = comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
@@ -1041,6 +1059,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             viewModel.initialEncounterRequest.patient_track_id = _id
             if (gender == DefinedParams.Female) {
                 binding.cardPregnancyHolder.visibility = View.VISIBLE
+                binding.btnEditPregnancy.visibility = View.GONE
             } else {
                 binding.cardPregnancyHolder.visibility = View.GONE
             }
@@ -1055,6 +1074,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     childFragmentManager,
                     MentalHealthAssessmentDialog.TAG
                 )
+            }
+            binding.btnEditPregnancy.id -> {
+                PregnantDetailsDialogFragment.newInstance().show(childFragmentManager, PregnantDetailsDialogFragment.TAG)
             }
         }
     }

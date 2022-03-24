@@ -116,4 +116,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.searchMedication(medicationSearchReqModel)
     }
 
+    override suspend fun createPregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>> {
+        return apiService.createPregnancy(request)
+    }
 }

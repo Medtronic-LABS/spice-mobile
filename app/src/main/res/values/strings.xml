@@ -405,4 +405,7 @@
     <string name="test_comments">Test Comments</string>
     <string name="enter_value">Enter Value</string>
     <string name="required">Required</string>
+    <string name="add_pregnancy_details">Add Pregnancy Details</string>
+    <string name="time_of_diagnosis">Time of Diagnosis</string>
+    <string name="summary">Summary</string>
 </resources>

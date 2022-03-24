@@ -3,6 +3,8 @@ package com.mdtlabs.ncd.ui.medicalreview.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
@@ -14,6 +16,7 @@ import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,6 +34,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     var patientTrackId : String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     fun getPatientDetails()
     {
         patientId?.let {
@@ -157,6 +161,28 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
 
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+
+    fun createPregnancy(request: HashMap<String, Any>) {
+        viewModelScope.launch (Dispatchers.IO) {
+            pregnancyCreateResponse.postLoading()
+            try {
+                val gson = Gson()
+                val json = gson.toJson(request)
+                val type: Type = object : TypeToken<PregnancyCreateRequest>() {}.type
+                val pregnancyCreateRequest = gson.fromJson<PregnancyCreateRequest>(json, type)
+                val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
+                if(response.isSuccessful)
+                    pregnancyCreateResponse.postSuccess(response.body())
+                else
+                    pregnancyCreateResponse.postError()
+            }
+            catch (e: Exception) {
+                e.printStackTrace()
+                pregnancyCreateResponse.postValue(Resource(ResourceState.ERROR))
+            }
         }
     }
 

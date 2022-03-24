@@ -432,12 +432,12 @@
         android:id="@+id/cardPregnancyHolder"
         style="@style/CardView_Style"
         android:layout_width="@dimen/_0dp"
-        android:layout_marginBottom="@dimen/_6sdp"
+        android:layout_marginVertical="@dimen/_6sdp"
         android:visibility="gone"
         app:cardUseCompatPadding="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardMentalHealthHolder"
-        app:layout_constraintTop_toTopOf="@id/cardMentalHealthHolder"
+        app:layout_constraintTop_toBottomOf="@+id/cardHypertensionHolder"
         app:layout_constraintWidth_percent="0.5">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -475,7 +475,7 @@
                 android:animateLayoutChanges="true"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/_8sdp"
-                android:paddingVertical="@dimen/_24sdp"
+                android:paddingVertical="@dimen/_12sdp"
                 app:layout_constraintTop_toBottomOf="@+id/viewPregnancyBG">
 
                 <TextView
@@ -486,36 +486,58 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <RadioGroup
-                    android:id="@+id/rgPregnancy"
-                    android:layout_width="wrap_content"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_8sdp"
                     android:orientation="horizontal"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvHypertensionLabel">
 
-                    <RadioButton
-                        android:id="@+id/rbPregnancyNa"
-                        style="@style/RadioButton_General"
+                    <RadioGroup
+                        android:id="@+id/rgPregnancy"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:paddingHorizontal="@dimen/_8sdp"
-                        android:text="@string/not_pregnant" />
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:orientation="horizontal"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
+
+                        <RadioButton
+                            android:id="@+id/rbPregnancyNa"
+                            style="@style/RadioButton_General"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingHorizontal="@dimen/_8sdp"
+                            android:text="@string/not_pregnant" />
 
 
-                    <RadioButton
-                        android:id="@+id/rbPregnancy"
-                        style="@style/RadioButton_General"
+                        <RadioButton
+                            android:id="@+id/rbPregnancy"
+                            style="@style/RadioButton_General"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingHorizontal="@dimen/_8sdp"
+                            android:text="@string/pregnant" />
+
+                    </RadioGroup>
+
+                    <TextView
+                        android:id="@+id/btnEditPregnancy"
+                        style="@style/Button_Style_cancel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:paddingHorizontal="@dimen/_8sdp"
-                        android:text="@string/pregnant" />
+                        android:layout_marginHorizontal="@dimen/_20sdp"
+                        android:padding="@dimen/_8sdp"
+                        android:text="@string/add_pregnancy_details"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/rgPregnancy"/>
 
-                </RadioGroup>
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
 
                 <TextView
                     android:id="@+id/tvPregnancyErrorMessage"

@@ -97,4 +97,7 @@ interface ApiService {
     @POST("/medication/search")
     suspend fun searchMedication(@Body medicationSearchReqModel: MedicationSearchReqModel): Response<MedicationSearchRespModel>
 
+    @POST("/patient/pregnancy-details/create")
+    suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+
 }

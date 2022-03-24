@@ -155,7 +155,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     companion object {
 
         const val PATIENT_ID = "Patient_ID"
-
+        const val TAG = "PatientInfoFragment"
         @JvmStatic
         fun newInstance(patientId: String? = null) =
             PatientInfoFragment().apply {
@@ -182,5 +182,9 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         Timber.i("PatientInfoFragment - onresume")
+    }
+
+    fun hideAssessmentCard() {
+        binding.assessmentCard.root.visibility = View.GONE
     }
 }

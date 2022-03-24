@@ -9,6 +9,7 @@ object DateUtils {
     const val DATE_FORMAT_yyyyMMddHHmmssSSS = "yyyy-MM-dd'T'HH:mm:ss.SSS"
     const val DATE_FORMAT_yyyyMMddHHmmssZZZZZ = "yyyy-MM-dd'T'HH:mm:ssZZZZZ"
     const val DATE_FORMAT_ddMMMyyyy = "dd MMM, yyyy"
+    const val DATE_FORMAT_MMyyyy = "MM/yyyy"
 
     fun getTodayDateInMilliseconds(): Long {
         val calendar = Calendar.getInstance()

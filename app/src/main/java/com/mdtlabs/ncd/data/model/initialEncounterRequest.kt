@@ -5,7 +5,7 @@ data class initialEncounterRequest(
     var patient_track_id: String? = null,
     var comorbidities: ArrayList<InitialComorbidities>? = null,
     var complications: ArrayList<InitialComplications>? = null,
-    var is_pregnant: Boolean = false,
+    var is_pregnant: Boolean? = null,
     var lifestyle: ArrayList<InitialLifeStyle>? = null,
     var current_medication_details: InitialCurrentMedicationDetails? = null
 )

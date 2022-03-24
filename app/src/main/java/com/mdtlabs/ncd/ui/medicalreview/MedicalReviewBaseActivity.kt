@@ -78,7 +78,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
         }
 
-        replaceFragmentInId<PatientInfoFragment>(binding.patientDetailFragment.id, bundle = bundle)
+        replaceFragmentInId<PatientInfoFragment>(binding.patientDetailFragment.id, bundle = bundle, tag = PatientInfoFragment.TAG)
 
         replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
     }
@@ -136,11 +136,12 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(
         id: Int? = null,
-        bundle: Bundle? = null
+        bundle: Bundle? = null,
+        tag: String? = null
     ) {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
-            replace<fragment>(id ?: binding.patientDetailFragment.id, args = bundle)
+            replace<fragment>(id ?: binding.patientDetailFragment.id, args = bundle, tag = tag)
         }
     }
 
@@ -151,5 +152,13 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         Timber.i("MedicalReviewBaseActivity - onresume")
+    }
+
+    private fun showMedicalSummaryFragment() {
+        replaceFragmentInId<MedicalSummaryFragment>(binding.fragmentContainer.id)
+        val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
+        fragment?.let {
+            (it as PatientInfoFragment).hideAssessmentCard()
+        }
     }
 }

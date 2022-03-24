@@ -61,6 +61,15 @@ object DefinedParams {
     const val Diagnosis = "Diagnosis"
     const val isMandatory = "isMandatory"
     const val id = "id"
+    const val diagnosis = "diagnosis"
+    const val is_on_treatment = "is_on_treatment"
+    const val gravida = "gravida"
+    const val parity = "parity"
+    const val last_menstrual_period_date = "last_menstrual_period_date"
+    const val estimated_delivery_date = "estimated_delivery_date"
+    const val pregnancy_fetuses_number = "pregnancy_fetuses_number"
+    const val diagnosis_time = "diagnosis_time"
+    const val gestational_age = "gestational_age"
 
     // MentalHealthFields
     const val NotAtAll = "Not At All"
