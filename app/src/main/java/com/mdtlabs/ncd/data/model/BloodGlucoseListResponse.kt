@@ -5,5 +5,5 @@ data class BloodGlucoseListResponse(
     var limit: Int,
     var total: Int,
     var data: ArrayList<BloodGlucose>?,
-    var lastest_bplog: ArrayList<BloodGlucose>?
+    var latest_glucoselog: BloodGlucose?
 )

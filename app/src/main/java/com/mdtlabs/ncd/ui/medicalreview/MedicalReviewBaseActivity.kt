@@ -73,7 +73,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     private fun initView() {
 
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
-
+        patientViewModel.patientId = patientId
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
         }

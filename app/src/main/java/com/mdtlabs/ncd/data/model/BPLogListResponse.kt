@@ -5,5 +5,5 @@ data class BPLogListResponse(
     var limit: Int,
     var total: Int,
     var data: ArrayList<BPResponse>?,
-    var lastest_bplog: ArrayList<BPResponse>?
+    var lastest_bplog: BPResponse?
 )

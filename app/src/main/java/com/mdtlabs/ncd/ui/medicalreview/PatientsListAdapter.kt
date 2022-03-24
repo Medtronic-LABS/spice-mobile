@@ -26,7 +26,7 @@ class PatientsListAdapter(
     override fun onBindViewHolder(holder: PatientsListViewHolder, position: Int) {
         getItem(position)?.let { searchItem ->
             holder.bind(searchItem)
-            holder.binding.root.setOnClickListener {
+            holder.binding.cardPatient.setOnClickListener {
                 listener.onSelectedPatient(searchItem)
             }
         }

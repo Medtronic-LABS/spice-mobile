@@ -7,4 +7,5 @@ data class BloodGlucose(
     val glucose_date_time: String? = null,
     val created_at: String? = null,
     val hba1c: String? = null,
+    val symptoms: ArrayList<String>? = null
 )

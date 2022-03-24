@@ -5,5 +5,6 @@ data class BPResponse(
     val avg_systolic: Double,
     val avg_diastolic: Double,
     val avg_pulse: Double?,
-    val created_at: String
+    val created_at: String,
+    val symptoms: ArrayList<String>? = null
 )

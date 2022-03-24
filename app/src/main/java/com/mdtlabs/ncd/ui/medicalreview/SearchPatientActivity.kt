@@ -125,7 +125,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                 binding.tvNoPatientsFound.text = searchResponse.message
                 showSearchPatientList(null)
             }
-            binding.clSearchPatient.setOnClickListener {
+            binding.includePatientItem.cardPatient.setOnClickListener {
                 if (searchResponse.is_initial_review) {
                     val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
                     intent.putExtra(IntentConstants.IntentPatientID, searchResponse._id)

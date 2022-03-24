@@ -4,7 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/_15sdp"
+    android:paddingHorizontal="@dimen/_5sdp"
+    android:paddingTop="@dimen/_15sdp"
+    android:paddingBottom="@dimen/_0dp"
     tools:context=".ui.medicalreview.PatientInfoFragment">
 
     <androidx.constraintlayout.widget.ConstraintLayout
