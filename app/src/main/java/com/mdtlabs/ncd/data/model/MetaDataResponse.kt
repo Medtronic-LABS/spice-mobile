@@ -10,7 +10,7 @@ data class MetaDataResponse(
     val operating_sites: ArrayList<SiteResponse>,
     val menus: ArrayList<ActivityObject>,
     val cvd_risk_algorithm: RiskFactorResponse,
-    val defaultSite: SiteResponse,
+    val default_site: SiteResponse,
     var countries: ArrayList<CountryEntity>,
     var counties: ArrayList<CountyEntity>,
     var sub_counties: ArrayList<SubCountyEntity>,

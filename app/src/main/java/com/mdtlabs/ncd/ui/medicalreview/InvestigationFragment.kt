@@ -16,10 +16,10 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.DateUtils.DATE_FORMAT_ddMMMyyyy
 import com.mdtlabs.ncd.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.LabTestDateModel
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
-import com.mdtlabs.ncd.data.model.PatientLabTestHistoryRequest
+import com.mdtlabs.ncd.data.model.PatientHistoryRequest
 import com.mdtlabs.ncd.data.model.PatientLabTestHistoryResponse
+import com.mdtlabs.ncd.data.model.VisitDateModel
 import com.mdtlabs.ncd.databinding.FragmentInvestigationBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
@@ -49,15 +49,6 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         binding.llActions.ivReload.setOnClickListener(this)
         binding.llActions.ivNext.setOnClickListener(this)
         binding.llActions.ivPrevious.setOnClickListener(this)
-    }
-
-
-    // TODO("Need to replace static data later.")
-    private fun getInvestigationList(): List<String> {
-        return arrayListOf(
-            "Glucose tolerance - 125 mg/dL",
-            "Ultrasound - Not Tested Yet"
-        )
     }
 
     private fun setAdapterViews() {
@@ -152,7 +143,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         }
     }
 
-    private fun loadDatesMenu(patient_labtest_dates: ArrayList<LabTestDateModel>) {
+    private fun loadDatesMenu(patient_labtest_dates: ArrayList<VisitDateModel>) {
         val inflater =
             requireActivity().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
         val view = inflater.inflate(R.layout.layout_popup_window, null)
@@ -176,7 +167,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     private fun getMedicalReview(data: PatientDetailsModel?) {
         data?.let { patient ->
             SecuredPreference.getSelectedSiteEntity()?.let {
-                val request = PatientLabTestHistoryRequest(true, patient._id, it.tenantId)
+                val request = PatientHistoryRequest(true, patient._id, it.tenantId)
                 viewModel.getPatientLabTestHistory(request)
             }
         }
@@ -204,7 +195,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
             if (selectedIndex != -1) {
                 SecuredPreference.getSelectedSiteEntity()?.let { site ->
                     patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
-                        val request = PatientLabTestHistoryRequest(
+                        val request = PatientHistoryRequest(
                             false,
                             patientInfo._id,
                             site.tenantId,
@@ -223,7 +214,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
             if (selectedIndex != -1) {
                 SecuredPreference.getSelectedSiteEntity()?.let { site ->
                     patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
-                        val request = PatientLabTestHistoryRequest(
+                        val request = PatientHistoryRequest(
                             false,
                             patientInfo._id,
                             site.tenantId,
@@ -265,7 +256,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     override fun onDateSelected(_id: String) {
         SecuredPreference.getSelectedSiteEntity()?.let { site ->
             patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
-                val request = PatientLabTestHistoryRequest(
+                val request = PatientHistoryRequest(
                     false,
                     patientInfo._id,
                     site.tenantId,

@@ -142,7 +142,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                     roleName = siteResponse.role_display_name,
                                     userId = SecuredPreference.getUserId(),
                                     tenantId = siteResponse.tenant_id,
-                                    isDefault = siteResponse._id == responseBody.defaultSite._id
+                                    isDefault = siteResponse._id == responseBody.default_site._id
                                 )
                             )
                         }

@@ -95,7 +95,7 @@ interface ApiService {
     suspend fun getLabTestResult(@Body request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>>
 
     @POST("/patient-labtest/list")
-    suspend fun getPatientLabTestHistory(@Body request: PatientLabTestHistoryRequest): Response<PatientLabTestHistoryResponse>
+    suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>
 
     @POST("/medication/search")
     suspend fun searchMedication(@Body medicationSearchReqModel: MedicationSearchReqModel): Response<MedicationSearchRespModel>
@@ -103,4 +103,6 @@ interface ApiService {
     @POST("/patient/pregnancy-details/create")
     suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
 
+    @POST("/medical-review/list")
+    suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest):Response<PatientMedicalReviewHistoryResponse>
 }

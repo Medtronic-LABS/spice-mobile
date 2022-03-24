@@ -6,8 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
-import com.mdtlabs.ncd.data.model.PatientLabTestHistoryRequest
+import com.mdtlabs.ncd.data.model.PatientHistoryRequest
 import com.mdtlabs.ncd.data.model.PatientLabTestHistoryResponse
+import com.mdtlabs.ncd.data.model.PatientMedicalReviewHistoryResponse
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,8 +29,17 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
 
     var SelectedPatientId: String? = null
 
+    var SelectedPatientMedicalReviewId: String? = null
 
-    fun getPatientLabTestHistory(request: PatientLabTestHistoryRequest) {
+
+    val patientMedicalHistoryListResponse =
+        MutableLiveData<Resource<PatientMedicalReviewHistoryResponse>>()
+
+    val patientMedicalHistoryListResponseByID =
+        MutableLiveData<Resource<PatientMedicalReviewHistoryResponse>>()
+
+
+    fun getPatientLabTestHistory(request: PatientHistoryRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             patientLabTestHistoryResponse.postLoading()
             try {
@@ -45,9 +55,9 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
         }
     }
 
-    fun getPatientLabTestHistoryById(request: PatientLabTestHistoryRequest) {
+    fun getPatientLabTestHistoryById(request: PatientHistoryRequest) {
         viewModelScope.launch(Dispatchers.IO) {
-            patientLabTestHistoryResponse.postLoading()
+            patientLabTestHistoryResponseByID.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientLabTestHistory(request)
                 if (response.isSuccessful) {
@@ -61,5 +71,37 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
         }
     }
 
+    fun getPatientMedicalHistory(request: PatientHistoryRequest) {
+        viewModelScope.launch(Dispatchers.IO) {
+            patientMedicalHistoryListResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
+                if (response.isSuccessful) {
+                    patientMedicalHistoryListResponse.postSuccess(response.body())
+                } else {
+                    patientMedicalHistoryListResponse.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                patientMedicalHistoryListResponse.postError()
+            }
+        }
+    }
+
+    fun getPatientMedicalHistoryByID(request: PatientHistoryRequest) {
+        viewModelScope.launch(Dispatchers.IO) {
+            patientMedicalHistoryListResponseByID.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
+                if (response.isSuccessful) {
+                    patientMedicalHistoryListResponseByID.postSuccess(response.body())
+                } else {
+                    patientMedicalHistoryListResponseByID.postError()
+                }
+            } catch (e: Exception) {
+                patientMedicalHistoryListResponseByID.postError()
+            }
+        }
+    }
 
 }

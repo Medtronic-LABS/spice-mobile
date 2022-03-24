@@ -36,7 +36,8 @@ interface ApiHelper {
     suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun searchLabTest(request: SearchModel): Response<ArrayList<LabTestSearchResponse>>
     suspend fun getLabTestResult(request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>>
-    suspend fun getPatientLabTestHistory(request: PatientLabTestHistoryRequest): Response<PatientLabTestHistoryResponse>
+    suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>
     suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel): Response<MedicationSearchRespModel>
     suspend fun createPregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+    suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
 }

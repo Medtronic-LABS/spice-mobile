@@ -1,23 +1,31 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.PopupMenu
+import android.widget.LinearLayout
+import android.widget.PopupWindow
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalReviewHistoryBinding
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewPatientHistoryViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener,
-    PopupMenu.OnMenuItemClickListener, PopupMenu.OnDismissListener {
+class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelectionListener {
     private lateinit var binding: FragmentMedicalReviewHistoryBinding
-    private lateinit var popUpMenuDates: PopupMenu
-    private var menuItemMap = HashMap<Int, Any>()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
+    private val patientViewModel: PatientDetailViewModel by activityViewModels()
+    val viewModel: MedicalReviewPatientHistoryViewModel by activityViewModels()
+    var listPopupWindow: PopupWindow? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -30,7 +38,118 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener,
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setListeners()
-        loadDatesList()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        patientViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    binding.CenterProgress.visibility = View.VISIBLE
+                }
+                ResourceState.SUCCESS -> {
+                    getMedicalReviewHistory(resourceState.data)
+                }
+                ResourceState.ERROR -> {
+                    binding.CenterProgress.visibility = View.GONE
+                }
+            }
+        }
+        viewModel.patientMedicalHistoryListResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                    binding.CenterProgress.visibility = View.VISIBLE
+                }
+                ResourceState.SUCCESS -> {
+                    binding.cardMedicalReviewHistory.visibility = View.VISIBLE
+                    binding.CenterProgress.visibility = View.GONE
+                    loadReviewData(resourceState.data, true)
+                }
+                ResourceState.ERROR -> {
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                    binding.CenterProgress.visibility = View.GONE
+                }
+            }
+        }
+        viewModel.patientMedicalHistoryListResponseByID.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                    binding.CenterProgress.visibility = View.VISIBLE
+                }
+                ResourceState.SUCCESS -> {
+                    binding.cardMedicalReviewHistory.visibility = View.VISIBLE
+                    binding.CenterProgress.visibility = View.GONE
+                    loadReviewData(resourceState.data, false)
+                }
+                ResourceState.ERROR -> {
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                    binding.CenterProgress.visibility = View.GONE
+                }
+            }
+        }
+    }
+
+    private fun loadReviewData(data: PatientMedicalReviewHistoryResponse?, updateDate: Boolean) {
+        data?.apply {
+            if (data.patientMedicalReview.isNotEmpty()) {
+                binding.tvDate.text = DateUtils.convertDateTimeToDate(
+                    data.patientMedicalReview[0].reviewed_at,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+                binding.tvComplaints.text = getListAsText(data.patientMedicalReview[0].complaints)
+                binding.tvExaminations.text =
+                    getListAsText(data.patientMedicalReview[0].physical_exams)
+                binding.tvNotes.text = data.patientMedicalReview[0].clinical_note
+                viewModel.SelectedPatientMedicalReviewId = patientMedicalReview[0].patient_visit_id._id
+                binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
+                binding.ivNext.isEnabled = checkNextItem() != -1
+                if (updateDate) {
+                    loadDatesMenu(patient_review_dates)
+                } else {
+                    val view =
+                        listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
+                    if (view != null && view.adapter is DateListAdapter) {
+                        viewModel.patientMedicalHistoryListResponse.value?.data?.let {
+                            view.adapter = DateListAdapter(
+                                it.patient_review_dates,
+                                viewModel.SelectedPatientMedicalReviewId,
+                                this@MedicalReviewHistoryFragment
+                            )
+                        }
+                    }
+                }
+
+            } else {
+
+            }
+        }
+    }
+
+    private fun getListAsText(list: ArrayList<GeneralModel>): String {
+        val resultStringBuilder = StringBuilder()
+        if (list.isNotEmpty()) {
+            list.forEachIndexed { index, generalModel ->
+                resultStringBuilder.append(generalModel.name)
+                if (index != list.size - 1) {
+                    resultStringBuilder.append(getString(R.string.comma_symbol))
+                }
+            }
+        } else {
+            resultStringBuilder.append(getString(R.string.hypen_symbol))
+        }
+        return resultStringBuilder.toString()
+    }
+
+    private fun getMedicalReviewHistory(data: PatientDetailsModel?) {
+        data?.let { patient ->
+            SecuredPreference.getSelectedSiteEntity()?.let {
+                val request = PatientHistoryRequest(true, patient._id, it.tenantId)
+                viewModel.getPatientMedicalHistory(request)
+            }
+        }
     }
 
     private fun setListeners() {
@@ -39,50 +158,120 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener,
         binding.ivPrevious.setOnClickListener(this)
     }
 
-    private fun loadDatesList() {
-        val list = arrayListOf<String>()
-        popUpMenuDates = PopupMenu(requireContext(), binding.ivChoose)
-        list.forEach {
-            val subMenu = popUpMenuDates.menu.add(it)
-            subMenu?.let { menu ->
-                menuItemMap[menu.itemId] = it
-            }
-        }
-    }
-
-    companion object {
-
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            MedicalReviewHistoryFragment().apply {
-                arguments = Bundle().apply {}
-            }
-    }
 
     override fun onClick(mView: View?) {
         when (mView) {
             binding.ivChoose -> {
-                showDatesMenu()
+                listPopupWindow?.isOutsideTouchable = true
+                listPopupWindow?.isFocusable = true
+                listPopupWindow?.showAsDropDown(binding.ivChoose)
+            }
+            binding.ivNext -> {
+                getNextItemToCurrent()
+            }
+            binding.ivPrevious -> {
+                getPreviousItemToCurrent()
             }
         }
     }
 
-    private fun showDatesMenu() {
-        if (!::popUpMenuDates.isInitialized)
-            loadDatesList()
-
-        if(popUpMenuDates.menu.size() > 0)
-            popUpMenuDates.show()
+    private fun loadDatesMenu(dates: ArrayList<VisitDateModel>) {
+        val inflater =
+            requireActivity().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+        val view = inflater.inflate(R.layout.layout_popup_window, null)
+        val recyclerView = view.findViewById<RecyclerView>(R.id.rvDateList)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.addItemDecoration(
+            DividerItemDecoration(
+                recyclerView.context,
+                DividerItemDecoration.VERTICAL
+            )
+        )
+        val adapter = DateListAdapter(dates, viewModel.SelectedPatientMedicalReviewId, this)
+        recyclerView.adapter = adapter
+        listPopupWindow = PopupWindow(
+            view,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
     }
 
-    override fun onMenuItemClick(item: MenuItem?): Boolean {
-
-        if(menuItemMap.containsKey(item?.itemId))
-        {
+    override fun onDateSelected(_id: String) {
+        SecuredPreference.getSelectedSiteEntity()?.let { site ->
+            patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
+                val request = PatientHistoryRequest(
+                    false,
+                    patientInfo._id,
+                    site.tenantId,
+                    patient_visit_id = _id
+                )
+                viewModel.getPatientMedicalHistoryByID(request)
+            }
         }
-        return true
+        listPopupWindow?.dismiss()
     }
 
-    override fun onDismiss(menu: PopupMenu?) {
+    private fun getPreviousItemToCurrent() {
+        val selectedIndex = checkForPreviousItem()
+        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+            if (selectedIndex != -1) {
+                SecuredPreference.getSelectedSiteEntity()?.let { site ->
+                    patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
+                        val request = PatientHistoryRequest(
+                            false,
+                            patientInfo._id,
+                            site.tenantId,
+                            patient_visit_id = patient_review_dates[selectedIndex]._id
+                        )
+                        viewModel.getPatientMedicalHistoryByID(request)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun checkForPreviousItem(): Int {
+        var selectedIndex = -1
+        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+            patient_review_dates.forEachIndexed { index, dateModel ->
+                if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
+                    selectedIndex = index - 1
+                }
+            }
+        }
+        return selectedIndex
+    }
+
+    private fun checkNextItem(): Int {
+        var selectedIndex = -1
+        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+            patient_review_dates.forEachIndexed { index, dateModel ->
+                if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
+                    if (index + 1 < patient_review_dates.size) {
+                        selectedIndex = index + 1
+                    }
+                }
+            }
+        }
+        return selectedIndex
+    }
+
+    private fun getNextItemToCurrent() {
+        val selectedIndex = checkNextItem()
+        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+            if (selectedIndex != -1) {
+                SecuredPreference.getSelectedSiteEntity()?.let { site ->
+                    patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
+                        val request = PatientHistoryRequest(
+                            false,
+                            patientInfo._id,
+                            site.tenantId,
+                            patient_visit_id = patient_review_dates[selectedIndex]._id
+                        )
+                        viewModel.getPatientMedicalHistoryByID(request)
+                    }
+                }
+            }
+        }
     }
 }

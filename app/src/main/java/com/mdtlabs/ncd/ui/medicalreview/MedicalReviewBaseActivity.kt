@@ -153,12 +153,4 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         super.onResume()
         Timber.i("MedicalReviewBaseActivity - onresume")
     }
-
-    private fun showMedicalSummaryFragment() {
-        replaceFragmentInId<MedicalSummaryFragment>(binding.fragmentContainer.id)
-        val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
-        fragment?.let {
-            (it as PatientInfoFragment).hideAssessmentCard()
-        }
-    }
 }

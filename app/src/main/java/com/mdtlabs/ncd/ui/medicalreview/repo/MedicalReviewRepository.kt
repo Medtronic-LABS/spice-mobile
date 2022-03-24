@@ -23,8 +23,10 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getLabTestResult(request: HashMap<String, String>) =
         apiHelper.getLabTestResult(request)
 
-    suspend fun getPatientLabTestHistory(request: PatientLabTestHistoryRequest) =
+    suspend fun getPatientLabTestHistory(request: PatientHistoryRequest) =
         apiHelper.getPatientLabTestHistory(request)
     suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel) = apiHelper.searchMedication(medicationSearchReqModel)
     suspend fun createPregnancy(request: PregnancyCreateRequest) = apiHelper.createPregnancy(request)
+
+    suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientMedicalReviewHistoryList(request)
 }

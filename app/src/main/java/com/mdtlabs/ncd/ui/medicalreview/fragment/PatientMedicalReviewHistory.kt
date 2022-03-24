@@ -31,6 +31,14 @@ class PatientMedicalReviewHistory : Fragment() {
     }
 
     private fun initView() {
+        replaceFragmentInId<AssessmentHistoryFragment>(
+            binding.patientBPHistory.id,
+            tag = AssessmentHistoryFragment.BP_TAG
+        )
+        replaceFragmentInId<AssessmentHistoryFragment>(
+            binding.patientBGHistory.id,
+            tag = AssessmentHistoryFragment.BG_TAG
+        )
         replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id)
         replaceFragmentInId<PrescriptionFragment>(binding.patientPrescriptionHistory.id)
         replaceFragmentInId<InvestigationFragment>(binding.patientInvestigationHistory.id)
@@ -38,11 +46,16 @@ class PatientMedicalReviewHistory : Fragment() {
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(
         id: Int? = null,
-        bundle: Bundle? = null
+        bundle: Bundle? = null,
+        tag: String? = null
     ) {
         childFragmentManager.commit {
             setReorderingAllowed(true)
-            replace<fragment>(id ?: binding.patientClinicalReviewHistory.id, args = bundle)
+            replace<fragment>(
+                id ?: binding.patientClinicalReviewHistory.id,
+                args = bundle,
+                tag = tag
+            )
         }
     }
 

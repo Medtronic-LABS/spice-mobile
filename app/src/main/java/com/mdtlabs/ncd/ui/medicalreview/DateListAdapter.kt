@@ -5,11 +5,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.common.DateUtils
-import com.mdtlabs.ncd.data.model.LabTestDateModel
+import com.mdtlabs.ncd.data.model.VisitDateModel
 import com.mdtlabs.ncd.databinding.LayoutDateListAdapterBinding
 
 class DateListAdapter(
-    val list: ArrayList<LabTestDateModel>,
+    val list: ArrayList<VisitDateModel>,
     var selectedPatientId: String?,
     val listener: DateSelectionListener
 ) :

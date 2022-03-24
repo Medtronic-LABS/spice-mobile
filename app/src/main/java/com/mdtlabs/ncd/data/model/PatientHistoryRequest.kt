@@ -1,6 +1,6 @@
 package com.mdtlabs.ncd.data.model
 
-data class PatientLabTestHistoryRequest(
+data class PatientHistoryRequest(
     val is_latest_required: Boolean,
     val patient_track_id: String,
     val tenant_id: String,
