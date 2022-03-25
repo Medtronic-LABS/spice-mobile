@@ -114,4 +114,7 @@ interface ApiService {
     @POST("/patient/lifestyle/details")
     suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse>
 
+
+    @POST("/patient-visit/create")
+    suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest):Response<PatientVisit>
 }

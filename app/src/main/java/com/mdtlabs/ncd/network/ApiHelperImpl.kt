@@ -142,4 +142,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientLifeStyleDetails(requestPatient)
     }
 
+
+    override suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit> {
+        return  apiService.createPatientVisit(request)
+    }
 }

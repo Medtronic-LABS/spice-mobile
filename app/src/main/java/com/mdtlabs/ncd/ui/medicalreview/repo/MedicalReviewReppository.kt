@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.medicalreview.repo
 
 import com.mdtlabs.ncd.data.model.CreateContinuousMedicalRequest
+import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
 import com.mdtlabs.ncd.data.model.initialEncounterRequest
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.network.ApiHelper
@@ -25,4 +26,5 @@ class MedicalReviewReppository @Inject constructor(
 
     suspend fun getCurrentMedicationList(type:String) = roomHelper.getCurrentMedicationList(type)
     suspend fun getDiagnosis() = roomHelper.getDiagnosis()
+    suspend fun createPatientVisit(request: MedicalReviewBaseRequest) = apiHelper.createPatientVisit(request)
 }

@@ -43,4 +43,5 @@ interface ApiHelper {
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse>
+    suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit>
 }

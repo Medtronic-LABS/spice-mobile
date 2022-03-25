@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -12,6 +11,9 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
+import com.mdtlabs.ncd.data.model.PatientDetails
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivitySearchPatientBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -101,6 +103,22 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                 text = "$totalPatientsFound Patients"
             }
         }
+
+        patientListViewModel.patientVisitResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    binding.pbSearchPatient.visibility = View.VISIBLE
+                }
+                ResourceState.ERROR -> {
+                    binding.pbSearchPatient.visibility = View.GONE
+                }
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let { patientDetails ->
+                        startMedicalReviewActivity(patientDetails)
+                    }
+                }
+            }
+        }
     }
 
     private fun searchPatientResp(resourceData: Resource<SearchResponse>?) {
@@ -126,15 +144,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                 showSearchPatientList(null)
             }
             binding.includePatientItem.cardPatient.setOnClickListener {
-                if (searchResponse.is_initial_review) {
-                    val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
-                    intent.putExtra(IntentConstants.IntentPatientID, searchResponse._id)
-                    startActivity(intent)
-                } else {
-                    val intent = Intent(this, MedicalReviewBaseActivity::class.java)
-                    intent.putExtra(IntentConstants.IntentPatientID, searchResponse._id)
-                    startActivity(intent)
-                }
+                createPatientVisit(searchResponse.is_initial_review, searchResponse._id)
             }
         }
     }
@@ -176,13 +186,29 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
     }
 
     override fun onSelectedPatient(item: SearchResponse) {
-        if (item.is_initial_review) {
+        createPatientVisit(item.is_initial_review, item._id)
+    }
+
+    private fun createPatientVisit(isInitialReview: Boolean, id: String?) {
+        id?.let { patient_track_id ->
+            SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+                patientListViewModel.createPatientVisit(
+                    MedicalReviewBaseRequest(patient_track_id, siteEntity.tenantId), isInitialReview, patient_track_id
+                )
+            }
+        }
+    }
+
+    private fun startMedicalReviewActivity(details: PatientDetails) {
+        if (details.isInitialReview) {
             val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, item._id)
+            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+            intent.putExtra(IntentConstants.IntentVisitID, details.visitID)
             startActivity(intent)
         } else {
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, item._id)
+            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+            intent.putExtra(IntentConstants.IntentVisitID, details.visitID)
             startActivity(intent)
         }
     }

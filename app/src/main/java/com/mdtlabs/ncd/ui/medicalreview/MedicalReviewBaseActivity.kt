@@ -75,6 +75,8 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
         patientViewModel.patientId = patientId
+        val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
+        patientViewModel.patientVisitId = visitId
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
         }
