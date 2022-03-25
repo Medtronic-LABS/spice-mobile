@@ -17,5 +17,6 @@ data class MetaDataResponse(
     var mental_health: ArrayList<MentalHealthModel>,
     var programs: ArrayList<ProgramEntity>,
     var symptoms: ArrayList<SymptomEntity>,
-    var medical_compliances: ArrayList<MedicalComplianceEntity>
+    var medical_compliances: ArrayList<MedicalComplianceEntity>,
+    val diagnosis: ArrayList<DiagnosisEntity>
 )

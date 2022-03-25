@@ -30,7 +30,7 @@ import com.mdtlabs.ncd.databinding.LayoutLifeStyleBinding
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.PregnantDetailsDialogFragment
+import com.mdtlabs.ncd.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.mdtlabs.ncd.ui.TagListCustomView
 import com.mdtlabs.ncd.ui.medicalreview.LifeStyleCustomView
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MentalHealthAssessmentDialog
@@ -279,6 +279,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         viewModel.getComorbidityList()
         viewModel.getComplicationList()
         viewModel.getLifeStyleList()
+        viewModel.getConfirmDiagnosisList()
     }
 
     private fun initializeView() {

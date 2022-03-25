@@ -1,0 +1,11 @@
+package com.mdtlabs.ncd.db.tables
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "diagnosis")
+data class DiagnosisEntity(
+    @PrimaryKey
+    val _id: String,
+    val diagnosis: String
+)

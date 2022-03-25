@@ -72,6 +72,8 @@ class TagListCustomView(
             return data.name
         }else if (data is ComplaintsEntity){
             return data.name
+        } else if (data is DiagnosisEntity) {
+            return  data.diagnosis
         }
         return null
     }

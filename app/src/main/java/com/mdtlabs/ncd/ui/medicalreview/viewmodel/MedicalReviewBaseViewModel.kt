@@ -33,6 +33,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
 
     val initialEncounterRequest = initialEncounterRequest()
     val continuousMedicalRequest = CreateContinuousMedicalRequest()
+    val diagnosisListResponse = MutableLiveData<List<DiagnosisEntity>>()
 
     fun getComorbidityList() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -52,6 +53,11 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         }
     }
 
+    fun getConfirmDiagnosisList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            diagnosisListResponse.postValue(medicalReviewRepo.getDiagnosis())
+        }
+    }
 
     fun getCurrentMedicationList() {
         viewModelScope.launch(Dispatchers.IO) {

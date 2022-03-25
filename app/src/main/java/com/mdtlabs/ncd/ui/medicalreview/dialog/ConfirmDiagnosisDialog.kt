@@ -1,0 +1,170 @@
+package com.mdtlabs.ncd.ui.medicalreview.dialog
+
+import android.os.Bundle
+import android.view.*
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.PatientDetailsModel
+import com.mdtlabs.ncd.databinding.FragmentConfirmDiagnosisBinding
+import com.mdtlabs.ncd.db.tables.DiagnosisEntity
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.TagListCustomView
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+
+class ConfirmDiagnosisDialog : DialogFragment(), View.OnClickListener {
+
+    private lateinit var binding: FragmentConfirmDiagnosisBinding
+    private lateinit var tagListCustomView: TagListCustomView
+    private var patientDetails: PatientDetailsModel? = null
+    private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
+    private val viewModel: PatientDetailViewModel by activityViewModels()
+
+    companion object {
+        const val TAG = "ConfirmDiagnosis"
+        fun newInstance(): ConfirmDiagnosisDialog {
+            return ConfirmDiagnosisDialog()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        isCancelable = false
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentConfirmDiagnosisBinding.inflate(inflater, container, false)
+
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.tvDiagnosisComments.markMandatory()
+        setListeners()
+        initializeTagView()
+        attachObserver()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val window = dialog?.window
+        window?.setLayout(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun setListeners() {
+        binding.btnClose.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        binding.btnConfirm.setOnClickListener(this)
+    }
+
+    private fun initializeTagView() {
+        tagListCustomView = TagListCustomView(requireContext(), binding.cgDiagnosis) { isEmpty ->
+            enableConfirm(isEmpty)
+        }
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnClose -> {
+                dismiss()
+            }
+            R.id.btnCancel -> {
+                dismiss()
+            }
+            R.id.btnConfirm -> {
+                saveDiagnosis()
+            }
+        }
+    }
+
+    private fun enableConfirm(isEmptyCheck: Boolean) {
+        val selectedTag = tagListCustomView.getSelectedTags()
+        val list: ArrayList<String> = ArrayList()
+        selectedTag.forEach {
+            if (it is DiagnosisEntity) {
+                list.add(it.diagnosis)
+            }
+        }
+        viewModel.confirmDiagnosisRequestData.confirm_diagnosis = list
+    }
+
+    private fun attachObserver() {
+
+        viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let {
+                        patientDetails = it
+                    }
+                }
+            }
+        }
+
+        medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { list ->
+            tagListCustomView.addChipItemList(list)
+        }
+
+        viewModel.confirmDiagnosisRequest.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    dismiss()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        }
+    }
+
+    private fun saveDiagnosis() {
+        if (validateInputs()) {
+            patientDetails?.let { patientDetails ->
+                viewModel.confirmDiagnosisRequestData.patient_track_id = patientDetails._id
+                SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+                    viewModel.confirmDiagnosisRequestData.tenant_id = patientDetails.tenant_id
+                    viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
+                }
+            }
+        }
+    }
+
+    private fun validateInputs(): Boolean {
+        var isValidInput = true
+        binding.etCommentDiagnosis.text?.let {
+            if (it.isEmpty()) {
+                binding.tvErrorMessage.visibility = View.VISIBLE
+                binding.tvErrorMessage.text = requireContext().getString(R.string.default_user_input_error)
+                isValidInput = false
+            } else {
+                viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
+                binding.tvErrorMessage.visibility = View.GONE
+            }
+        }
+        return  isValidInput
+    }
+
+    private fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    private fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
+    }
+}

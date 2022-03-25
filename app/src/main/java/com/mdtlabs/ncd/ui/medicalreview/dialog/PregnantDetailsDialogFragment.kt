@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui
+package com.mdtlabs.ncd.ui.medicalreview.dialog
 
 import android.os.Bundle
 import android.view.*

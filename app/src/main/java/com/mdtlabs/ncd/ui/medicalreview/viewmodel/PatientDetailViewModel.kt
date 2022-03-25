@@ -35,6 +35,8 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val confirmDiagnosisRequestData = ConfirmDiagnosesRequest()
+    val confirmDiagnosisRequest = MutableLiveData<Resource<HashMap<String, Any>>>()
     fun getPatientDetails()
     {
         patientId?.let {
@@ -182,6 +184,18 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             catch (e: Exception) {
                 e.printStackTrace()
                 pregnancyCreateResponse.postValue(Resource(ResourceState.ERROR))
+            }
+        }
+    }
+
+    fun confirmDiagnosis(request: ConfirmDiagnosesRequest) {
+        confirmDiagnosisRequest.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            val response = medicalReviewRepo.confirmDiagnosis(request)
+            if (response.isSuccessful) {
+                confirmDiagnosisRequest.postSuccess(response.body())
+            } else {
+                confirmDiagnosisRequest.postError()
             }
         }
     }

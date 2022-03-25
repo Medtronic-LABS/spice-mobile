@@ -133,6 +133,10 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     }
 
     private fun showDashBoard() {
+        SecuredPreference.putBoolean(
+            SecuredPreference.EnvironmentKey.ISLOGGEDIN.name,
+            true
+        )
         startAsNewActivity(
             Intent(
                 this@ResourceLoadingScreen,

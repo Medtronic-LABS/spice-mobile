@@ -38,7 +38,8 @@ import net.sqlcipher.database.SupportFactory
         ComplaintsEntity::class,
         PhysicalExaminationEntity::class,
         LifestyleEntity::class,
-        CurrentMedicationEntity::class
+        CurrentMedicationEntity::class,
+        DiagnosisEntity::class
     ], version = 1
 )
 @TypeConverters(Converters::class)

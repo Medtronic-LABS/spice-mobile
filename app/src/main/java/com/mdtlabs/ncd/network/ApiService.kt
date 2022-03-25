@@ -105,4 +105,7 @@ interface ApiService {
 
     @POST("/medical-review/list")
     suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest):Response<PatientMedicalReviewHistoryResponse>
+
+    @POST("/patient/confirm-diagnosis/update")
+    suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
 }

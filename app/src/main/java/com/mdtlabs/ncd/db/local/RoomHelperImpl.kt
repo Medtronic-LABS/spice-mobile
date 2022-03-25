@@ -297,5 +297,10 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getChiefComplaints(): List<ComplaintsEntity> =
         metaDataDAO.getChiefComplaints()
 
+    override suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>) = metaDataDAO.saveDiagnosis(list)
+
+    override suspend fun deleteDiagnosis() = metaDataDAO.deleteDiagnosis()
+
+    override suspend fun getDiagnosis(): List<DiagnosisEntity> = metaDataDAO.getDiagnosis()
 
 }

@@ -196,4 +196,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun getUnSyncedDataCount() = roomHelper.getUnSyncedDataCount()
 
+    suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>) =
+        roomHelper.saveDiagnosis(list)
+
+    suspend fun deleteDiagnosis() = roomHelper.deleteDiagnosis()
 }

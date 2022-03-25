@@ -207,7 +207,10 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.deleteProgramList()
                         onBoardingRepo.saveProgramList(it)
                     }
-
+                    onBoardingRepo.deleteDiagnosis()
+                    responseBody?.diagnosis?.let {
+                        onBoardingRepo.saveDiagnosis(it)
+                    }
                     metaDataComplete.postSuccess()
                 } else {
                     metaDataComplete.postError()
@@ -263,10 +266,6 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 onBoardingRepo.storeSelectedSiteEntity(siteEntity)
-                SecuredPreference.putBoolean(
-                    SecuredPreference.EnvironmentKey.ISLOGGEDIN.name,
-                    true
-                )
                 siteStoredLiveData.postValue(true)
             } catch (e: Exception) {
                 siteStoredLiveData.postValue(false)

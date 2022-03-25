@@ -16,6 +16,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.BPDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.BloodGlucoseDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.ConfirmDiagnosisDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import timber.log.Timber
 import java.text.DecimalFormat
@@ -75,8 +76,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         if (response == null) {
             return
         }
-        binding.assessmentCard.tvDiagnosisConfirm.visibility = View.GONE
-
         viewModel.patientTrackId = response._id
         response.first_name?.let {
             val text = StringConverter.appendTexts(firstText = it, response.last_name)
@@ -133,9 +132,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         binding.assessmentCard.tvDiagnosis.text =
             text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
 
-        if (text != null)
-            binding.assessmentCard.tvDiagnosisConfirm.visibility = View.VISIBLE
-
         binding.assessmentCard.tvBPValue.text = "-"
         response.avg_systolic?.toInt()?.let { systolic ->
             response.avg_diastolic?.toInt()?.let { diastolic ->
@@ -174,7 +170,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 BloodGlucoseDialog.newInstance().show(childFragmentManager, BloodGlucoseDialog.TAG)
             }
             binding.assessmentCard.tvDiagnosisConfirm.id -> {
-
+                ConfirmDiagnosisDialog.newInstance()
+                    .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
         }
     }

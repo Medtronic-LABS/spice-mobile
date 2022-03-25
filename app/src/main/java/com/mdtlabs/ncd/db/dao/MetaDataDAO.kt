@@ -182,4 +182,12 @@ interface MetaDataDAO {
     @Query("SELECT * FROM current_medication where type =:type or type = 'Other' ORDER BY display_order ASC")
     suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity>
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>)
+
+    @Query("DELETE FROM diagnosis")
+    suspend fun deleteDiagnosis()
+
+    @Query("SELECT * FROM diagnosis")
+    suspend fun getDiagnosis(): List<DiagnosisEntity>
 }

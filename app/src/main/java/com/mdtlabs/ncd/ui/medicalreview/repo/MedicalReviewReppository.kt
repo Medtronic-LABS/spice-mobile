@@ -24,5 +24,5 @@ class MedicalReviewReppository @Inject constructor(
         apiHelper.createContinuousMedicalReview(request)
 
     suspend fun getCurrentMedicationList(type:String) = roomHelper.getCurrentMedicationList(type)
-
+    suspend fun getDiagnosis() = roomHelper.getDiagnosis()
 }
