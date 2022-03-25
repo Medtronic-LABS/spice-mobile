@@ -104,7 +104,10 @@ interface ApiService {
     suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
 
     @POST("/medical-review/list")
-    suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest):Response<PatientMedicalReviewHistoryResponse>
+    suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
+
+    @POST("prescription-history/list")
+    suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
 
     @POST("/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>

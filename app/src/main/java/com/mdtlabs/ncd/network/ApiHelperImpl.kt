@@ -130,6 +130,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientMedicalReviewHistoryList(request)
     }
 
+    override suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse> {
+        return apiService.getPatientPrescriptionHistoryList(request)
+    }
+
     override suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>> {
         return apiService.confirmDiagnosis(request)
     }

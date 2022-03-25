@@ -60,15 +60,18 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 ResourceState.LOADING -> {
                     binding.cardMedicalReviewHistory.visibility = View.GONE
                     binding.CenterProgress.visibility = View.VISIBLE
+                    binding.ivRefresh.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
                     binding.cardMedicalReviewHistory.visibility = View.VISIBLE
+                    binding.ivRefresh.visibility = View.GONE
                     binding.CenterProgress.visibility = View.GONE
                     loadReviewData(resourceState.data, true)
                 }
                 ResourceState.ERROR -> {
                     binding.cardMedicalReviewHistory.visibility = View.GONE
                     binding.CenterProgress.visibility = View.GONE
+                    binding.ivRefresh.visibility = View.VISIBLE
                 }
             }
         }
@@ -77,13 +80,16 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 ResourceState.LOADING -> {
                     binding.cardMedicalReviewHistory.visibility = View.GONE
                     binding.CenterProgress.visibility = View.VISIBLE
+                    binding.ivRefresh.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
                     binding.cardMedicalReviewHistory.visibility = View.VISIBLE
                     binding.CenterProgress.visibility = View.GONE
+                    binding.ivRefresh.visibility = View.GONE
                     loadReviewData(resourceState.data, false)
                 }
                 ResourceState.ERROR -> {
+                    binding.ivRefresh.visibility = View.VISIBLE
                     binding.cardMedicalReviewHistory.visibility = View.GONE
                     binding.CenterProgress.visibility = View.GONE
                 }
@@ -103,7 +109,8 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 binding.tvExaminations.text =
                     getListAsText(data.patientMedicalReview[0].physical_exams)
                 binding.tvNotes.text = data.patientMedicalReview[0].clinical_note
-                viewModel.SelectedPatientMedicalReviewId = patientMedicalReview[0].patient_visit_id._id
+                viewModel.SelectedPatientMedicalReviewId =
+                    patientMedicalReview[0].patient_visit_id._id
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {
@@ -156,6 +163,7 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
         binding.ivChoose.setOnClickListener(this)
         binding.ivNext.setOnClickListener(this)
         binding.ivPrevious.setOnClickListener(this)
+        binding.ivRefresh.setOnClickListener(this)
     }
 
 
@@ -171,6 +179,24 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             }
             binding.ivPrevious -> {
                 getPreviousItemToCurrent()
+            }
+            binding.ivRefresh -> {
+                patientViewModel.patientDetailsResponse.value?.data?.let { patient ->
+                    SecuredPreference.getSelectedSiteEntity()?.let {
+                        if (viewModel.SelectedPatientMedicalReviewId == null) {
+                            val request = PatientHistoryRequest(true, patient._id, it.tenantId)
+                            viewModel.getPatientMedicalHistory(request)
+                        } else {
+                            val request = PatientHistoryRequest(
+                                false,
+                                patient._id,
+                                it.tenantId,
+                                patient_visit_id = viewModel.SelectedPatientMedicalReviewId
+                            )
+                            viewModel.getPatientMedicalHistoryByID(request)
+                        }
+                    }
+                }
             }
         }
     }

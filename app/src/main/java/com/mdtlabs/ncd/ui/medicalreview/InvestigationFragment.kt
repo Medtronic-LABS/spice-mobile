@@ -49,6 +49,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         binding.llActions.ivReload.setOnClickListener(this)
         binding.llActions.ivNext.setOnClickListener(this)
         binding.llActions.ivPrevious.setOnClickListener(this)
+        binding.ivRefresh.setOnClickListener(this)
     }
 
     private fun setAdapterViews() {
@@ -74,27 +75,32 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         viewModel.patientLabTestHistoryResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
+                    binding.ivRefresh.visibility = View.GONE
                     binding.CenterProgress.visibility = View.VISIBLE
                     binding.cardInvestigationHistory.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
                     binding.CenterProgress.visibility = View.GONE
                     binding.cardInvestigationHistory.visibility = View.VISIBLE
+                    binding.ivRefresh.visibility = View.GONE
                     loadInvestigationData(resourceState.data, true)
                 }
                 ResourceState.ERROR -> {
                     binding.CenterProgress.visibility = View.GONE
                     binding.cardInvestigationHistory.visibility = View.GONE
+                    binding.ivRefresh.visibility = View.VISIBLE
                 }
             }
         }
         viewModel.patientLabTestHistoryResponseByID.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
+                    binding.ivRefresh.visibility = View.GONE
                     binding.CenterProgress.visibility = View.VISIBLE
                     binding.cardInvestigationHistory.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
+                    binding.ivRefresh.visibility = View.GONE
                     binding.CenterProgress.visibility = View.GONE
                     binding.cardInvestigationHistory.visibility = View.VISIBLE
                     loadInvestigationData(resourceState.data, false)
@@ -102,6 +108,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                 ResourceState.ERROR -> {
                     binding.CenterProgress.visibility = View.GONE
                     binding.cardInvestigationHistory.visibility = View.GONE
+                    binding.ivRefresh.visibility = View.VISIBLE
                 }
             }
         }
@@ -136,9 +143,11 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                     }
                 }
             } else {
+                binding.cardInvestigationHistory.visibility = View.GONE
                 binding.tvEmptyInformation.visibility = View.VISIBLE
             }
         } ?: kotlin.run {
+            binding.cardInvestigationHistory.visibility = View.GONE
             binding.tvEmptyInformation.visibility = View.VISIBLE
         }
     }
@@ -185,6 +194,24 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
             }
             R.id.ivNext -> {
                 getNextItemToCurrent()
+            }
+            R.id.ivRefresh -> {
+                patientViewModel.patientDetailsResponse.value?.data?.let { patient ->
+                    SecuredPreference.getSelectedSiteEntity()?.let {
+                        if (viewModel.SelectedPatientId == null) {
+                            val request = PatientHistoryRequest(true, patient._id, it.tenantId)
+                            viewModel.getPatientLabTestHistory(request)
+                        } else {
+                            val request = PatientHistoryRequest(
+                                false,
+                                patient._id,
+                                it.tenantId,
+                                patient_visit_id = viewModel.SelectedPatientId
+                            )
+                            viewModel.getPatientLabTestHistoryById(request)
+                        }
+                    }
+                }
             }
         }
     }
