@@ -20,9 +20,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
-        <activity
-            android:name=".ui.medicalreview.PrescriptionRefillActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity android:name=".ui.medicalreview.pharamcist.PrescriptionRefillActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"/>
 
         <activity
             android:name=".ui.medicalreview.PrescriptionActivity"

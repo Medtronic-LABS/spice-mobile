@@ -211,8 +211,12 @@ object DefinedParams {
     const val MinimumAge = 0
     const val IS_MY_PATIENT = "is_my_patient"
 
-    val SIGN_SUFFIX = "_signature"
-    val SIGN_DIR = "sign"
+    const val SIGN_SUFFIX = "_signature"
+    const val SIGN_DIR = "sign"
+
+    const val Tablet = "Tablet Oral"
+    const val Liquid_Oral = "Liquid Oral"
+    const val Injection_Injectable_Solution = "Injection/ Injectable Solution"
 
     const val span_count_1 = 1
     const val span_count_2 = 2

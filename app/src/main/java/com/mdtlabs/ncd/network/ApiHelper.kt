@@ -52,7 +52,9 @@ interface ApiHelper {
         token: String,
         body: RequestBody
     ): Response<Map<String, Any>>
+
     suspend fun switchOrganization(@Body request: SwitchOrganizationRequest): Response<Map<String, Any>>
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
 }

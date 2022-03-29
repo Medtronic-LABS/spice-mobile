@@ -137,4 +137,7 @@ interface ApiService {
     @POST("/patient/mental-health/update")
     suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("fill-prescription/list")
+    suspend fun getPatientFillPrescriptionList(@Body request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
+
 }

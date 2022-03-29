@@ -208,7 +208,9 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
         id?.let { patient_track_id ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
-                    MedicalReviewBaseRequest(patient_track_id, siteEntity.tenantId), isInitialReview, patient_track_id
+                    MedicalReviewBaseRequest(patient_track_id, siteEntity.tenantId),
+                    isInitialReview,
+                    patient_track_id
                 )
             }
         }

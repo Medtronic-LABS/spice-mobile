@@ -423,6 +423,10 @@
     <string name="last_assessment_date">Last Assessment Date</string>
     <string name="reload_img_description">Reload</string>
     <string name="type_your_comments">Type your comments</string>
+    <string name="freq">Freq.</string>
+    <string name="medication_prescribed_in_days">Medication Prescribed( in Days)</string>
+    <string name="Days_filled">Days Filled</string>
+    <string name="qty">Qty</string>
     <string name="confirm_provisional_diagnosis">Confirm Provisional Diagnosis</string>
     <string name="already_signed">Signed along with Prescription.</string>
     <string name="clear_signature">Clear Signature</string>
@@ -432,4 +436,7 @@
     <string name="select_review_date">Select Review Date</string>
     <string name="phq9_score">PHQ9 Score %1$s</string>
     <string name="phq9_score_display">PHQ9 Score</string>
+    <string name="prescriped_on">Prescribed On :</string>
+    <string name="dosage_form">Dosage form</string>
+    <string name="Instructions">Instructions</string>
 </resources>

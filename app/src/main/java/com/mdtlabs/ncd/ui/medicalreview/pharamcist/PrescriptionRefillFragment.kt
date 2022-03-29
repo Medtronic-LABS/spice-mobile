@@ -1,0 +1,71 @@
+package com.mdtlabs.ncd.ui.medicalreview.pharamcist
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.mdtlabs.ncd.data.model.FillPrescriptionListResponse
+import com.mdtlabs.ncd.databinding.FragmentPrescriptionRefillBinding
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseFragment
+import com.mdtlabs.ncd.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
+
+class PrescriptionRefillFragment : BaseFragment() {
+
+    lateinit var binding: FragmentPrescriptionRefillBinding
+
+    private val viewModel: PrescriptionRefillViewModel by activityViewModels()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentPrescriptionRefillBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initView()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.patientRefillMedicationList.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    loadPrescriptionRefillList(resourceState.data)
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+
+                }
+            }
+        }
+    }
+
+    private fun loadPrescriptionRefillList(data: ArrayList<FillPrescriptionListResponse>?) {
+        data?.let { list ->
+            binding.rvPrescriptionRefillList.adapter = PrescriptionRefillAdapter(list)
+        }
+    }
+
+    private fun initView() {
+        binding.rvPrescriptionRefillList.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvPrescriptionRefillList.addItemDecoration(
+            DividerItemDecoration(
+                requireContext(),
+                DividerItemDecoration.VERTICAL
+            )
+        )
+    }
+
+}

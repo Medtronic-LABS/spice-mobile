@@ -5,6 +5,7 @@ import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.MentalHealthEntity
 import com.mdtlabs.ncd.network.ApiHelper
+import retrofit2.Response
 import javax.inject.Inject
 
 class MedicalReviewRepository @Inject constructor(
@@ -36,4 +37,5 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>) = apiHelper.getMentalHealthDetails(request)
     suspend fun updateMentalHealth(request: HashMap<String, Any>) = apiHelper.updateMentalHealth(request)
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) = apiHelper.getPatientMedicalReviewSummary(request)
+    suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest) = apiHelper.getPatientFillPrescriptionList(request)
 }
