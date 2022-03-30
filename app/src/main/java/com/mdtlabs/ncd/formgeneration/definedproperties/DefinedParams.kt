@@ -60,6 +60,7 @@ object DefinedParams {
     const val Ward = "Ward"
     const val Diagnosis = "Diagnosis"
     const val isMandatory = "isMandatory"
+    const val patient_pregnancy_id = "patient_pregnancy_id"
     const val id = "id"
     const val diagnosis = "diagnosis"
     const val is_on_treatment = "is_on_treatment"
@@ -209,4 +210,7 @@ object DefinedParams {
     const val MaximumAge = 120
     const val MinimumAge = 0
     const val IS_MY_PATIENT = "is_my_patient"
+
+    val SIGN_SUFFIX = "_signature"
+    val SIGN_DIR = "sign"
 }

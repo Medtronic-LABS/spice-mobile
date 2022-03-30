@@ -302,5 +302,6 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun deleteDiagnosis() = metaDataDAO.deleteDiagnosis()
 
     override suspend fun getDiagnosis(): List<DiagnosisEntity> = metaDataDAO.getDiagnosis()
+    override suspend fun deleteMHList() = metaDataDAO.deleteMHList()
 
 }

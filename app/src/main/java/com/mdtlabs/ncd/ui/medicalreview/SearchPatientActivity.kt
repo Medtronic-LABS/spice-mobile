@@ -113,6 +113,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                     binding.pbSearchPatient.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
+                    binding.pbSearchPatient.visibility = View.GONE
                     resourceState.data?.let { patientDetails ->
                         startMedicalReviewActivity(patientDetails)
                     }
@@ -173,7 +174,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
             R.id.btnSearch -> {
                 hideKeyboard(v)
                 if (!binding.etPatientSearch.text.isNullOrEmpty())
-                    assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString())
+                    assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(),true)
                 else {
                     if (assessmentViewModel.isMyPatientMedicalReview) {
                         showSearchPatientList(false)
@@ -203,12 +204,12 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         if (details.isInitialReview) {
             val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-            intent.putExtra(IntentConstants.IntentVisitID, details.visitID)
+            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
         } else {
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-            intent.putExtra(IntentConstants.IntentVisitID, details.visitID)
+            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
         }
     }

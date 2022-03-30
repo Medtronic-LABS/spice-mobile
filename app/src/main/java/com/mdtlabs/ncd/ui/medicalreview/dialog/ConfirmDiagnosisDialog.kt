@@ -10,12 +10,13 @@ import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.FragmentConfirmDiagnosisBinding
 import com.mdtlabs.ncd.db.tables.DiagnosisEntity
+import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.TagListCustomView
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class ConfirmDiagnosisDialog : DialogFragment(), View.OnClickListener {
+class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentConfirmDiagnosisBinding
     private lateinit var tagListCustomView: TagListCustomView
@@ -25,8 +26,8 @@ class ConfirmDiagnosisDialog : DialogFragment(), View.OnClickListener {
 
     companion object {
         const val TAG = "ConfirmDiagnosis"
-        fun newInstance(): ConfirmDiagnosisDialog {
-            return ConfirmDiagnosisDialog()
+        fun newInstance(isSummary: Boolean): ConfirmDiagnosisDialog {
+            return ConfirmDiagnosisDialog(isSummary)
         }
     }
 
@@ -50,8 +51,8 @@ class ConfirmDiagnosisDialog : DialogFragment(), View.OnClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         binding.tvDiagnosisComments.markMandatory()
+        medicalReviewBaseViewModel.getConfirmDiagnosisList()
         setListeners()
         initializeTagView()
         attachObserver()
@@ -125,6 +126,14 @@ class ConfirmDiagnosisDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     dismiss()
+                    if (isSummary) {
+                        medicalReviewBaseViewModel.medicalReViewRequest?.let {
+                            viewModel.getPatientMedicalReviewSummary(it)
+                        }
+                    } else {
+                        viewModel.getPatientDetails()
+                    }
+                    viewModel.confirmDiagnosisRequest.value = Resource(ResourceState.ERROR)
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
@@ -150,14 +159,15 @@ class ConfirmDiagnosisDialog : DialogFragment(), View.OnClickListener {
         binding.etCommentDiagnosis.text?.let {
             if (it.isEmpty()) {
                 binding.tvErrorMessage.visibility = View.VISIBLE
-                binding.tvErrorMessage.text = requireContext().getString(R.string.default_user_input_error)
+                binding.tvErrorMessage.text =
+                    requireContext().getString(R.string.default_user_input_error)
                 isValidInput = false
             } else {
                 viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
                 binding.tvErrorMessage.visibility = View.GONE
             }
         }
-        return  isValidInput
+        return isValidInput
     }
 
     private fun showLoading() {

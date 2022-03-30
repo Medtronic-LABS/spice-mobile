@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.FragmentFirstMedicalReviewBinding
@@ -42,9 +43,12 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         initializeView()
         getDataList()
         attachObserver()
-
         if (requireActivity() is MedicalReviewBaseActivity) {
-            (requireActivity() as MedicalReviewBaseActivity).changeButtonTextToFinishMedicalReview()
+            (requireActivity() as MedicalReviewBaseActivity).changeButtonTextToFinishMedicalReview(
+                getString(
+                    R.string.finish_review
+                )
+            )
         }
     }
 
@@ -63,7 +67,14 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 2) {
-                viewModel.createContinuousMedicalReview(viewModel.continuousMedicalRequest)
+                if (viewModel.continuousMedicalRequest.clinical_note != null) {
+                    binding.tvClinicalNoteErrorMessage.visibility = View.GONE
+                    viewModel.createContinuousMedicalReview(viewModel.continuousMedicalRequest)
+                } else {
+                    binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
+                    binding.tvClinicalNoteErrorMessage.text =
+                        getString(R.string.please_check_your_inputs)
+                }
             }
         }
 
@@ -87,6 +98,9 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             viewModel.continuousMedicalRequest.patient_track_id = _id
             SecuredPreference.getSelectedSiteEntity()?.apply {
                 viewModel.continuousMedicalRequest.tenant_id = tenantId
+            }
+            patientViewModel.patientVisitId?.let {
+                viewModel.continuousMedicalRequest.patient_visit_id = it
             }
         }
     }

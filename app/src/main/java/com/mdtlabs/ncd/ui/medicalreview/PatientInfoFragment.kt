@@ -11,12 +11,14 @@ import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.FragmentPatientInfoBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.BPDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.BloodGlucoseDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.ConfirmDiagnosisDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import timber.log.Timber
 import java.text.DecimalFormat
@@ -30,6 +32,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         arguments?.let {
             viewModel.patientId = it.getString(PATIENT_ID)
+            viewModel.topCardShow = it.getBoolean(SHOW_TOP_CARD, true)
+            viewModel.showMentalHealthCard = it.getBoolean(SHOW_MENTAL_HEALTH_CARD, false)
         }
     }
 
@@ -46,12 +50,29 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         initializeViews()
         attachListeners()
         viewModel.getPatientDetails()
+        if (viewModel.topCardShow) {
+            showAssessmentCard()
+        } else {
+            hideAssessmentCard()
+        }
+        showPHQScore()
+        showDiagnosis()
+        changeMHCardVisibility(viewModel.showMentalHealthCard)
+    }
+
+    private fun showDiagnosis() {
+        binding.diagnosisGroup.visibility = if(viewModel.topCardShow) View.GONE else View.VISIBLE
+    }
+
+    private fun showPHQScore() {
+        binding.phqGroup.visibility = if(viewModel.topCardShow) View.GONE else View.VISIBLE
     }
 
     private fun initializeViews() {
         binding.assessmentCard.tvBGViewDetail.setOnClickListener(this)
         binding.assessmentCard.tvBPViewDetail.setOnClickListener(this)
         binding.assessmentCard.tvDiagnosisConfirm.setOnClickListener(this)
+        binding.assessmentCard.tvMHAssessment.setOnClickListener(this)
     }
 
     private fun attachListeners() {
@@ -126,11 +147,20 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         binding.tvBMI.text = response.bmi ?: "-"
 
         var text: String? = null
-        if (response.provisional_diagnosis?.size ?: 0 > 0)
-            text = response.provisional_diagnosis?.joinToString(separator = ", ")
 
-        binding.assessmentCard.tvDiagnosis.text =
-            text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
+        if (response.confirm_diagnosis?.size ?: 0 > 0) {
+            text = response.confirm_diagnosis?.joinToString(separator = ", ")
+            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.edit_diagnosis)
+        } else if (response.provisional_diagnosis?.size ?: 0 > 0) {
+            text = response.provisional_diagnosis?.joinToString(separator = ", ")
+            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.confirm_diagnoses)
+        }
+        if (response.is_confirm_diagnosis) {
+            binding.assessmentCard.tvDiagnosis.text = text ?: "-"
+        } else {
+            binding.assessmentCard.tvDiagnosis.text =
+                text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
+        }
 
         binding.assessmentCard.tvBPValue.text = "-"
         response.avg_systolic?.toInt()?.let { systolic ->
@@ -146,17 +176,47 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
         }
 
+        viewModel.isMentalHealthEdit.value = response.phq9_score != null
+
+        if(viewModel.showMentalHealthCard)
+        {
+            val phq9Text = response.phq9_score?.toString()
+            if(phq9Text != null)
+            {
+                binding.assessmentCard.tvMHValue.text = getString(R.string.phq9_score, "- $phq9Text")
+                binding.assessmentCard.tvMHAssessment.text = getString(R.string.edit_assessment)
+            }
+            else
+            {
+                binding.assessmentCard.tvMHValue.text = getString(R.string.separator_hyphen)
+                binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
+            }
+        }
+
+        if(!viewModel.topCardShow)
+        {
+            binding.tvPHQ.text = "-"
+            response.phq9_score?.toString()?.let {
+                if (it.isNotEmpty())
+                    binding.tvPHQ.text = it
+            }
+            binding.tvDiagnosis.text = binding.assessmentCard.tvDiagnosis.text
+        }
     }
 
     companion object {
 
         const val PATIENT_ID = "Patient_ID"
         const val TAG = "PatientInfoFragment"
+        const val SHOW_TOP_CARD = "show_top_card"
+        const val SHOW_MENTAL_HEALTH_CARD = "show_mental_health"
+
         @JvmStatic
-        fun newInstance(patientId: String? = null) =
+        fun newInstance(patientId: String? = null, showTopCard: Boolean = true) =
             PatientInfoFragment().apply {
                 arguments = Bundle().apply {
                     putString(PATIENT_ID, patientId)
+                    putBoolean(SHOW_TOP_CARD, showTopCard)
                 }
             }
     }
@@ -170,8 +230,14 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 BloodGlucoseDialog.newInstance().show(childFragmentManager, BloodGlucoseDialog.TAG)
             }
             binding.assessmentCard.tvDiagnosisConfirm.id -> {
-                ConfirmDiagnosisDialog.newInstance()
+                ConfirmDiagnosisDialog.newInstance(false)
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
+            }
+            binding.assessmentCard.tvMHAssessment.id -> {
+                MentalHealthAssessmentDialog(assessmentType = DefinedParams.PHQ9).show(
+                    childFragmentManager,
+                    MentalHealthAssessmentDialog.TAG
+                )
             }
         }
     }
@@ -183,5 +249,14 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
     fun hideAssessmentCard() {
         binding.assessmentCard.root.visibility = View.GONE
+    }
+
+    fun showAssessmentCard() {
+        binding.assessmentCard.root.visibility = View.VISIBLE
+    }
+
+    fun changeMHCardVisibility(value: Boolean)
+    {
+        binding.assessmentCard.cardMH.visibility = if(value) View.VISIBLE else View.GONE
     }
 }

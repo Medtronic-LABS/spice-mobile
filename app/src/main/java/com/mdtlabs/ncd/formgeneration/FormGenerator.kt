@@ -107,7 +107,7 @@ class FormGenerator(
     private val resultHashMap = HashMap<String, Any>()
 
     private var serverData: List<FormLayout>? = null
-
+    private var mentalHealthEditList: ArrayList<Map<String, Any>>? = null
     private var systolicAverageSummary: Int? = null
     private var diastolicAverageSummary: Int? = null
     private var phQ4Score: Int? = null
@@ -118,8 +118,14 @@ class FormGenerator(
 
     private var selectedIndex: Int? = null
 
-    fun populateViews(serverData: List<FormLayout>) {
+    fun populateViews(
+        serverData: List<FormLayout>,
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+    ) {
         this.serverData = serverData
+        this.mentalHealthEditList = mentalHealthEditList?.let {
+             ArrayList(mentalHealthEditList)
+        }
         parentLayout.removeAllViews()
         serverData.forEach { serverViewModel ->
             when (serverViewModel.viewType) {
@@ -216,7 +222,8 @@ class FormGenerator(
                 binding.rvMentalHealth.adapter = it.let {
                     MentalHealthAdapter(
                         getUIModel(it),
-                        id
+                        id,
+                        editList = mentalHealthEditList
                     ) { question, questionId, option, id, answerId ->
                         processMentalHealthResult(id, question, questionId, option, answerId)
                     }
@@ -2281,7 +2288,10 @@ class FormGenerator(
         }
     }
 
-    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?) {
+    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?, mentalHealthEditList: ArrayList<Map<String, Any>>? = null) {
+        this.mentalHealthEditList = mentalHealthEditList?.let {
+            ArrayList(mentalHealthEditList)
+        }
 
         questions?.let { response ->
             questions.response as MentalHealthEntity
@@ -2295,11 +2305,30 @@ class FormGenerator(
                     if (it is RecyclerView) {
                         it.adapter = MentalHealthAdapter(
                             model,
-                            response.tag
+                            response.tag,
+                            editList = this.mentalHealthEditList
                         ) { question, questionId, option, id, answerId ->
                             processMentalHealthResult(id, question, questionId, option, answerId)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    fun showHeightWeight(height: Double?, weight: Double?) {
+        val df = DecimalFormat("###.#")
+        getViewByTag(DefinedParams.Height)?.let { view ->
+            height?.let { height ->
+                if (view is EditText) {
+                    view.setText(df.format(height))
+                }
+            }
+        }
+        getViewByTag(DefinedParams.Weight)?.let { view ->
+            weight?.let { weight ->
+                if (view is EditText) {
+                    view.setText(df.format(weight))
                 }
             }
         }

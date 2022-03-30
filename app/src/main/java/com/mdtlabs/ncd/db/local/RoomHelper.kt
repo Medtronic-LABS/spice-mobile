@@ -87,5 +87,6 @@ interface RoomHelper {
     suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>)
     suspend fun deleteDiagnosis()
     suspend fun getDiagnosis(): List<DiagnosisEntity>
+    suspend fun deleteMHList()
 
 }

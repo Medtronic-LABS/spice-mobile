@@ -103,7 +103,10 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    formGenerator.loadMentalHealthQuestions(resourceState.data)
+                    val request = HashMap<String, Any>()
+                    request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
+                    request[DefinedParams.Type] = assessmentType
+                    viewModel.getMentalHealthDetails(request)
                 }
             }
         }
@@ -127,6 +130,37 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 }
             }
         }
+
+        viewModel.mentalHealthDetails.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    loadQuestions(null)
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    loadQuestions(resourceState)
+                }
+            }
+        }
+    }
+
+    private fun loadQuestions(resourceState: Resource<HashMap<String, Any>>?) {
+        var editList: ArrayList<Map<String, Any>>? = null
+        resourceState?.data?.let { map ->
+            val key =
+                if (assessmentType == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else DefinedParams.PHQ4_Mental_Health
+            if (map.containsKey(key))
+                editList = map[key] as ArrayList<Map<String, Any>>
+
+        }
+        formGenerator.loadMentalHealthQuestions(
+            viewModel.mentalHealthQuestions.value?.data,
+            mentalHealthEditList = editList
+        )
     }
 
     private fun populateViews() {
@@ -208,7 +242,22 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
             resultMap[DefinedParams.TenantId] = it
         }
         resultMap[DefinedParams.patient_track_id] = viewModel.patientTrackId
-        viewModel.createMentalHealth(resultMap)
+        val id = viewModel.mentalHealthDetails.value?.data?.let { detailsMap ->
+            if (detailsMap.containsKey(DefinedParams.Primary_Id)) {
+                val value = detailsMap[DefinedParams.Primary_Id] as String?
+                resultMap[DefinedParams.Primary_Id] = value ?: ""
+            }
+
+            val key = if (assessmentType == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else null
+            if (key != null && detailsMap.containsKey(key)) {
+                val map = detailsMap[key] as List<*>
+                if(!map.isNullOrEmpty())
+                    return@let key
+            }
+
+            return@let null
+        }
+        viewModel.createOrUpdateMentalHealth(resultMap, isUpdate = id != null)
     }
 
     override fun fieldAction(id: String, value: Any) {

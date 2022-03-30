@@ -23,6 +23,7 @@ import com.mdtlabs.ncd.common.MedicalReviewConstant.DiabetesWellControlled
 import com.mdtlabs.ncd.common.MedicalReviewConstant.Yes_Currently
 import com.mdtlabs.ncd.common.MedicalReviewConstant.Yes_Past
 import com.mdtlabs.ncd.common.MedicalReviewConstant.otherTypeText
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.ChildViewLifeStyleBinding
 import com.mdtlabs.ncd.databinding.FragmentInitialEncounterBinding
@@ -33,6 +34,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.mdtlabs.ncd.ui.TagListCustomView
 import com.mdtlabs.ncd.ui.medicalreview.LifeStyleCustomView
+import com.mdtlabs.ncd.ui.medicalreview.PregnancySubmitListener
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -68,6 +70,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private fun setListeners() {
         binding.btnStartAssessment.setOnClickListener(this)
         binding.btnEditPregnancy.setOnClickListener(this)
+        binding.cardMentalHealthHolder.visibility =
+            if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
     }
 
     private fun attachObserver() {
@@ -84,6 +88,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     loadPatientInformation(resourceState.data)
                 }
             }
+        }
+
+        patientViewModel.isMentalHealthEdit.observe(viewLifecycleOwner) { isMentalHealthEdit ->
+            if (isMentalHealthEdit)
+                binding.btnStartAssessment.text = getString(R.string.edit_assessment)
+            else
+                binding.btnStartAssessment.text = getString(R.string.start_assessment)
         }
 
         viewModel.currentMedicationResponse.observe(viewLifecycleOwner) { list ->
@@ -279,7 +290,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         viewModel.getComorbidityList()
         viewModel.getComplicationList()
         viewModel.getLifeStyleList()
-        viewModel.getConfirmDiagnosisList()
     }
 
     private fun initializeView() {
@@ -1066,6 +1076,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
             loadDiabetesType(gender)
         }
+
+        if (binding.cardPregnancyHolder.visibility == View.VISIBLE)
+            binding.cardMentalHealthHolder.visibility =
+                if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.INVISIBLE
+        else
+            binding.cardMentalHealthHolder.visibility =
+                if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
     }
 
     override fun onClick(mView: View?) {
@@ -1077,10 +1094,19 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 )
             }
             binding.btnEditPregnancy.id -> {
-                PregnantDetailsDialogFragment.newInstance().show(childFragmentManager, PregnantDetailsDialogFragment.TAG)
+                patientViewModel.allowDismiss = false
+                PregnantDetailsDialogFragment(pregnancyListener).show(childFragmentManager, PregnantDetailsDialogFragment.TAG)
             }
         }
     }
 
+    private val pregnancyListener = object : PregnancySubmitListener {
+        override fun onSubmit(isSubmitComplete: Boolean) {
+            if (isSubmitComplete) {
+                val patientPregnancyId: String? = patientViewModel.pregnancyCreateResponse.value?.data?.get(DefinedParams.Primary_Id)?.toString()
+                binding.btnEditPregnancy.text = if(patientPregnancyId.isNullOrEmpty()) getString(R.string.add_pregnancy_details) else getString(R.string.edit_pregnancy_details)
+            }
+        }
+    }
 
 }

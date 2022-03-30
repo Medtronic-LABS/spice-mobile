@@ -12,10 +12,8 @@ import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityMedicalReviewBaseBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.medicalreview.fragment.FirstContinuousMedicalReviewFragment
 import com.mdtlabs.ncd.ui.medicalreview.fragment.InitialEncounterFragment
-import com.mdtlabs.ncd.ui.medicalreview.fragment.LifeStyleFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -65,38 +63,47 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    startAsNewActivity(Intent(this, LandingActivity::class.java))
+                    showMedicalSummaryFragment()
                 }
             }
         }
     }
 
     private fun initView() {
-
+        viewModel.ShowContinuousMedicalReview =
+            intent.getBooleanExtra(IntentConstants.ShowContinuousMedicalReview, false)
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
         patientViewModel.patientId = patientId
         val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         patientViewModel.patientVisitId = visitId
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
-        }
-        val bundleLifeStyle = Bundle().apply {
-            putString(LifeStyleFragment.PATIENT_TRACK_ID, patientId)
-        }
+            if (viewModel.ShowContinuousMedicalReview)
+                putBoolean(PatientInfoFragment.SHOW_MENTAL_HEALTH_CARD, true)
 
-        replaceFragmentInId<PatientInfoFragment>(binding.patientDetailFragment.id, bundle = bundle, tag = PatientInfoFragment.TAG)
-
-        replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
-        replaceFragmentInId<LifeStyleFragment>(binding.fragmentContainer.id, bundle = bundleLifeStyle)
+        }
+        replaceFragmentInId<PatientInfoFragment>(
+            binding.patientDetailFragment.id,
+            bundle = bundle,
+            tag = PatientInfoFragment.TAG
+        )
+        if (viewModel.ShowContinuousMedicalReview) {
+            binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+            replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientMedicalHistoryFragment.id)
+            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id)
+        } else {
+            binding.patientMedicalHistoryFragment.visibility = View.GONE
+            replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
+        }
     }
 
     /**
      * attach listener to view
      */
     private fun setListeners() {
-        binding.ivPrescription.setOnClickListener(this)
-        binding.ivInvestigation.setOnClickListener(this)
-        binding.ivTreatmentPlan.setOnClickListener(this)
+//        binding.ivPrescription.setOnClickListener(this)
+//        binding.ivInvestigation.setOnClickListener(this)
+//        binding.ivTreatmentPlan.setOnClickListener(this)
         binding.btnNext.setOnClickListener(this)
     }
 
@@ -134,8 +141,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             R.id.btnNext -> {
                 if (binding.btnNext.text.equals(getString(R.string.next))) {
                     viewModel.validateValues.value = 1
-                } else {
+                } else if (binding.btnNext.text.equals(getString(R.string.finish_review))) {
                     viewModel.validateValues.value = 2
+                    binding.patientMedicalHistoryFragment.visibility = View.GONE
+                } else {
+                    viewModel.validateValues.value = 3
                 }
             }
         }
@@ -152,12 +162,21 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    fun changeButtonTextToFinishMedicalReview() {
-        binding.btnNext.text = getString(R.string.finish_review)
+    fun changeButtonTextToFinishMedicalReview(buttonText: String) {
+        binding.btnNext.text = buttonText
     }
 
     override fun onResume() {
         super.onResume()
         Timber.i("MedicalReviewBaseActivity - onresume")
     }
+
+    private fun showMedicalSummaryFragment() {
+        replaceFragmentInId<MedicalSummaryFragment>(binding.fragmentContainer.id)
+        val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
+        fragment?.let {
+            (it as PatientInfoFragment).hideAssessmentCard()
+        }
+    }
+
 }

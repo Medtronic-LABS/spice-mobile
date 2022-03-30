@@ -13,6 +13,7 @@ import androidx.core.view.forEach
 import com.google.android.material.navigation.NavigationView
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.SwitchOrganizationRequest
 import com.mdtlabs.ncd.databinding.LandingActivityBinding
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.ResourceState
@@ -25,7 +26,8 @@ import com.mdtlabs.ncd.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedListener, View.OnClickListener,
+class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedListener,
+    View.OnClickListener,
     SiteSelectionListener {
 
     private lateinit var binding: LandingActivityBinding
@@ -101,7 +103,6 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
         }
         viewModel.siteStoredLiveData.observe(this) { status ->
             if (status) {
-                chooseSiteDialogueFragment?.dismiss()
                 applyUserData()
                 onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
             } else {
@@ -129,13 +130,30 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
             }
         }
 
+        viewModel.switchOrganizationResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    viewModel.selectedSiteEntity?.let {
+                        viewModel.storeSelectedEntity(it)
+                    }
+                }
+            }
+        }
+
     }
 
     private fun redirectToLogin() {
         startAsNewActivity(Intent(this, LoginActivity::class.java))
     }
 
-    private fun showSiteError() { }
+    private fun showSiteError() {}
 
     /**
      * method to initialize home view toolbar and views
@@ -174,8 +192,7 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
     }
 
     private fun selectNavigationMenu(item: MenuItem) {
-        if (binding.navView.menu.size() > 0)
-        {
+        if (binding.navView.menu.size() > 0) {
             binding.navView.menu.forEach { menuItem ->
                 menuItem.isChecked = (menuItem.itemId == item.itemId)
             }
@@ -183,7 +200,7 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
     }
 
     private fun displayScreen(id: Int) {
-        when(id) {
+        when (id) {
             R.id.home -> {
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.relativelayout, HomeScreenFragment()).commit()
@@ -230,7 +247,10 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
      * SiteSelectionListener
      */
     override fun onSiteSelected(siteEntity: SiteEntity) {
-        viewModel.storeSelectedEntity(siteEntity)
+        siteEntity.let {
+            viewModel.selectedSiteEntity = it
+            viewModel.switchOrganization(SwitchOrganizationRequest(it.tenantId))
+        }
     }
 
     override fun onCancelButtonSelected() {
@@ -247,7 +267,7 @@ class LandingActivity: BaseActivity(), NavigationView.OnNavigationItemSelectedLi
     }
 
     private fun callSyncService() {
-        if (connectivityManager.isNetworkAvailable()){
+        if (connectivityManager.isNetworkAvailable()) {
             val startIntent = Intent(this, UploadForegroundService::class.java).apply {
                 UploadForegroundService.ACTION_START
             }

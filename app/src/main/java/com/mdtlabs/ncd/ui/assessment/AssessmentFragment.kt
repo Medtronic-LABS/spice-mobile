@@ -694,6 +694,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
 
         binding.dobAge.tvValue.text = date
+        formGenerator.showHeightWeight(screeningDetailsModel.height,screeningDetailsModel.weight)
     }
 
     private fun loadListeners() {

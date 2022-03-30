@@ -325,6 +325,13 @@
 
     </com.google.android.material.card.MaterialCardView>
 
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/barrierOne"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="cardHypertensionHolder, cardDiagnosisHolder" />
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardMentalHealthHolder"
         style="@style/CardView_Style"
@@ -332,7 +339,7 @@
         android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cardDiagnosisHolder"
+        app:layout_constraintTop_toBottomOf="@id/barrierOne"
         app:layout_constraintWidth_percent="0.5">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -437,7 +444,7 @@
         app:cardUseCompatPadding="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardMentalHealthHolder"
-        app:layout_constraintTop_toBottomOf="@+id/cardHypertensionHolder"
+        app:layout_constraintTop_toBottomOf="@+id/barrierOne"
         app:layout_constraintWidth_percent="0.5">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -532,9 +539,9 @@
                         android:layout_marginHorizontal="@dimen/_20sdp"
                         android:padding="@dimen/_8sdp"
                         android:text="@string/add_pregnancy_details"
-                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/rgPregnancy"/>
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/rgPregnancy" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -558,8 +565,8 @@
         android:id="@+id/cardCurrentMedicationDetailsHolder"
         style="@style/CardView_Style"
         android:layout_marginVertical="@dimen/_6sdp"
-        app:cardUseCompatPadding="true"
         android:visibility="gone"
+        app:cardUseCompatPadding="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/cardMentalHealthHolder">

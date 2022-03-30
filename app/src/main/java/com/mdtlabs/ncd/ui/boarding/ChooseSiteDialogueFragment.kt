@@ -65,8 +65,8 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
                 initializeSiteList(arguments, siteSelected)
             }
         }
-
     }
+    
 
     private fun initializeSiteList(arguments: Bundle, selectedSiteEntity: SiteEntity?) {
         val list = arguments.getSerializable(IntentSiteList) as ArrayList<SiteEntity>?
@@ -101,6 +101,7 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
                 siteSelected?.let {
                     listener.onSiteSelected(it)
                 }
+                dismiss()
             }
         }
     }

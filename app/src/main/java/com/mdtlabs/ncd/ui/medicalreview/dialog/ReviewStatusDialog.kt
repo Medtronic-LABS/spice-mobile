@@ -1,15 +1,15 @@
 package com.mdtlabs.ncd.ui.medicalreview.dialog
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.*
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.databinding.DialogBloodPressureBinding
 import com.mdtlabs.ncd.databinding.DialogReviewStatusBinding
-import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 
-class ReviewStatusDialog: DialogFragment(), View.OnClickListener {
+class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
 
     companion object {
         const val TAG = "ReviewStatusDialog"
@@ -40,7 +40,7 @@ class ReviewStatusDialog: DialogFragment(), View.OnClickListener {
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
@@ -57,11 +57,17 @@ class ReviewStatusDialog: DialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.ivClose -> {
-                dismiss()
-            }
+            R.id.ivClose,
             R.id.btnDone -> {
                 dismiss()
+                if (requireActivity() is BaseActivity) {
+                    (requireActivity() as BaseActivity).startAsNewActivity(
+                        Intent(
+                            requireContext(),
+                            LandingActivity::class.java
+                        )
+                    )
+                }
             }
         }
     }

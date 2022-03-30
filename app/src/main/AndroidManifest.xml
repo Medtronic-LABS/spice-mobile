@@ -19,10 +19,24 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
-        <activity android:name=".ui.medicalreview.PrescriptionActivity" />
-        <activity android:name=".ui.medicalreview.ContinuousMedicalReviewBaseActivity" />
+        <activity
+            android:name=".ui.medicalreview.PrescriptionRefillActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".ui.medicalreview.PrescriptionActivity"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name=".ui.medicalreview.ContinuousMedicalReviewBaseActivity"
+            android:screenOrientation="sensorLandscape" />
+
         <activity android:name=".ui.TestActivity" />
-        <activity android:name=".ui.assessment.AssessmentHolderActivity" />
+
+        <activity
+            android:name=".ui.assessment.AssessmentHolderActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity
             android:name=".ui.medicalreview.TreatmentPlanActivity"
             android:screenOrientation="sensorLandscape" />
@@ -38,30 +52,61 @@
         <activity
             android:name=".ui.medicalreview.AssessmentReadingActivity"
             android:screenOrientation="sensorLandscape" />
+
         <activity
             android:name=".ui.NutritionReferralActivity"
-            android:exported="false" />
-        <activity android:name=".ui.screening.ScreeningAccountSiteChangeActivity" />
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name=".ui.screening.ScreeningAccountSiteChangeActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity android:name=".ui.screening.StatsActivity" />
-        <activity android:name=".ui.screening.TermsAndConditionActivity" />
-        <activity android:name=".ui.screening.ScreeningSummaryActivity" />
-        <activity android:name=".formgeneration.formsupport.TimerActivity" />
-        <activity android:name=".ui.boarding.ForgotPasswordActivity" />
+
+        <activity
+            android:name=".ui.screening.TermsAndConditionActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".ui.screening.ScreeningSummaryActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".formgeneration.formsupport.TimerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".ui.boarding.ForgotPasswordActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".ui.BaseActivity" />
-        <activity android:name=".ui.boarding.ResourceLoadingScreen" />
+        <activity
+            android:name=".ui.boarding.ResourceLoadingScreen"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity android:name=".formgeneration.formsupport.SpinnerSelectionActivity" />
-        <activity android:name=".ui.enrollment.EnrollmentFormBuilderActivity" />
+
+        <activity
+            android:name=".ui.enrollment.EnrollmentFormBuilderActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize" />
+
         <activity
             android:name=".ui.screening.ScreeningFormBuilderActivity"
             android:configChanges="orientation|screenSize|keyboardHidden" />
-        <activity android:name=".ui.screening.GeneralDetailsActivity" />
+
+        <activity
+            android:name=".ui.screening.GeneralDetailsActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
         <activity android:name=".ui.landing.LandingActivity" />
-        <activity android:name=".ui.boarding.LoginActivity" />
+
+        <activity
+            android:name=".ui.boarding.LoginActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity
             android:name=".ui.SplashScreen"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>

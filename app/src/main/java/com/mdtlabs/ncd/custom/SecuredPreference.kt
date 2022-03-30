@@ -431,6 +431,14 @@ object SecuredPreference {
         return usersResponse.first_name.toString()
     }
 
+    fun isPHQ4Enabled(): Boolean {
+        return getBoolean(EnvironmentKey.PHQ4.name, false)
+    }
+
+    fun savePHQ4Workflow(value : Boolean) {
+        putBoolean(EnvironmentKey.PHQ4.name, value)
+    }
+
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
@@ -443,7 +451,8 @@ object SecuredPreference {
         COUNTRY_CODE,
         ISLOGGEDIN,
         DEVICE_ID,
-        COUNTRY_ID
+        COUNTRY_ID,
+        PHQ4
     }
 
 }

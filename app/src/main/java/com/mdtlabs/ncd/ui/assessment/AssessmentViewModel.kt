@@ -67,12 +67,17 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun searchPatient(searchKey: String) {
+    fun searchPatient(searchKey: String, is_search_user_org_patient: Boolean = false) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 patientIdDetails.postLoading()
                 val response =
-                    onBoardingRepo.searchPatient(searchRequest = SearchRequest(searchKey))
+                    onBoardingRepo.searchPatient(
+                        searchRequest = SearchRequest(
+                            searchKey,
+                            is_search_user_org_patient
+                        )
+                    )
                 if (response.isSuccessful) {
                     response.body()?.let {
                         patientIdDetails.postSuccess(it)

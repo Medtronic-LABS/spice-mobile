@@ -1,55 +1,205 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:background="@color/search_background"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/search_background">
 
     <include
-        android:id="@+id/details"
+        android:id="@+id/summaryDetails"
+        layout="@layout/medical_summary_details"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        layout="@layout/medical_summary_details"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <include
-        android:id="@+id/clinicianName"
-        android:layout_width="@dimen/_0dp"
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/clinicianNameHolder"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        layout="@layout/medical_summary_left_right_layout"
-        android:layout_marginStart="@dimen/_40sdp"
+        android:layout_marginTop="@dimen/_24sdp"
+        android:paddingHorizontal="@dimen/_24sdp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/details"
-        app:layout_constraintWidth_percent="0.45"/>
+        app:layout_constraintTop_toBottomOf="@id/summaryDetails"
+        app:layout_constraintWidth_percent="0.45">
 
-    <include
-        android:id="@+id/dateOfReview"
-        android:layout_width="@dimen/_0dp"
+        <TextView
+            android:id="@+id/tvClinicianNameTitle"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="start"
+            android:text="@string/clinician_name"
+            android:textColor="@color/b_w_black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_percent="0.3" />
+
+        <TextView
+            android:id="@+id/tvClinicianNameRowSeparator"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
+            android:text=":"
+            android:textColor="@color/b_w_black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvClinicianNameTitle"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvClinicianNameDescription"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="start"
+            android:hint="@string/diagnoses"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_20ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvClinicianNameRowSeparator"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/dateOfReviewHolder"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        layout="@layout/medical_summary_left_right_layout"
-        app:layout_constraintTop_toTopOf="@id/clinicianName"
-        app:layout_constraintStart_toEndOf="@id/clinicianName"
-        app:layout_constraintWidth_percent="0.45"/>
+        android:layout_marginTop="@dimen/_24sdp"
+        android:paddingHorizontal="@dimen/_24sdp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/clinicianNameHolder"
+        app:layout_constraintTop_toBottomOf="@id/summaryDetails"
+        app:layout_constraintWidth_percent="0.45">
 
-    <include
-        android:id="@+id/designation"
-        android:layout_width="@dimen/_0dp"
+        <TextView
+            android:id="@+id/tvDateOfReviewTitle"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="start"
+            android:text="@string/date_of_review"
+            android:textColor="@color/b_w_black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_percent="0.3" />
+
+        <TextView
+            android:id="@+id/tvDateOfReviewRowSeparator"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
+            android:text=":"
+            android:textColor="@color/b_w_black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvDateOfReviewTitle"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvDateOfReviewDescription"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="start"
+            android:hint="@string/diagnoses"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_20ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvDateOfReviewRowSeparator"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/signatureHolder"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        layout="@layout/medical_summary_left_right_layout"
-        app:layout_constraintStart_toStartOf="@id/clinicianName"
-        app:layout_constraintTop_toBottomOf="@id/clinicianName"
-        app:layout_constraintWidth_percent="0.45"/>
+        android:layout_marginTop="@dimen/_16sdp"
+        android:paddingHorizontal="@dimen/_24sdp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/clinicianNameHolder"
+        app:layout_constraintTop_toBottomOf="@id/dateOfReviewHolder"
+        app:layout_constraintWidth_percent="0.45">
 
-    <include
-        android:id="@+id/signature"
-        android:layout_width="@dimen/_0dp"
+        <TextView
+            android:id="@+id/tvSignatureTitle"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="start"
+            android:text="@string/signature"
+            android:textColor="@color/b_w_black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_percent="0.3" />
+
+        <TextView
+            android:id="@+id/tvSignatureSeparator"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
+            android:text=":"
+            android:textColor="@color/b_w_black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvSignatureTitle"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvSignatureDescription"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:fontFamily="@font/inter_medium"
+            android:gravity="start"
+            android:text="@string/already_signed"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_20ssp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvSignatureSeparator"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <com.mdtlabs.ncd.custom.signature.view.SignatureView
+        android:id="@+id/signatureView"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/_276sdp"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:layout_marginRight="@dimen/_40sdp"
+        android:layout_marginBottom="@dimen/_2sdp"
+        android:background="@drawable/button_white_background"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/signatureHolder"
+        app:layout_constraintTop_toBottomOf="@id/signatureHolder" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/btnClearSign"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        layout="@layout/medical_summary_left_right_layout"
-        app:layout_constraintTop_toTopOf="@id/designation"
-        app:layout_constraintStart_toEndOf="@id/designation"
-        app:layout_constraintWidth_percent="0.45"/>
-
+        android:layout_marginTop="@dimen/_16sdp"
+        android:background="@drawable/clear_btn_selector"
+        android:enabled="false"
+        android:fontFamily="@font/inter_medium"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/_21sdp"
+        android:paddingVertical="@dimen/_8sdp"
+        android:text="@string/clear_signature"
+        android:textColor="@color/clear_btn_selector"
+        android:textSize="@dimen/_20ssp"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="@id/signatureView"
+        app:layout_constraintTop_toBottomOf="@id/signatureView" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 

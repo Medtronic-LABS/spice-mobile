@@ -1,20 +1,30 @@
 package com.mdtlabs.ncd.ui.medicalreview.viewmodel
 
+import android.graphics.Bitmap
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.CreateContinuousMedicalRequest
+import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
 import com.mdtlabs.ncd.data.model.initialEncounterRequest
 import com.mdtlabs.ncd.data.model.initialEncounterResponse
 import com.mdtlabs.ncd.db.tables.*
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.SIGN_SUFFIX
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewReppository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.File
+import java.io.FileOutputStream
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,10 +40,12 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     val validateValues = MutableLiveData<Int>()
     val createFirstMedicalReviewResponse = MutableLiveData<Resource<initialEncounterResponse>>()
     val continuousMedicalReviewResponse = MutableLiveData<Resource<initialEncounterResponse>>()
-
     val initialEncounterRequest = initialEncounterRequest()
     val continuousMedicalRequest = CreateContinuousMedicalRequest()
     val diagnosisListResponse = MutableLiveData<List<DiagnosisEntity>>()
+    var ShowContinuousMedicalReview: Boolean = false
+    var medicalReViewRequest: MedicalReviewBaseRequest? = null
+    val postSignatureSuccessResponse = MutableLiveData<Resource<Map<String, Any>>>()
 
     fun getComorbidityList() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -109,6 +121,52 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
             } else {
                 continuousMedicalReviewResponse.postError()
             }
+        }
+    }
+
+    fun uploadSignature(
+        signatureBitmap: Bitmap,
+        filePath: File,
+        request: MedicalReviewBaseRequest
+    ) {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                postSignatureSuccessResponse.postLoading()
+                filePath.mkdirs()
+                val signature = "${request.patient_visit_id}$SIGN_SUFFIX.jpeg"
+                val file = File(filePath, signature)
+                if (file.exists()) file.delete()
+                try {
+                    val out = FileOutputStream(file)
+                    signatureBitmap.compress(Bitmap.CompressFormat.JPEG, 20, out)
+                    out.flush()
+                    out.close()
+                    val builder = MultipartBody.Builder()
+                    builder.setType(MultipartBody.FORM)
+                    builder.addFormDataPart(
+                        "uri",
+                        file.name,
+                        file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
+                    )
+                    val dataRequest = Gson().toJson(request)
+                    builder.addFormDataPart("data", dataRequest)
+                    val requestBody = builder.build()
+                    val token = SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                            ?: ""
+                    val response = medicalReviewRepo.postMedicalReviewSignature(token, requestBody)
+                    if (response.isSuccessful) {
+                        postSignatureSuccessResponse.postSuccess(response.body())
+                    } else {
+                        postSignatureSuccessResponse.postError()
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    postSignatureSuccessResponse.postError()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            postSignatureSuccessResponse.postError()
         }
     }
 

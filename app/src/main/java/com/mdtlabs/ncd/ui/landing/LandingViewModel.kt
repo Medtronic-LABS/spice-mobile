@@ -9,6 +9,7 @@ import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LogoutResponse
+import com.mdtlabs.ncd.data.model.SwitchOrganizationRequest
 import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.db.tables.SiteEntity
 import com.mdtlabs.ncd.network.resource.Resource
@@ -28,6 +29,8 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     val menuList = MutableLiveData<Resource<List<MenuEntity>>>()
     val userLogout = MutableLiveData<Resource<LogoutResponse>>()
     val dataCount = MutableLiveData<Long>()
+    val switchOrganizationResponse = MutableLiveData<Resource<Map<String, Any>>>()
+    var selectedSiteEntity: SiteEntity? = null
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -87,6 +90,23 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     fun checkOfflineDataCount() {
         viewModelScope.launch(Dispatchers.IO) {
             dataCount.postValue(onBoardingRepo.getUnSyncedDataCount())
+        }
+    }
+
+    fun switchOrganization(request: SwitchOrganizationRequest) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                switchOrganizationResponse.postLoading()
+                val response = onBoardingRepo.switchOrganization(request)
+                if (response.isSuccessful) {
+                    switchOrganizationResponse.postSuccess(response.body())
+                } else {
+                    switchOrganizationResponse.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                switchOrganizationResponse.postError()
+            }
         }
     }
 

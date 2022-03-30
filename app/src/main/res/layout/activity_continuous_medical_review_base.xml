@@ -149,6 +149,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="@dimen/_0dp"
+            android:visibility="gone"
             android:layout_height="wrap_content"
             android:layout_weight="0.4">
 
@@ -179,6 +180,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_marginBottom="@dimen/_180sdp"
                 android:background="@color/background_ligt_blue"
                 android:paddingHorizontal="@dimen/_36sdp"
                 android:paddingVertical="@dimen/_16sdp">
@@ -206,5 +208,14 @@
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+    <ImageView
+        android:id="@+id/btnMedicalReview"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/medical_review"
+        android:elevation="@dimen/_4sdp"
+        android:src="@drawable/ic_btn_medical_review"
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigationView"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

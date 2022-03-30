@@ -7,6 +7,7 @@ import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import okhttp3.RequestBody
 import retrofit2.Response
 import javax.inject.Inject
 
@@ -126,6 +127,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createPregnancy(request)
     }
 
+    override suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel): Response<PregnancyCreateRequest> {
+        return apiService.getPatientPregnancyDetails(request)
+    }
+
     override suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse> {
         return apiService.getPatientMedicalReviewHistoryList(request)
     }
@@ -144,6 +149,29 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
 
     override suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit> {
-        return  apiService.createPatientVisit(request)
+        return apiService.createPatientVisit(request)
+    }
+
+    override suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<SummaryResponse> {
+        return apiService.getPatientMedicalReviewSummary(request)
+    }
+
+    override suspend fun postMedicalReviewSignature(
+        token: String,
+        body: RequestBody
+    ): Response<Map<String, Any>> {
+        return apiService.postMedicalReviewSignature(token, body)
+    }
+
+    override suspend fun switchOrganization(request: SwitchOrganizationRequest): Response<Map<String, Any>> {
+        return apiService.switchOrganization(request)
+    }
+
+    override suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.getMentalHealthDetails(request)
+    }
+
+    override suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.updateMentalHealth(request)
     }
 }

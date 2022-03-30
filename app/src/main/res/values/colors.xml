@@ -81,4 +81,6 @@
     <color name="disabled_text_color">#8C8C8C</color>
     <color name="black_white_grey">#EFEEEB</color>
     <color name="secondary_green_color">#00A372</color>
+    <color name="b_w_black">#595959</color>
+    <color name="transparent">#00000000</color>
 </resources>

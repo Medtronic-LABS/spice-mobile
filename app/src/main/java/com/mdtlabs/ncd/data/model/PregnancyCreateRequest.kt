@@ -1,6 +1,8 @@
 package com.mdtlabs.ncd.data.model
 
 data class PregnancyCreateRequest(
+    var _id: String?,
+    var patient_pregnancy_id: String?,
     var patient_track_id: String?,
     var tenant_id: String?,
     var gravida: Int? = null,

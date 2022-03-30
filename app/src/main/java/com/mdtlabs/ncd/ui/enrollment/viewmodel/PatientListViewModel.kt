@@ -26,7 +26,7 @@ import javax.inject.Inject
 class PatientListViewModel @Inject constructor(
     private val apiHelper: ApiHelper,
     private val medicalReviewRepo: MedicalReviewReppository
-    ) : ViewModel(),
+) : ViewModel(),
     GetPatientsCount {
 
     var totalPatientCount = MutableLiveData<String>()
@@ -40,15 +40,30 @@ class PatientListViewModel @Inject constructor(
         totalPatientCount.postValue(count)
     }
 
-    fun createPatientVisit(request: MedicalReviewBaseRequest, isInitialReview: Boolean, patientID: String) {
+    fun createPatientVisit(
+        request: MedicalReviewBaseRequest,
+        isInitialReview: Boolean,
+        patientID: String
+    ) {
         patientVisitResponse.postLoading()
         viewModelScope.launch(Dispatchers.IO) {
-            val response = medicalReviewRepo.createPatientVisit(request)
-            if (response.isSuccessful) {
-                response.body()?.let {
-                    patientVisitResponse.postSuccess(PatientDetails(it._id, isInitialReview, patientID))
+            try {
+                val response = medicalReviewRepo.createPatientVisit(request)
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        patientVisitResponse.postSuccess(
+                            PatientDetails(
+                                it._id,
+                                isInitialReview,
+                                patientID
+                            )
+                        )
+                    }
+                } else {
+                    patientVisitResponse.postError()
                 }
-            } else {
+            } catch (e: Exception) {
+                e.printStackTrace()
                 patientVisitResponse.postError()
             }
         }

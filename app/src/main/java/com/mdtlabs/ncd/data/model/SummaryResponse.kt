@@ -1,0 +1,30 @@
+package com.mdtlabs.ncd.data.model
+
+data class SummaryResponse(
+    var patient: Patient? = null,
+    var reviewerDetails: ReviewerDetails? = null,
+    var is_signed: Boolean = false,
+    var medicalReview: MedicalReview? = null
+)
+
+data class Patient(
+    var is_confirm_diagnosis: Boolean = false,
+    var provisional_diagnosis: ArrayList<String>? = null,
+    var confirm_diagnosis: ArrayList<String>? = null
+)
+
+data class ReviewerDetails(
+    var first_name: String,
+    var last_name: String,
+    var username: String? = null
+)
+
+data class MedicalReview(
+    var _id: String,
+    var complaint_comments: String? = null,
+    var complaints: ArrayList<String>? = null,
+    var physical_exams: ArrayList<String>? = null,
+    var physical_exam_comments: String? = null,
+    var clinical_note: String? = null,
+    var reviewed_at: String? = null
+)

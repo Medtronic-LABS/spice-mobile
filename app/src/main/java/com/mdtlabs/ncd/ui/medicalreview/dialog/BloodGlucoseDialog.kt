@@ -61,7 +61,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
@@ -88,7 +88,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
 
     private fun initializeView() {
         binding.ivClose.setOnClickListener(this)
-        binding.listLayout.btnAddNew.setOnClickListener(this)
+        binding.btnAddNew.setOnClickListener(this)
     }
 
 
@@ -127,11 +127,11 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     }
 
     private fun setAdapter(bloodGlucoseList: ArrayList<BloodGlucose>) {
-        binding.listLayout.rvBloodGlucose.layoutManager = LinearLayoutManager(binding.root.context)
-        binding.listLayout.rvBloodGlucose.addItemDecoration(
+        binding.rvBloodGlucose.layoutManager = LinearLayoutManager(binding.root.context)
+        binding.rvBloodGlucose.addItemDecoration(
             DividerNCDItemDecoration(activity, R.drawable.divider)
         )
-        binding.listLayout.rvBloodGlucose.adapter = BloodGlucoseAdapter(requireContext(), bloodGlucoseList)
+        binding.rvBloodGlucose.adapter = BloodGlucoseAdapter(requireContext(), bloodGlucoseList)
     }
 
     private fun showGlucoseView() {

@@ -31,17 +31,26 @@ class PatientMedicalReviewHistory : Fragment() {
     }
 
     private fun initView() {
+
+        val bundle = Bundle().apply {
+            putString(AssessmentHistoryFragment.TAG, AssessmentHistoryFragment.BP_TAG)
+        }
         replaceFragmentInId<AssessmentHistoryFragment>(
             binding.patientBPHistory.id,
-            tag = AssessmentHistoryFragment.BP_TAG
+            bundle
         )
+        val bgBundle = Bundle().apply {
+            putString(AssessmentHistoryFragment.TAG, AssessmentHistoryFragment.BG_TAG)
+        }
         replaceFragmentInId<AssessmentHistoryFragment>(
             binding.patientBGHistory.id,
-            tag = AssessmentHistoryFragment.BG_TAG
+            bgBundle
+
         )
         replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id)
         replaceFragmentInId<PrescriptionFragment>(binding.patientPrescriptionHistory.id)
         replaceFragmentInId<InvestigationFragment>(binding.patientInvestigationHistory.id)
+        replaceFragmentInId<LifeStyleFragment>(binding.patientLifeStyleHistory.id)
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(

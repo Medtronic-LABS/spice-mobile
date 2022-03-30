@@ -5,6 +5,7 @@ import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
 import com.mdtlabs.ncd.data.model.ScreeningRequestModel
+import com.mdtlabs.ncd.data.model.SwitchOrganizationRequest
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.network.ApiHelper
@@ -200,4 +201,8 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.saveDiagnosis(list)
 
     suspend fun deleteDiagnosis() = roomHelper.deleteDiagnosis()
+
+    suspend fun switchOrganization(request: SwitchOrganizationRequest) = apiHelper.switchOrganization(request)
+
+    suspend fun deleteMHList() = roomHelper.deleteMHList()
 }

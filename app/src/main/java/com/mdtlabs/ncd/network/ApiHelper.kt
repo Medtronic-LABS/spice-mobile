@@ -7,7 +7,9 @@ import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import okhttp3.RequestBody
 import retrofit2.Response
+import retrofit2.http.Body
 
 interface ApiHelper {
     suspend fun getCulture(): Response<CultureModel>
@@ -39,9 +41,18 @@ interface ApiHelper {
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>
     suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel): Response<MedicationSearchRespModel>
     suspend fun createPregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+    suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel): Response<PregnancyCreateRequest>
     suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse>
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit>
+    suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<SummaryResponse>
+    suspend fun postMedicalReviewSignature(
+        token: String,
+        body: RequestBody
+    ): Response<Map<String, Any>>
+    suspend fun switchOrganization(@Body request: SwitchOrganizationRequest): Response<Map<String, Any>>
+    suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

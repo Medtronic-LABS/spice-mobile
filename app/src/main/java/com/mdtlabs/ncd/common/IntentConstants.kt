@@ -18,4 +18,5 @@ object IntentConstants {
     const val NCD_SESSION = "ncd_session"
     const val INTENT_FORM_ID = "intent_form_id"
     const val IntentPatientDetails = "selectedPatientDetails"
+    const val ShowContinuousMedicalReview = "showContinuousMedicalReview"
 }

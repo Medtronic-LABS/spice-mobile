@@ -8,4 +8,5 @@ data class CreateContinuousMedicalRequest(
     var clinical_note: String? = null,
     var tenant_id: String? = null,
     var complaint_comments: String? = null,
+    var patient_visit_id: String? = null
 )

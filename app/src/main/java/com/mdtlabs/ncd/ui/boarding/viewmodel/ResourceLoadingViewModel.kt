@@ -200,8 +200,14 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                                 )
                             )
                         }
-                        if (mentalHealthList.size > 0)
+                        if (mentalHealthList.size > 0) {
+                            onBoardingRepo.deleteMHList()
                             onBoardingRepo.insertMHList(list = mentalHealthList)
+                        } else {
+                            onBoardingRepo.deleteMHList()
+                        }
+                    } ?: kotlin.run {
+                        onBoardingRepo.deleteMHList()
                     }
                     responseBody?.programs?.let {
                         onBoardingRepo.deleteProgramList()
@@ -212,6 +218,10 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.saveDiagnosis(it)
                     }
                     metaDataComplete.postSuccess()
+
+                    responseBody?.clinical_workflow?.let {
+                        SecuredPreference.savePHQ4Workflow(it.phq4 ?: false)
+                    }
                 } else {
                     metaDataComplete.postError()
                 }

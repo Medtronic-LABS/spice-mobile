@@ -23,7 +23,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.AssessmentReadingViewModel
 
-class AssessmentReadingActivity: BaseActivity(), FormEventListener {
+class AssessmentReadingActivity : BaseActivity(), FormEventListener {
 
     private lateinit var binding: FragmentEnrollmentAssessmentBinding
     private lateinit var formTypeId: String
@@ -41,7 +41,8 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
             isBackVisible = true
         )
         formTypeId = intent.getStringExtra(IntentConstants.INTENT_FORM_ID).toString()
-        patientDetails = intent.getSerializableExtra(IntentConstants.IntentPatientDetails) as PatientDetailsModel
+        patientDetails =
+            intent.getSerializableExtra(IntentConstants.IntentPatientDetails) as PatientDetailsModel
         initializeFormGenerator()
     }
 
@@ -106,7 +107,7 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
-        when(formTypeId) {
+        when (formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
                 map[DefinedParams.patient_track_id] = patientDetails._id
                 CommonUtils.calculateBMI(map)
@@ -186,10 +187,12 @@ class AssessmentReadingActivity: BaseActivity(), FormEventListener {
     }
 
     override fun onRenderingComplete() {
-
+        patientDetails.let {
+            formGenerator.showHeightWeight(it.height, it.weight)
+        }
     }
 
-    override fun loadLocalCache(id: String, localDataCache: Any,selectedParent:String?) {
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
 
     }
 

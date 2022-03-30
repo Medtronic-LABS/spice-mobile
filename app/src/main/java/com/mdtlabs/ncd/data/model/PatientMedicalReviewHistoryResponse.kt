@@ -10,7 +10,7 @@ data class PatientMedicalReviewModel(
     val complaints: ArrayList<GeneralModel>,
     val physical_exams: ArrayList<GeneralModel>,
     val clinical_note: String,
-    val patient_visit_id: PatientVisit,
+    val patient_visit_id: String,
     val reviewed_at: String
 )
 

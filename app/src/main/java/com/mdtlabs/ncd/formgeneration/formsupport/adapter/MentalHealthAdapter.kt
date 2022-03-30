@@ -11,7 +11,8 @@ import com.mdtlabs.ncd.ui.UIConstants
 
 class MentalHealthAdapter(
     val list: ArrayList<MentalHealthOption>,
-    val id: String,
+    val baseId: String,
+    val editList: ArrayList<Map<String, Any>>? = null,
     private val callback: ((question: String, questionId: String, option: String, id: String, answerId: String) -> Unit?)? = null
 ) :
     RecyclerView.Adapter<MentalHealthAdapter.MentalHealthViewHolder>() {
@@ -31,10 +32,10 @@ class MentalHealthAdapter(
 
     override fun onBindViewHolder(holder: MentalHealthViewHolder, position: Int) {
         val model = list[position]
-        setOptionsTagId(holder, model)
         val question = (model.map[DefinedParams.NAME] as String?) ?: ""
-        holder.binding.tvQuestion.text = question
         val questionId = (model.map[DefinedParams.Primary_Id] as String?) ?: ""
+        setOptionsTagId(holder, model, question, questionId)
+        holder.binding.tvQuestion.text = question
         val isMandatory = (model.map[DefinedParams.isMandatory] as Boolean?) ?: false
         if (isMandatory) {
             holder.binding.tvQuestion.markMandatory()
@@ -51,32 +52,55 @@ class MentalHealthAdapter(
             model.selectedOption = DefinedParams.NotAtAll
             notifyItemChanged(position)
             val answerId = it?.tag?.toString() ?: ""
-            callback?.invoke(question, questionId, DefinedParams.NotAtAll, id, answerId)
+            callback?.invoke(question, questionId, DefinedParams.NotAtAll, baseId, answerId)
         }
         holder.binding.btnMoreThanHalfDay.setOnClickListener {
             model.selectedOption = DefinedParams.MoreThanHalfADay
             notifyItemChanged(position)
             val answerId = it?.tag?.toString() ?: ""
-            callback?.invoke(question, questionId, DefinedParams.MoreThanHalfADay, id, answerId)
+            callback?.invoke(question, questionId, DefinedParams.MoreThanHalfADay, baseId, answerId)
         }
         holder.binding.btnSeveralDays.setOnClickListener {
             model.selectedOption = DefinedParams.SeveralDays
             notifyItemChanged(position)
             val answerId = it?.tag.toString()
-            callback?.invoke(question, questionId, DefinedParams.SeveralDays, id, answerId)
+            callback?.invoke(question, questionId, DefinedParams.SeveralDays, baseId, answerId)
         }
         holder.binding.btnNearlyEveryDay.setOnClickListener {
             model.selectedOption = DefinedParams.NearlyEveryDay
             notifyItemChanged(position)
             val answerId = it?.tag?.toString() ?: ""
-            callback?.invoke(question, questionId, DefinedParams.NearlyEveryDay, id, answerId)
+            callback?.invoke(question, questionId, DefinedParams.NearlyEveryDay, baseId, answerId)
+        }
+    }
+
+    private fun markSelection(
+        holder: MentalHealthViewHolder,
+        selectedAnswerName: String
+    ) {
+        when (selectedAnswerName.lowercase()) {
+            DefinedParams.NotAtAll.lowercase() -> {
+                holder.binding.btnNotAtAll.isSelected = true
+            }
+            DefinedParams.SeveralDays.lowercase() -> {
+                holder.binding.btnSeveralDays.isSelected = true
+            }
+            DefinedParams.MoreThanHalfADay.lowercase() -> {
+                holder.binding.btnMoreThanHalfDay.isSelected = true
+            }
+            DefinedParams.NearlyEveryDay.lowercase() -> {
+                holder.binding.btnNearlyEveryDay.isSelected = true
+            }
         }
     }
 
     private fun setOptionsTagId(
         holder: MentalHealthViewHolder,
-        model: MentalHealthOption
+        model: MentalHealthOption,
+        question: String,
+        questionId: String? = null
     ) {
+        var answerMap: Map<*,*>? = null
         if (model.map.containsKey(UIConstants.OptionsList) && model.map[UIConstants.OptionsList] is List<*>) {
             val optionsList =
                 model.map[UIConstants.OptionsList] as List<*>//as List<Map<String,Any>>
@@ -100,11 +124,48 @@ class MentalHealthAdapter(
                                         holder.binding.btnNearlyEveryDay.tag = id
                                     }
                                 }
+                                if (answerMap == null && editList?.size ?: 0 > 0) {
+                                    editList?.forEach edit@{ editMap ->
+                                        if (editMap.containsKey(DefinedParams.Question_Id)
+                                            && editMap.containsKey(DefinedParams.Answer_Id)
+                                            && (editMap[DefinedParams.Question_Id] as String?) == questionId
+                                            && (editMap[DefinedParams.Answer_Id] as String?) == id
+                                        ) {
+                                            answerMap = editMap
+                                            model.selectedOption = getAnswerName(name)
+                                            markSelection(holder, name)
+                                            callback?.invoke(question, questionId ?: "", model.selectedOption!!, baseId, id)
+                                            return@edit
+                                        }
+                                    }
+                                }
+
+                                answerMap?.let {
+                                    editList?.remove(it)
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+    }
+
+    private fun getAnswerName(name: String): String {
+        return when (name.lowercase()) {
+            DefinedParams.NotAtAll.lowercase() -> {
+                DefinedParams.NotAtAll
+            }
+            DefinedParams.SeveralDays.lowercase() -> {
+                DefinedParams.SeveralDays
+            }
+            DefinedParams.MoreThanHalfADay.lowercase() -> {
+                DefinedParams.MoreThanHalfADay
+            }
+            DefinedParams.NearlyEveryDay.lowercase() -> {
+                DefinedParams.NearlyEveryDay
+            }
+            else -> ""
         }
     }
 

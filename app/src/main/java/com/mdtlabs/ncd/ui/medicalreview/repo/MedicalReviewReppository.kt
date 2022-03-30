@@ -5,6 +5,7 @@ import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
 import com.mdtlabs.ncd.data.model.initialEncounterRequest
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.network.ApiHelper
+import okhttp3.RequestBody
 import javax.inject.Inject
 
 class MedicalReviewReppository @Inject constructor(
@@ -24,7 +25,10 @@ class MedicalReviewReppository @Inject constructor(
     suspend fun createContinuousMedicalReview(request: CreateContinuousMedicalRequest) =
         apiHelper.createContinuousMedicalReview(request)
 
-    suspend fun getCurrentMedicationList(type:String) = roomHelper.getCurrentMedicationList(type)
+    suspend fun getCurrentMedicationList(type: String) = roomHelper.getCurrentMedicationList(type)
     suspend fun getDiagnosis() = roomHelper.getDiagnosis()
-    suspend fun createPatientVisit(request: MedicalReviewBaseRequest) = apiHelper.createPatientVisit(request)
+    suspend fun createPatientVisit(request: MedicalReviewBaseRequest) =
+        apiHelper.createPatientVisit(request)
+    suspend fun postMedicalReviewSignature(token:String,body: RequestBody) =
+        apiHelper.postMedicalReviewSignature(token,body)
 }

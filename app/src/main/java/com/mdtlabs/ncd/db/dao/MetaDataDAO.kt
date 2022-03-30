@@ -190,4 +190,8 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM diagnosis")
     suspend fun getDiagnosis(): List<DiagnosisEntity>
+
+    @Query("DELETE FROM MentalHealthEntity")
+    suspend fun deleteMHList()
+
 }

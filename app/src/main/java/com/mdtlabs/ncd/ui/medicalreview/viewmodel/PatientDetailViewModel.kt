@@ -16,6 +16,7 @@ import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import retrofit2.Response
 import java.lang.reflect.Type
 import javax.inject.Inject
 
@@ -31,15 +32,23 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     var selectedLabTest: LabTestSearchResponse? = null
     val medicationSearchResponse = MutableLiveData<Resource<MedicationSearchRespModel>>()
     var selectedMedication: MedicationSearchRespModel.MedicationData? = null
+    val medicalReviewSummaryResponse = MutableLiveData<Resource<SummaryResponse>>()
 
+    var allowDismiss : Boolean = true
     var patientTrackId : String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var patientPregnancyDetailResponse = MutableLiveData<Resource<PregnancyCreateRequest>>()
     val confirmDiagnosisRequestData = ConfirmDiagnosesRequest()
     val confirmDiagnosisRequest = MutableLiveData<Resource<HashMap<String, Any>>>()
-    fun getPatientDetails()
-    {
+    var topCardShow = true
+    var showMentalHealthCard = false
+
+    var isMentalHealthEdit = MutableLiveData<Boolean>()
+    var mentalHealthDetails = MutableLiveData<Resource<HashMap<String, Any>>>()
+
+    fun getPatientDetails() {
         patientId?.let {
             val request = PatientDetailsModel(it)
             viewModelScope.launch(Dispatchers.IO) {
@@ -96,34 +105,40 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
         }
     }
 
-    fun fetchMentalHealthQuestions(id: String, type: String)
-    {
-        viewModelScope.launch (Dispatchers.IO) {
+    fun fetchMentalHealthQuestions(id: String, type: String) {
+        viewModelScope.launch(Dispatchers.IO) {
             mentalHealthQuestions.postLoading()
             try {
                 val questions = medicalReviewRepo.getMHQuestionsByType(type = type)
-                mentalHealthQuestions.postSuccess(LocalSpinnerResponse(tag = id, response = questions))
-            }
-            catch (e: Exception)
-            {
+                mentalHealthQuestions.postSuccess(
+                    LocalSpinnerResponse(
+                        tag = id,
+                        response = questions
+                    )
+                )
+            } catch (e: Exception) {
                 mentalHealthQuestions.postError()
             }
         }
     }
 
-    fun createMentalHealth(request: HashMap<String, Any>)
-    {
-        viewModelScope.launch (Dispatchers.IO) {
+    fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
             mentalHealthCreateResponse.postLoading()
             try {
-                val response = medicalReviewRepo.createMentalHealth(request)
-                if(response.isSuccessful)
+                val response : Response<HashMap<String, Any>>
+                if(isUpdate)
+                    response = medicalReviewRepo.updateMentalHealth(request)
+                else
+                    response = medicalReviewRepo.createMentalHealth(request)
+                if (response.isSuccessful)
+                {
+                    isMentalHealthEdit.postValue(true)
                     mentalHealthCreateResponse.postSuccess(response.body())
+                }
                 else
                     mentalHealthCreateResponse.postError()
-            }
-            catch (e: Exception)
-            {
+            } catch (e: Exception) {
                 mentalHealthCreateResponse.postValue(Resource(ResourceState.ERROR))
             }
         }
@@ -169,7 +184,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
 
 
     fun createPregnancy(request: HashMap<String, Any>) {
-        viewModelScope.launch (Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
             pregnancyCreateResponse.postLoading()
             try {
                 val gson = Gson()
@@ -177,28 +192,80 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
                 val type: Type = object : TypeToken<PregnancyCreateRequest>() {}.type
                 val pregnancyCreateRequest = gson.fromJson<PregnancyCreateRequest>(json, type)
                 val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
-                if(response.isSuccessful)
+                if (response.isSuccessful)
                     pregnancyCreateResponse.postSuccess(response.body())
                 else
                     pregnancyCreateResponse.postError()
-            }
-            catch (e: Exception) {
+            } catch (e: Exception) {
                 e.printStackTrace()
                 pregnancyCreateResponse.postValue(Resource(ResourceState.ERROR))
             }
         }
     }
 
-    fun confirmDiagnosis(request: ConfirmDiagnosesRequest) {
-        confirmDiagnosisRequest.postLoading()
+    fun getPatientPregnancyDetails(request: PatientPregnancyModel) {
         viewModelScope.launch(Dispatchers.IO) {
-            val response = medicalReviewRepo.confirmDiagnosis(request)
-            if (response.isSuccessful) {
-                confirmDiagnosisRequest.postSuccess(response.body())
-            } else {
-                confirmDiagnosisRequest.postError()
+            patientPregnancyDetailResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientPregnancyDetails(request)
+                if (response.isSuccessful)
+                    patientPregnancyDetailResponse.postSuccess(response.body())
+                else
+                    patientPregnancyDetailResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
 
+    fun confirmDiagnosis(request: ConfirmDiagnosesRequest) {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                confirmDiagnosisRequest.postLoading()
+                val response = medicalReviewRepo.confirmDiagnosis(request)
+                if (response.isSuccessful) {
+                    confirmDiagnosisRequest.postSuccess(response.body())
+                } else {
+                    confirmDiagnosisRequest.postError()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            confirmDiagnosisRequest.postError()
+        }
+    }
+
+    fun getMentalHealthDetails(request: HashMap<String, Any>)
+    {
+        viewModelScope.launch(Dispatchers.IO) {
+            mentalHealthDetails.postLoading()
+            try {
+                val response = medicalReviewRepo.getMentalHealthDetails(request)
+                if (response.isSuccessful) {
+                    mentalHealthDetails.postSuccess(response.body())
+                } else {
+                    mentalHealthDetails.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                mentalHealthDetails.postError()
+            }
+        }
+    }
+    fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                medicalReviewSummaryResponse.postLoading()
+                val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
+                if (response.isSuccessful) {
+                    medicalReviewSummaryResponse.postSuccess(response.body())
+                } else {
+                    medicalReviewSummaryResponse.postError()
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            medicalReviewSummaryResponse.postError()
+        }
+    }
 }

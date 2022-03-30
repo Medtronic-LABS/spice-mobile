@@ -7,11 +7,9 @@ import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
+import okhttp3.RequestBody
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import retrofit2.http.*
 
 interface ApiService {
 
@@ -27,7 +25,7 @@ interface ApiService {
     @GET("/{workflow}")
     suspend fun getDynamicForms(@Path("workflow") workFlow: String): Response<FormResponseRootModel>
 
-    @POST("user/forgot-password")
+    @POST("/user/forgot-password")
     suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 
     @GET("/riskAlgorithm")
@@ -51,38 +49,38 @@ interface ApiService {
     @POST("/logout")
     suspend fun userLogout(): Response<LogoutResponse>
 
-    @POST("patient/search")
+    @POST("/patient/search")
     suspend fun searchPatient(@Body request: SearchRequest): Response<SearchResponse>
 
-    @POST("assessment/create")
+    @POST("/assessment/create")
     suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<AssessmentPatientResponse>
 
-    @POST("patient/details")
+    @POST("/patient/details")
     suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<PatientDetailsModel>
 
-    @POST("patient/list")
+    @POST("/patient/list")
     suspend fun patientList(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
 
     @POST("/get-medical-review-static-data")
     suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
 
-    @POST("patient-bplog/list")
+    @POST("/patient-bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<BPLogListResponse>
 
-    @POST("patient-bplog/create")
+    @POST("/patient-bplog/create")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
 
-    @POST("initial-medical-review/create")
+    @POST("/initial-medical-review/create")
     suspend fun createFirstMedicalReview(@Body request: initialEncounterRequest): Response<initialEncounterResponse>
 
-    @POST("medical-review/create")
+    @POST("/medical-review/create")
     suspend fun createContinuousMedicalReview(@Body request: CreateContinuousMedicalRequest): Response<initialEncounterResponse>
 
 
-    @POST("patient-glucoselog/list")
+    @POST("/patient-glucoselog/list")
     suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
 
-    @POST("glucoselog/create")
+    @POST("/glucoselog/create")
     suspend fun createBloodGlucoseBPLog(@Body request: JsonObject): Response<BPLogModel>
 
     @POST("/patient/mental-health/create")
@@ -103,18 +101,40 @@ interface ApiService {
     @POST("/patient/pregnancy-details/create")
     suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
 
+    @POST("/patient/pregnancy-details")
+    suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<PregnancyCreateRequest>
+
     @POST("/medical-review/list")
     suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
 
-    @POST("prescription-history/list")
+    @POST("/prescription-history/list")
     suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
 
     @POST("/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
+
     @POST("/patient/lifestyle/details")
     suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse>
 
-
     @POST("/patient-visit/create")
-    suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest):Response<PatientVisit>
+    suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest): Response<PatientVisit>
+
+    @POST("/medical-review/summary")
+    suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<SummaryResponse>
+
+    @POST("/medical-review/update")
+    suspend fun postMedicalReviewSignature(
+        @Header("Authorization") token: String,
+        @Body body: RequestBody
+    ): Response<Map<String, Any>>
+
+    @POST("/update-tenant")
+    suspend fun switchOrganization(@Body request: SwitchOrganizationRequest): Response<Map<String, Any>>
+
+    @POST("/mental-health/details")
+    suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient/mental-health/update")
+    suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
 }

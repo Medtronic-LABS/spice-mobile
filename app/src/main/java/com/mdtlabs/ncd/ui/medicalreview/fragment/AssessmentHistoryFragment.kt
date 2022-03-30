@@ -102,9 +102,9 @@ class AssessmentHistoryFragment : BaseFragment() {
 
     private fun loadBGValues(latestGlucoseLog: BloodGlucose?) {
         latestGlucoseLog?.apply {
-            if (glucose_date_time != null) {
+            if (created_at != null) {
                 binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                    glucose_date_time,
+                    created_at,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )

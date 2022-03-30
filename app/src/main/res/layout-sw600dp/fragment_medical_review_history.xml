@@ -70,6 +70,19 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/viewCardBG" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvEmptyInformation"
+                style="@style/TextStyle_Regular_16_NoBG"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/_20sdp"
+                android:text="@string/no_record_found"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/viewCardBG" />
+
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/cardMedicalReviewHistory"

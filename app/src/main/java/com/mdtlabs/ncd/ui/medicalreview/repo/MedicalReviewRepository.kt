@@ -27,9 +27,13 @@ class MedicalReviewRepository @Inject constructor(
         apiHelper.getPatientLabTestHistory(request)
     suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel) = apiHelper.searchMedication(medicationSearchReqModel)
     suspend fun createPregnancy(request: PregnancyCreateRequest) = apiHelper.createPregnancy(request)
+    suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel) = apiHelper.getPatientPregnancyDetails(request)
 
     suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientMedicalReviewHistoryList(request)
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientPrescriptionHistoryList(request)
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest) = apiHelper.confirmDiagnosis(request)
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) = apiHelper.getPatientLifeStyleDetails(requestPatient)
+    suspend fun getMentalHealthDetails(request: HashMap<String, Any>) = apiHelper.getMentalHealthDetails(request)
+    suspend fun updateMentalHealth(request: HashMap<String, Any>) = apiHelper.updateMentalHealth(request)
+    suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) = apiHelper.getPatientMedicalReviewSummary(request)
 }

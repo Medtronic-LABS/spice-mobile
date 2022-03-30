@@ -20,7 +20,7 @@ import com.mdtlabs.ncd.ui.customviews.DividerNCDItemDecoration
 import com.mdtlabs.ncd.ui.medicalreview.AssessmentReadingActivity
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class BPDialog: DialogFragment(), View.OnClickListener {
+class BPDialog : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: DialogBloodPressureBinding
     private val viewModel: PatientDetailViewModel by activityViewModels()
@@ -54,14 +54,14 @@ class BPDialog: DialogFragment(), View.OnClickListener {
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
 
     private fun initializeView() {
         binding.ivClose.setOnClickListener(this)
-        binding.listLayout.btnAddNew.setOnClickListener(this)
+        binding.btnAddNew.setOnClickListener(this)
     }
 
     private fun attachListeners() {
@@ -121,19 +121,19 @@ class BPDialog: DialogFragment(), View.OnClickListener {
     }
 
     private fun showLoading() {
-        binding.loadingProgress.visibility = View.VISIBLE
+       binding.loadingProgress.visibility = View.VISIBLE
     }
 
     private fun hideLoading() {
-        binding.loadingProgress.visibility = View.GONE
+       binding.loadingProgress.visibility = View.GONE
     }
 
     private fun setAdapter(listOfBPResponse: ArrayList<BPResponse>) {
-        binding.listLayout.rvBPList.layoutManager = LinearLayoutManager(binding.root.context)
-        binding.listLayout.rvBPList.addItemDecoration(
+        binding.rvBPList.layoutManager = LinearLayoutManager(binding.root.context)
+        binding.rvBPList.addItemDecoration(
             DividerNCDItemDecoration(activity, R.drawable.divider)
         )
-        binding.listLayout.rvBPList.adapter = BPAdapter(requireContext(), listOfBPResponse)
+        binding.rvBPList.adapter = BPAdapter(requireContext(), listOfBPResponse)
     }
 
     private fun showAddNewBPView() {

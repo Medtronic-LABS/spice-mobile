@@ -100,17 +100,18 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     private fun loadReviewData(data: PatientMedicalReviewHistoryResponse?, updateDate: Boolean) {
         data?.apply {
             if (data.patientMedicalReview.isNotEmpty()) {
+                binding.tvEmptyInformation.visibility = View.GONE
                 binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                    data.patientMedicalReview[0].reviewed_at,
+                    data.patientMedicalReview[data.patientMedicalReview.size -1].reviewed_at,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
-                binding.tvComplaints.text = getListAsText(data.patientMedicalReview[0].complaints)
+                binding.tvComplaints.text = getListAsText(data.patientMedicalReview[data.patientMedicalReview.size -1].complaints)
                 binding.tvExaminations.text =
-                    getListAsText(data.patientMedicalReview[0].physical_exams)
-                binding.tvNotes.text = data.patientMedicalReview[0].clinical_note
+                    getListAsText(data.patientMedicalReview[data.patientMedicalReview.size -1].physical_exams)
+                binding.tvNotes.text = data.patientMedicalReview[data.patientMedicalReview.size -1].clinical_note
                 viewModel.SelectedPatientMedicalReviewId =
-                    patientMedicalReview[0].patient_visit_id._id
+                    patientMedicalReview[data.patientMedicalReview.size -1].patient_visit_id
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {
@@ -130,8 +131,12 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 }
 
             } else {
-
+                binding.tvEmptyInformation.visibility = View.VISIBLE
+                binding.cardMedicalReviewHistory.visibility = View.GONE
             }
+        } ?: kotlin.run {
+            binding.tvEmptyInformation.visibility = View.VISIBLE
+            binding.cardMedicalReviewHistory.visibility = View.GONE
         }
     }
 

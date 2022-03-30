@@ -12,12 +12,16 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.ViewUtil
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
+import com.mdtlabs.ncd.data.model.PatientPregnancyModel
+import com.mdtlabs.ncd.data.model.PregnancyCreateRequest
 import com.mdtlabs.ncd.databinding.FragmentPregnantDetailsDialogBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.medicalreview.PregnancySubmitListener
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
+class PregnantDetailsDialogFragment(private val pregnancySubmitListener: PregnancySubmitListener) :
+    DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentPregnantDetailsDialogBinding
     private val viewModel: PatientDetailViewModel by activityViewModels()
@@ -26,9 +30,6 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
 
     companion object {
         const val TAG = "PregnantDetails"
-        fun newInstance(): PregnantDetailsDialogFragment {
-            return PregnantDetailsDialogFragment()
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +55,20 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
         binding.tvPatientOnTreatmentTitle.markMandatory()
         attachListeners()
         setListeners()
+        apiCalls()
+    }
+
+    private fun apiCalls() {
+        val tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId
+        val patientPregnancyId: String? =
+            viewModel.pregnancyCreateResponse.value?.data?.get(DefinedParams.Primary_Id)?.toString()
+        viewModel.getPatientPregnancyDetails(
+            PatientPregnancyModel(
+                patientDetails?._id,
+                tenantId,
+                patientPregnancyId
+            )
+        )
     }
 
     override fun onStart() {
@@ -83,6 +98,7 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
                     yearMonthDate.first,
                     yearMonthDate.second,
                     yearMonthDate.third
+
                 )
             }
 
@@ -93,7 +109,8 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
                     binding.etEstimatedDelivery,
                     yearMonthDate.first,
                     yearMonthDate.second,
-                    yearMonthDate.third
+                    yearMonthDate.third,
+                    disableFutureDate = false
                 )
             }
             R.id.etTimeOfDiagnosis -> {
@@ -110,7 +127,22 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
     }
 
     private fun attachListeners() {
-
+        viewModel.patientPregnancyDetailResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
+                        .show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    populateData(resourceState.data)
+                }
+            }
+        }
         viewModel.pregnancyCreateResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -124,18 +156,72 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { response ->
-                        dismiss()
+                        if (viewModel.allowDismiss) {
+                            pregnancySubmitListener.onSubmit(true)
+                            dismiss()
+                        }
                     }
                 }
             }
         }
 
-        viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.SUCCESS -> {
-                    resourceState.data?.let {
-                        patientDetails = it
+        viewModel.patientDetailsResponse.value?.data?.let {
+            patientDetails = it
+        }
+    }
+
+    private fun populateData(data: PregnancyCreateRequest?) {
+        data?.let {
+            binding.apply {
+                it.gravida?.let { gravida ->
+                    etGravida.setText(gravida.toString())
+                }
+                it.parity?.let { parity ->
+                    etParity.setText(parity.toString())
+                }
+                it.temperature?.let { temperature ->
+                    etTemperature.setText(temperature.toString())
+                }
+                it.pregnancy_fetuses_number?.let { pregnancy_fetuses_number ->
+                    etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
+                }
+                it.gestational_age?.let { gestational_age ->
+                    etGestationalAge.setText(gestational_age.toString())
+                }
+                it.diagnosis_time?.let { diagnosis_time ->
+                    etTimeOfDiagnosis.text = DateUtils.convertDateTimeToDate(
+                        diagnosis_time,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy
+                    )
+                }
+                it.last_menstrual_period_date?.let { last_menstrual_period_date ->
+                    etLastMensturalDate.text = DateUtils.convertDateTimeToDate(
+                        last_menstrual_period_date,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy
+                    )
+                }
+                it.estimated_delivery_date?.let { estimated_delivery_date ->
+                    etEstimatedDelivery.text = DateUtils.convertDateTimeToDate(
+                        estimated_delivery_date,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy
+                    )
+                }
+                it.diagnosis?.let { diagnosis ->
+                    when (diagnosis) {
+                        getString(R.string.none) -> rbNone.isChecked = true
+                        getString(R.string.eclampsia) -> rbEclampsia.isChecked = true
+                        getString(R.string.pre_eclampsia) -> rbPreEclampsia.isChecked = true
+                        getString(R.string.gestational_diabetes) -> rbGestationalDiabetes.isChecked =
+                            true
                     }
+                }
+                it.is_on_treatment?.let { is_on_treatment ->
+                    val isUnderTreatment = is_on_treatment.equals("true", true)
+                    rbYes.isChecked = isUnderTreatment
+                    rbNo.isChecked = !isUnderTreatment
                 }
             }
         }
@@ -146,24 +232,29 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
         binding.etEstimatedDelivery.setOnClickListener(this)
         binding.etTimeOfDiagnosis.setOnClickListener(this)
         binding.rgDiagnosis.setOnCheckedChangeListener { radionGroup, buttonID ->
-            when(buttonID) {
+            when (buttonID) {
                 R.id.rbNone -> {
                     showTreatmentDetails(false)
-                    resultHashMap[DefinedParams.diagnosis] = requireContext().getString(R.string.none)
+                    resultHashMap[DefinedParams.diagnosis] =
+                        requireContext().getString(R.string.none)
                     resultHashMap.remove(DefinedParams.is_on_treatment)
-                } else -> {
+                }
+                else -> {
                     showTreatmentDetails(true)
-                    when(buttonID) {
+                    when (buttonID) {
                         R.id.rbEclampsia -> {
-                            resultHashMap[DefinedParams.diagnosis] = requireContext().getString(R.string.eclampsia)
+                            resultHashMap[DefinedParams.diagnosis] =
+                                requireContext().getString(R.string.eclampsia)
                             resultHashMap.remove(DefinedParams.is_on_treatment)
                         }
                         R.id.rbPreEclampsia -> {
-                            resultHashMap[DefinedParams.diagnosis] = requireContext().getString(R.string.pre_eclampsia)
+                            resultHashMap[DefinedParams.diagnosis] =
+                                requireContext().getString(R.string.pre_eclampsia)
                             resultHashMap.remove(DefinedParams.is_on_treatment)
                         }
                         R.id.rbGestationalDiabetes -> {
-                            resultHashMap[DefinedParams.diagnosis] = requireContext().getString(R.string.gestational_diabetes)
+                            resultHashMap[DefinedParams.diagnosis] =
+                                requireContext().getString(R.string.gestational_diabetes)
                             resultHashMap.remove(DefinedParams.is_on_treatment)
                         }
                     }
@@ -171,11 +262,12 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
             }
         }
         binding.rgPatientOnTreatment.setOnCheckedChangeListener { radionGroup, buttonID ->
-            when(buttonID) {
+            when (buttonID) {
                 R.id.rbNo -> {
                     resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.No
                     showDiagnosisDetails(false)
-                } R.id.rbYes -> {
+                }
+                R.id.rbYes -> {
                     resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.Yes
                     showDiagnosisDetails(true)
                 }
@@ -190,11 +282,12 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
         editView: AppCompatTextView,
         year: Int? = null,
         month: Int? = null,
-        date: Int? = null
+        date: Int? = null,
+        disableFutureDate: Boolean = true
     ) {
         ViewUtil.showDatePicker(
             context = requireContext(),
-            disableFutureDate = true,
+            disableFutureDate = disableFutureDate,
             year = year, month = month, date = date
         ) { _, mYear, mMonth, mDayOfMonth ->
             val stringDate = "$mDayOfMonth-$mMonth-$mYear"
@@ -254,18 +347,26 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
             }
             val lastMenstrualDate = binding.etLastMensturalDate.text.toString()
             if (lastMenstrualDate.isNotEmpty()) {
-                resultHashMap[DefinedParams.last_menstrual_period_date] = DateUtils.convertDateTimeToDate(lastMenstrualDate,
-                    DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                resultHashMap[DefinedParams.last_menstrual_period_date] =
+                    DateUtils.convertDateTimeToDate(
+                        lastMenstrualDate,
+                        DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                    )
             }
             val estimatedDelivery = binding.etEstimatedDelivery.text.toString()
             if (estimatedDelivery.isNotEmpty()) {
-                resultHashMap[DefinedParams.estimated_delivery_date] = DateUtils.convertDateTimeToDate(estimatedDelivery,
-                    DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                resultHashMap[DefinedParams.estimated_delivery_date] =
+                    DateUtils.convertDateTimeToDate(
+                        estimatedDelivery,
+                        DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                    )
             }
             val timeOfDiagnosis = binding.etTimeOfDiagnosis.text.toString()
             if (timeOfDiagnosis.isNotEmpty()) {
-                resultHashMap[DefinedParams.diagnosis_time] = DateUtils.convertDateTimeToDate(timeOfDiagnosis,
-                    DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_MMyyyy)
+                resultHashMap[DefinedParams.diagnosis_time] = DateUtils.convertDateTimeToDate(
+                    timeOfDiagnosis,
+                    DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                )
             }
             patientDetails?.let { patientDetails ->
                 resultHashMap[DefinedParams.patient_track_id] = patientDetails._id
@@ -273,7 +374,11 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
                     resultHashMap[DefinedParams.TenantId] = siteEntity.tenantId
                 }
             }
-             viewModel.createPregnancy(resultHashMap)
+            viewModel.patientPregnancyDetailResponse.value?.data?.let {
+                resultHashMap[DefinedParams.patient_pregnancy_id] = it._id.toString()
+            }
+            viewModel.allowDismiss = true
+            viewModel.createPregnancy(resultHashMap)
         }
     }
 
@@ -283,13 +388,15 @@ class PregnantDetailsDialogFragment : DialogFragment(), View.OnClickListener {
         binding.tvErrorPatientOnTreatment.visibility = View.GONE
         if (resultHashMap.isNullOrEmpty()) {
             binding.tvErrorDiagnosis.visibility = View.VISIBLE
-            binding.tvErrorDiagnosis.text = requireContext().getString(R.string.default_user_input_error)
+            binding.tvErrorDiagnosis.text =
+                requireContext().getString(R.string.default_user_input_error)
             isValidInput = false
         } else {
             val diagnosis = resultHashMap[DefinedParams.diagnosis] as String
             if (diagnosis != requireContext().getString(R.string.none)) {
                 if (!resultHashMap.containsKey(DefinedParams.is_on_treatment)) {
-                    binding.tvErrorPatientOnTreatment.text = requireContext().getString(R.string.default_user_input_error)
+                    binding.tvErrorPatientOnTreatment.text =
+                        requireContext().getString(R.string.default_user_input_error)
                     binding.tvErrorPatientOnTreatment.visibility = View.VISIBLE
                     isValidInput = false
                 }
