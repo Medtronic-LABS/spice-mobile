@@ -213,4 +213,8 @@ object DefinedParams {
 
     val SIGN_SUFFIX = "_signature"
     val SIGN_DIR = "sign"
+
+    const val span_count_1 = 1
+    const val span_count_2 = 2
+    const val span_count_3 = 3
 }

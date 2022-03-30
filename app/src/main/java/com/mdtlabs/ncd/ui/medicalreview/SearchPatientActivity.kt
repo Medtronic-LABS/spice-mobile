@@ -26,14 +26,14 @@ import com.mdtlabs.ncd.ui.enrollment.viewmodel.PatientListViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelectionListener {
+open class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelectionListener {
 
     private val spContext: Context = this
 
     lateinit var binding: ActivitySearchPatientBinding
 
-    private val patientListViewModel: PatientListViewModel by viewModels()
-    private val assessmentViewModel: AssessmentViewModel by viewModels()
+    open val patientListViewModel: PatientListViewModel by viewModels()
+    open val assessmentViewModel: AssessmentViewModel by viewModels()
 
     private lateinit var patientsListAdapter: PatientsListAdapter
 
@@ -44,30 +44,44 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         binding = ActivitySearchPatientBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.search_patient))
         initViews()
+        setListener()
+        setPatientListAdapter()
         if (assessmentViewModel.isMyPatientMedicalReview) {
             fetchPatientsList()
         }
         setObserver()
     }
 
+    override fun onResume() {
+        super.onResume()
 
-    private fun initViews() {
+        if (!binding.etPatientSearch.text.isNullOrEmpty())
+            assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(),true)
+    }
+
+    open fun initViews() {
 
         assessmentViewModel.isMyPatientMedicalReview =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
-        binding.btnSearch.setOnClickListener(this)
 
-        //Patient list adapter
+        val tabletSize = resources.getBoolean(R.bool.isLargeTablet)
+        if (tabletSize) {
+            patientListViewModel.spanCount = DefinedParams.span_count_3
+        } else {
+            patientListViewModel.spanCount = DefinedParams.span_count_1
+        }
+    }
+
+    private fun setListener() {
+        binding.btnSearch.setOnClickListener(this)
+    }
+
+    //Patient list adapter
+    private fun setPatientListAdapter() {
         patientsListAdapter = PatientsListAdapter(this)
         binding.rvPatientsList.apply {
-            val tabletSize = resources.getBoolean(R.bool.isLargeTablet)
-            if (tabletSize) {
-                layoutManager = GridLayoutManager(this@SearchPatientActivity, 3)
-                adapter = patientsListAdapter
-            } else {
-                layoutManager = GridLayoutManager(this@SearchPatientActivity, 1)
-                adapter = patientsListAdapter
-            }
+            layoutManager = GridLayoutManager(this@SearchPatientActivity, patientListViewModel.spanCount)
+            adapter = patientsListAdapter
         }
     }
 
@@ -115,7 +129,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
                 ResourceState.SUCCESS -> {
                     binding.pbSearchPatient.visibility = View.GONE
                     resourceState.data?.let { patientDetails ->
-                        startMedicalReviewActivity(patientDetails)
+                        startNewReviewActivity(patientDetails)
                     }
                 }
             }
@@ -200,7 +214,7 @@ class SearchPatientActivity : BaseActivity(), View.OnClickListener, PatientSelec
         }
     }
 
-    private fun startMedicalReviewActivity(details: PatientDetails) {
+    open fun startNewReviewActivity(details: PatientDetails) {
         if (details.isInitialReview) {
             val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)

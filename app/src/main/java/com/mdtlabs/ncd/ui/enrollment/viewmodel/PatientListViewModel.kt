@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.data.enrollment.LIST_LIMIT
 import com.mdtlabs.ncd.data.enrollment.PatientListDataSource
 import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
 import com.mdtlabs.ncd.data.model.PatientDetails
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.medicalreview.GetPatientsCount
@@ -29,6 +30,7 @@ class PatientListViewModel @Inject constructor(
 ) : ViewModel(),
     GetPatientsCount {
 
+    var spanCount: Int = DefinedParams.span_count_1
     var totalPatientCount = MutableLiveData<String>()
     val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
 
