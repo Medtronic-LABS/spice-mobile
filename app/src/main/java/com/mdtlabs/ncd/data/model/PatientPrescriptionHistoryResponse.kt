@@ -10,6 +10,10 @@ data class PatientPrescription(
     val dosage: String,
     val unit: String,
     val frequency: String,
-    val patient_visit_id: PatientVisit,
-    val prescribed_at: String
+    val patient_visit_id: String,
+    val prescribed_at: String,
+    val prescribed_since: String,
+    val form: String,
+    val days_prescribed: Int,
+    val instruction: String,
 )

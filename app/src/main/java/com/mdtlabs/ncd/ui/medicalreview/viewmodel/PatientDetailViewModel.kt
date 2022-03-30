@@ -30,8 +30,8 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     var patientVisitId: String? = null
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
     var selectedLabTest: LabTestSearchResponse? = null
-    val medicationSearchResponse = MutableLiveData<Resource<MedicationSearchRespModel>>()
-    var selectedMedication: MedicationSearchRespModel.MedicationData? = null
+    val medicationSearchResponse = MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()
+    var selectedMedication: PrescriptionModel? = null
     val medicalReviewSummaryResponse = MutableLiveData<Resource<SummaryResponse>>()
 
     var allowDismiss : Boolean = true

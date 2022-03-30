@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.data.enrollment.LIST_LIMIT
 import com.mdtlabs.ncd.data.enrollment.PatientListDataSource
 import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
 import com.mdtlabs.ncd.data.model.PatientDetails
+import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.network.resource.Resource

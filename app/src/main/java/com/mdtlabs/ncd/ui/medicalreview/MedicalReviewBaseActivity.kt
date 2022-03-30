@@ -101,7 +101,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
      * attach listener to view
      */
     private fun setListeners() {
-//        binding.ivPrescription.setOnClickListener(this)
+        binding.ivPrescription.setOnClickListener(this)
 //        binding.ivInvestigation.setOnClickListener(this)
 //        binding.ivTreatmentPlan.setOnClickListener(this)
         binding.btnNext.setOnClickListener(this)
@@ -114,12 +114,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.ivPrescription.id -> {
-                startActivity(
-                    Intent(
-                        this,
-                        PrescriptionActivity::class.java
-                    )
-                )
+                val intent = Intent(this, PrescriptionActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, patientViewModel.patientId)
+                intent.putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
+                startActivity(intent)
             }
             binding.ivInvestigation.id, binding.tvInvestigation.id -> {
                 startActivity(

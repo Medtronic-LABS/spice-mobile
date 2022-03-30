@@ -8,7 +8,9 @@
         android:id="@+id/tvTitle"
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
-        android:padding="@dimen/_10sdp"
+        android:textColor="@color/navy_blue"
+        android:padding="@dimen/_12sdp"
+        android:textSize="@dimen/_14ssp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -16,7 +18,7 @@
         android:id="@+id/vDivider"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_1sdp"
-        android:background="@color/divider_color"
+        android:background="@color/mild_gray"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTitle" />

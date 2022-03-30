@@ -15,6 +15,7 @@
     <color name="navy_blue">#001E46</color>
     <color name="navy_blue_20_alpha">#33001E46</color>
     <color name="mild_gray">#B1B3B3</color>
+    <color name="table_title">#595959</color>
     <color name="charcoal_grey">#53565A</color>
     <color name="btn_disable_grey">#B3B3B3</color>
     <color name="text_label_color">@color/charcoal_grey</color>

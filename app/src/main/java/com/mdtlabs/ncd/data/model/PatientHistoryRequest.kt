@@ -6,5 +6,6 @@ data class PatientHistoryRequest(
     val tenant_id: String,
     val limit: Int? = null,
     val skip: Int? = null,
-    var patient_visit_id: String? = null
+    var patient_visit_id: String? = null,
+    var prescription_id: String? = null
 )

@@ -1,10 +1,15 @@
 package com.mdtlabs.ncd.ui.medicalreview.repo
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.data.model.AssessmentListRequest
+import com.mdtlabs.ncd.data.model.MedicationSearchReqModel
+import com.mdtlabs.ncd.data.model.PatientDetailsModel
+import com.mdtlabs.ncd.data.model.SearchModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.MentalHealthEntity
 import com.mdtlabs.ncd.network.ApiHelper
+import okhttp3.RequestBody
 import retrofit2.Response
 import javax.inject.Inject
 
@@ -26,7 +31,7 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest) =
         apiHelper.getPatientLabTestHistory(request)
-    suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel) = apiHelper.searchMedication(medicationSearchReqModel)
+    suspend fun searchMedication(request: MedicationSearchReqModel) = apiHelper.searchMedication(request)
     suspend fun createPregnancy(request: PregnancyCreateRequest) = apiHelper.createPregnancy(request)
     suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel) = apiHelper.getPatientPregnancyDetails(request)
 
@@ -37,5 +42,9 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>) = apiHelper.getMentalHealthDetails(request)
     suspend fun updateMentalHealth(request: HashMap<String, Any>) = apiHelper.updateMentalHealth(request)
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) = apiHelper.getPatientMedicalReviewSummary(request)
+    suspend fun createPrescription(token:String, body: RequestBody) = apiHelper.createPrescription(token, body)
+    suspend fun updatePrescription(token:String, body: RequestBody) = apiHelper.updatePrescription(token, body)
+    suspend fun getPrescriptionList(request: PatientPrescriptionModel) = apiHelper.getPrescriptionList(request)
+    suspend fun removePrescription(request: PatientPrescriptionModel) = apiHelper.removePrescription(request)
     suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest) = apiHelper.getPatientFillPrescriptionList(request)
 }

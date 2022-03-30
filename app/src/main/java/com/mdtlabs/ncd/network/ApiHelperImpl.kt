@@ -119,8 +119,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientLabTestHistory(request)
     }
 
-    override suspend fun searchMedication(medicationSearchReqModel: MedicationSearchReqModel): Response<MedicationSearchRespModel> {
-        return apiService.searchMedication(medicationSearchReqModel)
+    override suspend fun searchMedication(request: MedicationSearchReqModel): Response<ArrayList<PrescriptionModel>> {
+        return apiService.searchMedication(request)
     }
 
     override suspend fun createPregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>> {
@@ -173,6 +173,28 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.updateMentalHealth(request)
+    }
+
+    override suspend fun createPrescription(
+        token: String,
+        body: RequestBody
+    ): Response<ResponseDataModel> {
+        return apiService.createPrescription(token, body)
+    }
+
+    override suspend fun updatePrescription(
+        token: String,
+        body: RequestBody
+    ): Response<ResponseDataModel> {
+        return apiService.updatePrescription(token, body)
+    }
+
+    override suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>> {
+        return apiService.getPrescriptionList(request)
+    }
+
+    override suspend fun removePrescription(request: PatientPrescriptionModel): Response<ResponseDataModel> {
+        return apiService.removePrescription(request)
     }
 
     override suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>> {

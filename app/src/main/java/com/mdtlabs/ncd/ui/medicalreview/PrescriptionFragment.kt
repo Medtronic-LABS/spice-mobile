@@ -127,7 +127,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
                 viewModel.SelectedPatientPrescription =
-                    prescription.patient_prescription[0].patient_visit_id._id
+                    prescription.patient_prescription[0].patient_visit_id
                 binding.llPresActions.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.llPresActions.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {
