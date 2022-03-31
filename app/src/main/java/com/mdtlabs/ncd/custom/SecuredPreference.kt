@@ -8,8 +8,9 @@ import androidx.security.crypto.MasterKeys
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.data.model.LoginResponse
-import com.mdtlabs.ncd.db.tables.SiteEntity
+import com.mdtlabs.ncd.data.model.WorkflowModel
 import com.mdtlabs.ncd.data.screening.SiteDetails
+import com.mdtlabs.ncd.db.tables.SiteEntity
 import java.lang.reflect.Type
 
 
@@ -432,11 +433,30 @@ object SecuredPreference {
     }
 
     fun isPHQ4Enabled(): Boolean {
-        return getBoolean(EnvironmentKey.PHQ4.name, false)
+        return getClinicalWorkflow()?.phq4 ?: false
     }
 
-    fun savePHQ4Workflow(value : Boolean) {
-        putBoolean(EnvironmentKey.PHQ4.name, value)
+    fun isPregnancyWorkFlowEnabled(): Boolean {
+        return getClinicalWorkflow()?.pregnancy ?: false
+    }
+
+    fun getClinicalWorkflow(): WorkflowModel? {
+        val data = getString(EnvironmentKey.CLINICAL_WORKFLOW.name)
+        data?.let {
+            val type: Type = object : TypeToken<WorkflowModel>() {}.type
+            val workflowModel = Gson().fromJson<WorkflowModel>(data, type)
+            return workflowModel
+        }
+        return null
+    }
+
+    fun saveClinicalWorkflow(workflowModel: WorkflowModel?) {
+        if(workflowModel != null) {
+            val model = Gson().toJson(workflowModel)
+            putString(EnvironmentKey.CLINICAL_WORKFLOW.name, model)
+        }
+        else
+            putString(EnvironmentKey.CLINICAL_WORKFLOW.name, null)
     }
 
     enum class EnvironmentKey {
@@ -452,7 +472,7 @@ object SecuredPreference {
         ISLOGGEDIN,
         DEVICE_ID,
         COUNTRY_ID,
-        PHQ4
+        CLINICAL_WORKFLOW
     }
 
 }

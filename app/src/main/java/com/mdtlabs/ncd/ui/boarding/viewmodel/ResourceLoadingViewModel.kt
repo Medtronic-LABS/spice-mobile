@@ -223,9 +223,7 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     }
                     metaDataComplete.postSuccess()
 
-                    responseBody?.clinical_workflow?.let {
-                        SecuredPreference.savePHQ4Workflow(it.phq4 ?: false)
-                    }
+                    SecuredPreference.saveClinicalWorkflow(responseBody?.clinical_workflow)
                 } else {
                     metaDataComplete.postError()
                 }

@@ -31,13 +31,15 @@ import com.mdtlabs.ncd.databinding.LayoutLifeStyleBinding
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
-import com.mdtlabs.ncd.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.mdtlabs.ncd.ui.TagListCustomView
 import com.mdtlabs.ncd.ui.medicalreview.LifeStyleCustomView
 import com.mdtlabs.ncd.ui.medicalreview.PregnancySubmitListener
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MentalHealthAssessmentDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import java.util.*
+import kotlin.collections.ArrayList
 
 class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
@@ -883,7 +885,16 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            } else {
+            }
+            else if(diagnosis.diabetes_year_of_diagnosis !=null && !isYearInLimit(diagnosis.diabetes_year_of_diagnosis))
+            {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.tvDiabetesErrorMessage
+                )
+            }
+            else {
                 if (diagnosis.diabetes_diag_controlled_type != null &&
                     diagnosis.diabetes_diag_controlled_type != DiabetesPreDiabetic
                     && diagnosis.diabetes_diagnosis == null
@@ -911,7 +922,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     getString(R.string.default_user_input_error),
                     binding.tvHypertensionErrorMessage
                 )
-            } else {
+            } else if(diagnosis.htn_year_of_diagnosis !=null && !isYearInLimit(diagnosis.htn_year_of_diagnosis))
+            {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.tvHypertensionErrorMessage
+                )
+            }
+            else {
                 hideErrorMessage(binding.tvHypertensionErrorMessage)
             }
         }
@@ -1065,11 +1084,26 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         return isValid
     }
 
+    private fun isYearInLimit(inputYr: String?): Boolean {
+        val cal = Calendar.getInstance()
+        val calYr = cal.get(Calendar.YEAR)
+        var age: Int? = null
+        patientViewModel.patientDetailsResponse.value?.data?.age?.let {
+            cal.add(Calendar.YEAR, -it.toInt())
+            age = cal.get(Calendar.YEAR)
+        }
+        inputYr?.toInt()?.let {
+            return (it <= calYr && it > (age ?: 0))
+        }
+        return false
+    }
+
     private fun loadPatientInformation(data: PatientDetailsModel?) {
         data?.apply {
             viewModel.initialEncounterRequest.patient_track_id = _id
             if (gender == DefinedParams.Female) {
-                binding.cardPregnancyHolder.visibility = View.VISIBLE
+                binding.cardPregnancyHolder.visibility =
+                    if (SecuredPreference.isPregnancyWorkFlowEnabled()) View.VISIBLE else View.GONE
                 binding.btnEditPregnancy.visibility = View.GONE
             } else {
                 binding.cardPregnancyHolder.visibility = View.GONE
