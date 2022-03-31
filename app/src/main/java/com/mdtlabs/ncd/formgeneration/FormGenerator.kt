@@ -2345,7 +2345,9 @@ class FormGenerator(
         getViewByTag(DefinedParams.Height)?.let { view ->
             height?.let { height ->
                 if (view is EditText) {
-                    view.setText(df.format(height))
+                    val formatedText = df.format(height)
+                    view.setText(formatedText)
+                    view.isEnabled = formatedText.isEmpty()
                 }
             }
         }

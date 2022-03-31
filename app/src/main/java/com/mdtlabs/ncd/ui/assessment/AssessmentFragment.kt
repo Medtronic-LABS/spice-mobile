@@ -43,7 +43,6 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
-import com.mdtlabs.ncd.ui.RoleConstant
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.DecimalFormat
 import javax.inject.Inject
@@ -92,30 +91,19 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun loadSymptomsAndCompliance() {
-        SecuredPreference.getSelectedSiteEntity()?.apply {
-            if (role != null && role!! == RoleConstant.HEALTH_COACH) {
-                binding.symptomCard.root.visibility = View.VISIBLE
-                binding.symptomCard.cardSymptomTitle.text = getString(R.string.symptoms)
-                binding.symptomCard.symptomsSpinner.tvTitle.text =
-                    getString(R.string.since_the_last_assessment_symptom_info)
-                binding.symptomCard.symptomsSpinner.tvTitle.markMandatory()
-                binding.symptomCard.symptomsSpinner.etUserInput.setOnClickListener {
-                    SymptomsChooseDialog.newInstance()
-                        .show(childFragmentManager, SymptomsChooseDialog.TAG)
-                }
-                binding.symptomCard.compliance.tvTitle.text = getString(R.string.complaince_title)
-                binding.symptomCard.compliance.tvTitle.markMandatory()
-                binding.symptomCard.compliance.rgGroup.orientation = RadioGroup.VERTICAL
-                viewModel.getMedicationParentComplianceList()
-                binding.symptomCard.otherSymptom.tvTitle.text = getString(R.string.other_symptom)
-                binding.symptomCard.otherSymptom.tvTitle.markMandatory()
-            } else {
-                binding.symptomCard.root.visibility = View.GONE
-            }
-
-        } ?: kotlin.run {
-            binding.symptomCard.root.visibility = View.GONE
+        binding.symptomCard.root.visibility = View.VISIBLE
+        binding.symptomCard.cardSymptomTitle.text = getString(R.string.symptoms)
+        binding.symptomCard.symptomsSpinner.tvTitle.text =
+            getString(R.string.since_the_last_assessment_symptom_info)
+        binding.symptomCard.symptomsSpinner.etUserInput.setOnClickListener {
+            SymptomsChooseDialog.newInstance()
+                .show(childFragmentManager, SymptomsChooseDialog.TAG)
         }
+        binding.symptomCard.compliance.tvTitle.text = getString(R.string.complaince_title)
+        binding.symptomCard.compliance.rgGroup.orientation = RadioGroup.VERTICAL
+        viewModel.getMedicationParentComplianceList()
+        binding.symptomCard.otherSymptom.tvTitle.text = getString(R.string.other_symptom)
+        binding.symptomCard.otherSymptom.tvTitle.markMandatory()
     }
 
     private fun loadRadioButtons(
@@ -357,16 +345,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
             if (validateAssessmentInput()) {
                 if (binding.symptomCard.root.visibility == View.VISIBLE) {
-                    if (validateCompliance() && validateSymptom()) {
-                        if (viewModel.complianceMap != null) {
-                            resultHashMap[DefinedParams.compliances] = viewModel.complianceMap!!
-                        }
-                        if (!viewModel.selectedSymptoms.value.isNullOrEmpty()) {
-                            resultHashMap[DefinedParams.symptoms] =
-                                getSymptomsList(viewModel.selectedSymptoms.value!!)
-                        }
-                        saveAssessmentBaseValues(resultHashMap, serverData)
-                    }
+                    validateSymptomsAndCompliance(resultHashMap, serverData)
                 } else {
                     saveAssessmentBaseValues(resultHashMap, serverData)
                 }
@@ -380,21 +359,28 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         } else {
             if (binding.symptomCard.root.visibility == View.VISIBLE) {
-                if (validateCompliance() && validateSymptom()) {
-                    if (viewModel.complianceMap != null) {
-                        resultHashMap[DefinedParams.compliances] = viewModel.complianceMap!!
-                    }
-                    if (!viewModel.selectedSymptoms.value.isNullOrEmpty()) {
-                        resultHashMap[DefinedParams.symptoms] =
-                            getSymptomsList(viewModel.selectedSymptoms.value!!)
-                    }
-                    saveAssessmentBaseValues(resultHashMap, serverData)
-                }
+                validateSymptomsAndCompliance(resultHashMap, serverData)
             } else {
                 saveAssessmentBaseValues(resultHashMap, serverData)
             }
         }
 
+    }
+
+    private fun validateSymptomsAndCompliance(
+        resultHashMap: HashMap<String, Any>,
+        serverData: List<FormLayout?>?
+    ) {
+        if (validateCompliance() && validateSymptom()) {
+            if (viewModel.complianceMap != null) {
+                resultHashMap[DefinedParams.compliances] = viewModel.complianceMap!!
+            }
+            if (!viewModel.selectedSymptoms.value.isNullOrEmpty()) {
+                resultHashMap[DefinedParams.symptoms] =
+                    getSymptomsList(viewModel.selectedSymptoms.value!!)
+            }
+            saveAssessmentBaseValues(resultHashMap, serverData)
+        }
     }
 
     private fun saveAssessmentBaseValues(
@@ -887,18 +873,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
                 }
             } else {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.symptomCard.compliance.tvErrorMessage
-                )
+                hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
             }
         } else {
-            isValidData = false
-            showErrorMessage(
-                getString(R.string.default_user_input_error),
-                binding.symptomCard.compliance.tvErrorMessage
-            )
+            hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
         }
 
         return isValidData
@@ -1010,13 +988,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         var isValidData = true
         if (viewModel.selectedSymptoms.value != null) {
             val selectedSymptom = viewModel.selectedSymptoms.value!!
-            if (selectedSymptom.isEmpty()) {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.symptomCard.symptomsSpinner.tvErrorMessage
-                )
-            } else {
+            if (!selectedSymptom.isNullOrEmpty()) {
                 val other = selectedSymptom.filter {
                     it.symptom.startsWith(
                         getString(R.string.Other),
@@ -1039,13 +1011,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 } else {
                     hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
                 }
+            } else {
+                hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
             }
         } else {
-            isValidData = false
-            showErrorMessage(
-                getString(R.string.default_user_input_error),
-                binding.symptomCard.symptomsSpinner.tvErrorMessage
-            )
+            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
         }
 
         return isValidData
