@@ -120,7 +120,8 @@ class FormGenerator(
 
     fun populateViews(
         serverData: List<FormLayout>,
-        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null,
+        enrollmentMap: HashMap<String, Double?>? = null
     ) {
         this.serverData = serverData
         this.mentalHealthEditList = mentalHealthEditList?.let {
@@ -142,6 +143,29 @@ class FormGenerator(
                 VIEW_TYPE_TIME -> createTimeView(serverViewModel)
                 VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
                 VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+            }
+        }
+
+        enrollmentMap?.let {
+            val df = DecimalFormat("###.#")
+            getViewByTag(DefinedParams.Height)?.let { view ->
+                enrollmentMap[DefinedParams.Height]?.let { height ->
+                    if (view is EditText) {
+                        val value = df.format(height)
+                        if(!value.isNullOrEmpty())
+                        {
+                            view.setText(value)
+                            view.isEnabled = false
+                        }
+                    }
+                }
+            }
+            getViewByTag(DefinedParams.Weight)?.let { view ->
+                enrollmentMap[DefinedParams.Weight]?.let { weight ->
+                    if (view is EditText) {
+                        view.setText(df.format(weight))
+                    }
+                }
             }
         }
     }

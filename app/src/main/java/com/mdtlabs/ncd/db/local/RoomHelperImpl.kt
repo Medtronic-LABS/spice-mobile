@@ -222,12 +222,12 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.insertProgram(programEntity)
     }
 
-    override suspend fun getProgramList(): Any {
-        return metaDataDAO.getProgramList()
+    override suspend fun getProgramList(site: String): Any {
+        return metaDataDAO.getProgramList(site)
     }
 
-    override suspend fun getProgramList(selectedParent: String): Any {
-        return metaDataDAO.getProgramList(selectedParent)
+    override suspend fun getProgramList(selectedParent: String, site: String): Any {
+        return metaDataDAO.getProgramList(selectedParent, site)
     }
 
     override suspend fun deleteProgramList() {

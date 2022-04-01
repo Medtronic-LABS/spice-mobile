@@ -188,6 +188,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         viewModel.patient_track_id?.let {
             map[DefinedParams.Patient_Track_Id] = it
         }
+        map[DefinedParams.Initial] = viewModel.patientInitial
         val result = serverData?.let {
             FormResultGenerator().groupValues(
                 context = requireContext(),
@@ -195,7 +196,8 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 map
             )
         }
-        Timber.i(result.toString())
+
+
         result?.second?.let {
             viewModel.groupedEnrollmentHashMap = it
         }

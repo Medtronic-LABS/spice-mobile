@@ -116,13 +116,13 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertProgram(programEntity: List<ProgramEntity>)
 
-    @Query("SELECT * FROM Program")
-    suspend fun getProgramList(): List<ProgramEntity>
+    @Query("SELECT * FROM ProgramEntity where site = :site")
+    suspend fun getProgramList(site: String): List<ProgramEntity>
 
-    @Query("SELECT * FROM Program where _id=:selectedParent")
-    suspend fun getProgramList(selectedParent: String): List<ProgramEntity>
+    @Query("SELECT * FROM ProgramEntity where _id = :selectedParent and site = :site")
+    suspend fun getProgramList(selectedParent: String, site: String): List<ProgramEntity>
 
-    @Query("DELETE FROM Program")
+    @Query("DELETE FROM ProgramEntity")
     suspend fun deleteProgramList()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

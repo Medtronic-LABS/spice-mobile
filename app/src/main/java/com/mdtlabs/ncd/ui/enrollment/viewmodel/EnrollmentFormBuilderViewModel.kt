@@ -50,6 +50,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var programListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
+    var patientInitial: String = ""
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {

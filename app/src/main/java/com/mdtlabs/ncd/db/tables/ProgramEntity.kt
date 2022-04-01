@@ -3,7 +3,7 @@ package com.mdtlabs.ncd.db.tables
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "Program")
+@Entity(tableName = "ProgramEntity")
 data class ProgramEntity(
     @PrimaryKey
     val _id: String,

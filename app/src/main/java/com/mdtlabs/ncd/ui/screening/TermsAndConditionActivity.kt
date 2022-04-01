@@ -154,7 +154,9 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                         Intent(
                             this@TermsAndConditionActivity,
                             EnrollmentFormBuilderActivity::class.java
-                        )
+                        ).apply {
+                            putExtra(IntentConstants.IntentPatientInitial, binding.etUserInitial.text?.toString())
+                        }
                     )
 
                 } else {

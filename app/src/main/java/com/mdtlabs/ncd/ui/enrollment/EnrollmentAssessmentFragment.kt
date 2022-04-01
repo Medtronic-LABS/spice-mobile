@@ -100,8 +100,13 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     val formList = resourceState.data?.formLayout
+                    val map = HashMap<String, Double?>()
+                    viewModel.screeningDetailsLiveData.value?.data?.let {
+                        map[DefinedParams.Height] = it.height
+                        map[DefinedParams.Weight] = it.weight
+                    }
                     formList?.let {
-                        formGenerator.populateViews(it)
+                        formGenerator.populateViews(it, enrollmentMap = map)
                     }
                 }
             }

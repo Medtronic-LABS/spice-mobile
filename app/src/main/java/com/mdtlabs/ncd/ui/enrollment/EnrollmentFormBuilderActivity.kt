@@ -2,13 +2,13 @@ package com.mdtlabs.ncd.ui.enrollment
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.add
-import androidx.fragment.app.commit
-import androidx.fragment.app.replace
+import androidx.activity.viewModels
+import androidx.fragment.app.*
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityEnrollmentFormBuilderBinding
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.mdtlabs.ncd.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -16,10 +16,14 @@ import dagger.hilt.android.AndroidEntryPoint
 class EnrollmentFormBuilderActivity : BaseActivity() {
 
     lateinit var binding: ActivityEnrollmentFormBuilderBinding
+    private val viewModel: EnrollmentFormBuilderViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityEnrollmentFormBuilderBinding.inflate(layoutInflater)
+        intent?.getStringExtra(IntentConstants.IntentPatientInitial)?.let {
+            viewModel.patientInitial = it
+        }
         setMainContentView(
             binding.root,
             true,

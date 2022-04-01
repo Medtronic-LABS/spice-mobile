@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.ui.boarding.repo
 
 import com.google.gson.JsonObject
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
 import com.mdtlabs.ncd.data.model.LoginRequest
@@ -152,10 +153,11 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.saveProgramList(programEntity)
 
     suspend fun getProgramList(selectedParent: String?): Any {
+        val site = SecuredPreference.getSelectedSiteEntity()?.id ?: ""
         return if (selectedParent == null) {
-            roomHelper.getProgramList()
+            roomHelper.getProgramList(site)
         } else {
-            roomHelper.getProgramList(selectedParent)
+            roomHelper.getProgramList(selectedParent, site)
         }
     }
 

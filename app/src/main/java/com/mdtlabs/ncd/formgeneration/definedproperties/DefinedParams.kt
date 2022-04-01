@@ -221,4 +221,5 @@ object DefinedParams {
     const val span_count_1 = 1
     const val span_count_2 = 2
     const val span_count_3 = 3
+    const val Initial = "initial"
 }
