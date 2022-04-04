@@ -97,8 +97,8 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
         val selectedTag = tagListCustomView.getSelectedTags()
         val list: ArrayList<String> = ArrayList()
         selectedTag.forEach {
-            if (it is DiagnosisEntity) {
-                list.add(it.diagnosis)
+            if (it is String) {
+                list.add(it)
             }
         }
         viewModel.confirmDiagnosisRequestData.confirm_diagnosis = list
@@ -117,7 +117,14 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
         }
 
         medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { list ->
-            tagListCustomView.addChipItemList(list)
+            val diagnosisList = list.map { it.diagnosis }
+            var selectedDiagnosis: ArrayList<String>? = null
+            patientDetails?.let {
+                it.confirm_diagnosis?.let {
+                    selectedDiagnosis = it
+                }
+            }
+            tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis)
         }
 
         viewModel.confirmDiagnosisRequest.observe(this) { resourceState ->

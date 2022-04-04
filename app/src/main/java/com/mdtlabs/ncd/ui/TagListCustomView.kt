@@ -18,7 +18,8 @@ class TagListCustomView(
 ) {
 
     fun addChipItemList(
-        chipItemList: List<Any>
+        chipItemList: List<Any>,
+        selectedChipItemList: List<Any>? = null
     ) {
         chipGroup.removeAllViews()
         chipItemList.forEach { data ->
@@ -45,6 +46,15 @@ class TagListCustomView(
                     context.getColor(R.color.medium_blue),
                     context.getColor(R.color.mild_gray)
                 )
+                selectedChipItemList?.let { selectedChipItemList ->
+                    val dataValue = getChipText(data)
+                    dataValue?.let { chipItem ->
+                        val isAlreadySelected = selectedChipItemList.contains(chipItem)
+                        if (isAlreadySelected) {
+                            chip.isChecked = true
+                        }
+                    }
+                }
                 chip.setOnCheckedChangeListener { btn, isChecked ->
                     callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
                     if (isChecked) {
@@ -54,7 +64,6 @@ class TagListCustomView(
                         chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                         chip.chipStrokeWidth = 3f
                     }
-
                 }
                 chipGroup.addView(binding.root)
             }
@@ -72,8 +81,8 @@ class TagListCustomView(
             return data.name
         }else if (data is ComplaintsEntity){
             return data.name
-        } else if (data is DiagnosisEntity) {
-            return  data.diagnosis
+        } else if (data is String) {
+            return  data
         }
         return null
     }

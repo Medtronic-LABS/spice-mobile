@@ -150,14 +150,14 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
         if (response.confirm_diagnosis?.size ?: 0 > 0) {
             text = response.confirm_diagnosis?.joinToString(separator = ", ")
-            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.edit_diagnosis)
         } else if (response.provisional_diagnosis?.size ?: 0 > 0) {
             text = response.provisional_diagnosis?.joinToString(separator = ", ")
-            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.confirm_diagnoses)
         }
         if (response.is_confirm_diagnosis) {
+            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.edit_diagnosis)
             binding.assessmentCard.tvDiagnosis.text = text ?: "-"
         } else {
+            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.confirm_diagnoses)
             binding.assessmentCard.tvDiagnosis.text =
                 text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
         }
