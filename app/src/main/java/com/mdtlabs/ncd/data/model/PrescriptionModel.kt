@@ -22,4 +22,7 @@ data class PrescriptionModel(
     var instruction_note: String? = null,
     var discontinued_on: String? = null,
     var dosage_form_name: String? = null
-)
+) {
+    var isEdit: Boolean = false
+    var isEdited:Boolean = false
+}

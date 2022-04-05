@@ -19,5 +19,6 @@ data class MetaDataResponse(
     var symptoms: ArrayList<SymptomEntity>,
     var medical_compliances: ArrayList<MedicalComplianceEntity>,
     val diagnosis: ArrayList<DiagnosisEntity>,
-    val clinical_workflow: WorkflowModel
+    val clinical_workflow: WorkflowModel,
+    var dosage_frequency: ArrayList<FrequencyEntity>,
 )

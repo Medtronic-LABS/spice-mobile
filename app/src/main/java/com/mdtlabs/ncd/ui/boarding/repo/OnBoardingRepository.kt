@@ -207,4 +207,9 @@ class OnBoardingRepository @Inject constructor(
     suspend fun switchOrganization(request: SwitchOrganizationRequest) = apiHelper.switchOrganization(request)
 
     suspend fun deleteMHList() = roomHelper.deleteMHList()
+
+    suspend fun saveFrequency(list: ArrayList<FrequencyEntity>) =
+        roomHelper.saveFrequency(list)
+
+    suspend fun deleteFrequency() = roomHelper.deleteFrequency()
 }

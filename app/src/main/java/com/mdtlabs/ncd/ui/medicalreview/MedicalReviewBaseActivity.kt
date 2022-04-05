@@ -114,7 +114,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.ivPrescription.id -> {
-                val intent = Intent(this, PrescriptionActivity::class.java)
+                val intent = Intent(this, PrescriptionCopyActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, patientViewModel.patientId)
                 intent.putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
                 startActivity(intent)

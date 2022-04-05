@@ -8,11 +8,16 @@ data class FillPrescriptionListResponse(
     val dosage_form_name: String,
     val dosage_frequency_name: String,
     val prescribed_days: Int,
-    var instruction_note: String? = null,
+    var instruction_note: String = "",
     val end_date: String,
     val remaining_prescription_days: Int,
     var prescription_filled_days: Int? = null,
-    val tenant_id: String
+    val tenant_id: String,
+    var reason: String? = null,
+    var other_reason_detail: String? = null,
+    var Instruction_updated: Boolean = false,
+    var prescription: String,
+    var created_at: String
 ) {
     var isSelected: Boolean = false
 }

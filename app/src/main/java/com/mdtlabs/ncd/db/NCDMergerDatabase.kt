@@ -39,6 +39,7 @@ import net.sqlcipher.database.SupportFactory
         PhysicalExaminationEntity::class,
         LifestyleEntity::class,
         CurrentMedicationEntity::class,
+        FrequencyEntity::class,
         DiagnosisEntity::class
     ], version = 1
 )

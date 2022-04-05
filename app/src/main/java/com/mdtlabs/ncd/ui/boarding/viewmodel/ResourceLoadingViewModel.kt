@@ -46,6 +46,10 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     val responseBody = response.body()
                     onBoardingRepo.deleteConsentEntity()
                     onBoardingRepo.deleteFormEntity()
+                    responseBody?.dosage_frequency?.let { frequency ->
+                        onBoardingRepo.deleteFrequency()
+                        onBoardingRepo.saveFrequency(frequency)
+                    }
                     responseBody?.screening?.let { screening ->
                         screening.consent_form.let { consentHTMLRawString ->
                             val consentEntity = ConsentEntity(

@@ -53,8 +53,15 @@ class PrescriptionRefillFragment : BaseFragment() {
     }
 
     private fun loadPrescriptionRefillList(data: ArrayList<FillPrescriptionListResponse>?) {
+        binding.tvNoRecord.visibility = View.GONE
         data?.let { list ->
-            binding.rvPrescriptionRefillList.adapter = PrescriptionRefillAdapter(list)
+            if (list.isEmpty()) {
+                binding.rvPrescriptionRefillList.visibility = View.GONE
+                binding.tvNoRecord.visibility = View.VISIBLE
+            } else {
+                binding.rvPrescriptionRefillList.visibility = View.VISIBLE
+                binding.rvPrescriptionRefillList.adapter = PrescriptionRefillAdapter(list)
+            }
         }
     }
 

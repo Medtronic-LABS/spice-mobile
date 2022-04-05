@@ -39,7 +39,7 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
         holder.binding.tvDosage.text =
             getDosageValue(model.dosage_unit_value, model.dosage_unit_name)
         holder.binding.tvFrequency.text = model.dosage_frequency_name
-        holder.binding.tvMedicationPrescribedDays.text = "${model.prescribed_days}"
+        holder.binding.tvMedicationPrescribedDays.text = "${model.remaining_prescription_days}"
         holder.binding.ivFormType.setImageDrawable(
             getFormDosage(
                 model.dosage_form_name,
@@ -91,7 +91,7 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
         }
 
         holder.binding.tvPrescribedDate.text = DateUtils.convertDateTimeToDate(
-            model.end_date,
+            model.created_at,
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )

@@ -40,11 +40,29 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest) = apiHelper.confirmDiagnosis(request)
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) = apiHelper.getPatientLifeStyleDetails(requestPatient)
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>) = apiHelper.getMentalHealthDetails(request)
-    suspend fun updateMentalHealth(request: HashMap<String, Any>) = apiHelper.updateMentalHealth(request)
-    suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) = apiHelper.getPatientMedicalReviewSummary(request)
-    suspend fun createPrescription(token:String, body: RequestBody) = apiHelper.createPrescription(token, body)
-    suspend fun updatePrescription(token:String, body: RequestBody) = apiHelper.updatePrescription(token, body)
-    suspend fun getPrescriptionList(request: PatientPrescriptionModel) = apiHelper.getPrescriptionList(request)
-    suspend fun removePrescription(request: PatientPrescriptionModel) = apiHelper.removePrescription(request)
-    suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest) = apiHelper.getPatientFillPrescriptionList(request)
+    suspend fun updateMentalHealth(request: HashMap<String, Any>) =
+        apiHelper.updateMentalHealth(request)
+
+    suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) =
+        apiHelper.getPatientMedicalReviewSummary(request)
+
+    suspend fun createPrescription(token: String, body: RequestBody) =
+        apiHelper.createPrescription(token, body)
+
+    suspend fun updatePrescription(token: String, body: RequestBody) =
+        apiHelper.updatePrescription(token, body)
+
+    suspend fun getPrescriptionList(request: PatientPrescriptionModel) =
+        apiHelper.getPrescriptionList(request)
+
+    suspend fun removePrescription(request: PatientPrescriptionModel) =
+        apiHelper.removePrescription(request)
+
+    suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest) =
+        apiHelper.getPatientFillPrescriptionList(request)
+
+    suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest) =
+        apiHelper.fillPrescriptionUpdate(request)
+
+    suspend fun getFrequency() = roomHelper.getFrequencyList()
 }

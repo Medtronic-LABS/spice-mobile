@@ -194,4 +194,12 @@ interface MetaDataDAO {
     @Query("DELETE FROM MentalHealthEntity")
     suspend fun deleteMHList()
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFrequency(frequencyEntity: List<FrequencyEntity>)
+
+    @Query("SELECT * FROM frequency")
+    suspend fun getFrequency(): List<FrequencyEntity>
+
+    @Query("DELETE FROM frequency")
+    suspend fun deleteFrequency()
 }
