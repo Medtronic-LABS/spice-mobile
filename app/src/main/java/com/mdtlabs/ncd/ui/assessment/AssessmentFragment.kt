@@ -156,11 +156,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 if (parent == 1) {
                     if (selectedModel.is_child_exists) {
                         viewModel.getMedicationChildComplianceList(selectedModel._id)
-                    } else {
-                        binding.symptomCard.childCompliance.clearCheck()
-                        binding.symptomCard.childCompliance.visibility = View.GONE
-                        binding.symptomCard.tvChildErrorMessage.visibility = View.GONE
-                    }
+                    } else hideComplianceOptions()
+
                     binding.symptomCard.otherComplianceReason.setText("")
                     binding.symptomCard.otherComplianceReason.visibility = View.GONE
                 } else if (parent == 2) {
@@ -174,6 +171,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 addOrRemoveValuesFromResultMap(selectedModel)
             }
         }
+    }
+
+    private fun hideComplianceOptions() {
+        binding.symptomCard.childCompliance.clearCheck()
+        binding.symptomCard.childCompliance.visibility = View.GONE
+        binding.symptomCard.tvChildErrorMessage.visibility = View.GONE
     }
 
     private fun addOrRemoveValuesFromResultMap(
@@ -578,6 +581,16 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         //formGenerator.hideFormSubmitButton(btnSubmit)
         binding.llForm.visibility = View.GONE
         resetSelectionifAny()
+        binding.symptomCard.root.visibility = View.GONE
+        resetSymptomsAndCompliance()
+    }
+
+    private fun resetSymptomsAndCompliance() {
+        viewModel.selectedSymptoms.value = ArrayList()
+        binding.symptomCard.compliance.rgGroup.clearCheck()
+        hideComplianceOptions()
+        binding.symptomCard.otherComplianceReason.setText("")
+        binding.symptomCard.otherComplianceReason.visibility = View.GONE
     }
 
     private fun resetSelectionifAny() {
