@@ -227,4 +227,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun getUnitList(type: String) = roomHelper.getUnitList(type)
 
     suspend fun deleteUnitList() = roomHelper.deleteUnitList()
+
+    suspend fun saveTreatmentPlan(treatmentPlanEntity: TreatmentPlanEntity) = roomHelper.saveTreatmentPlan(treatmentPlanEntity)
 }

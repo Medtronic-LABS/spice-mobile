@@ -23,7 +23,8 @@ class SearchPatientPortraitActivity : AdvancedSearchActivity() {
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
                 startActivity(intent)
-            } else -> {
+            }
+            else -> {
                 val intent = Intent(this, PrescriptionRefillActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)

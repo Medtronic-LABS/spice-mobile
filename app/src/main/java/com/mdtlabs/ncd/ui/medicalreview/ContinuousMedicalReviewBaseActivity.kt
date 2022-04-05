@@ -11,6 +11,7 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.mdtlabs.ncd.ui.medicalreview.fragment.PatientMedicalReviewHistory
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -52,6 +53,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         binding.btnMedicalReview.setOnClickListener(this)
         binding.ivInvestigation.setOnClickListener(this)
         binding.ivPrescription.setOnClickListener(this)
+        binding.ivTreatmentPlan.setOnClickListener(this)
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(
@@ -93,6 +95,9 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
                 intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
                 startActivity(intent)
+            }
+            R.id.ivTreatmentPlan -> {
+                TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
             }
         }
     }

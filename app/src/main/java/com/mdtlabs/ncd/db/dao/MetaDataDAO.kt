@@ -222,5 +222,12 @@ interface MetaDataDAO {
     @Query("DELETE FROM unit_metric_entity")
     suspend fun deleteUnitMetric()
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveTreatmentPlan(model: TreatmentPlanEntity)
 
+    @Query("SELECT * FROM TreatmentPlanEntity")
+    suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity>
+
+    @Query("DELETE FROM TreatmentPlanEntity")
+    suspend fun deleteTreatmentPlan()
 }

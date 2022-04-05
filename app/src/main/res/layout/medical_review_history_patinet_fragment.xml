@@ -35,6 +35,7 @@
         android:id="@+id/patientPrescriptionHistory"
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_prescription_barrier"
         app:layout_constraintEnd_toStartOf="@+id/patientInvestigationHistory"
         app:layout_constraintHorizontal_weight="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -44,18 +45,25 @@
         android:id="@+id/patientInvestigationHistory"
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_prescription_barrier"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="0.5"
         app:layout_constraintStart_toEndOf="@+id/patientPrescriptionHistory"
         app:layout_constraintTop_toBottomOf="@+id/patientClinicalReviewHistory" />
 
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/bottom_prescription_barrier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="patientPrescriptionHistory,patientInvestigationHistory" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/patientLifeStyleHistory"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/patientPrescriptionHistory" />
+        app:layout_constraintTop_toBottomOf="@+id/bottom_prescription_barrier" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

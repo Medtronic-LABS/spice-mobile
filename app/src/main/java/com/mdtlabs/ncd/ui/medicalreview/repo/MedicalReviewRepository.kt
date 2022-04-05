@@ -102,4 +102,42 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun createLabTestResult(request: HashMap<String, Any>) = apiHelper.createLabTestResult(request)
 
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>) = apiHelper.getLabTestResultDetails(request)
+
+    suspend fun getComorbidity() = roomHelper.getComorbidity()
+
+    suspend fun getComplication() = roomHelper.getComplication()
+
+    suspend fun getLifeStyle() = roomHelper.getLifeStyle()
+
+    suspend fun getCurrentMedicationList() = roomHelper.getCurrentMedicationList()
+
+    suspend fun getPhysicalExaminationList() = roomHelper.getPhysicalExaminationList()
+
+    suspend fun getChiefComplaints() = roomHelper.getChiefComplaints()
+
+    suspend fun createFirstMedicalReview(request: initialEncounterRequest) =
+        apiHelper.createFirstMedicalReview(request)
+
+    suspend fun createContinuousMedicalReview(request: CreateContinuousMedicalRequest) =
+        apiHelper.createContinuousMedicalReview(request)
+
+    suspend fun getCurrentMedicationList(type: String) = roomHelper.getCurrentMedicationList(type)
+
+    suspend fun getDiagnosis() = roomHelper.getDiagnosis()
+
+    suspend fun createPatientVisit(request: MedicalReviewBaseRequest) =
+        apiHelper.createPatientVisit(request)
+
+    suspend fun postMedicalReviewSignature(token: String, body: RequestBody) =
+        apiHelper.postMedicalReviewSignature(token, body)
+
+    suspend fun updateTreatmentPlan(request: HashMap<String, Any>) =
+        apiHelper.updateTreatmentPlan(request)
+
+    suspend fun treatmentPlanDetails(request: HashMap<String, Any>) =
+        apiHelper.treatmentPlanDetails(request)
+
+    suspend fun getTreatmentPlanData() = roomHelper.getTreatmentPlanData()
+
+    suspend fun deleteTreatmentPlan() = roomHelper.deleteTreatmentPlan()
 }

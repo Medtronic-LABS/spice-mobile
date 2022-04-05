@@ -16,7 +16,7 @@ import com.mdtlabs.ncd.data.model.initialEncounterResponse
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.SIGN_SUFFIX
 import com.mdtlabs.ncd.network.resource.Resource
-import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewReppository
+import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,7 +28,7 @@ import java.io.FileOutputStream
 import javax.inject.Inject
 
 @HiltViewModel
-class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewReppository) :
+class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
     ViewModel() {
 
     val comorbidityListResponse = MutableLiveData<List<ComorbidityEntity>>()
@@ -167,5 +167,4 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
             postSignatureSuccessResponse.postError()
         }
     }
-
 }

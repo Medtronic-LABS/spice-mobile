@@ -120,13 +120,13 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
+                viewModel.SelectedPatientMedicalReviewId = selectedReview.patient_visit_id
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
                 binding.tvComplaints.text = getComplaints(medical_reviews)
                 binding.tvExaminations.text = getExaminations(medical_reviews)
                 binding.tvNotes.text = getClinicalNotes(medical_reviews)
                 renderPrescriptionDetails(this)
-                viewModel.SelectedPatientMedicalReviewId = selectedReview.patient_visit_id
                 if (updateDate) {
                     medical_review_dates?.let { reviewDates ->
                         loadDatesMenu(reviewDates)

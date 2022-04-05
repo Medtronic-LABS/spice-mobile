@@ -161,6 +161,11 @@ interface ApiService {
     @POST("fill-prescription/update")
     suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
 
+    @POST("/patient-treatment-plan/update")
+    suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient-treatment-plan/details")
+    suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
     @POST("/patient/search")
     suspend fun searchPatientById(@Body request: SearchPatientModel): PatientListRespModel
 

@@ -43,7 +43,8 @@ import net.sqlcipher.database.SupportFactory
         FrequencyEntity::class,
         DiagnosisEntity::class,
         ShortageReasonEntity::class,
-        UnitMetricEntity::class
+        UnitMetricEntity::class,
+        TreatmentPlanEntity::class
     ], version = 1
 )
 @TypeConverters(Converters::class)

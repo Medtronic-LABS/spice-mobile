@@ -13,6 +13,7 @@ import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityMedicalReviewBaseBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.mdtlabs.ncd.ui.medicalreview.fragment.FirstContinuousMedicalReviewFragment
 import com.mdtlabs.ncd.ui.medicalreview.fragment.InitialEncounterFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -115,7 +116,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     private fun setListeners() {
         binding.ivPrescription.setOnClickListener(this)
         binding.ivInvestigation.setOnClickListener(this)
-//        binding.ivTreatmentPlan.setOnClickListener(this)
+        binding.ivTreatmentPlan.setOnClickListener(this)
         binding.tvInvestigation.setOnClickListener(this)
         binding.btnNext.setOnClickListener(this)
     }
@@ -144,12 +145,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 )
             }
             R.id.ivTreatmentPlan -> {
-                /*startActivity(
-                    Intent(
-                        this,
-                        TreatmentPlanActivity::class.java
-                    )
-                )*/
+                TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
             }
 
             R.id.btnNext -> {

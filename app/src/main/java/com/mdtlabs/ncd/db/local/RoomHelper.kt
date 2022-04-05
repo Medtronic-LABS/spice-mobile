@@ -98,5 +98,7 @@ interface RoomHelper {
     suspend fun saveUnitMetric(list: ArrayList<UnitMetricEntity>)
     suspend fun getUnitList(type: String): List<UnitMetricEntity>
     suspend fun deleteUnitList()
-
+    suspend fun saveTreatmentPlan(model: TreatmentPlanEntity)
+    suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity>
+    suspend fun deleteTreatmentPlan()
 }

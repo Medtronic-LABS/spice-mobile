@@ -1,0 +1,275 @@
+package com.mdtlabs.ncd.ui.medicalreview.dialog
+
+import android.os.Bundle
+import android.view.*
+import android.widget.AdapterView
+import android.widget.Toast
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.appextensions.setError
+import com.mdtlabs.ncd.common.CustomSpinnerAdapter
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.TreatmentPlanModel
+import com.mdtlabs.ncd.databinding.TreatmentPlanDialogBinding
+import com.mdtlabs.ncd.databinding.TreatmentPlanSpinnerBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import timber.log.Timber
+import java.lang.reflect.Type
+
+class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
+
+    private lateinit var binding: TreatmentPlanDialogBinding
+    private val viewModel: PatientDetailViewModel by activityViewModels()
+    private val rootSuffix = "rootView"
+    private val errorSuffix = "errorMessageView"
+    private val titleSuffix = "titleTextView"
+    private val validationIDs = ArrayList<String>()
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = TreatmentPlanDialogBinding.inflate(inflater, container, false)
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setListeners()
+        attachObservers()
+        viewModel.getTreatmentPlanData()
+    }
+
+    private fun loadSpinnerValues(prefillMap: HashMap<String, Any>?) {
+        binding.gridView.removeAllViews()
+        viewModel.treatmentPlanData.value?.data?.let { spinnerMap ->
+            spinnerMap.forEach { map ->
+                val type: Type = object : TypeToken<TreatmentPlanModel>() {}.type
+                val treatmentPlanModel =
+                    Gson().fromJson<TreatmentPlanModel>(map.value as String, type)
+                if (prefillMap?.containsKey(map.key) == true)
+                    validationIDs.add(map.key)
+                Timber.i("$map")
+                createSpinner(
+                    map.key,
+                    treatmentPlanModel,
+                    if (prefillMap?.containsKey(map.key) == true) prefillMap[map.key] as String? else null
+                )
+            }
+        }
+        viewModel.treatmentPlanData.setError()
+        viewModel.treatmentPlanDetailsResponse.setError()
+    }
+
+    private fun attachObservers() {
+
+        viewModel.treatmentPlanData.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    viewModel.treatmentPlanDetails()
+                }
+            }
+        }
+
+        viewModel.treatmentPlanDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    loadSpinnerValues(resourceState.data)
+                }
+            }
+        }
+
+        viewModel.updateTreatmentPlanResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        Toast.makeText(
+                            requireContext(),
+                            getString(R.string.treatment_plan_success_message),
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                    }
+                }
+            }
+        }
+    }
+
+    private fun createSpinner(
+        id: String,
+        treatmentPlanModel: TreatmentPlanModel,
+        defaultValue: String? = null
+    ) {
+        val spinnerBinding = TreatmentPlanSpinnerBinding.inflate(layoutInflater)
+        spinnerBinding.root.tag = id + rootSuffix
+        spinnerBinding.etUserInput.tag = id
+        spinnerBinding.tvTitle.tag = id + titleSuffix
+        spinnerBinding.tvErrorMessage.tag = id + errorSuffix
+        spinnerBinding.tvTitle.text = treatmentPlanModel.label_name ?: ""
+        val dropDownList = ArrayList<Map<String, Any>>()
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to "--Select--",
+                DefinedParams.ID to "-1"
+            )
+        )
+        val adapter = CustomSpinnerAdapter(requireContext())
+        treatmentPlanModel.options?.let { list ->
+            if (list.isNotEmpty()) {
+                list.forEach { listItem ->
+                    dropDownList.add(
+                        hashMapOf<String, Any>(
+                            DefinedParams.NAME to listItem,
+                            DefinedParams.ID to dropDownList.size.toString()
+                        )
+                    )
+                }
+            }
+        }
+        adapter.setData(dropDownList)
+        spinnerBinding.etUserInput.adapter = adapter
+        spinnerBinding.etUserInput.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    adapterView: AdapterView<*>?,
+                    view: View?,
+                    pos: Int,
+                    itemId: Long
+                ) {
+                    val selectedItem = adapter.getData(position = pos)
+                    selectedItem?.let {
+                        val selectedId = it[DefinedParams.id]
+                        if ((selectedId is String && selectedId == "-1")) {
+                            if (viewModel.treatmentPlanResultMap.containsKey(id)) {
+                                viewModel.treatmentPlanResultMap.remove(id)
+                            }
+                        } else {
+                            viewModel.treatmentPlanResultMap[id] =
+                                it[DefinedParams.NAME] as String
+                        }
+                    }
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {
+                }
+
+            }
+
+        defaultValue?.let { value ->
+            spinnerBinding.tvTitle.markMandatory()
+            val selectedMapIndex =
+                dropDownList.indexOfFirst {
+                    it.containsKey(DefinedParams.NAME) && (it[DefinedParams.NAME] as String).equals(
+                        value,
+                        ignoreCase = true
+                    )
+                }
+
+            if (selectedMapIndex >= 0) {
+                val selectedMap = dropDownList[selectedMapIndex]
+                selectedMap.let {
+                    if (selectedMap.isNotEmpty()) {
+                        spinnerBinding.etUserInput.setSelection(selectedMapIndex)
+                    }
+                }
+            }
+        }
+        binding.gridView.addView(spinnerBinding.root)
+    }
+
+    private fun setListeners() {
+        binding.cancelButton.setOnClickListener(this)
+        binding.btnClose.setOnClickListener(this)
+        binding.submitButton.setOnClickListener(this)
+    }
+
+    override fun onClick(mView: View?) {
+        when (mView?.id) {
+            binding.btnClose.id -> dismiss()
+            binding.cancelButton.id -> dismiss()
+            binding.submitButton.id -> {
+                Timber.i("${viewModel.treatmentPlanResultMap}")
+                saveTreatmentPlanInputs()
+            }
+        }
+    }
+
+    private fun saveTreatmentPlanInputs() {
+        if (validateInputs()) {
+            SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                viewModel.treatmentPlanResultMap[DefinedParams.TenantId] = it
+            }
+            viewModel.treatmentPlanResultMap[DefinedParams.patient_track_id] =
+                viewModel.patientTrackId
+            viewModel.treatmentPlanResultMap[DefinedParams.Patient_Visit_Id] =
+                viewModel.patientVisitId ?: ""
+            viewModel.treatmentPlanResultMap[DefinedParams.Is_Provisional] = false
+            viewModel.updateTreatmentPlan()
+        } else
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.please_check_your_inputs),
+                Toast.LENGTH_SHORT
+            ).show()
+    }
+
+    private fun validateInputs(): Boolean {
+        var isValid = true
+
+        validationIDs.forEach {
+            if (!viewModel.treatmentPlanResultMap.containsKey(it))
+                isValid = false
+        }
+
+        return isValid
+    }
+
+    fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
+    }
+
+    companion object {
+        const val TAG = "TreatmentPlanDialog"
+    }
+}

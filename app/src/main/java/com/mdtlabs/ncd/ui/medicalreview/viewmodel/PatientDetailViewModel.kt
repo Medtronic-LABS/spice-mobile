@@ -10,8 +10,8 @@ import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
-import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +49,10 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     var isMentalHealthEdit = MutableLiveData<Boolean>()
     var mentalHealthDetails = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val treatmentPlanDetailsResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val updateTreatmentPlanResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val treatmentPlanData = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var treatmentPlanResultMap = HashMap<String, Any>()
 
     fun getPatientDetails(is_assessment_data_required: Boolean) {
         patientId?.let {
@@ -260,6 +264,64 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             } catch (e: Exception) {
                 medicalReviewSummaryResponse.postError()
             }
+        }
+    }
+
+    fun treatmentPlanDetails()
+    {
+        try {
+            val request = HashMap<String, Any>()
+            SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                request[DefinedParams.TenantId] = it
+            }
+            request[DefinedParams.patient_track_id] = patientTrackId
+
+            viewModelScope.launch(Dispatchers.IO) {
+                treatmentPlanDetailsResponse.postLoading()
+                val response = medicalReviewRepo.treatmentPlanDetails(request)
+                if(response.isSuccessful)
+                    treatmentPlanDetailsResponse.postSuccess(data = response.body())
+                else
+                    treatmentPlanDetailsResponse.postError()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            treatmentPlanDetailsResponse.postError()
+        }
+    }
+
+    fun updateTreatmentPlan()
+    {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                updateTreatmentPlanResponse.postLoading()
+                val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
+                if(response.isSuccessful)
+                    updateTreatmentPlanResponse.postSuccess(data = response.body())
+                else
+                    updateTreatmentPlanResponse.postError()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            updateTreatmentPlanResponse.postError()
+        }
+    }
+
+    fun getTreatmentPlanData()
+    {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                treatmentPlanData.postLoading()
+                val response = medicalReviewRepo.getTreatmentPlanData()
+                val map = HashMap<String, Any>()
+                response.forEach {
+                    map[it.frequencyKey] = it.value
+                }
+                treatmentPlanData.postSuccess(data = map)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            treatmentPlanData.postError()
         }
     }
 }

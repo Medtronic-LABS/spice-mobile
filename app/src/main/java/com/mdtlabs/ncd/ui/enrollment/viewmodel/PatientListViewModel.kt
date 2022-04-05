@@ -22,7 +22,7 @@ import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.AdvancedSearchListener
 import com.mdtlabs.ncd.ui.PatientSearchDataSource
 import com.mdtlabs.ncd.ui.medicalreview.GetPatientsCount
-import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewReppository
+import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,7 +31,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PatientListViewModel @Inject constructor(
     private val apiHelper: ApiHelper,
-    private val medicalReviewRepo: MedicalReviewReppository
+    private val medicalReviewRepo: MedicalReviewRepository
 ) : ViewModel(),
     GetPatientsCount,
     AdvancedSearchListener {

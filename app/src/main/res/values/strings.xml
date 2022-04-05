@@ -487,6 +487,9 @@
     <string name="inpatient">Inpatient</string>
     <string name="TB">TB</string>
     <string name="CCC">CCC</string>
+    <string name="blood_glucose_check_frequency">Blood Glucose Check Frequency</string>
+    <string name="review_treatment_plan">Review Treatment Plan</string>
+    <string name="treatment_plan_success_message">Treatment plan submitted successfully</string>
     <string name="results_added_successfully">Results added successfully</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>

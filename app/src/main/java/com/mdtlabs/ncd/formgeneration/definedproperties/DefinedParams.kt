@@ -238,6 +238,7 @@ object DefinedParams {
     const val TYPE_REFILL = "REFILL"
     const val DESCRIPTION = "description"
     const val PRESCRIPTION = "PRESCRIPTION"
+    const val Is_Provisional = "is_provisional"
 
     const val Origin = "Origin"
     const val ENROLLED = "ENROLLED"

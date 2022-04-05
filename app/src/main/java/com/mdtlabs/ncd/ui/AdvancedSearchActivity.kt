@@ -161,7 +161,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
     }
 
-    private fun startNewReviewActivity(details: PatientDetails) {
+    open fun startNewReviewActivity(details: PatientDetails) {
         if(patientListViewModel.origin == DefinedParams.Refill){
             val intent = Intent(this, PrescriptionRefillActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
