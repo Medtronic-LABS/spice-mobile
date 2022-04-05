@@ -143,7 +143,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.confirmDiagnosis(request)
     }
 
-    override suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse> {
+    override suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>> {
         return apiService.getPatientLifeStyleDetails(requestPatient)
     }
 
@@ -199,5 +199,9 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>> {
         return apiService.getPatientFillPrescriptionList(request)
+    }
+
+    override suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>> {
+        return apiService.fillPrescriptionUpdate(request)
     }
 }

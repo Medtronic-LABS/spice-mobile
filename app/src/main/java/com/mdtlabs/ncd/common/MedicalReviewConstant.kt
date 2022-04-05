@@ -13,4 +13,7 @@ object MedicalReviewConstant {
     const val DiabetesWellControlled = "Diabetes: Well-controlled"
     const val DiabetesPoorControlled = "Diabetes: Uncontrolled/Poorly controlled"
     const val otherTypeText = "other"
+
+    const val Stock_Shortage = "Stock Shortage"
+    const val Other_Reason = "Other Reason"
 }

@@ -21,12 +21,13 @@ import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
-class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo : MedicalReviewRepository) : ViewModel() {
+class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
+    ViewModel() {
 
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
-    var patientId : String? = null
+    var patientId: String? = null
     var patientVisitId: String? = null
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
     var selectedLabTest: LabTestSearchResponse? = null
@@ -34,8 +35,8 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
     var selectedMedication: PrescriptionModel? = null
     val medicalReviewSummaryResponse = MutableLiveData<Resource<SummaryResponse>>()
 
-    var allowDismiss : Boolean = true
-    var patientTrackId : String = ""
+    var allowDismiss: Boolean = true
+    var patientTrackId: String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -126,17 +127,15 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
         viewModelScope.launch(Dispatchers.IO) {
             mentalHealthCreateResponse.postLoading()
             try {
-                val response : Response<HashMap<String, Any>>
-                if(isUpdate)
+                val response: Response<HashMap<String, Any>>
+                if (isUpdate)
                     response = medicalReviewRepo.updateMentalHealth(request)
                 else
                     response = medicalReviewRepo.createMentalHealth(request)
-                if (response.isSuccessful)
-                {
+                if (response.isSuccessful) {
                     isMentalHealthEdit.postValue(true)
                     mentalHealthCreateResponse.postSuccess(response.body())
-                }
-                else
+                } else
                     mentalHealthCreateResponse.postError()
             } catch (e: Exception) {
                 mentalHealthCreateResponse.postValue(Resource(ResourceState.ERROR))
@@ -235,8 +234,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
         }
     }
 
-    fun getMentalHealthDetails(request: HashMap<String, Any>)
-    {
+    fun getMentalHealthDetails(request: HashMap<String, Any>) {
         viewModelScope.launch(Dispatchers.IO) {
             mentalHealthDetails.postLoading()
             try {
@@ -252,6 +250,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo :
             }
         }
     }
+
     fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) {
         try {
             viewModelScope.launch(Dispatchers.IO) {

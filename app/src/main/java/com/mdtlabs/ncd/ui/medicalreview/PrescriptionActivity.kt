@@ -77,7 +77,6 @@ class PrescriptionActivity : BaseActivity(), View.OnClickListener, SignatureList
                 }
             }
         }
-        //Prescription observers
         prescriptionViewModel.createPrescriptionLiveDate.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {

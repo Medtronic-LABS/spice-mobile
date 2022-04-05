@@ -49,6 +49,14 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             binding.refreshLayout.isRefreshing = false
         }
         binding.btnMedicalReview.setOnClickListener(this)
+
+        binding.ivPrescription.setOnClickListener {
+            val intent = Intent(this, PrescriptionCopyActivity::class.java)
+            intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
+            intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
+            startActivity(intent)
+
+        }
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(

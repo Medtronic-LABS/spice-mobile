@@ -60,7 +60,13 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
     private fun initializeFormGenerator() {
         formGenerator =
-            FormGenerator(requireActivity(), binding.llForm, resultLauncher, this, binding.scrollView)
+            FormGenerator(
+                requireActivity(),
+                binding.llForm,
+                resultLauncher,
+                this,
+                binding.scrollView
+            )
         viewModel.fetchWorkFlow(DefinedParams.Assessment)
         attachObservers()
     }
@@ -119,7 +125,6 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -203,10 +208,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
     }
 
-    override fun loadLocalCache(id: String, localDataCache: Any,selectedParent:String?) {
-        if(localDataCache is String)
-        {
-            when(localDataCache) {
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+        if (localDataCache is String) {
+            when (localDataCache) {
                 DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
                     viewModel.fetchMentalHealthQuestions(id, localDataCache)
                 }

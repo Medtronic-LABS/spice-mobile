@@ -23,6 +23,7 @@ import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientPortraitActivity
 import com.mdtlabs.ncd.ui.landing.LandingViewModel
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientActivity
+import com.mdtlabs.ncd.ui.medicalreview.pharamcist.PrescriptionRefillActivity
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 

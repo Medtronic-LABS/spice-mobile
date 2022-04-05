@@ -16,8 +16,8 @@ import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
+import com.mdtlabs.ncd.data.model.PatientLifeStyle
 import com.mdtlabs.ncd.data.model.PatientLifeStyleRequest
-import com.mdtlabs.ncd.data.model.PatientLifeStyleResponse
 import com.mdtlabs.ncd.databinding.FragmentLifeStyleBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
@@ -107,8 +107,8 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    private fun loadLifeStyleData(it: PatientLifeStyleResponse) {
-        it.items?.forEachIndexed { index, lifeStyle ->
+    private fun loadLifeStyleData(it: ArrayList<PatientLifeStyle>) {
+        it.forEachIndexed { index, lifeStyle ->
 
             val comment: String =
                 if (lifeStyle.comments.isNullOrEmpty()) "" else " - " + lifeStyle.comments
@@ -171,7 +171,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun showPopup() {
-        viewModel.patientLifeStyleResponse.value?.data?.items?.first { it.lifestyle_type == LifeStyleConstants.DIET_NUTRITION }
+        viewModel.patientLifeStyleResponse.value?.data?.first { it.lifestyle_type == LifeStyleConstants.DIET_NUTRITION }
             ?.let {
                 val inflater =
                     requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater

@@ -98,14 +98,15 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
 
         holder.binding.tvDosageForm.text = model.dosage_form_name
 
-        holder.binding.etInstruction.setText(model.instruction_note ?: "")
+        holder.binding.etInstruction.setText(model.instruction_note)
 
         holder.binding.etInstruction.addTextChangedListener {
             if (it.isNullOrEmpty()) {
-                model.instruction_note = null
+                model.instruction_note = ""
             } else {
                 model.instruction_note = it.toString()
             }
+            model.Instruction_updated = true
         }
     }
 

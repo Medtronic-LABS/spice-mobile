@@ -44,7 +44,7 @@ interface ApiHelper {
     suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
-    suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<PatientLifeStyleResponse>
+    suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit>
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<SummaryResponse>
     suspend fun postMedicalReviewSignature(
@@ -56,6 +56,7 @@ interface ApiHelper {
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
+    suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
     suspend fun searchMedication(request: MedicationSearchReqModel): Response<ArrayList<PrescriptionModel>>
     suspend fun createPrescription(
         token: String,
