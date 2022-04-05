@@ -54,26 +54,27 @@ class SignatureView(context: Context, attrs: AttributeSet?) : View(context, attr
     private var mSignatureBitmap: Bitmap? = null
     private var mSignatureBitmapCanvas: Canvas? = null
     override fun onSaveInstanceState(): Parcelable? {
-        val bundle = Bundle()
-        bundle.putParcelable("superState", super.onSaveInstanceState())
-        if (mHasEditState == null || mHasEditState!!) {
-            mBitmapSavedState = getTransparentSignatureBitmap()
-        }
-        bundle.putParcelable("signatureBitmap", mBitmapSavedState)
-        return bundle
+        super.onSaveInstanceState()
+//        val bundle = Bundle()
+//        bundle.putParcelable("superState")
+//        if (mHasEditState == null || mHasEditState!!) {
+//            mBitmapSavedState = getTransparentSignatureBitmap()
+//        }
+//        bundle.putParcelable("signatureBitmap", mBitmapSavedState)
+        return null
     }
-    @RequiresApi(Build.VERSION_CODES.KITKAT)
-    override fun onRestoreInstanceState(state: Parcelable) {
-        var state: Parcelable? = state
-        if (state is Bundle) {
-            val bundle = state
-            setSignatureBitmap(bundle.getParcelable<Parcelable>("signatureBitmap") as Bitmap)
-            mBitmapSavedState = bundle.getParcelable("signatureBitmap")
-            state = bundle.getParcelable("superState")
-        }
-        mHasEditState = false
-        super.onRestoreInstanceState(state)
-    }
+//    @RequiresApi(Build.VERSION_CODES.KITKAT)
+//    override fun onRestoreInstanceState(state: Parcelable) {
+//        var state: Parcelable? = state
+//        if (state is Bundle) {
+//            val bundle = state
+//            setSignatureBitmap(bundle.getParcelable<Parcelable>("signatureBitmap") as Bitmap)
+//            mBitmapSavedState = bundle.getParcelable("signatureBitmap")
+//            state = bundle.getParcelable("superState")
+//        }
+//        mHasEditState = false
+//        super.onRestoreInstanceState(state)
+//    }
     /**
      * Set the pen color from a given resource.
      * If the resource is not found, [Color.BLACK] is assumed.

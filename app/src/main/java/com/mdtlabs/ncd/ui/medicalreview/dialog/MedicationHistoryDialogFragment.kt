@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.model.PatientPrescription
 import com.mdtlabs.ncd.databinding.FragmentDialogMedicalHistoryBinding
 import com.mdtlabs.ncd.ui.medicalreview.MedicationHistoryAdapter
@@ -54,6 +55,9 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
             medicationHistoryAdapter = MedicationHistoryAdapter(prescriptionLists)
             binding.rvMedicationHistory.layoutManager = LinearLayoutManager(requireContext())
             binding.rvMedicationHistory.adapter = medicationHistoryAdapter
+
+            val titleCard = getString(R.string.medication_history) + " - " + prescriptionLists[0].medication_name
+            binding.tvTitle.text = titleCard
         }
     }
 

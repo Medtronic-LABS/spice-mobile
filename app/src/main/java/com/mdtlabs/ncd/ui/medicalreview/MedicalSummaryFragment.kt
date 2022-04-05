@@ -2,6 +2,8 @@ package com.mdtlabs.ncd.ui.medicalreview
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,10 +13,9 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.signature.view.SignatureView
-import com.mdtlabs.ncd.data.model.MedicalReview
-import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
-import com.mdtlabs.ncd.data.model.SummaryResponse
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.SIGN_DIR
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
@@ -192,15 +193,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
     }
 
     private fun renderSignatureDetails(isSigned: Boolean) {
-        if (isSigned) {
-            binding.tvSignatureDescription.visibility = View.VISIBLE
-            binding.signatureView.visibility = View.GONE
-            binding.btnClearSign.visibility = View.GONE
-        } else {
-            binding.btnClearSign.visibility = View.VISIBLE
-            binding.tvSignatureDescription.visibility = View.GONE
-            binding.signatureView.visibility = View.VISIBLE
-        }
+        binding.btnClearSign.visibility = View.VISIBLE
+        binding.tvSignatureDescription.visibility = View.GONE
+        binding.signatureView.visibility = View.VISIBLE
     }
 
     private fun getListAsText(list: ArrayList<String>?): String {

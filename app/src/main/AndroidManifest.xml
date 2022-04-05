@@ -21,8 +21,16 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="true">
 
-        <activity android:name=".ui.medicalreview.pharamcist.PrescriptionRefillActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity
+            android:name=".ui.medicalreview.PrescriptionCopyActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+        <activity
+            android:name=".ui.medicalreview.pharamcist.PrescriptionRefillActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
 
         <activity
             android:name=".ui.medicalreview.PrescriptionActivity"
@@ -44,8 +52,9 @@
         <activity
             android:name=".ui.medicalreview.SearchPatientActivity"
             android:screenOrientation="sensorLandscape" />
-        <activity android:name=".ui.medicalreview.SearchPatientPortraitActivity"
-            android:configChanges="orientation"
+        <activity
+            android:name=".ui.medicalreview.SearchPatientPortraitActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
         <activity

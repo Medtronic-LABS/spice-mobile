@@ -13,6 +13,7 @@ import com.google.android.flexbox.JustifyContent
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.FragmentHomeScreenBinding
 import com.mdtlabs.ncd.db.tables.MenuEntity
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
@@ -103,6 +104,11 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             }
             UIConstants.PrescriptionUniqueID -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
+                startActivity(intent)
+            }
+            UIConstants.myPatientsUniqueID -> {
+                val intent = Intent(requireContext(), SearchPatientActivity::class.java)
+                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 startActivity(intent)
             }
         }

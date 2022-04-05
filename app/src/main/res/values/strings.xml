@@ -291,7 +291,7 @@
     <string name="add_medicine">Add Medicine</string>
     <string name="edit_medication">Edit Medication</string>
     <string name="delete_medication">Delete Medication</string>
-    <string name="remove_medication">REmove Medication</string>
+    <string name="remove_medication">Remove Medication</string>
 
     <string name="provisional_text">(Provisional)</string>
     <string name="session_expired">Session Expired!. Please login again.</string>
@@ -447,6 +447,16 @@
     <string name="phq9_score">PHQ9 Score %1$s</string>
     <string name="phq9_score_display">PHQ9 Score</string>
     <string name="prescriped_on">Prescribed On :</string>
-    <string name="dosage_form">Dosage form</string>
+    <string name="dosage_form">Dosage form :</string>
     <string name="Instructions">Instructions</string>
+    <string name="reason_for_quantity">Reason for Quantity Difference</string>
+    <string name="prescribed_quantity">Prescribed Qty</string>
+    <string name="filled_qty">Filled Qty</string>
+    <string name="reason">Reason</string>
+    <string name="details_on_other_reason">Detail on Other Reason</string>
+    <string name="fill_prescription">Please enter any values to update.</string>
+    <string name="reset_medication">Reset medication</string>
+    <string name="no_new_medicines_prescibed">No new medicines prescribed</string>
+    <string name="hypen_symbol_space">&#160;-&#160;</string>
+    <string name="forward_slash">&#160;/&#160;</string>
 </resources>

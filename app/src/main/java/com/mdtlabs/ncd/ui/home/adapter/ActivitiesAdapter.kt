@@ -77,6 +77,10 @@ class ActivitiesAdapter(
                 context,
                 R.drawable.ic_medication
             )
+            UIConstants.myPatientsUniqueID -> return ContextCompat.getDrawable(
+                context,
+                R.drawable.ic_my_patient
+            )
             else -> null
         }
     }

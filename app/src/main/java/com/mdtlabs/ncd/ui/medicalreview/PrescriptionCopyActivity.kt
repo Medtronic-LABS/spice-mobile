@@ -1,0 +1,606 @@
+package com.mdtlabs.ncd.ui.medicalreview
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.AdapterView
+import android.widget.Toast
+import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
+import androidx.core.widget.addTextChangedListener
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.common.CustomSpinnerAdapter
+import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.MedicationSearchReqModel
+import com.mdtlabs.ncd.data.model.PatientPrescriptionModel
+import com.mdtlabs.ncd.data.model.PrescriptionModel
+import com.mdtlabs.ncd.databinding.ActivityPrescriptionCopyBinding
+import com.mdtlabs.ncd.databinding.LayoutMedicationEditBinding
+import com.mdtlabs.ncd.databinding.LayoutMedicationViewBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
+import com.mdtlabs.ncd.ui.medicalreview.dialog.SignatureDialogFragment
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import java.io.File
+
+@AndroidEntryPoint
+class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, SignatureListener,
+    MedicationListener {
+
+    private lateinit var binding: ActivityPrescriptionCopyBinding
+    private lateinit var searchAdapter: MedicationSearchAdapter
+
+    private val prescriptionViewModel: PrescriptionCopyViewModel by viewModels()
+
+    private val viewModel: PatientDetailViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityPrescriptionCopyBinding.inflate(layoutInflater)
+        setMainContentView(binding.root, isToolbarVisible = true, getString(R.string.prescription))
+        getIntentValues()
+        initializeView()
+        attachObserver()
+        clickListener()
+    }
+
+    private fun getIntentValues() {
+        prescriptionViewModel.patient_track_id =
+            intent.getStringExtra(IntentConstants.IntentPatientID)
+        prescriptionViewModel.patient_visit_id =
+            intent.getStringExtra(IntentConstants.IntentVisitId)
+        prescriptionViewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId
+
+    }
+
+    private fun clickListener() {
+        binding.btnAddMedicine.setOnClickListener(this)
+        binding.btnPrescribe.setOnClickListener(this)
+        binding.tvDiscontinuedMedication.setOnClickListener(this)
+        binding.btnBack.setOnClickListener(this)
+    }
+
+    private fun attachObserver() {
+        viewModel.medicationSearchResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                }
+                ResourceState.ERROR -> {
+                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let {
+                        generateSuggestions(it)
+                    }
+                }
+            }
+        }
+
+        prescriptionViewModel.prescriptionListLiveDate.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        prescriptionViewModel.prescriptionUIModel = ArrayList()
+                        prescriptionViewModel.prescriptionUIModel!!.addAll(it)
+                    } ?: kotlin.run {
+                        prescriptionViewModel.prescriptionUIModel = null
+                    }
+                    loadPrescriptionListData()
+                }
+            }
+        }
+
+        prescriptionViewModel.removePrescriptionLiveDate.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    prescriptionViewModel.getPrescriptionList(
+                        false
+                    )
+                }
+            }
+        }
+        prescriptionViewModel.updatePrescriptionLiveDate.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    prescriptionViewModel.getPrescriptionList(
+                        false
+                    )
+                }
+            }
+        }
+        prescriptionViewModel.frequencyList.observe(this) {
+            prescriptionViewModel.getPrescriptionList(
+                false
+            )
+        }
+
+        prescriptionViewModel.disContinuedPrescriptionListLiveDate.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let {
+                        if (it.size > 0) {
+                            val discontinuedMedicationAdapter =
+                                DiscontinuedMedicationAdapter(it, this)
+                            binding.rvDiscontinuedMedicationList.layoutManager =
+                                LinearLayoutManager(this)
+                            binding.rvDiscontinuedMedicationList.adapter =
+                                discontinuedMedicationAdapter
+                            showDMRecyclerView()
+                        } else {
+                            hideDMRecyclerView()
+                        }
+                    }?:kotlin.run {
+                        binding.llDiscontinuedMedication.visibility = View.GONE
+                    }
+                    hideLoading()
+                }
+            }
+        }
+
+        prescriptionViewModel.medicationHistoryLiveData.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.patient_prescription?.let {
+                        MedicationHistoryDialogFragment.newInstance(it)
+                            .show(supportFragmentManager, MedicationHistoryDialogFragment.TAG)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showDMRecyclerView() {
+        binding.apply {
+            llDiscontinuedMedication.visibility = View.VISIBLE
+            rvDiscontinuedMedicationList.visibility = View.VISIBLE
+            tvDMNoData.visibility = View.GONE
+            tvDiscontinuedMedication.text = getString(R.string.hide_discontinued_medication)
+        }
+    }
+
+    private fun hideDMRecyclerView() {
+        binding.apply {
+            rvDiscontinuedMedicationList.visibility = View.GONE
+            llDiscontinuedMedication.visibility = View.VISIBLE
+            tvDMNoData.visibility = View.VISIBLE
+        }
+    }
+
+
+    private fun loadPrescriptionListData() {
+        prescriptionViewModel.prescriptionUIModel?.let {
+            if (it.size > 0) {
+                showRecyclerView()
+                loadPrescriptionData(it)
+            } else {
+                hideRecyclerView()
+            }
+        }
+    }
+
+    private fun loadPrescriptionData(data: ArrayList<PrescriptionModel>) {
+        binding.llMedicationList.removeAllViews()
+        data.forEach { model ->
+            if (model.prescribed_since.isNullOrEmpty() || model.isEdit) {
+                loadMedicationEdit(model)
+            } else {
+                loadMedicationView(model)
+            }
+        }
+    }
+
+    private fun loadMedicationEdit(model: PrescriptionModel) {
+        val medicationEditBinding = LayoutMedicationEditBinding.inflate(layoutInflater)
+        medicationEditBinding.tvMedicationName.text =
+            model.medication_name ?: getString(R.string.hypen_symbol)
+        medicationEditBinding.etDosage.setText(model.dosage_unit_value ?: "")
+        medicationEditBinding.tvForm.text =
+            model.dosage_form_name ?: getString(R.string.hypen_symbol)
+        model.prescribed_days?.let {
+            medicationEditBinding.etPrescribedDays.setText(it.toString())
+        } ?: kotlin.run {
+            medicationEditBinding.etPrescribedDays.setText("")
+        }
+        medicationEditBinding.etInstruction.setText(model.instruction_note ?: "")
+        val adapter = CustomSpinnerAdapter(this)
+        adapter.setData(getFrequencyList())
+        medicationEditBinding.tvUnit.text = model.dosage_unit_name
+        medicationEditBinding.spinnerFrequency.adapter = adapter
+        medicationEditBinding.spinnerFrequency.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+                    val selectedItem = adapter.getData(position = p2)
+                    selectedItem?.let {
+                        model.dosage_frequency_name = it[DefinedParams.NAME] as String
+                        model.dosage_frequency = it[DefinedParams.ID] as String
+                    }
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {
+
+                }
+            }
+
+        model.dosage_frequency_name?.let {
+            if (adapter.getIndexOfItemByName(it) != -1)
+                medicationEditBinding.spinnerFrequency.setSelection(adapter.getIndexOfItemByName(it))
+        }
+        if (model.isEdit) {
+            medicationEditBinding.ivResetMedication.visibility = View.GONE
+            medicationEditBinding.ivRemoveMedication.visibility = View.GONE
+        } else {
+            medicationEditBinding.ivResetMedication.visibility = View.GONE
+            medicationEditBinding.ivRemoveMedication.visibility = View.VISIBLE
+        }
+        medicationEditBinding.etDosage.addTextChangedListener {
+            if (it.isNullOrEmpty()) {
+                model.dosage_unit_value = ""
+            } else {
+                model.dosage_unit_value = it.toString()
+            }
+        }
+        medicationEditBinding.etPrescribedDays.addTextChangedListener {
+            if (it.isNullOrEmpty()) {
+                model.prescribed_days = null
+            } else {
+                model.prescribed_days = it.toString().toIntOrNull()
+            }
+        }
+        medicationEditBinding.etInstruction.addTextChangedListener {
+            if (it.isNullOrEmpty()) {
+                model.instruction_note = null
+            } else {
+                model.instruction_note = it.toString()
+            }
+        }
+        medicationEditBinding.ivRemoveMedication.setOnClickListener {
+            prescriptionViewModel.prescriptionUIModel?.remove(model)
+            loadPrescriptionListData()
+        }
+        medicationEditBinding.ivResetMedication.setOnClickListener {
+            model.isEdit = false
+            loadPrescriptionListData()
+        }
+        medicationEditBinding.ivResetMedication.visibility = View.GONE
+        binding.llMedicationList.addView(medicationEditBinding.root)
+    }
+
+    private fun getFrequencyList(): ArrayList<Map<String, Any>> {
+        val dropDownList = ArrayList<Map<String, Any>>()
+        prescriptionViewModel.frequencyList.value?.forEach {
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to it.name,
+                    DefinedParams.ID to it._id
+                )
+            )
+        }
+        return dropDownList
+    }
+
+    private fun loadMedicationView(model: PrescriptionModel) {
+        val medicationBinding = LayoutMedicationViewBinding.inflate(layoutInflater)
+        medicationBinding.tvMedicationName.text =
+            model.medication_name ?: getString(R.string.hypen_symbol)
+        medicationBinding.tvDosage.text =
+            model.dosage_unit_value ?: getString(R.string.hypen_symbol)
+        medicationBinding.tvUnit.text =
+            model.dosage_unit_name ?: getString(R.string.hypen_symbol)
+        medicationBinding.tvForm.text =
+            model.dosage_form_name ?: getString(R.string.hypen_symbol)
+        medicationBinding.tvFrequency.text =
+            model.dosage_frequency_name ?: getString(R.string.hypen_symbol)
+
+        var prescribedDays = ""
+        model.prescribed_days?.let {
+            prescribedDays += it.toString()
+        }
+        val remainingDays = model.prescription_remaning_days ?: 0
+        val daysLeft = if (remainingDays > 1) " Days Left" else " Day Left"
+        val completed = "Completed"
+        val resultedString: String
+        if (remainingDays > 0) {
+            resultedString = "$prescribedDays - $remainingDays$daysLeft"
+            medicationBinding.tvPrescribedDays.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    R.color.black
+                )
+            )
+            medicationBinding.ivPrescriptionCompleted.visibility = View.GONE
+        } else {
+            resultedString = "$prescribedDays - $completed"
+            medicationBinding.tvPrescribedDays.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    R.color.medium_high_risk_color
+                )
+            )
+            medicationBinding.ivPrescriptionCompleted.visibility = View.VISIBLE
+        }
+        medicationBinding.tvPrescribedDays.text = resultedString
+
+        medicationBinding.tvInformation.text =
+            model.instruction_note ?: getString(R.string.hypen_symbol)
+
+        model.prescribed_since?.let { prescribedSince ->
+            medicationBinding.tvPrescribedSince.text = DateUtils.convertDateTimeToDate(
+                prescribedSince,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                DateUtils.DATE_FORMAT_ddMMMyyyy
+            )
+        } ?: kotlin.run {
+            medicationBinding.tvPrescribedSince.text = getString(R.string.hypen_symbol)
+        }
+
+        medicationBinding.ivEditMedication.setOnClickListener {
+            model.isEdit = true
+            model.isEdited = true
+            loadPrescriptionListData()
+        }
+
+        medicationBinding.ivDeleteMedication.setOnClickListener {
+            model._id?.let {
+                prescriptionViewModel.removePrescription(it)
+            }
+        }
+
+        binding.llMedicationList.addView(medicationBinding.root)
+    }
+
+    private fun hideRecyclerView() {
+        binding.apply {
+            btnPrescribe.isEnabled = false
+            llMedicationList.visibility = View.GONE
+            tvNoData.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showRecyclerView() {
+        binding.apply {
+            btnPrescribe.isEnabled = true
+            llMedicationList.visibility = View.VISIBLE
+            tvNoData.visibility = View.GONE
+        }
+    }
+
+
+    private fun generateSuggestions(searchResultList: ArrayList<PrescriptionModel>) {
+        val searchResults = ArrayList<String>()
+        searchResultList.forEach {
+            searchResults.add("${it.medication_name}, ${it.brand_name}, ${it.dosage_form_name}")
+        }
+        searchAdapter.setData(searchResults)
+        binding.etPrescriptionSearch.setAdapter(searchAdapter)
+    }
+
+    private fun initializeView() {
+        searchAdapter = MedicationSearchAdapter()
+        binding.etPrescriptionSearch.apply {
+            setOnItemClickListener { _, _, position, _ ->
+                hideKeyboard(this)
+                binding.btnAddMedicine.isEnabled = true
+                viewModel.selectedMedication = null
+                viewModel.medicationSearchResponse.value?.data?.let {
+                    if (it.size > 0) {
+                        viewModel.selectedMedication = it[position]
+                    }
+                }
+            }
+            threshold = 1
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+
+                }
+
+                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                    if (binding.etPrescriptionSearch.text.isNotEmpty()) {
+                        viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
+                    }
+                }
+
+                override fun afterTextChanged(p0: Editable?) {
+                }
+
+            })
+        }
+        prescriptionViewModel.getFrequencyList()
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnAddMedicine -> {
+                binding.btnAddMedicine.isEnabled = false
+                binding.etPrescriptionSearch.setText("")
+                viewModel.selectedMedication?.let {
+                    if (prescriptionViewModel.prescriptionUIModel == null) {
+                        prescriptionViewModel.prescriptionUIModel = ArrayList()
+                        prescriptionViewModel.prescriptionUIModel!!.add(
+                            PrescriptionModel(
+                                is_deleted = false,
+                                medication = it._id,
+                                dosage_frequency = it.dosage_frequency,
+                                prescribed_days = it.prescribed_days,
+                                medication_name = it.medication_name,
+                                dosage_unit_value = it.dosage_unit_value,
+                                dosage_unit_name = it.dosage_unit_name,
+                                dosage_frequency_name = it.dosage_frequency_name,
+                                instruction_note = it.instruction_note,
+                                dosage_form_name = it.dosage_form_name,
+                                dosage_form = it.dosage_form
+                            )
+                        )
+                    } else {
+                        prescriptionViewModel.prescriptionUIModel!!.add(
+                            PrescriptionModel(
+                                is_deleted = false,
+                                medication = it._id,
+                                dosage_frequency = it.dosage_frequency,
+                                prescribed_days = it.prescribed_days,
+                                medication_name = it.medication_name,
+                                dosage_unit_value = it.dosage_unit_value,
+                                dosage_unit_name = it.dosage_unit_name,
+                                dosage_frequency_name = it.dosage_frequency_name,
+                                instruction_note = it.instruction_note,
+                                dosage_form_name = it.dosage_form_name,
+                                dosage_form = it.dosage_form
+                            )
+                        )
+                    }
+                    loadPrescriptionListData()
+                }
+            }
+            R.id.btnPrescribe -> {
+                createOrUpdatePrescription()
+            }
+            R.id.tvDiscontinuedMedication -> {
+                if(binding.llDiscontinuedMedication.visibility == View.GONE)
+                    prescriptionViewModel.getDiscountinuedPrescriptionList(true)
+                else{
+                    binding.tvDiscontinuedMedication.text = getString(R.string.view_discontinued_medication)
+                    binding.llDiscontinuedMedication.visibility = View.GONE
+                }
+            }
+            R.id.btnBack -> {
+                finish()
+            }
+        }
+    }
+
+    private fun createOrUpdatePrescription() {
+        val list =
+            prescriptionViewModel.prescriptionUIModel?.filter { it.isEdited || it.prescribed_since.isNullOrEmpty() }
+        list?.let { _ ->
+            if (list.isNotEmpty()) {
+                prescriptionViewModel.savePrescriptionList = ArrayList()
+                list.forEach {
+                    var isValid = true
+                    if (it.dosage_unit_value.isNullOrEmpty())
+                        isValid = false
+                    if (it.prescribed_days?.toString().isNullOrEmpty())
+                        isValid = false
+                    if (it.instruction_note.isNullOrEmpty())
+                        isValid = false
+
+                    if (isValid) {
+                        val finalModel = PrescriptionModel(
+                            _id = it._id,
+                            medication = it.medication,
+                            medication_name = it.medication_name,
+                            dosage_unit_name = it.dosage_unit_name,
+                            dosage_unit_value = it.dosage_unit_value,
+                            dosage_form_name = it.dosage_form_name,
+                            dosage_frequency_name = it.dosage_frequency_name,
+                            dosage_frequency = it.dosage_frequency,
+                            prescribed_days = it.prescribed_days,
+                            instruction_note = it.instruction_note,
+                            is_deleted = false
+                        )
+                        prescriptionViewModel.savePrescriptionList?.add(finalModel)
+                    } else {
+                        prescriptionViewModel.savePrescriptionList?.clear()
+                        return@forEach
+                    }
+                }
+                if (prescriptionViewModel.savePrescriptionList?.size ?: 0 > 0) {
+                    SignatureDialogFragment.newInstance(this)
+                        .show(supportFragmentManager, SignatureDialogFragment.TAG)
+                } else {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.please_check_your_inputs),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            } else {
+                Toast.makeText(
+                    this,
+                    getString(R.string.no_new_medicines_prescibed),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        } ?: kotlin.run {
+            Toast.makeText(this, getString(R.string.no_new_medicines_prescibed), Toast.LENGTH_SHORT)
+                .show()
+        }
+    }
+
+    override fun applySignature(signature: Bitmap) {
+        updatePrescriptions(signature)
+    }
+
+    private fun updatePrescriptions(signatureBitmap: Bitmap) {
+        signatureBitmap.let { signature ->
+            val request = PatientPrescriptionModel(
+                patient_track_id = prescriptionViewModel.patient_track_id,
+                patient_visit_id = prescriptionViewModel.patient_visit_id,
+                tenant_id = prescriptionViewModel.tenant_id,
+                prescription = prescriptionViewModel.savePrescriptionList
+            )
+            prescriptionViewModel.createOrUpdatePrescription(signature, getFilePath(), request)
+        }
+    }
+
+    private fun getFilePath(): File {
+        val cw = ContextWrapper(this)
+        val directory = cw.getDir(viewModel.patientId, Context.MODE_PRIVATE)
+        return File(directory, DefinedParams.SIGN_DIR)
+    }
+
+    override fun openMedicalHistory(prescriptionId: String) {
+        prescriptionViewModel.getMedicationHistory(prescriptionId)
+    }
+
+    override fun updateView(isEmpty: Boolean) {
+    }
+
+    override fun deleteMedication(pos: Int, prescriptionId: String?) {
+    }
+}

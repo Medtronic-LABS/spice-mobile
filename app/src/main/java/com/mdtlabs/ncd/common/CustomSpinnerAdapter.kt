@@ -55,4 +55,13 @@ class CustomSpinnerAdapter(context: Context) :
         }
         return -1
     }
+
+    fun getIndexOfItemByName(name: String): Int {
+        itemList.forEachIndexed { index, map ->
+            if (map[DefinedParams.NAME] == name) {
+                return index
+            }
+        }
+        return -1
+    }
 }

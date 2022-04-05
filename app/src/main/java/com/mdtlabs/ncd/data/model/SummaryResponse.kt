@@ -4,7 +4,8 @@ data class SummaryResponse(
     var patient: Patient? = null,
     var reviewerDetails: ReviewerDetails? = null,
     var is_signed: Boolean = false,
-    var medicalReview: MedicalReview? = null
+    var medicalReview: MedicalReview? = null,
+    var prescriptions: ArrayList<PatientPrescription>? = null
 )
 
 data class Patient(
