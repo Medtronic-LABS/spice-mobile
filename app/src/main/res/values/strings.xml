@@ -306,7 +306,7 @@
     <string name="other_selected">and Other</string>
     <string name="other_symptom">Other Symptoms</string>
     <string name="other_hint">Typer other reason for not taking medication</string>
-    <string name="comma_symbol">,</string>
+    <string name="comma_symbol">,&#160;</string>
     <string name="hypen_symbol">-</string>
     <string name="medical_adherence">Medication Adherence</string>
     <string name="frequency">Frequency</string>

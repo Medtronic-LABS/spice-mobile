@@ -106,12 +106,9 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
-                binding.tvComplaints.text =
-                    getListAsText(data.patientMedicalReview[data.patientMedicalReview.size - 1].complaints)
-                binding.tvExaminations.text =
-                    getListAsText(data.patientMedicalReview[data.patientMedicalReview.size - 1].physical_exams)
-                binding.tvNotes.text =
-                    data.patientMedicalReview[data.patientMedicalReview.size - 1].clinical_note
+                binding.tvComplaints.text = getComplaints(data.patientMedicalReview)
+                binding.tvExaminations.text = getExaminations(data.patientMedicalReview)
+                binding.tvNotes.text = data.patientMedicalReview[data.patientMedicalReview.size -1].clinical_note
                 viewModel.SelectedPatientMedicalReviewId =
                     patientMedicalReview[data.patientMedicalReview.size - 1].patient_visit_id
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
@@ -142,19 +139,44 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
         }
     }
 
-    private fun getListAsText(list: ArrayList<GeneralModel>): String {
+    private fun getExaminations(patientMedicalReview: ArrayList<PatientMedicalReviewModel>): String {
         val resultStringBuilder = StringBuilder()
-        if (list.isNotEmpty()) {
-            list.forEachIndexed { index, generalModel ->
-                resultStringBuilder.append(generalModel.name)
-                if (index != list.size - 1) {
+        if(patientMedicalReview.isNotEmpty()){
+            patientMedicalReview.forEachIndexed { count, list ->
+                if (list.physical_exams.isNotEmpty()) {
+                    list.physical_exams.forEachIndexed { index, generalModel ->
+                        resultStringBuilder.append(generalModel.name)
+                        if (index != list.physical_exams.size - 1) {
+                            resultStringBuilder.append(getString(R.string.comma_symbol))
+                        }
+                    }
+                }
+                if (count != patientMedicalReview.size - 1&& patientMedicalReview.get(count+1).physical_exams.isNotEmpty()) {
                     resultStringBuilder.append(getString(R.string.comma_symbol))
                 }
             }
-        } else {
-            resultStringBuilder.append(getString(R.string.hypen_symbol))
         }
-        return resultStringBuilder.toString()
+        return resultStringBuilder.toString().ifEmpty { getString(R.string.hypen_symbol) }
+    }
+
+    private fun getComplaints(patientMedicalReview: java.util.ArrayList<PatientMedicalReviewModel>): String {
+        val resultStringBuilder = StringBuilder()
+        if(patientMedicalReview.isNotEmpty()){
+            patientMedicalReview.forEachIndexed { count, list ->
+                if (list.complaints.isNotEmpty()) {
+                    list.complaints.forEachIndexed { index, generalModel ->
+                        resultStringBuilder.append(generalModel.name)
+                        if (index != list.complaints.size - 1) {
+                            resultStringBuilder.append(getString(R.string.comma_symbol))
+                        }
+                    }
+                }
+                if (count != patientMedicalReview.size - 1 && patientMedicalReview.get(count+1).complaints.isNotEmpty()) {
+                    resultStringBuilder.append(getString(R.string.comma_symbol))
+                }
+            }
+        }
+        return resultStringBuilder.toString().ifEmpty { getString(R.string.hypen_symbol) }
     }
 
     private fun getMedicalReviewHistory(data: PatientDetailsModel?) {

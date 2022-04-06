@@ -119,12 +119,11 @@
                     android:id="@+id/tvDateLbl"
                     style="@style/TextStyle_Regular_14"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/date_of_review"
                     app:layout_constraintEnd_toStartOf="@+id/tvSeparator1"
                     app:layout_constraintHorizontal_weight="0.3"
                     app:layout_constraintStart_toStartOf="@id/startGuideLine"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="@id/tvDate" />
 
                 <TextView
                     android:id="@+id/tvSeparator1"
@@ -135,27 +134,27 @@
                     android:text="@string/separator_colon"
                     app:layout_constraintEnd_toStartOf="@+id/tvDate"
                     app:layout_constraintStart_toEndOf="@id/tvDateLbl"
-                    app:layout_constraintTop_toTopOf="@id/tvDateLbl" />
+                    app:layout_constraintTop_toTopOf="@id/tvDate" />
 
                 <TextView
                     android:id="@+id/tvDate"
                     style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
+                    android:layout_marginTop="@dimen/_15sdp"
                     app:layout_constraintEnd_toEndOf="@id/endGuideLine"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator1"
-                    app:layout_constraintTop_toTopOf="@id/tvDateLbl" />
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     android:id="@+id/tvComplaintsLbl"
                     style="@style/TextStyle_Regular_14"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/chief_complaints"
                     app:layout_constraintEnd_toStartOf="@+id/tvSeparator2"
                     app:layout_constraintHorizontal_weight="0.3"
                     app:layout_constraintStart_toStartOf="@id/startGuideLine"
-                    app:layout_constraintTop_toBottomOf="@id/tvDateLbl" />
+                    app:layout_constraintTop_toTopOf="@+id/tvComplaints" />
 
                 <TextView
                     android:id="@+id/tvSeparator2"
@@ -166,27 +165,27 @@
                     android:text="@string/separator_colon"
                     app:layout_constraintEnd_toStartOf="@+id/tvComplaints"
                     app:layout_constraintStart_toEndOf="@id/tvComplaintsLbl"
-                    app:layout_constraintTop_toTopOf="@id/tvComplaintsLbl" />
+                    app:layout_constraintTop_toTopOf="@id/tvComplaints" />
 
                 <TextView
                     android:id="@+id/tvComplaints"
                     style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
+                    android:layout_marginTop="@dimen/_15sdp"
                     app:layout_constraintEnd_toEndOf="@id/endGuideLine"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator2"
-                    app:layout_constraintTop_toTopOf="@id/tvComplaintsLbl" />
+                    app:layout_constraintTop_toBottomOf="@id/tvDate" />
 
                 <TextView
                     android:id="@+id/tvNotesLbl"
                     style="@style/TextStyle_Regular_14"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/clinical_notes"
                     app:layout_constraintEnd_toStartOf="@+id/tvSeparator3"
                     app:layout_constraintHorizontal_weight="0.3"
                     app:layout_constraintStart_toStartOf="@id/startGuideLine"
-                    app:layout_constraintTop_toBottomOf="@id/tvComplaintsLbl" />
+                    app:layout_constraintTop_toTopOf="@+id/tvNotes" />
 
                 <TextView
                     android:id="@+id/tvSeparator3"
@@ -197,27 +196,27 @@
                     android:text="@string/separator_colon"
                     app:layout_constraintEnd_toStartOf="@+id/tvNotes"
                     app:layout_constraintStart_toEndOf="@id/tvNotesLbl"
-                    app:layout_constraintTop_toTopOf="@id/tvNotesLbl" />
+                    app:layout_constraintTop_toTopOf="@id/tvNotes" />
 
                 <TextView
                     android:id="@+id/tvNotes"
                     style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
+                    android:layout_marginTop="@dimen/_15sdp"
                     app:layout_constraintEnd_toEndOf="@id/endGuideLine"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator3"
-                    app:layout_constraintTop_toTopOf="@id/tvNotesLbl" />
+                    app:layout_constraintTop_toBottomOf="@+id/tvComplaints" />
 
                 <TextView
                     android:id="@+id/tvExaminationsLbl"
                     style="@style/TextStyle_Regular_14"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/physical_examinations"
                     app:layout_constraintEnd_toStartOf="@+id/tvSeparator4"
                     app:layout_constraintHorizontal_weight="0.3"
                     app:layout_constraintStart_toStartOf="@id/startGuideLine"
-                    app:layout_constraintTop_toBottomOf="@id/tvNotesLbl" />
+                    app:layout_constraintTop_toTopOf="@id/tvExaminations" />
 
                 <TextView
                     android:id="@+id/tvSeparator4"
@@ -228,16 +227,17 @@
                     android:text="@string/separator_colon"
                     app:layout_constraintEnd_toStartOf="@+id/tvExaminations"
                     app:layout_constraintStart_toEndOf="@id/tvExaminationsLbl"
-                    app:layout_constraintTop_toTopOf="@id/tvExaminationsLbl" />
+                    app:layout_constraintTop_toTopOf="@id/tvExaminations" />
 
                 <TextView
                     android:id="@+id/tvExaminations"
                     style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
+                    android:layout_marginTop="@dimen/_15sdp"
                     app:layout_constraintEnd_toEndOf="@id/endGuideLine"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator4"
-                    app:layout_constraintTop_toTopOf="@id/tvExaminationsLbl" />
+                    app:layout_constraintTop_toBottomOf="@+id/tvNotes" />
 
 
                 <androidx.constraintlayout.widget.Guideline
