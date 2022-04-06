@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.formgeneration.formsupport
 
 import android.content.Context
+import android.content.ContextWrapper
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
@@ -8,6 +9,7 @@ import com.mdtlabs.ncd.data.model.RiskFactorModel
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import java.io.File
 import java.util.*
 import kotlin.math.roundToInt
 
@@ -460,6 +462,12 @@ object CommonUtils {
     fun checkIsTablet(context: Context): Boolean {
         val res = context.resources?.getBoolean(R.bool.isTablet)
         return res ?: false
+    }
+
+    fun getFilePath(id: String, context: Context): File {
+        val cw = ContextWrapper(context)
+        val directory = cw.getDir(id, Context.MODE_PRIVATE)
+        return File(directory, DefinedParams.SIGN_DIR)
     }
 
 }

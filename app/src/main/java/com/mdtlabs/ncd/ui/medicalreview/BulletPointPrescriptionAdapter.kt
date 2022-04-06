@@ -6,10 +6,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.model.PatientPrescription
+import com.mdtlabs.ncd.data.model.SummaryPrescription
 import com.mdtlabs.ncd.databinding.RowBulletPointsBinding
 
 class BulletPointPrescriptionAdapter(
-    private val list: ArrayList<PatientPrescription>
+    private val list: List<Any>
 ) : RecyclerView.Adapter<BulletPointPrescriptionAdapter.BulletPointViewHolder>() {
 
     class BulletPointViewHolder(val binding: RowBulletPointsBinding) :
@@ -32,34 +33,65 @@ class BulletPointPrescriptionAdapter(
         val pos = position + 1
         val slNo = "$pos."
         holder.binding.tvBullet.text = slNo
+        holder.binding.tvTitle.text = getDisplayStringFrom(model, holder)
+    }
 
+    private fun getDisplayStringFrom(model: Any, holder: BulletPointViewHolder) : StringBuffer {
         val prescriptionDetail = StringBuffer()
-        prescriptionDetail.append(model.medication_name)
-        prescriptionDetail.append(holder.context.getString(R.string.hypen_symbol_space))
-        with(model){
-            if(form.isNotEmpty()){
-                prescriptionDetail.append(form)
-                prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+        if (model is PatientPrescription) {
+            prescriptionDetail.append(model.medication_name)
+            prescriptionDetail.append(holder.context.getString(R.string.hypen_symbol_space))
+            with(model) {
+                if(form.isNotEmpty()){
+                    prescriptionDetail.append(form)
+                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+                }
+                if(dosage.isNotEmpty() && unit.isNotEmpty()){
+                    val dosagePrescribed = "$dosage $unit"
+                    prescriptionDetail.append(dosagePrescribed)
+                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+                }
+                if(frequency.isNotEmpty()){
+                    prescriptionDetail.append(frequency)
+                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+                }
+                if(days_prescribed.toString().isNotEmpty()){
+                    val days = "$days_prescribed days"
+                    prescriptionDetail.append(days)
+                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+                }
+                if(instruction.isNotEmpty()){
+                    prescriptionDetail.append(instruction)
+                }
             }
-            if(dosage.isNotEmpty() && unit.isNotEmpty()){
-                val dosagePrescribed = "$dosage $unit"
-                prescriptionDetail.append(dosagePrescribed)
-                prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
-            }
-            if(frequency.isNotEmpty()){
-                prescriptionDetail.append(frequency)
-                prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
-            }
-            if(days_prescribed.toString().isNotEmpty()){
-                val days = "$days_prescribed days"
-                prescriptionDetail.append(days)
-                prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
-            }
-            if(instruction.isNotEmpty()){
-                prescriptionDetail.append(instruction)
+        } else if (model is SummaryPrescription) {
+            prescriptionDetail.append(model.medication_name)
+            prescriptionDetail.append(holder.context.getString(R.string.hypen_symbol_space))
+            with(model) {
+                if(dosage_form_name.isNotEmpty()){
+                    prescriptionDetail.append(dosage_form_name)
+                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
+                }
+                if(dosage_unit_value.isNotEmpty() && dosage_unit_name.isNotEmpty()){
+                    val dosagePrescribed = "$dosage_unit_value $dosage_unit_name"
+                    prescriptionDetail.append(dosagePrescribed)
+                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
+                }
+                if(dosage_frequency_name.isNotEmpty()){
+                    prescriptionDetail.append(dosage_frequency_name)
+                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
+                }
+                if(prescribed_days.toString().isNotEmpty()){
+                    val days = "$prescribed_days days"
+                    prescriptionDetail.append(days)
+                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
+                }
+                if(instruction_note.isNotEmpty()){
+                    prescriptionDetail.append(instruction_note)
+                }
             }
         }
-        holder.binding.tvTitle.text = prescriptionDetail
+        return  prescriptionDetail
     }
 
     override fun getItemCount(): Int {

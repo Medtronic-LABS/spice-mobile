@@ -456,8 +456,11 @@
     <string name="details_on_other_reason">Detail on Other Reason</string>
     <string name="fill_prescription">Please enter any values to update.</string>
     <string name="reset_medication">Reset medication</string>
-    <string name="no_new_medicines_prescibed">No new medicines prescribed</string>
+    <string name="no_new_medicines_prescribed">No new medicines prescribed</string>
     <string name="hypen_symbol_space">&#160;-&#160;</string>
     <string name="forward_slash">&#160;/&#160;</string>
     <string name="don_t_have_id_generate_id">Don\'t have ID? Generate ID</string>
+    <string name="no_new_medicines_prescribed_warning">Are you sure want to continue submitting the report without prescribing medicine for the patient?</string>
+    <string name="prescription_due">Prescription Due</string>
+    <string name="sign_error">Please Sign</string>
 </resources>

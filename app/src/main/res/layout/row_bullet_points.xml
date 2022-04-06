@@ -13,7 +13,7 @@
         android:gravity="start"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_16ssp"
-        android:layout_marginStart="@dimen/_24sdp"
+        android:layout_marginStart="@dimen/_8sdp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/tvTitle"/>
 

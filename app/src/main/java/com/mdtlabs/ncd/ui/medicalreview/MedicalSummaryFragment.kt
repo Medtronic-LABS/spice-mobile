@@ -1,32 +1,35 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
-import android.content.Context
-import android.content.ContextWrapper
-import android.graphics.Bitmap
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
+import com.google.android.flexbox.FlexboxLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.signature.view.SignatureView
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.SIGN_DIR
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.ConfirmDiagnosisDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.PrescriptionDueDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.PrescriptionDueListener
 import com.mdtlabs.ncd.ui.medicalreview.dialog.ReviewStatusDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.io.File
 
 class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
-    SignatureView.OnSignedListener {
+    SignatureView.OnSignedListener, PrescriptionDueListener {
 
     private lateinit var binding: FragmentMedicalSummaryBinding
 
@@ -72,6 +75,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
                 }
             }
         }
+        setAdapterViews()
     }
 
     private fun attachObserver() {
@@ -94,11 +98,18 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         medicalReviewBaseViewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 3) {
                 if (binding.btnClearSign.isEnabled && medicalReviewBaseViewModel.medicalReViewRequest != null) {
-                    medicalReviewBaseViewModel.uploadSignature(
-                        binding.signatureView.getSignatureBitmap(),
-                        getFilePath(),
-                        medicalReviewBaseViewModel.medicalReViewRequest!!
-                    )
+                    if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
+                        PrescriptionDueDialog.newInstance(this)
+                            .show(childFragmentManager, PrescriptionDueDialog.TAG)
+                    } else {
+                        uploadSignature()
+                    }
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.sign_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -119,12 +130,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         }
     }
 
-    fun getFilePath(): File {
-        val cw = ContextWrapper(context)
-        val directory = cw.getDir(viewModel.patientId, Context.MODE_PRIVATE)
-        return File(directory, SIGN_DIR)
-    }
-
     private fun loadData(response: SummaryResponse) {
         response.patient?.let { patient ->
             if (patient.is_confirm_diagnosis) {
@@ -143,6 +148,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         response.medicalReview?.let {
             renderMedicalReviewDetails(it)
         }
+        renderPrescriptionsDetails(response.prescriptions)
         renderSignatureDetails(response.is_signed)
     }
 
@@ -192,10 +198,33 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         }
     }
 
+    private fun renderPrescriptionsDetails(prescriptions: ArrayList<SummaryPrescription>?) {
+        if (prescriptions.isNullOrEmpty()) {
+            binding.summaryDetails.rvPrescription.visibility = View.GONE
+            binding.summaryDetails.btnMedicationPrescribed.visibility = View.VISIBLE
+        } else {
+            binding.summaryDetails.rvPrescription.visibility = View.VISIBLE
+            binding.summaryDetails.btnMedicationPrescribed.visibility = View.GONE
+            binding.summaryDetails.rvPrescription.adapter = BulletPointPrescriptionAdapter(prescriptions)
+        }
+    }
+
     private fun renderSignatureDetails(isSigned: Boolean) {
         binding.btnClearSign.visibility = View.VISIBLE
         binding.tvSignatureDescription.visibility = View.GONE
         binding.signatureView.visibility = View.VISIBLE
+        val filePath = CommonUtils.getFilePath(viewModel.patientVisitId!!, requireContext())
+        val signature = "${viewModel.patientVisitId!!}${DefinedParams.SIGN_SUFFIX}.jpeg"
+        val file = File(filePath, signature!!)
+        if (file.exists()) {
+            val bitmap = BitmapFactory.decodeFile(file.absolutePath)
+            binding.signatureView.setSignatureBitmap(bitmap)
+        }
+    }
+
+    private fun setAdapterViews() {
+        val layoutManager = FlexboxLayoutManager(context)
+        binding.summaryDetails.rvPrescription.layoutManager = layoutManager
     }
 
     private fun getListAsText(list: ArrayList<String>?): String {
@@ -215,6 +244,13 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         return resultStringBuilder.toString()
     }
 
+    private fun uploadSignature() {
+        medicalReviewBaseViewModel.uploadSignature(
+            binding.signatureView.getSignatureBitmap(),
+            CommonUtils.getFilePath(viewModel.patientVisitId!!, requireContext()),
+            medicalReviewBaseViewModel.medicalReViewRequest!!
+        )
+    }
     /**
      * attach listener to view
      */
@@ -222,6 +258,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         binding.btnClearSign.setOnClickListener(this)
         binding.summaryDetails.btnConfirmDiagnosis.setOnClickListener(this)
         binding.signatureView.setOnSignedListener(this)
+        binding.summaryDetails.btnMedicationPrescribed.setOnClickListener(this)
     }
 
     /**
@@ -237,9 +274,18 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
                 ConfirmDiagnosisDialog.newInstance(true)
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
+            R.id.btnMedicationPrescribed -> {
+                val intent = Intent(context, PrescriptionCopyActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
+                intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
+                startActivity(intent)
+            }
         }
     }
 
+    /**
+     * OnSignedListener
+     */
     override fun onStartSigning() {
         binding.btnClearSign.isEnabled = true
     }
@@ -250,5 +296,12 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
 
     override fun onClear() {
         binding.btnClearSign.isEnabled = false
+    }
+
+    /**
+     * PrescriptionDueListener
+     */
+    override fun submitMedicalReview() {
+        uploadSignature()
     }
 }

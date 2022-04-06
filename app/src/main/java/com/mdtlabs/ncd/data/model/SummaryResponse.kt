@@ -5,7 +5,7 @@ data class SummaryResponse(
     var reviewerDetails: ReviewerDetails? = null,
     var is_signed: Boolean = false,
     var medicalReview: MedicalReview? = null,
-    var prescriptions: ArrayList<PatientPrescription>? = null
+    var prescriptions: ArrayList<SummaryPrescription>? = null
 )
 
 data class Patient(
@@ -28,4 +28,15 @@ data class MedicalReview(
     var physical_exam_comments: String? = null,
     var clinical_note: String? = null,
     var reviewed_at: String? = null
+)
+
+data class SummaryPrescription(
+    var _id: String,
+    var medication_name: String,
+    var dosage_unit_value: String,
+    var dosage_unit_name: String,
+    var dosage_frequency_name: String,
+    var prescribed_days: Int,
+    var instruction_note: String,
+    var dosage_form_name: String
 )

@@ -1,8 +1,7 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
-import android.content.Context
-import android.content.ContextWrapper
 import android.graphics.Bitmap
+import android.graphics.Paint
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -26,13 +25,13 @@ import com.mdtlabs.ncd.databinding.ActivityPrescriptionCopyBinding
 import com.mdtlabs.ncd.databinding.LayoutMedicationEditBinding
 import com.mdtlabs.ncd.databinding.LayoutMedicationViewBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.SignatureDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.File
 
 @AndroidEntryPoint
 class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, SignatureListener,
@@ -377,6 +376,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
+            medicationBinding.tvPrescribedSince.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+            medicationBinding.tvPrescribedSince.setOnClickListener {
+                model._id?.let { prescriptionID ->
+                    prescriptionViewModel.getMedicationHistory(prescriptionID)
+                }
+            }
         } ?: kotlin.run {
             medicationBinding.tvPrescribedSince.text = getString(R.string.hypen_symbol)
         }
@@ -580,12 +585,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             } else {
                 Toast.makeText(
                     this,
-                    getString(R.string.no_new_medicines_prescibed),
+                    getString(R.string.no_new_medicines_prescribed),
                     Toast.LENGTH_SHORT
                 ).show()
             }
         } ?: kotlin.run {
-            Toast.makeText(this, getString(R.string.no_new_medicines_prescibed), Toast.LENGTH_SHORT)
+            Toast.makeText(this, getString(R.string.no_new_medicines_prescribed), Toast.LENGTH_SHORT)
                 .show()
         }
     }
@@ -602,14 +607,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 tenant_id = prescriptionViewModel.tenant_id,
                 prescription = prescriptionViewModel.savePrescriptionList
             )
-            prescriptionViewModel.createOrUpdatePrescription(signature, getFilePath(), request)
+            prescriptionViewModel.createOrUpdatePrescription(signature,
+                CommonUtils.getFilePath(prescriptionViewModel.patient_visit_id!!, context = this), request)
         }
-    }
-
-    private fun getFilePath(): File {
-        val cw = ContextWrapper(this)
-        val directory = cw.getDir(viewModel.patientId, Context.MODE_PRIVATE)
-        return File(directory, DefinedParams.SIGN_DIR)
     }
 
     override fun openMedicalHistory(prescriptionId: String) {

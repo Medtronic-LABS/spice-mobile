@@ -155,7 +155,7 @@
                     android:id="@+id/rvPrescription"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="@dimen/_24sdp"
+                    android:layout_marginStart="@dimen/_32sdp"
                     android:layout_marginTop="@dimen/_10sdp"
                     android:layout_marginEnd="@dimen/_24sdp"
                     app:layout_constraintBottom_toBottomOf="parent"
