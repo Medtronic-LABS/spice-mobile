@@ -16,6 +16,7 @@ import com.mdtlabs.ncd.db.tables.MenuEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.AdvancedSearchActivity
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.assessment.AssessmentHolderActivity
@@ -23,7 +24,6 @@ import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientPortraitActivity
 import com.mdtlabs.ncd.ui.landing.LandingViewModel
 import com.mdtlabs.ncd.ui.medicalreview.SearchPatientActivity
-import com.mdtlabs.ncd.ui.medicalreview.pharamcist.PrescriptionRefillActivity
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
 import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 
@@ -101,14 +101,17 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.MedicalReviewUniqueID -> {
-                startActivity(Intent(requireContext(), SearchPatientActivity::class.java))
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
+                intent.putExtra(IntentConstants.IntentLastReviewDate, "")
+                startActivity(intent)
             }
             UIConstants.PrescriptionUniqueID -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
-                val intent = Intent(requireContext(), SearchPatientActivity::class.java)
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 startActivity(intent)
             }

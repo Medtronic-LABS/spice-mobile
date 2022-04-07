@@ -1,0 +1,9 @@
+package com.mdtlabs.ncd.data.model
+
+data class AdvancedSearchModel(
+    var tenant_id: String,
+    var first_name: String,
+    var last_name: String,
+    var phone_number: String,
+    var sort: PatientListReqModel.Sort? = null
+)

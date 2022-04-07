@@ -85,4 +85,5 @@
     <color name="b_w_black">#595959</color>
     <color name="transparent">#00000000</color>
     <color name="primary_medium_blue_bg">#F8F8FD</color>
+    <color name="divider">#888B8D</color>
 </resources>

@@ -68,4 +68,7 @@ interface ApiHelper {
     ): Response<ResponseDataModel>
     suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>>
     suspend fun removePrescription(request: PatientPrescriptionModel): Response<ResponseDataModel>
+    suspend fun searchPatientById(request: SearchPatientModel): PatientListRespModel
+    suspend fun advancedSearchCountry(request: PatientListReqModel): PatientListRespModel
+    suspend fun advancedSearchSite(request: PatientListReqModel): PatientListRespModel
 }

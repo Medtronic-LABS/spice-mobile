@@ -1,0 +1,68 @@
+package com.mdtlabs.ncd.ui
+
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
+import com.mdtlabs.ncd.data.model.AdvancedSearchModel
+import com.mdtlabs.ncd.data.model.PatientListReqModel
+import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.network.ApiHelper
+
+private const val PAGE_INDEX = 0
+const val LIST_LIMIT = 10
+
+class AdvancedSearchDataSource(
+    private val apiHelper: ApiHelper,
+    private val model: AdvancedSearchModel,
+    private val advancedSearchListener: AdvancedSearchListener
+) :
+    PagingSource<Int, SearchResponse>() {
+
+    private var loadedCount = 0
+
+    override fun getRefreshKey(state: PagingState<Int, SearchResponse>): Int? {
+        return state.anchorPosition?.let { anchorPosition ->
+            state.closestPageToPosition(anchorPosition)?.prevKey?.plus(1)
+                ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
+        }
+    }
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SearchResponse> {
+        val pageIndex = params.key ?: PAGE_INDEX
+        return try {
+            val response =
+                if (model.sort == null)
+                    apiHelper.advancedSearchCountry(
+                        PatientListReqModel(
+                            loadedCount,
+                            LIST_LIMIT,
+                            model.tenant_id,
+                            model.first_name,
+                            model.last_name,
+                            model.phone_number
+                        )
+                    )
+                else
+                    apiHelper.advancedSearchSite(
+                        PatientListReqModel(
+                            loadedCount,
+                            LIST_LIMIT,
+                            model.tenant_id,
+                            model.first_name,
+                            model.last_name,
+                            model.phone_number,
+                            model.sort
+                        )
+                    )
+            if (loadedCount == 0)
+                advancedSearchListener.advancedPatientsCount(response.total.toString())
+            loadedCount += response.data.size
+            LoadResult.Page(
+                data = response.data,
+                prevKey = if (pageIndex > PAGE_INDEX) pageIndex - 1 else null,
+                nextKey = if (loadedCount < response.total) pageIndex + 1 else null
+            )
+        } catch (e: Exception) {
+            LoadResult.Error(e)
+        }
+    }
+}

@@ -22,6 +22,10 @@
         android:usesCleartextTraffic="true">
 
         <activity
+            android:name=".ui.AdvancedSearchActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.medicalreview.PrescriptionCopyActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"

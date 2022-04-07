@@ -249,6 +249,9 @@
     <string name="renew_all">Renew All</string>
 
     <!--medical review related -->
+    <string name="results_not_found">Results not found?</string>
+    <string name="advanced_search">Advanced Search</string>
+    <string name="please_enter_details">Please enter the details</string>
     <string name="search_patient">Search Patient</string>
     <string name="search">Search</string>
     <string name="patient_id">Patient ID</string>
@@ -259,6 +262,7 @@
     <string name="glucose_fbs">FBS (mmol/L)</string>
     <string name="glucose_hba1c">HbA1c (mmol/mol)</string>
     <string name="patient_already_enrolled">The patient is already enrolled</string>
+    <string name="no_patient_found">No Patients Found</string>
     <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
     <string name="initial_counter">Initial Encounter</string>
     <string name="enrollment_date">Enrollment Date</string>
