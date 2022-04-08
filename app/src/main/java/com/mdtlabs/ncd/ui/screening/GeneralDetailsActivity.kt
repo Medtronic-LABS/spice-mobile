@@ -7,6 +7,7 @@ import android.widget.AdapterView
 import android.widget.RadioGroup
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
+import com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.CustomSpinnerAdapter
@@ -21,7 +22,7 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
-    RadioGroup.OnCheckedChangeListener {
+    RadioGroup.OnCheckedChangeListener, FlexBoxRadioGroup.OnCheckedChangeListener {
 
     private lateinit var binding: ActivityGeneralDetailsBinding
     private var adapter: CustomSpinnerAdapter? = null
@@ -69,10 +70,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding.tvTitleCategory.markMandatory()
         binding.tvTitleType.markMandatory()
         binding.btnNext.setOnClickListener(this)
-        binding.rgCategoryRow1.setOnCheckedChangeListener(this)
-        binding.rgCategoryRow2.setOnCheckedChangeListener(this)
+        binding.rgCategoryRow.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
-        binding.rbClinic.isChecked = true
+        binding.rbFacility.isChecked = true
         viewModel.fetchAccountSiteList()
     }
 
@@ -135,6 +135,13 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         when (view?.id) {
             R.id.btnNext -> {
                 binding.btnNext.isEnabled = false
+                if (binding.etOthers.visibility == View.VISIBLE) {
+                    binding.etOthers.text?.let {
+                        if (it.isNotEmpty()) {
+                            viewModel.siteDetail.category_display_type = it.toString()
+                        }
+                    }
+                }
                 viewModel.saveChosenSiteDetails()
             }
         }
@@ -144,69 +151,23 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
      * Validate All The Required Fields Are Selected
      * */
     private fun validateToEnableNext(): Boolean {
-        val categorySelected = binding.rgCategoryRow1.checkedRadioButtonId != -1 || binding.rgCategoryRow2.checkedRadioButtonId != -1
+        val categorySelected = binding.rgCategoryRow.checkedRadioButtonId != -1
+        var typeSelected = binding.rgType.checkedRadioButtonId != -1
 
-        val categoryId = binding.rgCategoryRow2.checkedRadioButtonId
-        val typeSelected = if (categoryId == R.id.rbCommunity) {
-            binding.rgType.checkedRadioButtonId != -1
-        } else {
-            true
-        }
         return categorySelected && typeSelected
     }
 
-    private var isChecking = true
     override fun onCheckedChanged(radioGroup: RadioGroup, radioButton: Int) {
-        if (radioButton != -1 && isChecking) {
-            isChecking = false
-            if (radioButton == R.id.rbClinic || radioButton == R.id.rbPharmacy) {
-                binding.rgCategoryRow2.clearCheck()
-            } else if (radioButton == R.id.rbCommunity) {
-                binding.rgCategoryRow1.clearCheck()
-            }
-        }
-        isChecking = true
         when (radioGroup.id) {
-            R.id.rgCategoryRow1 -> {
+            R.id.rgCategoryRow -> {
                 when (radioButton) {
-                    R.id.rbPharmacy -> {
-                        changeRadioGroupTypeFace(R.id.rbPharmacy)
-                        viewModel.siteDetail.category = getString(R.string.pharmacy)
-                        showType(false)
-                    }
-                    R.id.rbClinic -> {
-                        changeRadioGroupTypeFace(R.id.rbClinic)
+                    R.id.rbFacility -> {
                         viewModel.siteDetail.category = getString(R.string.clinic)
-                        showType(false)
+                        changeScreenTypeDetails(radioButton)
                     }
-                }
-            }
-            R.id.rgCategoryRow2 -> {
-                when (radioButton) {
                     R.id.rbCommunity -> {
-                        changeRadioGroupTypeFace(R.id.rbCommunity)
                         viewModel.siteDetail.category = getString(R.string.community)
-                        showType(true)
-                    }
-                }
-            }
-            R.id.rgType -> {
-                when (radioButton) {
-                    R.id.rbCamp -> {
-                        changeTypeRadioGroup(R.id.rbCamp)
-                        viewModel.siteDetail.category_display_type = getString(R.string.camp)
-                        viewModel.siteDetail.category_type = DefinedParams.Camp
-                    }
-                    R.id.rbDoorToDoor -> {
-                        changeTypeRadioGroup(R.id.rbDoorToDoor)
-                        viewModel.siteDetail.category_display_type = getString(R.string.door_to_door)
-                        viewModel.siteDetail.category_type = DefinedParams.DoorToDoor
-                    }
-                    else -> {
-                        binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                        binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                        viewModel.siteDetail.category_display_type = null
-                        viewModel.siteDetail.category_type = null
+                        changeScreenTypeDetails(radioButton)
                     }
                 }
             }
@@ -214,55 +175,83 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
 
         val fieldsAreValidated = validateToEnableNext()
         binding.btnNext.isEnabled = fieldsAreValidated
-
     }
 
-    private fun changeTypeRadioGroup(typeRadioButtonId: Int) {
-        when (typeRadioButtonId) {
-            R.id.rbCamp -> {
-                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
-                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+    override fun onCheckedChanged(group: FlexBoxRadioGroup?, checkedId: Int) {
+        val isFacilitySelected = viewModel.siteDetail.category == getString(R.string.clinic)
+        when (group?.checkedRadioButtonId) {
+            R.id.rbTypeBtn1 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.opd_triage)
+                    viewModel.siteDetail.category_type = DefinedParams.OPDTriage
+                } else {
+                    viewModel.siteDetail.category_display_type = getString(R.string.door_to_door)
+                    viewModel.siteDetail.category_type = DefinedParams.DoorToDoor
+                }
             }
-            R.id.rbDoorToDoor -> {
-                binding.rbCamp.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbDoorToDoor.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
+            R.id.rbTypeBtn2 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.pharmacy)
+                    viewModel.siteDetail.category_type = DefinedParams.Pharmacy
+                } else {
+                    viewModel.siteDetail.category_display_type = getString(R.string.camp)
+                    viewModel.siteDetail.category_type = DefinedParams.Camp
+                }
+            }
+            R.id.rbTypeBtn3 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.TB)
+                    viewModel.siteDetail.category_type = DefinedParams.TB
+                }
+            }
+            R.id.rbTypeBtn4 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.CCC)
+                    viewModel.siteDetail.category_type = DefinedParams.CCC
+                }
+            }
+            R.id.rbTypeBtn5 -> {
+                if (isFacilitySelected) {
+                    binding.etOthers.visibility = View.VISIBLE
+                    binding.etOthers.text = null
+                    viewModel.siteDetail.category_display_type = getString(R.string.Other)
+                    viewModel.siteDetail.category_type = DefinedParams.Other
+                }
             }
         }
+        val fieldsAreValidated = validateToEnableNext()
+        binding.btnNext.isEnabled = fieldsAreValidated
     }
-
-    private fun changeRadioGroupTypeFace(radioButtonId: Int) {
-        when (radioButtonId) {
-            R.id.rbCommunity -> {
-                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
-            }
-            R.id.rbClinic -> {
-                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
-            }
-            R.id.rbPharmacy -> {
-                binding.rbCommunity.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbClinic.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                binding.rbPharmacy.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
-            }
-        }
-    }
-
 
     /**
      *   To show category type.
      *   The category type should be shown only on the selected 'Category' is 'Community'.
      * */
-    private fun showType(hasToBeShown: Boolean) {
-        if (hasToBeShown) {
-            binding.rgType.visibility = View.VISIBLE
-            binding.tvTitleType.visibility = View.VISIBLE
-        } else {
-            binding.rgType.clearCheck()
-            binding.rgType.visibility = View.GONE
-            binding.tvTitleType.visibility = View.GONE
+    private fun changeScreenTypeDetails(category: Int) {
+        binding.rgType.clearCheck()
+        binding.rbTypeBtn3.visibility = View.GONE
+        binding.rbTypeBtn4.visibility = View.GONE
+        binding.rbTypeBtn5.visibility = View.GONE
+        binding.etOthers.visibility = View.GONE
+        when (category) {
+            R.id.rbFacility -> {
+                binding.rbTypeBtn3.visibility = View.VISIBLE
+                binding.rbTypeBtn4.visibility = View.VISIBLE
+                binding.rbTypeBtn5.visibility = View.VISIBLE
+                binding.rbTypeBtn1.text = getString(R.string.opd_triage)
+                binding.rbTypeBtn2.text = getString(R.string.pharmacy)
+                binding.rbTypeBtn3.text = getString(R.string.TB)
+                binding.rbTypeBtn4.text = getString(R.string.CCC)
+                binding.rbTypeBtn5.text = getString(R.string.Other)
+            }
+            R.id.rbCommunity -> {
+                binding.rbTypeBtn1.text = getString(R.string.door_to_door)
+                binding.rbTypeBtn2.text = getString(R.string.camp)
+            }
         }
     }
 

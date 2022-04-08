@@ -52,42 +52,25 @@
                 tools:ignore="RtlSymmetry" />
 
             <RadioGroup
-                android:id="@+id/rgCategoryRow1"
+                android:id="@+id/rgCategoryRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2"
+                android:orientation="vertical"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/tvTitleCategory">
 
                 <RadioButton
-                    android:id="@+id/rbClinic"
+                    android:id="@+id/rbFacility"
                     style="@style/RadioButton_General"
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
                     android:text="@string/clinic" />
-
-                <RadioButton
-                    android:id="@+id/rbPharmacy"
-                    style="@style/RadioButton_General"
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_weight="1"
-                    android:text="@string/pharmacy" />
-
-            </RadioGroup>
-
-            <RadioGroup
-                android:id="@+id/rgCategoryRow2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow1">
 
                 <RadioButton
                     android:id="@+id/rbCommunity"
                     style="@style/RadioButton_General"
+                    android:layout_width="match_parent"
                     android:text="@string/community" />
+
             </RadioGroup>
 
             <TextView
@@ -98,35 +81,76 @@
                 android:layout_marginTop="@dimen/_20sdp"
                 android:paddingEnd="@dimen/_10sdp"
                 android:text="@string/screening_type"
-                android:visibility="gone"
+                android:visibility="visible"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow2"
+                app:layout_constraintTop_toBottomOf="@+id/rgCategoryRow"
                 tools:ignore="RtlSymmetry" />
 
-            <RadioGroup
+            <com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
                 android:id="@+id/rgType"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:visibility="gone"
+                app:alignContent="space_around"
+                app:alignItems="flex_start"
+                app:flexWrap="wrap"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvTitleType">
-
+                app:layout_constraintTop_toBottomOf="@id/tvTitleType">
 
                 <RadioButton
-                    android:id="@+id/rbDoorToDoor"
+                    android:id="@+id/rbTypeBtn1"
                     style="@style/RadioButton_General"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:paddingEnd="@dimen/_24sdp"
                     android:text="@string/door_to_door" />
 
                 <RadioButton
-                    android:id="@+id/rbCamp"
+                    android:id="@+id/rbTypeBtn2"
                     style="@style/RadioButton_General"
-                    android:text="@string/camp"
-                    tools:ignore="RtlSymmetry" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/_24sdp"
+                    android:text="@string/pharmacy" />
 
+                <RadioButton
+                    android:id="@+id/rbTypeBtn3"
+                    style="@style/RadioButton_General"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/_24sdp"
+                    android:text="@string/TB" />
 
-            </RadioGroup>
+                <RadioButton
+                    android:id="@+id/rbTypeBtn4"
+                    style="@style/RadioButton_General"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/_24sdp"
+                    android:text="@string/CCC" />
+
+                <RadioButton
+                    android:id="@+id/rbTypeBtn5"
+                    style="@style/RadioButton_General"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="@dimen/_24sdp"
+                    android:text="@string/Other" />
+
+            </com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup>
+
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/etOthers"
+                android:layout_width="match_parent"
+                android:hint="@string/type_your_comments"
+                android:gravity="start|top"
+                android:padding="@dimen/_8sdp"
+                android:layout_height="@dimen/_112sdp"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:background="@drawable/edittext_background"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@+id/rgType" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
