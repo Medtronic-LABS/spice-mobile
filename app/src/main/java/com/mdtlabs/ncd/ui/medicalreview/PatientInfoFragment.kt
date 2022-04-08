@@ -61,11 +61,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun showDiagnosis() {
-        binding.diagnosisGroup.visibility = if(viewModel.topCardShow) View.GONE else View.VISIBLE
+        binding.diagnosisGroup.visibility = if (viewModel.topCardShow) View.GONE else View.VISIBLE
     }
 
     private fun showPHQScore() {
-        binding.phqGroup.visibility = if(viewModel.topCardShow) View.GONE else View.VISIBLE
+        binding.phqGroup.visibility = if (viewModel.topCardShow) View.GONE else View.VISIBLE
     }
 
     private fun initializeViews() {
@@ -178,23 +178,19 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
         viewModel.isMentalHealthEdit.value = response.phq9_score != null
 
-        if(viewModel.showMentalHealthCard)
-        {
+        if (viewModel.showMentalHealthCard) {
             val phq9Text = response.phq9_score?.toString()
-            if(phq9Text != null)
-            {
-                binding.assessmentCard.tvMHValue.text = getString(R.string.phq9_score, "- $phq9Text")
+            if (phq9Text != null) {
+                binding.assessmentCard.tvMHValue.text =
+                    getString(R.string.phq9_score, "- $phq9Text")
                 binding.assessmentCard.tvMHAssessment.text = getString(R.string.edit_assessment)
-            }
-            else
-            {
+            } else {
                 binding.assessmentCard.tvMHValue.text = getString(R.string.separator_hyphen)
                 binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
             }
         }
 
-        if(!viewModel.topCardShow)
-        {
+        if (!viewModel.topCardShow) {
             binding.tvPHQ.text = "-"
             response.phq9_score?.toString()?.let {
                 if (it.isNotEmpty())
@@ -255,8 +251,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         binding.assessmentCard.root.visibility = View.VISIBLE
     }
 
-    fun changeMHCardVisibility(value: Boolean)
-    {
-        binding.assessmentCard.cardMH.visibility = if(value) View.VISIBLE else View.GONE
+    fun changeMHCardVisibility(value: Boolean) {
+        binding.assessmentCard.cardMH.visibility = if (value) View.VISIBLE else View.GONE
     }
 }

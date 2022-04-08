@@ -102,16 +102,18 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             if (data.patientMedicalReview.isNotEmpty()) {
                 binding.tvEmptyInformation.visibility = View.GONE
                 binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                    data.patientMedicalReview[data.patientMedicalReview.size -1].reviewed_at,
+                    data.patientMedicalReview[data.patientMedicalReview.size - 1].reviewed_at,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
-                binding.tvComplaints.text = getListAsText(data.patientMedicalReview[data.patientMedicalReview.size -1].complaints)
+                binding.tvComplaints.text =
+                    getListAsText(data.patientMedicalReview[data.patientMedicalReview.size - 1].complaints)
                 binding.tvExaminations.text =
-                    getListAsText(data.patientMedicalReview[data.patientMedicalReview.size -1].physical_exams)
-                binding.tvNotes.text = data.patientMedicalReview[data.patientMedicalReview.size -1].clinical_note
+                    getListAsText(data.patientMedicalReview[data.patientMedicalReview.size - 1].physical_exams)
+                binding.tvNotes.text =
+                    data.patientMedicalReview[data.patientMedicalReview.size - 1].clinical_note
                 viewModel.SelectedPatientMedicalReviewId =
-                    patientMedicalReview[data.patientMedicalReview.size -1].patient_visit_id
+                    patientMedicalReview[data.patientMedicalReview.size - 1].patient_visit_id
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {

@@ -9,7 +9,7 @@
     android:fontFamily="@font/inter_regular"
     android:paddingVertical="@dimen/_5sdp"
     android:textColor="@color/diagnosis_text_color_selector"
-    android:textSize="@dimen/_20ssp"
+    android:textSize="@dimen/_16ssp"
     app:checkedIconEnabled="false"
     app:chipCornerRadius="@dimen/_16sdp"
     app:chipEndPadding="@dimen/_20sdp"

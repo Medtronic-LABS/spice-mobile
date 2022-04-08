@@ -812,7 +812,7 @@ class FormGenerator(
                                         } else if (maxValue != null) {
                                             if (actualValue is String) {
                                                 actualValue.toDoubleOrNull()?.let { value ->
-                                                    if (value > maxValue!!) {
+                                                    if (value > maxValue!!.toDouble()) {
                                                         isValid = false
                                                         requestFocusView(
                                                             serverViewModel,
@@ -827,7 +827,7 @@ class FormGenerator(
                                                 }
                                             } else if (actualValue is Number) {
                                                 actualValue.toDouble().let { value ->
-                                                    if (value > maxValue!!) {
+                                                    if (value > maxValue!!.toDouble()) {
                                                         isValid = false
                                                         requestFocusView(
                                                             serverViewModel,

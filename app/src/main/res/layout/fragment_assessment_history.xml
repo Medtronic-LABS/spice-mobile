@@ -11,7 +11,6 @@
         style="@style/CardView_Style"
         android:layout_margin="@dimen/_5sdp"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

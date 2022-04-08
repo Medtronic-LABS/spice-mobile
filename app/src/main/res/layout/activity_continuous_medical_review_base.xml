@@ -149,9 +149,9 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="@dimen/_0dp"
-            android:visibility="gone"
             android:layout_height="wrap_content"
-            android:layout_weight="0.4">
+            android:layout_weight="0.4"
+            android:visibility="gone">
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnNext"
@@ -182,8 +182,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginBottom="@dimen/_180sdp"
                 android:background="@color/background_ligt_blue"
-                android:paddingHorizontal="@dimen/_36sdp"
-                android:paddingVertical="@dimen/_16sdp">
+                android:paddingHorizontal="@dimen/_36sdp">
 
                 <androidx.fragment.app.FragmentContainerView
                     android:id="@+id/patientDetailFragment"

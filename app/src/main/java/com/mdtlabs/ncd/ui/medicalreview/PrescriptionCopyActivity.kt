@@ -69,6 +69,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         binding.btnPrescribe.setOnClickListener(this)
         binding.tvDiscontinuedMedication.setOnClickListener(this)
         binding.btnBack.setOnClickListener(this)
+        binding.btnRenewAll.setOnClickListener(this)
     }
 
     private fun attachObserver() {
@@ -168,7 +169,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         } else {
                             hideDMRecyclerView()
                         }
-                    }?:kotlin.run {
+                    } ?: kotlin.run {
                         binding.llDiscontinuedMedication.visibility = View.GONE
                     }
                     hideLoading()
@@ -243,7 +244,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationEditBinding.etDosage.setText(model.dosage_unit_value ?: "")
         medicationEditBinding.tvForm.text =
             model.dosage_form_name ?: getString(R.string.hypen_symbol)
-        model.prescribed_days?.let {
+        model.filledPrescriptionDays?.let {
             medicationEditBinding.etPrescribedDays.setText(it.toString())
         } ?: kotlin.run {
             medicationEditBinding.etPrescribedDays.setText("")
@@ -273,7 +274,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 medicationEditBinding.spinnerFrequency.setSelection(adapter.getIndexOfItemByName(it))
         }
         if (model.isEdit) {
-            medicationEditBinding.ivResetMedication.visibility = View.GONE
+            medicationEditBinding.ivResetMedication.visibility = View.VISIBLE
             medicationEditBinding.ivRemoveMedication.visibility = View.GONE
         } else {
             medicationEditBinding.ivResetMedication.visibility = View.GONE
@@ -288,9 +289,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
         medicationEditBinding.etPrescribedDays.addTextChangedListener {
             if (it.isNullOrEmpty()) {
-                model.prescribed_days = null
+                model.filledPrescriptionDays = null
             } else {
-                model.prescribed_days = it.toString().toIntOrNull()
+                model.filledPrescriptionDays = it.toString().toIntOrNull()
             }
         }
         medicationEditBinding.etInstruction.addTextChangedListener {
@@ -306,9 +307,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
         medicationEditBinding.ivResetMedication.setOnClickListener {
             model.isEdit = false
+            model.filledPrescriptionDays = model.prescribed_days
             loadPrescriptionListData()
         }
-        medicationEditBinding.ivResetMedication.visibility = View.GONE
         binding.llMedicationList.addView(medicationEditBinding.root)
     }
 
@@ -383,6 +384,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationBinding.ivEditMedication.setOnClickListener {
             model.isEdit = true
             model.isEdited = true
+            model.filledPrescriptionDays = null
             loadPrescriptionListData()
         }
 
@@ -501,17 +503,33 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 createOrUpdatePrescription()
             }
             R.id.tvDiscontinuedMedication -> {
-                if(binding.llDiscontinuedMedication.visibility == View.GONE)
+                if (binding.llDiscontinuedMedication.visibility == View.GONE)
                     prescriptionViewModel.getDiscountinuedPrescriptionList(true)
-                else{
-                    binding.tvDiscontinuedMedication.text = getString(R.string.view_discontinued_medication)
+                else {
+                    binding.tvDiscontinuedMedication.text =
+                        getString(R.string.view_discontinued_medication)
                     binding.llDiscontinuedMedication.visibility = View.GONE
                 }
             }
             R.id.btnBack -> {
                 finish()
             }
+            R.id.btnRenewAll -> {
+                changeAllToEditMode()
+            }
         }
+    }
+
+    private fun changeAllToEditMode() {
+        val list = prescriptionViewModel.prescriptionUIModel?.filter { !it.isEdit }
+        if (list != null && list.isNotEmpty()) {
+            list.forEach {
+                it.isEdit = true
+                it.isEdited = true
+                it.filledPrescriptionDays = null
+            }
+        }
+        loadPrescriptionListData()
     }
 
     private fun createOrUpdatePrescription() {
@@ -539,7 +557,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                             dosage_form_name = it.dosage_form_name,
                             dosage_frequency_name = it.dosage_frequency_name,
                             dosage_frequency = it.dosage_frequency,
-                            prescribed_days = it.prescribed_days,
+                            prescribed_days = it.filledPrescriptionDays,
                             instruction_note = it.instruction_note,
                             is_deleted = false
                         )

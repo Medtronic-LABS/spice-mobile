@@ -42,7 +42,7 @@ object Validator {
                 val pulseMinValue = model?.pulseMinvalue ?: DefinedParams.PulseMinimumValue
                 val pulseMaxValue = model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
                 minValue.let { _ ->
-                    if (it.diastolic!! < minValue || it.systolic!! < minValue) {
+                    if (it.diastolic!! < minValue.toDouble() || it.systolic!! < minValue.toDouble()) {
                         return ValidationUIModel(
                             false,
                             context.getString(
@@ -53,7 +53,7 @@ object Validator {
                     }
                 }
                 maxValue.let { _ ->
-                    if (it.diastolic!! > maxValue || it.systolic!! > maxValue) {
+                    if (it.diastolic!! > maxValue.toDouble() || it.systolic!! > maxValue.toDouble()) {
                         return ValidationUIModel(
                             false,
                             context.getString(
@@ -73,7 +73,7 @@ object Validator {
 
                 it.pulse?.let { pulseVal ->
                     pulseMinValue.let { _ ->
-                        if (pulseVal < pulseMinValue) {
+                        if (pulseVal < pulseMinValue.toDouble()) {
                             return ValidationUIModel(
                                 false,
                                 context.getString(R.string.pulse_min_validation, df.format(pulseMinValue))
@@ -82,7 +82,7 @@ object Validator {
                     }
 
                     pulseMaxValue.let { _ ->
-                        if (pulseVal > pulseMaxValue) {
+                        if (pulseVal > pulseMaxValue.toDouble()) {
                             return ValidationUIModel(
                                 false,
                                 context.getString(R.string.pulse_max_validation, df.format(pulseMaxValue))

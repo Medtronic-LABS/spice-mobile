@@ -8,7 +8,6 @@
         android:id="@+id/cardDiagnosisHolder"
         style="@style/CardView_Style"
         android:layout_width="@dimen/_0dp"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -185,7 +184,6 @@
         android:id="@+id/cardHypertensionHolder"
         style="@style/CardView_Style"
         android:layout_width="@dimen/_0dp"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardDiagnosisHolder"
@@ -336,7 +334,6 @@
         android:id="@+id/cardMentalHealthHolder"
         style="@style/CardView_Style"
         android:layout_width="@dimen/_0dp"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/barrierOne"
@@ -802,7 +799,6 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardComorbidity"
         style="@style/CardView_Style"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cardCurrentMedicationDetailsHolder">
@@ -882,7 +878,6 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardComplicationsHolder"
         style="@style/CardView_Style"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cardComorbidity">
@@ -964,7 +959,6 @@
         style="@style/CardView_Style"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cardComplicationsHolder">

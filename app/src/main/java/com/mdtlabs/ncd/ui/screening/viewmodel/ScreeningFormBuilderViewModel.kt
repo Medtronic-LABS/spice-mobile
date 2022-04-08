@@ -27,7 +27,10 @@ import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
-class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRepository: ScreeningRepository, private val onBoardingRepository: OnBoardingRepository) :
+class ScreeningFormBuilderViewModel @Inject constructor(
+    private val screeningRepository: ScreeningRepository,
+    private val onBoardingRepository: OnBoardingRepository
+) :
     ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
@@ -47,11 +50,11 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
                 formResponseLiveData.postLoading()
                 val response =
                     screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
-                val formModel =
-                    Gson().fromJson(response.formString, FormResponseRootModel::class.java)
+                val formModel = Gson().fromJson(response.formString, FormResponseRootModel::class.java)
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
+                e.printStackTrace()
             }
         }
     }
@@ -136,7 +139,8 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         viewModelScope.launch(Dispatchers.IO) {
             accountSiteListLiveData.postLoading()
             try {
-                val accountSiteList = screeningRepository.getAccountSiteList(SecuredPreference.getUserId())
+                val accountSiteList =
+                    screeningRepository.getAccountSiteList(SecuredPreference.getUserId())
                 val siteList = Resource(ResourceState.SUCCESS, ArrayList(accountSiteList))
                 accountSiteListLiveData.postValue(siteList)
             } catch (e: Exception) {
@@ -145,16 +149,18 @@ class ScreeningFormBuilderViewModel @Inject constructor(private val screeningRep
         }
     }
 
-    fun fetchMentalHealthQuestions(id: String, type: String)
-    {
-        viewModelScope.launch (Dispatchers.IO) {
-        mentalHealthQuestions.postLoading()
+    fun fetchMentalHealthQuestions(id: String, type: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            mentalHealthQuestions.postLoading()
             try {
                 val questions = onBoardingRepository.getMHQuestionsByType(type = type)
-                mentalHealthQuestions.postValue(Resource(ResourceState.SUCCESS, LocalSpinnerResponse(tag = id, response = questions)))
-            }
-            catch (e: Exception)
-            {
+                mentalHealthQuestions.postValue(
+                    Resource(
+                        ResourceState.SUCCESS,
+                        LocalSpinnerResponse(tag = id, response = questions)
+                    )
+                )
+            } catch (e: Exception) {
                 mentalHealthQuestions.postValue(Resource(ResourceState.ERROR))
             }
         }

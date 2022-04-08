@@ -56,7 +56,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
         super.onResume()
 
         if (!binding.etPatientSearch.text.isNullOrEmpty())
-            assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(),true)
+            assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(), true)
     }
 
     open fun initViews() {
@@ -80,7 +80,8 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
     private fun setPatientListAdapter() {
         patientsListAdapter = PatientsListAdapter(this)
         binding.rvPatientsList.apply {
-            layoutManager = GridLayoutManager(this@SearchPatientActivity, patientListViewModel.spanCount)
+            layoutManager =
+                GridLayoutManager(this@SearchPatientActivity, patientListViewModel.spanCount)
             adapter = patientsListAdapter
         }
     }
@@ -188,7 +189,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
             R.id.btnSearch -> {
                 hideKeyboard(v)
                 if (!binding.etPatientSearch.text.isNullOrEmpty())
-                    assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(),true)
+                    assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(), true)
                 else {
                     if (assessmentViewModel.isMyPatientMedicalReview) {
                         showSearchPatientList(false)

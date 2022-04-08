@@ -185,8 +185,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginBottom="@dimen/_180sdp"
                 android:background="@color/background_ligt_blue"
-                android:paddingHorizontal="@dimen/_36sdp"
-                android:paddingVertical="@dimen/_16sdp">
+                android:paddingHorizontal="@dimen/_36sdp">
 
                 <androidx.fragment.app.FragmentContainerView
                     android:id="@+id/patientDetailFragment"

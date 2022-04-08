@@ -23,6 +23,7 @@ data class PrescriptionModel(
     var discontinued_on: String? = null,
     var dosage_form_name: String? = null
 ) {
+    var filledPrescriptionDays: Int? = null
     var isEdit: Boolean = false
-    var isEdited:Boolean = false
+    var isEdited: Boolean = false
 }

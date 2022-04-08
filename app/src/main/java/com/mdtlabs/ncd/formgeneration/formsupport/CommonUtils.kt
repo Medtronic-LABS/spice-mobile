@@ -9,8 +9,6 @@ import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.formgeneration.FormGenerator
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import java.util.*
-import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 object CommonUtils {
@@ -32,8 +30,6 @@ object CommonUtils {
         }
         return status
     }
-
-
 
 
     fun calculateBMI(map: HashMap<String, Any>) {
@@ -70,10 +66,9 @@ object CommonUtils {
                 val amPm = lastMealTimeMap[DefinedParams.AM_PM] as String
                 val calendar = Calendar.getInstance()
 
-                if(lastMealTimeMap.containsKey(DefinedParams.Last_Meal_Date))
-                {
+                if (lastMealTimeMap.containsKey(DefinedParams.Last_Meal_Date)) {
                     val lastMealDate = lastMealTimeMap[DefinedParams.Last_Meal_Date] as String
-                    if(lastMealDate.equals(DefinedParams.Yesterday, ignoreCase = true)){
+                    if (lastMealDate.equals(DefinedParams.Yesterday, ignoreCase = true)) {
                         calendar.add(Calendar.DAY_OF_MONTH, -1)
                     }
                 }
@@ -87,15 +82,17 @@ object CommonUtils {
                 calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
                 map.remove(DefinedParams.lastMealTime)
                 map[DefinedParams.lastMealTime] = calendar.timeInMillis
-            }
-            else
-            {
+            } else {
                 map.remove(DefinedParams.lastMealTime)
             }
         }
     }
 
-    fun calculateCVDRiskFactor(map: HashMap<String, Any>, list : ArrayList<RiskClassificationModel>, avgSystolic: Int?) {
+    fun calculateCVDRiskFactor(
+        map: HashMap<String, Any>,
+        list: ArrayList<RiskClassificationModel>,
+        avgSystolic: Int?
+    ) {
         if (map.containsKey(DefinedParams.BMI) && list.isNotEmpty()) {
             val riskFactor = calculateRiskFactor(
                 map,
@@ -105,9 +102,12 @@ object CommonUtils {
             )
 
             riskFactor?.let { riskFactorMap ->
-                map[DefinedParams.CVD_Risk_Score] = riskFactorMap[DefinedParams.CVD_Risk_Score] as Int
-                map[DefinedParams.CVD_Risk_Level] = riskFactorMap[DefinedParams.CVD_Risk_Level] as String
-                map[DefinedParams.CVD_Risk_Score_Display] = riskFactorMap[DefinedParams.CVD_Risk_Score_Display] as String
+                map[DefinedParams.CVD_Risk_Score] =
+                    riskFactorMap[DefinedParams.CVD_Risk_Score] as Int
+                map[DefinedParams.CVD_Risk_Level] =
+                    riskFactorMap[DefinedParams.CVD_Risk_Level] as String
+                map[DefinedParams.CVD_Risk_Score_Display] =
+                    riskFactorMap[DefinedParams.CVD_Risk_Score_Display] as String
             }
         }
     }
@@ -158,6 +158,7 @@ object CommonUtils {
         }
         return false
     }
+
     /*
     * With reference to FormSummaryReporter.createBPSummaryView
     * Added for Screening API - Average Blood pressure
@@ -182,7 +183,8 @@ object CommonUtils {
                     }
                 }
                 resultMap[DefinedParams.Avg_Systolic] = (systolic / actualMapList.size).roundToInt()
-                resultMap[DefinedParams.Avg_Diastolic] = (diastolic / actualMapList.size).roundToInt()
+                resultMap[DefinedParams.Avg_Diastolic] =
+                    (diastolic / actualMapList.size).roundToInt()
                 resultMap[DefinedParams.Avg_Blood_pressure] = context.getString(
                     R.string.average_bp,
                     (systolic / actualMapList.size).roundToInt(),
@@ -302,8 +304,7 @@ object CommonUtils {
 
     private fun checkBMIValue(bmi: String, bmiValue: Int): Boolean {
 
-        if(bmi.contains(">="))
-        {
+        if (bmi.contains(">=")) {
             val stringList = bmi.split(">=")
             if (stringList.size > 1) {
                 val maxvalue = stringList[1].trim().toDouble()
@@ -311,8 +312,7 @@ object CommonUtils {
                     return true
                 }
             }
-        }else if(bmi.contains("<="))
-        {
+        } else if (bmi.contains("<=")) {
             val stringList = bmi.split("<=")
             if (stringList.size > 1) {
                 val maxvalue = stringList[1].trim().toDouble()
@@ -320,8 +320,7 @@ object CommonUtils {
                     return true
                 }
             }
-        }
-        else if (bmi.startsWith("<")) {
+        } else if (bmi.startsWith("<")) {
             val stringList = bmi.split("<")
             if (stringList.size > 1) {
                 val maxvalue = stringList[1].trim().toDouble()
@@ -367,7 +366,8 @@ object CommonUtils {
     fun calculatePHQScore(map: HashMap<String, Any>, type: String? = DefinedParams.PHQ4): Int {
         val phqMap = ArrayList<HashMap<String, String>>()
         var phqScore = 0
-        val key = if(type == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else DefinedParams.PHQ4_Mental_Health
+        val key =
+            if (type == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else DefinedParams.PHQ4_Mental_Health
         if (map.containsKey(key)) {
             val mentalHealthResultMap = map[key]
             if (mentalHealthResultMap is Map<*, *>) {
@@ -389,15 +389,13 @@ object CommonUtils {
                     }
                 }
             }
-            if(type == DefinedParams.PHQ9)
-            {
+            if (type == DefinedParams.PHQ9) {
                 map[DefinedParams.PHQ9_Score] = phqScore
                 map[DefinedParams.PHQ9_Risk_Level] = getPhQ4RiskLevel(phqScore)
                 map[DefinedParams.PHQ9_Mental_Health] = phqMap
                 if (map.containsKey(DefinedParams.PHQ4_Mental_Health))
                     map.remove(DefinedParams.PHQ4_Mental_Health)
-            }
-            else {
+            } else {
                 map[DefinedParams.PHQ4_Score] = phqScore
                 map[DefinedParams.PHQ4_Risk_Level] = getPhQ4RiskLevel(phqScore)
                 map[DefinedParams.PHQ4_Mental_Health] = phqMap
@@ -449,19 +447,17 @@ object CommonUtils {
         }
     }
 
-    fun getGenderConstant(gender: String?): String
-    {
-        if(gender == null)
+    fun getGenderConstant(gender: String?): String {
+        if (gender == null)
             return ""
-        return when(gender.lowercase()){
+        return when (gender.lowercase()) {
             DefinedParams.Female.lowercase() -> "F"
             DefinedParams.Male.lowercase() -> "M"
             else -> ""
         }
     }
 
-    fun checkIsTablet(context: Context): Boolean
-    {
+    fun checkIsTablet(context: Context): Boolean {
         val res = context.resources?.getBoolean(R.bool.isTablet)
         return res ?: false
     }
