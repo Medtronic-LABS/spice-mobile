@@ -5,9 +5,9 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Point
-import android.text.Editable
-import android.text.InputFilter
-import android.text.InputType
+import android.text.*
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,14 +33,11 @@ import com.mdtlabs.ncd.appextensions.dp
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.appextensions.textSizeSsp
-import com.mdtlabs.ncd.common.CustomSpinnerAdapter
-import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.*
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_ID
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_ITEMS
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_LABEL
 import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
-import com.mdtlabs.ncd.common.StringConverter
-import com.mdtlabs.ncd.common.Validator
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
@@ -120,8 +117,7 @@ class FormGenerator(
 
     fun populateViews(
         serverData: List<FormLayout>,
-        mentalHealthEditList: ArrayList<Map<String, Any>>? = null,
-        enrollmentMap: HashMap<String, Double?>? = null
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
     ) {
         this.serverData = serverData
         this.mentalHealthEditList = mentalHealthEditList?.let {
@@ -143,29 +139,6 @@ class FormGenerator(
                 VIEW_TYPE_TIME -> createTimeView(serverViewModel)
                 VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
                 VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
-            }
-        }
-
-        enrollmentMap?.let {
-            val df = DecimalFormat("###.#")
-            getViewByTag(DefinedParams.Height)?.let { view ->
-                enrollmentMap[DefinedParams.Height]?.let { height ->
-                    if (view is EditText) {
-                        val value = df.format(height)
-                        if(!value.isNullOrEmpty())
-                        {
-                            view.setText(value)
-                            view.isEnabled = false
-                        }
-                    }
-                }
-            }
-            getViewByTag(DefinedParams.Weight)?.let { view ->
-                enrollmentMap[DefinedParams.Weight]?.let { weight ->
-                    if (view is EditText) {
-                        view.setText(df.format(weight))
-                    }
-                }
             }
         }
     }
@@ -1407,6 +1380,7 @@ class FormGenerator(
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.ivConfirm.tag = id + actionSuffix
             binding.ivConfirm.visibility = View.GONE
+            binding.tvNationalIdAction.visibility = View.GONE
 
             if (serverViewModel.id == DefinedParams.Phone_Number) {
                 val countryCode = SecuredPreference.getString(
@@ -1421,12 +1395,31 @@ class FormGenerator(
             }
 
             if (isNeedAction) {
-                binding.ivConfirm.visibility = View.VISIBLE
-                binding.ivConfirm.setOnClickListener { _ ->
-                    binding.etUserInput.text?.toString()?.let {
-                        if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
-                            binding.ivConfirm.isEnabled = false
-                            listener.fieldAction(id, it)
+                when (id) {
+                    DefinedParams.National_Id -> {
+                        binding.tvNationalIdAction.visibility = View.VISIBLE
+                        val clickableSpan = object : ClickableSpan() {
+                            override fun onClick(mView: View) {
+                                generateNationalId()
+                            }
+
+                            override fun updateDrawState(ds: TextPaint) {
+                                super.updateDrawState(ds)
+                                ds.isUnderlineText = false
+                            }
+                        }
+                        binding.tvNationalIdAction.text = getSpannableString(clickableSpan)
+                        binding.tvNationalIdAction.movementMethod = LinkMovementMethod.getInstance()
+                    }
+                    else -> {
+                        binding.ivConfirm.visibility = View.VISIBLE
+                        binding.ivConfirm.setOnClickListener { _ ->
+                            binding.etUserInput.text?.toString()?.let {
+                                if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
+                                    binding.ivConfirm.isEnabled = false
+                                    listener.fieldAction(id, it)
+                                }
+                            }
                         }
                     }
                 }
@@ -1523,6 +1516,87 @@ class FormGenerator(
             setViewEnableDisable(isEnabled, binding.root)
         }
 
+    }
+
+    private fun getSpannableString(clickableSpan: ClickableSpan): CharSequence {
+        val spannableString =
+            SpannableString(context.getString(R.string.don_t_have_id_generate_id))
+        val index = spannableString.indexOf("Generate")
+
+        spannableString.setSpan(
+            clickableSpan,
+            index,
+            spannableString.length,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        return spannableString
+    }
+
+    fun generateNationalId() {
+        var nationalId = ""
+        var errorVisibility = View.GONE
+        getViewByTag(DefinedParams.First_Name)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                nationalId = if (editText.text!!.length > AppConstants.National_Id_Char_Length)
+                    editText.text!!.substring(0, AppConstants.National_Id_Char_Length)
+                else editText.text.toString()
+            }
+        }
+
+        getViewByTag(DefinedParams.First_Name + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = if (nationalId.isEmpty()) View.VISIBLE else View.GONE
+            }
+        }
+
+        getViewByTag(DefinedParams.Last_Name)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                errorVisibility = View.GONE
+                if (nationalId.isNotEmpty())
+                    nationalId = if (editText.text!!.length > AppConstants.National_Id_Char_Length)
+                        "$nationalId${editText.text!!.substring(0, AppConstants.National_Id_Char_Length)}"
+                    else "$nationalId${editText.text.toString()}"
+            } else {
+                nationalId = ""
+                errorVisibility = View.VISIBLE
+            }
+        }
+
+        getViewByTag(DefinedParams.Last_Name + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = errorVisibility
+            }
+        }
+
+        getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                errorVisibility = View.GONE
+                if (nationalId.isNotEmpty())
+                    nationalId = "$nationalId${editText.text}"
+            } else {
+                nationalId = ""
+                errorVisibility = View.VISIBLE
+            }
+        }
+
+        getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = errorVisibility
+            }
+        }
+
+        if (nationalId.isNotEmpty()) {
+            getViewByTag(DefinedParams.National_Id)?.let { editText ->
+                if (editText is AppCompatEditText) {
+                    editText.setText(nationalId)
+                    editText.isEnabled = false
+                }
+            }
+        }
     }
 
     private fun setConditionalVisibility(model: FormLayout, actualValue: String?) {

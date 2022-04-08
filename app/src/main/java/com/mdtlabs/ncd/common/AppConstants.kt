@@ -8,4 +8,6 @@ object AppConstants {
     val SHA_MAC = "HmacSHA512"
 
     val ANDROID = "Android"
+
+    const val National_Id_Char_Length = 4
 }

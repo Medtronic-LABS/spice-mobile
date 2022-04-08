@@ -75,4 +75,15 @@
         android:textSize="@dimen/_12ssp"
         android:visibility="gone" />
 
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvNationalIdAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:textColor="@color/table_title"
+        android:gravity="end"
+        android:text="@string/don_t_have_id_generate_id"
+        android:textSize="@dimen/_12ssp"
+        android:visibility="visible" />
+
 </LinearLayout>

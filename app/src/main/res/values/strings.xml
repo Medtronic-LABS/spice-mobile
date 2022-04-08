@@ -459,4 +459,5 @@
     <string name="no_new_medicines_prescibed">No new medicines prescribed</string>
     <string name="hypen_symbol_space">&#160;-&#160;</string>
     <string name="forward_slash">&#160;/&#160;</string>
+    <string name="don_t_have_id_generate_id">Don\'t have ID? Generate ID</string>
 </resources>
