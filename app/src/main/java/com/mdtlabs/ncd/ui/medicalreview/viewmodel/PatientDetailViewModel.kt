@@ -90,8 +90,8 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun getPatientBloodGlucoseList(request: AssessmentListRequest) {
         viewModelScope.launch(Dispatchers.IO) {
-            patientBloodGlucoseListResponse.postLoading()
             try {
+                patientBloodGlucoseListResponse.postLoading()
                 val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
                 if (response.isSuccessful) {
                     response.body().let {

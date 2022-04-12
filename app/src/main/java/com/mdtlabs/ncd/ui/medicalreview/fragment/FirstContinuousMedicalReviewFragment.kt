@@ -8,6 +8,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.FragmentFirstMedicalReviewBinding
@@ -114,6 +115,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             TagListCustomView(requireContext(), binding.tagPhysicalExamination) { isEmpty ->
                 setSelectedPhysicalExamination()
             }
+        binding.tvClinicalNotesTitle.markMandatory()
     }
 
     private fun setSelectedPhysicalExamination() {

@@ -175,13 +175,13 @@
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:background="@color/background_ligt_blue">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_marginBottom="@dimen/_180sdp"
-                android:background="@color/background_ligt_blue"
                 android:paddingHorizontal="@dimen/_36sdp">
 
                 <androidx.fragment.app.FragmentContainerView

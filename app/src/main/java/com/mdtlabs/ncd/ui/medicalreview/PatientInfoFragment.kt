@@ -116,7 +116,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-        } ?: "-"
+        } ?: getString(R.string.pending_enrollment)
 
         binding.tvProgramId.text = response.program_id ?: "-"
         binding.tvNationalId.text = response.national_id ?: "-"

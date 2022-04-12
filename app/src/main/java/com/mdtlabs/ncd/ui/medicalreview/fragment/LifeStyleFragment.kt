@@ -35,10 +35,6 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
 
     private val patientViewModel: PatientDetailViewModel by activityViewModels()
 
-    companion object {
-        const val PATIENT_TRACK_ID = "Patient_Track_ID"
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -53,6 +49,10 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
         binding.ivRefresh.setOnClickListener(this)
         binding.tvDietNutrition.paintFlags = Paint.UNDERLINE_TEXT_FLAG
         binding.tvDietNutrition.setOnClickListener(this)
+        binding.tvSmoking.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+        binding.tvSmoking.setOnClickListener(this)
+        binding.tvAlcohol.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+        binding.tvAlcohol.setOnClickListener(this)
     }
 
     private fun apiCalls(data: PatientDetailsModel?) {
@@ -108,10 +108,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun loadLifeStyleData(it: ArrayList<PatientLifeStyle>) {
-        it.forEachIndexed { index, lifeStyle ->
-
-            val comment: String =
-                if (lifeStyle.comments.isNullOrEmpty()) "" else " - " + lifeStyle.comments
+        it.forEachIndexed { _, lifeStyle ->
 
             val answer: String =
                 if (lifeStyle.lifestyle_answer.isNullOrEmpty()) getString(R.string.separator_hyphen) else lifeStyle.lifestyle_answer
@@ -122,14 +119,14 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     LifeStyleConstants.SMOKING -> {
                         val s = getString(R.string.lifestyle_smoking).replace(
                             getString(R.string.separator_hyphen),
-                            answer + comment
+                            answer
                         )
                         tvSmoking.text = s
                     }
                     LifeStyleConstants.ALCOHOL -> {
                         val s = getString(R.string.lifestyle_alcohol).replace(
                             getString(R.string.separator_hyphen),
-                            answer + comment
+                            answer
                         )
                         tvAlcohol.text = s
                     }
@@ -143,7 +140,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     LifeStyleConstants.PHYSICAL_ACTIVITY -> {
                         val s = getString(R.string.lifestyle_physical_activity).replace(
                             getString(R.string.separator_hyphen),
-                            answer + comment
+                            answer
                         )
                         tvPhysicalActivity.text = s
                     }
@@ -166,12 +163,17 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     }
                 }
             }
-            binding.tvDietNutrition.id -> showPopup()
+            binding.tvDietNutrition.id -> showPopup(
+                binding.tvDietNutrition,
+                LifeStyleConstants.DIET_NUTRITION
+            )
+            binding.tvSmoking.id -> showPopup(binding.tvSmoking, LifeStyleConstants.SMOKING)
+            binding.tvAlcohol.id -> showPopup(binding.tvAlcohol, LifeStyleConstants.ALCOHOL)
         }
     }
 
-    private fun showPopup() {
-        viewModel.patientLifeStyleResponse.value?.data?.first { it.lifestyle_type == LifeStyleConstants.DIET_NUTRITION }
+    private fun showPopup(popUpView: View, type: String) {
+        viewModel.patientLifeStyleResponse.value?.data?.first { it.lifestyle_type == type }
             ?.let {
                 val inflater =
                     requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
@@ -190,21 +192,37 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                         )
                     )
                 }
+                val tvPatientLifeStyleTitle =
+                    layout.findViewById<TextView>(R.id.tvPatientLifestyleTitle)
                 val tvPatientLifestyleDesc =
                     layout.findViewById<TextView>(R.id.tvPatientLifestyleDesc)
+                tvPatientLifeStyleTitle.text =
+                    getTitleText(type) ?: getString(R.string.hypen_symbol)
                 tvPatientLifestyleDesc.text = it.comments
                 val size = Size(
                     popupWindow?.contentView?.measuredWidth!!,
                     popupWindow?.contentView?.measuredHeight!!
                 )
                 val location = IntArray(2)
-                binding.ivDietNutrition.getLocationOnScreen(location)
+                popUpView.getLocationOnScreen(location)
                 popupWindow?.showAtLocation(
-                    binding.ivDietNutrition,
+                    popUpView,
                     Gravity.TOP or Gravity.START,
-                    location[0] - -(size.width - binding.ivDietNutrition.width) / 2,
+                    location[0] - -(size.width - popUpView.width) / 2,
                     location[1] - size.height
                 )
             }
+    }
+
+    private fun getTitleText(type: String): String? {
+        when (type) {
+            LifeStyleConstants.DIET_NUTRITION -> return getString(R.string.nutrition_comment_title)
+
+            LifeStyleConstants.SMOKING -> return getString(R.string.smoking_comments)
+
+            LifeStyleConstants.ALCOHOL -> return  getString(R.string.alcohol_comments)
+        }
+
+        return null
     }
 }

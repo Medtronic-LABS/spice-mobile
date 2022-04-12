@@ -460,6 +460,10 @@
     <string name="hypen_symbol_space">&#160;-&#160;</string>
     <string name="forward_slash">&#160;/&#160;</string>
     <string name="don_t_have_id_generate_id">Don\'t have ID? Generate ID</string>
+    <string name="alcohol_comments">Alcohol Comments</string>
+    <string name="smoking_comments">"Smoking Comments "</string>
+    <string name="pending_enrollment">Pending Enrollment</string>
+    <string name="prescription_saved_successfully">Prescription Saved Successfully.</string>
     <string name="no_new_medicines_prescribed_warning">Are you sure want to continue submitting the report without prescribing medicine for the patient?</string>
     <string name="prescription_due">Prescription Due</string>
     <string name="sign_error">Please Sign</string>

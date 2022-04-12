@@ -16,6 +16,7 @@ import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.ActivityPrescriptionRefillBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.dialog.PrescriptionSuccessDialog
 import com.mdtlabs.ncd.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -59,7 +60,8 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
                 ResourceState.SUCCESS -> {
-                    finish()
+                    PrescriptionSuccessDialog.newInstance()
+                        .show(supportFragmentManager, PrescriptionSuccessDialog.TAG)
                 }
             }
         }

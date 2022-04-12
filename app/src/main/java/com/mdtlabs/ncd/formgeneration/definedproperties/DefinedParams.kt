@@ -175,9 +175,9 @@ object DefinedParams {
     const val is_child_exists: String = "is_child_exists"
     const val other_compliance: String = "other_compliance"
     const val compliances = "compliances"
-    const val Compliance_Type_Diabetes= "Diabetes"
-    const val Compliance_Type_Hypertension= "Hypertension"
-    const val Compliance_Type_Other= "Other"
+    const val Compliance_Type_Diabetes = "Diabetes"
+    const val Compliance_Type_Hypertension = "Hypertension"
+    const val Compliance_Type_Other = "Other"
     const val symptoms = "symptoms"
     const val symptom_id = "symptom_id"
     const val other_symptom = "other_symptom"
@@ -203,6 +203,7 @@ object DefinedParams {
 
     const val Female = "Female"
     const val Male = "Male"
+
     // Add new reading
     const val bp_log = "bp_log"
     const val glucose_log = "glucose_log"
@@ -214,9 +215,10 @@ object DefinedParams {
     const val SIGN_SUFFIX = "_signature"
     const val SIGN_DIR = "sign"
 
-    const val Tablet = "Tablet Oral"
-    const val Liquid_Oral = "Liquid Oral"
-    const val Injection_Injectable_Solution = "Injection/ Injectable Solution"
+    const val Tablet = "Tablet"
+    const val Liquid_Oral = "Liquid"
+    const val Injection_Injectable_Solution = "Injection"
+    const val Capsule = "Capsule"
 
     const val span_count_1 = 1
     const val span_count_2 = 2

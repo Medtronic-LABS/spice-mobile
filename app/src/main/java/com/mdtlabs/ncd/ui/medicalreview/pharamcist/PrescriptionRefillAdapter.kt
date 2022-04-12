@@ -46,13 +46,13 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
                 holder.binding.root.context
             )
         )
-        holder.binding.tvDaysFilled.setText("${model.prescription_filled_days ?: 0}")
+        holder.binding.tvDaysFilled.setText("${model.prescription_filled_days ?: ""}")
 
         holder.binding.tvDaysFilled.addTextChangedListener {
             if (it.isNullOrEmpty()) {
-                model.prescription_filled_days = 0
+                model.prescription_filled_days = null
             } else {
-                model.prescription_filled_days = it.toString().toIntOrNull() ?: 0
+                model.prescription_filled_days = it.toString().toIntOrNull()
             }
         }
 
@@ -121,6 +121,9 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
             }
             DefinedParams.Tablet -> {
                 return ContextCompat.getDrawable(context, R.drawable.ic_tablet)
+            }
+            DefinedParams.Capsule -> {
+                return ContextCompat.getDrawable(context, R.drawable.ic_capsule)
             }
         }
         return null

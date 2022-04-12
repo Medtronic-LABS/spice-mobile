@@ -1396,7 +1396,7 @@ class FormGenerator(
 
             if (isNeedAction) {
                 when (id) {
-                    DefinedParams.National_Id -> {
+                    /*DefinedParams.National_Id -> {
                         binding.tvNationalIdAction.visibility = View.VISIBLE
                         val clickableSpan = object : ClickableSpan() {
                             override fun onClick(mView: View) {
@@ -1410,8 +1410,8 @@ class FormGenerator(
                         }
                         binding.tvNationalIdAction.text = getSpannableString(clickableSpan)
                         binding.tvNationalIdAction.movementMethod = LinkMovementMethod.getInstance()
-                    }
-                    else -> {
+                    }*/
+                    DefinedParams.National_Id -> {
                         binding.ivConfirm.visibility = View.VISIBLE
                         binding.ivConfirm.setOnClickListener { _ ->
                             binding.etUserInput.text?.toString()?.let {

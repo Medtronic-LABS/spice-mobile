@@ -146,6 +146,7 @@
     </LinearLayout>
 
     <View
+        android:id="@+id/divider"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_1sdp"
         android:background="@color/divider_color" />

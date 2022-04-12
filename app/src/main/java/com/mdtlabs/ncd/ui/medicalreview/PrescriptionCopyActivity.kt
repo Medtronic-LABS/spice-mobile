@@ -210,6 +210,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             rvDiscontinuedMedicationList.visibility = View.GONE
             llDiscontinuedMedication.visibility = View.VISIBLE
             tvDMNoData.visibility = View.VISIBLE
+            tvDiscontinuedMedication.text = getString(R.string.hide_discontinued_medication)
         }
     }
 
@@ -227,16 +228,24 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
     private fun loadPrescriptionData(data: ArrayList<PrescriptionModel>) {
         binding.llMedicationList.removeAllViews()
-        data.forEach { model ->
+        data.forEachIndexed { index, model ->
             if (model.prescribed_since.isNullOrEmpty() || model.isEdit) {
-                loadMedicationEdit(model)
+                if (index == data.size - 1) {
+                    loadMedicationEdit(model, true)
+                } else {
+                    loadMedicationEdit(model, false)
+                }
             } else {
-                loadMedicationView(model)
+                if (index == data.size - 1) {
+                    loadMedicationView(model, true)
+                } else {
+                    loadMedicationView(model, false)
+                }
             }
         }
     }
 
-    private fun loadMedicationEdit(model: PrescriptionModel) {
+    private fun loadMedicationEdit(model: PrescriptionModel, dividerStatus: Boolean) {
         val medicationEditBinding = LayoutMedicationEditBinding.inflate(layoutInflater)
         medicationEditBinding.tvMedicationName.text =
             model.medication_name ?: getString(R.string.hypen_symbol)
@@ -247,6 +256,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             medicationEditBinding.etPrescribedDays.setText(it.toString())
         } ?: kotlin.run {
             medicationEditBinding.etPrescribedDays.setText("")
+        }
+        if (dividerStatus) {
+            medicationEditBinding.divider.visibility = View.GONE
+        } else {
+            medicationEditBinding.divider.visibility = View.VISIBLE
         }
         medicationEditBinding.etInstruction.setText(model.instruction_note ?: "")
         val adapter = CustomSpinnerAdapter(this)
@@ -325,7 +339,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         return dropDownList
     }
 
-    private fun loadMedicationView(model: PrescriptionModel) {
+    private fun loadMedicationView(model: PrescriptionModel, dividerStatus: Boolean) {
         val medicationBinding = LayoutMedicationViewBinding.inflate(layoutInflater)
         medicationBinding.tvMedicationName.text =
             model.medication_name ?: getString(R.string.hypen_symbol)
@@ -364,6 +378,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 )
             )
             medicationBinding.ivPrescriptionCompleted.visibility = View.VISIBLE
+        }
+        if (dividerStatus) {
+            medicationBinding.divider.visibility = View.GONE
+        } else {
+            medicationBinding.divider.visibility = View.VISIBLE
         }
         medicationBinding.tvPrescribedDays.text = resultedString
 
@@ -547,7 +566,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     var isValid = true
                     if (it.dosage_unit_value.isNullOrEmpty())
                         isValid = false
-                    if (it.prescribed_days?.toString().isNullOrEmpty())
+                    if (it.filledPrescriptionDays?.toString().isNullOrEmpty())
                         isValid = false
                     if (it.instruction_note.isNullOrEmpty())
                         isValid = false
