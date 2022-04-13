@@ -84,6 +84,6 @@
         android:gravity="end"
         android:text="@string/don_t_have_id_generate_id"
         android:textSize="@dimen/_12ssp"
-        android:visibility="visible" />
+        android:visibility="gone" />
 
 </LinearLayout>

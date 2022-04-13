@@ -310,4 +310,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
     override fun submitMedicalReview() {
         uploadSignature()
     }
+
+    companion object
+    {
+        const val TAG = "MedicalSummaryFragment"
+    }
 }

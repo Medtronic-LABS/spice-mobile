@@ -32,7 +32,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMedicalReviewBaseBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.initial_counter))
+        setMainContentView(binding.root, true, getString(R.string.initial_counter), callback = {
+            showOnBackPressedAlert()
+        })
         initView()
         setListeners()
         attachObserver()
@@ -49,7 +51,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id)
+                    replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
+                        binding.fragmentContainer.id,
+                        tag = FirstContinuousMedicalReviewFragment.TAG
+                    )
                 }
             }
         }
@@ -93,7 +98,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             val bundle = Bundle()
             bundle.putBoolean(ISCMR,true)
             replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientMedicalHistoryFragment.id, bundle = bundle)
-            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id)
+            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id, tag = FirstContinuousMedicalReviewFragment.TAG)
         } else {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
             replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
@@ -173,11 +178,30 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun showMedicalSummaryFragment() {
-        replaceFragmentInId<MedicalSummaryFragment>(binding.fragmentContainer.id)
+        replaceFragmentInId<MedicalSummaryFragment>(
+            binding.fragmentContainer.id,
+            tag = MedicalSummaryFragment.TAG
+        )
         val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
         fragment?.let {
             (it as PatientInfoFragment).hideAssessmentCard()
         }
     }
 
+    private fun showOnBackPressedAlert() {
+        val summaryFragment = supportFragmentManager.findFragmentByTag(MedicalSummaryFragment.TAG)
+        val firstReviewFragment =
+            supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
+
+        if (summaryFragment != null || firstReviewFragment != null) {
+            showErrorDialogue(
+                getString(R.string.medical_review_exit_message),
+                isNegativeButtonNeed = false
+            ) {}
+        } else super.onBackPressed()
+    }
+
+    override fun onBackPressed() {
+        showOnBackPressedAlert()
+    }
 }

@@ -468,4 +468,5 @@
     <string name="prescription_due">Prescription Due</string>
     <string name="sign_error">Please Sign</string>
     <string name="enter_instruction">Enter instruction</string>
+    <string name="medical_review_exit_message">Patient detail already saved. Please complete medical review.</string>
 </resources>

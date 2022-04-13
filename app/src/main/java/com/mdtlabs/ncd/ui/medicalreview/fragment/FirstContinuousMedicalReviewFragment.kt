@@ -170,4 +170,9 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         }
     }
 
+    companion object
+    {
+        const val TAG = "FirstContinuousMedicalReviewFragment"
+    }
+
 }

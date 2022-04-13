@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Point
 import android.text.*
-import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.LayoutInflater
 import android.view.View
@@ -601,11 +600,6 @@ class FormGenerator(
                                     scrollToView(scrollView, focusNeeded)
                                 }
                             }
-                            Toast.makeText(
-                                context,
-                                getString(R.string.please_check_your_inputs),
-                                Toast.LENGTH_SHORT
-                            ).show()
                             listener.onFormError()
                         }
                     }
@@ -1177,12 +1171,11 @@ class FormGenerator(
 
             defaultValue?.let { value ->
                 val selectedMapIndex =
-                    optionsList?.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
-                        ?: -1
+                    dropDownList.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
 
-                if (selectedMapIndex >= 0) {
-                    val selectedMap = optionsList?.get(selectedMapIndex)
-                    selectedMap?.let { _ ->
+                if (selectedMapIndex > 0) {
+                    val selectedMap = dropDownList[selectedMapIndex]
+                    selectedMap.let { _ ->
                         if (selectedMap.isNotEmpty()) {
                             binding.etUserInput.setSelection(selectedMapIndex)
                             resultHashMap[id] = value
