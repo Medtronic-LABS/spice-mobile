@@ -28,6 +28,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.CustomAutoCompleteAdapter
 import com.mdtlabs.ncd.ui.medicalreview.dialog.InstructionExpansionDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.SignatureDialogFragment
@@ -39,7 +40,6 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     MedicationListener {
 
     private lateinit var binding: ActivityPrescriptionCopyBinding
-    private lateinit var searchAdapter: MedicationSearchAdapter
 
     private val prescriptionViewModel: PrescriptionCopyViewModel by viewModels()
 
@@ -494,18 +494,25 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
     }
 
-
     private fun generateSuggestions(searchResultList: ArrayList<PrescriptionModel>) {
         val searchResults = ArrayList<String>()
-        searchResultList.forEach {
-            searchResults.add("${it.medication_name}, ${it.brand_name}, ${it.dosage_form_name}")
+        if (searchResultList.isNotEmpty()) {
+            searchResultList.forEach {
+                val search = "${it.medication_name}, ${it.brand_name}, ${it.dosage_form_name}"
+                if (isValidSuggestion(search)) searchResults.add(search)
+            }
         }
-        searchAdapter.setData(searchResults)
+        val searchAdapter =
+            CustomAutoCompleteAdapter(context = this, R.layout.auto_complete_adapter, searchResults)
         binding.etPrescriptionSearch.setAdapter(searchAdapter)
     }
 
+    private fun isValidSuggestion(search: String): Boolean {
+        val searchStr = search.replace(", ", "", true)
+        return searchStr.isNotEmpty()
+    }
+
     private fun initializeView() {
-        searchAdapter = MedicationSearchAdapter()
         binding.etPrescriptionSearch.apply {
             setOnItemClickListener { _, _, position, _ ->
                 hideKeyboard(this)
@@ -517,14 +524,14 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     }
                 }
             }
-            threshold = 1
+            threshold = 2
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 
                 }
 
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                    if (binding.etPrescriptionSearch.text.isNotEmpty()) {
+                    if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length % 2 == 0) {
                         viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
                     }
                 }

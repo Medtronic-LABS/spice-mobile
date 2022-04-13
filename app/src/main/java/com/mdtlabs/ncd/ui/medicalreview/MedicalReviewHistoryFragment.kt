@@ -108,8 +108,7 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 )
                 binding.tvComplaints.text = getComplaints(data.patientMedicalReview)
                 binding.tvExaminations.text = getExaminations(data.patientMedicalReview)
-                binding.tvNotes.text =
-                    data.patientMedicalReview[data.patientMedicalReview.size - 1].clinical_note
+                binding.tvNotes.text = getNotes(data.patientMedicalReview)
                 viewModel.SelectedPatientMedicalReviewId =
                     patientMedicalReview[data.patientMedicalReview.size - 1].patient_visit_id
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
@@ -138,6 +137,21 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             binding.tvEmptyInformation.visibility = View.VISIBLE
             binding.cardMedicalReviewHistory.visibility = View.GONE
         }
+    }
+
+    private fun getNotes(patientMedicalReview: ArrayList<PatientMedicalReviewModel>): String {
+        val resultStringBuilder = StringBuilder()
+        if(patientMedicalReview.isNotEmpty()){
+            patientMedicalReview.forEachIndexed { count, list ->
+                if (list.clinical_note.isNotEmpty()) {
+                    resultStringBuilder.append(list.clinical_note)
+                }
+                if (count != patientMedicalReview.size - 1 && patientMedicalReview.get(count+1).clinical_note.isNotEmpty()) {
+                    resultStringBuilder.append(getString(R.string.comma_symbol))
+                }
+            }
+        }
+        return resultStringBuilder.toString().ifEmpty { getString(R.string.hypen_symbol) }
     }
 
     private fun getExaminations(patientMedicalReview: ArrayList<PatientMedicalReviewModel>): String {

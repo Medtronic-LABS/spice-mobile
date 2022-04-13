@@ -7,6 +7,7 @@ import android.widget.BaseAdapter
 import android.widget.Filter
 import android.widget.Filterable
 import com.mdtlabs.ncd.databinding.AutoCompleteAdapterBinding
+import java.util.*
 
 class MedicationSearchAdapter : BaseAdapter(), Filterable {
 
@@ -34,9 +35,10 @@ class MedicationSearchAdapter : BaseAdapter(), Filterable {
             )
             myHolder = ViewHolder(binding)
             myHolder.bind(position, getItem(position))
-            myHolder.binding.root.setTag(myHolder)
+            myHolder.binding.root.tag = myHolder
         } else
-            myHolder = convertView.getTag() as ViewHolder
+            myHolder = convertView.tag as ViewHolder
+
         return myHolder.binding.root
     }
 
