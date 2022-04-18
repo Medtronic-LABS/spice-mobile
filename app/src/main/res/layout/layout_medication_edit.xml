@@ -40,15 +40,16 @@
 
         <androidx.appcompat.widget.AppCompatSpinner
             android:id="@+id/tvUnit"
-            style="@style/MR_Field_Style"
+            style="@style/Form_Spinner_Style"
             android:layout_width="@dimen/_0dp"
             android:layout_gravity="center"
             android:layout_marginEnd="@dimen/_5sdp"
             android:layout_weight="1"
-            android:gravity="center"
+            android:background="@drawable/et_background"
+            android:minHeight="@dimen/_40sdp"
             android:textColor="@color/black"
             android:textSize="@dimen/_14ssp"
-            tools:text="mg" />
+            tools:text="PRN" />
 
         <TextView
             android:id="@+id/tvForm"
@@ -61,6 +62,19 @@
             android:textColor="@color/black"
             android:textSize="@dimen/_14ssp"
             tools:text="Injection" />
+
+        <androidx.appcompat.widget.AppCompatSpinner
+            android:id="@+id/spinnerForm"
+            style="@style/Form_Spinner_Style"
+            android:layout_width="@dimen/_0dp"
+            android:layout_gravity="center"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:layout_weight="1"
+            android:background="@drawable/et_background"
+            android:minHeight="@dimen/_40sdp"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_14ssp"
+            tools:text="PRN" />
 
         <androidx.appcompat.widget.AppCompatSpinner
             android:id="@+id/spinnerFrequency"

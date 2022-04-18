@@ -267,8 +267,30 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationEditBinding.tvMedicationName.text =
             model.medication_name ?: getString(R.string.hypen_symbol)
         medicationEditBinding.etDosage.setText(model.dosage_unit_value ?: "")
-        medicationEditBinding.tvForm.text =
-            model.dosage_form_name ?: getString(R.string.hypen_symbol)
+        model.dosage_form_name?.let {
+            medicationEditBinding.tvForm.visibility = View.VISIBLE
+            medicationEditBinding.spinnerForm.visibility = View.GONE
+            medicationEditBinding.tvForm.text = it
+        } ?: kotlin.run {
+            medicationEditBinding.tvForm.visibility = View.GONE
+            medicationEditBinding.spinnerForm.visibility = View.VISIBLE
+            val spinnerFormAdapter = CustomSpinnerAdapter(this)
+            spinnerFormAdapter.setData(getFormName())
+            medicationEditBinding.spinnerForm.adapter = spinnerFormAdapter
+            medicationEditBinding.spinnerForm.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+                        val selectedItem = spinnerFormAdapter.getData(position = p2)
+                        selectedItem?.let {
+                            model.dosage_form_name = it[DefinedParams.ID] as String
+                        }
+                    }
+
+                    override fun onNothingSelected(p0: AdapterView<*>?) {
+
+                    }
+                }
+        }
         model.filledPrescriptionDays?.let {
             medicationEditBinding.etPrescribedDays.setText(it.toString())
         } ?: kotlin.run {
@@ -372,6 +394,36 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 .show(supportFragmentManager, InstructionExpansionDialog.TAG)
         }
         binding.llMedicationList.addView(medicationEditBinding.root)
+    }
+
+    private fun getFormName(): ArrayList<Map<String, Any>> {
+        val dropDownList = ArrayList<Map<String, Any>>()
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.Tablet,
+                DefinedParams.ID to DefinedParams.Tablet,
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.Liquid_Oral,
+                DefinedParams.ID to DefinedParams.Liquid_Oral,
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.Injection_Injectable_Solution,
+                DefinedParams.ID to DefinedParams.Injection_Injectable_Solution,
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.Capsule,
+                DefinedParams.ID to DefinedParams.Capsule,
+            )
+        )
+
+        return dropDownList
     }
 
     private fun getDosageUnit(): ArrayList<Map<String, Any>> {
@@ -530,7 +582,6 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         binding.etPrescriptionSearch.apply {
             setOnItemClickListener { _, _, position, _ ->
                 hideKeyboard(this)
-                binding.btnAddMedicine.isEnabled = true
                 viewModel.selectedMedication = null
                 viewModel.medicationSearchResponse.value?.data?.let {
                     if (it.size > 0) {
@@ -545,13 +596,16 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
 
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-
+                 /*   if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length % 2 == 0) {
+                        viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
+                    }*/
                 }
 
                 override fun afterTextChanged(p0: Editable?) {
                     if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length > 1) {
                         viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
                     }
+                    binding.btnAddMedicine.isEnabled = true
                 }
 
             })
@@ -563,6 +617,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         when (view?.id) {
             R.id.btnAddMedicine -> {
                 binding.btnAddMedicine.isEnabled = false
+                val prescription = binding.etPrescriptionSearch.text
                 binding.etPrescriptionSearch.setText("")
                 viewModel.selectedMedication?.let {
                     if (prescriptionViewModel.prescriptionUIModel == null) {
@@ -582,6 +637,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                                 dosage_form = it.dosage_form
                             )
                         )
+                        viewModel.selectedMedication = null
                     } else {
                         prescriptionViewModel.prescriptionUIModel!!.add(
                             PrescriptionModel(
@@ -598,8 +654,47 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                                 dosage_form = it.dosage_form
                             )
                         )
+                        viewModel.selectedMedication = null
                     }
                     loadPrescriptionListData()
+                } ?: kotlin.run {
+                    if (!prescription.isNullOrEmpty()) {
+                        if (prescriptionViewModel.prescriptionUIModel == null) {
+                            prescriptionViewModel.prescriptionUIModel = ArrayList()
+                            prescriptionViewModel.prescriptionUIModel!!.add(
+                                PrescriptionModel(
+                                    is_deleted = false,
+                                    medication = "other",
+                                    dosage_frequency = null,
+                                    prescribed_days = null,
+                                    medication_name = prescription.toString(),
+                                    dosage_unit_value = null,
+                                    dosage_unit_name = null,
+                                    dosage_frequency_name = null,
+                                    instruction_note = null,
+                                    dosage_form_name = null,
+                                    dosage_form = null
+                                )
+                            )
+                        } else {
+                            prescriptionViewModel.prescriptionUIModel!!.add(
+                                PrescriptionModel(
+                                    is_deleted = false,
+                                    medication = "other",
+                                    dosage_frequency = null,
+                                    prescribed_days = null,
+                                    medication_name = prescription.toString(),
+                                    dosage_unit_value = null,
+                                    dosage_unit_name = null,
+                                    dosage_frequency_name = null,
+                                    instruction_note = null,
+                                    dosage_form_name = null,
+                                    dosage_form = null
+                                )
+                            )
+                        }
+                        loadPrescriptionListData()
+                    }
                 }
             }
             R.id.btnPrescribe -> {

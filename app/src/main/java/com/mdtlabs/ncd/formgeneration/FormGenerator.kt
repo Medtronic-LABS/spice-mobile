@@ -570,7 +570,7 @@ class FormGenerator(
                 parentLayout.addView(binding.root)
             }
             setViewVisibility(visibility, binding.root)
-            setViewEnableDisable(isEnabled, binding.root)
+           // setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
