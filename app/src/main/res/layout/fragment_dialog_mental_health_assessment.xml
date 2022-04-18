@@ -26,6 +26,7 @@
                 android:orientation="vertical">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:background="@color/card_background"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
@@ -46,7 +47,7 @@
                         android:padding="@dimen/_5sdp"
                         android:layout_marginEnd="@dimen/_15sdp"
                         android:contentDescription="@string/close"
-                        android:src="@drawable/ic_close_blue"
+                        android:src="@drawable/ic_close_unfilled"
                         app:layout_constraintBottom_toBottomOf="@id/labelHeader"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="@id/labelHeader" />

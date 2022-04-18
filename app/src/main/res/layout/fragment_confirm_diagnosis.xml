@@ -16,13 +16,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:background="@color/card_background"
+                app:layout_constraintBottom_toBottomOf="@+id/labelHeader"
+                app:layout_constraintTop_toTopOf="@id/labelHeader"/>
+
             <ImageView
                 android:id="@+id/btnClose"
                 android:layout_width="@dimen/_0dp"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/_20sdp"
                 android:contentDescription="@string/close"
-                android:src="@drawable/ic_close_blue"
+                android:src="@drawable/ic_close_unfilled"
                 app:layout_constraintBottom_toTopOf="@+id/divider"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_weight="0.2"
