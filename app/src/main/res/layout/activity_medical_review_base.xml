@@ -155,6 +155,7 @@
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnNext"
                 style="@style/Button_Style"
+                android:tag="@string/next"
                 android:layout_width="match_parent"
                 android:layout_gravity="center"
                 android:layout_margin="@dimen/_8sdp"

@@ -145,9 +145,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             }
 
             R.id.btnNext -> {
-                if (binding.btnNext.text.equals(getString(R.string.next))) {
+                if (binding.btnNext.tag.equals(getString(R.string.next))) {
                     viewModel.validateValues.value = 1
-                } else if (binding.btnNext.text.equals(getString(R.string.finish_review))) {
+                } else if (binding.btnNext.tag.equals(getString(R.string.finish_review))) {
                     viewModel.validateValues.value = 2
                     binding.patientMedicalHistoryFragment.visibility = View.GONE
                 } else {
@@ -168,8 +168,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    fun changeButtonTextToFinishMedicalReview(buttonText: String) {
+    fun changeButtonTextToFinishMedicalReview(buttonText: String, tag: String) {
         binding.btnNext.text = buttonText
+        binding.btnNext.tag = tag
     }
 
     override fun onResume() {

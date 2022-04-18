@@ -50,9 +50,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         super.onViewCreated(view, savedInstanceState)
         if (requireActivity() is MedicalReviewBaseActivity) {
             (requireActivity() as MedicalReviewBaseActivity).changeButtonTextToFinishMedicalReview(
-                getString(
-                    R.string.fp_submit
-                )
+                getString(R.string.fp_submit), getString(R.string.fp_submit)
             )
         }
         initView()
@@ -143,7 +141,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
             }
         }
         response.reviewer_details?.let {
-            binding.tvClinicianNameDescription.text = "${it.first_name} ${it.last_name} "
+            binding.tvClinicianNameDescription.text = "${it.first_name} ${it.last_name}"
         }
         if (response.medical_reviews.size > 0) {
             val model = response.medical_reviews[response.medical_reviews.size - 1]

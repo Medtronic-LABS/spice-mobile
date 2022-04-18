@@ -213,13 +213,13 @@ class SignatureView(context: Context, attrs: AttributeSet?) : View(context, attr
             val tempDst = RectF()
             val dWidth = signature.width
             val dHeight = signature.height
-            val vWidth = width
-            val vHeight = height
+            val vWidth = width - 24
+            val vHeight = height - 24
             // Generate the required transform.
             tempSrc[0f, 0f, dWidth.toFloat()] = dHeight.toFloat()
-            tempDst[0f, 0f, vWidth.toFloat()] = vHeight.toFloat()
+            tempDst[12f, 12f, vWidth.toFloat()] = vHeight.toFloat()
             val drawMatrix = Matrix()
-            drawMatrix.setRectToRect(tempSrc, tempDst, Matrix.ScaleToFit.CENTER)
+            drawMatrix.setRectToRect(tempSrc, tempDst, Matrix.ScaleToFit.FILL)
             val canvas = Canvas(mSignatureBitmap!!)
             canvas.drawBitmap(signature, drawMatrix, null)
             setIsEmpty(false)

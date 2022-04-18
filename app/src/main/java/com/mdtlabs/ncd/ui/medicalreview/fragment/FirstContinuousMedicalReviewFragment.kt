@@ -46,9 +46,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         attachObserver()
         if (requireActivity() is MedicalReviewBaseActivity) {
             (requireActivity() as MedicalReviewBaseActivity).changeButtonTextToFinishMedicalReview(
-                getString(
-                    R.string.finish_review
-                )
+                getString(R.string.next), getString(R.string.finish_review)
             )
         }
     }
