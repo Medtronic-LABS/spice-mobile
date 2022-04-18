@@ -985,7 +985,7 @@
                 android:gravity="center"
                 android:paddingHorizontal="@dimen/_10sdp"
                 android:paddingVertical="@dimen/_10sdp"
-                android:text="@string/lifestyle_management"
+                android:text="@string/lifestyle_assessment"
                 android:textSize="@dimen/_16ssp"
                 app:layout_constraintEnd_toEndOf="@id/viewLifeStyleBG"
                 app:layout_constraintStart_toStartOf="@id/viewLifeStyleBG"

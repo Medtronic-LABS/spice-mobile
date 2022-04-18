@@ -272,6 +272,7 @@
     <string name="prescription_caps">PRESCRIPTION</string>
     <string name="nutrition">Nutrition</string>
     <string name="nutrition_caps">NUTRITION</string>
+    <string name="lifestyle_caps">LIFESTYLE</string>
     <string name="n_a">N/A</string>
     <string name="new_patient">New Patient</string>
     <string name="known_patient">Known Patient</string>
@@ -338,7 +339,7 @@
     <string name="lifestyle_alcohol">Alcohol\n-</string>
     <string name="lifestyle_diet_nutrition">Diet and Nutrition\n-</string>
     <string name="lifestyle_physical_activity">Physical Activity\n-</string>
-    <string name="lifestyle_management">Lifestyle Management</string>
+    <string name="lifestyle_assessment">Lifestyle Assessment</string>
     <string name="lifestyle_question_cigarettes">Have you ever smoked cigarettes or used other tobacco products?*</string>
     <string name="lifestyle_question_alcohol">Have you ever consumed alcohol?*</string>
     <string name="lifestyle_question_diet">How would you describe your diet and nutrition?*</string>
