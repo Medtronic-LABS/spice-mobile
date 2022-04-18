@@ -15,6 +15,7 @@ import com.mdtlabs.ncd.data.model.FillPrescriptionListResponse
 import com.mdtlabs.ncd.databinding.DialogueQuantityDifferenceLayoutBinding
 import com.mdtlabs.ncd.databinding.LayoutQuantityDifferenceBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
 
 class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
@@ -55,8 +56,16 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
     }
 
     private fun initView() {
-        val list =
-            viewModel.patientRefillMedicationList.value?.data?.filter { it.prescription_filled_days != null && it.prescription_filled_days != 0 && it.remaining_prescription_days != it.prescription_filled_days }
+        binding.btnClose.setOnClickListener(this)
+        binding.btnDone.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        viewModel.getShortageReasonList()
+        attachObserver()
+    }
+
+    private fun loadMedicationDifferenceDate() {
+        binding.rvDifferenceList.removeAllViews()
+        val list = viewModel.patientRefillMedicationList.value?.data?.filter { it.prescription_filled_days != null && it.prescription_filled_days != 0 && it.remaining_prescription_days != it.prescription_filled_days }
         list?.forEach { model ->
             val lifeStyleBinding = LayoutQuantityDifferenceBinding.inflate(layoutInflater)
             lifeStyleBinding.tvMedicationName.text = model.medication_name
@@ -78,9 +87,22 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                 }
             binding.rvDifferenceList.addView(lifeStyleBinding.root)
         }
-        binding.btnClose.setOnClickListener(this)
-        binding.btnDone.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
+    }
+
+    private fun attachObserver() {
+        viewModel.shortageReasonList.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+
+                }
+                ResourceState.SUCCESS -> {
+                    loadMedicationDifferenceDate()
+                }
+                ResourceState.ERROR -> {
+                    loadMedicationDifferenceDate()
+                }
+            }
+        }
     }
 
     private fun loadOtherBasedOnReason(
@@ -140,7 +162,16 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
 
     private fun getDropDownList(): ArrayList<Map<String, Any>> {
         val dropDownList = ArrayList<Map<String, Any>>()
-        dropDownList.add(
+        viewModel.shortageReasonList.value?.data?.forEach {
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to it.reason,
+                    DefinedParams.ID to it._id
+                )
+            )
+        }
+
+        /*dropDownList.add(
             hashMapOf<String, Any>(
                 DefinedParams.NAME to MedicalReviewConstant.Stock_Shortage,
                 DefinedParams.ID to MedicalReviewConstant.Stock_Shortage
@@ -151,7 +182,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                 DefinedParams.NAME to MedicalReviewConstant.Other_Reason,
                 DefinedParams.ID to MedicalReviewConstant.Other_Reason
             )
-        )
+        )*/
         return dropDownList
     }
 

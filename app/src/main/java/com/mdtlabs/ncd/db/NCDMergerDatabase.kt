@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.mdtlabs.ncd.data.model.UnitMetricEntity
 import com.mdtlabs.ncd.db.dao.LanguageDAO
 import com.mdtlabs.ncd.db.dao.MetaDataDAO
 import com.mdtlabs.ncd.db.dao.RiskFactorDAO
@@ -40,7 +41,9 @@ import net.sqlcipher.database.SupportFactory
         LifestyleEntity::class,
         CurrentMedicationEntity::class,
         FrequencyEntity::class,
-        DiagnosisEntity::class
+        DiagnosisEntity::class,
+        ShortageReasonEntity::class,
+        UnitMetricEntity::class
     ], version = 1
 )
 @TypeConverters(Converters::class)

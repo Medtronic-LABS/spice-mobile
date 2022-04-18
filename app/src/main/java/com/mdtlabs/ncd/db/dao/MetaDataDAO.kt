@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.mdtlabs.ncd.data.model.UnitMetricEntity
 import com.mdtlabs.ncd.db.tables.*
 
 @Dao
@@ -202,4 +203,24 @@ interface MetaDataDAO {
 
     @Query("DELETE FROM frequency")
     suspend fun deleteFrequency()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertShortageEntries(shortageReasonEntityList: ArrayList<ShortageReasonEntity>)
+
+    @Query("SELECT * FROM shortage_reason where type=:type")
+    suspend fun getShortageEntries(type: String): List<ShortageReasonEntity>
+
+    @Query("DELETE FROM shortage_reason")
+    suspend fun deleteShortageReason()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertUnitList(list: ArrayList<UnitMetricEntity>)
+
+    @Query("SELECT * FROM unit_metric_entity where type=:type")
+    suspend fun getUnitList(type: String): List<UnitMetricEntity>
+
+    @Query("DELETE FROM unit_metric_entity")
+    suspend fun deleteUnitMetric()
+
+
 }

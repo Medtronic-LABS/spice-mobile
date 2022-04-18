@@ -467,4 +467,5 @@
     <string name="no_new_medicines_prescribed_warning">Are you sure want to continue submitting the report without prescribing medicine for the patient?</string>
     <string name="prescription_due">Prescription Due</string>
     <string name="sign_error">Please Sign</string>
+    <string name="enter_instruction">Enter instruction</string>
 </resources>

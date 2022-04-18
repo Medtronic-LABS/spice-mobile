@@ -221,9 +221,17 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     responseBody?.diagnosis?.let {
                         onBoardingRepo.saveDiagnosis(it)
                     }
-                    metaDataComplete.postSuccess()
+                    onBoardingRepo.deleteShortageReason()
+                    responseBody?.reason?.let {
+                        onBoardingRepo.saveShortageReason(it)
+                    }
 
+                    onBoardingRepo.deleteUnitList()
+                    responseBody?.units?.let {
+                        onBoardingRepo.saveUnitList(it)
+                    }
                     SecuredPreference.saveClinicalWorkflow(responseBody?.clinical_workflow)
+                    metaDataComplete.postSuccess()
                 } else {
                     metaDataComplete.postError()
                 }

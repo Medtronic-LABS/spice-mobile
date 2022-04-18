@@ -109,7 +109,6 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
 
     private fun loadLifeStyleData(it: ArrayList<PatientLifeStyle>) {
         it.forEachIndexed { _, lifeStyle ->
-
             val answer: String =
                 if (lifeStyle.lifestyle_answer.isNullOrEmpty()) getString(R.string.separator_hyphen) else lifeStyle.lifestyle_answer
                     ?: ""
@@ -205,12 +204,14 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                 )
                 val location = IntArray(2)
                 popUpView.getLocationOnScreen(location)
-                popupWindow?.showAtLocation(
-                    popUpView,
-                    Gravity.TOP or Gravity.START,
-                    location[0] - -(size.width - popUpView.width) / 2,
-                    location[1] - size.height
-                )
+                if (!it.comments.isNullOrEmpty()) {
+                    popupWindow?.showAtLocation(
+                        popUpView,
+                        Gravity.TOP or Gravity.START,
+                        location[0] - -(size.width - popUpView.width) / 2,
+                        location[1] - size.height
+                    )
+                }
             }
     }
 
@@ -220,7 +221,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
 
             LifeStyleConstants.SMOKING -> return getString(R.string.smoking_comments)
 
-            LifeStyleConstants.ALCOHOL -> return  getString(R.string.alcohol_comments)
+            LifeStyleConstants.ALCOHOL -> return getString(R.string.alcohol_comments)
         }
 
         return null

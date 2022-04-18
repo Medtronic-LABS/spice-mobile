@@ -42,6 +42,8 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
     val updatePrescriptionLiveDate = MutableLiveData<Resource<ResponseDataModel>>()
     val frequencyList = MutableLiveData<List<FrequencyEntity>>()
     val medicationHistoryLiveData = MutableLiveData<Resource<PatientPrescriptionHistoryResponse>>()
+    val reloadInstruction = MutableLiveData<Boolean>()
+    val unitList = MutableLiveData<List<UnitMetricEntity>>()
 
     fun getPrescriptionList(
         isDiscontinuedMedicationList: Boolean
@@ -189,6 +191,15 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
             } catch (e: Exception) {
                 e.printStackTrace()
                 medicationHistoryLiveData.postError()
+            }
+        }
+    }
+
+    fun getDosageUnitList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                unitList.postValue(medicalReviewRepo.getUnitList(DefinedParams.PRESCRIPTION))
+            } catch (e: Exception) {
             }
         }
     }

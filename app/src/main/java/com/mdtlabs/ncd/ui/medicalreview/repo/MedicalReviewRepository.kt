@@ -1,16 +1,11 @@
 package com.mdtlabs.ncd.ui.medicalreview.repo
 
 import com.google.gson.JsonObject
-import com.mdtlabs.ncd.data.model.AssessmentListRequest
-import com.mdtlabs.ncd.data.model.MedicationSearchReqModel
-import com.mdtlabs.ncd.data.model.PatientDetailsModel
-import com.mdtlabs.ncd.data.model.SearchModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.MentalHealthEntity
 import com.mdtlabs.ncd.network.ApiHelper
 import okhttp3.RequestBody
-import retrofit2.Response
 import javax.inject.Inject
 
 class MedicalReviewRepository @Inject constructor(
@@ -18,28 +13,58 @@ class MedicalReviewRepository @Inject constructor(
     private var roomHelper: RoomHelper
 ) {
 
-    suspend fun getPatientDetails(request: PatientDetailsModel) = apiHelper.getPatientDetails(request)
-    suspend fun getPatientBPLogList(request: AssessmentListRequest) = apiHelper.getPatientBPLogList(request)
-    suspend fun createPatientBPLog(createRequest: JsonObject) = apiHelper.createPatientBPLog(createRequest)
-    suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest) = apiHelper.getPatientBloodGlucoseList(request)
-    suspend fun createBloodGlucoseBPLog(createRequest: JsonObject) = apiHelper.createBloodGlucoseBPLog(createRequest)
-    suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
-    suspend fun createMentalHealth(request: HashMap<String, Any>) = apiHelper.createMentalHealth(request)
+    suspend fun getPatientDetails(request: PatientDetailsModel) =
+        apiHelper.getPatientDetails(request)
+
+    suspend fun getPatientBPLogList(request: AssessmentListRequest) =
+        apiHelper.getPatientBPLogList(request)
+
+    suspend fun createPatientBPLog(createRequest: JsonObject) =
+        apiHelper.createPatientBPLog(createRequest)
+
+    suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest) =
+        apiHelper.getPatientBloodGlucoseList(request)
+
+    suspend fun createBloodGlucoseBPLog(createRequest: JsonObject) =
+        apiHelper.createBloodGlucoseBPLog(createRequest)
+
+    suspend fun getMHQuestionsByType(type: String): MentalHealthEntity =
+        roomHelper.getMHQuestionsByType(type)
+
+    suspend fun createMentalHealth(request: HashMap<String, Any>) =
+        apiHelper.createMentalHealth(request)
+
     suspend fun searchLabTest(request: SearchModel) = apiHelper.searchLabTest(request)
     suspend fun getLabTestResult(request: HashMap<String, String>) =
         apiHelper.getLabTestResult(request)
 
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest) =
         apiHelper.getPatientLabTestHistory(request)
-    suspend fun searchMedication(request: MedicationSearchReqModel) = apiHelper.searchMedication(request)
-    suspend fun createPregnancy(request: PregnancyCreateRequest) = apiHelper.createPregnancy(request)
-    suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel) = apiHelper.getPatientPregnancyDetails(request)
 
-    suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientMedicalReviewHistoryList(request)
-    suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest) = apiHelper.getPatientPrescriptionHistoryList(request)
-    suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest) = apiHelper.confirmDiagnosis(request)
-    suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) = apiHelper.getPatientLifeStyleDetails(requestPatient)
-    suspend fun getMentalHealthDetails(request: HashMap<String, Any>) = apiHelper.getMentalHealthDetails(request)
+    suspend fun searchMedication(request: MedicationSearchReqModel) =
+        apiHelper.searchMedication(request)
+
+    suspend fun createPregnancy(request: PregnancyCreateRequest) =
+        apiHelper.createPregnancy(request)
+
+    suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel) =
+        apiHelper.getPatientPregnancyDetails(request)
+
+    suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest) =
+        apiHelper.getPatientMedicalReviewHistoryList(request)
+
+    suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest) =
+        apiHelper.getPatientPrescriptionHistoryList(request)
+
+    suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest) =
+        apiHelper.confirmDiagnosis(request)
+
+    suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) =
+        apiHelper.getPatientLifeStyleDetails(requestPatient)
+
+    suspend fun getMentalHealthDetails(request: HashMap<String, Any>) =
+        apiHelper.getMentalHealthDetails(request)
+
     suspend fun updateMentalHealth(request: HashMap<String, Any>) =
         apiHelper.updateMentalHealth(request)
 
@@ -65,4 +90,9 @@ class MedicalReviewRepository @Inject constructor(
         apiHelper.fillPrescriptionUpdate(request)
 
     suspend fun getFrequency() = roomHelper.getFrequencyList()
+
+    suspend fun getShortageReasonList(type: String) = roomHelper.getShortageReason(type)
+
+    suspend fun getUnitList(type: String) = roomHelper.getUnitList(type)
+
 }

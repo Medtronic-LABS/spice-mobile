@@ -7,5 +7,6 @@ import androidx.room.PrimaryKey
 data class FrequencyEntity(
     @PrimaryKey
     var _id: String,
-    var name: String
+    var name: String,
+    var description: String? = null
 )

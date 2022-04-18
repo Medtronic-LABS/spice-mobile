@@ -16,4 +16,6 @@ object MedicalReviewConstant {
 
     const val Stock_Shortage = "Stock Shortage"
     const val Other_Reason = "Other Reason"
+
+    const val ISCMR = "is_cmr"
 }

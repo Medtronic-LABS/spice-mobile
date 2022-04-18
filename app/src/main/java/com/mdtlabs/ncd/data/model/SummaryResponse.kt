@@ -1,10 +1,10 @@
 package com.mdtlabs.ncd.data.model
 
 data class SummaryResponse(
-    var patient: Patient? = null,
-    var reviewerDetails: ReviewerDetails? = null,
+    var patient_details: Patient? = null,
+    var reviewer_details: ReviewerDetails? = null,
     var is_signed: Boolean = false,
-    var medicalReview: MedicalReview? = null,
+    var medical_reviews: ArrayList<MedicalReview>? = null,
     var prescriptions: ArrayList<SummaryPrescription>? = null
 )
 

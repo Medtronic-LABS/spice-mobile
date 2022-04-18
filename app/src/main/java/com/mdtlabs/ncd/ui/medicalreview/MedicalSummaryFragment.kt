@@ -14,7 +14,10 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.signature.view.SignatureView
-import com.mdtlabs.ncd.data.model.*
+import com.mdtlabs.ncd.data.model.MedicalReview
+import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
+import com.mdtlabs.ncd.data.model.SummaryPrescription
+import com.mdtlabs.ncd.data.model.SummaryResponse
 import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
@@ -131,7 +134,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
     }
 
     private fun loadData(response: SummaryResponse) {
-        response.patient?.let { patient ->
+        response.patient_details?.let { patient ->
             if (patient.is_confirm_diagnosis) {
                 binding.summaryDetails.tvDiagnosisDescription.text =
                     getListAsText(patient.confirm_diagnosis)
@@ -142,11 +145,13 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
                     getListAsText(patient.provisional_diagnosis)
             }
         }
-        response.reviewerDetails?.let {
+        response.reviewer_details?.let {
             binding.tvClinicianNameDescription.text = "${it.first_name} ${it.last_name} "
         }
-        response.medicalReview?.let {
-            renderMedicalReviewDetails(it)
+        response.medical_reviews?.let {
+            if (it.size > 0) {
+                renderMedicalReviewDetails(it[it.size - 1])
+            }
         }
         renderPrescriptionsDetails(response.prescriptions)
         renderSignatureDetails(response.is_signed)
@@ -154,8 +159,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {
 
-        binding.summaryDetails.tvChiefComplaintsDescription.text =
-            requireContext().getString(R.string.hypen_symbol)
+        binding.summaryDetails.tvChiefComplaintsDescription.text = requireContext().getString(R.string.hypen_symbol)
         val complaints = getListAsText(medicalReview.complaints)
         if (complaints == requireContext().getString(R.string.hypen_symbol)) {
             medicalReview.complaint_comments?.let {
@@ -205,7 +209,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         } else {
             binding.summaryDetails.rvPrescription.visibility = View.VISIBLE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.GONE
-            binding.summaryDetails.rvPrescription.adapter = BulletPointPrescriptionAdapter(prescriptions)
+            binding.summaryDetails.rvPrescription.adapter =
+                BulletPointPrescriptionAdapter(prescriptions)
         }
     }
 
@@ -215,7 +220,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         binding.signatureView.visibility = View.VISIBLE
         val filePath = CommonUtils.getFilePath(viewModel.patientVisitId!!, requireContext())
         val signature = "${viewModel.patientVisitId!!}${DefinedParams.SIGN_SUFFIX}.jpeg"
-        val file = File(filePath, signature!!)
+        val file = File(filePath, signature)
         if (file.exists()) {
             val bitmap = BitmapFactory.decodeFile(file.absolutePath)
             binding.signatureView.setSignatureBitmap(bitmap)
@@ -251,6 +256,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
             medicalReviewBaseViewModel.medicalReViewRequest!!
         )
     }
+
     /**
      * attach listener to view
      */

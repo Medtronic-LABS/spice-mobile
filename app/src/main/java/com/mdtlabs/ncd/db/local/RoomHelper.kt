@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.db.local
 
+import com.mdtlabs.ncd.data.model.UnitMetricEntity
 import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.db.tables.*
 
@@ -91,5 +92,11 @@ interface RoomHelper {
     suspend fun saveFrequency(frequencies: List<FrequencyEntity>)
     suspend fun getFrequencyList(): List<FrequencyEntity>
     suspend fun deleteFrequency()
+    suspend fun saveShortageReason(shortageReasonEntityList: ArrayList<ShortageReasonEntity>)
+    suspend fun getShortageReason(type: String): List<ShortageReasonEntity>
+    suspend fun deleteShortageReason()
+    suspend fun saveUnitMetric(list: ArrayList<UnitMetricEntity>)
+    suspend fun getUnitList(type: String): List<UnitMetricEntity>
+    suspend fun deleteUnitList()
 
 }

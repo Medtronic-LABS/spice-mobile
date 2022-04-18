@@ -28,6 +28,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.dialog.InstructionExpansionDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.SignatureDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -142,6 +143,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             }
         }
         prescriptionViewModel.frequencyList.observe(this) {
+            prescriptionViewModel.getDosageUnitList()
+        }
+
+        prescriptionViewModel.unitList.observe(this) {
             prescriptionViewModel.getPrescriptionList(
                 false
             )
@@ -192,6 +197,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                             .show(supportFragmentManager, MedicationHistoryDialogFragment.TAG)
                     }
                 }
+            }
+        }
+
+        prescriptionViewModel.reloadInstruction.observe(this) {
+            if (it) {
+                loadPrescriptionListData()
             }
         }
     }
@@ -262,10 +273,30 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         } else {
             medicationEditBinding.divider.visibility = View.VISIBLE
         }
-        medicationEditBinding.etInstruction.setText(model.instruction_note ?: "")
+        medicationEditBinding.etInstruction.text = model.instruction_note ?: ""
+        val dosageAdapter = CustomSpinnerAdapter(this)
+        dosageAdapter.setData(getDosageUnit())
+        medicationEditBinding.tvUnit.adapter = dosageAdapter
+        medicationEditBinding.tvUnit.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+                    val selectedItem = dosageAdapter.getData(position = p2)
+                    selectedItem?.let {
+                        model.dosage_unit = it[DefinedParams.ID] as String
+                        model.dosage_unit_name = it[DefinedParams.NAME] as String
+                    }
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {
+
+                }
+            }
+        model.dosage_unit?.let {
+            if (dosageAdapter.getIndexOfItem(it) != -1)
+                medicationEditBinding.spinnerFrequency.setSelection(dosageAdapter.getIndexOfItem(it))
+        }
         val adapter = CustomSpinnerAdapter(this)
         adapter.setData(getFrequencyList())
-        medicationEditBinding.tvUnit.text = model.dosage_unit_name
         medicationEditBinding.spinnerFrequency.adapter = adapter
         medicationEditBinding.spinnerFrequency.onItemSelectedListener =
             object : AdapterView.OnItemSelectedListener {
@@ -274,6 +305,13 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     selectedItem?.let {
                         model.dosage_frequency_name = it[DefinedParams.NAME] as String
                         model.dosage_frequency = it[DefinedParams.ID] as String
+                        if (it.containsKey(DefinedParams.DESCRIPTION) && !model.isInstructionUpdated) {
+                            medicationEditBinding.etInstruction.text =
+                                (it[DefinedParams.DESCRIPTION] as String?) ?: ""
+                        } else {
+                            medicationEditBinding.etInstruction.text = model.instruction_note
+                            model.isInstructionUpdated = false
+                        }
                     }
                 }
 
@@ -323,7 +361,25 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             model.filledPrescriptionDays = model.prescribed_days
             loadPrescriptionListData()
         }
+        medicationEditBinding.etInstruction.setOnClickListener {
+            InstructionExpansionDialog.newInstance(model)
+                .show(supportFragmentManager, InstructionExpansionDialog.TAG)
+        }
         binding.llMedicationList.addView(medicationEditBinding.root)
+    }
+
+    private fun getDosageUnit(): ArrayList<Map<String, Any>> {
+        val dropDownList = ArrayList<Map<String, Any>>()
+        prescriptionViewModel.unitList.value?.forEach {
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to it.unit,
+                    DefinedParams.ID to it._id,
+                )
+            )
+        }
+
+        return dropDownList
     }
 
     private fun getFrequencyList(): ArrayList<Map<String, Any>> {
@@ -332,7 +388,8 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             dropDownList.add(
                 hashMapOf<String, Any>(
                     DefinedParams.NAME to it.name,
-                    DefinedParams.ID to it._id
+                    DefinedParams.ID to it._id,
+                    DefinedParams.DESCRIPTION to (it.description ?: "")
                 )
             )
         }
@@ -570,7 +627,8 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         isValid = false
                     if (it.instruction_note.isNullOrEmpty())
                         isValid = false
-
+                    if (it.dosage_unit.isNullOrEmpty())
+                        isValid = false
                     if (isValid) {
                         val finalModel = PrescriptionModel(
                             _id = it._id,
@@ -583,7 +641,8 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                             dosage_frequency = it.dosage_frequency,
                             prescribed_days = it.filledPrescriptionDays,
                             instruction_note = it.instruction_note,
-                            is_deleted = false
+                            is_deleted = false,
+                            dosage_unit = it.dosage_unit
                         )
                         prescriptionViewModel.savePrescriptionList?.add(finalModel)
                     } else {
@@ -609,7 +668,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 ).show()
             }
         } ?: kotlin.run {
-            Toast.makeText(this, getString(R.string.no_new_medicines_prescribed), Toast.LENGTH_SHORT)
+            Toast.makeText(
+                this,
+                getString(R.string.no_new_medicines_prescribed),
+                Toast.LENGTH_SHORT
+            )
                 .show()
         }
     }
@@ -626,8 +689,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 tenant_id = prescriptionViewModel.tenant_id,
                 prescription = prescriptionViewModel.savePrescriptionList
             )
-            prescriptionViewModel.createOrUpdatePrescription(signature,
-                CommonUtils.getFilePath(prescriptionViewModel.patient_visit_id!!, context = this), request)
+            prescriptionViewModel.createOrUpdatePrescription(
+                signature,
+                CommonUtils.getFilePath(prescriptionViewModel.patient_visit_id!!, context = this),
+                request
+            )
         }
     }
 

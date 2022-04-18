@@ -224,4 +224,8 @@ object DefinedParams {
     const val span_count_2 = 2
     const val span_count_3 = 3
     const val Initial = "initial"
+
+    const val TYPE_REFILL = "REFILL"
+    const val DESCRIPTION = "description"
+    const val PRESCRIPTION = "PRESCRIPTION"
 }

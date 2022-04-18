@@ -2,6 +2,7 @@ package com.mdtlabs.ncd.db.local
 
 import com.google.gson.Gson
 import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.UnitMetricEntity
 import com.mdtlabs.ncd.data.screening.SiteDetails
 import com.mdtlabs.ncd.db.dao.LanguageDAO
 import com.mdtlabs.ncd.db.dao.MetaDataDAO
@@ -42,15 +43,15 @@ class RoomHelperImpl @Inject constructor(
     }
 
     override suspend fun getFormEntity(formType: String, userId: String): FormEntity {
-        return metaDataDAO.getFormBasedOnType(formType,userId)
+        return metaDataDAO.getFormBasedOnType(formType, userId)
     }
 
     override suspend fun getConsentEntity(formType: String, userId: String): ConsentEntity {
-        return metaDataDAO.getConsentHTMLRawString(formType,userId)
+        return metaDataDAO.getConsentHTMLRawString(formType, userId)
     }
 
     override suspend fun getSiteEntity(userSite: Boolean, userId: String): List<SiteEntity> {
-        return metaDataDAO.getSiteEntityList(userSite,userId)
+        return metaDataDAO.getSiteEntityList(userSite, userId)
     }
 
     override suspend fun saveSiteList(siteEntity: List<SiteEntity>) {
@@ -92,6 +93,7 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getAccountSiteList(userId: String): List<SiteEntity> {
         return metaDataDAO.getAccountSiteList(userId)
     }
+
     override suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity> {
         return screeningDAO.getAllScreeningRecords(uploadStatus)
     }
@@ -125,7 +127,7 @@ class RoomHelperImpl @Inject constructor(
     }
 
     override suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity> {
-        return metaDataDAO.getMenuListByRole(role,userId)
+        return metaDataDAO.getMenuListByRole(role, userId)
     }
 
     override suspend fun deleteConsentEntry() {
@@ -205,7 +207,7 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getMedicalComplianceList()
     }
 
-    override suspend fun getMedicalChildComplianceList(parentId:String): List<MedicalComplianceEntity> {
+    override suspend fun getMedicalChildComplianceList(parentId: String): List<MedicalComplianceEntity> {
         return metaDataDAO.getMedicalComplianceList(parentId)
     }
 
@@ -214,9 +216,11 @@ class RoomHelperImpl @Inject constructor(
     }
 
 
-    override suspend fun insertMHList(list: List<MentalHealthEntity>) = metaDataDAO.insertMHList(list)
+    override suspend fun insertMHList(list: List<MentalHealthEntity>) =
+        metaDataDAO.insertMHList(list)
 
-    override suspend fun getMHQuestionsByType(type: String): MentalHealthEntity = metaDataDAO.getMHQuestionsByType(type)
+    override suspend fun getMHQuestionsByType(type: String): MentalHealthEntity =
+        metaDataDAO.getMHQuestionsByType(type)
 
     override suspend fun saveProgramList(programEntity: List<ProgramEntity>) {
         return metaDataDAO.insertProgram(programEntity)
@@ -289,7 +293,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity> =
         metaDataDAO.getCurrentMedicationList()
 
-    override suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity> = metaDataDAO.getCurrentMedicationList(type)
+    override suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity> =
+        metaDataDAO.getCurrentMedicationList(type)
 
     override suspend fun getPhysicalExaminationList(): List<PhysicalExaminationEntity> =
         metaDataDAO.getPhysicalExaminationList()
@@ -297,16 +302,41 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getChiefComplaints(): List<ComplaintsEntity> =
         metaDataDAO.getChiefComplaints()
 
-    override suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>) = metaDataDAO.saveDiagnosis(list)
+    override suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>) =
+        metaDataDAO.saveDiagnosis(list)
 
     override suspend fun deleteDiagnosis() = metaDataDAO.deleteDiagnosis()
 
     override suspend fun getDiagnosis(): List<DiagnosisEntity> = metaDataDAO.getDiagnosis()
     override suspend fun deleteMHList() = metaDataDAO.deleteMHList()
-    override suspend fun saveFrequency(frequencies: List<FrequencyEntity>) = metaDataDAO.insertFrequency(frequencies)
+    override suspend fun saveFrequency(frequencies: List<FrequencyEntity>) =
+        metaDataDAO.insertFrequency(frequencies)
 
     override suspend fun getFrequencyList(): List<FrequencyEntity> = metaDataDAO.getFrequency()
 
     override suspend fun deleteFrequency() = metaDataDAO.deleteFrequency()
+    override suspend fun saveShortageReason(shortageReasonEntityList: ArrayList<ShortageReasonEntity>) {
+        metaDataDAO.insertShortageEntries(shortageReasonEntityList)
+    }
+
+    override suspend fun getShortageReason(type: String): List<ShortageReasonEntity> {
+        return metaDataDAO.getShortageEntries(type)
+    }
+
+    override suspend fun deleteShortageReason() {
+        return metaDataDAO.deleteShortageReason()
+    }
+
+    override suspend fun saveUnitMetric(list: ArrayList<UnitMetricEntity>) {
+        metaDataDAO.insertUnitList(list)
+    }
+
+    override suspend fun getUnitList(type: String): List<UnitMetricEntity> {
+        return metaDataDAO.getUnitList(type)
+    }
+
+    override suspend fun deleteUnitList() {
+
+    }
 
 }

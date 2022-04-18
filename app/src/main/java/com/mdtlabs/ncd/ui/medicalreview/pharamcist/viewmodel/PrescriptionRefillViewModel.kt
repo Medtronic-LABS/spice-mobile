@@ -11,6 +11,8 @@ import com.mdtlabs.ncd.data.model.FillPrescription
 import com.mdtlabs.ncd.data.model.FillPrescriptionListResponse
 import com.mdtlabs.ncd.data.model.FillPrescriptionRequest
 import com.mdtlabs.ncd.data.model.FillPrescriptionUpdateRequest
+import com.mdtlabs.ncd.db.tables.ShortageReasonEntity
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.TYPE_REFILL
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +32,8 @@ class PrescriptionRefillViewModel @Inject constructor(
         MutableLiveData<Resource<ArrayList<FillPrescriptionListResponse>>>()
 
     val fillPrescriptionUpdateRequest = MutableLiveData<Resource<HashMap<String, Any>>>()
+
+    val shortageReasonList = MutableLiveData<Resource<List<ShortageReasonEntity>>>()
 
     fun getPatientRefillMedicationList(request: FillPrescriptionRequest) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -95,6 +99,17 @@ class PrescriptionRefillViewModel @Inject constructor(
                 }
             }
         return list
+    }
+
+    fun getShortageReasonList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                shortageReasonList.postLoading()
+                shortageReasonList.postSuccess(medicalReviewRepo.getShortageReasonList(TYPE_REFILL))
+            } catch (e: Exception) {
+                shortageReasonList.postError()
+            }
+        }
     }
 
 }

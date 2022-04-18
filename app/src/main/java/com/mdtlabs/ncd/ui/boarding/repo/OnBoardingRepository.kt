@@ -3,10 +3,7 @@ package com.mdtlabs.ncd.ui.boarding.repo
 import com.google.gson.JsonObject
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
-import com.mdtlabs.ncd.data.model.ForgotPasswordRequest
-import com.mdtlabs.ncd.data.model.LoginRequest
-import com.mdtlabs.ncd.data.model.ScreeningRequestModel
-import com.mdtlabs.ncd.data.model.SwitchOrganizationRequest
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.network.ApiHelper
@@ -47,7 +44,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun saveSiteEntities(list: List<SiteEntity>) = roomHelper.saveSiteList(list)
 
-    suspend fun getSiteList(userSite: Boolean, userId: String) = roomHelper.getSiteEntity(userSite,userId)
+    suspend fun getSiteList(userSite: Boolean, userId: String) =
+        roomHelper.getSiteEntity(userSite, userId)
 
     suspend fun storeSelectedSiteEntity(siteEntity: SiteEntity) =
         roomHelper.saveSelectedSiteEntity(siteEntity)
@@ -55,16 +53,20 @@ class OnBoardingRepository @Inject constructor(
     suspend fun getSelectedSiteEntity() =
         roomHelper.getSelectedSiteEntity()
 
-    suspend fun createPatientScreening(createPatientRequest: JsonObject) = apiHelper.createPatientScreening(createPatientRequest)
+    suspend fun createPatientScreening(createPatientRequest: JsonObject) =
+        apiHelper.createPatientScreening(createPatientRequest)
 
     suspend fun deleteSiteCache() = roomHelper.deleteAllSiteCache()
 
 
     suspend fun deleteAllMenu() = roomHelper.deleteAllMenu()
     suspend fun saveMenuList(menuEntity: ArrayList<MenuEntity>) = roomHelper.saveMenus(menuEntity)
-    suspend fun getMenuListByRole(role: String, userId: String) = roomHelper.getMenuListByRole(role,userId)
+    suspend fun getMenuListByRole(role: String, userId: String) =
+        roomHelper.getMenuListByRole(role, userId)
 
-    suspend fun getScreeningDetails(request: ScreeningRequestModel) = apiHelper.getScreeningDetails(request)
+    suspend fun getScreeningDetails(request: ScreeningRequestModel) =
+        apiHelper.getScreeningDetails(request)
+
     suspend fun createPatient(request: JsonObject) = apiHelper.createPatient(request)
 
     suspend fun deleteConsentEntity() = roomHelper.deleteConsentEntry()
@@ -87,7 +89,7 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.saveSubCountyList(subCountyEntity)
 
     suspend fun getCountryList(): Any {
-       return roomHelper.getCountryList()
+        return roomHelper.getCountryList()
     }
 
     suspend fun getCountyList(selectedParent: String?): Any {
@@ -106,15 +108,15 @@ class OnBoardingRepository @Inject constructor(
         }
     }
 
-    suspend fun deleteCountryList(){
+    suspend fun deleteCountryList() {
         roomHelper.deleteCountryList()
     }
 
-    suspend fun deleteCountyList(){
+    suspend fun deleteCountyList() {
         roomHelper.deleteCountyList()
     }
 
-    suspend fun deleteSubCountyList(){
+    suspend fun deleteSubCountyList() {
         roomHelper.deleteSubCountyList()
     }
 
@@ -142,12 +144,13 @@ class OnBoardingRepository @Inject constructor(
         return roomHelper.getSymptomList()
     }
 
-    suspend fun getMedicationChildComplianceList(parentId:String): List<MedicalComplianceEntity> {
+    suspend fun getMedicationChildComplianceList(parentId: String): List<MedicalComplianceEntity> {
         return roomHelper.getMedicalChildComplianceList(parentId)
     }
 
     suspend fun insertMHList(list: List<MentalHealthEntity>) = roomHelper.insertMHList(list)
-    suspend fun getMHQuestionsByType(type: String) : MentalHealthEntity = roomHelper.getMHQuestionsByType(type)
+    suspend fun getMHQuestionsByType(type: String): MentalHealthEntity =
+        roomHelper.getMHQuestionsByType(type)
 
     suspend fun saveProgramList(programEntity: List<ProgramEntity>) =
         roomHelper.saveProgramList(programEntity)
@@ -161,7 +164,7 @@ class OnBoardingRepository @Inject constructor(
         }
     }
 
-    suspend fun deleteProgramList(){
+    suspend fun deleteProgramList() {
         roomHelper.deleteProgramList()
     }
 
@@ -204,7 +207,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun deleteDiagnosis() = roomHelper.deleteDiagnosis()
 
-    suspend fun switchOrganization(request: SwitchOrganizationRequest) = apiHelper.switchOrganization(request)
+    suspend fun switchOrganization(request: SwitchOrganizationRequest) =
+        apiHelper.switchOrganization(request)
 
     suspend fun deleteMHList() = roomHelper.deleteMHList()
 
@@ -212,4 +216,15 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.saveFrequency(list)
 
     suspend fun deleteFrequency() = roomHelper.deleteFrequency()
+
+    suspend fun saveShortageReason(list: ArrayList<ShortageReasonEntity>) =
+        roomHelper.saveShortageReason(list)
+
+    suspend fun deleteShortageReason() = roomHelper.deleteShortageReason()
+
+    suspend fun saveUnitList(list: ArrayList<UnitMetricEntity>) = roomHelper.saveUnitMetric(list)
+
+    suspend fun getUnitList(type: String) = roomHelper.getUnitList(type)
+
+    suspend fun deleteUnitList() = roomHelper.deleteUnitList()
 }

@@ -2,14 +2,14 @@ package com.mdtlabs.ncd.ui.medicalreview.dialog
 
 import android.os.Bundle
 import android.view.*
+import android.widget.Toast
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
-import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.databinding.FragmentConfirmDiagnosisBinding
-import com.mdtlabs.ncd.db.tables.DiagnosisEntity
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.TagListCustomView
@@ -51,7 +51,6 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tvDiagnosisComments.markMandatory()
         medicalReviewBaseViewModel.getConfirmDiagnosisList()
         setListeners()
         initializeTagView()
@@ -147,6 +146,12 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
                 }
             }
         }
+
+        binding.etCommentDiagnosis.addTextChangedListener {
+            if (!it.isNullOrEmpty()) {
+                viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
+            }
+        }
     }
 
     private fun saveDiagnosis() {
@@ -163,16 +168,14 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
 
     private fun validateInputs(): Boolean {
         var isValidInput = true
-        binding.etCommentDiagnosis.text?.let {
-            if (it.isEmpty()) {
-                binding.tvErrorMessage.visibility = View.VISIBLE
-                binding.tvErrorMessage.text =
-                    requireContext().getString(R.string.default_user_input_error)
-                isValidInput = false
-            } else {
-                viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
-                binding.tvErrorMessage.visibility = View.GONE
-            }
+        if (viewModel.confirmDiagnosisRequestData.confirm_diagnosis == null || (viewModel.confirmDiagnosisRequestData.confirm_diagnosis != null && viewModel.confirmDiagnosisRequestData.confirm_diagnosis!!.size <= 0)) {
+            Toast.makeText(
+                requireContext(),
+                requireContext().getString(R.string.default_user_input_error),
+                Toast.LENGTH_SHORT
+            ).show()
+            isValidInput = false
+
         }
         return isValidInput
     }

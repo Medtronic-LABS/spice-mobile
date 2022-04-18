@@ -38,7 +38,7 @@
             android:textSize="@dimen/_14ssp"
             tools:text="0.5" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatSpinner
             android:id="@+id/tvUnit"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -91,7 +91,7 @@
             android:textSize="@dimen/_14ssp"
             tools:text="30" />
 
-        <androidx.appcompat.widget.AppCompatEditText
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/etInstruction"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
