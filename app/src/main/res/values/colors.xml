@@ -27,7 +27,7 @@
     <color name="a_red_error">#E35205</color>
     <color name="card_title_bg">#F6F7F7</color>
 
-    <color name="loading_transparent_variant">#802514BE</color>
+    <color name="loading_transparent_variant">#80000000</color>
 
     <color name="blue_gray">#5B7F95</color>
     <color name="light_gray">#F6F6F6</color>
