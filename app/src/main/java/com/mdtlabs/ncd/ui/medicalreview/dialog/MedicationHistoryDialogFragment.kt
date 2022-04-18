@@ -55,9 +55,11 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
             medicationHistoryAdapter = MedicationHistoryAdapter(prescriptionLists)
             binding.rvMedicationHistory.layoutManager = LinearLayoutManager(requireContext())
             binding.rvMedicationHistory.adapter = medicationHistoryAdapter
-
+            binding.tvNoRecord.visibility = View.GONE
             val titleCard = getString(R.string.medication_history) + " - " + prescriptionLists[0].medication_name
             binding.tvTitle.text = titleCard
+        } else {
+            binding.tvNoRecord.visibility = View.VISIBLE
         }
     }
 

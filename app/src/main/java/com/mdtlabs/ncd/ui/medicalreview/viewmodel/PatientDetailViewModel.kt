@@ -63,7 +63,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                     } else
                         patientDetailsResponse.postError()
                 } catch (e: Exception) {
-                    e.printStackTrace()
                     patientDetailsResponse.postError()
                 }
             }
@@ -82,7 +81,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 } else
                     patientBPLogListResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientBPLogListResponse.postError()
             }
         }
@@ -100,7 +98,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 } else
                     patientBloodGlucoseListResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientBloodGlucoseListResponse.postError()
             }
         }
@@ -138,7 +135,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 } else
                     mentalHealthCreateResponse.postError()
             } catch (e: Exception) {
-                mentalHealthCreateResponse.postValue(Resource(ResourceState.ERROR))
+                mentalHealthCreateResponse.postError()
             }
         }
     }
@@ -161,23 +158,22 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             }
 
         } catch (e: Exception) {
-            e.printStackTrace()
+            searchResponse.postError()
         }
     }
 
     fun searchMedication(requestModel: MedicationSearchReqModel) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
-                medicationSearchResponse.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            medicationSearchResponse.postLoading()
+            try {
                 val response = medicalReviewRepo.searchMedication(requestModel)
                 if (response.isSuccessful) {
                     medicationSearchResponse.postSuccess(data = response.body())
                 } else
                     medicationSearchResponse.postError()
+            } catch (e: Exception) {
+                medicationSearchResponse.postError()
             }
-
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
@@ -196,8 +192,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 else
                     pregnancyCreateResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
-                pregnancyCreateResponse.postValue(Resource(ResourceState.ERROR))
+                pregnancyCreateResponse.postError()
             }
         }
     }
@@ -212,7 +207,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 else
                     patientPregnancyDetailResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
+                patientPregnancyDetailResponse.postError()
             }
         }
     }
@@ -229,7 +224,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
             confirmDiagnosisRequest.postError()
         }
     }
@@ -245,15 +239,14 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                     mentalHealthDetails.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 mentalHealthDetails.postError()
             }
         }
     }
 
     fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 medicalReviewSummaryResponse.postLoading()
                 val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
                 if (response.isSuccessful) {
@@ -261,10 +254,9 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 } else {
                     medicalReviewSummaryResponse.postError()
                 }
+            } catch (e: Exception) {
+                medicalReviewSummaryResponse.postError()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            medicalReviewSummaryResponse.postError()
         }
     }
 }

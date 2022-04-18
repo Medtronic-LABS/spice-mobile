@@ -81,14 +81,11 @@
 
                 <TextView
                     android:id="@+id/tvDiagnosisDescription"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
+                    android:hint="@string/hypen_symbol"
+                    app:layout_constraintHorizontal_weight="1"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:fontFamily="@font/inter_medium"
-                    android:gravity="start"
-                    android:text="@string/hypen_symbol"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_20ssp"
                     app:layout_constraintBottom_toBottomOf="@id/btnConfirmDiagnosis"
                     app:layout_constraintStart_toEndOf="@id/tvDiagnosisRowSeparator"
                     app:layout_constraintTop_toTopOf="@id/btnConfirmDiagnosis" />
@@ -151,14 +148,11 @@
 
                 <TextView
                     android:id="@+id/tvChiefComplaintsDescription"
+                    style="@style/TextStyle_Regular_16"
+                    app:layout_constraintHorizontal_weight="1"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
+                    android:hint="@string/hypen_symbol"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:fontFamily="@font/inter_medium"
-                    android:gravity="start"
-                    android:text="@string/hypen_symbol"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_20ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvChiefComplaintsRowSeparator"
@@ -203,14 +197,11 @@
 
                 <TextView
                     android:id="@+id/tvClinicalNotesDescription"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
+                    android:hint="@string/hypen_symbol"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:fontFamily="@font/inter_medium"
-                    android:gravity="start"
-                    android:text="@string/hypen_symbol"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_20ssp"
+                    app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvClinicalNotesRowSeparator"
@@ -256,14 +247,11 @@
 
                 <TextView
                     android:id="@+id/tvPhysicalDescription"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
+                    android:hint="@string/hypen_symbol"
+                    app:layout_constraintHorizontal_weight="1"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:fontFamily="@font/inter_medium"
-                    android:gravity="start"
-                    android:text="@string/hypen_symbol"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_20ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvPhysicalRowSeparator"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -291,7 +279,6 @@
                     android:text="@string/medication_prescribed"
                     android:textColor="@color/b_w_black"
                     android:textSize="@dimen/_16ssp"
-                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintWidth_percent="0.3" />
@@ -304,7 +291,6 @@
                     android:text=":"
                     android:textColor="@color/b_w_black"
                     android:textSize="@dimen/_16ssp"
-                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvPrescriptionTitle"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -331,7 +317,6 @@
                     android:id="@+id/rvPrescription"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_10sdp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvPrescriptionRowSeparator"
                     app:layout_constraintEnd_toEndOf="parent"

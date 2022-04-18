@@ -33,10 +33,6 @@
             tools:ignore="LockedOrientationActivity" />
 
         <activity
-            android:name=".ui.medicalreview.PrescriptionActivity"
-            android:windowSoftInputMode="adjustPan" />
-
-        <activity
             android:name=".ui.medicalreview.ContinuousMedicalReviewBaseActivity"
             android:screenOrientation="sensorLandscape" />
 

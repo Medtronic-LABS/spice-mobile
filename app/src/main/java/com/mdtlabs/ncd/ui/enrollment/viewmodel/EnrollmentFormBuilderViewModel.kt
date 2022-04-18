@@ -100,7 +100,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     screeningDetailsLiveData.postError(context.getString(R.string.no_internet_error))
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 screeningDetailsLiveData.postError()
             }
         }
@@ -125,7 +124,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     else
                         enrollPatientLiveData.postError(context.getString(R.string.no_internet_error))
                 } catch (e: Exception) {
-                    e.printStackTrace()
                     enrollPatientLiveData.postError()
                 }
             }
@@ -178,7 +176,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-
+                programListResponse.postError()
             }
         }
     }

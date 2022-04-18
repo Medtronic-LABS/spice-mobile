@@ -85,7 +85,6 @@ class AssessmentViewModel @Inject constructor(
                 } else
                     patientIdDetails.postError(StringConverter.getErrorMessage(response.errorBody()))
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientIdDetails.postError()
             }
         }

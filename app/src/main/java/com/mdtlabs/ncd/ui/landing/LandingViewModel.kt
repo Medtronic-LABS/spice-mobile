@@ -82,7 +82,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
                     userLogout.postError(StringConverter.getErrorMessage(response.errorBody()))
                 }
             } catch (e: Exception) {
-
+                userLogout.postError()
             }
         }
     }
@@ -104,7 +104,6 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
                     switchOrganizationResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 switchOrganizationResponse.postError()
             }
         }

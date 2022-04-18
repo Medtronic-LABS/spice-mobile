@@ -95,7 +95,6 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                         loginResponse.postError("No Internet connection available")
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 loginResponse.postError()
             }
         }

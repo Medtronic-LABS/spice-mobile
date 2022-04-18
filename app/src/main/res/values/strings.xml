@@ -325,6 +325,7 @@
     <string name="prescribed_medicine">Prescribed Medicine</string>
     <string name="sign_and_confirm_prescription">Sign and Confirm Prescription</string>
     <string name="medication_history">Medication History</string>
+    <string name="no_medication_history">No Medication History</string>
     <string name="next_follow_up">Next Follow Up</string>
     <string name="no_internet_error">Please check your internet connectivity.</string>
     <string name="current_medication_details">Current Medication Details</string>
@@ -375,7 +376,7 @@
     <string name="type_your_notes">Type your notes</string>
 
     <string name="date_of_prescription">Date of Prescription</string>
-    <string name="medication_prescribed">Medication Prescribed :</string>
+    <string name="medication_prescribed">Medication Prescribed</string>
     <string name="year_of_diagnosis">Year of Diagnosis</string>
     <string name="other_complication">Other Complication</string>
     <string name="other_medication">Other Medication</string>

@@ -2,7 +2,7 @@ package com.mdtlabs.ncd.common
 
 object AppConstants {
     @kotlin.jvm.JvmStatic
-    val SALT: String = "ncd"
+    val SALT: String = "ncd_train"
 
     @kotlin.jvm.JvmStatic
     val SHA_MAC = "HmacSHA512"

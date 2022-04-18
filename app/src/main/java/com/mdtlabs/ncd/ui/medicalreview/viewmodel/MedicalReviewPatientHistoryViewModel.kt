@@ -6,10 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
-import com.mdtlabs.ncd.data.model.PatientHistoryRequest
-import com.mdtlabs.ncd.data.model.PatientLabTestHistoryResponse
-import com.mdtlabs.ncd.data.model.PatientMedicalReviewHistoryResponse
-import com.mdtlabs.ncd.data.model.PatientPrescriptionHistoryResponse
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,8 +19,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository
 ) : ViewModel() {
 
-    var IsCmr = false
-
+    var isFromCMR: Boolean = false
     val patientLabTestHistoryResponse =
         MutableLiveData<Resource<PatientLabTestHistoryResponse>>()
 
@@ -36,11 +32,9 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
 
     var SelectedPatientPrescription: String? = null
 
-    val patientMedicalHistoryListResponse =
-        MutableLiveData<Resource<PatientMedicalReviewHistoryResponse>>()
+    val patientMedicalHistoryListResponse = MutableLiveData<Resource<SummaryResponse>>()
 
-    val patientMedicalHistoryListResponseByID =
-        MutableLiveData<Resource<PatientMedicalReviewHistoryResponse>>()
+    val patientMedicalHistoryListResponseByID = MutableLiveData<Resource<SummaryResponse>>()
 
     val patientPrescriptionHistoryResponse =
         MutableLiveData<Resource<PatientPrescriptionHistoryResponse>>()
@@ -80,28 +74,27 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
         }
     }
 
-    fun getPatientMedicalHistory(request: PatientHistoryRequest) {
+    fun getPatientMedicalHistory(request: MedicalReviewBaseRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             patientMedicalHistoryListResponse.postLoading()
             try {
-                val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
+                val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
                 if (response.isSuccessful) {
                     patientMedicalHistoryListResponse.postSuccess(response.body())
                 } else {
                     patientMedicalHistoryListResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientMedicalHistoryListResponse.postError()
             }
         }
     }
 
-    fun getPatientMedicalHistoryByID(request: PatientHistoryRequest) {
+    fun getPatientMedicalHistoryByID(request: MedicalReviewBaseRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             patientMedicalHistoryListResponseByID.postLoading()
             try {
-                val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
+                val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
                 if (response.isSuccessful) {
                     patientMedicalHistoryListResponseByID.postSuccess(response.body())
                 } else {
@@ -124,7 +117,6 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                     patientPrescriptionHistoryResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientPrescriptionHistoryResponse.postError()
             }
         }
@@ -141,7 +133,6 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                     patientPrescriptionHistoryResponseBYID.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientPrescriptionHistoryResponseBYID.postError()
             }
         }

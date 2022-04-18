@@ -236,7 +236,6 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                     metaDataComplete.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 metaDataComplete.postError()
             }
         }

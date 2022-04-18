@@ -1,11 +1,13 @@
 package com.mdtlabs.ncd.data.model
 
 data class SummaryResponse(
-    var patient_details: Patient? = null,
-    var reviewer_details: ReviewerDetails? = null,
+    var patient_details: Patient?,
+    var reviewer_details: ReviewerDetails?,
     var is_signed: Boolean = false,
-    var medical_reviews: ArrayList<MedicalReview>? = null,
-    var prescriptions: ArrayList<SummaryPrescription>? = null
+    var medical_reviews: ArrayList<MedicalReview>,
+    var prescriptions: ArrayList<SummaryPrescription>,
+    var medical_review_dates: ArrayList<VisitDateModel>? = null,
+    var reviewed_at: String
 )
 
 data class Patient(
@@ -22,10 +24,9 @@ data class ReviewerDetails(
 
 data class MedicalReview(
     var _id: String,
-    var complaint_comments: String? = null,
+    var patient_visit_id: String,
     var complaints: ArrayList<String>? = null,
     var physical_exams: ArrayList<String>? = null,
-    var physical_exam_comments: String? = null,
     var clinical_note: String? = null,
     var reviewed_at: String? = null
 )

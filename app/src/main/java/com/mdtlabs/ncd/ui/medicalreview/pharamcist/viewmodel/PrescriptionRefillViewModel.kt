@@ -46,7 +46,6 @@ class PrescriptionRefillViewModel @Inject constructor(
                     patientRefillMedicationList.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientRefillMedicationList.postError()
             }
         }

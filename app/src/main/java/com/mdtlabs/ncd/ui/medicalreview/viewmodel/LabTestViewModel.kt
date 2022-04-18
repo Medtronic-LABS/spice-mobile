@@ -28,24 +28,22 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     var patientTrackId: String = ""
 
     fun searchLabTest(searchValue: String) {
-        try {
-            val request = SearchModel(
-                searchValue = searchValue, country = SecuredPreference.getString(
-                    SecuredPreference.EnvironmentKey.COUNTRY_ID.name
+        viewModelScope.launch(Dispatchers.IO) {
+            searchResponse.postLoading()
+            try {
+                val request = SearchModel(
+                    searchValue = searchValue, country = SecuredPreference.getString(
+                        SecuredPreference.EnvironmentKey.COUNTRY_ID.name
+                    )
                 )
-            )
-
-            viewModelScope.launch(Dispatchers.IO) {
-                searchResponse.postLoading()
                 val response = medicalReviewRepo.searchLabTest(request)
                 if (response.isSuccessful) {
                     searchResponse.postSuccess(data = response.body())
                 } else
                     searchResponse.postError()
+            } catch (e: Exception) {
+                searchResponse.postError()
             }
-
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
@@ -68,7 +66,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     labTestResultResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 labTestResultResponse.postError()
             }
         }

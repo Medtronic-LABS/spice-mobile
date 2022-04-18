@@ -7,7 +7,7 @@ import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.model.PrescriptionModel
 import com.mdtlabs.ncd.databinding.DialogInstructionExpansionBinding
-import com.mdtlabs.ncd.ui.medicalreview.PrescriptionCopyViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PrescriptionCopyViewModel
 
 class InstructionExpansionDialog(val model: PrescriptionModel) : DialogFragment(),
     View.OnClickListener {

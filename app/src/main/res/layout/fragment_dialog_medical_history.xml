@@ -200,6 +200,23 @@
                 app:layout_constraintTop_toBottomOf="@id/dividerMiddle"
                 tools:layout="@layout/adapter_medication_history" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvNoRecord"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:text="@string/no_medication_history"
+                android:textSize="@dimen/_20ssp"
+                android:textColor="@color/primary_medium_blue"
+                android:fontFamily="@font/inter_regular"
+                android:padding="@dimen/_8sdp"
+                android:gravity="center"
+                android:layout_marginVertical="@dimen/_24sdp"
+                app:layout_constraintBottom_toTopOf="@id/dividerBottom"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/dividerMiddle"/>
+
             <View
                 android:id="@+id/dividerBottom"
                 android:layout_width="0dp"

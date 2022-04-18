@@ -14,10 +14,7 @@ import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.custom.signature.view.SignatureView
-import com.mdtlabs.ncd.data.model.MedicalReview
-import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
-import com.mdtlabs.ncd.data.model.SummaryPrescription
-import com.mdtlabs.ncd.data.model.SummaryResponse
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
@@ -68,7 +65,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 viewModel.patientVisitId?.let { visitID ->
                     medicalReviewBaseViewModel.medicalReViewRequest =
-                        MedicalReviewBaseRequest(patientId, siteEntity.tenantId, visitID)
+                        MedicalReviewBaseRequest(patientId, siteEntity.tenantId, visitID, is_detailed_summary_required = true)
                     medicalReviewBaseViewModel.medicalReViewRequest?.let {
                         viewModel.getPatientMedicalReviewSummary(
                             it
@@ -148,10 +145,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         response.reviewer_details?.let {
             binding.tvClinicianNameDescription.text = "${it.first_name} ${it.last_name} "
         }
-        response.medical_reviews?.let {
-            if (it.size > 0) {
-                renderMedicalReviewDetails(it[it.size - 1])
-            }
+        if (response.medical_reviews.size > 0) {
+            val model = response.medical_reviews[response.medical_reviews.size - 1]
+            renderMedicalReviewDetails(model)
         }
         renderPrescriptionsDetails(response.prescriptions)
         renderSignatureDetails(response.is_signed)
@@ -159,15 +155,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {
 
-        binding.summaryDetails.tvChiefComplaintsDescription.text = requireContext().getString(R.string.hypen_symbol)
-        val complaints = getListAsText(medicalReview.complaints)
-        if (complaints == requireContext().getString(R.string.hypen_symbol)) {
-            medicalReview.complaint_comments?.let {
-                binding.summaryDetails.tvChiefComplaintsDescription.text = it
-            }
-        } else {
-            binding.summaryDetails.tvChiefComplaintsDescription.text = complaints
-        }
+        binding.summaryDetails.tvChiefComplaintsDescription.text = getListAsText(medicalReview.complaints)
 
         binding.summaryDetails.tvClinicalNotesDescription.text =
             requireContext().getString(R.string.hypen_symbol)
@@ -177,16 +165,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
             }
         }
 
-        binding.summaryDetails.tvPhysicalDescription.text =
-            requireContext().getString(R.string.hypen_symbol)
-        val physicalExam = getListAsText(medicalReview.physical_exams)
-        if (physicalExam == requireContext().getString(R.string.hypen_symbol)) {
-            medicalReview.physical_exam_comments?.let {
-                binding.summaryDetails.tvPhysicalDescription.text = it
-            }
-        } else {
-            binding.summaryDetails.tvPhysicalDescription.text = physicalExam
-        }
+        binding.summaryDetails.tvPhysicalDescription.text = getListAsText(medicalReview.physical_exams)
         binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.hypen_symbol)
         medicalReview.reviewed_at?.let {
             if (it.isNotEmpty()) {
@@ -202,15 +181,14 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         }
     }
 
-    private fun renderPrescriptionsDetails(prescriptions: ArrayList<SummaryPrescription>?) {
-        if (prescriptions.isNullOrEmpty()) {
+    private fun renderPrescriptionsDetails(prescriptions: ArrayList<SummaryPrescription>) {
+        if (prescriptions.isEmpty()) {
             binding.summaryDetails.rvPrescription.visibility = View.GONE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.VISIBLE
         } else {
             binding.summaryDetails.rvPrescription.visibility = View.VISIBLE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.GONE
-            binding.summaryDetails.rvPrescription.adapter =
-                BulletPointPrescriptionAdapter(prescriptions)
+            binding.summaryDetails.rvPrescription.adapter = BulletPointPrescriptionAdapter(prescriptions)
         }
     }
 

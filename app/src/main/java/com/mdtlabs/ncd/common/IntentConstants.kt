@@ -20,4 +20,5 @@ object IntentConstants {
     const val INTENT_FORM_ID = "intent_form_id"
     const val IntentPatientDetails = "selectedPatientDetails"
     const val ShowContinuousMedicalReview = "showContinuousMedicalReview"
+    const val isFromCMR = "is_from_cmr"
 }

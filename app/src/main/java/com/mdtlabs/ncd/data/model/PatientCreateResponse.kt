@@ -8,5 +8,5 @@ data class PatientCreateResponse(
     val is_confirm_diagnosis: Boolean? = false,
     val confirm_diagnosis: ArrayList<String>? = null,
     val provisional_diagnosis: ArrayList<String>? = null,
-    var frequency: ArrayList<TreatmentPlanResponse>? = null
+    var treatment_plan: ArrayList<TreatmentPlanResponse>? = null
 )

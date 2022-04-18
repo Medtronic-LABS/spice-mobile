@@ -239,6 +239,36 @@
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator4"
                     app:layout_constraintTop_toBottomOf="@+id/tvNotes" />
 
+                <TextView
+                    android:id="@+id/tvMedicationLbl"
+                    style="@style/TextStyle_Regular_14"
+                    android:layout_width="@dimen/_0dp"
+                    android:text="@string/medication_prescribed"
+                    app:layout_constraintEnd_toStartOf="@+id/tvSeparator5"
+                    app:layout_constraintHorizontal_weight="0.3"
+                    app:layout_constraintStart_toStartOf="@id/startGuideLine"
+                    app:layout_constraintTop_toTopOf="@id/tvMedication"/>
+
+                <TextView
+                    android:id="@+id/tvSeparator5"
+                    style="@style/TextStyle_Regular_14"
+                    android:layout_width="wrap_content"
+                    android:layout_marginLeft="@dimen/_10sdp"
+                    android:gravity="center"
+                    android:text="@string/separator_colon"
+                    app:layout_constraintEnd_toStartOf="@+id/tvMedication"
+                    app:layout_constraintStart_toEndOf="@id/tvMedicationLbl"
+                    app:layout_constraintTop_toTopOf="@id/tvMedication"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/tvMedication"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    app:layout_constraintEnd_toEndOf="@id/endGuideLine"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toEndOf="@+id/tvSeparator5"
+                    app:layout_constraintTop_toBottomOf="@id/tvExaminations" />
 
                 <androidx.constraintlayout.widget.Guideline
                     android:id="@+id/startGuideLine"

@@ -1,4 +1,4 @@
-package com.mdtlabs.ncd.ui.medicalreview
+package com.mdtlabs.ncd.ui.medicalreview.viewmodel
 
 import android.graphics.Bitmap
 import androidx.lifecycle.MutableLiveData
@@ -13,7 +13,6 @@ import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.tables.FrequencyEntity
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.Resource
-import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -48,9 +47,9 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
     fun getPrescriptionList(
         isDiscontinuedMedicationList: Boolean
     ) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
-                prescriptionListLiveDate.postLoading()
+        prescriptionListLiveDate.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 val response = medicalReviewRepo.getPrescriptionList(
                     PatientPrescriptionModel(
                         patient_track_id = patient_track_id,
@@ -59,22 +58,22 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                     )
                 )
                 if (response.isSuccessful) {
-                    prescriptionListLiveDate.postSuccess(data = response.body())
-                } else
+                    prescriptionListLiveDate.postSuccess(response.body())
+                } else {
                     prescriptionListLiveDate.postError()
+                }
+            } catch (e: Exception) {
+                prescriptionListLiveDate.postError()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            prescriptionListLiveDate.postValue(Resource(ResourceState.ERROR))
         }
     }
 
     fun getDiscountinuedPrescriptionList(
         isDiscontinuedMedicationList: Boolean
     ) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
-                disContinuedPrescriptionListLiveDate.postLoading()
+        disContinuedPrescriptionListLiveDate.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 val response = medicalReviewRepo.getPrescriptionList(
                     PatientPrescriptionModel(
                         patient_track_id = patient_track_id,
@@ -83,20 +82,20 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                     )
                 )
                 if (response.isSuccessful) {
-                    disContinuedPrescriptionListLiveDate.postSuccess(data = response.body())
-                } else
+                    disContinuedPrescriptionListLiveDate.postSuccess(response.body())
+                } else {
                     disContinuedPrescriptionListLiveDate.postError()
+                }
+            } catch (e: Exception) {
+                disContinuedPrescriptionListLiveDate.postError()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            disContinuedPrescriptionListLiveDate.postValue(Resource(ResourceState.ERROR))
         }
     }
 
     fun removePrescription(prescriptionId: String) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
-                removePrescriptionLiveDate.postLoading()
+        removePrescriptionLiveDate.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 val response = medicalReviewRepo.removePrescription(
                     PatientPrescriptionModel(
                         _id = prescriptionId,
@@ -105,13 +104,13 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                     )
                 )
                 if (response.isSuccessful) {
-                    removePrescriptionLiveDate.postSuccess(data = response.body())
-                } else
+                    removePrescriptionLiveDate.postSuccess(response.body())
+                } else {
                     removePrescriptionLiveDate.postError()
+                }
+            } catch (e: Exception) {
+                removePrescriptionLiveDate.postError()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            removePrescriptionLiveDate.postValue(Resource(ResourceState.ERROR))
         }
     }
 
@@ -121,9 +120,9 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
         filePath: File,
         request: PatientPrescriptionModel
     ) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
-                updatePrescriptionLiveDate.postLoading()
+        updatePrescriptionLiveDate.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 filePath.mkdirs()
                 val signature = "${request.patient_visit_id}${DefinedParams.SIGN_SUFFIX}.jpeg"
                 val file = File(filePath, signature)
@@ -154,13 +153,11 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                         updatePrescriptionLiveDate.postError()
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
                     updatePrescriptionLiveDate.postError()
                 }
+            } catch (e: Exception) {
+                updatePrescriptionLiveDate.postError()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            updatePrescriptionLiveDate.postError()
         }
     }
 
@@ -171,13 +168,13 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
     }
 
     fun getMedicationHistory(prescriptionId: String) {
+        medicationHistoryLiveData.postLoading()
         viewModelScope.launch(Dispatchers.IO) {
-            medicationHistoryLiveData.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientPrescriptionHistoryList(
                     PatientHistoryRequest(
                         is_latest_required = true,
-                        patient_visit_id = patient_visit_id,
+                        patient_visit_id = null,
                         patient_track_id = "" + patient_track_id,
                         prescription_id = prescriptionId,
                         tenant_id = "" + tenant_id
@@ -189,7 +186,6 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                     medicationHistoryLiveData.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 medicationHistoryLiveData.postError()
             }
         }

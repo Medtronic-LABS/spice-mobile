@@ -22,18 +22,17 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     val patientLifeStyleResponse = MutableLiveData<Resource<ArrayList<PatientLifeStyle>>>()
 
     fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
                 patientLifeStyleResponse.postLoading()
                 val response = medicalReviewRepo.getPatientLifeStyleDetails(requestPatient)
                 if (response.isSuccessful) {
                     patientLifeStyleResponse.postSuccess(data = response.body())
                 } else
                     patientLifeStyleResponse.postError()
+            } catch (e: Exception) {
+                patientLifeStyleResponse.postError()
             }
-            7
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 }

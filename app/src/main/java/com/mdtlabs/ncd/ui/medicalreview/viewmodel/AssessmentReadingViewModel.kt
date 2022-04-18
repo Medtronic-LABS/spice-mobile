@@ -74,7 +74,6 @@ class AssessmentReadingViewModel @Inject constructor(
                     BPLogResponseLiveData.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 BPLogResponseLiveData.postError()
             }
         }
@@ -91,7 +90,6 @@ class AssessmentReadingViewModel @Inject constructor(
                     BPLogResponseLiveData.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 BPLogResponseLiveData.postError()
             }
         }

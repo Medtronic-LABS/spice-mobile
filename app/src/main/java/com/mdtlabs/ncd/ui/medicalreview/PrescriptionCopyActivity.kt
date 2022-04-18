@@ -33,6 +33,7 @@ import com.mdtlabs.ncd.ui.medicalreview.dialog.InstructionExpansionDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.SignatureDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PrescriptionCopyViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -136,9 +137,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    prescriptionViewModel.getPrescriptionList(
-                        false
-                    )
+                    finish()
                 }
             }
         }
@@ -291,9 +290,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
                 }
             }
-        model.dosage_unit?.let {
-            if (dosageAdapter.getIndexOfItem(it) != -1)
-                medicationEditBinding.spinnerFrequency.setSelection(dosageAdapter.getIndexOfItem(it))
+        model.dosage_unit_name?.let {
+            if (dosageAdapter.getIndexOfItemByName(it) != -1)
+                medicationEditBinding.tvUnit.setSelection(dosageAdapter.getIndexOfItemByName(it))
         }
         val adapter = CustomSpinnerAdapter(this)
         adapter.setData(getFrequencyList())

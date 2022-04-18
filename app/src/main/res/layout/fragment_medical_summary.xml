@@ -52,13 +52,10 @@
         <TextView
             android:id="@+id/tvClinicianNameDescription"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
+            style="@style/TextStyle_Regular_16"
+            android:hint="@string/hypen_symbol"
             android:layout_marginStart="@dimen/_8sdp"
-            android:fontFamily="@font/inter_medium"
-            android:gravity="start"
-            android:hint="@string/diagnoses"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_20ssp"
+            app:layout_constraintHorizontal_weight="1"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/tvClinicianNameRowSeparator"
             app:layout_constraintTop_toTopOf="parent" />
@@ -105,13 +102,10 @@
         <TextView
             android:id="@+id/tvDateOfReviewDescription"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
+            style="@style/TextStyle_Regular_16"
             android:layout_marginStart="@dimen/_8sdp"
-            android:fontFamily="@font/inter_medium"
-            android:gravity="start"
+            app:layout_constraintHorizontal_weight="1"
             android:hint="@string/diagnoses"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_20ssp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/tvDateOfReviewRowSeparator"
             app:layout_constraintTop_toTopOf="parent" />
@@ -155,16 +149,14 @@
             app:layout_constraintStart_toEndOf="@id/tvSignatureTitle"
             app:layout_constraintTop_toTopOf="parent" />
 
+
         <TextView
             android:id="@+id/tvSignatureDescription"
             android:layout_width="@dimen/_0dp"
-            android:layout_height="wrap_content"
+            style="@style/TextStyle_Regular_16"
             android:layout_marginStart="@dimen/_8sdp"
-            android:fontFamily="@font/inter_medium"
-            android:gravity="start"
             android:text="@string/already_signed"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_20ssp"
+            app:layout_constraintHorizontal_weight="1"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/tvSignatureSeparator"

@@ -100,7 +100,6 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
                     createFirstMedicalReviewResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 createFirstMedicalReviewResponse.postError()
             }
         }
@@ -160,12 +159,10 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
                         postSignatureSuccessResponse.postError()
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
                     postSignatureSuccessResponse.postError()
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
             postSignatureSuccessResponse.postError()
         }
     }

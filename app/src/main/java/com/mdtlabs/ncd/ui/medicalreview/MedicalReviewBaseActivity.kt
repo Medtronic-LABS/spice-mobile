@@ -9,7 +9,6 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
-import com.mdtlabs.ncd.common.MedicalReviewConstant.ISCMR
 import com.mdtlabs.ncd.databinding.ActivityMedicalReviewBaseBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -95,10 +94,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         )
         if (viewModel.ShowContinuousMedicalReview) {
             binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
-            val bundle = Bundle()
-            bundle.putBoolean(ISCMR,true)
+            val bundle = Bundle().apply {
+                putBoolean(IntentConstants.isFromCMR, true)
+            }
             replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientMedicalHistoryFragment.id, bundle = bundle)
-            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id, tag = FirstContinuousMedicalReviewFragment.TAG)
+            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(binding.fragmentContainer.id)
         } else {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
             replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)

@@ -66,7 +66,6 @@ class PatientListViewModel @Inject constructor(
                     patientVisitResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientVisitResponse.postError()
             }
         }
