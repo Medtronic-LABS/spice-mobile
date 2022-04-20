@@ -102,7 +102,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingEnd="@dimen/_24sdp"
-                    android:text="@string/door_to_door" />
+                    android:text="@string/opd_triage" />
 
                 <RadioButton
                     android:id="@+id/rbTypeBtn2"
@@ -110,7 +110,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingEnd="@dimen/_24sdp"
-                    android:text="@string/pharmacy" />
+                    android:text="@string/outpatient" />
 
                 <RadioButton
                     android:id="@+id/rbTypeBtn3"
@@ -118,7 +118,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingEnd="@dimen/_24sdp"
-                    android:text="@string/TB" />
+                    android:text="@string/inpatient" />
 
                 <RadioButton
                     android:id="@+id/rbTypeBtn4"
@@ -126,7 +126,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingEnd="@dimen/_24sdp"
-                    android:text="@string/CCC" />
+                    android:text="@string/pharmacy" />
 
                 <RadioButton
                     android:id="@+id/rbTypeBtn5"

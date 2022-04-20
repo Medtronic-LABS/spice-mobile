@@ -461,7 +461,7 @@
     <string name="no_new_medicines_prescribed">No new medicines prescribed</string>
     <string name="hypen_symbol_space">&#160;-&#160;</string>
     <string name="forward_slash">&#160;/&#160;</string>
-    <string name="opd_triage">OPD Triage</string>
+    <string name="opd_triage">Triage</string>
     <string name="don_t_have_id_generate_id">Don\'t have ID? Generate ID</string>
     <string name="alcohol_comments">Alcohol Comments</string>
     <string name="smoking_comments">"Smoking Comments "</string>
@@ -472,6 +472,6 @@
     <string name="sign_error">Please Sign</string>
     <string name="enter_instruction">Enter instruction</string>
     <string name="medical_review_exit_message">Patient detail already saved. Please complete medical review.</string>
-    <string name="TB">TB</string>
-    <string name="CCC">CCC</string>
+    <string name="outpatient">Outpatient</string>
+    <string name="inpatient">Inpatient</string>
 </resources>

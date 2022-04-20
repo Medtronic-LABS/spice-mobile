@@ -193,8 +193,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rbTypeBtn2 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.pharmacy)
-                    viewModel.siteDetail.category_type = DefinedParams.Pharmacy
+                    viewModel.siteDetail.category_display_type = getString(R.string.outpatient)
+                    viewModel.siteDetail.category_type = DefinedParams.outpatient
                 } else {
                     viewModel.siteDetail.category_display_type = getString(R.string.camp)
                     viewModel.siteDetail.category_type = DefinedParams.Camp
@@ -203,15 +203,15 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rbTypeBtn3 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.TB)
-                    viewModel.siteDetail.category_type = DefinedParams.TB
+                    viewModel.siteDetail.category_display_type = getString(R.string.inpatient)
+                    viewModel.siteDetail.category_type = DefinedParams.inpatient
                 }
             }
             R.id.rbTypeBtn4 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.CCC)
-                    viewModel.siteDetail.category_type = DefinedParams.CCC
+                    viewModel.siteDetail.category_display_type = getString(R.string.pharmacy)
+                    viewModel.siteDetail.category_type = DefinedParams.Pharmacy
                 }
             }
             R.id.rbTypeBtn5 -> {
@@ -243,9 +243,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 binding.rbTypeBtn4.visibility = View.VISIBLE
                 binding.rbTypeBtn5.visibility = View.VISIBLE
                 binding.rbTypeBtn1.text = getString(R.string.opd_triage)
-                binding.rbTypeBtn2.text = getString(R.string.pharmacy)
-                binding.rbTypeBtn3.text = getString(R.string.TB)
-                binding.rbTypeBtn4.text = getString(R.string.CCC)
+                binding.rbTypeBtn2.text = getString(R.string.outpatient)
+                binding.rbTypeBtn3.text = getString(R.string.inpatient)
+                binding.rbTypeBtn4.text = getString(R.string.pharmacy)
                 binding.rbTypeBtn5.text = getString(R.string.Other)
             }
             R.id.rbCommunity -> {
