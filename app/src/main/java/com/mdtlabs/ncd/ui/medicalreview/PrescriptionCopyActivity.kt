@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
+import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.os.Bundle
@@ -46,6 +47,8 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
     private val viewModel: PatientDetailViewModel by viewModels()
 
+    private var isFromSummaryPage = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPrescriptionCopyBinding.inflate(layoutInflater)
@@ -62,7 +65,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         prescriptionViewModel.patient_visit_id =
             intent.getStringExtra(IntentConstants.IntentVisitId)
         prescriptionViewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId
-
+        isFromSummaryPage = intent.getBooleanExtra(IntentConstants.isFromSummaryPage, false)
     }
 
     private fun clickListener() {
@@ -137,6 +140,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
+                    if (isFromSummaryPage) { setResult(Activity.RESULT_OK) }
                     finish()
                 }
             }

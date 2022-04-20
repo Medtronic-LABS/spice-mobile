@@ -23,4 +23,5 @@ object IntentConstants {
     const val IntentCvdRiskScore = "cvdRiskScore"
     const val IntentLastReviewDate = "lastReviewDate"
     const val isFromCMR = "is_from_cmr"
+    const val isFromSummaryPage = "is_from_summary_page"
 }

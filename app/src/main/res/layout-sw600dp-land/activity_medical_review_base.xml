@@ -172,6 +172,7 @@
 
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollViewID"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_0dp"
         android:fillViewport="true"

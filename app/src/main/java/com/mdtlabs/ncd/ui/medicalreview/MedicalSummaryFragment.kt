@@ -1,5 +1,6 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
+import android.app.Activity
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
@@ -7,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.mdtlabs.ncd.R
@@ -37,6 +39,13 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
 
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
 
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                getPatientMedicalReviewSummary()
+            }
+        }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -59,21 +68,22 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
     }
 
     private fun initView() {
+        getPatientMedicalReviewSummary()
+        setAdapterViews()
+    }
+
+    private fun getPatientMedicalReviewSummary() {
         viewModel.patientId?.let { patientId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 viewModel.patientVisitId?.let { visitID ->
                     medicalReviewBaseViewModel.medicalReViewRequest =
                         MedicalReviewBaseRequest(patientId, siteEntity.tenantId, visitID, is_detailed_summary_required = true)
                     medicalReviewBaseViewModel.medicalReViewRequest?.let {
-                        viewModel.getPatientMedicalReviewSummary(
-                            it
-                        )
+                        viewModel.getPatientMedicalReviewSummary(it)
                     }
-
                 }
             }
         }
-        setAdapterViews()
     }
 
     private fun attachObserver() {
@@ -260,7 +270,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
                 val intent = Intent(context, PrescriptionCopyActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
                 intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
-                startActivity(intent)
+                intent.putExtra(IntentConstants.isFromSummaryPage, true)
+                resultLauncher.launch(intent)
             }
         }
     }

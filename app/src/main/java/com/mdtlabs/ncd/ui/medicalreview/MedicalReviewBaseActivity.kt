@@ -3,6 +3,7 @@ package com.mdtlabs.ncd.ui.medicalreview
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.ScrollView
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
@@ -156,7 +157,6 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     viewModel.validateValues.value = 1
                 } else if (binding.btnNext.tag.equals(getString(R.string.finish_review))) {
                     viewModel.validateValues.value = 2
-                    binding.patientMedicalHistoryFragment.visibility = View.GONE
                 } else {
                     viewModel.validateValues.value = 3
                 }
@@ -173,6 +173,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             setReorderingAllowed(true)
             replace<fragment>(id ?: binding.patientDetailFragment.id, args = bundle, tag = tag)
         }
+        binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
     }
 
     fun changeButtonTextToFinishMedicalReview(buttonText: String, tag: String) {
@@ -186,6 +187,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun showMedicalSummaryFragment() {
+        if (viewModel.ShowContinuousMedicalReview) {
+            binding.patientMedicalHistoryFragment.visibility = View.GONE
+        }
         replaceFragmentInId<MedicalSummaryFragment>(
             binding.fragmentContainer.id,
             tag = MedicalSummaryFragment.TAG
