@@ -98,4 +98,6 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getPatientLabTests(request: HashMap<String, String>) = apiHelper.getPatientLabTests(request)
     
     suspend fun referLabTest(request: HashMap<String, Any>) = apiHelper.referLabTest(request)
+
+    suspend fun createLabTestResult(request: HashMap<String, Any>) = apiHelper.createLabTestResult(request)
 }

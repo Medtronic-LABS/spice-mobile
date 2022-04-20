@@ -27,6 +27,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
     val labTestListResponse = MutableLiveData<Resource<LabTestListResponse>>()
     val referLabTestResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val createResultResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var selectedLabTest: LabTestSearchResponse? = null
     var patientTrackId: String = ""
     var patientVisitId: String = ""
@@ -120,6 +121,25 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
             } catch (e: Exception) {
                 e.printStackTrace()
                 referLabTestResponse.postError()
+            }
+        }
+    }
+
+    fun createLabTestResult(request: HashMap<String, Any>) {
+
+        viewModelScope.launch(Dispatchers.IO) {
+            createResultResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.createLabTestResult(request)
+                if (response.isSuccessful) {
+                    response.body().let { list ->
+                        createResultResponse.postSuccess(list)
+                    }
+                } else
+                    createResultResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                createResultResponse.postError()
             }
         }
     }

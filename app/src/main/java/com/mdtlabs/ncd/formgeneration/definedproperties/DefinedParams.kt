@@ -235,4 +235,9 @@ object DefinedParams {
     const val TYPE_REFILL = "REFILL"
     const val DESCRIPTION = "description"
     const val PRESCRIPTION = "PRESCRIPTION"
+    const val Patient_LabTest_Results = "patient_labtest_results"
+    const val Patient_LabTest_Id = "patient_labtest_id"
+    const val Tested_On = "tested_on"
+    const val Comment = "comment"
+    const val Is_Valid = "Is_Valid"
 }

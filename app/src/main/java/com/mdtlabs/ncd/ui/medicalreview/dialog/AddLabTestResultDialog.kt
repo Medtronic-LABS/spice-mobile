@@ -1,18 +1,23 @@
 package com.mdtlabs.ncd.ui.medicalreview.dialog
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.*
+import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
-import com.google.android.flexbox.FlexDirection
-import com.google.android.flexbox.FlexWrap
-import com.google.android.flexbox.FlexboxLayoutManager
-import com.google.android.flexbox.JustifyContent
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.appextensions.setError
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.AddLabTestResultBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.adapter.LabTestResultsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
@@ -22,6 +27,7 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
     private lateinit var binding: AddLabTestResultBinding
     private lateinit var resultsAdapter: LabTestResultsAdapter
     private val viewModel: LabTestViewModel by activityViewModels()
+    private var datePickerDialog: DatePickerDialog? = null
 
     companion object {
         const val TAG = "AddLabTestResultDialog"
@@ -47,7 +53,22 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
     }
 
     private fun attachObservers() {
-
+        viewModel.createResultResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
+                ResourceState.SUCCESS -> {
+                    viewModel.createResultResponse.setError()
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.results_added_successfully),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    viewModel.getLabTestList()
+                    dismiss()
+                }
+            }
+        }
     }
 
     fun showLoading() {
@@ -66,10 +87,7 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
     }
 
     private fun setAdapterViews() {
-        val layoutManager = FlexboxLayoutManager(context)
-        layoutManager.flexDirection = FlexDirection.ROW
-        layoutManager.justifyContent = JustifyContent.FLEX_START
-        layoutManager.flexWrap = FlexWrap.WRAP
+        val layoutManager = GridLayoutManager(requireContext(), 2, RecyclerView.VERTICAL, false)
         binding.rvResults.layoutManager = layoutManager
         binding.rvResults.adapter = resultsAdapter
     }
@@ -107,36 +125,57 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
     private fun validateInputs() {
         var isValid = true
 
-        if(binding.tvTestedOn.text.isNullOrEmpty())
-        {
+        if (binding.tvTestedOn.text.isNullOrEmpty()) {
             isValid = false
             binding.tvTestedOnError.visibility = View.VISIBLE
-        }
-        else
+        } else
             binding.tvTestedOnError.visibility = View.GONE
 
-        if(!resultsAdapter.validateInputs())
-            isValid = false
-
-        if(isValid)
+        if (!resultsAdapter.validateInputs())
         {
+            Toast.makeText(requireContext(), getString(R.string.please_check_your_inputs), Toast.LENGTH_SHORT).show()
+            isValid = false
+        }
+
+        if (isValid) {
+            val request = HashMap<String, Any>()
+            request[DefinedParams.Patient_LabTest_Results] = resultsAdapter.getResultsList()
+            request[DefinedParams.Patient_LabTest_Id] = labTestModel._id ?: ""
+            SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                request[DefinedParams.TenantId] = it
+            }
+            request[DefinedParams.Tested_On] = DateUtils.convertDateTimeToDate(
+                binding.tvTestedOn.text.toString(),
+                DateUtils.DATE_FORMAT_ddMMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssSSS
+            )
+            request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
+            viewModel.createLabTestResult(request)
         }
     }
 
     private fun showDatePickerDialog() {
-        var yearMonthDate : Triple<Int?,Int?,Int?>? = null
+        var yearMonthDate: Triple<Int?, Int?, Int?>? = null
 
-        if(!binding.tvTestedOn.text.isNullOrEmpty())
+        if (!binding.tvTestedOn.text.isNullOrEmpty())
             yearMonthDate = DateUtils.getYearMonthAndDate(binding.tvTestedOn.text.toString())
 
-        showDatePicker(
-            context = requireContext(),
-            disableFutureDate = true,
-            year = yearMonthDate?.first, month = yearMonthDate?.second, date = yearMonthDate?.third
-        ) { _, year, month, dayOfMonth ->
-            val stringDate = "$dayOfMonth-$month-$year"
-            binding.tvTestedOn.text =
-                DateUtils.convertDateTimeToDate(stringDate, DateUtils.DATE_FORMAT_ddMMyyyy, DateUtils.DATE_FORMAT_ddMMMyyyy)
+        if (datePickerDialog == null) {
+            datePickerDialog = showDatePicker(
+                context = requireContext(),
+                disableFutureDate = true,
+                year = yearMonthDate?.first, month = yearMonthDate?.second, date = yearMonthDate?.third,
+                cancelCallBack = { datePickerDialog = null }
+            ) { _, year, month, dayOfMonth ->
+                val stringDate = "$dayOfMonth-$month-$year"
+                binding.tvTestedOn.text =
+                    DateUtils.convertDateTimeToDate(
+                        stringDate,
+                        DateUtils.DATE_FORMAT_ddMMyyyy,
+                        DateUtils.DATE_FORMAT_ddMMMyyyy
+                    )
+                datePickerDialog = null
+            }
         }
     }
 }

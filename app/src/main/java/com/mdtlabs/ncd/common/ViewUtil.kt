@@ -34,6 +34,7 @@ object ViewUtil {
         month: Int? = null,
         date: Int? = null,
         style: Int?=null,
+        cancelCallBack: (() -> Unit)? = null,
         callBack: (dialog: DatePicker, year: Int, month: Int, dayOfMonth: Int) -> Unit,
     ): DatePickerDialog {
 
@@ -63,6 +64,12 @@ object ViewUtil {
             thisDay
         )
 
+        if (cancelCallBack != null) {
+            dialog.setOnCancelListener {
+                cancelCallBack.invoke()
+            }
+        }
+
         minDate?.let {
             dialog.datePicker.minDate = it
         }
@@ -71,6 +78,8 @@ object ViewUtil {
         }
 
         if (disableFutureDate) dialog.datePicker.maxDate = System.currentTimeMillis()
+
+        dialog.setCancelable(false)
 
         dialog.show()
 

@@ -4,7 +4,6 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.appextensions.capitalizeFirstChar
@@ -16,7 +15,6 @@ class LabTestResultsAdapter :
     RecyclerView.Adapter<LabTestResultsAdapter.ActivitiesViewHolder>() {
 
     private val resultsList: ArrayList<HashMap<String, Any>> = ArrayList()
-    private val errorFields = HashMap<String, AppCompatTextView>()
 
     class ActivitiesViewHolder(val binding: LabTestResultItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -38,41 +36,40 @@ class LabTestResultsAdapter :
         )
     }
 
+    fun getResultsList() = resultsList
+
     override fun onBindViewHolder(holder: ActivitiesViewHolder, position: Int) {
         val data = resultsList[position]
         holder.binding.tvTitleLbl.text = data[DefinedParams.NAME] as String? ?: "-"
         holder.binding.tvTitleLbl.capitalizeFirstChar()
         holder.binding.tvTitleLbl.markMandatory()
-        errorFields[data[DefinedParams.Primary_Id] as String] = holder.binding.tvError
-        holder.binding.tvTitleLbl.addTextChangedListener { editable ->
-            val map = resultsList[position]
-            if (editable.isNullOrEmpty()) {
-                if (map.containsKey(DefinedParams.Result_Value))
-                    map.remove(DefinedParams.Result_Value)
-            } else {
-                map[DefinedParams.Result_Value] = editable.toString()
-            }
-        }
+        holder.binding.tvUnitLbl.markMandatory()
+
+        if (data.containsKey(DefinedParams.Result_Value))
+            holder.binding.etValue.setText(data[DefinedParams.Result_Value] as String)
+
+        if (data.containsKey(DefinedParams.Unit))
+            holder.binding.etUnit.setText(data[DefinedParams.Unit] as String)
 
         holder.binding.etValue.addTextChangedListener { editable ->
-            val map = resultsList[position]
             if (editable.isNullOrEmpty()) {
-                if (map.containsKey(DefinedParams.Result_Value)) {
-                    map.remove(DefinedParams.Result_Value)
+                if (data.containsKey(DefinedParams.Result_Value)) {
+                    data.remove(DefinedParams.Result_Value)
+                    data[DefinedParams.Is_Valid] = false
                     holder.binding.tvError.visibility = View.VISIBLE
                 }
             } else {
-                map[DefinedParams.Result_Value] = editable.toString()
+                data[DefinedParams.Result_Value] = editable.toString()
                 holder.binding.tvError.visibility = View.GONE
+                data[DefinedParams.Is_Valid] = true
             }
         }
         holder.binding.etUnit.addTextChangedListener { editable ->
-            val map = resultsList[position]
             if (editable.isNullOrEmpty()) {
-                if (map.containsKey(DefinedParams.Unit))
-                    map.remove(DefinedParams.Unit)
+                if (data.containsKey(DefinedParams.Unit))
+                    data.remove(DefinedParams.Unit)
             } else {
-                map[DefinedParams.Unit] = editable.toString()
+                data[DefinedParams.Unit] = editable.toString()
             }
         }
     }
@@ -84,13 +81,15 @@ class LabTestResultsAdapter :
     fun validateInputs(): Boolean {
         var isValid = true
         resultsList.forEachIndexed { index, hashMap ->
-            if (hashMap.containsKey(DefinedParams.Result_Value)) {
-                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrEmpty()) {
-                    errorFields[hashMap[DefinedParams.Primary_Id]]?.visibility = View.VISIBLE
+            if (hashMap.containsKey(DefinedParams.Result_Value) && hashMap.containsKey(DefinedParams.Unit)) {
+                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrEmpty()
+                    || (hashMap[DefinedParams.Unit] as String?).isNullOrEmpty()) {
+                    hashMap[DefinedParams.Is_Valid] = false
                     isValid = false
-                }
+                } else
+                    hashMap[DefinedParams.Is_Valid] = true
             } else {
-                errorFields[hashMap[DefinedParams.Primary_Id]]?.visibility = View.VISIBLE
+                hashMap[DefinedParams.Is_Valid] = false
                 isValid = false
             }
         }

@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Filter
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.model.LabTestSearchResponse
 import com.mdtlabs.ncd.databinding.AutoCompleteAdapterBinding
@@ -59,23 +58,6 @@ class AutoCompleteAdapter(context: Context) : ArrayAdapter<String>(context, R.la
         fun bind(position: Int, item: String) {
 
             binding.tvTitle.text = item
-        }
-    }
-
-    override fun getFilter(): Filter {
-        return object : Filter() {
-            override fun publishResults(
-                constraint: CharSequence?,
-                results: FilterResults?
-            ) {
-            }
-
-            override fun performFiltering(charSeq: CharSequence?): FilterResults {
-                val filterResults = FilterResults()
-                filterResults.values = originalList
-                filterResults.count = originalList.size
-                return filterResults
-            }
         }
     }
 }

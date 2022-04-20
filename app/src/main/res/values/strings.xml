@@ -478,4 +478,9 @@
     <string name="medical_review_exit_message">Patient detail already saved. Please complete medical review.</string>
     <string name="outpatient">Outpatient</string>
     <string name="inpatient">Inpatient</string>
+    <string name="TB">TB</string>
+    <string name="CCC">CCC</string>
+    <string name="results_added_successfully">Results added successfully</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

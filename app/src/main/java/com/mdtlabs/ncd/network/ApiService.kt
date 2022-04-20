@@ -176,4 +176,7 @@ interface ApiService {
     @POST("/patient-labtest/create")
     suspend fun referLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("/patient-labtest-result/create")
+    suspend fun createLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
 }

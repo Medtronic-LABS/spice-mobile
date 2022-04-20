@@ -193,6 +193,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         binding.rvTestList.adapter = labTestCreateAdapter
         hideRecyclerView()
         binding.bottomSheet.btnNext.isEnabled = true
+        binding.bottomSheet.btnNext.text = getString(R.string.fp_submit)
     }
 
     private fun fetchResults(model: LabTestModel) {
