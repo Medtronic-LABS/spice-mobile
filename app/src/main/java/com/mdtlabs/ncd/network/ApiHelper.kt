@@ -74,4 +74,5 @@ interface ApiHelper {
     suspend fun getPatientLabTests(request: HashMap<String, String>): Response<LabTestListResponse>
     suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

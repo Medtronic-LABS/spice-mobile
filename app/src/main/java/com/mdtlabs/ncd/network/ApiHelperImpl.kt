@@ -227,5 +227,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.createLabTestResult(request)
     }
+    override suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.getLabTestResultDetails(request)
+    }
 
 }

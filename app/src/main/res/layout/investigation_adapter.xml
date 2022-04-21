@@ -32,9 +32,9 @@
             <TextView
                 android:id="@+id/tvTestName"
                 style="@style/MR_Field_Style"
-                android:maxLines="1"
-                android:ellipsize="end"
                 android:layout_width="match_parent"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:paddingStart="@dimen/_0dp"
                 android:paddingEnd="@dimen/_4sdp" />
 
@@ -44,9 +44,9 @@
             android:id="@+id/tvRefOn"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
-            android:paddingStart="@dimen/_0dp"
-            android:maxLines="1"
             android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="@dimen/_0dp"
             android:paddingEnd="@dimen/_4sdp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tvRefBy"
@@ -58,10 +58,10 @@
             android:id="@+id/tvRefBy"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:paddingStart="@dimen/_0dp"
             android:paddingEnd="@dimen/_4sdp"
-            android:maxLines="1"
-            android:ellipsize="end"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tvTestedOn"
             app:layout_constraintHorizontal_weight="0.5"
@@ -72,9 +72,9 @@
             android:id="@+id/tvTestedOn"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
-            android:paddingStart="@dimen/_0dp"
-            android:maxLines="1"
             android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="@dimen/_0dp"
             android:paddingEnd="@dimen/_4sdp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tvValue"
@@ -84,10 +84,10 @@
 
         <TextView
             android:id="@+id/tvValue"
-            android:maxLines="1"
-            android:ellipsize="end"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/llMenus"
             app:layout_constraintHorizontal_weight="0.5"
@@ -98,10 +98,10 @@
             android:id="@+id/llMenus"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/_5sdp"
-            android:paddingEnd="@dimen/_0dp"
             android:gravity="end"
             android:orientation="horizontal"
+            android:paddingStart="@dimen/_5sdp"
+            android:paddingEnd="@dimen/_0dp"
             app:flexDirection="row"
             app:flexWrap="wrap"
             app:flow_maxElementsWrap="2"
@@ -148,19 +148,55 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <GridView
+    <LinearLayout
         android:id="@+id/resultsLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:horizontalSpacing="@dimen/_10sdp"
-        android:numColumns="2"
-        android:stretchMode="columnWidth"
-        android:verticalSpacing="@dimen/_3sdp" />
+        android:background="@color/primary_medium_blue_bg"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/_15sdp"
+        android:paddingBottom="@dimen/_0dp"
+        android:visibility="visible">
 
-    <View
-        android:id="@+id/headerDivider"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_1sdp"
-        android:background="@color/divider_color" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/resultsGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="@dimen/_10sdp"
+            android:horizontalSpacing="@dimen/_10sdp"
+            android:numColumns="2"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="@dimen/_3sdp"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvComments"
+            style="@style/MR_Field_Style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/test_comments" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etComment"
+            style="@style/Form_Input_Style_20"
+            android:layout_height="@dimen/_80sdp"
+            android:layout_marginVertical="@dimen/_10sdp"
+            android:background="@drawable/edittext_background"
+            android:gravity="start"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:paddingVertical="@dimen/_5sdp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvCommentLbl" />
+
+        <View
+            android:id="@+id/headerDivider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@color/divider_color"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </LinearLayout>
 
 </LinearLayout>

@@ -106,6 +106,27 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             }
         }
 
+        viewModel.resultDetailsResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { data ->
+                        if(data.containsKey(DefinedParams.Patient_Labtest_Results))
+                        {
+                            val resultsData = data[DefinedParams.Patient_Labtest_Results] as List<Map<String, Any>>
+                            labTestCreateAdapter.showResultDetails(resultsData)
+                        }
+                    }
+               }
+            }
+        }
+
         viewModel.labTestResultResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -197,8 +218,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     }
 
     private fun fetchResults(model: LabTestModel) {
-
-
+        viewModel.getResultDetails(model._id ?: "")
     }
 
     override fun onClick(mView: View?) {

@@ -4,17 +4,23 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.InvestigationAdapterBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.ui.medicalreview.adapter.ResultsAdapter
+import timber.log.Timber
 
-class LabTestCreateAdapter(private val anInterface: LabTestInterface) :
+class LabTestCreateAdapter(
+    private val anInterface: LabTestInterface
+) :
     RecyclerView.Adapter<LabTestCreateAdapter.ViewHolder>() {
 
     private var adapterList = ArrayList<LabTestModel>()
+    private var selectedItem: String = ""
 
     inner class ViewHolder(val binding: InvestigationAdapterBinding) :
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
@@ -78,8 +84,24 @@ class LabTestCreateAdapter(private val anInterface: LabTestInterface) :
                 if (item.referred_date != null && item.result_date.isNullOrEmpty()) View.VISIBLE else View.GONE
 
             binding.ivEdit.setOnClickListener(this)
+            binding.ivDropDown.setOnClickListener(this)
 
             binding.ivRemove.visibility = if (item.is_reviewed == true) View.GONE else View.VISIBLE
+
+            if (item._id == selectedItem) {
+                binding.resultsLayout.visibility = View.VISIBLE
+                if ((item.resultDetails?.size ?: 0) > 0) {
+                    binding.resultsGrid.visibility = View.VISIBLE
+                    val resultAdapter = ResultsAdapter(item.resultDetails!!)
+                    binding.resultsGrid.layoutManager = GridLayoutManager(context, 2, RecyclerView.VERTICAL, false)
+                    binding.resultsGrid.adapter = resultAdapter
+                } else {
+                    binding.resultsLayout.visibility = View.GONE
+                }
+            } else {
+                binding.resultsLayout.visibility = View.GONE
+                item.resultDetails = null
+            }
         }
 
         override fun onClick(mView: View?) {
@@ -94,6 +116,20 @@ class LabTestCreateAdapter(private val anInterface: LabTestInterface) :
                 }
 
                 binding.ivDropDown -> {
+                    if (binding.resultsLayout.visibility == View.GONE) {
+                        if (layoutPosition < adapterList.size) {
+                            selectedItem = adapterList[layoutPosition]._id ?: ""
+                            adapterList[layoutPosition].let {
+                                anInterface.onItemSelected(
+                                    it,
+                                    isRemove = false,
+                                    loadResult = true
+                                )
+                            }
+                        }
+                    } else {
+                        binding.resultsLayout.visibility = View.GONE
+                    }
                 }
             }
         }
@@ -133,6 +169,13 @@ class LabTestCreateAdapter(private val anInterface: LabTestInterface) :
     fun submitData(list: java.util.ArrayList<LabTestModel>) {
         adapterList.clear()
         adapterList.addAll(list)
+        notifyItemRangeChanged(0, adapterList.size)
+    }
+
+    fun showResultDetails(resultsData: List<Map<String, Any>>) {
+        adapterList.find { it._id == selectedItem }?.let { model ->
+            model.resultDetails = ArrayList(resultsData)
+        }
         notifyItemRangeChanged(0, adapterList.size)
     }
 }

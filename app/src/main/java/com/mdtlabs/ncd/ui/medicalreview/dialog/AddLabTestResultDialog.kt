@@ -72,11 +72,11 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
     }
 
     fun showLoading() {
-        binding.loadingProgress?.visibility = View.VISIBLE
+        binding.loadingProgress.visibility = View.VISIBLE
     }
 
     fun hideLoading() {
-        binding.loadingProgress?.visibility = View.GONE
+        binding.loadingProgress.visibility = View.GONE
     }
 
     private fun setListeners() {
@@ -94,9 +94,21 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
 
     private fun initializeViews() {
         resultsAdapter = LabTestResultsAdapter()
-        labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it) }
+        labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it, getUnitsMap()) }
         binding.tvTestName.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
+    }
+
+    private fun getUnitsMap(): ArrayList<HashMap<String, Any>> {
+        val unitList = ArrayList<HashMap<String, Any>>()
+        viewModel.labTestUnitList.forEach { entity ->
+            val hashMap = HashMap<String, Any>()
+            hashMap[DefinedParams.ID] = entity._id
+            hashMap[DefinedParams.NAME] = entity.unit
+            unitList.add(hashMap)
+        }
+
+        return unitList
     }
 
 

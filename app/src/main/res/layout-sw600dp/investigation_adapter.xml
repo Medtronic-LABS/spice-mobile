@@ -9,8 +9,8 @@
         android:id="@+id/lHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="@dimen/_6sdp"
-        android:paddingHorizontal="@dimen/_10sdp">
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_6sdp">
 
         <LinearLayout
             android:id="@+id/llTest"
@@ -89,10 +89,10 @@
             android:id="@+id/llMenus"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/_5sdp"
-            android:paddingEnd="@dimen/_0dp"
             android:gravity="end"
             android:orientation="horizontal"
+            android:paddingStart="@dimen/_5sdp"
+            android:paddingEnd="@dimen/_0dp"
             app:flexDirection="row"
             app:flexWrap="wrap"
             app:flow_maxElementsWrap="2"
@@ -139,19 +139,60 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <GridView
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/resultsLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:horizontalSpacing="@dimen/_10sdp"
-        android:numColumns="2"
-        android:stretchMode="columnWidth"
-        android:verticalSpacing="@dimen/_3sdp" />
+        android:background="@color/primary_medium_blue_bg"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/_15sdp"
+        android:paddingBottom="@dimen/_0dp"
+        android:visibility="visible">
 
-    <View
-        android:id="@+id/headerDivider"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_1sdp"
-        android:background="@color/divider_color" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/resultsGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginVertical="@dimen/_10sdp"
+            app:layout_constraintTop_toTopOf="parent"
+            android:horizontalSpacing="@dimen/_10sdp"
+            android:numColumns="2"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="@dimen/_3sdp" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvComments"
+            style="@style/MR_Field_Style"
+            android:layout_width="match_parent"
+            app:layout_constraintTop_toBottomOf="@id/resultsGrid"
+            android:layout_marginHorizontal="@dimen/_15sdp"
+            android:layout_marginTop="@dimen/_5sdp"
+            android:layout_height="wrap_content"
+            android:text="@string/test_comments" />
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/etComment"
+            style="@style/Form_Input_Style_20"
+            android:layout_height="@dimen/_80sdp"
+            android:layout_marginVertical="@dimen/_10sdp"
+            android:layout_marginHorizontal="@dimen/_15sdp"
+            android:background="@drawable/edittext_background"
+            android:gravity="start"
+            android:paddingHorizontal="@dimen/_10sdp"
+            android:paddingVertical="@dimen/_5sdp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/headerDivider"
+            app:layout_constraintTop_toBottomOf="@id/tvComments" />
+
+        <View
+            android:id="@+id/headerDivider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@color/divider_color"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </LinearLayout>

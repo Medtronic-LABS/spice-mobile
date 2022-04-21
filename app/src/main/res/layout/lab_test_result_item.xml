@@ -4,19 +4,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/_10sdp"
-    android:layout_marginHorizontal="@dimen/_15sdp">
+    android:layout_marginHorizontal="@dimen/_15sdp"
+    android:layout_marginTop="@dimen/_10sdp">
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvTitleLbl"
         style="@style/Form_Label_Style_16"
         android:layout_width="0dp"
+        android:gravity="start"
         android:paddingEnd="@dimen/_10sdp"
         android:text="@string/test_name"
+        app:layout_constraintEnd_toEndOf="@id/etValue"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toEndOf="@id/etValue"
-        android:gravity="start"
         tools:ignore="RtlSymmetry" />
 
     <View
@@ -34,24 +34,24 @@
         style="@style/Form_Input_Style_20"
         android:layout_width="0dp"
         android:layout_marginTop="@dimen/_5sdp"
-        android:paddingHorizontal="@dimen/_10sdp"
-        android:paddingVertical="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_12sdp"
         android:hint="@string/enter_value"
         android:minWidth="@dimen/_250sdp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:paddingHorizontal="@dimen/_10sdp"
+        android:paddingVertical="@dimen/_10sdp"
         app:layout_constraintEnd_toStartOf="@id/etUnit"
-        android:layout_marginEnd="@dimen/_12sdp"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvTitleLbl" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvError"
-        android:layout_width="@dimen/_0dp"
         style="@style/TextStyle_Error_16"
-        app:layout_constraintStart_toStartOf="@id/etValue"
-        app:layout_constraintEnd_toEndOf="@id/etValue"
+        android:layout_width="@dimen/_0dp"
+        android:text="@string/required"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/etValue"
-        android:text="@string/required"/>
+        app:layout_constraintEnd_toEndOf="@id/etValue"
+        app:layout_constraintStart_toStartOf="@id/etValue"
+        app:layout_constraintTop_toBottomOf="@id/etValue" />
 
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/endBarrier"
@@ -64,32 +64,23 @@
         android:id="@+id/tvUnitLbl"
         style="@style/Form_Label_Style_16"
         android:layout_width="0dp"
+        android:gravity="start"
         android:paddingEnd="@dimen/_10sdp"
         android:text="@string/unit_text"
-        android:gravity="start"
         app:layout_constraintStart_toStartOf="@id/etUnit"
         app:layout_constraintTop_toTopOf="parent"
         tools:ignore="RtlSymmetry" />
 
-    <View
-        android:id="@+id/viewUnit"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/edittext_background"
-        app:layout_constraintBottom_toBottomOf="@id/etUnit"
-        app:layout_constraintEnd_toEndOf="@id/etUnit"
-        app:layout_constraintStart_toStartOf="@id/etUnit"
-        app:layout_constraintTop_toTopOf="@id/etUnit" />
-
-    <androidx.appcompat.widget.AppCompatEditText
+    <androidx.appcompat.widget.AppCompatSpinner
         android:id="@+id/etUnit"
-        android:layout_width="@dimen/_100sdp"
-        style="@style/Form_Input_Style_20"
-        android:layout_marginTop="@dimen/_5sdp"
-        android:maxLines="1"
-        android:paddingHorizontal="@dimen/_10sdp"
-        android:paddingVertical="@dimen/_10sdp"
+        style="@style/Form_Spinner_Style_20"
+        android:layout_width="@dimen/_120sdp"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/_8sdp"
+        android:minHeight="@dimen/_40sdp"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/etValue"
+        app:layout_constraintBottom_toBottomOf="@id/etValue"
         app:layout_constraintTop_toBottomOf="@id/tvUnitLbl" />
 
 

@@ -4,10 +4,12 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.appextensions.capitalizeFirstChar
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.common.CustomSpinnerAdapter
 import com.mdtlabs.ncd.databinding.LabTestResultItemBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 
@@ -15,14 +17,16 @@ class LabTestResultsAdapter :
     RecyclerView.Adapter<LabTestResultsAdapter.ActivitiesViewHolder>() {
 
     private val resultsList: ArrayList<HashMap<String, Any>> = ArrayList()
+    private val unitList: ArrayList<Map<String, Any>> = ArrayList()
 
     class ActivitiesViewHolder(val binding: LabTestResultItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
         val context: Context = binding.root.context
     }
 
-    fun setData(inputList: ArrayList<HashMap<String, Any>>) {
+    fun setData(inputList: ArrayList<HashMap<String, Any>>, unitList: ArrayList<HashMap<String, Any>>) {
         resultsList.addAll(inputList)
+        this.unitList.addAll(unitList)
         notifyItemRangeChanged(0, resultsList.size)
     }
 
@@ -44,12 +48,19 @@ class LabTestResultsAdapter :
         holder.binding.tvTitleLbl.capitalizeFirstChar()
         holder.binding.tvTitleLbl.markMandatory()
         holder.binding.tvUnitLbl.markMandatory()
+        val adapter = CustomSpinnerAdapter(holder.context)
+        adapter.setData(unitList)
+        holder.binding.etUnit.adapter = adapter
 
         if (data.containsKey(DefinedParams.Result_Value))
             holder.binding.etValue.setText(data[DefinedParams.Result_Value] as String)
 
-        if (data.containsKey(DefinedParams.Unit))
-            holder.binding.etUnit.setText(data[DefinedParams.Unit] as String)
+        if (data.containsKey(DefinedParams.Unit)) {
+            val selectedIndex =
+                unitList.indexOfFirst { it[DefinedParams.NAME] == data[DefinedParams.Unit] }
+            if (selectedIndex >= 0)
+                holder.binding.etUnit.setSelection(selectedIndex)
+        }
 
         holder.binding.etValue.addTextChangedListener { editable ->
             if (editable.isNullOrEmpty()) {
@@ -64,12 +75,24 @@ class LabTestResultsAdapter :
                 data[DefinedParams.Is_Valid] = true
             }
         }
-        holder.binding.etUnit.addTextChangedListener { editable ->
-            if (editable.isNullOrEmpty()) {
-                if (data.containsKey(DefinedParams.Unit))
-                    data.remove(DefinedParams.Unit)
-            } else {
-                data[DefinedParams.Unit] = editable.toString()
+
+        holder.binding.etUnit.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
+                val selectedItem = adapter.getData(position = pos)
+                selectedItem?.let {
+                    val selectedId = it[DefinedParams.ID]
+                    if ((selectedId is String && selectedId == "-1")) {
+                        if (data.containsKey(DefinedParams.Unit))
+                            data.remove(DefinedParams.NAME)
+                    } else {
+                        data[DefinedParams.Unit] =
+                            it[DefinedParams.NAME] as Any
+                    }
+                }
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {
+
             }
         }
     }

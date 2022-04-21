@@ -1,53 +1,32 @@
 package com.mdtlabs.ncd.ui.medicalreview.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.BaseAdapter
+import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 
-class ResultsAdapter : BaseAdapter() {
-
-    private var dataList = ArrayList<HashMap<String, Any>>()
-
-    override fun getCount(): Int = dataList.size
-
-    override fun getItem(position: Int): HashMap<String,Any> = dataList[position]
+class ResultsAdapter(private var dataList: ArrayList<Map<String, Any>>) : RecyclerView.Adapter<ResultsAdapter.ViewHolder>() {
 
     override fun getItemId(position: Int): Long {
         return position.toLong()
     }
 
-    override fun getView(position: Int, convertView: View?, viewGroup: ViewGroup): View {
-        val myHolder: ViewHolder
-
-        if (convertView == null) {
-            val binding = SummaryLayoutBinding.inflate(
-                LayoutInflater.from(viewGroup.context),
-                viewGroup,
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        return ViewHolder(
+            SummaryLayoutBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
                 false
             )
-            myHolder = ViewHolder(binding)
-            myHolder.bind(position, getItem(position))
-            myHolder.binding.root.tag = myHolder
-        } else
-            myHolder = convertView.getTag() as ViewHolder
-
-        return myHolder.binding.root
+        )
     }
+    class ViewHolder(val binding: SummaryLayoutBinding) : RecyclerView.ViewHolder(binding.root) {
 
-    class ViewHolder(val binding: SummaryLayoutBinding) : View.OnClickListener {
-        override fun onClick(mView: View?) {
-            when (mView) {
-                binding.root -> {}
-            }
-        }
+        fun bind(position: Int, item: Map<String, Any>) {
 
-        fun bind(position: Int, item: HashMap<String, Any>) {
-
-            if(item.containsKey(DefinedParams.NAME)) {
-                binding.tvKey.text = item[DefinedParams.NAME] as String? ?: "-"
+            if(item.containsKey(DefinedParams.Result_Name)) {
+                binding.tvKey.text = item[DefinedParams.Result_Name] as String? ?: "-"
             }
             val strBuilder = StringBuilder()
             if(item.containsKey(DefinedParams.Result_Value)) {
@@ -57,8 +36,16 @@ class ResultsAdapter : BaseAdapter() {
             if(item.containsKey(DefinedParams.Unit)) {
                 strBuilder.append(item[DefinedParams.Unit] as String? ?: "")
             }
-
+            binding.tvRowSeparator.text = ":"
             binding.tvValue.text = strBuilder.toString()
         }
     }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        dataList.let {
+            holder.bind(position, it[position])
+        }
+    }
+
+    override fun getItemCount(): Int = dataList.size
 }

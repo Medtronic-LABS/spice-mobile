@@ -189,6 +189,7 @@ object DefinedParams {
     const val other_symptom = "other_symptom"
     const val type = "type"
     const val Fetch_MH_Questions = "Fetch_MH_Questions"
+    const val Result_Name = "result_name"
     const val Result_Value = "result_value"
     const val Unit = "unit"
     const val Labtest_Id = "labtest_id"
@@ -240,4 +241,6 @@ object DefinedParams {
     const val Tested_On = "tested_on"
     const val Comment = "comment"
     const val Is_Valid = "Is_Valid"
+    const val Patient_Labtest_Results = "patient_labtest_results"
+    const val LABTEST = "LABTEST"
 }
