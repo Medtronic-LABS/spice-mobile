@@ -243,4 +243,6 @@ object DefinedParams {
     const val Is_Valid = "Is_Valid"
     const val Patient_Labtest_Results = "patient_labtest_results"
     const val LABTEST = "LABTEST"
+    const val role_name = "role_name"
+    const val is_latest_required = "is_latest_required"
 }

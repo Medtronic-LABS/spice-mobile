@@ -71,7 +71,7 @@ interface ApiHelper {
     suspend fun searchPatientById(request: SearchPatientModel): PatientListRespModel
     suspend fun advancedSearchCountry(request: PatientListReqModel): PatientListRespModel
     suspend fun advancedSearchSite(request: PatientListReqModel): PatientListRespModel
-    suspend fun getPatientLabTests(request: HashMap<String, String>): Response<LabTestListResponse>
+    suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<LabTestListResponse>
     suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>

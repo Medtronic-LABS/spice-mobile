@@ -30,12 +30,12 @@ import com.mdtlabs.ncd.ui.medicalreview.adapter.PatientsListAdapter
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, PatientSelectionListener {
+open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, PatientSelectionListener {
 
     private lateinit var binding: ActivityAdvancedSearchBinding
 
-    private val patientListViewModel: PatientListViewModel by viewModels()
-    private val assessmentViewModel: AssessmentViewModel by viewModels()
+    val patientListViewModel: PatientListViewModel by viewModels()
+    val assessmentViewModel: AssessmentViewModel by viewModels()
 
     private lateinit var patientsListAdapter: PatientsListAdapter
 
@@ -59,6 +59,7 @@ class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, PatientSele
     }
 
     private fun getIntentValues() {
+        patientListViewModel.menuInfo = intent.getStringExtra(IntentConstants.homeMenuID) ?: ""
         patientListViewModel.cvd_risk_score = intent.getIntExtra(
             IntentConstants.IntentCvdRiskScore,
             -1
@@ -117,7 +118,7 @@ class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, PatientSele
         }
     }
 
-    private fun startNewReviewActivity(details: PatientDetails) {
+    open fun startNewReviewActivity(details: PatientDetails) {
         if (details.isInitialReview) {
             val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
@@ -139,7 +140,7 @@ class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, PatientSele
         }
     }
 
-    private fun initView() {
+    open fun initView() {
         assessmentViewModel.isMyPatientMedicalReview =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
 

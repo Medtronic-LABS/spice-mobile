@@ -216,7 +216,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun advancedSearchSite(request: PatientListReqModel): PatientListRespModel {
         return apiService.advancedSearchSite(request)
     }
-    override suspend fun getPatientLabTests(request: HashMap<String, String>): Response<LabTestListResponse> {
+    override suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<LabTestListResponse> {
         return apiService.getPatientLabTests(request)
     }
 

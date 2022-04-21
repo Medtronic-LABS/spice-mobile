@@ -11,7 +11,7 @@ import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.network.resource.Resource
-import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +39,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     var patientTrackId: String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var updatedPHQ9Score = MutableLiveData<String>()
     var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var patientPregnancyDetailResponse = MutableLiveData<Resource<PregnancyCreateRequest>>()
     val confirmDiagnosisRequestData = ConfirmDiagnosesRequest()
@@ -131,6 +132,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                     response = medicalReviewRepo.createMentalHealth(request)
                 if (response.isSuccessful) {
                     isMentalHealthEdit.postValue(true)
+                    updatedPHQ9Score.postValue(request[DefinedParams.PHQ9_Score].toString())
                     mentalHealthCreateResponse.postSuccess(response.body())
                 } else
                     mentalHealthCreateResponse.postError()

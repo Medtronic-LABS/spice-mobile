@@ -21,7 +21,10 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.adapter.LabTestResultsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
-class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFragment(),
+class AddLabTestResultDialog(
+    private val labTestModel: LabTestModel,
+    private val isFromTechnicianLogin: Boolean = false
+) : DialogFragment(),
     View.OnClickListener {
 
     private lateinit var binding: AddLabTestResultBinding
@@ -64,7 +67,7 @@ class AddLabTestResultDialog(private val labTestModel: LabTestModel) : DialogFra
                         getString(R.string.results_added_successfully),
                         Toast.LENGTH_SHORT
                     ).show()
-                    viewModel.getLabTestList()
+                    viewModel.getLabTestList(isFromTechnicianLogin)
                     dismiss()
                 }
             }

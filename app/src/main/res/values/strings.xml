@@ -414,6 +414,7 @@
     <string name="prescribed_since">Prescribed Since</string>
     <string name="no_medication_prescribed">No Medication Prescribed</string>
     <string name="no_discontinued_medication">No Discontinued Medication</string>
+    <string name="no_lab_test_added">No LabTest Added</string>
     <string name="add_medication">Add Medication</string>
     <string name="back_to_txt">Back to %1$s</string>
 

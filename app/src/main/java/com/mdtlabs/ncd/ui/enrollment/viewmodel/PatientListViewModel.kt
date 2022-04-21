@@ -43,7 +43,7 @@ class PatientListViewModel @Inject constructor(
     val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
 
     var searchPatientId = ""
-
+    var menuInfo: String = ""
     var firstName = ""
     var lastName = ""
     var mobileNumber = ""

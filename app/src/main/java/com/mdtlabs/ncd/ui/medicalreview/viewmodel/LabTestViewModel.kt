@@ -80,11 +80,15 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
         }
     }
 
-    fun getLabTestList() {
-        val request = HashMap<String, String>()
+    fun getLabTestList(isFromTechnicianLogin: Boolean = false) {
+        val request = HashMap<String, Any?>()
         request[DefinedParams.Patient_Track_Id] = patientTrackId
-        SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
-            request[DefinedParams.TenantId] = it
+        SecuredPreference.getSelectedSiteEntity()?.let {
+            request[DefinedParams.TenantId] = it.tenantId
+            if (isFromTechnicianLogin) {
+                request[DefinedParams.role_name] = it.role
+                request[DefinedParams.is_latest_required] = false
+            }
         }
         viewModelScope.launch(Dispatchers.IO) {
             labTestListResponse.postLoading()

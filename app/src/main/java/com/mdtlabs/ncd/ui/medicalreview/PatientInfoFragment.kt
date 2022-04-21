@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
@@ -91,6 +92,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     loadDetails(resourceState.data)
                 }
             }
+        }
+
+        viewModel.updatedPHQ9Score.observe(viewLifecycleOwner) { phq9Text ->
+            binding.assessmentCard.tvMHValue.text =
+                getString(R.string.phq9_score, "- $phq9Text")
         }
     }
 

@@ -8,4 +8,5 @@ object UIConstants {
     const val PrescriptionUniqueID = "prescription"
     const val OptionsList = "optionsList"
     const val myPatientsUniqueID = "my patients"
+    const val investigation = "investigation"
 }
