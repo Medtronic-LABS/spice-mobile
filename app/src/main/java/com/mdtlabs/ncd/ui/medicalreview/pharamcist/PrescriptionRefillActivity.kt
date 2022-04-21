@@ -75,6 +75,30 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         }
+
+        viewModel.patientRefillMedicationList.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        if (it.size > 0) {
+                            binding.btnDone.visibility = View.VISIBLE
+                        } else {
+                            binding.btnDone.visibility = View.GONE
+                        }
+                    } ?: kotlin.run {
+                        binding.btnDone.visibility = View.GONE
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+
+                }
+            }
+        }
     }
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {

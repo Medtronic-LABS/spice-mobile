@@ -308,12 +308,6 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/cardBarrier"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:barrierDirection="bottom"
-        app:constraint_referenced_ids="card1, card2" />
 
     <include
         android:id="@+id/assessmentCard"
@@ -322,6 +316,6 @@
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cardBarrier" />
+        app:layout_constraintTop_toBottomOf="@id/card2" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

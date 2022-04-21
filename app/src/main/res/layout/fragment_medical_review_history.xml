@@ -37,7 +37,7 @@
                 android:paddingHorizontal="@dimen/_10sdp"
                 android:paddingVertical="@dimen/_10sdp"
                 android:text="@string/medical_review_history"
-                android:textSize="@dimen/_12ssp"
+                android:textSize="@dimen/_16ssp"
                 app:layout_constraintEnd_toEndOf="@id/viewCardBG"
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
                 app:layout_constraintTop_toTopOf="@id/viewCardBG" />

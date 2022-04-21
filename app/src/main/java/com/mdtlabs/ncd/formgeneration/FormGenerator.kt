@@ -679,7 +679,7 @@ class FormGenerator(
                                 val map = resultHashMap[id] as Map<String, Any>?
                                 if (map != null && map.containsKey(DefinedParams.Age)) {
                                     val age = map[DefinedParams.Age] as Double?
-                                    if (age != null && age > DefinedParams.MinimumAge && age < DefinedParams.MaximumAge) {
+                                    if (age != null && age > DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
                                         hideValidationField(serverViewModel)
                                     } else {
                                         isValid = false
@@ -1497,9 +1497,12 @@ class FormGenerator(
                                 ignoreCase = true
                             ) || (inputType != null && (inputType == InputType.TYPE_CLASS_NUMBER ||
                                     inputType == InputType.TYPE_NUMBER_FLAG_DECIMAL))
-                        )
-                            resultHashMap[id] = editTable.toString().toDouble()
-                        else
+                        ) {
+                            val resultValue = editTable.toString().toDoubleOrNull()
+                            resultValue?.let {
+                                resultHashMap[id] = resultValue
+                            }
+                        } else
                             resultHashMap[id] = editTable.toString()
                         setConditionalVisibility(serverViewModel, editTable.toString())
                     }
@@ -1549,7 +1552,12 @@ class FormGenerator(
                 errorVisibility = View.GONE
                 if (nationalId.isNotEmpty())
                     nationalId = if (editText.text!!.length > AppConstants.National_Id_Char_Length)
-                        "$nationalId${editText.text!!.substring(0, AppConstants.National_Id_Char_Length)}"
+                        "$nationalId${
+                            editText.text!!.substring(
+                                0,
+                                AppConstants.National_Id_Char_Length
+                            )
+                        }"
                     else "$nationalId${editText.text.toString()}"
             } else {
                 nationalId = ""

@@ -221,6 +221,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.etNationalIdUserInput.hint = getString(R.string.enter_national_id)
         binding.ivNationalIDConfirm.setOnClickListener(this)
         binding.llAge.etDateOfBirth.setOnClickListener(this)
+        binding.symptomCard.otherSymptom.etUserInput.hint = getString(R.string.type_your_comments)
         attachListeners()
         loadPatientEditView()
     }
@@ -354,11 +355,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
 
             } else {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.please_check_your_inputs),
-                    Toast.LENGTH_SHORT
-                ).show()
             }
         } else {
             if (binding.symptomCard.root.visibility == View.VISIBLE) {
@@ -446,11 +442,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     override fun onFormError() {
         if (!validateAssessmentInput()) {
-            Toast.makeText(
-                requireContext(),
-                getString(R.string.please_check_your_inputs),
-                Toast.LENGTH_SHORT
-            ).show()
+
         }
         if (binding.symptomCard.root.visibility == View.VISIBLE) {
             validateCompliance()
@@ -869,6 +861,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                         if (binding.symptomCard.otherComplianceReason.visibility == View.VISIBLE) {
                             val reason = binding.symptomCard.otherComplianceReason.text
                             if (reason.isNullOrEmpty()) {
+                                isValidData = false
                                 showErrorMessage(
                                     getString(R.string.default_user_input_error),
                                     binding.symptomCard.tvChildErrorMessage

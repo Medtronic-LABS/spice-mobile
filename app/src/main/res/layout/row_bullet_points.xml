@@ -8,23 +8,23 @@
         android:id="@+id/tvBullet"
         style="@style/TextStyle_Regular_16"
         android:layout_width="@dimen/_0dp"
+        android:layout_marginStart="@dimen/_8sdp"
         android:hint="@string/sno_1"
         app:layout_constraintHorizontal_weight="1"
-        android:layout_marginStart="@dimen/_8sdp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tvTitle"/>
+        app:layout_constraintTop_toTopOf="@id/tvTitle" />
 
     <TextView
         android:id="@+id/tvTitle"
         style="@style/TextStyle_Regular_16"
         android:layout_width="0dp"
-        app:layout_constraintHorizontal_weight="1"
-        android:hint="@string/offline_login_message"
         android:layout_marginStart="@dimen/_8sdp"
-        android:layout_marginTop="@dimen/_4sdp"
-        app:layout_constraintTop_toTopOf="parent"
+        android:hint="@string/offline_login_message"
+        android:textColor="@color/black"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/tvBullet"/>
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/tvBullet"
+        app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

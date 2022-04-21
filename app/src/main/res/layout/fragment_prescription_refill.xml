@@ -5,7 +5,9 @@
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/_24sdp"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="@dimen/_12sdp">
+    app:cardCornerRadius="@dimen/_12sdp"
+    app:strokeColor="@color/mild_gray"
+    app:strokeWidth="@dimen/_1sdp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -112,17 +114,17 @@
             android:id="@+id/tvNoRecord"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:text="@string/no_medication_prescribed"
-            android:textSize="@dimen/_20ssp"
-            android:textColor="@color/primary_medium_blue"
-            android:fontFamily="@font/inter_regular"
-            android:padding="@dimen/_8sdp"
-            android:gravity="center"
             android:layout_marginVertical="@dimen/_24sdp"
-            app:layout_constraintTop_toTopOf="parent"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="center"
+            android:padding="@dimen/_8sdp"
+            android:text="@string/no_medication_prescribed"
+            android:textColor="@color/primary_medium_blue"
+            android:textSize="@dimen/_20ssp"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
     </LinearLayout>
 

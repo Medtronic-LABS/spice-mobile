@@ -36,7 +36,7 @@
                 android:paddingHorizontal="@dimen/_10sdp"
                 android:paddingVertical="@dimen/_10sdp"
                 android:text="@string/investigation"
-                android:textSize="@dimen/_12ssp"
+                android:textSize="@dimen/_16ssp"
                 app:layout_constraintEnd_toEndOf="@id/viewCardBG"
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
                 app:layout_constraintTop_toTopOf="@id/viewCardBG" />
@@ -67,7 +67,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:text="@string/date_of_referral"
                     android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_12ssp"
+                    android:textSize="@dimen/_16ssp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -81,7 +81,7 @@
                     android:gravity="center"
                     android:text="@string/separator_colon"
                     android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_12ssp"
+                    android:textSize="@dimen/_16ssp"
                     app:layout_constraintStart_toEndOf="@id/tvDateOfPrescription"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -94,7 +94,7 @@
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:fontFamily="@font/inter_regular"
                     android:gravity="start"
-                    android:textColor="@color/navy_blue"
+                    android:textColor="@color/black"
                     android:textSize="@dimen/_16ssp"
                     app:layout_constraintEnd_toStartOf="@id/llActions"
                     app:layout_constraintStart_toEndOf="@id/tvRowSeparator"
@@ -109,7 +109,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:text="@string/investigations_referred"
                     android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_12ssp"
+                    android:textSize="@dimen/_16ssp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvDate" />
 

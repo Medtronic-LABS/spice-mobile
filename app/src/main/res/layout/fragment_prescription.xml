@@ -36,7 +36,7 @@
                 android:paddingHorizontal="@dimen/_10sdp"
                 android:paddingVertical="@dimen/_10sdp"
                 android:text="@string/prescription"
-                android:textSize="@dimen/_12ssp"
+                android:textSize="@dimen/_16ssp"
                 app:layout_constraintEnd_toEndOf="@id/viewCardBG"
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
                 app:layout_constraintTop_toTopOf="@id/viewCardBG" />
@@ -105,7 +105,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:text="@string/date_of_prescription"
                     android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_12ssp"
+                    android:textSize="@dimen/_16ssp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -114,21 +114,19 @@
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:layout_marginTop="@dimen/_18sdp"
                     android:fontFamily="@font/inter_regular"
                     android:gravity="center"
                     android:text="@string/separator_colon"
                     android:textColor="@color/charcoal_grey"
                     android:textSize="@dimen/_16ssp"
                     app:layout_constraintStart_toEndOf="@id/tvDateOfPrescription"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="@+id/tvDateOfPrescription" />
 
                 <TextView
                     android:id="@+id/tvDate"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:layout_marginTop="@dimen/_16sdp"
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:fontFamily="@font/inter_regular"
                     android:gravity="start"
@@ -136,7 +134,7 @@
                     android:textSize="@dimen/_16ssp"
                     app:layout_constraintEnd_toStartOf="@id/llPresActions"
                     app:layout_constraintStart_toEndOf="@id/tvRowSeparator"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="@+id/tvDateOfPrescription" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvTitle"
@@ -145,9 +143,9 @@
                     android:layout_marginStart="@dimen/_24sdp"
                     android:layout_marginTop="@dimen/_26sdp"
                     android:fontFamily="@font/inter_regular"
-                    android:text="@string/medication_prescribed"
+                    android:text="@string/medication_prescribed_colon"
                     android:textColor="@color/charcoal_grey"
-                    android:textSize="@dimen/_12ssp"
+                    android:textSize="@dimen/_16ssp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvDate" />
 

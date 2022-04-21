@@ -23,6 +23,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clTitleCard"
                 android:layout_width="0dp"
+                android:background="@color/card_background"
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -46,9 +47,10 @@
                     android:id="@+id/ivClose"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:padding="@dimen/_12sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
                     android:contentDescription="@string/close"
-                    android:src="@drawable/close_black"
+                    android:src="@drawable/ic_close_unfilled"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="@id/tvTitle" />
@@ -79,13 +81,13 @@
                     style="@style/MR_Field_Style"
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginStart="@dimen/_5sdp"
-                    android:gravity="center"
+                    android:gravity="start"
                     android:text="@string/prescribed_date"
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/tvDosage"
-                    app:layout_constraintHorizontal_weight="0.2"
+                    app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -115,7 +117,7 @@
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/tvForm"
-                    app:layout_constraintHorizontal_weight="0.05"
+                    app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toEndOf="@+id/tvDosage"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -145,7 +147,7 @@
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/tvPrescribedDays"
-                    app:layout_constraintHorizontal_weight="0.15"
+                    app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toEndOf="@+id/tvForm"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -160,7 +162,7 @@
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/tvInformation"
-                    app:layout_constraintHorizontal_weight="0.2"
+                    app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toEndOf="@+id/tvFrequency"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -169,13 +171,13 @@
                     style="@style/MR_Field_Style"
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginEnd="@dimen/_5sdp"
-                    android:gravity="center"
+                    android:gravity="start"
                     android:text="@string/instruction_to_take"
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_weight="0.2"
+                    app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toEndOf="@+id/tvPrescribedDays"
                     app:layout_constraintTop_toTopOf="parent" />
 

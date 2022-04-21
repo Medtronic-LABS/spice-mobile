@@ -124,6 +124,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
+                    binding.llDiscontinuedMedication.visibility = View.GONE
+                    binding.tvDiscontinuedMedication.text =
+                        getString(R.string.view_discontinued_medication)
                     prescriptionViewModel.getPrescriptionList(
                         false
                     )
@@ -505,9 +508,17 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 if (isValidSuggestion(search)) searchResults.add(search)
             }
         }
-        val searchAdapter =
-            CustomAutoCompleteAdapter(context = this, R.layout.auto_complete_adapter, searchResults)
-        binding.etPrescriptionSearch.setAdapter(searchAdapter)
+        val MedicationSearchAdapter = binding.etPrescriptionSearch.adapter
+        if (MedicationSearchAdapter == null) {
+            val searchAdapter = CustomAutoCompleteAdapter(
+                context = this,
+                R.layout.auto_complete_adapter,
+                searchResults
+            )
+            binding.etPrescriptionSearch.setAdapter(searchAdapter)
+        } else {
+            (MedicationSearchAdapter as CustomAutoCompleteAdapter).updateDataList(searchResults)
+        }
     }
 
     private fun isValidSuggestion(search: String): Boolean {
@@ -534,12 +545,13 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
 
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                    if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length % 2 == 0) {
-                        viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
-                    }
+
                 }
 
                 override fun afterTextChanged(p0: Editable?) {
+                    if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length > 1) {
+                        viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
+                    }
                 }
 
             })

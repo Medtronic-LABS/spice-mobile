@@ -117,7 +117,7 @@
     <string name="national_id_program_id">National ID/Program ID</string>
     <string name="general_min_validation">Entered value should be greater than %1$s</string>
     <string name="general_max_validation">Entered value should be lesser than %1$s</string>
-    <string name="general_min_max_validation">Entered value should be greater than %1$s and should be lesser than %2$s</string>
+    <string name="general_min_max_validation">Entered value should be %1$s to %2$s</string>
     <string name="bio_data">Bio Data</string>
     <string name="age">Age</string>
     <string name="default_user_input_error">Please enter a valid input.</string>
@@ -134,7 +134,7 @@
     <!--    // Screening Form related strings-->
     <string name="screening">Screening</string>
     <string name="bp_check_instructions_line_breaking">Blood Pressure \nMeasurement Instructions</string>
-    <string name="screening_type">Screening Type</string>
+    <string name="screening_type">Department</string>
     <string name="unit_mmol_l">%1$s mmol/L</string>
     <string name="no_assessment_required">No Assessment required</string>
     <string name="phq4_score">PHQ 4 Score</string>
@@ -310,7 +310,7 @@
     <string name="Other">Other</string>
     <string name="other_selected">and Other</string>
     <string name="other_symptom">Other Symptoms</string>
-    <string name="other_hint">Typer other reason for not taking medication</string>
+    <string name="other_hint">Type other reason for not taking medication</string>
     <string name="comma_symbol">,&#160;</string>
     <string name="hypen_symbol">-</string>
     <string name="medical_adherence">Medication Adherence</string>
@@ -382,6 +382,7 @@
 
     <string name="date_of_prescription">Date of Prescription</string>
     <string name="medication_prescribed">Medication Prescribed</string>
+    <string name="medication_prescribed_colon">Medication Prescribed :</string>
     <string name="year_of_diagnosis">Year of Diagnosis</string>
     <string name="other_complication">Other Complication</string>
     <string name="other_medication">Other Medication</string>

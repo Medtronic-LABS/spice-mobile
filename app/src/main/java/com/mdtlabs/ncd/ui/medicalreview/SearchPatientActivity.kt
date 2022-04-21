@@ -123,9 +123,11 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
         patientListViewModel.patientVisitResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
+                    showLoading()
                     binding.pbSearchPatient.visibility = View.VISIBLE
                 }
                 ResourceState.ERROR -> {
+                    hideLoading()
                     binding.pbSearchPatient.visibility = View.GONE
                 }
                 ResourceState.SUCCESS -> {
@@ -133,6 +135,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
                     resourceState.data?.let { patientDetails ->
                         startNewReviewActivity(patientDetails)
                     }
+                    hideLoading()
                 }
             }
         }

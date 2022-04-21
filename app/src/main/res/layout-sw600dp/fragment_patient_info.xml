@@ -14,7 +14,6 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/_10sdp"
-        app:layout_constraintBottom_toBottomOf="@id/card2"
         app:layout_constraintEnd_toStartOf="@id/card2"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent"
@@ -154,8 +153,8 @@
         <androidx.constraintlayout.widget.Group
             android:id="@+id/phqGroup"
             android:layout_width="wrap_content"
-            android:visibility="gone"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             app:constraint_referenced_ids="tvPHQ, tvPHQLbl, tvSeparator4" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -165,7 +164,6 @@
         android:layout_width="@dimen/_0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/_10sdp"
-        app:layout_constraintBottom_toBottomOf="@id/card1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/card1"
@@ -311,12 +309,6 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/cardBarrier"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:barrierDirection="bottom"
-        app:constraint_referenced_ids="card1, card2" />
 
     <include
         android:id="@+id/assessmentCard"
@@ -326,6 +318,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cardBarrier" />
+        app:layout_constraintTop_toBottomOf="@id/card2" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -205,19 +205,19 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical" />
 
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvNoData"
+                        style="@style/MR_NoData_Style"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:text="@string/no_medication_prescribed"
+                        android:textSize="@dimen/_14ssp"
+                        android:visibility="gone" />
+
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvNoData"
-                style="@style/MR_NoData_Style"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:paddingVertical="@dimen/_50sdp"
-                android:text="@string/no_medication_prescribed"
-                android:textSize="@dimen/_14ssp"
-                android:visibility="gone" />
 
 
             <TextView
