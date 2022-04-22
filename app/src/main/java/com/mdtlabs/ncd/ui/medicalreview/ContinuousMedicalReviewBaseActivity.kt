@@ -10,9 +10,11 @@ import androidx.fragment.app.replace
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityContinuousMedicalReviewBaseBinding
+import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.mdtlabs.ncd.ui.medicalreview.fragment.PatientMedicalReviewHistory
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -22,6 +24,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     lateinit var binding: ActivityContinuousMedicalReviewBaseBinding
 
     private val viewModel: PatientDetailViewModel by viewModels()
+    private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by viewModels()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,12 +32,41 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         binding = ActivityContinuousMedicalReviewBaseBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true)
         initializeView()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        medicalReviewBaseViewModel.badgeCountResponse.observe(this){resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        val prescriptionCount : Int = it.prescription_daysCompletedCount ?: 0
+                        binding.ivPBatchCount.text = prescriptionCount.toString()
+                        binding.ivPBatchCount.visibility = if(prescriptionCount > 0) View.VISIBLE else View.GONE
+
+                        val investigationCount : Int = it.nonReviewed_TestCount ?: 0
+                        binding.ivIBatchCount.text = investigationCount.toString()
+                        binding.ivIBatchCount.visibility = if(investigationCount > 0) View.VISIBLE else View.GONE
+                    }
+                }
+            }
+        }
     }
 
     private fun initializeView() {
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
         viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         viewModel.patientId = patientId
+        patientId?.let {
+            medicalReviewBaseViewModel.patientTrackId = it
+        }
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
             putBoolean(PatientInfoFragment.SHOW_TOP_CARD, false)
@@ -105,5 +137,6 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     override fun onResume() {
         super.onResume()
         viewModel.getPatientDetails(false)
+        medicalReviewBaseViewModel.getBadgeCount()
     }
 }

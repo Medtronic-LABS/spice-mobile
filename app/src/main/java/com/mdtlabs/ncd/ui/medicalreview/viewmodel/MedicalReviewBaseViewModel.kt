@@ -9,10 +9,7 @@ import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.CreateContinuousMedicalRequest
-import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
-import com.mdtlabs.ncd.data.model.initialEncounterRequest
-import com.mdtlabs.ncd.data.model.initialEncounterResponse
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.SIGN_SUFFIX
 import com.mdtlabs.ncd.network.resource.Resource
@@ -46,6 +43,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     var ShowContinuousMedicalReview: Boolean = false
     var medicalReViewRequest: MedicalReviewBaseRequest? = null
     val postSignatureSuccessResponse = MutableLiveData<Resource<Map<String, Any>>>()
+    val badgeCountResponse = MutableLiveData<Resource<BadgeResponseModel>>()
     var patientTrackId = ""
 
     fun getComorbidityList() {
@@ -165,6 +163,24 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
             }
         } catch (e: Exception) {
             postSignatureSuccessResponse.postError()
+        }
+    }
+
+    fun getBadgeCount() {
+        viewModelScope.launch(Dispatchers.IO) {
+            badgeCountResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.getBadgeCount(BadgeModel(patientTrackId, SecuredPreference.getSelectedSiteEntity()?.tenantId))
+                if (response.isSuccessful) {
+                    response.body().let { list ->
+                        badgeCountResponse.postSuccess(list)
+                    }
+                } else
+                    badgeCountResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                badgeCountResponse.postError()
+            }
         }
     }
 }

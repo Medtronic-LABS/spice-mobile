@@ -187,4 +187,7 @@ interface ApiService {
     @POST("/patient-labtest-result/details")
     suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("/medical-review/count")
+    suspend fun getBadgeCount(@Body request: BadgeModel): Response<BadgeResponseModel>
+
 }

@@ -42,6 +42,28 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun attachObserver() {
+        viewModel.badgeCountResponse.observe(this){resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        val prescriptionCount : Int = it.prescription_daysCompletedCount ?: 0
+                        binding.ivPBatchCount.text = prescriptionCount.toString()
+                        binding.ivPBatchCount.visibility = if(prescriptionCount > 0) View.VISIBLE else View.GONE
+
+                        val investigationCount : Int = it.nonReviewed_TestCount ?: 0
+                        binding.ivIBatchCount.text = investigationCount.toString()
+                        binding.ivIBatchCount.visibility = if(investigationCount > 0) View.VISIBLE else View.GONE
+                    }
+                }
+            }
+        }
         viewModel.createFirstMedicalReviewResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -179,6 +201,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     override fun onResume() {
         super.onResume()
+        viewModel.getBadgeCount()
         Timber.i("MedicalReviewBaseActivity - onresume")
     }
 

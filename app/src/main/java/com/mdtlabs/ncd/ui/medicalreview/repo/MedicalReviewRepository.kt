@@ -140,4 +140,6 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getTreatmentPlanData() = roomHelper.getTreatmentPlanData()
 
     suspend fun deleteTreatmentPlan() = roomHelper.deleteTreatmentPlan()
+
+    suspend fun getBadgeCount(request: BadgeModel) = apiHelper.getBadgeCount(request)
 }

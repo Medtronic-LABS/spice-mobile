@@ -48,6 +48,22 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/ivLSBadgeCount"
+                android:textStyle="bold"
+                android:visibility="gone"
+                android:textColor="@color/white"
+                android:gravity="center"
+                android:textSize="@dimen/_10ssp"
+                android:padding="@dimen/_4sdp"
+                android:background="@drawable/ic_notification_dot"
+                app:layout_constraintEnd_toEndOf="@id/ivLifestyle"
+                app:layout_constraintStart_toEndOf="@+id/ivLifestyle"
+                app:layout_constraintTop_toTopOf="@id/ivLifestyle"
+                app:layout_constraintBottom_toTopOf="@+id/ivLifestyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvLifestyle"
                     style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
@@ -84,6 +100,22 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/ivIBatchCount"
+                android:visibility="gone"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_10ssp"
+                android:padding="@dimen/_4sdp"
+                android:gravity="center"
+                android:background="@drawable/ic_notification_dot"
+                app:layout_constraintEnd_toEndOf="@id/ivInvestigation"
+                app:layout_constraintStart_toEndOf="@+id/ivInvestigation"
+                app:layout_constraintTop_toTopOf="@id/ivInvestigation"
+                app:layout_constraintBottom_toTopOf="@+id/ivInvestigation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvInvestigation"
                     style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
@@ -119,6 +151,22 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/ivTPBatchCount"
+                android:visibility="gone"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_10ssp"
+                android:padding="@dimen/_4sdp"
+                android:gravity="center"
+                android:background="@drawable/ic_notification_dot"
+                app:layout_constraintEnd_toEndOf="@id/ivTreatmentPlan"
+                app:layout_constraintStart_toEndOf="@+id/ivTreatmentPlan"
+                app:layout_constraintTop_toTopOf="@id/ivTreatmentPlan"
+                app:layout_constraintBottom_toTopOf="@+id/ivTreatmentPlan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvTreatmentPlan"
                     style="@style/TextStyle_Bold_16_PrimaryMediumBlue"
@@ -153,6 +201,22 @@
                     app:layout_constraintBottom_toTopOf="@+id/tvPrescription"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/ivPBatchCount"
+                android:visibility="gone"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_10ssp"
+                android:padding="@dimen/_4sdp"
+                android:gravity="center"
+                android:background="@drawable/ic_notification_dot"
+                app:layout_constraintEnd_toEndOf="@id/ivPrescription"
+                app:layout_constraintStart_toEndOf="@+id/ivPrescription"
+                app:layout_constraintTop_toTopOf="@id/ivPrescription"
+                app:layout_constraintBottom_toTopOf="@+id/ivPrescription"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPrescription"

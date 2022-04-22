@@ -239,4 +239,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getLabTestResultDetails(request)
     }
 
+    override suspend fun getBadgeCount(request: BadgeModel): Response<BadgeResponseModel> {
+        return apiService.getBadgeCount(request)
+    }
+
 }
