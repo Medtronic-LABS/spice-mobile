@@ -104,7 +104,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 visibility = View.GONE
                 checkListSize(false)
             } else {
-                visibility = View.GONE
+                visibility = View.VISIBLE
                 text =
                     if (totPatients > 1) "$totPatients Patients Found" else getString(R.string.one_patient_found)
                 checkListSize(true)
@@ -192,7 +192,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         assessmentViewModel.isMyPatientMedicalReview =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
 
-        val tabletSize = resources.getBoolean(R.bool.isLargeTablet)
+        val tabletSize = resources.getBoolean(R.bool.isLargeTablet) || resources.getBoolean(R.bool.isTablet)
         if (tabletSize) {
             patientListViewModel.spanCount = DefinedParams.span_count_3
         } else {
@@ -233,16 +233,26 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             if (hasPatients) View.GONE else View.VISIBLE
         binding.rvPatientsList.visibility =
             if (hasPatients) View.VISIBLE else View.GONE
+
+        if(hasPatients){
+            binding.rvPatientsList.visibility = View.VISIBLE
+            binding.tvNoPatientsFound.visibility = View.GONE
+            binding.clAdvancedSearch.visibility = View.GONE
+            rotateArrow0f()
+        }else{
+            binding.rvPatientsList.visibility = View.GONE
+            binding.tvNoPatientsFound.visibility = View.VISIBLE
+        }
     }
 
     override fun onClick(v: View?) {
         when (v) {
             binding.llAdvancedSearch -> {
                 if (binding.clAdvancedSearch.visibility == View.GONE) {
-                    binding.etPatientSearch.text?.clear()
-                    binding.btnSearch.isEnabled = false
                     binding.clAdvancedSearch.visibility = View.VISIBLE
                     rotateArrow180f()
+
+                    clearIdSearch()
                 } else {
                     binding.clAdvancedSearch.visibility = View.GONE
                     rotateArrow0f()
@@ -252,23 +262,37 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 hideKeyboard(v)
                 binding.llAdvancedSearch.visibility = View.VISIBLE
                 binding.clAdvancedSearch.visibility = View.GONE
-                binding.etFirstName.text?.clear()
-                binding.etLastName.text?.clear()
-                binding.etMobileNumber.text?.clear()
-                binding.etPatientSearch.isEnabled = true
                 rotateArrow0f()
+
+                clearAdvancedSearch()
             }
             binding.btnSearch -> {
+                if(binding.clAdvancedSearch.visibility == View.VISIBLE)
+                    binding.btnCancel.performClick()
                 patientListViewModel.searchPatientId = binding.etPatientSearch.text.toString()
                 searchPatient(v)
+
+                clearAdvancedSearch()
             }
             binding.btnAdvancedSearch -> {
                 saveInputs()
                 searchPatient(v)
-                binding.clAdvancedSearch.visibility = View.GONE
-                rotateArrow0f()
+
+                clearIdSearch()
             }
         }
+    }
+
+    private fun clearAdvancedSearch() {
+        binding.etFirstName.text?.clear()
+        binding.etLastName.text?.clear()
+        binding.etMobileNumber.text?.clear()
+        binding.etPatientSearch.isEnabled = true
+    }
+
+    private fun clearIdSearch() {
+        binding.etPatientSearch.text?.clear()
+        binding.btnSearch.isEnabled = false
     }
 
     private fun searchPatient(v: View) {

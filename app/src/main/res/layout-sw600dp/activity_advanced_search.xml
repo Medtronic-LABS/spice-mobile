@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,261 +7,269 @@
     tools:context=".ui.AdvancedSearchActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/clHeader"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/search_background"
-        android:paddingHorizontal="@dimen/_15sdp"
-        android:paddingVertical="@dimen/_15sdp"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <androidx.appcompat.widget.AppCompatEditText
-            android:id="@+id/etPatientSearch"
-            style="@style/Form_Input_Style"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/_5sdp"
-            android:background="@drawable/edittext_background"
-            android:drawableStart="@drawable/ic_search_patient"
-            android:drawablePadding="@dimen/_8sdp"
-            android:hint="Enter Patient/National Id"
-            android:imeOptions="actionDone"
-            android:inputType="text"
-            android:maxLines="1"
-            android:padding="@dimen/_12sdp"
-            android:singleLine="true"
-            app:layout_constraintBottom_toBottomOf="@id/btnSearch"
-            app:layout_constraintEnd_toStartOf="@+id/btnSearch"
-            app:layout_constraintHorizontal_weight="7"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/btnSearch" />
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnSearch"
-            style="@style/Button_Style"
-            android:layout_width="0dp"
-            android:layout_marginStart="@dimen/_5sdp"
-            android:background="@drawable/button_selector_cobalt"
-            android:enabled="false"
-            android:text="@string/search"
-            app:layout_constraintBottom_toBottomOf="@id/etPatientSearch"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_weight="3" />
-
-        <LinearLayout
-            android:id="@+id/llAdvancedSearch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingVertical="@dimen/_8sdp"
-            android:orientation="horizontal"
-            android:visibility="visible"
-            app:layout_constraintEnd_toEndOf="@id/etPatientSearch"
-            app:layout_constraintTop_toBottomOf="@id/etPatientSearch">
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvAdvanceSearch"
-                style="@style/TextStyle_Regular_14"
-                android:layout_width="wrap_content"
-                android:text="@string/advanced_search"
-                android:textColor="@color/cobalt_blue" />
-
-            <ImageView
-                android:id="@+id/ivArrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="@dimen/_5sdp"
-                android:contentDescription="@string/advanced_search"
-                android:src="@drawable/ic_arrow_blue" />
-
-        </LinearLayout>
+        android:layout_height="wrap_content">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/clAdvancedSearch"
+            android:id="@+id/clHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@+id/llAdvancedSearch">
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@color/search_background"
+            android:paddingHorizontal="@dimen/_15sdp"
+            app:layout_constraintTop_toTopOf="parent">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvPleaseEnterDetails"
-                android:layout_width="wrap_content"
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/etPatientSearch"
+                style="@style/Form_Input_Style"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:text="@string/please_enter_details"
-                android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_20ssp"
+                android:layout_marginEnd="@dimen/_5sdp"
+                android:background="@drawable/edittext_background"
+                android:drawableStart="@drawable/ic_search_patient"
+                android:drawablePadding="@dimen/_8sdp"
+                android:hint="Enter Patient/National Id"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:maxLines="1"
+                android:padding="@dimen/_12sdp"
+                android:singleLine="true"
+                app:layout_constraintBottom_toBottomOf="@id/btnSearch"
+                app:layout_constraintEnd_toStartOf="@+id/btnSearch"
+                app:layout_constraintHorizontal_weight="7"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="@id/btnSearch" />
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvFirstNameLbl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:text="@string/first_name"
-                android:textColor="@color/table_title"
-                android:textSize="@dimen/_14ssp"
-                app:layout_constraintStart_toStartOf="@id/etFirstName"
-                app:layout_constraintTop_toBottomOf="@+id/tvPleaseEnterDetails" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvLastNameLbl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:text="@string/last_name"
-                android:textColor="@color/table_title"
-                android:textSize="@dimen/_14ssp"
-                app:layout_constraintStart_toStartOf="@id/etLastName"
-                app:layout_constraintTop_toBottomOf="@+id/tvPleaseEnterDetails" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvMobileNumberLbl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:text="@string/mobile_number"
-                android:textColor="@color/table_title"
-                android:textSize="@dimen/_14ssp"
-                app:layout_constraintStart_toStartOf="@+id/etMobileNumber"
-                app:layout_constraintTop_toBottomOf="@+id/tvPleaseEnterDetails" />
-
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/etFirstName"
-                style="@style/Form_Input_Style"
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSearch"
+                style="@style/Button_Style"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:background="@drawable/edittext_background"
-                android:imeOptions="actionDone"
-                android:inputType="text"
-                android:maxLines="1"
-                android:padding="@dimen/_12sdp"
-                android:singleLine="true"
-                app:layout_constraintEnd_toStartOf="@id/etLastName"
-                app:layout_constraintHorizontal_weight="3"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvFirstNameLbl" />
-
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/etLastName"
-                style="@style/Form_Input_Style"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/_15sdp"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:background="@drawable/edittext_background"
-                android:imeOptions="actionDone"
-                android:inputType="text"
-                android:maxLines="1"
-                android:padding="@dimen/_12sdp"
-                android:singleLine="true"
-                app:layout_constraintEnd_toStartOf="@id/etMobileNumber"
-                app:layout_constraintHorizontal_weight="3"
-                app:layout_constraintStart_toEndOf="@id/etFirstName"
-                app:layout_constraintTop_toBottomOf="@id/tvLastNameLbl" />
-
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/etMobileNumber"
-                style="@style/Form_Input_Style"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_5sdp"
-                android:background="@drawable/edittext_background"
-                android:imeOptions="actionDone"
-                android:inputType="text"
-                android:maxLines="1"
-                android:padding="@dimen/_12sdp"
-                android:singleLine="true"
-                app:layout_constraintEnd_toStartOf="@id/clActions"
-                app:layout_constraintHorizontal_weight="3"
-                app:layout_constraintStart_toEndOf="@id/etLastName"
-                app:layout_constraintTop_toBottomOf="@id/tvMobileNumberLbl" />
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/clActions"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/_15sdp"
-                android:paddingVertical="@dimen/_10sdp"
-                app:layout_constraintBottom_toBottomOf="@+id/etMobileNumber"
+                android:layout_marginStart="@dimen/_5sdp"
+                android:background="@drawable/button_selector_cobalt"
+                android:enabled="false"
+                android:text="@string/search"
+                app:layout_constraintBottom_toBottomOf="@id/etPatientSearch"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/etMobileNumber"
-                app:layout_constraintTop_toTopOf="@id/etMobileNumber">
+                app:layout_constraintHorizontal_weight="3" />
 
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnCancel"
-                    style="@style/Button_Style_Border"
+            <LinearLayout
+                android:id="@+id/llAdvancedSearch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="@dimen/_15sdp"
+                android:paddingBottom="@dimen/_5sdp"
+                android:orientation="horizontal"
+                android:visibility="visible"
+                app:layout_constraintEnd_toEndOf="@id/etPatientSearch"
+                app:layout_constraintTop_toBottomOf="@id/etPatientSearch">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvAdvanceSearch"
+                    style="@style/TextStyle_Regular_14"
+                    android:layout_width="wrap_content"
+                    android:text="@string/advanced_search"
+                    android:textColor="@color/cobalt_blue" />
+
+                <ImageView
+                    android:id="@+id/ivArrow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/_5sdp"
-                    android:text="@string/cancel"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/btnAdvancedSearch"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:contentDescription="@string/advanced_search"
+                    android:src="@drawable/ic_arrow_blue" />
+
+            </LinearLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/clAdvancedSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@+id/llAdvancedSearch">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvPleaseEnterDetails"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/please_enter_details"
+                    android:textColor="@color/navy_blue"
+                    android:textSize="@dimen/_20ssp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnAdvancedSearch"
-                    style="@style/Button_Style"
-                    android:background="@drawable/button_selector_cobalt"
-                    android:enabled="false"
-                    android:paddingHorizontal="@dimen/_30sdp"
-                    android:text="@string/search"
-                    app:layout_constraintBottom_toBottomOf="parent"
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvFirstNameLbl"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:text="@string/first_name"
+                    android:textColor="@color/table_title"
+                    android:textSize="@dimen/_14ssp"
+                    app:layout_constraintStart_toStartOf="@id/etFirstName"
+                    app:layout_constraintTop_toBottomOf="@+id/tvPleaseEnterDetails" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvLastNameLbl"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:text="@string/last_name"
+                    android:textColor="@color/table_title"
+                    android:textSize="@dimen/_14ssp"
+                    app:layout_constraintStart_toStartOf="@id/etLastName"
+                    app:layout_constraintTop_toBottomOf="@+id/tvPleaseEnterDetails" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvMobileNumberLbl"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:text="@string/mobile_number"
+                    android:textColor="@color/table_title"
+                    android:textSize="@dimen/_14ssp"
+                    app:layout_constraintStart_toStartOf="@+id/etMobileNumber"
+                    app:layout_constraintTop_toBottomOf="@+id/tvPleaseEnterDetails" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etFirstName"
+                    style="@style/Form_Input_Style"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:background="@drawable/edittext_background"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:padding="@dimen/_12sdp"
+                    android:singleLine="true"
+                    app:layout_constraintEnd_toStartOf="@id/etLastName"
+                    app:layout_constraintHorizontal_weight="3"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/tvFirstNameLbl" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etLastName"
+                    style="@style/Form_Input_Style"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:background="@drawable/edittext_background"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:padding="@dimen/_12sdp"
+                    android:singleLine="true"
+                    app:layout_constraintEnd_toStartOf="@id/etMobileNumber"
+                    app:layout_constraintHorizontal_weight="3"
+                    app:layout_constraintStart_toEndOf="@id/etFirstName"
+                    app:layout_constraintTop_toBottomOf="@id/tvLastNameLbl" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etMobileNumber"
+                    style="@style/Form_Input_Style"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:background="@drawable/edittext_background"
+                    android:imeOptions="actionDone"
+                    android:inputType="phone"
+                    android:maxLines="1"
+                    android:padding="@dimen/_12sdp"
+                    android:singleLine="true"
+                    android:digits="0123456789"
+                    app:layout_constraintEnd_toStartOf="@id/clActions"
+                    app:layout_constraintHorizontal_weight="3"
+                    app:layout_constraintStart_toEndOf="@id/etLastName"
+                    app:layout_constraintTop_toBottomOf="@id/tvMobileNumberLbl" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/clActions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/_15sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    app:layout_constraintBottom_toBottomOf="@+id/etMobileNumber"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/btnCancel"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintStart_toEndOf="@+id/etMobileNumber"
+                    app:layout_constraintTop_toTopOf="@id/etMobileNumber">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnCancel"
+                        style="@style/Button_Style_Border"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:text="@string/cancel"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/btnAdvancedSearch"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnAdvancedSearch"
+                        style="@style/Button_Style"
+                        android:background="@drawable/button_selector_cobalt"
+                        android:enabled="false"
+                        android:paddingHorizontal="@dimen/_30sdp"
+                        android:text="@string/search"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/btnCancel"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <View
+            android:id="@+id/view"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:background="@color/graph_limit_linecolor"
+            app:layout_constraintTop_toBottomOf="@+id/clHeader" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvPatientCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:padding="@dimen/_5sdp"
+            android:textColor="@color/navy_blue"
+            android:textSize="@dimen/_18ssp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/view"
+            tools:text="20 Patients Found" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPatientsList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvPatientCount" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvNoPatientsFound"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingVertical="@dimen/_100sdp"
+            android:text="@string/screening_after_search"
+            android:textColor="@color/medium_risk_color"
+            android:textSize="@dimen/_16ssp"
+            android:visibility="gone"
+            android:paddingHorizontal="@dimen/_15sdp"
+            android:gravity="center"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvPatientCount" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <View
-        android:id="@+id/view"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:background="@color/graph_limit_linecolor"
-        app:layout_constraintTop_toBottomOf="@+id/clHeader" />
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tvPatientCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_10sdp"
-        android:padding="@dimen/_5sdp"
-        android:textColor="@color/navy_blue"
-        android:textSize="@dimen/_20ssp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/view"
-        tools:text="20 Patients Found" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvPatientsList"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvPatientCount" />
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tvNoPatientsFound"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/screening_after_search"
-        android:textColor="@color/medium_risk_color"
-        android:textSize="@dimen/_16ssp"
-        android:visibility="gone"
-        android:paddingHorizontal="@dimen/_15sdp"
-        android:gravity="center"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvPatientCount" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>
