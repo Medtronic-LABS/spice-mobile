@@ -2,16 +2,16 @@ package com.mdtlabs.ncd.ui
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.mdtlabs.ncd.data.model.AdvancedSearchModel
-import com.mdtlabs.ncd.data.model.SearchPatientModel
-import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.network.ApiHelper
 
 private const val PAGE_INDEX = 0
+const val LIST_LIMIT = 10
 
 class PatientSearchDataSource(
     private val apiHelper: ApiHelper,
     private val searchPatientId: String,
+    private val model: AdvancedSearchModel,
     private val advancedSearchListener: AdvancedSearchListener
 ) :
     PagingSource<Int, SearchResponse>() {
@@ -28,8 +28,33 @@ class PatientSearchDataSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SearchResponse> {
         val pageIndex = params.key ?: PAGE_INDEX
         return try {
-            val response =
-                apiHelper.searchPatientById(
+            val response : PatientListRespModel
+            if (searchPatientId.isEmpty()) {
+                response = if (model.sort == null)
+                    apiHelper.advancedSearchCountry(
+                        PatientListReqModel(
+                            loadedCount,
+                            LIST_LIMIT,
+                            model.tenant_id,
+                            model.first_name,
+                            model.last_name,
+                            model.phone_number
+                        )
+                    )
+                else
+                    apiHelper.advancedSearchSite(
+                        PatientListReqModel(
+                            loadedCount,
+                            LIST_LIMIT,
+                            model.tenant_id,
+                            model.first_name,
+                            model.last_name,
+                            model.phone_number
+//                            model.sort
+                        )
+                    )
+            } else {
+                response = apiHelper.searchPatientById(
                     SearchPatientModel(
                         loadedCount,
                         LIST_LIMIT,
@@ -37,6 +62,7 @@ class PatientSearchDataSource(
                         true
                     )
                 )
+            }
             if (loadedCount == 0)
                 advancedSearchListener.advancedPatientsCount(response.total.toString())
             loadedCount += response.data.size

@@ -51,7 +51,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         initializeViews()
         attachListeners()
-        viewModel.getPatientDetails()
+        viewModel.getPatientDetails(false)
         if (viewModel.topCardShow) {
             showAssessmentCard()
         } else {

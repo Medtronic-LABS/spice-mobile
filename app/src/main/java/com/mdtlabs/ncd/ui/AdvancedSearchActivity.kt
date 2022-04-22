@@ -7,10 +7,10 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.LoadState
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.common.IntentConstants
@@ -21,12 +21,15 @@ import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivityAdvancedSearchBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.assessment.AssessmentHolderActivity
 import com.mdtlabs.ncd.ui.assessment.AssessmentViewModel
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.PatientListViewModel
 import com.mdtlabs.ncd.ui.medicalreview.ContinuousMedicalReviewBaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.MedicalReviewBaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.PatientSelectionListener
 import com.mdtlabs.ncd.ui.medicalreview.adapter.PatientsListAdapter
+import com.mdtlabs.ncd.ui.medicalreview.pharamcist.PrescriptionRefillActivity
+import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -52,7 +55,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         initView()
         setListeners()
         setPatientListAdapter()
-        if (assessmentViewModel.isMyPatientMedicalReview) {
+        if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
             fetchPatientsList()
         }
         setObserver()
@@ -66,6 +69,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         )
         patientListViewModel.last_review_date =
             intent.getStringExtra(IntentConstants.IntentLastReviewDate) ?: ""
+        patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
     }
 
     private fun setObserver() {
@@ -96,14 +100,53 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     private fun updatePatientsCount(count: String) {
         binding.tvPatientCount.apply {
             val totPatients = count.toInt()
-            val helpTxt =
-                if (totPatients == 0) "No Patients Found" else if (totPatients > 1) "$totPatients Patients Found" else "1 Patient Found"
-            text = helpTxt
+            if (totPatients == 0) {
+                visibility = View.GONE
+                checkListSize(false)
+            } else {
+                visibility = View.GONE
+                text =
+                    if (totPatients > 1) "$totPatients Patients Found" else getString(R.string.one_patient_found)
+                checkListSize(true)
+            }
         }
     }
 
     override fun onSelectedPatient(item: SearchResponse) {
-        createPatientVisit(item.is_initial_review, item._id)
+        when (patientListViewModel.origin) {
+            DefinedParams.Enrolment -> {
+                if (item.patient_status.equals(DefinedParams.ENROLLED, true)) {
+                    val programId = item.program_id ?: ""
+                    val errorMsg: String = if (programId.isNotEmpty())
+                        getString(R.string.patient_already_enrolled_with_program_id) + item.program_id
+                    else
+                        getString(R.string.patient_already_enrolled)
+                    val builder = AlertDialog.Builder(this)
+                    builder.setTitle(null)
+                    builder.setMessage(errorMsg)
+                    builder.setPositiveButton(getString(R.string.ok)) { dialog, _ ->
+                        dialog.dismiss()
+                    }
+                    builder.show()
+                } else {
+                    val intent = Intent(this, TermsAndConditionActivity::class.java)
+                    intent.putExtra(IntentConstants.IntentEnrollment, true)
+                    intent.putExtra(DefinedParams.Patient_Id, item._id)
+                    startActivity(intent)
+                }
+            }
+            DefinedParams.Assessment -> {
+                val intent = Intent(this, AssessmentHolderActivity::class.java)
+                intent.putExtra(DefinedParams.Patient_Id, item._id)
+                startActivity(intent)
+            }
+            DefinedParams.MedicalReview -> {
+                createPatientVisit(item.is_initial_review, item._id)
+            }
+            DefinedParams.Refill -> {
+                createPatientVisit(item.is_initial_review, item._id)
+            }
+        }
     }
 
     private fun createPatientVisit(isInitialReview: Boolean, id: String?) {
@@ -118,8 +161,13 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
     }
 
-    open fun startNewReviewActivity(details: PatientDetails) {
-        if (details.isInitialReview) {
+    private fun startNewReviewActivity(details: PatientDetails) {
+        if(patientListViewModel.origin == DefinedParams.Refill){
+            val intent = Intent(this, PrescriptionRefillActivity::class.java)
+            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+            startActivity(intent)
+        }else if (details.isInitialReview) {
             val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
@@ -162,9 +210,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         binding.etFirstName.addTextChangedListener(advancedSearchListener)
         binding.etLastName.addTextChangedListener(advancedSearchListener)
         binding.etMobileNumber.addTextChangedListener(advancedSearchListener)
-
-        binding.etMobileNumber.addTextChangedListener(advancedSearchListener)
-        binding.etMobileNumber.addTextChangedListener(advancedSearchListener)
     }
 
     private fun setPatientListAdapter() {
@@ -181,26 +226,13 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             else
                 hideLoading()
         }
-        patientsListAdapter.registerAdapterDataObserver(adapterListener)
     }
 
-    private val adapterListener = object : RecyclerView.AdapterDataObserver() {
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
-            super.onItemRangeInserted(positionStart, itemCount)
-            checkListSize()
-        }
-
-        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) {
-            super.onItemRangeRemoved(positionStart, itemCount)
-            checkListSize()
-        }
-    }
-
-    private fun checkListSize() {
+    private fun checkListSize(hasPatients: Boolean) {
         binding.tvNoPatientsFound.visibility =
-            if (patientsListAdapter.itemCount > 0) View.GONE else View.VISIBLE
+            if (hasPatients) View.GONE else View.VISIBLE
         binding.rvPatientsList.visibility =
-            if (patientsListAdapter.itemCount > 0) View.VISIBLE else View.GONE
+            if (hasPatients) View.VISIBLE else View.GONE
     }
 
     override fun onClick(v: View?) {
@@ -227,24 +259,35 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 rotateArrow0f()
             }
             binding.btnSearch -> {
-                hideKeyboard(v)
-                patientsListAdapter.refresh()
-                lifecycleScope.launch {
-                    patientListViewModel.patientSearch.collectLatest { pagedData ->
-                        patientsListAdapter.submitData(pagedData)
-                    }
-                }
+                patientListViewModel.searchPatientId = binding.etPatientSearch.text.toString()
+                searchPatient(v)
             }
             binding.btnAdvancedSearch -> {
-                hideKeyboard(v)
-                patientsListAdapter.refresh()
-                lifecycleScope.launch {
-                    patientListViewModel.advancedSearch.collectLatest { pagedData ->
-                        patientsListAdapter.submitData(pagedData)
-                    }
-                }
+                saveInputs()
+                searchPatient(v)
                 binding.clAdvancedSearch.visibility = View.GONE
                 rotateArrow0f()
+            }
+        }
+    }
+
+    private fun searchPatient(v: View) {
+        hideKeyboard(v)
+        patientsListAdapter.refresh()
+        lifecycleScope.launch {
+            patientListViewModel.patientSearch.collectLatest { pagedData ->
+                patientsListAdapter.submitData(pagedData)
+            }
+        }
+    }
+
+    private fun saveInputs() {
+        patientListViewModel.apply {
+            binding.let {
+                searchPatientId = ""
+                firstName = it.etFirstName.text.toString()
+                lastName = it.etLastName.text.toString()
+                mobileNumber = it.etMobileNumber.text.toString()
             }
         }
     }
@@ -264,11 +307,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            binding.btnSearch.isEnabled = s?.count() ?: 0 > 0
-            patientListViewModel.searchPatientId = s.toString()
         }
 
         override fun afterTextChanged(s: Editable?) {
+            binding.btnSearch.isEnabled = s?.count() ?: 0 > 0
         }
     }
 
@@ -277,17 +319,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            patientListViewModel.apply {
-                binding.let {
-                    firstName = it.etFirstName.text.toString()
-                    lastName = it.etLastName.text.toString()
-                    mobileNumber = it.etMobileNumber.text.toString()
-                }
-            }
-            enableAdvanceSearch()
         }
 
         override fun afterTextChanged(s: Editable?) {
+            enableAdvanceSearch()
         }
     }
 

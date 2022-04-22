@@ -50,9 +50,10 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     var isMentalHealthEdit = MutableLiveData<Boolean>()
     var mentalHealthDetails = MutableLiveData<Resource<HashMap<String, Any>>>()
 
-    fun getPatientDetails() {
+    fun getPatientDetails(is_assessment_data_required: Boolean) {
         patientId?.let {
-            val request = PatientDetailsModel(it)
+            val request =
+                PatientDetailsModel(it, is_assessment_data_required = is_assessment_data_required)
             viewModelScope.launch(Dispatchers.IO) {
                 patientDetailsResponse.postLoading()
                 try {

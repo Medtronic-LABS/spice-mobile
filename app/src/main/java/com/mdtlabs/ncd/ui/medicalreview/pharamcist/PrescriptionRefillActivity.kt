@@ -126,7 +126,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         replaceFragmentInId<PrescriptionRefillFragment>(binding.prescriptionRefillFragment.id)
         binding.btnDone.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
-        patientViewModel.getPatientDetails()
+        patientViewModel.getPatientDetails(false)
     }
 
 

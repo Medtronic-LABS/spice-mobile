@@ -14,6 +14,7 @@ import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.MedicalReviewBaseRequest
 import com.mdtlabs.ncd.data.model.PatientDetails
+import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.databinding.ActivitySearchPatientBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -141,7 +142,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
         }
     }
 
-    private fun searchPatientResp(resourceData: Resource<SearchResponse>?) {
+    private fun searchPatientResp(resourceData: Resource<PatientDetailsModel>?) {
         resourceData?.data?.let { searchResponse ->
             if (searchResponse.message.isNullOrEmpty()) {
                 with(binding.includePatientItem) {
@@ -164,7 +165,6 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
                 showSearchPatientList(null)
             }
             binding.includePatientItem.cardPatient.setOnClickListener {
-                createPatientVisit(searchResponse.is_initial_review, searchResponse._id)
             }
         }
     }

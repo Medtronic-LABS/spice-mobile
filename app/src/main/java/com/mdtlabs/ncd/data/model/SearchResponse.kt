@@ -24,5 +24,6 @@ data class SearchResponse(
     val assessment_required: Boolean? = true,
     val patient_track_id: String? = null,
     val is_confirm_diagnosis: Boolean? = false,
-    val is_initial_review: Boolean = false
+    val is_initial_review: Boolean = false,
+    val patient_status: String? = null
 )

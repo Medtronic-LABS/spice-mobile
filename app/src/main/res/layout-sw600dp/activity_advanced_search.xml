@@ -52,7 +52,7 @@
             android:id="@+id/llAdvancedSearch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_10sdp"
+            android:paddingVertical="@dimen/_8sdp"
             android:orientation="horizontal"
             android:visibility="visible"
             app:layout_constraintEnd_toEndOf="@id/etPatientSearch"
@@ -185,10 +185,10 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/_15sdp"
                 android:paddingVertical="@dimen/_10sdp"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintBottom_toBottomOf="@+id/etMobileNumber"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/etMobileNumber"
-                app:layout_constraintTop_toBottomOf="@id/tvMobileNumberLbl">
+                app:layout_constraintTop_toTopOf="@id/etMobileNumber">
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnCancel"
@@ -253,10 +253,12 @@
         android:id="@+id/tvNoPatientsFound"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/no_patient_found"
-        android:textColor="@color/TextColor1"
+        android:text="@string/screening_after_search"
+        android:textColor="@color/medium_risk_color"
         android:textSize="@dimen/_16ssp"
         android:visibility="gone"
+        android:paddingHorizontal="@dimen/_15sdp"
+        android:gravity="center"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

@@ -137,7 +137,7 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
                             viewModel.getPatientMedicalReviewSummary(it)
                         }
                     } else {
-                        viewModel.getPatientDetails()
+                        viewModel.getPatientDetails(false)
                     }
                     viewModel.confirmDiagnosisRequest.value = Resource(ResourceState.ERROR)
                 }

@@ -29,6 +29,8 @@ object DefinedParams {
     const val Screening = "screening"
     const val Enrolment = "enrollment"
     const val Assessment = "assessment"
+    const val MedicalReview = "MR"
+    const val Refill = "Refill"
 
     // Risk Calculation factors
     const val Height = "height"
@@ -236,6 +238,9 @@ object DefinedParams {
     const val TYPE_REFILL = "REFILL"
     const val DESCRIPTION = "description"
     const val PRESCRIPTION = "PRESCRIPTION"
+
+    const val Origin = "Origin"
+    const val ENROLLED = "ENROLLED"
     const val Patient_LabTest_Results = "patient_labtest_results"
     const val Patient_LabTest_Id = "patient_labtest_id"
     const val Tested_On = "tested_on"

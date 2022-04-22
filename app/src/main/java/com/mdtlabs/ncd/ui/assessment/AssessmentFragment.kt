@@ -26,9 +26,10 @@ import com.mdtlabs.ncd.appextensions.textSizeSsp
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.common.ViewUtil
+import com.mdtlabs.ncd.custom.GeneralErrorDialog
 import com.mdtlabs.ncd.custom.GeneralInfoDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.data.ui.SymptomModel
 import com.mdtlabs.ncd.databinding.FragmentAssessmentBinding
 import com.mdtlabs.ncd.db.tables.MedicalComplianceEntity
@@ -43,6 +44,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import java.text.DecimalFormat
 import javax.inject.Inject
@@ -54,6 +56,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     lateinit var binding: FragmentAssessmentBinding
 
     private val viewModel: AssessmentViewModel by activityViewModels()
+    private val patientDetailViewModel: PatientDetailViewModel by activityViewModels()
 
     private lateinit var formGenerator: FormGenerator
 
@@ -451,6 +454,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun attachObserver() {
+        fetchPatientDetails()
         viewModel.nationalId.observe(viewLifecycleOwner) { nationalID ->
             handleConfirmAction(nationalID)
         }
@@ -526,6 +530,39 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
             }
         }
+        patientDetailViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceData ->
+            when (resourceData.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    val error = resourceData?.message ?: getString(R.string.error)
+                    error.let { errMessage ->
+                        val generalErrorDialog =
+                            GeneralErrorDialog.newInstance(errMessage,
+                                {
+                                    if (it)
+                                        fetchPatientDetails()
+                                    else
+                                        activity?.onBackPressed()
+                                }, requireContext(), true, getString(R.string.retry))
+                        generalErrorDialog.show(childFragmentManager, GeneralErrorDialog.TAG)
+                    }
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    autoPopulateDetails(data = resourceData.data)
+                }
+            }
+        }
+    }
+
+    private fun fetchPatientDetails() {
+        patientDetailViewModel.patientId?.let {
+            if(it.isNotEmpty())
+                patientDetailViewModel.getPatientDetails(false)
+        }
     }
 
     private fun loadFormDataToScreen(data: FormResponseRootModel?, visibility: Int) {
@@ -595,7 +632,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun autoPopulateDetails(
-        data: SearchResponse? = null,
+        data: PatientDetailsModel? = null,
     ) {
         data?.message?.let {
             hidePatientInfoCard()
@@ -627,11 +664,17 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
     }
 
-    private fun showPatientInfoCard(screeningDetailsModel: SearchResponse) {
+    private fun showPatientInfoCard(screeningDetailsModel: PatientDetailsModel) {
         val df = DecimalFormat("###.#")
         viewModel.bioDataMap = HashMap()
         binding.llPatientInfo.visibility = View.VISIBLE
         binding.llPatientEdit.visibility = View.GONE
+
+        binding.nationalId.tvKey.text = getString(R.string.national_id_medical_review)
+        screeningDetailsModel.national_id?.let {
+            binding.nationalId.tvValue.text = it
+            viewModel.bioDataMap!![DefinedParams.National_Id] = it
+        }
 
         binding.patientName.tvKey.text = getString(R.string.name)
         var name = ""

@@ -112,9 +112,8 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 map[DefinedParams.patient_track_id] = patientDetails._id
                 CommonUtils.calculateBMI(map)
                 CommonUtils.calculateAverageBloodPressure(this, map)
-                map[DefinedParams.Is_Regular_Smoker] = DefinedParams.No
-                if (patientDetails.is_regular_smoker) {
-                    map[DefinedParams.Is_Regular_Smoker] = DefinedParams.Yes
+                patientDetails.is_regular_smoker?.let {
+                    map[DefinedParams.Is_Regular_Smoker] = it
                 }
                 // For CVD risk calculation.
                 val dobDetails = HashMap<String, Any>()

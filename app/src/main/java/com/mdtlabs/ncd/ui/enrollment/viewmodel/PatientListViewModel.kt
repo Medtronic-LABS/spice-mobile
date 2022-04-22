@@ -19,7 +19,6 @@ import com.mdtlabs.ncd.data.model.PatientListReqModel
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.network.resource.Resource
-import com.mdtlabs.ncd.ui.AdvancedSearchDataSource
 import com.mdtlabs.ncd.ui.AdvancedSearchListener
 import com.mdtlabs.ncd.ui.PatientSearchDataSource
 import com.mdtlabs.ncd.ui.medicalreview.GetPatientsCount
@@ -50,6 +49,8 @@ class PatientListViewModel @Inject constructor(
     var cvd_risk_score = -1
     var last_review_date = ""
 
+    var origin = ""
+
     val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
         PatientListDataSource(apiHelper, this)
     }).flow.cachedIn(viewModelScope)
@@ -58,10 +59,9 @@ class PatientListViewModel @Inject constructor(
         totalPatientCount.postValue(count)
     }
 
-    val advancedSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        AdvancedSearchDataSource(
-            apiHelper,
-            AdvancedSearchModel(
+    val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
+        PatientSearchDataSource(
+            apiHelper, searchPatientId, AdvancedSearchModel(
                 SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",
                 firstName,
                 lastName,
@@ -72,10 +72,6 @@ class PatientListViewModel @Inject constructor(
                 )
             ), this
         )
-    }).flow.cachedIn(viewModelScope)
-
-    val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        PatientSearchDataSource(apiHelper, searchPatientId, this)
     }).flow.cachedIn(viewModelScope)
 
     fun createPatientVisit(

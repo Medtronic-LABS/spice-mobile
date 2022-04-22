@@ -24,12 +24,14 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import timber.log.Timber
 
 class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     private lateinit var binding: FragmentEnrollmentFormBinding
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
+    private val patientDetailsViewModel: PatientDetailViewModel by activityViewModels()
     private lateinit var formGenerator: FormGenerator
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,11 +84,43 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.initialPopulateView(it)
+                        patientDetailsViewModel.patientId?.let { patientId ->
+                            if (patientId.isNotEmpty()) {
+                                patientDetailsViewModel.getPatientDetails(true)
+                            }
+                        }
                     }
                 }
             }
         }
-
+        patientDetailsViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { responseData ->
+                        viewModel.assessment_required = responseData.assessment_required ?: true
+                        viewModel.patient_track_id = responseData.patient_track_id
+                    }
+                    formGenerator.onValidationCompleted(
+                        screeningDetails = resourceState.data,
+                        isAssessmentRequired = viewModel.assessment_required
+                    )
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState.message?.let {
+                        Toast.makeText(
+                            requireContext(),
+                            it,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
         viewModel.screeningDetailsLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -94,7 +128,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    resourceState.message?.let{
+                    resourceState.message?.let {
                         Toast.makeText(
                             requireContext(),
                             it,
@@ -108,7 +142,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                         viewModel.assessment_required = responseData.assessment_required ?: true
                         viewModel.patient_track_id = responseData.patient_track_id
                     }
-                    formGenerator.onValidationCompleted(screeningDetails = resourceState.data, isAssessmentRequired = viewModel.assessment_required)
+                    //formGenerator.onValidationCompleted(screeningDetails = resourceState.data, isAssessmentRequired = viewModel.assessment_required)
                 }
             }
         }
@@ -154,7 +188,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
             }
         }
 
-        viewModel.programListResponse.observe(viewLifecycleOwner){ resourceState ->
+        viewModel.programListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -207,7 +241,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 hideLoading()
                 (activity as EnrollmentFormBuilderActivity).replaceFragmentInId<EnrollmentAssessmentFragment>()
             } else
-                viewModel.enrollPatient(requireContext(),it)
+                viewModel.enrollPatient(requireContext(), it)
         }
     }
 
@@ -232,7 +266,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
         if (localDataCache is String) {
-            viewModel.loadDataCacheByType(id, localDataCache,selectedParent)
+            viewModel.loadDataCacheByType(id, localDataCache, selectedParent)
         }
     }
 

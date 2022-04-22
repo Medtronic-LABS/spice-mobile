@@ -45,6 +45,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
     var groupedEnrollmentHashMap = HashMap<String, Any>()
     var patient_track_id: String? = null
+    var patientNationalId: String = ""
     var assessment_required: Boolean = true
     var list = ArrayList<RiskClassificationModel>()
     var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()

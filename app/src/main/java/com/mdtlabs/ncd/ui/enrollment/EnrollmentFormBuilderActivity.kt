@@ -7,9 +7,11 @@ import androidx.fragment.app.*
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityEnrollmentFormBuilderBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.mdtlabs.ncd.ui.landing.LandingActivity
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -17,6 +19,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
 
     lateinit var binding: ActivityEnrollmentFormBuilderBinding
     private val viewModel: EnrollmentFormBuilderViewModel by viewModels()
+    private val patientDetailsViewModel: PatientDetailViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,6 +45,11 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
                 add<EnrollmentFormFragment>(binding.fragmentContainerView.id)
             }
         }
+        getIntentValues()
+    }
+
+    private fun getIntentValues() {
+        patientDetailsViewModel.patientId = intent.getStringExtra(DefinedParams.Patient_Id) ?: ""
     }
 
     inline fun <reified fragment : Fragment> replaceFragmentInId(id: Int? = null) {

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Point
 import android.text.*
+import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.LayoutInflater
 import android.view.View
@@ -40,7 +41,7 @@ import com.mdtlabs.ncd.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.mdtlabs.ncd.common.ViewUtil.showDatePicker
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
-import com.mdtlabs.ncd.data.model.SearchResponse
+import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.data.ui.BPModel
 import com.mdtlabs.ncd.data.ui.MentalHealthOption
 import com.mdtlabs.ncd.databinding.*
@@ -100,6 +101,11 @@ class FormGenerator(
 
     private val innerEntrySuffix = "innerEntryView"
 
+    private val diastolicSuffix = "DiastolicSuffix"
+    private val systolicSuffix = "SystolicSuffix"
+    private val pulseSuffix = "PulseSuffix"
+
+
     private val resultHashMap = HashMap<String, Any>()
 
     private var serverData: List<FormLayout>? = null
@@ -110,7 +116,7 @@ class FormGenerator(
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
     private var focusNeeded: View? = null
-    private var mentalHealthQuestions : ArrayList<MentalHealthOption>? = null
+    private var mentalHealthQuestions: ArrayList<MentalHealthOption>? = null
 
     private var selectedIndex: Int? = null
 
@@ -120,7 +126,7 @@ class FormGenerator(
     ) {
         this.serverData = serverData
         this.mentalHealthEditList = mentalHealthEditList?.let {
-             ArrayList(mentalHealthEditList)
+            ArrayList(mentalHealthEditList)
         }
         parentLayout.removeAllViews()
         serverData.forEach { serverViewModel ->
@@ -377,6 +383,15 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvInstructionBloodPressure.tag = id + titleSuffix
+            "${0}-${diastolicSuffix}".also { binding.etDiastolicOne.tag = it }
+            "${0}-${systolicSuffix}".also { binding.etSystolicOne.tag = it }
+            "${0}-${pulseSuffix}".also { binding.etPulseOne.tag = it }
+            "${1}-${diastolicSuffix}".also { binding.etDiastolicTwo.tag = it }
+            "${1}-${systolicSuffix}".also { binding.etSystolicTwo.tag = it }
+            "${1}-${pulseSuffix}".also { binding.etPulseTwo.tag = it }
+            "${2}-${diastolicSuffix}".also { binding.etDiastolicThree.tag = it }
+            "${2}-${systolicSuffix}".also { binding.etSystolicThree.tag = it }
+            "${2}-${pulseSuffix}".also { binding.etPulseThree.tag = it }
             binding.tvSnoReadingTwo.isEnabled = false
             binding.etSystolicTwo.isEnabled = false
             binding.etDiastolicTwo.isEnabled = false
@@ -1389,8 +1404,8 @@ class FormGenerator(
 
             if (isNeedAction) {
                 when (id) {
-                    /*DefinedParams.National_Id -> {
-                        binding.tvNationalIdAction.visibility = View.VISIBLE
+                    DefinedParams.National_Id -> {
+                        //binding.tvNationalIdAction.visibility = View.VISIBLE
                         val clickableSpan = object : ClickableSpan() {
                             override fun onClick(mView: View) {
                                 generateNationalId()
@@ -1403,8 +1418,8 @@ class FormGenerator(
                         }
                         binding.tvNationalIdAction.text = getSpannableString(clickableSpan)
                         binding.tvNationalIdAction.movementMethod = LinkMovementMethod.getInstance()
-                    }*/
-                    DefinedParams.National_Id -> {
+                    }
+                    else -> {
                         binding.ivConfirm.visibility = View.VISIBLE
                         binding.ivConfirm.setOnClickListener { _ ->
                             binding.etUserInput.text?.toString()?.let {
@@ -1490,7 +1505,6 @@ class FormGenerator(
                     else -> {
                         if (id.equals(DefinedParams.National_Id, true)) {
                             binding.ivConfirm.isEnabled = true
-                            resetOtherView()
                         }
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
                                 DefinedParams.Weight,
@@ -1699,7 +1713,7 @@ class FormGenerator(
 
     private fun resetSpecificChildViews(view: View?, enabled: Boolean?) {
         view?.apply {
-            val model = serverData?.find { it?.id == tag }
+            val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
                 VIEW_TYPE_TIME -> {
                     if(!view.isEnabled)
@@ -2115,7 +2129,7 @@ class FormGenerator(
     }
 
     fun onValidationCompleted(
-        screeningDetails: SearchResponse? = null,
+        screeningDetails: PatientDetailsModel? = null,
         isSuccess: Boolean = true,
         errorText: String? = null,
         isAssessmentRequired: Boolean
@@ -2136,7 +2150,7 @@ class FormGenerator(
     }
 
 
-    private fun autoPopulateFields(screeningDetails: SearchResponse?) {
+    private fun autoPopulateFields(screeningDetails: PatientDetailsModel?) {
         screeningDetails?.let { screening ->
             getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
                 ivConfirm.isEnabled = false
@@ -2150,6 +2164,13 @@ class FormGenerator(
                             visibility = View.GONE
                         }
                     }
+                }
+            }
+
+            screening.national_id?.let { prefillText ->
+                getViewByTag(DefinedParams.National_Id)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
                 }
             }
 
@@ -2237,6 +2258,56 @@ class FormGenerator(
             } ?: run {
                 getViewByTag(R.id.etAgeInYears)?.let {
                     (it as EditText).setText("")
+                }
+            }
+
+            val df = DecimalFormat("###.#")
+            screening.bplog_details?.forEachIndexed { index, map ->
+                if (map.containsKey(DefinedParams.Diastolic)) {
+                    val view = getViewByTag("${index}-${diastolicSuffix}")
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Diastolic].toString().toDoubleOrNull()?.let {
+                            view.setText(df.format(it) ?: "")
+                        } ?: kotlin.run {
+                            view.setText("")
+                        }
+                    }
+                }
+                if (map.containsKey(DefinedParams.Systolic)) {
+                    val view = getViewByTag("${index}-${systolicSuffix}")
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Systolic].toString().toDoubleOrNull()?.let {
+                            view.setText(df.format(it))
+                        } ?: kotlin.run {
+                            view.setText("")
+                        }
+                    }
+                }
+                if (map.containsKey(DefinedParams.Pulse)) {
+                    val view = getViewByTag("${index}-${pulseSuffix}")
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Pulse].toString().toDoubleOrNull()?.let {
+                            view.setText(
+                                df.format(it)
+                            )
+                        } ?: kotlin.run {
+                            view.setText("")
+                        }
+                    }
+                }
+            }
+
+            screening.glucoselog_details?.let { map ->
+                if (map.containsKey(DefinedParams.Glucose_Value)) {
+                    val view = getViewByTag(DefinedParams.BloodGlucoseID)
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let {
+                            view.setText(df.format(it))
+                        }
+                    }
+                }
+                if (map.containsKey(DefinedParams.Glucose_Date_Time)){
+
                 }
             }
         }

@@ -69,7 +69,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             R.id.ivClose -> {
-                viewModel.getPatientDetails()
+                viewModel.getPatientDetails(false)
                 dismiss()
             }
             R.id.btnAddNew -> {

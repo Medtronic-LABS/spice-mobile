@@ -9,6 +9,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.dp
 import com.mdtlabs.ncd.common.MedicalReviewConstant
 import com.mdtlabs.ncd.common.MedicalReviewConstant.enabled
 import com.mdtlabs.ncd.common.MedicalReviewConstant.otherTypeText

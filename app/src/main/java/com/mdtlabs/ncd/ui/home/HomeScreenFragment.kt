@@ -19,12 +19,10 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.AdvancedSearchActivity
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.UIConstants
-import com.mdtlabs.ncd.ui.assessment.AssessmentHolderActivity
 import com.mdtlabs.ncd.ui.home.adapter.ActivitiesAdapter
-import com.mdtlabs.ncd.ui.medicalreview.SearchPatientPortraitActivity
 import com.mdtlabs.ncd.ui.landing.LandingViewModel
+import com.mdtlabs.ncd.ui.medicalreview.SearchPatientPortraitActivity
 import com.mdtlabs.ncd.ui.screening.GeneralDetailsActivity
-import com.mdtlabs.ncd.ui.screening.TermsAndConditionActivity
 
 
 class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
@@ -65,15 +63,12 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
     }
 
     private fun setAdapterViews(menuList: List<MenuEntity>) {
-        if(CommonUtils.checkIsTablet(requireContext()))
-        {
+        if (CommonUtils.checkIsTablet(requireContext())) {
             val layoutManager = FlexboxLayoutManager(context)
             layoutManager.flexDirection = FlexDirection.ROW
             layoutManager.justifyContent = JustifyContent.CENTER
             binding.rvActivitiesList.layoutManager = layoutManager
-        }
-        else
-        {
+        } else {
             val layoutManager = GridLayoutManager(context, 2)
             binding.rvActivitiesList.layoutManager = layoutManager
         }
@@ -91,28 +86,33 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(Intent(requireContext(), GeneralDetailsActivity::class.java))
             }
             UIConstants.enrollmentUniqueID -> {
-                val intent = Intent(requireContext(), TermsAndConditionActivity::class.java)
-                intent.putExtra(IntentConstants.IntentEnrollment, true)
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.Enrolment)
                 startActivity(intent)
             }
             UIConstants.AssessmentUniqueID -> {
-                val intent = Intent(requireContext(), AssessmentHolderActivity::class.java)
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.Assessment)
                 startActivity(intent)
             }
             UIConstants.MedicalReviewUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.MedicalReview)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
-                intent.putExtra(IntentConstants.IntentLastReviewDate, "")
+                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 startActivity(intent)
             }
             UIConstants.PrescriptionUniqueID -> {
-                val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
-                intent.putExtra(IntentConstants.homeMenuID, UIConstants.PrescriptionUniqueID)
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.Refill)
+                intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
+                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.MedicalReview)
                 startActivity(intent)
             }
             UIConstants.investigation -> {

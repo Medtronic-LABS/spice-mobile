@@ -119,6 +119,8 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
     ) {
         data?.let { prescription ->
             if (prescription.patient_prescription.isNotEmpty()) {
+                binding.tvEmptyInformation.visibility = View.GONE
+                binding.cardPrescriptionHistory.visibility = View.VISIBLE
                 binding.rvPrescription.adapter =
                     BulletPointPrescriptionAdapter(prescription.patient_prescription)
                 binding.tvDate.text = DateUtils.convertDateTimeToDate(

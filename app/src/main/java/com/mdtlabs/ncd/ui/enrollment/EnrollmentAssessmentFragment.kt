@@ -25,6 +25,7 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import timber.log.Timber
 
 class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
@@ -32,6 +33,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     lateinit var binding: FragmentEnrollmentAssessmentBinding
 
     private val viewModel: EnrollmentFormBuilderViewModel by activityViewModels()
+
+    private val patientDetailsViewModel: PatientDetailViewModel by activityViewModels()
 
     private lateinit var formGenerator: FormGenerator
 
@@ -203,7 +206,10 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onRenderingComplete() {
-
+        formGenerator.onValidationCompleted(
+            screeningDetails = patientDetailsViewModel.patientDetailsResponse.value?.data,
+            isAssessmentRequired = viewModel.assessment_required
+        )
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {

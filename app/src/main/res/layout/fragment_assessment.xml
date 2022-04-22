@@ -71,6 +71,7 @@
                             android:paddingHorizontal="@dimen/_16sdp">
 
                             <TextView
+                                android:visibility="gone"
                                 android:id="@+id/tvNationIdTitle"
                                 style="@style/Form_Label_Style"
                                 android:paddingEnd="@dimen/_10sdp"
@@ -78,6 +79,7 @@
                                 tools:ignore="RtlSymmetry" />
 
                             <LinearLayout
+                                android:visibility="gone"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginVertical="@dimen/_8sdp"
@@ -118,6 +120,10 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
                                 android:visibility="gone">
+
+                                <include
+                                    android:id="@+id/nationalId"
+                                    layout="@layout/summary_layout" />
 
                                 <include
                                     android:id="@+id/patientName"

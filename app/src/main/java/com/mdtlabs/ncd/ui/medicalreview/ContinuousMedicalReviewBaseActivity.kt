@@ -46,7 +46,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         replaceFragmentInId<PatientMedicalReviewHistory>(binding.patientHistoryFragment.id)
 
         binding.refreshLayout.setOnRefreshListener {
-            viewModel.getPatientDetails()
+            viewModel.getPatientDetails(false)
             binding.refreshLayout.isRefreshing = false
         }
         binding.btnMedicalReview.setOnClickListener(this)
@@ -95,5 +95,10 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 startActivity(intent)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getPatientDetails(false)
     }
 }

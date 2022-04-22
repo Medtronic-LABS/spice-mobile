@@ -14,6 +14,7 @@ import com.mdtlabs.ncd.appextensions.markMandatory
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.ViewUtil.statusCheck
 import com.mdtlabs.ncd.databinding.ActivityTermsAndConditionBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.enrollment.EnrollmentFormBuilderActivity
@@ -155,6 +156,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                             this@TermsAndConditionActivity,
                             EnrollmentFormBuilderActivity::class.java
                         ).apply {
+                            putExtra(DefinedParams.Patient_Id, intent.getStringExtra(DefinedParams.Patient_Id))
                             putExtra(IntentConstants.IntentPatientInitial, binding.etUserInitial.text?.toString())
                         }
                     )

@@ -1,17 +1,22 @@
 package com.mdtlabs.ncd.ui.assessment
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.ActivityAssessmentHolderBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class AssessmentHolderActivity : BaseActivity() {
 
     lateinit var binding: ActivityAssessmentHolderBinding
 
     private val viewModel: AssessmentViewModel by viewModels()
+    private val patientDetailViewModel: PatientDetailViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,7 +24,12 @@ class AssessmentHolderActivity : BaseActivity() {
         setMainContentView(binding.root, true, getString(R.string.assessment), isHomeVisible = true, callbackHome = {
             onHomeIconClicked()
         })
+        getIntentValues()
         initializeView()
+    }
+
+    private fun getIntentValues() {
+        patientDetailViewModel.patientId = intent.getStringExtra(DefinedParams.Patient_Id)
     }
 
     private fun initializeView() {

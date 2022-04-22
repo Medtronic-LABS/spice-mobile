@@ -53,7 +53,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.userLogout()
     }
 
-    override suspend fun searchPatient(request: SearchRequest): Response<SearchResponse> {
+    override suspend fun searchPatient(request: SearchRequest): Response<PatientDetailsModel> {
         return apiService.searchPatient(request)
     }
 

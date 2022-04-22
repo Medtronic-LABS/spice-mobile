@@ -23,10 +23,19 @@ data class PatientDetailsModel(
     val phq4_score: Int? = null,
     val glucose_value: Double? = null,
     val provisional_diagnosis: ArrayList<String>? = null,
-    val is_regular_smoker: Boolean = false,
+    val is_regular_smoker: String? = null,
     val confirm_diagnosis: ArrayList<String>? = null,
     val is_confirm_diagnosis: Boolean = false,
     val height: Double? = null,
     val weight: Double? = null,
-    val phq9_score: Int? =null
+    val phq9_score: Int? = null,
+    val date_of_birth: String? = null,
+    val message: String? = null,
+    val assessment_required: Boolean? = true,
+    val patient_track_id: String? = null,
+    val landmark: String? = null,
+    val phone_number_category: String? = null,
+    var is_assessment_data_required: Boolean = false,
+    var bplog_details: ArrayList<Map<String, Any>>? = null,
+    var glucoselog_details: Map<String, Any>? = null
 ) : Serializable

@@ -1,6 +1,7 @@
 package com.mdtlabs.ncd.custom
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -26,7 +27,7 @@ class GeneralErrorDialog(
         fun newInstance(
             message: String,
             callback: ((isPositiveResult: Boolean) -> Unit),
-            context: Activity,
+            context: Context,
             isNegativeButtonNeed: Boolean,
             okayButton: String = context.getString(R.string.ok),
             cancelButton: String = context.getString(R.string.cancel)

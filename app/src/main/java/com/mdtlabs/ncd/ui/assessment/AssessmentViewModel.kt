@@ -14,8 +14,8 @@ import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.SearchRequest
 import com.mdtlabs.ncd.data.model.LocalSpinnerResponse
+import com.mdtlabs.ncd.data.model.PatientDetailsModel
 import com.mdtlabs.ncd.data.model.RiskClassificationModel
-import com.mdtlabs.ncd.data.model.SearchResponse
 import com.mdtlabs.ncd.data.ui.SymptomModel
 import com.mdtlabs.ncd.db.tables.MedicalComplianceEntity
 import com.mdtlabs.ncd.db.tables.SymptomEntity
@@ -40,7 +40,7 @@ class AssessmentViewModel @Inject constructor(
 ) : ViewModel() {
     var list = ArrayList<RiskClassificationModel>()
     var nationalId = MutableLiveData<String?>()
-    var patientIdDetails = MutableLiveData<Resource<SearchResponse>>()
+    var patientIdDetails = MutableLiveData<Resource<PatientDetailsModel>>()
     var bioDataMap: HashMap<String, Any>? = null
     val assessmentResponse = MutableLiveData<Resource<AssessmentPatientResponse>>()
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
