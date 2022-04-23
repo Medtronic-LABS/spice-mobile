@@ -328,6 +328,7 @@
     <string name="medical_review_history">Medical Review History</string>
     <string name="patient_detail">Patient Detail</string>
     <string name="diagnoses">Diagnoses</string>
+    <string name="next_medical_review">Next Medical Review</string>
     <string name="clinician_name">Clinician Name</string>
     <string name="designation">Designation</string>
     <string name="signature">Signature</string>

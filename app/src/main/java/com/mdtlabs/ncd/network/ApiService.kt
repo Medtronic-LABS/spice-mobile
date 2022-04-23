@@ -8,6 +8,7 @@ import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -195,5 +196,8 @@ interface ApiService {
 
     @POST("/patient-labtest/review")
     suspend fun reviewLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @GET("/validate")
+    suspend fun validateSession(): Response<ResponseBody>
 
 }

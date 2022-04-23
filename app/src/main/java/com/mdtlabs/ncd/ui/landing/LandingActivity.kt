@@ -50,6 +50,8 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         attachObserver()
 
         onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
+
+        viewModel.validateSession()
     }
 
     private fun initializeDrawerView() {

@@ -22,10 +22,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
-import com.mdtlabs.ncd.ui.medicalreview.dialog.ConfirmDiagnosisDialog
-import com.mdtlabs.ncd.ui.medicalreview.dialog.PrescriptionDueDialog
-import com.mdtlabs.ncd.ui.medicalreview.dialog.PrescriptionDueListener
-import com.mdtlabs.ncd.ui.medicalreview.dialog.ReviewStatusDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.*
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.io.File
@@ -174,6 +171,12 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         }
 
         binding.summaryDetails.tvPhysicalDescription.text = getListAsText(medicalReview.physical_exams)
+        if(medicalReview.medical_review_frequency.isNullOrEmpty())
+            binding.summaryDetails.nextMedicalReviewHolder.visibility = View.GONE
+        else {
+            binding.summaryDetails.nextMedicalReviewHolder.visibility = View.VISIBLE
+            binding.summaryDetails.tvNextMedicalReviewDesc.text = medicalReview.medical_review_frequency
+        }
         binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.hypen_symbol)
         medicalReview.reviewed_at?.let {
             if (it.isNotEmpty()) {
@@ -251,6 +254,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         binding.summaryDetails.btnConfirmDiagnosis.setOnClickListener(this)
         binding.signatureView.setOnSignedListener(this)
         binding.summaryDetails.btnMedicationPrescribed.setOnClickListener(this)
+        binding.summaryDetails.btnTreatmentPlan.setOnClickListener(this)
     }
 
     /**
@@ -272,6 +276,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
                 intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
                 intent.putExtra(IntentConstants.isFromSummaryPage, true)
                 resultLauncher.launch(intent)
+            }
+            R.id.btnTreatmentPlan -> {
+                TreatmentPlanDialog().show(childFragmentManager, TreatmentPlanDialog.TAG)
             }
         }
     }

@@ -8,6 +8,7 @@ import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 
@@ -78,6 +79,7 @@ interface ApiHelper {
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getBadgeCount(request: BadgeModel): Response<BadgeResponseModel>
+    suspend fun validateSession(): Response<ResponseBody>
     suspend fun removeLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

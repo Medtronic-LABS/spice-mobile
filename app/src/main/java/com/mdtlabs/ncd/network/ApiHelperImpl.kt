@@ -8,6 +8,7 @@ import com.mdtlabs.ncd.data.enrollment.PatientModel
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import javax.inject.Inject
 
@@ -249,6 +250,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.reviewLabTestResult(request)
+    }
+
+    override suspend fun validateSession(): Response<ResponseBody> {
+        return apiService.validateSession()
     }
 
 }

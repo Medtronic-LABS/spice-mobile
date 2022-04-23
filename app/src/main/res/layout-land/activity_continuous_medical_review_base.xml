@@ -41,10 +41,10 @@
                 android:textSize="@dimen/_10ssp"
                 android:padding="@dimen/_4sdp"
                 android:background="@drawable/ic_notification_dot"
-                app:layout_constraintEnd_toEndOf="@id/ivLifestyle"
-                app:layout_constraintStart_toEndOf="@+id/ivLifestyle"
-                app:layout_constraintTop_toTopOf="@id/ivLifestyle"
-                app:layout_constraintBottom_toTopOf="@+id/ivLifestyle"
+                app:layout_constraintEnd_toEndOf="@id/ivLifestyleImgView"
+                app:layout_constraintStart_toEndOf="@+id/ivLifestyleImgView"
+                app:layout_constraintTop_toTopOf="@id/ivLifestyleImgView"
+                app:layout_constraintBottom_toTopOf="@+id/ivLifestyleImgView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
@@ -92,10 +92,10 @@
                 android:padding="@dimen/_4sdp"
                 android:gravity="center"
                 android:background="@drawable/ic_notification_dot"
-                app:layout_constraintEnd_toEndOf="@id/ivInvestigation"
-                app:layout_constraintStart_toEndOf="@+id/ivInvestigation"
-                app:layout_constraintTop_toTopOf="@id/ivInvestigation"
-                app:layout_constraintBottom_toTopOf="@+id/ivInvestigation"
+                app:layout_constraintEnd_toEndOf="@id/ivInvestigationImgView"
+                app:layout_constraintStart_toEndOf="@+id/ivInvestigationImgView"
+                app:layout_constraintTop_toTopOf="@id/ivInvestigationImgView"
+                app:layout_constraintBottom_toTopOf="@+id/ivInvestigationImgView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
@@ -142,10 +142,10 @@
                 android:padding="@dimen/_4sdp"
                 android:gravity="center"
                 android:background="@drawable/ic_notification_dot"
-                app:layout_constraintEnd_toEndOf="@id/ivTreatmentPlan"
-                app:layout_constraintStart_toEndOf="@+id/ivTreatmentPlan"
-                app:layout_constraintTop_toTopOf="@id/ivTreatmentPlan"
-                app:layout_constraintBottom_toTopOf="@+id/ivTreatmentPlan"
+                app:layout_constraintEnd_toEndOf="@id/ivTreatmentPlanImgView"
+                app:layout_constraintStart_toEndOf="@+id/ivTreatmentPlanImgView"
+                app:layout_constraintTop_toTopOf="@id/ivTreatmentPlanImgView"
+                app:layout_constraintBottom_toTopOf="@+id/ivTreatmentPlanImgView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 
@@ -192,10 +192,10 @@
                 android:padding="@dimen/_4sdp"
                 android:gravity="center"
                 android:background="@drawable/ic_notification_dot"
-                app:layout_constraintEnd_toEndOf="@id/ivPrescription"
-                app:layout_constraintStart_toEndOf="@+id/ivPrescription"
-                app:layout_constraintTop_toTopOf="@id/ivPrescription"
-                app:layout_constraintBottom_toTopOf="@+id/ivPrescription"
+                app:layout_constraintEnd_toEndOf="@id/ivPrescriptionImgView"
+                app:layout_constraintStart_toEndOf="@+id/ivPrescriptionImgView"
+                app:layout_constraintTop_toTopOf="@id/ivPrescriptionImgView"
+                app:layout_constraintBottom_toTopOf="@+id/ivPrescriptionImgView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"/>
 

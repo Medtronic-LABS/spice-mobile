@@ -266,8 +266,6 @@
                 android:layout_marginTop="@dimen/_24sdp"
                 android:layout_marginBottom="@dimen/_24sdp"
                 android:paddingHorizontal="@dimen/_24sdp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/physicalHolder">
 
                 <TextView
@@ -323,6 +321,78 @@
                     app:layout_constraintTop_toTopOf="parent"/>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/nextMedicalReviewHolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:layout_marginTop="@dimen/_24sdp"
+                android:layout_marginBottom="@dimen/_24sdp"
+                android:paddingHorizontal="@dimen/_24sdp"
+                app:layout_constraintTop_toBottomOf="@id/prescribedHolder">
+
+                <TextView
+                    android:id="@+id/tvNextMedicalReview"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="start"
+                    android:text="@string/next_medical_review"
+                    android:textColor="@color/b_w_black"
+                    android:textSize="@dimen/_16ssp"
+                    app:layout_constraintBottom_toBottomOf="@id/btnTreatmentPlan"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/btnTreatmentPlan"
+                    app:layout_constraintWidth_percent="0.3" />
+
+                <TextView
+                    android:id="@+id/tvNextMedicalReviewSeparator"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:text=":"
+                    android:textColor="@color/b_w_black"
+                    android:textSize="@dimen/_16ssp"
+                    app:layout_constraintBottom_toBottomOf="@id/btnTreatmentPlan"
+                    app:layout_constraintStart_toEndOf="@id/tvNextMedicalReview"
+                    app:layout_constraintTop_toTopOf="@id/btnTreatmentPlan" />
+
+                <TextView
+                    android:id="@+id/tvNextMedicalReviewDesc"
+                    style="@style/TextStyle_Regular_16"
+                    android:layout_width="@dimen/_0dp"
+                    android:hint="@string/hypen_symbol"
+                    app:layout_constraintHorizontal_weight="1"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    app:layout_constraintBottom_toBottomOf="@id/btnTreatmentPlan"
+                    app:layout_constraintStart_toEndOf="@id/tvNextMedicalReviewSeparator"
+                    app:layout_constraintTop_toTopOf="@id/btnTreatmentPlan" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/btnTreatmentPlan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_16sdp"
+                    android:background="@drawable/button_white_background"
+                    android:fontFamily="@font/inter_medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="@dimen/_21sdp"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:text="@string/treatment_plan"
+                    android:textColor="@color/cobalt_blue"
+                    android:textSize="@dimen/_20ssp"
+                    android:visibility="visible"
+                    app:layout_constraintStart_toEndOf="@id/tvNextMedicalReviewDesc"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <View
+                app:layout_constraintTop_toBottomOf="@+id/nextMedicalReviewHolder"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_24sdp"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

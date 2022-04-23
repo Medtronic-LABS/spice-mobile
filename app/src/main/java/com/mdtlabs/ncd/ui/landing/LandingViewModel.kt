@@ -17,6 +17,7 @@ import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -31,6 +32,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     val dataCount = MutableLiveData<Long>()
     val switchOrganizationResponse = MutableLiveData<Resource<Map<String, Any>>>()
     var selectedSiteEntity: SiteEntity? = null
+    val sessionResponse = MutableLiveData<Resource<ResponseBody>>()
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -105,6 +107,18 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
                 }
             } catch (e: Exception) {
                 switchOrganizationResponse.postError()
+            }
+        }
+    }
+
+    fun validateSession() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                sessionResponse.postLoading()
+                val session = onBoardingRepo.validateSession()
+                sessionResponse.postSuccess(session.body())
+            } catch (e: Exception) {
+                sessionResponse.postError()
             }
         }
     }

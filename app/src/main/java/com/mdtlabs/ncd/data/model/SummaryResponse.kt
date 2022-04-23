@@ -28,6 +28,7 @@ data class MedicalReview(
     var complaints: ArrayList<String>? = null,
     var physical_exams: ArrayList<String>? = null,
     var clinical_note: String? = null,
+    var medical_review_frequency: String? = null,
     var reviewed_at: String? = null
 )
 
