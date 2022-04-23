@@ -107,16 +107,37 @@
                     android:background="@color/edittext_stroke"
                     app:layout_constraintTop_toBottomOf="@+id/contentCard" />
 
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btnDone"
-                    style="@style/Button_Style"
-                    android:layout_marginVertical="@dimen/_8sdp"
-                    android:layout_marginRight="@dimen/_24sdp"
-                    android:minWidth="@dimen/_200sdp"
-                    android:text="@string/done"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/bottomDivider" />
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/clFooter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/_15sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    app:layout_constraintTop_toBottomOf="@id/bottomDivider"
+                    app:layout_constraintBottom_toBottomOf="parent">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnDone"
+                        style="@style/Button_Style"
+                        android:layout_marginEnd="@dimen/_20sdp"
+                        android:paddingHorizontal="@dimen/_22sdp"
+                        android:text="@string/finish"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnEnroll"
+                        style="@style/Button_Style_Border"
+                        android:paddingHorizontal="@dimen/_12sdp"
+                        android:layout_marginEnd="@dimen/_20sdp"
+                        android:text="@string/enroll"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/btnDone"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

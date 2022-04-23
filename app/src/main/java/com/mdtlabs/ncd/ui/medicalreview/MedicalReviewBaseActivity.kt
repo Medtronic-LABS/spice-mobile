@@ -191,7 +191,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             setReorderingAllowed(true)
             replace<fragment>(id ?: binding.patientDetailFragment.id, args = bundle, tag = tag)
         }
-        //binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
+        binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
     }
 
     fun changeButtonTextToFinishMedicalReview(buttonText: String, tag: String) {

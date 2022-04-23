@@ -500,4 +500,6 @@
     <string name="have_you_observed_to_confirm_the_test_values_and_comments_uploaded_by_the_lab_technician">Have you observed to confirm the test values and comments uploaded by the lab technician?</string>
     <string name="yes_i_confirm">Yes, I confirm</string>
     <string name="dd_mmm_yyyy">dd MMM, yyyy</string>
+    <string name="finish">Finish</string>
+    <string name="enroll">Enroll</string>
 </resources>

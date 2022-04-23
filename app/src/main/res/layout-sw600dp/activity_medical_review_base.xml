@@ -233,6 +233,7 @@
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollViewID"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_0dp"
         app:layout_constraintBottom_toTopOf="@+id/bottomNavigationView"

@@ -21,6 +21,7 @@ class TermsAndConditionViewModel @Inject constructor(private val screeningReposi
     ViewModel() {
 
     var enrollmentConsent = false
+    var isFromSummaryPage = false
     var consentDoneLiveDate = MutableLiveData<Resource<String>>()
     var patientInitial = MutableLiveData<String?>()
 

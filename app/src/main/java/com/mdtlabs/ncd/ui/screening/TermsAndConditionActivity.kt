@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.enrollment.EnrollmentFormBuilderActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.screening.viewmodel.TermsAndConditionViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -37,6 +38,13 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         })
         initializeView()
         attachObserver()
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        if (viewModel.isFromSummaryPage) {
+            startAsNewActivity(Intent(this, LandingActivity::class.java))
+        }
     }
 
     private fun attachObserver() {
@@ -78,6 +86,8 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     private fun initializeView() {
         viewModel.enrollmentConsent =
             intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
+        viewModel.isFromSummaryPage =
+            intent.getBooleanExtra(IntentConstants.isFromSummaryPage, false)
         binding.tvTitle.markMandatory()
         if (viewModel.enrollmentConsent) {
             binding.tvTitle.visibility = View.VISIBLE
