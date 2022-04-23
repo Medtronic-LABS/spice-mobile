@@ -1550,32 +1550,39 @@ class FormGenerator(
         var errorVisibility = View.GONE
         getViewByTag(DefinedParams.First_Name)?.let { editText ->
             if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
-                nationalId = if (editText.text!!.length > AppConstants.National_Id_Char_Length)
-                    editText.text!!.substring(0, AppConstants.National_Id_Char_Length)
-                else editText.text.toString()
+                val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
+                    input.substring(0, AppConstants.National_Id_Char_Length)
+                else input
+
             }
         }
-
+        focusNeeded = null
         getViewByTag(DefinedParams.First_Name + errorSuffix)?.let { tvError ->
             (tvError as TextView).apply {
                 text = getString(R.string.default_user_input_error)
-                visibility = if (nationalId.isEmpty()) View.VISIBLE else View.GONE
+                if (nationalId.isEmpty()) {
+                    visibility = View.VISIBLE
+                    focusNeeded = getViewByTag(DefinedParams.First_Name + titleSuffix) ?: this
+                } else visibility = View.GONE
             }
         }
 
         getViewByTag(DefinedParams.Last_Name)?.let { editText ->
             if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
                 errorVisibility = View.GONE
-                if (nationalId.isNotEmpty())
-                    nationalId = if (editText.text!!.length > AppConstants.National_Id_Char_Length)
+                if (nationalId.isNotEmpty()) {
+                    val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                    nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
                         "$nationalId${
-                            editText.text!!.substring(
+                            input.substring(
                                 0,
                                 AppConstants.National_Id_Char_Length
                             )
                         }"
-                    else "$nationalId${editText.text.toString()}"
-            } else {
+                    else "$nationalId$input"
+                }
+            }else {
                 nationalId = ""
                 errorVisibility = View.VISIBLE
             }
@@ -1585,24 +1592,42 @@ class FormGenerator(
             (tvError as TextView).apply {
                 text = getString(R.string.default_user_input_error)
                 visibility = errorVisibility
+                if (errorVisibility == View.VISIBLE && focusNeeded == null)
+                    focusNeeded = getViewByTag(DefinedParams.Last_Name + titleSuffix) ?: this
             }
         }
 
-        getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
-            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
-                errorVisibility = View.GONE
-                if (nationalId.isNotEmpty())
-                    nationalId = "$nationalId${editText.text}"
-            } else {
-                nationalId = ""
-                errorVisibility = View.VISIBLE
+        try {
+            getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
+                if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                    errorVisibility = View.GONE
+                    if (nationalId.isNotEmpty())
+                    {
+                        val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                        nationalId = if (input.length > AppConstants.National_Id_Phone_Length)
+                        {
+                            val phnStartIndex = input.length - AppConstants.National_Id_Phone_Length
+
+                            "$nationalId${
+                                input.substring(phnStartIndex)
+                            }"}
+                        else "$nationalId$input"
+                    }
+                } else {
+                    nationalId = ""
+                    errorVisibility = View.VISIBLE
+                }
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
 
         getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->
             (tvError as TextView).apply {
                 text = getString(R.string.default_user_input_error)
                 visibility = errorVisibility
+                if (errorVisibility == View.VISIBLE && focusNeeded == null)
+                    focusNeeded = getViewByTag(DefinedParams.Phone_Number + titleSuffix) ?: this
             }
         }
 
@@ -1611,6 +1636,14 @@ class FormGenerator(
                 if (editText is AppCompatEditText) {
                     editText.setText(nationalId)
                     editText.isEnabled = false
+                }
+            }
+        }
+        else
+        {
+            focusNeeded?.let { focusNeeded ->
+                scrollView?.let { scrollView ->
+                    scrollToView(scrollView, focusNeeded)
                 }
             }
         }

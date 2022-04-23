@@ -6,6 +6,7 @@ data class SummaryResponse(
     var is_signed: Boolean = false,
     var medical_reviews: ArrayList<MedicalReview>,
     var prescriptions: ArrayList<SummaryPrescription>,
+    var investigations: ArrayList<LabTestHistory>,
     var medical_review_dates: ArrayList<VisitDateModel>? = null,
     var reviewed_at: String
 )

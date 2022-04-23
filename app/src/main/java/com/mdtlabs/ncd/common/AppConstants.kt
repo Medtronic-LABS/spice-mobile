@@ -10,4 +10,5 @@ object AppConstants {
     val ANDROID = "Android"
 
     const val National_Id_Char_Length = 4
+    const val National_Id_Phone_Length = 5
 }

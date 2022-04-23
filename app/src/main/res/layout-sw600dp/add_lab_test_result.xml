@@ -24,6 +24,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
+                android:background="@color/black_white_grey"
                 android:layout_height="wrap_content">
 
                 <androidx.appcompat.widget.AppCompatTextView
@@ -58,7 +59,6 @@
             <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/_10sdp"
                 android:fillViewport="true">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -71,6 +71,7 @@
                         android:layout_marginStart="@dimen/_15sdp"
                         android:layout_marginEnd="@dimen/_10sdp"
                         android:text="@string/tested_on"
+                        android:layout_marginTop="@dimen/_10sdp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
@@ -88,7 +89,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvTestedOn"
-                        style="@style/Form_Input_Style_20"
+                        style="@style/Form_Input_Style"
                         android:layout_width="wrap_content"
                         android:hint="@string/dd_mmm_yyyy"
                         android:layout_height="wrap_content"
@@ -148,7 +149,7 @@
 
                     <androidx.appcompat.widget.AppCompatEditText
                         android:id="@+id/etComment"
-                        style="@style/Form_Input_Style_20"
+                        style="@style/Form_Input_Style"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="@dimen/_15sdp"
                         android:layout_marginVertical="@dimen/_10sdp"
@@ -194,14 +195,20 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent">
 
-                        <com.github.ybq.android.spinkit.SpinKitView
+                        <com.airbnb.lottie.LottieAnimationView
                             android:id="@+id/spin_kit"
-                            style="@style/SpinKitView.Large.FoldingCube"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
+                            android:layout_width="@dimen/_75sdp"
+                            android:layout_height="@dimen/_75sdp"
                             android:layout_centerInParent="true"
                             android:layout_gravity="center"
-                            app:SpinKit_Color="@color/white" />
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"
+                            app:lottie_autoPlay="true"
+                            app:lottie_loop="true"
+                            app:lottie_rawRes="@raw/loader_spice" />
+
 
                     </RelativeLayout>
 

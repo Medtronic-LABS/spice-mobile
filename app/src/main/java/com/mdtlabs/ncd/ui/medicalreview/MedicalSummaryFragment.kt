@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.*
+import com.mdtlabs.ncd.ui.medicalreview.adapter.BulletPointsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
@@ -140,6 +141,18 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             renderMedicalReviewDetails(model)
         }
         renderPrescriptionsDetails(response.prescriptions)
+        renderLabTestDetails(response.investigations)
+    }
+
+    private fun renderLabTestDetails(investigations: ArrayList<LabTestHistory>) {
+        if (investigations.isEmpty()) {
+            binding.summaryDetails.rvLabTest.visibility = View.GONE
+            binding.summaryDetails.btnLabTest.visibility = View.VISIBLE
+        } else {
+            binding.summaryDetails.rvLabTest.visibility = View.VISIBLE
+            binding.summaryDetails.btnLabTest.visibility = View.GONE
+            binding.summaryDetails.rvLabTest.adapter = BulletPointsAdapter(investigations)
+        }
     }
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {

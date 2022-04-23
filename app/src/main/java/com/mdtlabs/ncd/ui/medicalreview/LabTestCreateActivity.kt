@@ -111,7 +111,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     hideLoading()
                     resourceState.data?.let {
                         viewModel.getLabTestList()
-                        Toast.makeText(this, "Lab tests referred successfully", Toast.LENGTH_SHORT)
+                        Toast.makeText(this, getString(R.string.referred_successfully), Toast.LENGTH_SHORT)
                             .show()
                     }
                     finish()

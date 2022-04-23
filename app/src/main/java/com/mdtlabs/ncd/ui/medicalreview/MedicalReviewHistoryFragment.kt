@@ -20,6 +20,7 @@ import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalReviewHistoryBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.medicalreview.adapter.BulletPointsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewPatientHistoryViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
@@ -52,6 +53,8 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     private fun setAdapterViews() {
         val layoutManager = FlexboxLayoutManager(context)
         binding.tvMedication.layoutManager = layoutManager
+        val labTestManager = FlexboxLayoutManager(context)
+        binding.tvLabTest.layoutManager = labTestManager
     }
 
     private fun attachObserver() {
@@ -112,7 +115,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
 
     private fun loadReviewData(data: SummaryResponse?, updateDate: Boolean) {
         data?.apply {
-            if (medical_reviews.isNotEmpty()) {
+            if (medical_reviews.isNullOrEmpty() && prescriptions.isNullOrEmpty() && investigations.isNullOrEmpty()) {
+                binding.tvEmptyInformation.visibility = View.VISIBLE
+                binding.cardMedicalReviewHistory.visibility = View.GONE
+            } else if (!medical_reviews.isNullOrEmpty()) {
                 binding.tvEmptyInformation.visibility = View.GONE
                 val selectedReview = medical_reviews[medical_reviews.size - 1]
                 binding.tvDate.text =  DateUtils.convertDateTimeToDate(
@@ -126,32 +132,50 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 binding.tvComplaints.text = getComplaints(medical_reviews)
                 binding.tvExaminations.text = getExaminations(medical_reviews)
                 binding.tvNotes.text = getClinicalNotes(medical_reviews)
-                renderPrescriptionDetails(this)
-                if (updateDate) {
-                    medical_review_dates?.let { reviewDates ->
-                        loadDatesMenu(reviewDates)
-                    }
-                } else {
-                    val view = listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
-                    if (view != null && view.adapter is DateListAdapter) {
-                        viewModel.patientMedicalHistoryListResponse.value?.data?.let {
-                            it.medical_review_dates?.let { reviewDates ->
-                                view.adapter = DateListAdapter(
-                                    reviewDates,
-                                    viewModel.SelectedPatientMedicalReviewId,
-                                    this@MedicalReviewHistoryFragment
-                                )
-                            }
+            }
+            else {
+                if (!viewModel.isFromCMR)
+                {
+                    binding.tvEmptyInformation.visibility = View.VISIBLE
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                }
+            }
+
+            renderPrescriptionDetails(this)
+            renderInvestigationDetails(this)
+            if (updateDate) {
+                medical_review_dates?.let { reviewDates ->
+                    loadDatesMenu(reviewDates)
+                }
+            } else {
+                val view = listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
+                if (view != null && view.adapter is DateListAdapter) {
+                    viewModel.patientMedicalHistoryListResponse.value?.data?.let {
+                        it.medical_review_dates?.let { reviewDates ->
+                            view.adapter = DateListAdapter(
+                                reviewDates,
+                                viewModel.SelectedPatientMedicalReviewId,
+                                this@MedicalReviewHistoryFragment
+                            )
                         }
                     }
                 }
-            } else {
-                binding.tvEmptyInformation.visibility = View.VISIBLE
-                binding.cardMedicalReviewHistory.visibility = View.GONE
             }
         } ?: kotlin.run {
             binding.tvEmptyInformation.visibility = View.VISIBLE
             binding.cardMedicalReviewHistory.visibility = View.GONE
+        }
+    }
+
+    private fun renderInvestigationDetails(summaryResponse: SummaryResponse) {
+        binding.tvLabTestLbl.visibility = View.GONE
+        binding.tvSeparator6.visibility = View.GONE
+        binding.tvLabTest.visibility = View.GONE
+        if (viewModel.isFromCMR) {
+            binding.tvLabTestLbl.visibility = View.VISIBLE
+            binding.tvSeparator6.visibility = View.VISIBLE
+            binding.tvLabTest.visibility = View.VISIBLE
+            binding.tvLabTest.adapter = BulletPointsAdapter(summaryResponse.investigations)
         }
     }
 

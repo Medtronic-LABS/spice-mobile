@@ -266,6 +266,7 @@
                 android:layout_marginTop="@dimen/_24sdp"
                 android:layout_marginBottom="@dimen/_24sdp"
                 android:paddingHorizontal="@dimen/_24sdp"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/physicalHolder">
 
                 <TextView
@@ -323,6 +324,66 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/labTestHolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_24sdp"
+                android:layout_marginBottom="@dimen/_24sdp"
+                android:paddingHorizontal="@dimen/_24sdp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/prescribedHolder">
+
+                <TextView
+                    android:id="@+id/tvLabTestTitle"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="start"
+                    android:text="@string/investigations_referred_cmr"
+                    android:textColor="@color/b_w_black"
+                    android:textSize="@dimen/_16ssp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintWidth_percent="0.3" />
+
+                <TextView
+                    android:id="@+id/tvLabTestRowSeparator"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:text="@string/separator_colon"
+                    android:textColor="@color/b_w_black"
+                    android:textSize="@dimen/_16ssp"
+                    app:layout_constraintStart_toEndOf="@id/tvLabTestTitle"
+                    app:layout_constraintTop_toTopOf="@id/tvLabTestTitle" />
+
+                <TextView
+                    android:id="@+id/btnLabTest"
+                    style="@style/TextStyle_Regular_16"
+                    android:layout_width="@dimen/_0dp"
+                    android:hint="@string/hypen_symbol"
+                    android:text="-"
+                    app:layout_constraintHorizontal_weight="1"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/tvLabTestTitle"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvLabTest"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/tvLabTestRowSeparator"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/nextMedicalReviewHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -330,7 +391,7 @@
                 android:layout_marginTop="@dimen/_24sdp"
                 android:layout_marginBottom="@dimen/_24sdp"
                 android:paddingHorizontal="@dimen/_24sdp"
-                app:layout_constraintTop_toBottomOf="@id/prescribedHolder">
+                app:layout_constraintTop_toBottomOf="@id/labTestHolder">
 
                 <TextView
                     android:id="@+id/tvNextMedicalReview"
