@@ -23,9 +23,9 @@ import com.mdtlabs.ncd.data.model.VisitDateModel
 import com.mdtlabs.ncd.databinding.FragmentInvestigationBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
+import com.mdtlabs.ncd.ui.medicalreview.adapter.BulletPointsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewPatientHistoryViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
-import com.mdtlabs.ncd.ui.medicalreview.adapter.BulletPointsAdapter
 
 class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectionListener {
 
@@ -125,7 +125,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                     DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DATE_FORMAT_ddMMMyyyy
                 )
-                viewModel.SelectedPatientId = patientLabTest[0].patient_visit_id._id
+                viewModel.SelectedPatientId = patientLabTest[0].patient_visit_id
                 binding.llActions.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.llActions.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {

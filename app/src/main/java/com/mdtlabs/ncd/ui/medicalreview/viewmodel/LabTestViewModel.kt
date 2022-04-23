@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
@@ -26,10 +27,13 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     val referLabTestResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val createResultResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val resultDetailsResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val removeLabTestResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val reviewResultResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var selectedLabTest: LabTestSearchResponse? = null
     var patientTrackId: String = ""
     var patientVisitId: String = ""
     val isToRefer = MutableLiveData(false)
+    var labTestLists = ArrayList<LabTestModel>()
     var labTestUnitList = ArrayList<UnitMetricEntity>()
 
     init {
@@ -56,7 +60,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
         }
     }
 
-    fun getLabTestResults(labTestId: String) {
+    fun getLabTestResults(labTestId: String, labtestName: String?) {
         val request = HashMap<String, String>()
         request[DefinedParams.Labtest_Id] = labTestId
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
@@ -68,9 +72,22 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 val response = medicalReviewRepo.getLabTestResult(request)
                 if (response.isSuccessful) {
                     response.body().let { list ->
-                        list?.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
-                        editModel?.patient_labtest_results = list
-                        labTestResultResponse.postSuccess(list)
+                        val resultList = ArrayList<HashMap<String, Any>>()
+                        if(list.isNullOrEmpty())
+                        {
+                            val resultMap = HashMap<String, Any>()
+                            resultMap[DefinedParams.NAME] = labtestName ?: ""
+                            resultMap[DefinedParams.Display_Order] = 1
+                            resultList.add(resultMap)
+                            editModel?.patient_labtest_results = resultList
+                            labTestResultResponse.postSuccess(resultList)
+                        }
+                        else
+                        {
+                            list.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
+                            editModel?.patient_labtest_results = list
+                            labTestResultResponse.postSuccess(list)
+                        }
                     }
                 } else
                     labTestResultResponse.postError()
@@ -124,7 +141,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                         referLabTestResponse.postSuccess(list)
                     }
                 } else
-                    referLabTestResponse.postError()
+                    referLabTestResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
             } catch (e: Exception) {
                 e.printStackTrace()
                 referLabTestResponse.postError()
@@ -184,6 +201,45 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
+            }
+        }
+    }
+
+    fun removeLabTest(request: HashMap<String, Any>, model: LabTestModel) {
+
+        viewModelScope.launch(Dispatchers.IO) {
+            removeLabTestResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.removeLabTest(request)
+                if (response.isSuccessful) {
+                    response.body().let { list ->
+                        list?.set(DefinedParams.Other, model)
+                        removeLabTestResponse.postSuccess(list)
+                    }
+                } else
+                    removeLabTestResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                removeLabTestResponse.postError()
+            }
+        }
+    }
+
+    fun reviewLabTestResult(request: HashMap<String, Any>) {
+
+        viewModelScope.launch(Dispatchers.IO) {
+            reviewResultResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.reviewLabTestResult(request)
+                if (response.isSuccessful) {
+                    response.body().let { list ->
+                        reviewResultResponse.postSuccess(list)
+                    }
+                } else
+                    reviewResultResponse.postError()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                reviewResultResponse.postError()
             }
         }
     }

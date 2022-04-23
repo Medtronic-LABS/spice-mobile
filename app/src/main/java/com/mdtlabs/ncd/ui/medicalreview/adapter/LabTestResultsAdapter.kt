@@ -13,7 +13,7 @@ import com.mdtlabs.ncd.common.CustomSpinnerAdapter
 import com.mdtlabs.ncd.databinding.LabTestResultItemBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 
-class LabTestResultsAdapter :
+class LabTestResultsAdapter(private val labTestName: String?) :
     RecyclerView.Adapter<LabTestResultsAdapter.ActivitiesViewHolder>() {
 
     private val resultsList: ArrayList<HashMap<String, Any>> = ArrayList()
@@ -44,7 +44,11 @@ class LabTestResultsAdapter :
 
     override fun onBindViewHolder(holder: ActivitiesViewHolder, position: Int) {
         val data = resultsList[position]
-        holder.binding.tvTitleLbl.text = data[DefinedParams.NAME] as String? ?: "-"
+        val resultName = data[DefinedParams.NAME] as String? ?: ""
+        if(resultName.isEmpty() || resultName.equals("Other", ignoreCase = true)) {
+            data[DefinedParams.NAME] = labTestName ?: ""
+        }
+        holder.binding.tvTitleLbl.text = data[DefinedParams.NAME] as String? ?: ""
         holder.binding.tvTitleLbl.capitalizeFirstChar()
         holder.binding.tvTitleLbl.markMandatory()
         holder.binding.tvUnitLbl.markMandatory()

@@ -464,7 +464,7 @@ class FormGenerator(
                 parentLayout.addView(binding.root)
             }
             setViewVisibility(visibility, binding.root)
-            setViewEnableDisable(isEnabled, binding.root)
+           // setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -570,7 +570,7 @@ class FormGenerator(
                 parentLayout.addView(binding.root)
             }
             setViewVisibility(visibility, binding.root)
-           // setViewEnableDisable(isEnabled, binding.root)
+            // setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -644,7 +644,8 @@ class FormGenerator(
                     when (serverViewModel.viewType) {
                         VIEW_TYPE_FORM_BP -> {
                             val list = resultHashMap[id] as ArrayList<BPModel>
-                            val validationBPResultModel = Validator.checkValidBPInput(context, list, serverViewModel)
+                            val validationBPResultModel =
+                                Validator.checkValidBPInput(context, list, serverViewModel)
                             if (validationBPResultModel.status) {
                                 calculateBPValues(formLayout = serverViewModel, resultHashMap)
                                 hideValidationField(serverViewModel)
@@ -837,7 +838,7 @@ class FormGenerator(
                                     } else {
                                         hideValidationField(serverViewModel)
                                     }
-                                }else {
+                                } else {
                                     hideValidationField(serverViewModel)
                                 }
                             }
@@ -849,7 +850,7 @@ class FormGenerator(
         return isValid
     }
 
-    private fun resetTimeViewResultMap(){
+    private fun resetTimeViewResultMap() {
         if (resultHashMap.containsKey(DefinedParams.lastMealTime)) {
             resultHashMap.remove(DefinedParams.lastMealTime)
         }
@@ -916,7 +917,7 @@ class FormGenerator(
     private fun hideValidationField(serverViewModel: FormLayout) {
         serverViewModel.apply {
             val view = getViewByTag(serverViewModel.id + errorSuffix)
-            if (view!=null && view is TextView && view.visibility == View.VISIBLE) {
+            if (view != null && view is TextView && view.visibility == View.VISIBLE) {
                 view.visibility = View.GONE
             }
         }
@@ -1230,7 +1231,8 @@ class FormGenerator(
                     optionsList?.filter { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
                 selectedMap?.let { _ ->
                     if (selectedMap.isNotEmpty()) {
-                        binding.etUserInput.text = (selectedMap[0][DefinedParams.NAME] as String?) ?: ""
+                        binding.etUserInput.text =
+                            (selectedMap[0][DefinedParams.NAME] as String?) ?: ""
                         resultHashMap[id] = value
                     }
                 }
@@ -1405,7 +1407,7 @@ class FormGenerator(
             if (isNeedAction) {
                 when (id) {
                     DefinedParams.National_Id -> {
-                        //binding.tvNationalIdAction.visibility = View.VISIBLE
+                        binding.tvNationalIdAction.visibility = View.VISIBLE
                         val clickableSpan = object : ClickableSpan() {
                             override fun onClick(mView: View) {
                                 generateNationalId()
@@ -1485,9 +1487,9 @@ class FormGenerator(
 
             binding.etUserInput.addTextChangedListener { editTable ->
                 Timber.d(editTable.toString())
-                if (isNeedAction){
+                /*if (isNeedAction){
                     hideFormSubmitButton(DefinedParams.btnSubmit)
-                }
+                }*/
                 when {
                     id.contains(
                         DefinedParams.Phone_Number,
@@ -1716,8 +1718,7 @@ class FormGenerator(
             val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
                 VIEW_TYPE_TIME -> {
-                    if(!view.isEnabled)
-                    {
+                    if (!view.isEnabled) {
                         getViewByTag(R.id.radioGrpDate)?.let {
                             if (enabled != null && enabled) {
                                 resetRadioGroup(it, model, R.id.rbToday)
@@ -1943,7 +1944,7 @@ class FormGenerator(
                 VIEW_TYPE_FORM_DATEPICKER,
                 VIEW_TYPE_FORM_SPINNER,
                 VIEW_TYPE_FORM_EDITTEXT -> resetEditTextDatePicker(this, model)
-                VIEW_TYPE_TIME -> resetTimeView(this, model,enabled)
+                VIEW_TYPE_TIME -> resetTimeView(this, model, enabled)
                 VIEW_TYPE_FORM_AGE -> resetAgeView(this, model)
             }
         }
@@ -1965,9 +1966,9 @@ class FormGenerator(
             resetRadioGroup(it, model)
         }
         getViewByTag(R.id.radioGrpDate)?.let {
-            if (enabled!=null&&enabled){
+            if (enabled != null && enabled) {
                 resetRadioGroup(it, model, R.id.rbToday)
-            }else{
+            } else {
                 resetRadioGroup(it, model)
             }
         }
@@ -2159,7 +2160,7 @@ class FormGenerator(
                         screening.message?.let {
                             text = it
                             visibility = View.VISIBLE
-                        }?: kotlin.run {
+                        } ?: kotlin.run {
                             text = ""
                             visibility = View.GONE
                         }
@@ -2236,7 +2237,11 @@ class FormGenerator(
             }
 
             screening.date_of_birth?.let { dob ->
-                val prefillText = DateUtils.convertDateTimeToDate(dob, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
+                val prefillText = DateUtils.convertDateTimeToDate(
+                    dob,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMyy
+                )
                 isDOBNeedToChange = false
                 getViewByTag(DefinedParams.DOB_Details.lowercase())?.let {
                     (it as TextView).text = prefillText
@@ -2306,7 +2311,7 @@ class FormGenerator(
                         }
                     }
                 }
-                if (map.containsKey(DefinedParams.Glucose_Date_Time)){
+                if (map.containsKey(DefinedParams.Glucose_Date_Time)) {
 
                 }
             }
@@ -2319,7 +2324,11 @@ class FormGenerator(
     private fun showValidationError(errorText: String?) {
 
         errorText?.let {
-            if (errorText.startsWith(getString(R.string.patient_already_enrolled), ignoreCase = true)) {
+            if (errorText.startsWith(
+                    getString(R.string.patient_already_enrolled),
+                    ignoreCase = true
+                )
+            ) {
                 (context as BaseActivity).showErrorDialogue(message = it) {
                     if (it) {
                         (context as BaseActivity).startAsNewActivity(
@@ -2381,10 +2390,12 @@ class FormGenerator(
         if (view is AppCompatSpinner) {
             if (view.adapter is CustomSpinnerAdapter) {
                 val mapList = ArrayList<Map<String, Any>>()
-                mapList.add(hashMapOf<String, Any>(
-                    DefinedParams.NAME to "--Select--",
-                    DefinedParams.ID to "-1"
-                ))
+                mapList.add(
+                    hashMapOf<String, Any>(
+                        DefinedParams.NAME to "--Select--",
+                        DefinedParams.ID to "-1"
+                    )
+                )
                 if (data.response is List<*>) {
                     data.response.forEach { properties ->
                         val map = HashMap<String, Any>()
@@ -2439,14 +2450,12 @@ class FormGenerator(
         }
     }
 
-    fun saveMentalHealthQuestions(questions : ArrayList<MentalHealthOption>)
-    {
+    fun saveMentalHealthQuestions(questions: ArrayList<MentalHealthOption>) {
         mentalHealthQuestions = questions
     }
 
 
-    fun fetchMHQuestions(questions: LocalSpinnerResponse?)
-    {
+    fun fetchMHQuestions(questions: LocalSpinnerResponse?) {
         questions?.let {
             questions.response as MentalHealthEntity
             val map = questions.response.formString?.let {
@@ -2458,7 +2467,10 @@ class FormGenerator(
         }
     }
 
-    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?, mentalHealthEditList: ArrayList<Map<String, Any>>? = null) {
+    fun loadMentalHealthQuestions(
+        questions: LocalSpinnerResponse?,
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+    ) {
         this.mentalHealthEditList = mentalHealthEditList?.let {
             ArrayList(mentalHealthEditList)
         }

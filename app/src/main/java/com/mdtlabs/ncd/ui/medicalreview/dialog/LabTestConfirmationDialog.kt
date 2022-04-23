@@ -1,15 +1,21 @@
 package com.mdtlabs.ncd.ui.medicalreview.dialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.custom.SecuredPreference
+import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.FragmentLabTestConfirmationDialogBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
-class LabTestConfirmationDialog : DialogFragment() {
+class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentLabTestConfirmationDialogBinding
+    private val viewModel: LabTestViewModel by activityViewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let { }
@@ -20,7 +26,18 @@ class LabTestConfirmationDialog : DialogFragment() {
         savedInstanceState: Bundle?
     ): View {
         binding = FragmentLabTestConfirmationDialogBinding.inflate(inflater,container,false)
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+        dialog?.window?.attributes?.windowAnimations = R.style.dialogEnterExitAnimation
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -30,7 +47,9 @@ class LabTestConfirmationDialog : DialogFragment() {
     }
 
     private fun setListeners() {
-
+        binding.btnClose.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        binding.btnConfirm.setOnClickListener(this)
     }
 
     private fun initializeViews() {
@@ -38,10 +57,33 @@ class LabTestConfirmationDialog : DialogFragment() {
     }
 
     companion object {
+        const val TAG = "LabTestConfirmationDialog"
 
         @JvmStatic
         fun newInstance() {
 
+        }
+    }
+
+    override fun onClick(mView: View?) {
+
+        when(mView?.id)
+        {
+            binding.btnClose.id -> dismiss()
+
+            binding.btnCancel.id -> dismiss()
+
+            binding.btnConfirm.id -> {
+                val request = HashMap<String, Any>()
+                request[DefinedParams.Comment] = model.result_comments ?: ""
+                SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                    request[DefinedParams.TenantId] = it
+                }
+                request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
+                request[DefinedParams.Primary_Id] = model._id ?: ""
+                viewModel.reviewLabTestResult(request)
+                dismiss()
+            }
         }
     }
 }

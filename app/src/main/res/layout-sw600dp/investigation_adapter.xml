@@ -9,6 +9,7 @@
         android:id="@+id/lHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="@dimen/_42sdp"
         android:paddingHorizontal="@dimen/_10sdp"
         android:paddingVertical="@dimen/_6sdp">
 
@@ -27,7 +28,9 @@
                 android:id="@+id/ivDropDown"
                 android:layout_width="@dimen/_24sdp"
                 android:layout_height="@dimen/_24sdp"
-                android:src="@drawable/ic_baseline_keyboard_arrow_down_24"
+                android:padding="@dimen/_5sdp"
+                android:src="@drawable/ic_arrow_down"
+
                 android:tint="@color/black" />
 
             <TextView
@@ -139,6 +142,11 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_1sdp"
+        android:background="@color/divider_color"/>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/resultsLayout"
         android:layout_width="match_parent"
@@ -154,35 +162,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginVertical="@dimen/_10sdp"
-            app:layout_constraintTop_toTopOf="parent"
             android:horizontalSpacing="@dimen/_10sdp"
             android:numColumns="2"
             android:stretchMode="columnWidth"
-            android:verticalSpacing="@dimen/_3sdp" />
+            android:verticalSpacing="@dimen/_3sdp"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvComments"
             style="@style/MR_Field_Style"
             android:layout_width="match_parent"
-            app:layout_constraintTop_toBottomOf="@id/resultsGrid"
+            android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_5sdp"
-            android:layout_height="wrap_content"
-            android:text="@string/test_comments" />
+            android:text="@string/test_comments"
+            app:layout_constraintTop_toBottomOf="@id/resultsGrid" />
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etComment"
             style="@style/Form_Input_Style_20"
             android:layout_height="@dimen/_80sdp"
-            android:layout_marginVertical="@dimen/_10sdp"
             android:layout_marginHorizontal="@dimen/_15sdp"
+            android:layout_marginVertical="@dimen/_10sdp"
             android:background="@drawable/edittext_background"
             android:gravity="start"
             android:paddingHorizontal="@dimen/_10sdp"
             android:paddingVertical="@dimen/_5sdp"
+            app:layout_constraintBottom_toTopOf="@id/btnReview"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/headerDivider"
             app:layout_constraintTop_toBottomOf="@id/tvComments" />
 
         <View
@@ -192,6 +200,39 @@
             android:layout_marginTop="@dimen/_10sdp"
             android:background="@color/divider_color"
             app:layout_constraintBottom_toBottomOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/btnReview"
+            style="@style/Button_Style_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/_44sdp"
+            android:layout_marginVertical="@dimen/_10sdp"
+            android:drawableStart="@drawable/ic_tick"
+            android:drawablePadding="@dimen/_8sdp"
+            android:drawableTint="@color/cobalt_blue"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="@dimen/_15sdp"
+            android:text="@string/mark_as_reviewed"
+            android:textSize="@dimen/_18ssp"
+            app:layout_constraintBottom_toTopOf="@id/headerDivider"
+            app:layout_constraintEnd_toEndOf="@id/etComment"
+            app:layout_constraintTop_toBottomOf="@id/etComment" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/reviewGrp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:constraint_referenced_ids="btnReview,etComment, tvComments" />
+
+        <include
+            android:id="@+id/commentLayout"
+            layout="@layout/labtest_comments_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/headerDivider"
+            app:layout_constraintTop_toBottomOf="@id/resultsGrid" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

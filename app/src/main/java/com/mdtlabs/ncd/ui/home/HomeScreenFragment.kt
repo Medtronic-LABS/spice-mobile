@@ -118,6 +118,9 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.investigation -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
                 intent.putExtra(IntentConstants.homeMenuID, UIConstants.investigation)
+                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                intent.putExtra(DefinedParams.Origin, UIConstants.investigation)
+
                 startActivity(intent)
             }
         }

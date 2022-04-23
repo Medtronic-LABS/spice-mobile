@@ -88,7 +88,7 @@
             android:layout_height="wrap_content"
             android:visibility="gone"
             android:text="@string/no_lab_test_added"
-            android:textSize="@dimen/_20ssp"
+            android:textSize="@dimen/_16ssp"
             android:textColor="@color/primary_medium_blue"
             android:fontFamily="@font/inter_regular"
             android:padding="@dimen/_8sdp"

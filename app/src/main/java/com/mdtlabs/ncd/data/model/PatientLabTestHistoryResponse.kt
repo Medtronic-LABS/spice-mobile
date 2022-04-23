@@ -9,5 +9,5 @@ data class PatientLabTestHistoryResponse(
 data class LabTestHistory(
     val labtest_name: String,
     val referred_date: String,
-    val patient_visit_id: PatientVisit
+    val patient_visit_id: String
 )

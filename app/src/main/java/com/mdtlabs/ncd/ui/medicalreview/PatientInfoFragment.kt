@@ -95,8 +95,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         }
 
         viewModel.updatedPHQ9Score.observe(viewLifecycleOwner) { phq9Text ->
-            binding.assessmentCard.tvMHValue.text =
-                getString(R.string.phq9_score, "- $phq9Text")
+            binding.assessmentCard.tvMHValue.text = getString(R.string.phq9_score, "- $phq9Text")
+            binding.assessmentCard.tvMHAssessment.text = getString(R.string.edit_assessment)
         }
     }
 

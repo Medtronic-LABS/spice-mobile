@@ -28,6 +28,8 @@ class BulletPointsAdapter(
 
     override fun onBindViewHolder(holder: BulletPointViewHolder, position: Int) {
         val model = list[position]
+        val pos = position + 1
+        holder.binding.tvBullet.text = "$pos."
         holder.binding.tvTitle.text = model.labtest_name
     }
 

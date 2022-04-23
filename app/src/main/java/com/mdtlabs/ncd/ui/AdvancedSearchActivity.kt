@@ -143,7 +143,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             DefinedParams.MedicalReview -> {
                 createPatientVisit(item.is_initial_review, item._id)
             }
-            DefinedParams.Refill -> {
+            DefinedParams.Refill, UIConstants.investigation -> {
                 createPatientVisit(item.is_initial_review, item._id)
             }
         }

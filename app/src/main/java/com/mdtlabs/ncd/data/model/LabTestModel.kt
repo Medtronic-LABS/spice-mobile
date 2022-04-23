@@ -4,6 +4,7 @@ data class LabTestModel(
     var testName: String? = null,
     var referred_by: Any? = null,
     var comment: String? = null,
+    var result_comments: String? = null,
     var is_reviewed: Boolean? = false,
     var patient_labtest_results: ArrayList<HashMap<String, Any>>? = null,
     var labtest_id: String? = null,

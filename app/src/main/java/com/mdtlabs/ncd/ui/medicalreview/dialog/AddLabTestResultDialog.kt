@@ -18,6 +18,7 @@ import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.AddLabTestResultBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
+import com.mdtlabs.ncd.ui.RoleConstant
 import com.mdtlabs.ncd.ui.medicalreview.adapter.LabTestResultsAdapter
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 
@@ -90,13 +91,14 @@ class AddLabTestResultDialog(
     }
 
     private fun setAdapterViews() {
-        val layoutManager = GridLayoutManager(requireContext(), 2, RecyclerView.VERTICAL, false)
+        val spanCount = if(resources.getBoolean(R.bool.isLargeTablet)) 2 else 1
+        val layoutManager = GridLayoutManager(requireContext(), spanCount, RecyclerView.VERTICAL, false)
         binding.rvResults.layoutManager = layoutManager
         binding.rvResults.adapter = resultsAdapter
     }
 
     private fun initializeViews() {
-        resultsAdapter = LabTestResultsAdapter()
+        resultsAdapter = LabTestResultsAdapter(labTestModel.labtest_name)
         labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it, getUnitsMap()) }
         binding.tvTestName.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
@@ -121,6 +123,7 @@ class AddLabTestResultDialog(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
+        dialog?.window?.attributes?.windowAnimations = R.style.dialogEnterExitAnimation
     }
 
     override fun onClick(mView: View?) {
@@ -165,6 +168,8 @@ class AddLabTestResultDialog(
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssSSS
             )
             request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
+            if(SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER)
+                request[DefinedParams.Is_Reviewed] = true
             viewModel.createLabTestResult(request)
         }
     }

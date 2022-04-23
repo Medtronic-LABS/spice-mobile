@@ -142,4 +142,8 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun deleteTreatmentPlan() = roomHelper.deleteTreatmentPlan()
 
     suspend fun getBadgeCount(request: BadgeModel) = apiHelper.getBadgeCount(request)
+
+    suspend fun removeLabTest(request: HashMap<String, Any>) = apiHelper.removeLabTest(request)
+
+    suspend fun reviewLabTestResult(request: HashMap<String, Any>) = apiHelper.reviewLabTestResult(request)
 }

@@ -10,6 +10,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.markMandatory
+import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.setError
 import com.mdtlabs.ncd.common.CustomSpinnerAdapter
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -119,13 +120,14 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
+                    dismiss()
                     resourceState.data?.let {
                         Toast.makeText(
                             requireContext(),
                             getString(R.string.treatment_plan_success_message),
                             Toast.LENGTH_SHORT
                         ).show()
-
+                        viewModel.updateTreatmentPlanResponse.postError()
                     }
                 }
             }
@@ -143,6 +145,16 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
         spinnerBinding.tvTitle.tag = id + titleSuffix
         spinnerBinding.tvErrorMessage.tag = id + errorSuffix
         spinnerBinding.tvTitle.text = treatmentPlanModel.label_name ?: ""
+        if (treatmentPlanModel.label_name.equals(
+                getString(R.string.bp_check_frequency),
+                true
+            ) || treatmentPlanModel.label_name.equals(
+                getString(R.string.medical_review_frequency),
+                true
+            ) || treatmentPlanModel.label_name.equals(getString(R.string.bg_check_frequency), true)
+        ) {
+            spinnerBinding.tvTitle.markMandatory()
+        }
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(
             hashMapOf<String, Any>(
@@ -193,7 +205,6 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             }
 
         defaultValue?.let { value ->
-            spinnerBinding.tvTitle.markMandatory()
             val selectedMapIndex =
                 dropDownList.indexOfFirst {
                     it.containsKey(DefinedParams.NAME) && (it[DefinedParams.NAME] as String).equals(
@@ -252,12 +263,20 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
 
     private fun validateInputs(): Boolean {
         var isValid = true
-
+        if (viewModel.treatmentPlanResultMap.isEmpty()) {
+            isValid = false
+        } else {
+            if ((!viewModel.treatmentPlanResultMap.containsKey(DefinedParams.BP_Check_Freq)) || (!viewModel.treatmentPlanResultMap.containsKey(
+                    DefinedParams.Medical_Review_Freq
+                )) || (!viewModel.treatmentPlanResultMap.containsKey(DefinedParams.BG_Check_Freq))
+            ) {
+                isValid = false
+            }
+        }
         validationIDs.forEach {
             if (!viewModel.treatmentPlanResultMap.containsKey(it))
                 isValid = false
         }
-
         return isValid
     }
 

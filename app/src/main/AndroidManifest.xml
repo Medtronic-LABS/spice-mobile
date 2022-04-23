@@ -66,6 +66,9 @@
             tools:ignore="LockedOrientationActivity" />
         <activity
             android:name=".ui.medicalreview.LabTestCreateActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustPan"
+            android:exported="false"
             android:screenOrientation="sensorLandscape" />
         <activity
             android:name=".ui.medicalreview.MedicalReviewBaseActivity"

@@ -243,4 +243,12 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getBadgeCount(request)
     }
 
+    override suspend fun removeLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.removeLabTest(request)
+    }
+
+    override suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.reviewLabTestResult(request)
+    }
+
 }

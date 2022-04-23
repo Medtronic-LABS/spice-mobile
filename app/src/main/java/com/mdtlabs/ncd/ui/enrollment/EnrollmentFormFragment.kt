@@ -83,7 +83,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     hideLoading()
                     val formList = resourceState.data?.formLayout
                     formList?.let {
-                        formGenerator.initialPopulateView(it)
+                        formGenerator.populateViews(it)
                         patientDetailsViewModel.patientId?.let { patientId ->
                             if (patientId.isNotEmpty()) {
                                 patientDetailsViewModel.getPatientDetails(true)

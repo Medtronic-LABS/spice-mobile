@@ -58,7 +58,7 @@
             <androidx.core.widget.NestedScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_10sdp"
+                android:paddingTop="@dimen/_10sdp"
                 android:fillViewport="true">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -90,6 +90,7 @@
                         android:id="@+id/tvTestedOn"
                         style="@style/Form_Input_Style_20"
                         android:layout_width="wrap_content"
+                        android:hint="@string/dd_mmm_yyyy"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_10sdp"
                         android:drawableEnd="@drawable/ic_date_picker_calendar"

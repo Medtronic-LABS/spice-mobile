@@ -78,4 +78,6 @@ interface ApiHelper {
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getBadgeCount(request: BadgeModel): Response<BadgeResponseModel>
+    suspend fun removeLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

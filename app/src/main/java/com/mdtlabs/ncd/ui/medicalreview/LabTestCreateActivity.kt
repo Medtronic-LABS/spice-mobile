@@ -9,6 +9,8 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.appextensions.hideKeyboard
+import com.mdtlabs.ncd.appextensions.setError
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LabTestModel
@@ -19,7 +21,9 @@ import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.adapter.AutoCompleteAdapter
 import com.mdtlabs.ncd.ui.medicalreview.dialog.AddLabTestResultDialog
+import com.mdtlabs.ncd.ui.medicalreview.dialog.LabTestConfirmationDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
+import java.util.*
 
 class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInterface {
 
@@ -43,6 +47,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     private fun setListeners() {
         binding.llSearch.btnAdd.setOnClickListener(this)
         binding.bottomSheet.btnNext.setOnClickListener(this)
+        binding.bottomSheet.btnBack.setOnClickListener(this)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -77,9 +82,12 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     hideLoading()
                     resourceState.data?.let {
                         it.patientLabTest?.let { list ->
-                            if (list.size > 0) {
+                            viewModel.labTestLists = ArrayList(list)
+                            if (viewModel.labTestLists.size > 0) {
                                 showRecyclerView()
-                                labTestCreateAdapter.submitData(list)
+                                labTestCreateAdapter = LabTestCreateAdapter(this)
+                                labTestCreateAdapter.submitData(viewModel.labTestLists)
+                                binding.rvTestList.adapter = labTestCreateAdapter
                             }
                         }
                     }
@@ -94,6 +102,10 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState.message?.let {
+                        Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+                        viewModel.isToRefer.value = true
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -117,13 +129,15 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { data ->
-                        if(data.containsKey(DefinedParams.Patient_Labtest_Results))
-                        {
-                            val resultsData = data[DefinedParams.Patient_Labtest_Results] as List<Map<String, Any>>
-                            labTestCreateAdapter.showResultDetails(resultsData)
+                        val comment =
+                            if (data.containsKey(DefinedParams.Comment)) data[DefinedParams.Comment] as String? else ""
+                        if (data.containsKey(DefinedParams.Patient_Labtest_Results)) {
+                            val resultsData =
+                                data[DefinedParams.Patient_Labtest_Results] as List<Map<String, Any>>
+                            labTestCreateAdapter.showResultDetails(resultsData, comment)
                         }
                     }
-               }
+                }
             }
         }
 
@@ -164,6 +178,51 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             }
         }
 
+        viewModel.reviewResultResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        labTestCreateAdapter.updateReviewCommentsView()
+                    }
+                }
+            }
+        }
+
+        viewModel.removeLabTestResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let { result ->
+                        Toast.makeText(
+                            this,
+                            result[DefinedParams.message] as String?
+                                ?: getString(R.string.lab_test_deleted_successfully),
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        val model = result[DefinedParams.Other] as LabTestModel
+                        val index = viewModel.labTestLists.indexOfFirst { model._id == it._id }
+                        if (index >= 0)
+                            viewModel.labTestLists.removeAt(index)
+
+                        viewModel.removeLabTestResponse.setError()
+                    }
+                }
+            }
+        }
+
         viewModel.isToRefer.observe(this) { isToRefer ->
             binding.bottomSheet.btnNext.isEnabled = (isToRefer != null && isToRefer)
         }
@@ -194,7 +253,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             binding.llSearch.btnAdd.isEnabled = !text.isNullOrEmpty()
             if (canSearch) {
                 text?.toString()?.let {
-                    if (it.isNotEmpty() && it.length % 2 == 0) {
+                    if (it.isNotEmpty() && it.length > 1) {
                         viewModel.searchLabTest(it)
                     }
                 }
@@ -225,10 +284,15 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
         when (mView) {
             binding.llSearch.btnAdd -> {
+                hideKeyboard(binding.llSearch.btnAdd)
                 addPatientLabTest()
             }
             binding.bottomSheet.btnNext -> {
                 referLabTest()
+            }
+
+            binding.bottomSheet.btnBack -> {
+                finish()
             }
         }
     }
@@ -237,16 +301,16 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val adapterList = labTestCreateAdapter.getData()
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
-            if (it.referred_date == null)
-            {
-                if(it.labtest_id.isNullOrEmpty())
+            if (it.referred_date == null) {
+                if (it.labtest_id.isNullOrEmpty())
                     it.labtest_id = DefinedParams.Other
                 labTests.add(it)
             }
         }
-        if (labTests.size > 0)
+        if (labTests.size > 0) {
+            viewModel.isToRefer.value = false
             viewModel.referLabTest(labTests)
-        else
+        } else
             Toast.makeText(this, "No Lab test to refer", Toast.LENGTH_SHORT).show()
     }
 
@@ -270,7 +334,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     model.labtest_name = it
                 }
                 viewModel.isToRefer.value = true
-                labTestCreateAdapter.setData(model)
+                viewModel.labTestLists.add(model)
+                labTestCreateAdapter.submitData(viewModel.labTestLists)
+                viewModel.selectedLabTest = null
             }
         }
     }
@@ -288,23 +354,58 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     private fun onEditClicked(model: LabTestModel?) {
         if (model?.labtest_id != null) {
             viewModel.editModel = model
-            viewModel.getLabTestResults(model.labtest_id ?: "")
+            viewModel.getLabTestResults(model.labtest_id ?: "", model.labtest_name)
         }
     }
 
     override fun onItemSelected(model: LabTestModel, isRemove: Boolean, loadResult: Boolean) {
         if (loadResult)
             fetchResults(model)
+        else if (isRemove)
+            removeLabTest(model)
         else if (!isRemove)
             onEditClicked(model)
     }
 
+    private fun removeLabTest(model: LabTestModel) {
+
+        val adapterList = labTestCreateAdapter.getData()
+
+        if (adapterList.isNullOrEmpty())
+            hideRecyclerView()
+
+        if (model._id != null) {
+            val request = HashMap<String, Any>()
+            request[DefinedParams.Primary_Id] = model._id
+            SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                request[DefinedParams.TenantId] = it
+            }
+            viewModel.removeLabTest(request, model)
+        } else {
+            val index =
+                viewModel.labTestLists.indexOfFirst { it.labtest_name == model.labtest_name }
+            if (index >= 0)
+                viewModel.labTestLists.removeAt(index)
+        }
+    }
+
     override fun setButtonEnabled(isEnabled: Boolean) {
         viewModel.isToRefer.value = isEnabled
+    }
+
+    override fun reviewResults(model: LabTestModel) {
+        val dialog = supportFragmentManager.findFragmentByTag(LabTestConfirmationDialog.TAG)
+
+        if (dialog?.isVisible != true)
+            LabTestConfirmationDialog(model).show(
+                supportFragmentManager,
+                LabTestConfirmationDialog.TAG
+            )
     }
 }
 
 interface LabTestInterface {
     fun onItemSelected(model: LabTestModel, isRemove: Boolean, loadResult: Boolean)
     fun setButtonEnabled(isEnabled: Boolean)
+    fun reviewResults(model: LabTestModel)
 }

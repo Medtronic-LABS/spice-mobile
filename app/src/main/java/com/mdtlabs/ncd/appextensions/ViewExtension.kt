@@ -24,6 +24,13 @@ fun TextView.markMandatory() {
     }
 }
 
+fun TextView.markNonMandatory() {
+    text = buildSpannedString {
+        append(text)
+        color(Color.RED) { append(" *") } // Mind the space prefix.
+    }
+}
+
 fun TextView.capitalizeFirstChar() {
     text = text.toString().replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString()  }
 }
