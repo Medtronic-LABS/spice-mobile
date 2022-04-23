@@ -304,7 +304,7 @@
     <string name="remove_medication">Remove Medication</string>
 
     <string name="provisional_text">(Provisional)</string>
-    <string name="session_expired">Session Expired!. Please login again.</string>
+    <string name="session_expired">Session Expired! Please login again.</string>
     <string name="change_facility">Change Facility</string>
     <string name="symptoms">Symptoms</string>
     <string name="since_the_last_assessment_symptom_info">Since the last assessment, has the patient had any new or worsening symptoms?</string>
@@ -315,6 +315,8 @@
     <string name="Other">Other</string>
     <string name="other_selected">and Other</string>
     <string name="other_symptom">Other Symptoms</string>
+    <string name="other_hypertension_symptom">Other Hypertension Symptoms</string>
+    <string name="other_diabetes_symptom">Other Diabetes Symptoms</string>
     <string name="other_hint">Type other reason for not taking medication</string>
     <string name="comma_symbol">,&#160;</string>
     <string name="hypen_symbol">-</string>

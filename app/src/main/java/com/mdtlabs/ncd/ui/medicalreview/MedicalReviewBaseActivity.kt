@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ScrollView
 import androidx.activity.viewModels
+import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
@@ -234,5 +235,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     override fun onBackPressed() {
         showOnBackPressedAlert()
+    }
+
+    fun getScrollview(): NestedScrollView {
+        return binding.nestedScrollViewID
     }
 }

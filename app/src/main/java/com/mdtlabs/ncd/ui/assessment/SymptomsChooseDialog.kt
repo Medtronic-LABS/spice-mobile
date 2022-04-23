@@ -96,22 +96,6 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
                 true
             )
         })
-        list.add(
-            SymptomModel(
-                "",
-                "",
-                false,
-                DefinedParams.Compliance_Type_Other,
-                viewType = 1
-            )
-        )
-        list.addAll(tempList.filter {
-            it.type.equals(
-                DefinedParams.Compliance_Type_Other,
-                true
-            )
-        })
-
         return list
     }
 

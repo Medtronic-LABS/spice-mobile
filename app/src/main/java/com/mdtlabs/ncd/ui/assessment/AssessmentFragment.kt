@@ -105,8 +105,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.symptomCard.compliance.tvTitle.text = getString(R.string.complaince_title)
         binding.symptomCard.compliance.rgGroup.orientation = RadioGroup.VERTICAL
         viewModel.getMedicationParentComplianceList()
-        binding.symptomCard.otherSymptom.tvTitle.text = getString(R.string.other_symptom)
-        binding.symptomCard.otherSymptom.tvTitle.markMandatory()
+        binding.symptomCard.otherHypertensionSymptom.tvTitle.text =
+            getString(R.string.other_hypertension_symptom)
+        binding.symptomCard.otherHypertensionSymptom.tvTitle.markMandatory()
+        binding.symptomCard.otherDiabetesSymptom.tvTitle.text =
+            getString(R.string.other_diabetes_symptom)
+        binding.symptomCard.otherDiabetesSymptom.tvTitle.markMandatory()
     }
 
     private fun loadRadioButtons(
@@ -224,7 +228,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.etNationalIdUserInput.hint = getString(R.string.enter_national_id)
         binding.ivNationalIDConfirm.setOnClickListener(this)
         binding.llAge.etDateOfBirth.setOnClickListener(this)
-        binding.symptomCard.otherSymptom.etUserInput.hint = getString(R.string.type_your_comments)
+        binding.symptomCard.otherHypertensionSymptom.etUserInput.hint =
+            getString(R.string.type_your_comments)
+        binding.symptomCard.otherDiabetesSymptom.etUserInput.hint =
+            getString(R.string.type_your_comments)
         attachListeners()
         loadPatientEditView()
     }
@@ -509,8 +516,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         viewModel.selectedSymptoms.observe(viewLifecycleOwner) { selectedSymptoms ->
             if (selectedSymptoms.isNullOrEmpty()) {
                 binding.symptomCard.symptomsSpinner.etUserInput.text = ""
-                binding.symptomCard.otherSymptom.llRoot.visibility = View.GONE
-                binding.symptomCard.otherSymptom.etUserInput.setText("")
+                binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.otherHypertensionSymptom.etUserInput.setText("")
+                binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.otherDiabetesSymptom.etUserInput.setText("")
             } else {
                 binding.symptomCard.symptomsSpinner.etUserInput.text =
                     getSelectedSymptomsText(selectedSymptoms)
@@ -540,13 +549,15 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     val error = resourceData?.message ?: getString(R.string.error)
                     error.let { errMessage ->
                         val generalErrorDialog =
-                            GeneralErrorDialog.newInstance(errMessage,
+                            GeneralErrorDialog.newInstance(
+                                errMessage,
                                 {
                                     if (it)
                                         fetchPatientDetails()
                                     else
                                         activity?.onBackPressed()
-                                }, requireContext(), true, getString(R.string.retry))
+                                }, requireContext(), true, getString(R.string.retry)
+                            )
                         generalErrorDialog.show(childFragmentManager, GeneralErrorDialog.TAG)
                     }
                 }
@@ -560,7 +571,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun fetchPatientDetails() {
         patientDetailViewModel.patientId?.let {
-            if(it.isNotEmpty())
+            if (it.isNotEmpty())
                 patientDetailViewModel.getPatientDetails(false)
         }
     }
@@ -585,7 +596,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             if (otherSelected.isNullOrEmpty()) {
                 stringBuilder.append((selectedSymptoms.size - noSymptomsCount))
             } else {
-                stringBuilder.append((selectedSymptoms.size - noSymptomsCount) - 1)
+                stringBuilder.append((selectedSymptoms.size - noSymptomsCount) - otherSelected.size)
             }
         }
         stringBuilder.append(getString(R.string.empty_space))
@@ -593,10 +604,21 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         if (!otherSelected.isNullOrEmpty()) {
             stringBuilder.append(getString(R.string.empty_space))
             stringBuilder.append(getString(R.string.other_selected))
-            binding.symptomCard.otherSymptom.llRoot.visibility = View.VISIBLE
+            if (otherSelected.any { it.type == DefinedParams.Compliance_Type_Diabetes }) {
+                binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.VISIBLE
+            } else {
+                binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
+            }
+            if (otherSelected.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
+                binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.VISIBLE
+            } else {
+                binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.GONE
+            }
         } else {
-            binding.symptomCard.otherSymptom.llRoot.visibility = View.GONE
-            binding.symptomCard.otherSymptom.etUserInput.setText("")
+            binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.otherDiabetesSymptom.etUserInput.setText("")
+            binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.otherHypertensionSymptom.etUserInput.setText("")
         }
         stringBuilder.append(getString(R.string.empty_space))
         stringBuilder.append(getString(R.string.selected))
@@ -723,12 +745,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             viewModel.bioDataMap!![DefinedParams.is_regular_smoker] = it
         }
 
-        screeningDetailsModel._id?.let {
+        screeningDetailsModel._id.let {
             viewModel.bioDataMap!![DefinedParams.patient_track_id] = it
         }
 
         binding.dobAge.tvValue.text = date
-        formGenerator.showHeightWeight(screeningDetailsModel.height,screeningDetailsModel.weight)
+        formGenerator.showHeightWeight(screeningDetailsModel.height, screeningDetailsModel.weight)
     }
 
     private fun loadListeners() {
@@ -1045,17 +1067,39 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     )
                 }
                 if (other.isNotEmpty()) {
-                    hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
-                    val otherText = binding.symptomCard.otherSymptom.etUserInput.text
-                    if (otherText.isNullOrEmpty()) {
-                        isValidData = false
-                        showErrorMessage(
-                            getString(R.string.default_user_input_error),
-                            binding.symptomCard.otherSymptom.tvErrorMessage
-                        )
+                    if (other.any { it.type == DefinedParams.Compliance_Type_Diabetes }) {
+                        hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                        val otherDiabetesText =
+                            binding.symptomCard.otherDiabetesSymptom.etUserInput.text
+                        if (otherDiabetesText.isNullOrEmpty()) {
+                            isValidData = false
+                            showErrorMessage(
+                                getString(R.string.default_user_input_error),
+                                binding.symptomCard.otherDiabetesSymptom.tvErrorMessage
+                            )
+                        } else {
+                            other[0].otherSymptom = otherDiabetesText.toString()
+                            hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
+                        }
                     } else {
-                        other[0].otherSymptom = otherText.toString()
-                        hideErrorMessage(binding.symptomCard.otherSymptom.tvErrorMessage)
+                        hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
+                    }
+                    if (other.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
+                        hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                        val otherHyperTensionText =
+                            binding.symptomCard.otherHypertensionSymptom.etUserInput.text
+                        if (otherHyperTensionText.isNullOrEmpty()) {
+                            isValidData = false
+                            showErrorMessage(
+                                getString(R.string.default_user_input_error),
+                                binding.symptomCard.otherHypertensionSymptom.tvErrorMessage
+                            )
+                        } else {
+                            other[0].otherSymptom = otherHyperTensionText.toString()
+                            hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
+                        }
+                    } else {
+                        hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
                     }
                 } else {
                     hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)

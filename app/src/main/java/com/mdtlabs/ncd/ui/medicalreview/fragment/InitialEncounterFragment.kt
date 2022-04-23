@@ -1,12 +1,15 @@
 package com.mdtlabs.ncd.ui.medicalreview.fragment
 
+import android.graphics.Point
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewParent
 import android.widget.AdapterView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -33,13 +36,13 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.TagListCustomView
 import com.mdtlabs.ncd.ui.medicalreview.LifeStyleCustomView
+import com.mdtlabs.ncd.ui.medicalreview.MedicalReviewBaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.PregnancySubmitListener
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
-import kotlin.collections.ArrayList
 
 class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
@@ -192,7 +195,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         if (answerModel.is_answer_dependent) {
             lifeStyleBinding.llDependentHolder.visibility = View.VISIBLE
             lifeStyleBinding.llDependentHolder.removeAllViews()
-            lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel,list))
+            lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel, list))
         } else {
             lifeStyleBinding.llDependentHolder.visibility = View.GONE
         }
@@ -858,8 +861,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
     private fun validateValues(): Boolean {
         var isValid = true
+        var errorView: TextView? = null
         val initialEncounterRequest = viewModel.initialEncounterRequest
         if (initialEncounterRequest.diagnosis == null) {
+            if (errorView == null) {
+                errorView = binding.tvDiabetesTypeTitle
+            }
             isValid = false
             showErrorMessage(
                 getString(R.string.default_user_input_error),
@@ -873,6 +880,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             val diagnosis = initialEncounterRequest.diagnosis!!
             if (diagnosis.is_diabetes_diagnosis == null) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvDiabetesTypeTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
@@ -881,25 +891,31 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                         diagnosis.diabetes_year_of_diagnosis == null)
             ) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvDiabetesTypeTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            }
-            else if(diagnosis.diabetes_year_of_diagnosis !=null && !isYearInLimit(diagnosis.diabetes_year_of_diagnosis))
-            {
+            } else if (diagnosis.diabetes_year_of_diagnosis != null && !isYearInLimit(diagnosis.diabetes_year_of_diagnosis)) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvDiabetesTypeTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            }
-            else {
+            } else {
                 if (diagnosis.diabetes_diag_controlled_type != null &&
                     diagnosis.diabetes_diag_controlled_type != DiabetesPreDiabetic
                     && diagnosis.diabetes_diagnosis == null
                 ) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvDiabetesTypeTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvDiabetesErrorMessage
@@ -912,25 +928,32 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
             if (diagnosis.is_htn_diagnosis == null) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvYearOfHTNDiagnosisTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvHypertensionErrorMessage
                 )
             } else if (diagnosis.htn_patient_type == DefinedParams.KNOWN && (diagnosis.htn_year_of_diagnosis == null)) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvYearOfHTNDiagnosisTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvHypertensionErrorMessage
                 )
-            } else if(diagnosis.htn_year_of_diagnosis !=null && !isYearInLimit(diagnosis.htn_year_of_diagnosis))
-            {
+            } else if (diagnosis.htn_year_of_diagnosis != null && !isYearInLimit(diagnosis.htn_year_of_diagnosis)) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvYearOfHTNDiagnosisTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvHypertensionErrorMessage
                 )
-            }
-            else {
+            } else {
                 hideErrorMessage(binding.tvHypertensionErrorMessage)
             }
         }
@@ -938,6 +961,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
             if (initialEncounterRequest.current_medication_details == null) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvAllergiesToDrugsTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvErrorAllergiesToDrugs
@@ -950,12 +976,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 val currentMedicationDetails = initialEncounterRequest.current_medication_details!!
                 if (currentMedicationDetails.is_adhering_current_med == null) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvCurrentMedicationsTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorCurrentMedications
                     )
                 } else if (currentMedicationDetails.is_adhering_current_med == true && currentMedicationDetails.adhering_med_comment == null) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvCurrentMedicationsTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorCurrentMedications
@@ -966,12 +998,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
                 if (currentMedicationDetails.is_drug_allergies == null) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvAllergiesToDrugsTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorAllergiesToDrugs
                     )
                 } else if (currentMedicationDetails.is_drug_allergies == true && currentMedicationDetails.allergies_comment == null) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvAllergiesToDrugsTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorAllergiesToDrugs
@@ -986,6 +1024,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     if (selectedOtherMedication.isNotEmpty()) {
                         if (selectedOtherMedication[0].other_complication == null) {
                             isValid = false
+                            if (errorView == null) {
+                                errorView = binding.tvCurrentMedicationDetailsTitle
+                            }
                             showErrorMessage(
                                 getString(R.string.default_user_input_error),
                                 binding.tvErrorOtherCurrentMedications
@@ -1005,6 +1046,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE) {
             if (initialEncounterRequest.is_pregnant == null) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvPregnancyLabel
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvPregnancyErrorMessage
@@ -1016,10 +1060,14 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
 
         val comorbidityList = viewModel.initialEncounterRequest.comorbidities
         if (comorbidityList != null) {
-            val selectedComorbidity = comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
+            val selectedComorbidity =
+                comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
             if (selectedComorbidity.isNotEmpty()) {
                 if (selectedComorbidity[0].other_comorbidity == null) {
-                    isValid =false
+                    isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvComorbidityTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorOtherComorbidity
@@ -1042,6 +1090,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             if (selectedOtherComplication.isNotEmpty()) {
                 if (selectedOtherComplication[0].other_complication == null) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvComplicationsTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorOtherComplication
@@ -1059,19 +1110,29 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         val resultLifeStyleList = viewModel.initialEncounterRequest.lifestyle
         if (resultLifeStyleList == null) {
             isValid = false
+            if (errorView == null) {
+                errorView = binding.tvLifeStyleTitle
+            }
             showErrorMessage(getString(R.string.default_user_input_error), binding.tvErrorLifeStyle)
         } else {
             val unAnsweredList = resultLifeStyleList.filter { it.lifestyle_answer == null }
             if (unAnsweredList.isNotEmpty()) {
                 isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvLifeStyleTitle
+                }
                 showErrorMessage(
                     getString(R.string.default_user_input_error),
                     binding.tvErrorLifeStyle
                 )
             } else {
-                val unCommentedList = resultLifeStyleList.filter { it.is_answer_dependent && it.comments == null }
+                val unCommentedList =
+                    resultLifeStyleList.filter { it.is_answer_dependent && it.comments == null }
                 if (unCommentedList.isNotEmpty()) {
                     isValid = false
+                    if (errorView == null) {
+                        errorView = binding.tvLifeStyleTitle
+                    }
                     showErrorMessage(
                         getString(R.string.default_user_input_error),
                         binding.tvErrorLifeStyle
@@ -1081,6 +1142,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 }
             }
         }
+        errorView?.let {
+            if (activity is MedicalReviewBaseActivity) {
+                val scrollView = (activity as MedicalReviewBaseActivity).getScrollview()
+                scrollToView(scrollView, it)
+            }
+        }
+
         return isValid
     }
 
@@ -1129,7 +1197,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
             binding.btnEditPregnancy.id -> {
                 patientViewModel.allowDismiss = false
-                PregnantDetailsDialogFragment(pregnancyListener).show(childFragmentManager, PregnantDetailsDialogFragment.TAG)
+                PregnantDetailsDialogFragment(pregnancyListener).show(
+                    childFragmentManager,
+                    PregnantDetailsDialogFragment.TAG
+                )
             }
         }
     }
@@ -1137,10 +1208,56 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private val pregnancyListener = object : PregnancySubmitListener {
         override fun onSubmit(isSubmitComplete: Boolean) {
             if (isSubmitComplete) {
-                val patientPregnancyId: String? = patientViewModel.pregnancyCreateResponse.value?.data?.get(DefinedParams.Primary_Id)?.toString()
-                binding.btnEditPregnancy.text = if(patientPregnancyId.isNullOrEmpty()) getString(R.string.add_pregnancy_details) else getString(R.string.edit_pregnancy_details)
+                val patientPregnancyId: String? =
+                    patientViewModel.pregnancyCreateResponse.value?.data?.get(DefinedParams.Primary_Id)
+                        ?.toString()
+                binding.btnEditPregnancy.text =
+                    if (patientPregnancyId.isNullOrEmpty()) getString(R.string.add_pregnancy_details) else getString(
+                        R.string.edit_pregnancy_details
+                    )
             }
         }
+    }
+
+    /**
+     * Used to scroll to the given view.
+     *
+     * @param scrollViewParent Parent ScrollView
+     * @param view View to which we need to scroll.
+     */
+    private fun scrollToView(scrollViewParent: NestedScrollView, view: View) {
+        // Get deepChild Offset
+        val childOffset = Point()
+        getDeepChildOffset(scrollViewParent, view.parent, view, childOffset)
+        // Scroll to child.
+        scrollViewParent.smoothScrollTo(0, childOffset.y)
+    }
+
+    /**
+     * Used to get deep child offset.
+     *
+     *
+     * 1. We need to scroll to child in scrollview, but the child may not the direct child to scrollview.
+     * 2. So to get correct child position to scroll, we need to iterate through all of its parent views till the main parent.
+     *
+     * @param mainParent        Main Top parent.
+     * @param parent            Parent.
+     * @param child             Child.
+     * @param accumulatedOffset Accumulated Offset.
+     */
+    private fun getDeepChildOffset(
+        mainParent: ViewGroup,
+        parent: ViewParent,
+        child: View,
+        accumulatedOffset: Point
+    ) {
+        val parentGroup = parent as ViewGroup
+        accumulatedOffset.x += child.left
+        accumulatedOffset.y += child.top
+        if (parentGroup == mainParent) {
+            return
+        }
+        getDeepChildOffset(mainParent, parentGroup.parent, parentGroup, accumulatedOffset)
     }
 
 }
