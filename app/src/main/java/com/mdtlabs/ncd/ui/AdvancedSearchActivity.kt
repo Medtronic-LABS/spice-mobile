@@ -355,4 +355,19 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             binding.etFirstName.text?.isNotEmpty() == true || binding.etLastName.text?.isNotEmpty() == true || binding.etMobileNumber.text?.isNotEmpty() == true
         binding.btnAdvancedSearch.isEnabled = isValidInput
     }
+
+    override fun onResume() {
+        super.onResume()
+        clearFields()
+    }
+
+    private fun clearFields() {
+        binding.apply {
+            etPatientSearch.setText("")
+            etFirstName.setText("")
+            etLastName.setText("")
+            etMobileNumber.setText("")
+        }
+        patientsListAdapter.refresh()
+    }
 }

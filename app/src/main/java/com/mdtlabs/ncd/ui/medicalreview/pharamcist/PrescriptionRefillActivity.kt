@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.mdtlabs.ncd.R
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
@@ -116,6 +117,23 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     )
                 )
             }
+            data.prescriber_details?.let { prescriberDetails ->
+                val name = StringBuffer("")
+                prescriberDetails.first_name?.let { firstName ->
+                    name.append(firstName)
+                }
+                prescriberDetails.last_name?.let { lastName ->
+                    name.append(" $lastName")
+                }
+                binding.tvPrescriberName.text =
+                    if (name.isEmpty()) getString(R.string.hypen_symbol) else name
+                prescriberDetails.phone_number?.let { prescriberNumber ->
+                    binding.tvPrescriberNumber.text = prescriberNumber
+                }
+                prescriberDetails.last_refil_date?.let { lastRefillDate ->
+                    binding.tvLastRefillDate.text = DateUtils.getLastRefillDate(lastRefillDate)
+                }
+            }
         }
     }
 
@@ -126,7 +144,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         replaceFragmentInId<PrescriptionRefillFragment>(binding.prescriptionRefillFragment.id)
         binding.btnDone.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
-        patientViewModel.getPatientDetails(false)
+        patientViewModel.getPatientDetails(false, true)
     }
 
 

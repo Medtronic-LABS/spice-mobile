@@ -114,6 +114,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                         Toast.makeText(this, "Lab tests referred successfully", Toast.LENGTH_SHORT)
                             .show()
                     }
+                    finish()
                 }
             }
         }

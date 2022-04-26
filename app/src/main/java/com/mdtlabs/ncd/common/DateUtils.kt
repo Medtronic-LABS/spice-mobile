@@ -140,4 +140,23 @@ object DateUtils {
         val simpleDateFormat = SimpleDateFormat(format, Locale.getDefault())
         return simpleDateFormat.format(milliSeconds)
     }
+
+    fun getLastRefillDate(input: String?): String {
+        try {
+            input?.let {
+                if (it.isNotEmpty()) {
+                    val inputFormat = SimpleDateFormat(DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
+                    val date = inputFormat.parse(it)
+                    date?.let {
+                        val outputFormat =
+                            SimpleDateFormat(DATE_FORMAT_ddMMMyyyy, Locale.ENGLISH)
+                        return outputFormat.format(date)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return ""
+    }
 }

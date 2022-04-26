@@ -37,5 +37,7 @@ data class PatientDetailsModel(
     val phone_number_category: String? = null,
     var is_assessment_data_required: Boolean = false,
     var bplog_details: ArrayList<Map<String, Any>>? = null,
-    var glucoselog_details: Map<String, Any>? = null
+    var glucoselog_details: Map<String, Any>? = null,
+    var is_prescriber_required: Boolean = false,
+    var prescriber_details: PrescriberModel? = null
 ) : Serializable
