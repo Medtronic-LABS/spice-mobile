@@ -9,5 +9,5 @@ data class MedicalReviewStaticResponse(
     val physical_examination: ArrayList<PhysicalExaminationEntity>,
     val lifestyle: ArrayList<LifestyleEntity>,
     val complaints: ArrayList<ComplaintsEntity>,
-    val treatment_plan_form_data: ArrayList<TreatmentPlanModel>?=null
+    val treatment_plan_form_data: TreatmentPlanModel? = null
 )

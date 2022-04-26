@@ -311,15 +311,17 @@ class ResourceLoadingViewModel @Inject constructor(private val onBoardingRepo: O
                         onBoardingRepo.saveCompliants(medicalReviewStaticData.complaints)
                         onBoardingRepo.deleteLifeStyle()
                         onBoardingRepo.saveLifeStyle(medicalReviewStaticData.lifestyle)
-
+                        onBoardingRepo.deleteTreatmentPlanData()
                         medicalReviewStaticData.treatment_plan_form_data?.let { list ->
-                            list.forEach { model ->
-                                if (model.frequency_key != null && model.options != null) {
+                            list.forms?.forEach { model ->
+                                if (list.options != null) {
+                                    list.frequency_key = model.frequency_key
+                                    list.label_name = model.label_name
                                     val gson = Gson()
-                                    val jsonString = gson.toJson(model)
+                                    val jsonString = gson.toJson(list)
                                     onBoardingRepo.saveTreatmentPlan(
                                         TreatmentPlanEntity(
-                                            frequencyKey = model.frequency_key,
+                                            frequencyKey = model.frequency_key!!,
                                             value = jsonString,
                                             userId = SecuredPreference.getUserId()
                                         )

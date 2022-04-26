@@ -67,7 +67,6 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                     Gson().fromJson<TreatmentPlanModel>(map.value as String, type)
                 if (prefillMap?.containsKey(map.key) == true)
                     validationIDs.add(map.key)
-                Timber.i("$map")
                 createSpinner(
                     map.key,
                     treatmentPlanModel,

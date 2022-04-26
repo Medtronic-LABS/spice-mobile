@@ -798,23 +798,9 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun validateAssessmentInput(): Boolean {
         var isValidData = true
-        val nationalId = binding.etNationalIdUserInput.text
-        if (nationalId.isNullOrEmpty()) {
-            showErrorMessage(
-                getString(R.string.default_user_input_error),
-                binding.tvNationalIdErrorMessage,
-                binding.tvNationIdTitle
-            )
-            isValidData = false
-        } else {
-            hideErrorMessage(binding.tvNationalIdErrorMessage)
-        }
 
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
             viewModel.bioDataMap = HashMap()
-            if (isValidData) {
-                viewModel.bioDataMap!![DefinedParams.National_Id] = nationalId.toString()
-            }
             var isValid: Boolean =
                 binding.llName.etUserInput.text?.toString()?.isNotEmpty() ?: false
             if (isValid) {

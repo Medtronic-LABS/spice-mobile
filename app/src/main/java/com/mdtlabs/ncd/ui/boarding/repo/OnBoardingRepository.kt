@@ -195,6 +195,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun deleteLifeStyle() = roomHelper.deleteLifeStyle()
 
+    suspend fun deleteTreatmentPlanData() = roomHelper.deleteTreatmentPlan()
+
     suspend fun saveCompliants(list: ArrayList<ComplaintsEntity>) =
         roomHelper.saveCompliants(list = list)
 

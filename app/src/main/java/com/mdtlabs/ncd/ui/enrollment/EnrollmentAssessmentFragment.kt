@@ -210,6 +210,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             screeningDetails = patientDetailsViewModel.patientDetailsResponse.value?.data,
             isAssessmentRequired = viewModel.assessment_required
         )
+        patientDetailsViewModel.patientDetailsResponse.value?.data?.let {
+            formGenerator.showHeightWeight(it.height, it.weight)
+        }
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
