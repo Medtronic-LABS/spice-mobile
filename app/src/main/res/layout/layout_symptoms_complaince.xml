@@ -65,8 +65,8 @@
                     android:visibility="gone" />
 
                 <include
-                    android:id="@+id/compliance"
-                    layout="@layout/radio_group_layout" />
+                    android:id="@+id/complianceSpinner"
+                    layout="@layout/spinner_layout" />
 
                 <RadioGroup
                     android:id="@+id/childCompliance"

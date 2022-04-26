@@ -102,9 +102,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             SymptomsChooseDialog.newInstance()
                 .show(childFragmentManager, SymptomsChooseDialog.TAG)
         }
-        binding.symptomCard.compliance.tvTitle.text = getString(R.string.complaince_title)
-        binding.symptomCard.compliance.rgGroup.orientation = RadioGroup.VERTICAL
-        viewModel.getMedicationParentComplianceList()
+        binding.symptomCard.complianceSpinner.tvTitle.text = getString(R.string.complaince_title)
+        binding.symptomCard.complianceSpinner.etUserInput.setOnClickListener {
+            ComplianceChooseDialog.newInstance()
+                .show(childFragmentManager, ComplianceChooseDialog.TAG)
+        }
         binding.symptomCard.otherHypertensionSymptom.tvTitle.text =
             getString(R.string.other_hypertension_symptom)
         binding.symptomCard.otherHypertensionSymptom.tvTitle.markMandatory()
@@ -497,9 +499,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         }
 
-        viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
-            loadRadioButtons(list, binding.symptomCard.compliance.rgGroup, 1)
-        }
 
         viewModel.medicationChildComplianceResponse.observe(viewLifecycleOwner) { list ->
             if (list.isNotEmpty()) {
@@ -566,6 +565,21 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     autoPopulateDetails(data = resourceData.data)
                 }
             }
+        }
+
+        viewModel.selectedMedication.observe(viewLifecycleOwner) { model ->
+            binding.symptomCard.complianceSpinner.etUserInput.text = getString(R.string.please_select)
+            model?.let { selectedModel ->
+                binding.symptomCard.complianceSpinner.etUserInput.text = selectedModel.name
+                if (selectedModel.is_child_exists) {
+                    viewModel.getMedicationChildComplianceList(selectedModel._id)
+                } else hideComplianceOptions()
+                addOrRemoveValuesFromResultMap(selectedModel)
+            } ?: kotlin.run {
+                hideComplianceOptions()
+            }
+            binding.symptomCard.otherComplianceReason.setText("")
+            binding.symptomCard.otherComplianceReason.visibility = View.GONE
         }
     }
 
@@ -638,7 +652,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun resetSymptomsAndCompliance() {
         viewModel.selectedSymptoms.value = ArrayList()
-        binding.symptomCard.compliance.rgGroup.clearCheck()
+        viewModel.selectedMedication.postValue(null)
         hideComplianceOptions()
         binding.symptomCard.otherComplianceReason.setText("")
         binding.symptomCard.otherComplianceReason.visibility = View.GONE
@@ -932,13 +946,13 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                         }
                     }
                 } else {
-                    hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
+                    hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
                 }
             } else {
-                hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
+                hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
             }
         } else {
-            hideErrorMessage(binding.symptomCard.compliance.tvErrorMessage)
+            hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
         }
 
         return isValidData

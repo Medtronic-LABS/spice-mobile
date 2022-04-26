@@ -50,6 +50,7 @@ class AssessmentViewModel @Inject constructor(
     var symptomListResponse = MutableLiveData<List<SymptomEntity>>()
     var complianceMap: ArrayList<HashMap<String, Any>>? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
+    var selectedMedication = MutableLiveData<MedicalComplianceEntity?>()
     var isMyPatientMedicalReview = false
 
     fun fetchWorkFlow(formType: String) {

@@ -374,28 +374,44 @@ object CommonUtils {
         return status
     }
 
-    fun calculatePHQScore(map: HashMap<String, Any>, type: String? = DefinedParams.PHQ4): Int {
-        val phqMap = ArrayList<HashMap<String, String>>()
+    fun calculatePHQScore(map: HashMap<String, Any>,
+                          type: String = DefinedParams.PHQ4): Int {
+        val phqMap = ArrayList<HashMap<String, Any>>()
         var phqScore = 0
-        val key =
-            if (type == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else DefinedParams.PHQ4_Mental_Health
+        val key = mentalHealthKey(type)
         if (map.containsKey(key)) {
             val mentalHealthResultMap = map[key]
             if (mentalHealthResultMap is Map<*, *>) {
                 mentalHealthResultMap.keys.forEach { key ->
-                    val optionsMap = HashMap<String, String>()
+                    val optionsMap = HashMap<String, Any>()
                     val actualValue = mentalHealthResultMap[key]
+                    var optionScore = 0
                     if (actualValue is HashMap<*, *>) {
                         when (actualValue[DefinedParams.NAME] as String) {
-                            DefinedParams.NotAtAll -> phqScore += DefinedParams.ScoreNotAtAll
-                            DefinedParams.SeveralDays -> phqScore += DefinedParams.ScoreSeveralDays
-                            DefinedParams.MoreThanHalfADay -> phqScore += DefinedParams.ScoreMoreThanHalfADay
-                            DefinedParams.NearlyEveryDay -> phqScore += DefinedParams.ScoreNearlyEveryDay
+                            DefinedParams.NotAtAll -> {
+                                phqScore += DefinedParams.ScoreNotAtAll
+                                optionScore = DefinedParams.ScoreNotAtAll
+                            }
+                            DefinedParams.SeveralDays -> {
+                                phqScore += DefinedParams.ScoreSeveralDays
+                                optionScore = DefinedParams.ScoreSeveralDays
+                            }
+                            DefinedParams.MoreThanHalfADay -> {
+                                phqScore += DefinedParams.ScoreMoreThanHalfADay
+                                optionScore = DefinedParams.ScoreMoreThanHalfADay
+                            }
+                            DefinedParams.NearlyEveryDay -> {
+                                phqScore += DefinedParams.ScoreNearlyEveryDay
+                                optionScore = DefinedParams.ScoreNearlyEveryDay
+                            }
                         }
                         optionsMap[DefinedParams.Question_Id] =
                             actualValue[DefinedParams.Question_Id] as String
                         optionsMap[DefinedParams.Answer_Id] =
                             actualValue[DefinedParams.Answer_Id] as String
+                        optionsMap[DefinedParams.Display_Order] =
+                            actualValue[DefinedParams.Display_Order] as String
+                        optionsMap[DefinedParams.mentalHealthScore] = optionScore
                         phqMap.add(optionsMap)
                     }
                 }
@@ -406,7 +422,13 @@ object CommonUtils {
                 map[DefinedParams.PHQ9_Mental_Health] = phqMap
                 if (map.containsKey(DefinedParams.PHQ4_Mental_Health))
                     map.remove(DefinedParams.PHQ4_Mental_Health)
-            } else {
+            } else if (type == DefinedParams.GAD7) {
+                map[DefinedParams.GAD7_Score] = phqScore
+                map[DefinedParams.GAD7_Risk_Level] = getPhQ4RiskLevel(phqScore)
+                map[DefinedParams.GAD7_Mental_Health] = phqMap
+                if (map.containsKey(DefinedParams.PHQ4_Mental_Health))
+                    map.remove(DefinedParams.PHQ4_Mental_Health)
+            } else if (type == DefinedParams.PHQ4) {
                 map[DefinedParams.PHQ4_Score] = phqScore
                 map[DefinedParams.PHQ4_Risk_Level] = getPhQ4RiskLevel(phqScore)
                 map[DefinedParams.PHQ4_Mental_Health] = phqMap
@@ -499,4 +521,14 @@ object CommonUtils {
                 || Build.PRODUCT.contains("emulator")
                 || Build.PRODUCT.contains("simulator"))
     }
+    fun mentalHealthKey(type: String): String {
+        var key = DefinedParams.PHQ4_Mental_Health
+        if (type == DefinedParams.PHQ9) {
+            key = DefinedParams.PHQ9_Mental_Health
+        } else if (type == DefinedParams.GAD7) {
+            key = DefinedParams.GAD7_Mental_Health
+        }
+        return  key
+    }
+
 }

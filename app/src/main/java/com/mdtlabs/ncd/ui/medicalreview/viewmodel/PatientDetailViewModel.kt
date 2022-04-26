@@ -39,7 +39,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     var patientTrackId: String = ""
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
-    var updatedPHQ9Score = MutableLiveData<String>()
     var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var patientPregnancyDetailResponse = MutableLiveData<Resource<PregnancyCreateRequest>>()
     val confirmDiagnosisRequestData = ConfirmDiagnosesRequest()
@@ -47,7 +46,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     var topCardShow = true
     var showMentalHealthCard = false
 
-    var isMentalHealthEdit = MutableLiveData<Boolean>()
+    var isMentalHealthUpdated = MutableLiveData<Boolean>()
     var mentalHealthDetails = MutableLiveData<Resource<HashMap<String, Any>>>()
     val treatmentPlanDetailsResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val updateTreatmentPlanResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -126,7 +125,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         }
     }
 
-    fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean) {
+    fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean, type: String) {
         viewModelScope.launch(Dispatchers.IO) {
             mentalHealthCreateResponse.postLoading()
             try {
@@ -136,8 +135,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 else
                     response = medicalReviewRepo.createMentalHealth(request)
                 if (response.isSuccessful) {
-                    isMentalHealthEdit.postValue(true)
-                    updatedPHQ9Score.postValue(request[DefinedParams.PHQ9_Score].toString())
+                    isMentalHealthUpdated.postValue(true)
                     mentalHealthCreateResponse.postSuccess(response.body())
                 } else
                     mentalHealthCreateResponse.postError()

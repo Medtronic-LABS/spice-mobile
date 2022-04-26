@@ -4,11 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
-import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.common.StringConverter
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.PatientDetailsModel
@@ -94,9 +92,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             }
         }
 
-        viewModel.updatedPHQ9Score.observe(viewLifecycleOwner) { phq9Text ->
-            binding.assessmentCard.tvMHValue.text = getString(R.string.phq9_score, "- $phq9Text")
-            binding.assessmentCard.tvMHAssessment.text = getString(R.string.edit_assessment)
+        viewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) {
+            viewModel.getPatientDetails(false)
         }
     }
 
@@ -183,18 +180,29 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
         }
 
-        viewModel.isMentalHealthEdit.value = response.phq9_score != null
-
         if (viewModel.showMentalHealthCard) {
-            val phq9Text = response.phq9_score?.toString()
-            if (phq9Text != null) {
-                binding.assessmentCard.tvMHValue.text =
-                    getString(R.string.phq9_score, "- $phq9Text")
-                binding.assessmentCard.tvMHAssessment.text = getString(R.string.edit_assessment)
+            var assessmentDetails = getString(R.string.separator_hyphen)
+            binding.assessmentCard.tvMHAssessment.visibility = View.GONE
+            binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
+            if (response.phq4_score == null) {
+                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
             } else {
-                binding.assessmentCard.tvMHValue.text = getString(R.string.separator_hyphen)
-                binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
+                response.phq9_score?.let { phq9Text ->
+                    binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
+                    assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
+                }
+                response.gad7_score?.let { gad7Text ->
+                    val gad7 = getString(R.string.gad7_score, "- $gad7Text")
+                    if (assessmentDetails == getString(R.string.separator_hyphen)) {
+                        binding.assessmentCard.tvMHAssessment.tag = DefinedParams.GAD7
+                        assessmentDetails = gad7
+                    } else {
+                        assessmentDetails = "$assessmentDetails / $gad7"
+                    }
+                }
             }
+            binding.assessmentCard.tvMHValue.text = assessmentDetails
         }
 
         if (!viewModel.topCardShow) {
@@ -237,7 +245,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
             binding.assessmentCard.tvMHAssessment.id -> {
-                MentalHealthAssessmentDialog(assessmentType = DefinedParams.PHQ9).show(
+                MentalHealthAssessmentDialog(assessmentType = DefinedParams.PHQ4).show(
                     childFragmentManager,
                     MentalHealthAssessmentDialog.TAG
                 )

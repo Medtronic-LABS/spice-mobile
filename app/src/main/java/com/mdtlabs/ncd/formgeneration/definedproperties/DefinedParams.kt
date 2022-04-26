@@ -99,6 +99,8 @@ object DefinedParams {
     const val PHQ4_Risk_Level = "phq4_risk_level"
     const val PHQ9_Score = "phq9_score"
     const val PHQ9_Risk_Level = "phq9_risk_level"
+    const val GAD7_Score = "gad7_score"
+    const val GAD7_Risk_Level = "gad7_risk_level"
     const val PHQ9_Result = "phq9_result"
     const val AM = "AM"
     const val PM = "PM"
@@ -153,9 +155,11 @@ object DefinedParams {
     const val Is_Regular_Smoker = "is_regular_smoker"
     const val PHQ4_Mental_Health = "phq4_mental_health"
     const val PHQ9_Mental_Health = "phq9_mental_health"
+    const val GAD7_Mental_Health = "gad7_mental_health"
     const val Health_Text = "health_text"
     const val PHQ4 = "PHQ4"
     const val PHQ9 = "PHQ9"
+    const val GAD7 = "GAD7"
     const val DOB_Details = "dob_details"
     const val Temperature = "temperature"
     const val Bio_Metrics = "bio_metrics"
@@ -257,4 +261,6 @@ object DefinedParams {
     const val BP_Check_Freq = "bp_check_freq"
     const val Medical_Review_Freq = "medical_review_freq"
     const val BG_Check_Freq = "bg_check_freq"
+
+    const val mentalHealthScore = "score"
 }

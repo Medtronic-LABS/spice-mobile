@@ -73,7 +73,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.btnStartAssessment.setOnClickListener(this)
+        binding.btnStartGAD7Assessment.setOnClickListener(this)
+        binding.btnStartPHQ9Assessment.setOnClickListener(this)
+        binding.btnStartPhq4Assessment.setOnClickListener(this)
         binding.btnEditPregnancy.setOnClickListener(this)
         binding.cardMentalHealthHolder.visibility =
             if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
@@ -95,11 +97,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
         }
 
-        patientViewModel.isMentalHealthEdit.observe(viewLifecycleOwner) { isMentalHealthEdit ->
-            if (isMentalHealthEdit)
-                binding.btnStartAssessment.text = getString(R.string.edit_assessment)
-            else
-                binding.btnStartAssessment.text = getString(R.string.start_assessment)
+        patientViewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) { isMentalHealthEdit ->
+            patientViewModel.getPatientDetails(false)
         }
 
         viewModel.currentMedicationResponse.observe(viewLifecycleOwner) { list ->
@@ -298,7 +297,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun initializeView() {
-        binding.tvRecommendedPHQ.text = getString(R.string.phq9)
         markMandatoryTitles()
         comorbidityTagListCustomView =
             TagListCustomView(
@@ -1177,6 +1175,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 binding.cardPregnancyHolder.visibility = View.GONE
             }
             loadDiabetesType(gender)
+            renderMentalHealthCardDetails(this)
         }
 
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE)
@@ -1187,13 +1186,47 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
     }
 
+    private fun renderMentalHealthCardDetails(data: PatientDetailsModel) {
+        binding.phq9Holder.visibility = View.GONE
+        binding.gad7Holder.visibility = View.GONE
+        binding.phq4Holder.visibility = View.GONE
+        binding.tvNoAssessmentLabel.visibility = View.GONE
+        if ((SecuredPreference.isPHQ4Enabled())) {
+            if (data.is_phq9 && data.is_gad7) {
+                binding.phq9Holder.visibility = View.VISIBLE
+                binding.gad7Holder.visibility = View.VISIBLE
+            } else if (data.is_phq9) {
+                binding.phq9Holder.visibility = View.VISIBLE
+            } else if (data.is_gad7) {
+                binding.gad7Holder.visibility = View.VISIBLE
+            } else {
+                if (data.phq9_score == null) {
+                    binding.phq4Holder.visibility = View.VISIBLE
+                } else {
+                    binding.tvNoAssessmentLabel.visibility = View.VISIBLE
+                }
+            }
+            data.phq9_score?.let {
+                binding.btnStartPHQ9Assessment.text = getString(R.string.view_detail)
+            }
+            data.gad7_score?.let {
+                binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)
+            }
+        }
+    }
+
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnStartAssessment.id -> {
-                MentalHealthAssessmentDialog(assessmentType = DefinedParams.PHQ9).show(
-                    childFragmentManager,
-                    MentalHealthAssessmentDialog.TAG
-                )
+            binding.btnStartPHQ9Assessment.id -> {
+                val isViewOnly = binding.btnStartPHQ9Assessment.text == getString(R.string.view_detail)
+                showMentalHealthAssessmentDialog(DefinedParams.PHQ9, isViewOnly)
+            }
+            binding.btnStartGAD7Assessment.id -> {
+                val isViewOnly = binding.btnStartGAD7Assessment.text == getString(R.string.view_detail)
+                showMentalHealthAssessmentDialog(DefinedParams.GAD7, isViewOnly)
+            }
+            binding.btnStartPhq4Assessment.id -> {
+                showMentalHealthAssessmentDialog(DefinedParams.PHQ4,  false)
             }
             binding.btnEditPregnancy.id -> {
                 patientViewModel.allowDismiss = false
@@ -1203,6 +1236,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 )
             }
         }
+    }
+
+    private fun showMentalHealthAssessmentDialog(assessmentType: String, isViewOnly: Boolean) {
+        MentalHealthAssessmentDialog(assessmentType = assessmentType, isViewOnly).show(
+            childFragmentManager,
+            MentalHealthAssessmentDialog.TAG
+        )
     }
 
     private val pregnancyListener = object : PregnancySubmitListener {

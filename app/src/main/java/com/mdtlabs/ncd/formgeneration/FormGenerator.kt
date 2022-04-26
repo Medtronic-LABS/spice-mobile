@@ -230,8 +230,8 @@ class FormGenerator(
                         getUIModel(it),
                         id,
                         editList = mentalHealthEditList
-                    ) { question, questionId, option, id, answerId ->
-                        processMentalHealthResult(id, question, questionId, option, answerId)
+                    ) { question, questionId, option, id, answerId, displayOrder ->
+                        processMentalHealthResult(id, question, questionId, option, answerId, displayOrder)
                     }
                 }
             }
@@ -252,7 +252,8 @@ class FormGenerator(
         question: String,
         questionId: String,
         option: String,
-        answerId: String
+        answerId: String,
+        displayOrder: String
     ) {
         if (resultHashMap.containsKey(id)) {
             val resultMap = resultHashMap[id] as HashMap<String, Any>
@@ -261,12 +262,14 @@ class FormGenerator(
                 subMap[DefinedParams.NAME] = option
                 subMap[DefinedParams.Question_Id] = questionId
                 subMap[DefinedParams.Answer_Id] = answerId
+                subMap[DefinedParams.Display_Order] = displayOrder
                 resultMap[question] = subMap
             } else {
                 val subMap = HashMap<String, String>()
                 subMap[DefinedParams.NAME] = option
                 subMap[DefinedParams.Question_Id] = questionId
                 subMap[DefinedParams.Answer_Id] = answerId
+                subMap[DefinedParams.Display_Order] = displayOrder
                 resultMap[question] = subMap
             }
         } else {
@@ -275,6 +278,7 @@ class FormGenerator(
             subMap[DefinedParams.NAME] = option
             subMap[DefinedParams.Question_Id] = questionId
             subMap[DefinedParams.Answer_Id] = answerId
+            subMap[DefinedParams.Display_Order] = displayOrder
             map[question] = subMap
             resultHashMap[id] = map
         }
@@ -2530,9 +2534,9 @@ class FormGenerator(
         }
     }
 
-    fun loadMentalHealthQuestions(
-        questions: LocalSpinnerResponse?,
-        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?,
+                                  mentalHealthEditList: ArrayList<Map<String, Any>>? = null,
+                                  isViewOnly: Boolean = false
     ) {
         this.mentalHealthEditList = mentalHealthEditList?.let {
             ArrayList(mentalHealthEditList)
@@ -2551,9 +2555,10 @@ class FormGenerator(
                         it.adapter = MentalHealthAdapter(
                             model,
                             response.tag,
+                            isViewOnly = isViewOnly,
                             editList = this.mentalHealthEditList
-                        ) { question, questionId, option, id, answerId ->
-                            processMentalHealthResult(id, question, questionId, option, answerId)
+                        ) { question, questionId, option, id, answerId, displayOrder ->
+                            processMentalHealthResult(id, question, questionId, option, answerId, displayOrder)
                         }
                     }
                 }

@@ -387,12 +387,13 @@
 
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/phq9Holder"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="@dimen/_12sdp">
 
                     <TextView
-                        android:id="@+id/btnStartAssessment"
+                        android:id="@+id/btnStartPHQ9Assessment"
                         style="@style/Button_Style_cancel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -405,17 +406,93 @@
 
 
                     <TextView
-                        android:id="@+id/tvRecommendedPHQ"
+                        android:id="@+id/tvPHQ9Title"
                         style="@style/TextStyle_Regular_16_Blue"
+                        android:text="@string/phq9_display"
                         android:layout_width="@dimen/_0dp"
                         android:layout_height="wrap_content"
                         android:padding="@dimen/_8sdp"
                         app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btnStartAssessment"
+                        app:layout_constraintEnd_toStartOf="@+id/btnStartPHQ9Assessment"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/gad7Holder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/btnStartGAD7Assessment"
+                        style="@style/Button_Style_cancel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_20sdp"
+                        android:padding="@dimen/_8sdp"
+                        android:text="@string/start_assessment"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+
+                    <TextView
+                        android:id="@+id/tvGAD7Title"
+                        style="@style/TextStyle_Regular_16_Blue"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/gad7_display"
+                        android:padding="@dimen/_8sdp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/btnStartGAD7Assessment"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/phq4Holder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="@dimen/_12sdp">
+
+                    <TextView
+                        android:id="@+id/btnStartPhq4Assessment"
+                        style="@style/Button_Style_cancel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/_20sdp"
+                        android:padding="@dimen/_8sdp"
+                        android:text="@string/start_assessment"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+
+                    <TextView
+                        android:id="@+id/tvPHQ4Title"
+                        style="@style/TextStyle_Regular_16_Blue"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/phq4_display"
+                        android:padding="@dimen/_8sdp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@+id/btnStartPhq4Assessment"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <TextView
+                    android:id="@+id/tvNoAssessmentLabel"
+                    style="@style/TextStyle_Regular_16_Blue"
+                    android:text="@string/hypen_symbol"
+                    android:visibility="gone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/_8sdp" />
 
                 <TextView
                     android:id="@+id/tvMentalHealthErrorMessage"

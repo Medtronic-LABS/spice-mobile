@@ -21,7 +21,10 @@ import com.mdtlabs.ncd.network.resource.Resource
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogFragment(),
+class MentalHealthAssessmentDialog(
+    private val assessmentType: String,
+    private val isViewOnly: Boolean = false
+) : DialogFragment(),
     View.OnClickListener, FormEventListener {
 
     private lateinit var mentalHealthAssessmentBinding: FragmentDialogMentalHealthAssessmentBinding
@@ -62,12 +65,12 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
     }
 
     private fun getDisplayText(assessmentType: String): String {
-        if(assessmentType == DefinedParams.PHQ9)
-            return getString(R.string.phq9_display)
-        else if(assessmentType == DefinedParams.PHQ4)
-            return getString(R.string.phq4_display)
-
-        return assessmentType
+        return when (assessmentType) {
+            DefinedParams.PHQ9 -> getString(R.string.phq9_display)
+            DefinedParams.PHQ4 -> getString(R.string.phq4_display)
+            DefinedParams.GAD7 -> getString(R.string.gad7_display)
+            else -> assessmentType
+        }
     }
 
     private fun initializeFormGenerator() {
@@ -103,10 +106,17 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val request = HashMap<String, Any>()
-                    request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
-                    request[DefinedParams.Type] = assessmentType
-                    viewModel.getMentalHealthDetails(request)
+                    if (isViewOnly) {
+                        val request = HashMap<String, Any>()
+                        request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
+                        request[DefinedParams.Type] = assessmentType
+                        viewModel.getMentalHealthDetails(request)
+                    } else {
+                        formGenerator.loadMentalHealthQuestions(
+                            viewModel.mentalHealthQuestions.value?.data,
+                            mentalHealthEditList = null
+                        )
+                    }
                 }
             }
         }
@@ -151,15 +161,14 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
     private fun loadQuestions(resourceState: Resource<HashMap<String, Any>>?) {
         var editList: ArrayList<Map<String, Any>>? = null
         resourceState?.data?.let { map ->
-            val key =
-                if (assessmentType == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else DefinedParams.PHQ4_Mental_Health
+            val key = CommonUtils.mentalHealthKey(assessmentType)
             if (map.containsKey(key))
                 editList = map[key] as ArrayList<Map<String, Any>>
-
         }
         formGenerator.loadMentalHealthQuestions(
             viewModel.mentalHealthQuestions.value?.data,
-            mentalHealthEditList = editList
+            mentalHealthEditList = editList,
+            isViewOnly = isViewOnly
         )
     }
 
@@ -188,17 +197,18 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
             )
         )
 
-        lists.add(
-            FormLayout(
-                ViewType.VIEW_TYPE_FORM_BUTTON,
-                id = DefinedParams.btnSubmit,
-                title = getString(R.string.fp_submit),
-                visibility = DefinedParams.VISIBLE,
-                optionsList = null,
-                action = DefinedParams.ACTION_FORM_SUBMISSION
+        if (!isViewOnly) {
+            lists.add(
+                FormLayout(
+                    ViewType.VIEW_TYPE_FORM_BUTTON,
+                    id = DefinedParams.btnSubmit,
+                    title = getString(R.string.fp_submit),
+                    visibility = DefinedParams.VISIBLE,
+                    optionsList = null,
+                    action = DefinedParams.ACTION_FORM_SUBMISSION
+                )
             )
-        )
-
+        }
         formGenerator.populateViews(lists)
     }
 
@@ -207,6 +217,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
         when (assessmentType) {
             DefinedParams.PHQ4 -> assessmentId = DefinedParams.PHQ4_Mental_Health
             DefinedParams.PHQ9 -> assessmentId = DefinedParams.PHQ9_Mental_Health
+            DefinedParams.GAD7 -> assessmentId = DefinedParams.GAD7_Mental_Health
         }
         return assessmentId
     }
@@ -257,7 +268,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
 
             return@let null
         }
-        viewModel.createOrUpdateMentalHealth(resultMap, isUpdate = id != null)
+        viewModel.createOrUpdateMentalHealth(resultMap, isUpdate = id != null, type = assessmentType)
     }
 
     override fun fieldAction(id: String, value: Any) {
@@ -272,7 +283,7 @@ class MentalHealthAssessmentDialog(private val assessmentType: String) : DialogF
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
         if (localDataCache is String) {
             when (localDataCache) {
-                DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
+                DefinedParams.PHQ4, DefinedParams.PHQ9, DefinedParams.GAD7 -> {
                     viewModel.fetchMentalHealthQuestions(id, localDataCache)
                 }
             }

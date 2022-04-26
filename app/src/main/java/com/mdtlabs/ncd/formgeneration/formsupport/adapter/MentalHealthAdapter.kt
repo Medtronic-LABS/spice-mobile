@@ -13,7 +13,8 @@ class MentalHealthAdapter(
     val list: ArrayList<MentalHealthOption>,
     val baseId: String,
     val editList: ArrayList<Map<String, Any>>? = null,
-    private val callback: ((question: String, questionId: String, option: String, id: String, answerId: String) -> Unit?)? = null
+    val isViewOnly: Boolean = false,
+    private val callback: ((question: String, questionId: String, option: String, id: String, answerId: String, displayOrder: String) -> Unit?)? = null
 ) :
     RecyclerView.Adapter<MentalHealthAdapter.MentalHealthViewHolder>() {
 
@@ -34,7 +35,8 @@ class MentalHealthAdapter(
         val model = list[position]
         val question = (model.map[DefinedParams.NAME] as String?) ?: ""
         val questionId = (model.map[DefinedParams.Primary_Id] as String?) ?: ""
-        setOptionsTagId(holder, model, question, questionId)
+        val displayOrder = (model.map[DefinedParams.Display_Order] as? Number).toString()
+        setOptionsTagId(holder, model, question, questionId, displayOrder)
         holder.binding.tvQuestion.text = question
         val isMandatory = (model.map[DefinedParams.isMandatory] as Boolean?) ?: false
         if (isMandatory) {
@@ -48,29 +50,31 @@ class MentalHealthAdapter(
             model.selectedOption != null && model.selectedOption.equals(DefinedParams.SeveralDays)
         holder.binding.btnNearlyEveryDay.isSelected =
             model.selectedOption != null && model.selectedOption.equals(DefinedParams.NearlyEveryDay)
-        holder.binding.btnNotAtAll.setOnClickListener {
-            model.selectedOption = DefinedParams.NotAtAll
-            notifyItemChanged(position)
-            val answerId = it?.tag?.toString() ?: ""
-            callback?.invoke(question, questionId, DefinedParams.NotAtAll, baseId, answerId)
-        }
-        holder.binding.btnMoreThanHalfDay.setOnClickListener {
-            model.selectedOption = DefinedParams.MoreThanHalfADay
-            notifyItemChanged(position)
-            val answerId = it?.tag?.toString() ?: ""
-            callback?.invoke(question, questionId, DefinedParams.MoreThanHalfADay, baseId, answerId)
-        }
-        holder.binding.btnSeveralDays.setOnClickListener {
-            model.selectedOption = DefinedParams.SeveralDays
-            notifyItemChanged(position)
-            val answerId = it?.tag.toString()
-            callback?.invoke(question, questionId, DefinedParams.SeveralDays, baseId, answerId)
-        }
-        holder.binding.btnNearlyEveryDay.setOnClickListener {
-            model.selectedOption = DefinedParams.NearlyEveryDay
-            notifyItemChanged(position)
-            val answerId = it?.tag?.toString() ?: ""
-            callback?.invoke(question, questionId, DefinedParams.NearlyEveryDay, baseId, answerId)
+        if (!isViewOnly) {
+            holder.binding.btnNotAtAll.setOnClickListener {
+                model.selectedOption = DefinedParams.NotAtAll
+                notifyItemChanged(position)
+                val answerId = it?.tag?.toString() ?: ""
+                callback?.invoke(question, questionId, DefinedParams.NotAtAll, baseId, answerId, displayOrder)
+            }
+            holder.binding.btnMoreThanHalfDay.setOnClickListener {
+                model.selectedOption = DefinedParams.MoreThanHalfADay
+                notifyItemChanged(position)
+                val answerId = it?.tag?.toString() ?: ""
+                callback?.invoke(question, questionId, DefinedParams.MoreThanHalfADay, baseId, answerId, displayOrder)
+            }
+            holder.binding.btnSeveralDays.setOnClickListener {
+                model.selectedOption = DefinedParams.SeveralDays
+                notifyItemChanged(position)
+                val answerId = it?.tag.toString()
+                callback?.invoke(question, questionId, DefinedParams.SeveralDays, baseId, answerId, displayOrder)
+            }
+            holder.binding.btnNearlyEveryDay.setOnClickListener {
+                model.selectedOption = DefinedParams.NearlyEveryDay
+                notifyItemChanged(position)
+                val answerId = it?.tag?.toString() ?: ""
+                callback?.invoke(question, questionId, DefinedParams.NearlyEveryDay, baseId, answerId, displayOrder)
+            }
         }
     }
 
@@ -98,7 +102,8 @@ class MentalHealthAdapter(
         holder: MentalHealthViewHolder,
         model: MentalHealthOption,
         question: String,
-        questionId: String? = null
+        questionId: String? = null,
+        displayOrder: String
     ) {
         var answerMap: Map<*,*>? = null
         if (model.map.containsKey(UIConstants.OptionsList) && model.map[UIConstants.OptionsList] is List<*>) {
@@ -134,7 +139,7 @@ class MentalHealthAdapter(
                                             answerMap = editMap
                                             model.selectedOption = getAnswerName(name)
                                             markSelection(holder, name)
-                                            callback?.invoke(question, questionId ?: "", model.selectedOption!!, baseId, id)
+                                            callback?.invoke(question, questionId ?: "", model.selectedOption!!, baseId, id, displayOrder)
                                             return@edit
                                         }
                                     }
