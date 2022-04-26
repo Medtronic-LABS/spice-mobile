@@ -2,12 +2,10 @@ package com.mdtlabs.ncd.ui.medicalreview
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
@@ -15,20 +13,15 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.custom.signature.view.SignatureView
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
-import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
-import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.*
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
-import java.io.File
 
-class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
-    SignatureView.OnSignedListener, PrescriptionDueListener {
+class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, PrescriptionDueListener {
 
     private lateinit var binding: FragmentMedicalSummaryBinding
 
@@ -102,19 +95,11 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         }
         medicalReviewBaseViewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 3) {
-                if (binding.btnClearSign.isEnabled && medicalReviewBaseViewModel.medicalReViewRequest != null) {
-                    if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
-                        PrescriptionDueDialog.newInstance(this)
-                            .show(childFragmentManager, PrescriptionDueDialog.TAG)
-                    } else {
-                        uploadSignature()
-                    }
+                if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
+                    PrescriptionDueDialog.newInstance(this)
+                        .show(childFragmentManager, PrescriptionDueDialog.TAG)
                 } else {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.sign_error),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    uploadSignature()
                 }
             }
         }
@@ -155,7 +140,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
             renderMedicalReviewDetails(model)
         }
         renderPrescriptionsDetails(response.prescriptions)
-        renderSignatureDetails(response.is_signed)
     }
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {
@@ -203,19 +187,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
         }
     }
 
-    private fun renderSignatureDetails(isSigned: Boolean) {
-        binding.btnClearSign.visibility = View.VISIBLE
-        binding.tvSignatureDescription.visibility = View.GONE
-        binding.signatureView.visibility = View.VISIBLE
-        val filePath = CommonUtils.getFilePath(viewModel.patientVisitId!!, requireContext())
-        val signature = "${viewModel.patientVisitId!!}${DefinedParams.SIGN_SUFFIX}.jpeg"
-        val file = File(filePath, signature)
-        if (file.exists()) {
-            val bitmap = BitmapFactory.decodeFile(file.absolutePath)
-            binding.signatureView.setSignatureBitmap(bitmap)
-        }
-    }
-
     private fun setAdapterViews() {
         val layoutManager = FlexboxLayoutManager(context)
         binding.summaryDetails.rvPrescription.layoutManager = layoutManager
@@ -239,20 +210,15 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
     }
 
     private fun uploadSignature() {
-        medicalReviewBaseViewModel.uploadSignature(
-            binding.signatureView.getSignatureBitmap(),
-            CommonUtils.getFilePath(viewModel.patientVisitId!!, requireContext()),
-            medicalReviewBaseViewModel.medicalReViewRequest!!
-        )
+        ReviewStatusDialog.newInstance()
+            .show(childFragmentManager, ReviewStatusDialog.TAG)
     }
 
     /**
      * attach listener to view
      */
     private fun setListeners() {
-        binding.btnClearSign.setOnClickListener(this)
         binding.summaryDetails.btnConfirmDiagnosis.setOnClickListener(this)
-        binding.signatureView.setOnSignedListener(this)
         binding.summaryDetails.btnMedicationPrescribed.setOnClickListener(this)
         binding.summaryDetails.btnTreatmentPlan.setOnClickListener(this)
     }
@@ -263,9 +229,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
      */
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.btnClearSign -> {
-                binding.signatureView.clear()
-            }
             R.id.btnConfirmDiagnosis -> {
                 ConfirmDiagnosisDialog.newInstance(true)
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
@@ -284,29 +247,13 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener,
     }
 
     /**
-     * OnSignedListener
-     */
-    override fun onStartSigning() {
-        binding.btnClearSign.isEnabled = true
-    }
-
-    override fun onSigned() {
-        binding.btnClearSign.isEnabled = true
-    }
-
-    override fun onClear() {
-        binding.btnClearSign.isEnabled = false
-    }
-
-    /**
      * PrescriptionDueListener
      */
     override fun submitMedicalReview() {
         uploadSignature()
     }
 
-    companion object
-    {
+    companion object {
         const val TAG = "MedicalSummaryFragment"
     }
 }

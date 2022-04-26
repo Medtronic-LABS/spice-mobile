@@ -349,7 +349,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             }
 
         model.dosage_frequency_name?.let {
-            if (adapter.getIndexOfItemByName(it) != -1)
+            if (it != getString(R.string.please_select) && adapter.getIndexOfItemByName(it) != -1)
                 medicationEditBinding.spinnerFrequency.setSelection(adapter.getIndexOfItemByName(it))
         }
         if (model.isEdit) {
@@ -442,6 +442,13 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
     private fun getFrequencyList(): ArrayList<Map<String, Any>> {
         val dropDownList = ArrayList<Map<String, Any>>()
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to getString(R.string.please_select),
+                DefinedParams.ID to "-1",
+                DefinedParams.DESCRIPTION to ""
+            )
+        )
         prescriptionViewModel.frequencyList.value?.forEach {
             dropDownList.add(
                 hashMapOf<String, Any>(
@@ -742,8 +749,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         isValid = false
                     if (it.filledPrescriptionDays?.toString().isNullOrEmpty())
                         isValid = false
-                    if (it.instruction_note.isNullOrEmpty())
+                    it.dosage_frequency_name?.let {
+                        if (it.isEmpty() || it == getString(R.string.please_select))
+                            isValid = false
+                    } ?: kotlin.run {
                         isValid = false
+                    }
                     if (it.dosage_unit.isNullOrEmpty())
                         isValid = false
                     if (isValid) {
