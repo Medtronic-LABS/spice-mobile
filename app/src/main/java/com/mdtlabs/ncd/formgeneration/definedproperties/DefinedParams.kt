@@ -199,6 +199,7 @@ object DefinedParams {
     const val Lab_Test = "lab_test"
 
     // CVD Risks
+    const val very_low_risk_limit = 5
     const val low_risk_limit = 10
     const val medium_risk_limit = 20
     const val medium_high_risk_limit = 30

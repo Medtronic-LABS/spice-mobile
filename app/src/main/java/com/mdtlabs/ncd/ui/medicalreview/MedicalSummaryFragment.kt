@@ -53,12 +53,16 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 getString(R.string.fp_submit), getString(R.string.fp_submit)
             )
         }
-        initView()
         setListeners()
         attachObserver()
     }
 
-    private fun initView() {
+    override fun onResume() {
+        super.onResume()
+        apiCalls()
+    }
+
+    private fun apiCalls() {
         getPatientMedicalReviewSummary()
         setAdapterViews()
     }
