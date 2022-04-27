@@ -84,9 +84,15 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.populateViews(it)
-                        patientDetailsViewModel.patientId?.let { patientId ->
-                            if (patientId.isNotEmpty()) {
-                                patientDetailsViewModel.getPatientDetails(true)
+                        if (viewModel.isFromDirectEnrollment) {
+                            viewModel.assessment_required =  true
+                            viewModel.patient_track_id = null
+                            formGenerator.changeButtonTitle(viewModel.assessment_required )
+                        } else {
+                            patientDetailsViewModel.patientId?.let { patientId ->
+                                if (patientId.isNotEmpty()) {
+                                    patientDetailsViewModel.getPatientDetails(true)
+                                }
                             }
                         }
                     }
@@ -118,31 +124,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                             Toast.LENGTH_SHORT
                         ).show()
                     }
-                }
-            }
-        }
-        viewModel.screeningDetailsLiveData.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        Toast.makeText(
-                            requireContext(),
-                            it,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let { responseData ->
-                        viewModel.assessment_required = responseData.assessment_required ?: true
-                        viewModel.patient_track_id = responseData.patient_track_id
-                    }
-                    //formGenerator.onValidationCompleted(screeningDetails = resourceState.data, isAssessmentRequired = viewModel.assessment_required)
                 }
             }
         }
@@ -261,7 +242,11 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onRenderingComplete() {
-        formGenerator.hideFormSubmitButton(DefinedParams.btnSubmit)
+        if (viewModel.isFromDirectEnrollment) {
+            formGenerator.showFormSubmitButton(DefinedParams.btnSubmit)
+        } else {
+            formGenerator.hideFormSubmitButton(DefinedParams.btnSubmit)
+        }
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {

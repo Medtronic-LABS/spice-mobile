@@ -159,4 +159,9 @@ object DateUtils {
         }
         return ""
     }
+
+    fun getCurrentDateTime(inputFormat: String) : String {
+        val calendar = Calendar.getInstance()
+        return SimpleDateFormat(inputFormat, Locale.ENGLISH).format(calendar.time)
+    }
 }

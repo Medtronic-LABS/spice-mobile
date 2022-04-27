@@ -19,7 +19,6 @@
         style="@style/TextStyle_Regular_16"
         android:layout_width="0dp"
         android:layout_marginStart="@dimen/_8sdp"
-        android:hint="@string/offline_login_message"
         android:textColor="@color/black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_weight="1"

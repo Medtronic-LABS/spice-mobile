@@ -101,7 +101,7 @@ interface MetaDataDAO {
     @Query("DELETE FROM MedicalComplianceEntity")
     suspend fun deleteMedicalComplianceList()
 
-    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id IS NULL")
+    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id IS NULL OR parent_compliance_id = ''")
     suspend fun getMedicalComplianceList(): List<MedicalComplianceEntity>
 
     @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id =:parentId")

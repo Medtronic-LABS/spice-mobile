@@ -45,6 +45,8 @@
 
         <activity
             android:name=".ui.medicalreview.ContinuousMedicalReviewBaseActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustPan"
             android:screenOrientation="sensorLandscape" />
 
         <activity android:name=".ui.TestActivity" />
@@ -72,6 +74,8 @@
             android:screenOrientation="sensorLandscape" />
         <activity
             android:name=".ui.medicalreview.MedicalReviewBaseActivity"
+            android:windowSoftInputMode="adjustPan"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="sensorLandscape" />
         <activity
             android:name=".ui.medicalreview.AssessmentReadingActivity"

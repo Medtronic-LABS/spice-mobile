@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.LoadState
+import androidx.paging.PagingData
 import androidx.recyclerview.widget.GridLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
@@ -55,9 +56,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         initView()
         setListeners()
         setPatientListAdapter()
-        if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
-            fetchPatientsList()
-        }
         setObserver()
     }
 
@@ -162,12 +160,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     open fun startNewReviewActivity(details: PatientDetails) {
-        if(patientListViewModel.origin == DefinedParams.Refill){
+        if (patientListViewModel.origin == DefinedParams.Refill) {
             val intent = Intent(this, PrescriptionRefillActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
-        }else if (details.isInitialReview) {
+        } else if (details.isInitialReview) {
             val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
@@ -183,7 +181,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     private fun fetchPatientsList() {
         lifecycleScope.launch {
             patientListViewModel.patients.collectLatest { pagedData ->
-                patientsListAdapter.submitData(pagedData)
+                if (!patientListViewModel.isPatientsListFetched) {
+                    patientListViewModel.isPatientsListFetched = true
+                    patientsListAdapter.submitData(pagedData)
+                }
             }
         }
     }
@@ -192,7 +193,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         assessmentViewModel.isMyPatientMedicalReview =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
 
-        val tabletSize = resources.getBoolean(R.bool.isLargeTablet) || resources.getBoolean(R.bool.isTablet)
+        val tabletSize =
+            resources.getBoolean(R.bool.isLargeTablet) || resources.getBoolean(R.bool.isTablet)
         if (tabletSize) {
             patientListViewModel.spanCount = DefinedParams.span_count_3
         } else {
@@ -229,19 +231,24 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun checkListSize(hasPatients: Boolean) {
+        binding.btnEnrol.visibility = View.GONE
         binding.tvNoPatientsFound.visibility =
             if (hasPatients) View.GONE else View.VISIBLE
         binding.rvPatientsList.visibility =
             if (hasPatients) View.VISIBLE else View.GONE
 
-        if(hasPatients){
+        if (hasPatients) {
             binding.rvPatientsList.visibility = View.VISIBLE
             binding.tvNoPatientsFound.visibility = View.GONE
             binding.clAdvancedSearch.visibility = View.GONE
             rotateArrow0f()
-        }else{
+        } else {
             binding.rvPatientsList.visibility = View.GONE
             binding.tvNoPatientsFound.visibility = View.VISIBLE
+            if (patientListViewModel.origin == DefinedParams.Enrolment) {
+                binding.btnEnrol.visibility = View.VISIBLE
+                binding.btnEnrol.setOnClickListener(this)
+            }
         }
     }
 
@@ -267,7 +274,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 clearAdvancedSearch()
             }
             binding.btnSearch -> {
-                if(binding.clAdvancedSearch.visibility == View.VISIBLE)
+                if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                     binding.btnCancel.performClick()
                 patientListViewModel.searchPatientId = binding.etPatientSearch.text.toString()
                 searchPatient(v)
@@ -279,6 +286,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 searchPatient(v)
 
                 clearIdSearch()
+            }
+            binding.btnEnrol -> {
+                val intent = Intent(this, TermsAndConditionActivity::class.java)
+                intent.putExtra(IntentConstants.IntentEnrollment, true)
+                intent.putExtra(IntentConstants.isFromDirectEnrollment, true)
+                startAsNewActivity(intent)
             }
         }
     }
@@ -358,16 +371,16 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     override fun onResume() {
         super.onResume()
-        clearFields()
-    }
 
-    private fun clearFields() {
-        binding.apply {
-            etPatientSearch.setText("")
-            etFirstName.setText("")
-            etLastName.setText("")
-            etMobileNumber.setText("")
+        clearIdSearch()
+        clearAdvancedSearch()
+
+        patientsListAdapter.submitData(lifecycle, PagingData.empty())
+        binding.tvPatientCount.visibility = View.GONE
+
+        patientListViewModel.isPatientsListFetched = false
+        if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
+            fetchPatientsList()
         }
-        patientsListAdapter.refresh()
     }
 }

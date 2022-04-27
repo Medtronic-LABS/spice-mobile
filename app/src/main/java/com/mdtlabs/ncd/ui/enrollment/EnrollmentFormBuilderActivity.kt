@@ -50,6 +50,8 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
 
     private fun getIntentValues() {
         patientDetailsViewModel.patientId = intent.getStringExtra(DefinedParams.Patient_Id) ?: ""
+        viewModel.isFromDirectEnrollment =
+            intent.getBooleanExtra(IntentConstants.isFromDirectEnrollment, false)
     }
 
     inline fun <reified fragment : Fragment> replaceFragmentInId(id: Int? = null) {

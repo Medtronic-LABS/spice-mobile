@@ -931,7 +931,7 @@ class FormGenerator(
                 if (message != null) {
                     view.text = message
                 } else {
-                    view.text = errorMessage ?: getString(R.string.default_user_input_error)
+                    view.text = if(errorMessage.isNullOrEmpty()) getString(R.string.default_user_input_error) else errorMessage
                 }
                 return getViewByTag(serverViewModel.id + titleSuffix)
             }
@@ -1460,6 +1460,10 @@ class FormGenerator(
 
             val inputFilter = arrayListOf<InputFilter>()
             maxLength?.let {
+                inputFilter.add(InputFilter.LengthFilter(it))
+            }
+
+            contentLength?.let {
                 inputFilter.add(InputFilter.LengthFilter(it))
             }
 
@@ -2177,7 +2181,7 @@ class FormGenerator(
         changeButtonTitle(isAssessmentRequired)
     }
 
-    private fun changeButtonTitle(isAssessmentRequired: Boolean) {
+    fun changeButtonTitle(isAssessmentRequired: Boolean) {
         val view = parentLayout.findViewWithTag<AppCompatButton>(DefinedParams.btnSubmit)
         view?.text =
             if (isAssessmentRequired) getString(R.string.next) else getString(R.string.fp_submit)

@@ -17,8 +17,8 @@ import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentMedicalSummaryBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
-import com.mdtlabs.ncd.ui.medicalreview.dialog.*
 import com.mdtlabs.ncd.ui.medicalreview.adapter.BulletPointsAdapter
+import com.mdtlabs.ncd.ui.medicalreview.dialog.*
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 
@@ -142,6 +142,15 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         }
         renderPrescriptionsDetails(response.prescriptions)
         renderLabTestDetails(response.investigations)
+
+        if(response.medical_review_frequency.isNullOrEmpty()){
+            binding.summaryDetails.btnTreatmentPlan.visibility = View.VISIBLE
+            binding.summaryDetails.tvNextMedicalReviewDesc.text = getString(R.string.hypen_symbol)
+        }
+        else {
+            binding.summaryDetails.btnTreatmentPlan.visibility = View.INVISIBLE
+            binding.summaryDetails.tvNextMedicalReviewDesc.text = response.medical_review_frequency
+        }
     }
 
     private fun renderLabTestDetails(investigations: ArrayList<LabTestHistory>) {
@@ -168,12 +177,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         }
 
         binding.summaryDetails.tvPhysicalDescription.text = getListAsText(medicalReview.physical_exams)
-        if(medicalReview.medical_review_frequency.isNullOrEmpty())
-            binding.summaryDetails.nextMedicalReviewHolder.visibility = View.GONE
-        else {
-            binding.summaryDetails.nextMedicalReviewHolder.visibility = View.VISIBLE
-            binding.summaryDetails.tvNextMedicalReviewDesc.text = medicalReview.medical_review_frequency
-        }
         binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.hypen_symbol)
         medicalReview.reviewed_at?.let {
             if (it.isNotEmpty()) {
@@ -203,6 +206,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     private fun setAdapterViews() {
         val layoutManager = FlexboxLayoutManager(context)
         binding.summaryDetails.rvPrescription.layoutManager = layoutManager
+        val flexManager = FlexboxLayoutManager(context)
+        binding.summaryDetails.rvLabTest.layoutManager = flexManager
     }
 
     private fun getListAsText(list: ArrayList<String>?): String {

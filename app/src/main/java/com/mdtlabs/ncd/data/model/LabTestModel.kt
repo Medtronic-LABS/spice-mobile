@@ -14,5 +14,6 @@ data class LabTestModel(
     val _id: String? = null,
     var result_update_by: HashMap<String, String>? = null,
     var patient_visit_id: String? = null,
-    var resultDetails: ArrayList<Map<String, Any>>? = null
+    var resultDetails: ArrayList<Map<String, Any>>? = null,
+    var referDateDisplay : String? =null
 )

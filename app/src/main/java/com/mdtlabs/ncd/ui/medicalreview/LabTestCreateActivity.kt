@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.appextensions.setError
+import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.LabTestModel
@@ -24,6 +25,7 @@ import com.mdtlabs.ncd.ui.medicalreview.dialog.AddLabTestResultDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.LabTestConfirmationDialog
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.LabTestViewModel
 import java.util.*
+import kotlin.collections.HashMap
 
 class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInterface {
 
@@ -302,6 +304,12 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val adapterList = labTestCreateAdapter.getData()
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
+            if(it.referred_by != null && it.referred_by is Map<*, *>) {
+                val primaryId = (it.referred_by as Map<String, Any>)
+                if(primaryId.containsKey(DefinedParams.Primary_Id)) {
+                    it.referred_by = primaryId[DefinedParams.Primary_Id] as String
+                }
+            }
             if (it.referred_date == null) {
                 if (it.labtest_id.isNullOrEmpty())
                     it.labtest_id = DefinedParams.Other
@@ -325,8 +333,14 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 val model = LabTestModel()
                 model.is_reviewed = false
                 SecuredPreference.getUserDetails().let { user ->
-                    model.referred_by = user._id
+                    val map = HashMap<String, Any>()
+                    map[DefinedParams.First_Name] = user.first_name ?: ""
+                    map[DefinedParams.Last_Name] = user.last_name ?: ""
+                    map[DefinedParams.Primary_Id] = user._id ?: ""
+                    model.referred_by = map
                 }
+
+                model.referDateDisplay = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
 
                 if (viewModel.selectedLabTest != null) {
                     model.labtest_name = viewModel.selectedLabTest?.name

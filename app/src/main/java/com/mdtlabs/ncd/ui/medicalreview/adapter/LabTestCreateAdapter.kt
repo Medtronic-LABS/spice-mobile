@@ -34,6 +34,14 @@ class LabTestCreateAdapter(
             binding.tvRefOn.text = "-"
             binding.tvTestedOn.text = "-"
 
+            item.referDateDisplay?.let {
+                binding.tvRefOn.text = DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            }
+
             item.referred_date?.let {
                 binding.tvRefOn.text = DateUtils.convertDateTimeToDate(
                     it,
@@ -50,18 +58,17 @@ class LabTestCreateAdapter(
                 )
             }
             binding.tvRefBy.text = "-"
-            if (item._id != null) {
-                item.referred_by?.let { map ->
-                    var text = ""
-                    if (map is Map<*, *>) {
-                        if (map.containsKey(DefinedParams.First_Name))
-                            text = map[DefinedParams.First_Name] as String
-                        if (map.containsKey(DefinedParams.Last_Name))
-                            text = "$text ${map[DefinedParams.Last_Name] as String}"
-                    }
 
-                    binding.tvRefBy.text = text
+            item.referred_by?.let { map ->
+                var text = ""
+                if (map is Map<*, *>) {
+                    if (map.containsKey(DefinedParams.First_Name))
+                        text = map[DefinedParams.First_Name] as String
+                    if (map.containsKey(DefinedParams.Last_Name))
+                        text = "$text ${map[DefinedParams.Last_Name] as String}"
                 }
+
+                binding.tvRefBy.text = text
             }
 
             binding.tvRefBy.setTextColor(getTextColor(context, item.referred_by))
@@ -85,7 +92,8 @@ class LabTestCreateAdapter(
             binding.ivEdit.visibility =
                 if (item.referred_date != null && item.result_date.isNullOrEmpty()) View.VISIBLE else View.GONE
 
-            binding.ivRemove.visibility = if (item.is_reviewed == true || item.result_date != null) View.GONE else View.VISIBLE
+            binding.ivRemove.visibility =
+                if (item.is_reviewed == true || item.result_date != null) View.GONE else View.VISIBLE
 
             binding.ivEdit.setOnClickListener(this)
             binding.ivDropDown.setOnClickListener(this)
@@ -93,11 +101,11 @@ class LabTestCreateAdapter(
             binding.ivRemove.setOnClickListener(this)
             binding.btnReview.setOnClickListener(this)
 
-            binding.etComment.addTextChangedListener(object : TextWatcher{
+            binding.etComment.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
 
                 override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                        item.result_comments = if(text.isNullOrEmpty()) "" else text.toString()
+                    item.result_comments = if (text.isNullOrEmpty()) "" else text.toString()
                 }
 
                 override fun afterTextChanged(p0: Editable?) {}
@@ -111,17 +119,17 @@ class LabTestCreateAdapter(
                 if ((item.resultDetails?.size ?: 0) > 0) {
                     binding.resultsGrid.visibility = View.VISIBLE
                     val resultAdapter = ResultsAdapter(item.resultDetails!!)
-                    binding.resultsGrid.layoutManager = GridLayoutManager(context, 2, RecyclerView.VERTICAL, false)
+                    binding.resultsGrid.layoutManager =
+                        GridLayoutManager(context, 2, RecyclerView.VERTICAL, false)
                     binding.resultsGrid.adapter = resultAdapter
 
-                    if(item.is_reviewed == true)
-                    {
+                    if (item.is_reviewed == true) {
                         binding.reviewGrp.visibility = View.GONE
                         binding.commentLayout.root.visibility = View.VISIBLE
                         binding.commentLayout.tvKey.text = context.getString(R.string.test_comments)
-                        binding.commentLayout.tvValue.text = if(item.result_comments.isNullOrEmpty()) "-" else item.result_comments
-                    }
-                    else {
+                        binding.commentLayout.tvValue.text =
+                            if (item.result_comments.isNullOrEmpty()) "-" else item.result_comments
+                    } else {
                         binding.reviewGrp.visibility = View.VISIBLE
                         binding.commentLayout.root.visibility = View.GONE
                         binding.etComment.setText("")
@@ -151,12 +159,18 @@ class LabTestCreateAdapter(
 
                 binding.ivEdit.id -> {
                     if (layoutPosition < adapterList.size) {
-                        adapterList[layoutPosition].let { anInterface.onItemSelected(it, isRemove = false, loadResult = false) }
+                        adapterList[layoutPosition].let {
+                            anInterface.onItemSelected(
+                                it,
+                                isRemove = false,
+                                loadResult = false
+                            )
+                        }
                     }
                 }
 
                 binding.tvTestName.id -> {
-                    if(binding.ivDropDown.visibility == View.VISIBLE)
+                    if (binding.ivDropDown.visibility == View.VISIBLE)
                         binding.ivDropDown.performClick()
                 }
 
@@ -179,8 +193,7 @@ class LabTestCreateAdapter(
                 }
 
                 binding.btnReview.id -> {
-                    if(layoutPosition < adapterList.size)
-                    {
+                    if (layoutPosition < adapterList.size) {
                         selectedItem = adapterList[layoutPosition]._id ?: ""
                         adapterList[layoutPosition].let {
                             anInterface.reviewResults(it)
@@ -240,8 +253,7 @@ class LabTestCreateAdapter(
         notifyItemRangeChanged(0, adapterList.size)
     }
 
-    fun updateReviewCommentsView()
-    {
+    fun updateReviewCommentsView() {
         adapterList.find { it._id == selectedItem }?.let { model ->
             model.is_reviewed = true
             notifyItemRangeChanged(0, adapterList.size)

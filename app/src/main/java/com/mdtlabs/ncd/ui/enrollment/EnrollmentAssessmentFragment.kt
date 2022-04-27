@@ -111,7 +111,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.populateViews(it)
-                        viewModel.screeningDetailsLiveData.value?.data?.let { search ->
+                        patientDetailsViewModel.patientDetailsResponse.value?.data?.let { search ->
                             formGenerator.showHeightWeight(search.height, search.weight)
                         }
                     }
@@ -160,7 +160,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
-        viewModel.screeningDetailsLiveData.value?.data?.let { searchResponse ->
+        patientDetailsViewModel.patientDetailsResponse.value?.data?.let { searchResponse ->
             CommonUtils.calculateProvisionalDiagnosis(
                 map, searchResponse.is_confirm_diagnosis,
                 formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),

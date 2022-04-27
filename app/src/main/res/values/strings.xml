@@ -497,7 +497,7 @@
     <string name="review_treatment_plan">Review Treatment Plan</string>
     <string name="treatment_plan_success_message">Treatment plan submitted successfully</string>
     <string name="results_added_successfully">Results added successfully</string>
-    <string name="others">Others</string>
+    <string name="others">Other</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="lab_test_deleted_successfully">Lab test deleted successfully</string>

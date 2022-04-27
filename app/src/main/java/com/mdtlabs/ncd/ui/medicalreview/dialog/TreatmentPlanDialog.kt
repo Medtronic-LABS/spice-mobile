@@ -251,6 +251,12 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             viewModel.treatmentPlanResultMap[DefinedParams.Patient_Visit_Id] =
                 viewModel.patientVisitId ?: ""
             viewModel.treatmentPlanResultMap[DefinedParams.Is_Provisional] = false
+            viewModel.treatmentPlanDetailsResponse.value?.data?.let { map ->
+                if(map.containsKey(DefinedParams.Primary_Id))
+                {
+                    viewModel.treatmentPlanResultMap[DefinedParams.Primary_Id] = map[DefinedParams.Primary_Id] as String? ?: ""
+                }
+            }
             viewModel.updateTreatmentPlan()
         } else
             Toast.makeText(

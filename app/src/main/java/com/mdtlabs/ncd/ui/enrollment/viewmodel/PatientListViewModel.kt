@@ -50,6 +50,7 @@ class PatientListViewModel @Inject constructor(
     var last_review_date = ""
 
     var origin = ""
+    var isPatientsListFetched = false
 
     val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
         PatientListDataSource(apiHelper, this)

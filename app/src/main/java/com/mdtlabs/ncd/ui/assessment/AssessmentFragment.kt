@@ -732,10 +732,15 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             )
         }
         screeningDetailsModel.age?.let { age ->
+            val formattedAge = df.format(age)
             date?.let {
-                date = "${df.format(date)} - $age"
+                date = if (it.isNotEmpty()) {
+                    "$date - $formattedAge"
+                } else {
+                    formattedAge
+                }
             } ?: kotlin.run {
-                date = df.format(age)
+                date = formattedAge
             }
             val ageMap = HashMap<String, Any>()
             ageMap[DefinedParams.Age] = age

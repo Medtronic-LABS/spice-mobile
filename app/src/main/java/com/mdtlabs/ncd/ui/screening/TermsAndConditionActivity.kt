@@ -88,6 +88,8 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
         viewModel.isFromSummaryPage =
             intent.getBooleanExtra(IntentConstants.isFromSummaryPage, false)
+        viewModel.isFromDirectEnrollment =
+            intent.getBooleanExtra(IntentConstants.isFromDirectEnrollment, false)
         binding.tvTitle.markMandatory()
         if (viewModel.enrollmentConsent) {
             binding.tvTitle.visibility = View.VISIBLE
@@ -168,6 +170,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                         ).apply {
                             putExtra(DefinedParams.Patient_Id, intent.getStringExtra(DefinedParams.Patient_Id))
                             putExtra(IntentConstants.IntentPatientInitial, binding.etUserInitial.text?.toString())
+                            putExtra(IntentConstants.isFromDirectEnrollment, viewModel.isFromDirectEnrollment)
                         }
                     )
 
