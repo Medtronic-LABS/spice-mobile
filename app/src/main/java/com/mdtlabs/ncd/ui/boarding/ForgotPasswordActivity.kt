@@ -2,6 +2,8 @@ package com.mdtlabs.ncd.ui.boarding
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
 import com.mdtlabs.ncd.R
@@ -32,6 +34,24 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
 
     private fun initView() {
         binding.appCompatTextView2.markMandatory()
+
+        binding.emailID.isLongClickable = false
+        binding.emailID.customSelectionActionModeCallback = object : android.view.ActionMode.Callback {
+            override fun onActionItemClicked(p0: android.view.ActionMode?, p1: MenuItem?): Boolean {
+                return false
+            }
+
+            override fun onCreateActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
+                return false
+            }
+
+            override fun onPrepareActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
+                return false
+            }
+
+            override fun onDestroyActionMode(p0: android.view.ActionMode?) {
+            }
+        }
     }
 
     private fun attachObserver() {

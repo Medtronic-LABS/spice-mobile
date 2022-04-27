@@ -169,7 +169,6 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         }
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap
-        Timber.i("$enrollmentMap")
         val bioMetricMap = enrollmentMap[DefinedParams.Bio_Metrics] as HashMap<String, Any>
         map.putAll(bioMetricMap)
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())

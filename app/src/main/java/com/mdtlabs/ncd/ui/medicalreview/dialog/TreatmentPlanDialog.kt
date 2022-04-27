@@ -235,7 +235,6 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             binding.btnClose.id -> dismiss()
             binding.cancelButton.id -> dismiss()
             binding.submitButton.id -> {
-                Timber.i("${viewModel.treatmentPlanResultMap}")
                 saveTreatmentPlanInputs()
             }
         }

@@ -59,6 +59,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Input_LayoutStyle_withoutToggle"
+                    android:longClickable="false"
                     android:layout_marginVertical="@dimen/_8sdp">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -66,6 +67,8 @@
                         style="@style/TextStyle_Regular_16_Rectangle_Bg"
                         android:layout_marginVertical="@dimen/_8sdp"
                         android:gravity="start"
+                        android:longClickable="false"
+                        android:importantForAutofill="no"
                         android:hint="@string/email_place_holder"
                         android:inputType="textEmailAddress"
                         android:minWidth="@dimen/_360sdp"
@@ -87,15 +90,18 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Input_LayoutStyle"
+                    android:longClickable="false"
                     android:layout_marginVertical="@dimen/_8sdp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/password"
+                        android:longClickable="false"
                         style="@style/TextStyle_Regular_16_Rectangle_Bg"
                         android:hint="@string/password_place_holder"
                         android:inputType="textPassword"
                         android:minWidth="@dimen/_360sdp"
                         android:padding="@dimen/_8sdp"
+                        android:importantForAutofill="no"
                         android:tag="@string/hide"
                         app:layout_constraintEnd_toStartOf="@+id/ivPasswordToggle"
                         app:layout_constraintStart_toStartOf="parent"

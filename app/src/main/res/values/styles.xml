@@ -427,4 +427,11 @@
         <item name="android:windowExitAnimation">@anim/dialog_animation_off</item>
     </style>
 
+    <style name="Text_Long_Click_Style" parent="TextStyle_Regular_16_Rectangle_Bg">
+        <item name="android:textSelectHandleLeft">@drawable/text_long_click_bg</item>
+        <item name="android:textSelectHandleRight">@drawable/text_long_click_bg</item>
+        <item name="android:textSelectHandle">@drawable/text_long_click_bg</item>
+        <item name="android:textIsSelectable">false</item>
+    </style>
+
 </resources>

@@ -211,7 +211,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
 
         val result = screeningJSON?.let { FormResultGenerator().groupValues(context = this, serverData = it, map) }
-        Timber.i(result.toString())
         result?.let { res->
             res.first?.let {
                 viewModel.getSavedSiteDetail()?.let { siteDetail ->

@@ -18,7 +18,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -50,8 +49,6 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 onBoardingRepo.storeSelectedSiteEntity(siteEntity)
-                val selectedSite = onBoardingRepo.getSelectedSiteEntity()
-                Timber.d(selectedSite?.name ?: "")
                 siteStoredLiveData.postValue(true)
             } catch (e: Exception) {
                 siteStoredLiveData.postValue(false)

@@ -22,7 +22,6 @@ import com.mdtlabs.ncd.ui.boarding.repo.OnBoardingRepository
 import com.mdtlabs.ncd.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
-import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -76,12 +75,10 @@ class UploadForegroundService : Service() {
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         createNotificationChannel()
         startDataUpload()
-        Timber.i("Service onCreate")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
-        Timber.i("Service onStartCommand")
         intent?.apply {
             action?.let {
                 if (isServiceRunning) {
@@ -187,7 +184,6 @@ class UploadForegroundService : Service() {
                                     id,
                                     true
                                 )
-                                Timber.i("Screening record status updated $id")
                                 uploadAPIServiceCall(index + 1, initialCounter)
                             }
                         } else
@@ -210,14 +206,12 @@ class UploadForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        Timber.d("Service Destroyed")
         if (job.isActive)
             job.cancel()
         super.onDestroy()
     }
 
     private fun stopService() {
-        Timber.d("Task Stopped")
         stopForeground(true)
         stopSelf()
     }

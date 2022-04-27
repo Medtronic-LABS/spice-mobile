@@ -23,7 +23,6 @@ import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.github.mikephil.charting.utils.ColorTemplate
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.ActivityTestBinding
-import timber.log.Timber
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.*
@@ -372,7 +371,7 @@ class TestActivity : AppCompatActivity(), OnChartGestureListener, OnChartValueSe
     }
 
     override fun onChartScale(me: MotionEvent?, scaleX: Float, scaleY: Float) {
-        Timber.d("===---===>${scaleX}]")
+
     }
 
     override fun onChartTranslate(me: MotionEvent?, dX: Float, dY: Float) {

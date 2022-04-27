@@ -25,7 +25,6 @@ import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
-import timber.log.Timber
 
 class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
@@ -197,7 +196,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
         SecuredPreference.getSelectedSiteEntity()?.let {
-            Timber.i("Site name = ${it.name} & id ${it.id}")
             map.put(DefinedParams.Site, it.id)
         }
         viewModel.patient_track_id?.let {
