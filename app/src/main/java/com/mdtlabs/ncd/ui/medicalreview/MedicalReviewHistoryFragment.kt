@@ -217,10 +217,14 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
         if(patientMedicalReview.isNotEmpty()){
             patientMedicalReview.forEachIndexed { count, list ->
                 list.physical_exams?.let { physical_exams ->
-                    if (physical_exams.isNotEmpty()) {
-                        physical_exams.forEachIndexed { index, generalModel ->
+                    var localExams = physical_exams
+                    list.physical_exam_comments?.let { comments ->
+                        localExams.add(comments)
+                    }
+                    if (localExams.isNotEmpty()) {
+                        localExams.forEachIndexed { index, generalModel ->
                             resultStringBuilder.append(generalModel)
-                            if (index != physical_exams.size - 1) {
+                            if (index != localExams.size - 1) {
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }
@@ -243,10 +247,14 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
         if(patientMedicalReview.isNotEmpty()){
             patientMedicalReview.forEachIndexed { count, list ->
                 list.complaints?.let { complaints ->
-                    if (complaints.isNotEmpty()) {
-                        complaints.forEachIndexed { index, generalModel ->
+                    var localComplaints = complaints
+                    list.complaint_comments?.let { comments ->
+                        localComplaints.add(comments)
+                    }
+                    if (localComplaints.isNotEmpty()) {
+                        localComplaints.forEachIndexed { index, generalModel ->
                             resultStringBuilder.append(generalModel)
-                            if (index != complaints.size - 1) {
+                            if (index != localComplaints.size - 1) {
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }

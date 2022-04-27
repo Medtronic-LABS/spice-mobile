@@ -170,7 +170,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {
 
-        binding.summaryDetails.tvChiefComplaintsDescription.text = getListAsText(medicalReview.complaints)
+        binding.summaryDetails.tvChiefComplaintsDescription.text =
+            getListAsText(medicalReview.complaints, medicalReview.complaint_comments)
 
         binding.summaryDetails.tvClinicalNotesDescription.text =
             requireContext().getString(R.string.hypen_symbol)
@@ -180,7 +181,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             }
         }
 
-        binding.summaryDetails.tvPhysicalDescription.text = getListAsText(medicalReview.physical_exams)
+        binding.summaryDetails.tvPhysicalDescription.text =
+            getListAsText(medicalReview.physical_exams, medicalReview.physical_exam_comments)
         binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.hypen_symbol)
         medicalReview.reviewed_at?.let {
             if (it.isNotEmpty()) {
@@ -214,9 +216,13 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.rvLabTest.layoutManager = flexManager
     }
 
-    private fun getListAsText(list: ArrayList<String>?): String {
+    private fun getListAsText(list: ArrayList<String>?, comments: String? = null): String {
         val resultStringBuilder = StringBuilder()
-        list?.let { list ->
+        var localList = list
+        localList?.let { list ->
+            comments?.let {
+                localList.add(it)
+            }
             if (list.isNotEmpty()) {
                 list.forEachIndexed { index, generalModel ->
                     resultStringBuilder.append(generalModel)

@@ -56,7 +56,7 @@ object CommonUtils {
     }
 
 
-    fun processLastMealTime(map: HashMap<String, Any>) {
+    fun processLastMealTime(map: HashMap<String, Any>, isFromValidation: Boolean = false) : Long? {
         if (map.containsKey(DefinedParams.lastMealTime)) {
             val lastMealTimeMap = map[DefinedParams.lastMealTime] as Map<*, *>
             if (lastMealTimeMap.containsKey(DefinedParams.Hour) &&
@@ -82,12 +82,20 @@ object CommonUtils {
                 }
                 calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
                 calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
-                map.remove(DefinedParams.lastMealTime)
-                map[DefinedParams.lastMealTime] = calendar.timeInMillis
+                val mealTime = calendar.timeInMillis
+                if (isFromValidation) {
+                    return mealTime
+                } else {
+                    map.remove(DefinedParams.lastMealTime)
+                    map[DefinedParams.lastMealTime] = mealTime
+                }
             } else {
-                map.remove(DefinedParams.lastMealTime)
+                if (!isFromValidation) {
+                    map.remove(DefinedParams.lastMealTime)
+                }
             }
         }
+        return null
     }
 
     fun calculateCVDRiskFactor(

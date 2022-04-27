@@ -53,7 +53,8 @@
 
         <activity
             android:name=".ui.assessment.AssessmentHolderActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
 
         <activity
             android:name=".ui.medicalreview.TreatmentPlanActivity"
@@ -114,11 +115,13 @@
 
         <activity
             android:name=".ui.enrollment.EnrollmentFormBuilderActivity"
-            android:configChanges="orientation|keyboardHidden|screenSize" />
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:windowSoftInputMode="adjustResize"/>
 
         <activity
             android:name=".ui.screening.ScreeningFormBuilderActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize"/>
 
         <activity
             android:name=".ui.screening.GeneralDetailsActivity"

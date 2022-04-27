@@ -66,6 +66,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TEXTLABEL
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.mdtlabs.ncd.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
+import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.formgeneration.formsupport.SpinnerSelectionActivity
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.BPResultAdapter
 import com.mdtlabs.ncd.formgeneration.formsupport.adapter.MentalHealthAdapter
@@ -79,6 +80,9 @@ import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
 import java.text.DecimalFormat
+import java.util.*
+import kotlin.collections.ArrayList
+import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 
@@ -667,8 +671,30 @@ class FormGenerator(
                                         ) {
                                             isValid = false
                                             requestFocusView(serverViewModel)
-                                        } else
-                                            hideValidationField(serverViewModel)
+                                        } else {
+                                            if (id == DefinedParams.lastMealTime) {
+                                                CommonUtils.processLastMealTime(resultHashMap, isFromValidation = true)?.let {
+                                                    val firstDate = Date(it)
+                                                    val secondDate = Date(System.currentTimeMillis())
+                                                    when {
+                                                        firstDate.after(secondDate) -> {
+                                                            isValid = false
+                                                            requestFocusView(serverViewModel)
+                                                        }
+                                                        firstDate.before(secondDate) -> {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                        firstDate == secondDate -> {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                    }
+                                                } ?: kotlin.run {
+                                                    hideValidationField(serverViewModel)
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        }
                                     } else {
                                         isValid = false
                                         requestFocusView(serverViewModel)
