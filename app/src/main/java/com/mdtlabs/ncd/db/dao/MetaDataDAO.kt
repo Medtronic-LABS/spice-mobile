@@ -101,10 +101,10 @@ interface MetaDataDAO {
     @Query("DELETE FROM MedicalComplianceEntity")
     suspend fun deleteMedicalComplianceList()
 
-    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id IS NULL OR parent_compliance_id = ''")
+    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id IS NULL OR parent_compliance_id = '' ORDER BY display_order")
     suspend fun getMedicalComplianceList(): List<MedicalComplianceEntity>
 
-    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id =:parentId")
+    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id =:parentId ORDER BY display_order")
     suspend fun getMedicalComplianceList(parentId: String): List<MedicalComplianceEntity>
 
 
@@ -189,8 +189,8 @@ interface MetaDataDAO {
     @Query("DELETE FROM diagnosis")
     suspend fun deleteDiagnosis()
 
-    @Query("SELECT * FROM diagnosis")
-    suspend fun getDiagnosis(): List<DiagnosisEntity>
+    @Query("SELECT * FROM diagnosis where (UPPER(gender) IN (:gender) OR UPPER(diagnosis) = 'OTHER') AND (UPPER(type) NOT IN (:type))")
+    suspend fun getDiagnosis(gender: ArrayList<String>, type: ArrayList<String>): List<DiagnosisEntity>
 
     @Query("DELETE FROM MentalHealthEntity")
     suspend fun deleteMHList()

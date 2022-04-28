@@ -173,7 +173,8 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     private fun validateCountDifference() {
         viewModel.patientRefillMedicationList.value?.data?.let { list ->
             val differedQuantityList =
-                list.filter { it.prescription_filled_days != null && it.prescription_filled_days != 0 && it.remaining_prescription_days != it.prescription_filled_days }
+                list.filter { it.prescription_filled_days != null
+                        && it.prescription_filled_days != 0 && it.remaining_prescription_days != it.prescription_filled_days }
             if (differedQuantityList.isNotEmpty()) {
                 QuantityDifferenceDialogue.newInstance()
                     .show(supportFragmentManager, QuantityDifferenceDialogue.TAG)

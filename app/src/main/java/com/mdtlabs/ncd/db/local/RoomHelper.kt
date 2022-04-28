@@ -87,7 +87,7 @@ interface RoomHelper {
     suspend fun getCurrentMedicationList(type: String): List<CurrentMedicationEntity>
     suspend fun saveDiagnosis(list: ArrayList<DiagnosisEntity>)
     suspend fun deleteDiagnosis()
-    suspend fun getDiagnosis(): List<DiagnosisEntity>
+    suspend fun getDiagnosis(gender: ArrayList<String>, type: ArrayList<String>): List<DiagnosisEntity>
     suspend fun deleteMHList()
     suspend fun saveFrequency(frequencies: List<FrequencyEntity>)
     suspend fun getFrequencyList(): List<FrequencyEntity>

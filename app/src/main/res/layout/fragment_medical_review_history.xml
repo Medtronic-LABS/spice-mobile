@@ -241,34 +241,59 @@
 
                 <TextView
                     android:id="@+id/tvMedicationLbl"
-                    style="@style/TextStyle_Regular_14"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_marginTop="@dimen/_15sdp"
+                    android:layout_height="wrap_content"
                     android:text="@string/medication_prescribed"
                     app:layout_constraintEnd_toStartOf="@+id/tvSeparator5"
                     app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintBottom_toBottomOf="@id/llMedication"
                     app:layout_constraintStart_toStartOf="@id/startGuideLine"
-                    app:layout_constraintTop_toBottomOf="@id/tvExaminations" />
+                    app:layout_constraintTop_toTopOf="@id/llMedication" />
 
                 <TextView
                     android:id="@+id/tvSeparator5"
-                    style="@style/TextStyle_Regular_14"
-                    android:layout_width="@dimen/_0dp"
+                    style="@style/TextStyle_Regular_16"
+                    android:layout_width="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_10sdp"
                     android:gravity="center"
                     android:text="@string/separator_colon"
-                    app:layout_constraintEnd_toStartOf="@+id/tvMedication"
-                    app:layout_constraintHorizontal_weight="0.3"
+                    app:layout_constraintEnd_toStartOf="@+id/llMedication"
                     app:layout_constraintStart_toEndOf="@id/tvMedicationLbl"
-                    app:layout_constraintTop_toTopOf="@id/tvMedicationLbl" />
+                    app:layout_constraintTop_toTopOf="@id/llMedication" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/tvMedication"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:id="@+id/llMedication"
+                    android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:orientation="vertical"
                     app:layout_constraintEnd_toEndOf="@id/endGuideLine"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator5"
-                    app:layout_constraintTop_toTopOf="@id/tvMedicationLbl" />
+                    app:layout_constraintTop_toBottomOf="@id/tvExaminations">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvNoMedication"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start"
+                        android:text="-" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/tvMedication"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+                <androidx.constraintlayout.widget.Barrier
+                    android:id="@+id/medicationBarrier"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:barrierDirection="bottom"
+                    app:constraint_referenced_ids="tvMedicationLbl, llMedication, tvSeparator5"/>
 
                 <TextView
                     android:id="@+id/tvLabTestLbl"
@@ -276,30 +301,48 @@
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/investigations_referred_cmr"
-                    app:layout_constraintEnd_toStartOf="@+id/tvSeparator5"
+                    app:layout_constraintEnd_toStartOf="@+id/tvSeparator6"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintStart_toStartOf="@id/startGuideLine"
-                    app:layout_constraintTop_toBottomOf="@id/tvMedication" />
+                    app:layout_constraintTop_toBottomOf="@id/medicationBarrier" />
 
                 <TextView
                     android:id="@+id/tvSeparator6"
-                    style="@style/TextStyle_Regular_14"
-                    android:layout_width="@dimen/_0dp"
+                    style="@style/TextStyle_Regular_16"
+                    android:layout_width="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_10sdp"
                     android:gravity="center"
+                    android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/separator_colon"
-                    app:layout_constraintEnd_toStartOf="@+id/tvMedication"
-                    app:layout_constraintHorizontal_weight="0.3"
+                    app:layout_constraintEnd_toStartOf="@+id/llLabTest"
                     app:layout_constraintStart_toEndOf="@id/tvLabTestLbl"
                     app:layout_constraintTop_toTopOf="@id/tvLabTestLbl" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/tvLabTest"
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:id="@+id/llLabTest"
+                    android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     app:layout_constraintEnd_toEndOf="@id/endGuideLine"
                     app:layout_constraintHorizontal_weight="1"
+                    android:layout_marginTop="@dimen/_15sdp"
                     app:layout_constraintStart_toEndOf="@+id/tvSeparator6"
-                    app:layout_constraintTop_toTopOf="@id/tvLabTestLbl" />
+                    app:layout_constraintTop_toBottomOf="@id/medicationBarrier">
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvNoLabTest"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start"
+                        android:text="-" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/tvLabTest"
+                        android:layout_width="wrap_content"
+                        android:visibility="gone"
+                        android:layout_height="wrap_content" />
+
+                </LinearLayout>
 
                 <androidx.constraintlayout.widget.Guideline
                     android:id="@+id/startGuideLine"

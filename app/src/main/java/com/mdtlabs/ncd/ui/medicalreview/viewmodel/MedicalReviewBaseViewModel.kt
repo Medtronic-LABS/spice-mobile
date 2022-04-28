@@ -64,9 +64,9 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         }
     }
 
-    fun getConfirmDiagnosisList() {
+    fun getConfirmDiagnosisList(gender: ArrayList<String>, type: ArrayList<String>) {
         viewModelScope.launch(Dispatchers.IO) {
-            diagnosisListResponse.postValue(medicalReviewRepo.getDiagnosis())
+            diagnosisListResponse.postValue(medicalReviewRepo.getDiagnosis(gender, type))
         }
     }
 

@@ -232,7 +232,7 @@
     <string name="search_lab_radiology_test_and_add">Search lab/radiology test and add</string>
     <string name="add_test">Add Test</string>
     <string name="test_name">Test Name</string>
-    <string name="referred_on">Referred Date</string>
+    <string name="referred_on">Ordered Date</string>
     <string name="tested_date">Tested Date</string>
     <string name="value">Value Entered By</string>
     <string name="test_details">Test details</string>
@@ -436,7 +436,7 @@
     <string name="phq9_display">PHQ 9</string>
     <string name="phq4_display">PHQ 4</string>
     <string name="gad7_display">GAD 7</string>
-    <string name="referred_by">Referred by</string>
+    <string name="referred_by">Ordered by</string>
     <string name="not_available">Not Available</string>
     <string name="tested_on">Tested On</string>
     <string name="unit_text">Unit</string>
@@ -473,8 +473,8 @@
     <string name="dosage_form">Dosage form :</string>
     <string name="Instructions">Instructions</string>
     <string name="reason_for_quantity">Reason for Quantity Difference</string>
-    <string name="prescribed_quantity">Prescribed Qty</string>
-    <string name="filled_qty">Filled Qty</string>
+    <string name="prescribed_quantity">Prescribed Days</string>
+    <string name="filled_qty">Filled Days</string>
     <string name="reason">Reason</string>
     <string name="details_on_other_reason">Detail on Other Reason</string>
     <string name="fill_prescription">Please enter any values to update.</string>
@@ -520,4 +520,6 @@
     <string name="red_alert">(Red Alert)</string>
     <string name="graph_empty">No Data Found</string>
     <string name="signature_required">Signature Required</string>
+    <string name="pregnancy_diabetes_text">Pregnancy Diabetes</string>
+    <string name="both">BOTH</string>
 </resources>

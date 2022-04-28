@@ -51,7 +51,11 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        medicalReviewBaseViewModel.getConfirmDiagnosisList()
+        viewModel.patientDetailsResponse.value?.data?.let { details ->
+            val list = arrayListOf((getString(R.string.pregnancy_diabetes_text)).uppercase())
+            val genderList = arrayListOf((details.gender!!).uppercase(), getString(R.string.both))
+            medicalReviewBaseViewModel.getConfirmDiagnosisList(genderList, list)
+        }
         setListeners()
         initializeTagView()
         attachObserver()

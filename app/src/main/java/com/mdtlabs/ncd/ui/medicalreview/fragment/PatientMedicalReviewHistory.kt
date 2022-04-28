@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.databinding.MedicalReviewHistoryPatinetFragmentBinding
 import com.mdtlabs.ncd.ui.medicalreview.InvestigationFragment
 import com.mdtlabs.ncd.ui.medicalreview.MedicalReviewHistoryFragment
@@ -47,7 +48,9 @@ class PatientMedicalReviewHistory : Fragment() {
             bgBundle
 
         )
-        replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id)
+        replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id, bundle = Bundle().apply {
+            putBoolean(IntentConstants.isMedicalReviewSummary, true)
+        })
         replaceFragmentInId<PrescriptionFragment>(binding.patientPrescriptionHistory.id)
         replaceFragmentInId<InvestigationFragment>(binding.patientInvestigationHistory.id)
         replaceFragmentInId<LifeStyleFragment>(binding.patientLifeStyleHistory.id)

@@ -47,7 +47,13 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     }
 
     private fun getArgumentValues() {
-        viewModel.isFromCMR = arguments?.getBoolean(IntentConstants.isFromCMR)?:false
+        viewModel.isFromCMR = arguments?.getBoolean(IntentConstants.isFromCMR) ?: false
+        viewModel.isMedicalReviewSummary = false
+        arguments?.let {
+            if (it.containsKey(IntentConstants.isMedicalReviewSummary))
+                viewModel.isMedicalReviewSummary =
+                    it.getBoolean(IntentConstants.isMedicalReviewSummary, false)
+        }
     }
 
     private fun setAdapterViews() {
@@ -118,48 +124,40 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             if (medical_reviews.isNullOrEmpty() && prescriptions.isNullOrEmpty() && investigations.isNullOrEmpty()) {
                 binding.tvEmptyInformation.visibility = View.VISIBLE
                 binding.cardMedicalReviewHistory.visibility = View.GONE
-            } else if (!medical_reviews.isNullOrEmpty()) {
-                binding.tvEmptyInformation.visibility = View.GONE
-                val selectedReview = medical_reviews[medical_reviews.size - 1]
-                binding.tvDate.text =  DateUtils.convertDateTimeToDate(
-                    selectedReview.reviewed_at,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
-                )
-                viewModel.SelectedPatientMedicalReviewId = selectedReview.patient_visit_id
-                binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
-                binding.ivNext.isEnabled = checkNextItem() != -1
-                binding.tvComplaints.text = getComplaints(medical_reviews)
-                binding.tvExaminations.text = getExaminations(medical_reviews)
-                binding.tvNotes.text = getClinicalNotes(medical_reviews)
-            }
-            else {
-                if (!viewModel.isFromCMR)
-                {
-                    binding.tvEmptyInformation.visibility = View.VISIBLE
-                    binding.cardMedicalReviewHistory.visibility = View.GONE
-                }
-            }
-
-            renderPrescriptionDetails(this)
-            renderInvestigationDetails(this)
-            if (updateDate) {
-                medical_review_dates?.let { reviewDates ->
-                    loadDatesMenu(reviewDates)
-                }
             } else {
-                val view = listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
-                if (view != null && view.adapter is DateListAdapter) {
-                    viewModel.patientMedicalHistoryListResponse.value?.data?.let {
-                        it.medical_review_dates?.let { reviewDates ->
-                            view.adapter = DateListAdapter(
-                                reviewDates,
-                                viewModel.SelectedPatientMedicalReviewId,
-                                this@MedicalReviewHistoryFragment
-                            )
+                binding.tvEmptyInformation.visibility = View.GONE
+                if (updateDate) {
+                    medical_review_dates?.let { reviewDates ->
+                        viewModel.SelectedPatientMedicalReviewId = reviewDates[reviewDates.size - 1]._id
+                        loadDatesMenu(reviewDates)
+                    }
+                } else {
+                    val view =
+                        listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
+                    if (view != null && view.adapter is DateListAdapter) {
+                        viewModel.patientMedicalHistoryListResponse.value?.data?.let {
+                            it.medical_review_dates?.let { reviewDates ->
+                                view.adapter = DateListAdapter(
+                                    reviewDates,
+                                    viewModel.SelectedPatientMedicalReviewId,
+                                    this@MedicalReviewHistoryFragment
+                                )
+                            }
                         }
                     }
                 }
+                binding.tvComplaints.text = getComplaints(medical_reviews)
+                binding.tvExaminations.text = getExaminations(medical_reviews)
+                binding.tvNotes.text = getClinicalNotes(medical_reviews)
+                binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
+                binding.ivNext.isEnabled = checkNextItem() != -1
+                binding.tvDate.text = DateUtils.convertDateTimeToDate(
+                    reviewed_at,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+                renderPrescriptionDetails(this)
+                renderInvestigationDetails(this)
             }
         } ?: kotlin.run {
             binding.tvEmptyInformation.visibility = View.VISIBLE
@@ -170,12 +168,17 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     private fun renderInvestigationDetails(summaryResponse: SummaryResponse) {
         binding.tvLabTestLbl.visibility = View.GONE
         binding.tvSeparator6.visibility = View.GONE
+        binding.tvNoLabTest.visibility = View.GONE
         binding.tvLabTest.visibility = View.GONE
         if (viewModel.isFromCMR) {
             binding.tvLabTestLbl.visibility = View.VISIBLE
             binding.tvSeparator6.visibility = View.VISIBLE
-            binding.tvLabTest.visibility = View.VISIBLE
-            binding.tvLabTest.adapter = BulletPointsAdapter(summaryResponse.investigations)
+            if(summaryResponse.investigations.isNullOrEmpty())
+                binding.tvNoLabTest.visibility = View.VISIBLE
+            else {
+                binding.tvLabTest.visibility = View.VISIBLE
+                binding.tvLabTest.adapter = BulletPointsAdapter(summaryResponse.investigations)
+            }
         }
     }
 
@@ -203,12 +206,18 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     private fun renderPrescriptionDetails(summaryResponse: SummaryResponse) {
         binding.tvMedicationLbl.visibility = View.GONE
         binding.tvSeparator5.visibility = View.GONE
+        binding.tvNoMedication.visibility = View.GONE
         binding.tvMedication.visibility = View.GONE
         if (viewModel.isFromCMR) {
             binding.tvMedicationLbl.visibility = View.VISIBLE
             binding.tvSeparator5.visibility = View.VISIBLE
-            binding.tvMedication.visibility = View.VISIBLE
-            binding.tvMedication.adapter = BulletPointPrescriptionAdapter(summaryResponse.prescriptions)
+            if(summaryResponse.prescriptions.isNullOrEmpty())
+               binding.tvNoMedication.visibility = View.VISIBLE
+            else
+            {
+                binding.tvMedication.visibility = View.VISIBLE
+                binding.tvMedication.adapter = BulletPointPrescriptionAdapter(summaryResponse.prescriptions)
+            }
         }
     }
 
@@ -280,7 +289,8 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 val request = MedicalReviewBaseRequest(
                     patient_track_id = patient._id,
                     tenant_id = it.tenantId,
-                    is_latest_required = true
+                    is_latest_required = true,
+                    is_medical_review_summary = viewModel.isMedicalReviewSummary
                 )
                 viewModel.getPatientMedicalHistory(request)
             }
@@ -356,6 +366,7 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     override fun onDateSelected(_id: String) {
         SecuredPreference.getSelectedSiteEntity()?.let { site ->
             patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
+                viewModel.SelectedPatientMedicalReviewId = _id
                 val request = MedicalReviewBaseRequest(
                     patient_track_id = patientInfo._id,
                     tenant_id = site.tenantId,
@@ -374,6 +385,7 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 if (selectedIndex != -1) {
                     SecuredPreference.getSelectedSiteEntity()?.let { site ->
                         patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
+                            viewModel.SelectedPatientMedicalReviewId = reviewDates[selectedIndex]._id
                             val request = MedicalReviewBaseRequest(
                                 patient_track_id = patientInfo._id,
                                 tenant_id = site.tenantId,
@@ -424,6 +436,7 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 SecuredPreference.getSelectedSiteEntity()?.let { site ->
                     medical_review_dates?.let { reviewDates ->
                         patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
+                            viewModel.SelectedPatientMedicalReviewId = reviewDates[selectedIndex]._id
                             val request = MedicalReviewBaseRequest(
                                 patient_track_id = patientInfo._id,
                                 tenant_id = site.tenantId,

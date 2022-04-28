@@ -9,5 +9,6 @@ data class MedicalComplianceEntity(
     val _id: String,
     val name: String,
     val parent_compliance_id: String? = null,
-    var is_child_exists: Boolean = false
+    var is_child_exists: Boolean = false,
+    val display_order : Int ?= null
 )

@@ -103,9 +103,21 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 .show(childFragmentManager, SymptomsChooseDialog.TAG)
         }
         binding.symptomCard.complianceSpinner.tvTitle.text = getString(R.string.complaince_title)
-        binding.symptomCard.complianceSpinner.etUserInput.setOnClickListener {
-            ComplianceChooseDialog.newInstance()
-                .show(childFragmentManager, ComplianceChooseDialog.TAG)
+        viewModel.getMedicationParentComplianceList()
+        binding.symptomCard.complianceSpinner.etUserInput.onItemSelectedListener = object : AdapterView.OnItemSelectedListener{
+            override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
+                binding.symptomCard.complianceSpinner.etUserInput.adapter?.let { adapter ->
+                    adapter as ComplianceSpinnerAdapter
+                    adapter.getData(pos)?.let {
+                        viewModel.selectedMedication.value = if(it._id != "-1") it else null
+                    }
+                }
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {
+
+            }
+
         }
         binding.symptomCard.otherHypertensionSymptom.tvTitle.text =
             getString(R.string.other_hypertension_symptom)
@@ -567,10 +579,16 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         }
 
+        viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
+            val adapter = ComplianceSpinnerAdapter(requireContext())
+            val complianceList = ArrayList(list)
+            complianceList.add(0, MedicalComplianceEntity(_id = "-1", name = "Select"))
+            adapter.setData(complianceList)
+            binding.symptomCard.complianceSpinner.etUserInput.adapter = adapter
+        }
+
         viewModel.selectedMedication.observe(viewLifecycleOwner) { model ->
-            binding.symptomCard.complianceSpinner.etUserInput.text = getString(R.string.please_select)
             model?.let { selectedModel ->
-                binding.symptomCard.complianceSpinner.etUserInput.text = selectedModel.name
                 if (selectedModel.is_child_exists) {
                     viewModel.getMedicationChildComplianceList(selectedModel._id)
                 } else hideComplianceOptions()
@@ -652,7 +670,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun resetSymptomsAndCompliance() {
         viewModel.selectedSymptoms.value = ArrayList()
-        viewModel.selectedMedication.postValue(null)
+        viewModel.selectedMedication.value = null
         hideComplianceOptions()
         binding.symptomCard.otherComplianceReason.setText("")
         binding.symptomCard.otherComplianceReason.visibility = View.GONE

@@ -43,7 +43,7 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
@@ -56,10 +56,12 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
             binding.rvMedicationHistory.layoutManager = LinearLayoutManager(requireContext())
             binding.rvMedicationHistory.adapter = medicationHistoryAdapter
             binding.tvNoRecord.visibility = View.GONE
+            binding.rvMedicationHistory.visibility = View.VISIBLE
             val titleCard = getString(R.string.medication_history) + " - " + prescriptionLists[0].medication_name
             binding.tvTitle.text = titleCard
         } else {
             binding.tvNoRecord.visibility = View.VISIBLE
+            binding.rvMedicationHistory.visibility = View.GONE
         }
     }
 

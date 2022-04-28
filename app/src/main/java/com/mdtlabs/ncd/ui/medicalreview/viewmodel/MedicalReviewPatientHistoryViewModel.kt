@@ -20,6 +20,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
 ) : ViewModel() {
 
     var isFromCMR: Boolean = false
+    var isMedicalReviewSummary = false
     val patientLabTestHistoryResponse =
         MutableLiveData<Resource<PatientLabTestHistoryResponse>>()
 

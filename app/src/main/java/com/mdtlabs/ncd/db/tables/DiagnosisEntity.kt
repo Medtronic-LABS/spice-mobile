@@ -7,5 +7,7 @@ import androidx.room.PrimaryKey
 data class DiagnosisEntity(
     @PrimaryKey
     val _id: String,
-    val diagnosis: String
+    val diagnosis: String,
+    val type: String? = null,
+    val gender: String? = null
 )
