@@ -218,9 +218,6 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             patientMedicalReview.forEachIndexed { count, list ->
                 list.physical_exams?.let { physical_exams ->
                     var localExams = physical_exams
-                    list.physical_exam_comments?.let { comments ->
-                        localExams.add(comments)
-                    }
                     if (localExams.isNotEmpty()) {
                         localExams.forEachIndexed { index, generalModel ->
                             resultStringBuilder.append(generalModel)
@@ -228,6 +225,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }
+                    }
+
+                    list.physical_exam_comments?.let { comments ->
+                        resultStringBuilder.append(" (${comments})")
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count+1).physical_exams?.let {
@@ -248,9 +249,6 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             patientMedicalReview.forEachIndexed { count, list ->
                 list.complaints?.let { complaints ->
                     var localComplaints = complaints
-                    list.complaint_comments?.let { comments ->
-                        localComplaints.add(comments)
-                    }
                     if (localComplaints.isNotEmpty()) {
                         localComplaints.forEachIndexed { index, generalModel ->
                             resultStringBuilder.append(generalModel)
@@ -258,6 +256,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }
+                    }
+
+                    list.complaint_comments?.let { comments ->
+                        resultStringBuilder.append(" (${comments})")
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count+1).complaints?.let {

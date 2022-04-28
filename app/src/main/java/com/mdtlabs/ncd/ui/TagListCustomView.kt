@@ -109,13 +109,14 @@ class TagListCustomView(
                         }
                         callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
                     }
+
+                    chipGroup.addView(binding.root)
                     selectedChipItemList?.let { selectedChipItemList ->
                             val isAlreadySelected = selectedChipItemList.contains(context.getString(R.string.others))
                             if (isAlreadySelected) {
                                 binding.tvOther.performClick()
                             }
                     }
-                    chipGroup.addView(binding.root)
                 }
             }
         }
