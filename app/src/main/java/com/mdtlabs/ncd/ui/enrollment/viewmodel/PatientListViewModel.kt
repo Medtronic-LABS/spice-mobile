@@ -51,9 +51,11 @@ class PatientListViewModel @Inject constructor(
 
     var origin = ""
     var isPatientsListFetched = false
+    var isSiteBasedSearch = true
+    var isMyPatients = false
 
     val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        PatientListDataSource(apiHelper, this)
+        PatientListDataSource(apiHelper, this, isMyPatients)
     }).flow.cachedIn(viewModelScope)
 
     override fun patientsCount(count: String) {
@@ -62,6 +64,8 @@ class PatientListViewModel @Inject constructor(
 
     val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
         PatientSearchDataSource(
+            isMyPatients,
+            isSiteBasedSearch,
             apiHelper, searchPatientId, AdvancedSearchModel(
                 SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",
                 firstName,

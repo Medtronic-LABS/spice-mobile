@@ -29,7 +29,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
-import com.mdtlabs.ncd.ui.CustomAutoCompleteAdapter
+import com.mdtlabs.ncd.ui.medicalreview.adapter.PrescriptionAdapter
 import com.mdtlabs.ncd.ui.medicalreview.dialog.InstructionExpansionDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
 import com.mdtlabs.ncd.ui.medicalreview.dialog.SignatureDialogFragment
@@ -46,6 +46,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private val prescriptionViewModel: PrescriptionCopyViewModel by viewModels()
 
     private val viewModel: PatientDetailViewModel by viewModels()
+
+    private lateinit var prescriptionAdapter: PrescriptionAdapter
+    private var canSearch: Boolean = true
 
     private var isFromSummaryPage = false
 
@@ -143,7 +146,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    if (isFromSummaryPage) { setResult(Activity.RESULT_OK) }
+                    if (isFromSummaryPage) {
+                        setResult(Activity.RESULT_OK)
+                    }
                     finish()
                 }
             }
@@ -374,7 +379,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             }
         }
         medicationEditBinding.etInstruction.addTextChangedListener {
-            if (it.isNullOrEmpty()) {
+            if (it == null) {
                 model.instruction_note = null
             } else {
                 model.instruction_note = it.toString()
@@ -509,7 +514,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationBinding.tvPrescribedDays.text = resultedString
 
         medicationBinding.tvInformation.text =
-            model.instruction_note ?: getString(R.string.hypen_symbol)
+            model.instruction_note ?: ""
 
         model.prescribed_since?.let { prescribedSince ->
             medicationBinding.tvPrescribedSince.text = DateUtils.convertDateTimeToDate(
@@ -567,17 +572,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 if (isValidSuggestion(search)) searchResults.add(search)
             }
         }
-        val MedicationSearchAdapter = binding.etPrescriptionSearch.adapter
-        if (MedicationSearchAdapter == null) {
-            val searchAdapter = CustomAutoCompleteAdapter(
-                context = this,
-                R.layout.auto_complete_adapter,
-                searchResults
-            )
-            binding.etPrescriptionSearch.setAdapter(searchAdapter)
-        } else {
-            (MedicationSearchAdapter as CustomAutoCompleteAdapter).updateDataList(searchResults)
-        }
+        prescriptionAdapter.setData(searchResults)
+        binding.etPrescriptionSearch.setAdapter(prescriptionAdapter)
+        if (searchResults.size > 0 && canSearch)
+            binding.etPrescriptionSearch.showDropDown()
     }
 
     private fun isValidSuggestion(search: String): Boolean {
@@ -586,8 +584,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     }
 
     private fun initializeView() {
+        prescriptionAdapter = PrescriptionAdapter(this)
         binding.etPrescriptionSearch.apply {
             setOnItemClickListener { _, _, position, _ ->
+                canSearch = false
                 hideKeyboard(this)
                 viewModel.selectedMedication = null
                 viewModel.medicationSearchResponse.value?.data?.let {
@@ -596,23 +596,25 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     }
                 }
             }
-            threshold = 2
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 
                 }
 
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                 /*   if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length % 2 == 0) {
-                        viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
-                    }*/
                 }
 
                 override fun afterTextChanged(p0: Editable?) {
-                    if (binding.etPrescriptionSearch.text.isNotEmpty() && binding.etPrescriptionSearch.text.length > 1) {
-                        viewModel.searchMedication(MedicationSearchReqModel(binding.etPrescriptionSearch.text.toString()))
-                    }
-                    binding.btnAddMedicine.isEnabled = true
+                    binding.btnAddMedicine.isEnabled =
+                        !binding.etPrescriptionSearch.text.isNullOrEmpty()
+                    if (canSearch) {
+                        text?.toString()?.let {
+                            if (it.isNotEmpty() && it.length > 1) {
+                                viewModel.searchMedication(MedicationSearchReqModel(it))
+                            }
+                        }
+                    } else
+                        canSearch = true
                 }
 
             })

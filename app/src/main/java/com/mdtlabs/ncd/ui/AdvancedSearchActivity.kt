@@ -68,6 +68,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientListViewModel.last_review_date =
             intent.getStringExtra(IntentConstants.IntentLastReviewDate) ?: ""
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
+        patientListViewModel.isSiteBasedSearch = intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
     }
 
     private fun setObserver() {
@@ -378,6 +379,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
         binding.tvPatientCount.visibility = View.GONE
 
+        patientListViewModel.isMyPatients = intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
         patientListViewModel.isPatientsListFetched = false
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
             fetchPatientsList()

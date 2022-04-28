@@ -3,6 +3,7 @@ package com.mdtlabs.ncd.data.model
 data class PatientListReqModel(
     var skip: Int,
     var limit: Int,
+    var is_mypatients: Boolean = false,
     var tenant_id: String? = null,
     var first_name: String? = null,
     var last_name: String? = null,

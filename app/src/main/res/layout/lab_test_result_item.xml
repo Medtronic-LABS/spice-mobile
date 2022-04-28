@@ -75,13 +75,10 @@
         android:id="@+id/etUnit"
         style="@style/Form_Spinner_Style"
         android:layout_width="@dimen/_120sdp"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_8sdp"
-        android:minHeight="@dimen/_40sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/etValue"
+        android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="@id/etValue"
-        app:layout_constraintTop_toBottomOf="@id/tvUnitLbl" />
-
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvUnitLbl"
+        app:layout_constraintTop_toTopOf="@id/etValue" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

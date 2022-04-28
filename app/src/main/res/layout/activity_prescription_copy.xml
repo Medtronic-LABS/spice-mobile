@@ -77,11 +77,12 @@
                     android:orientation="vertical">
 
                     <LinearLayout
+                        android:gravity="center_vertical"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
                         android:paddingHorizontal="@dimen/_12sdp"
-                        android:paddingVertical="@dimen/_6sdp"
+                        android:paddingVertical="@dimen/_12sdp"
                         android:weightSum="9">
 
                         <TextView

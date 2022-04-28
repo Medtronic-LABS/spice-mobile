@@ -187,7 +187,7 @@
                     app:layout_constraintEnd_toStartOf="@id/bmiSeparator"
                     app:layout_constraintHorizontal_weight="0.4"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvCVDLbl" />
+                    app:layout_constraintTop_toBottomOf="@id/tvCVD" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/bmiSeparator"

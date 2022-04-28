@@ -2,29 +2,28 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_gravity="center">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
 
     <com.google.android.material.card.MaterialCardView
         style="@style/CardView_Style"
         android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/_25sdp"
-        android:layout_marginVertical="@dimen/_6sdp"
         app:cardUseCompatPadding="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="900dp"
+            android:layout_width="@dimen/_600sdp"
             android:layout_height="wrap_content">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clTitleCard"
                 android:layout_width="0dp"
-                android:background="@color/card_background"
                 android:layout_height="wrap_content"
+                android:background="@color/card_background"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
@@ -33,7 +32,6 @@
                     android:id="@+id/tvTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="start"
                     android:paddingHorizontal="@dimen/_20sdp"
                     android:paddingVertical="@dimen/_15sdp"
                     android:text="@string/medication_history"
@@ -47,9 +45,8 @@
                     android:id="@+id/ivClose"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/_12sdp"
-                    android:layout_marginEnd="@dimen/_20sdp"
                     android:contentDescription="@string/close"
+                    android:padding="@dimen/_15sdp"
                     android:src="@drawable/ic_close_unfilled"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -71,7 +68,6 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:padding="@dimen/_10sdp"
-                app:layout_constraintBottom_toTopOf="@id/dividerMiddle"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/dividerTop">
@@ -81,7 +77,7 @@
                     style="@style/MR_Field_Style"
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginStart="@dimen/_5sdp"
-                    android:gravity="start"
+                    android:gravity="center"
                     android:text="@string/prescribed_date"
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
@@ -171,7 +167,7 @@
                     style="@style/MR_Field_Style"
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginEnd="@dimen/_5sdp"
-                    android:gravity="start"
+                    android:gravity="center"
                     android:text="@string/instruction_to_take"
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
@@ -195,8 +191,7 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMedicationHistory"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:layout_constraintBottom_toTopOf="@id/dividerBottom"
+                android:layout_height="@dimen/_250sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/dividerMiddle"
@@ -204,20 +199,19 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvNoRecord"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:visibility="gone"
-                android:text="@string/no_medication_history"
-                android:textSize="@dimen/_20ssp"
-                android:textColor="@color/primary_medium_blue"
-                android:fontFamily="@font/inter_regular"
-                android:padding="@dimen/_8sdp"
-                android:gravity="center"
                 android:layout_marginVertical="@dimen/_24sdp"
-                app:layout_constraintBottom_toTopOf="@id/dividerBottom"
+                android:fontFamily="@font/inter_regular"
+                android:gravity="center"
+                android:padding="@dimen/_8sdp"
+                android:text="@string/no_medication_history"
+                android:textColor="@color/primary_medium_blue"
+                android:textSize="@dimen/_20ssp"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/dividerMiddle"/>
+                app:layout_constraintTop_toBottomOf="@id/dividerMiddle" />
 
             <View
                 android:id="@+id/dividerBottom"
@@ -226,17 +220,17 @@
                 android:background="@color/edittext_stroke"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/rvMedicationHistory" />
+                app:layout_constraintTop_toBottomOf="@+id/rvMedicationHistory" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clFooter"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/_15sdp"
-                android:paddingVertical="@dimen/_10sdp"
+                android:paddingVertical="@dimen/_8sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/dividerBottom">
+                app:layout_constraintTop_toBottomOf="@+id/dividerBottom">
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnClose"

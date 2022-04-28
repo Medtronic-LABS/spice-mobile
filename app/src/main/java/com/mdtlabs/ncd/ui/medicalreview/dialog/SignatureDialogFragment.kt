@@ -3,13 +3,17 @@ package com.mdtlabs.ncd.ui.medicalreview.dialog
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
+import com.mdtlabs.ncd.custom.signature.view.SignatureView
 import com.mdtlabs.ncd.databinding.FragmentDialogSignatureBinding
 import com.mdtlabs.ncd.ui.medicalreview.SignatureListener
+import kotlin.math.sign
 
 class SignatureDialogFragment(private val signatureListener: SignatureListener) : DialogFragment(),
     View.OnClickListener {
 
     private lateinit var binding: FragmentDialogSignatureBinding
+
+    private var isSigned:Boolean = false
 
     companion object {
         const val TAG = "SignatureDialogFragment"
@@ -52,6 +56,7 @@ class SignatureDialogFragment(private val signatureListener: SignatureListener) 
         binding.ivClose.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         binding.btnConfirm.setOnClickListener(this)
+        binding.signatureView.setOnSignedListener(signListener)
     }
 
     override fun onClick(view: View) {
@@ -60,9 +65,36 @@ class SignatureDialogFragment(private val signatureListener: SignatureListener) 
             binding.btnCancel.id -> dismiss()
             binding.ivClose.id -> dismiss()
             binding.btnConfirm.id -> {
-                signatureListener.applySignature(binding.signatureView.getSignatureBitmap())
-                dismiss()
+                if (isSigned()) {
+                    signatureListener.applySignature(binding.signatureView.getSignatureBitmap())
+                    dismiss()
+                }
             }
         }
+    }
+
+    private val signListener = object : SignatureView.OnSignedListener {
+        override fun onStartSigning() {
+            binding.tvErrorSignature.visibility = View.GONE
+        }
+
+        override fun onSigned() {
+            isSigned = true
+            binding.tvErrorSignature.visibility = View.GONE
+        }
+
+        override fun onClear() {
+            isSigned = false
+            binding.tvErrorSignature.visibility = View.GONE
+        }
+    }
+
+    private fun isSigned(): Boolean {
+        var signed = true
+        if(!isSigned) {
+            signed = false
+            binding.tvErrorSignature.visibility = View.VISIBLE
+        }
+        return signed
     }
 }

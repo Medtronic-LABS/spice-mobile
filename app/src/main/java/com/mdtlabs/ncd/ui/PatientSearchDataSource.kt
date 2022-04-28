@@ -9,6 +9,8 @@ private const val PAGE_INDEX = 0
 const val LIST_LIMIT = 10
 
 class PatientSearchDataSource(
+    private val isMyPatients: Boolean,
+    private val isSiteBasedSearch: Boolean,
     private val apiHelper: ApiHelper,
     private val searchPatientId: String,
     private val model: AdvancedSearchModel,
@@ -35,6 +37,7 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
+                            is_mypatients = isMyPatients,
                             model.tenant_id,
                             model.first_name,
                             model.last_name,
@@ -46,6 +49,7 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
+                            is_mypatients = isMyPatients,
                             model.tenant_id,
                             model.first_name,
                             model.last_name,
@@ -59,7 +63,7 @@ class PatientSearchDataSource(
                         loadedCount,
                         LIST_LIMIT,
                         searchPatientId,
-                        true
+                        isSiteBasedSearch
                     )
                 )
             }

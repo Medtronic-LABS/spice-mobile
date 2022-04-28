@@ -87,11 +87,13 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             }
             UIConstants.enrollmentUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Site_Based_Search, false)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Enrolment)
                 startActivity(intent)
             }
             UIConstants.AssessmentUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Site_Based_Search, false)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Assessment)
                 startActivity(intent)
             }

@@ -12,7 +12,6 @@ import com.mdtlabs.ncd.databinding.AutoCompleteAdapterBinding
 class AutoCompleteAdapter(context: Context) : ArrayAdapter<String>(context, R.layout.spinner_drop_down_item) {
 
     private var itemList = ArrayList<LabTestSearchResponse>()
-    private var originalList = ArrayList<LabTestSearchResponse>()
 
     override fun getCount(): Int = itemList.size
 
@@ -22,11 +21,10 @@ class AutoCompleteAdapter(context: Context) : ArrayAdapter<String>(context, R.la
 
     fun setData(itemList: ArrayList<LabTestSearchResponse>) {
         this.itemList = itemList
-        originalList = itemList
     }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-
+        val view: View
         val myHolder: ViewHolder
 
         if (convertView == null) {
@@ -35,27 +33,21 @@ class AutoCompleteAdapter(context: Context) : ArrayAdapter<String>(context, R.la
                 parent,
                 false
             )
+            view = binding.root
             myHolder = ViewHolder(binding)
-            myHolder.bind(position, getItem(position))
-            myHolder.binding.root.setTag(myHolder)
-        } else
-            myHolder = convertView.getTag() as ViewHolder
-
-        return myHolder.binding.root
-    }
-
-    class ViewHolder(val binding: AutoCompleteAdapterBinding) : View.OnClickListener {
-
-        override fun onClick(mView: View?) {
-            when (mView) {
-                binding.root -> {
-                    //add name to list & show in bottom
-
-                }
-            }
+            myHolder.bind(getItem(position))
+            view.tag = myHolder
+        } else{
+            view = convertView
+            myHolder = convertView.tag as ViewHolder
+            myHolder.bind(getItem(position))
         }
 
-        fun bind(position: Int, item: String) {
+        return view
+    }
+
+    class ViewHolder(val binding: AutoCompleteAdapterBinding) {
+        fun bind(item: String) {
 
             binding.tvTitle.text = item
         }

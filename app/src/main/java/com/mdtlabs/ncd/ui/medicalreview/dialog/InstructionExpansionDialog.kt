@@ -60,16 +60,10 @@ class InstructionExpansionDialog(val model: PrescriptionModel) : DialogFragment(
         when (view.id) {
             binding.btnDone.id -> {
                 val instructionText = binding.etInstruction.text
-                if (!instructionText.isNullOrEmpty()) {
-                    binding.tvErrorMessage.visibility = View.GONE
-                    model.instruction_note = instructionText.toString()
-                    model.isInstructionUpdated = true
-                    prescriptionViewModel.reloadInstruction.value = true
-                    dismiss()
-                } else {
-                    model.isInstructionUpdated = false
-                    binding.tvErrorMessage.visibility = View.VISIBLE
-                }
+                model.instruction_note = instructionText.toString()
+                model.isInstructionUpdated = true
+                prescriptionViewModel.reloadInstruction.value = true
+                dismiss()
             }
             binding.ivClose.id -> {
                 dismiss()
