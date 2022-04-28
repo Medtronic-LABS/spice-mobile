@@ -4,16 +4,19 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.commit
+import androidx.fragment.app.replace
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.custom.SecuredPreference
-import com.mdtlabs.ncd.data.model.AssessmentListRequest
-import com.mdtlabs.ncd.data.model.BPResponse
-import com.mdtlabs.ncd.data.model.BloodGlucose
+import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.databinding.FragmentAssessmentHistoryBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
+import com.mdtlabs.ncd.ui.TestActivity
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.text.DecimalFormat
 
@@ -59,7 +62,7 @@ class AssessmentHistoryFragment : BaseFragment() {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     if (isBPSummary)
-                        loadBPValues(resourceState.data?.lastest_bplog)
+                        loadBPValues(resourceState.data)
                 }
             }
         }
@@ -75,13 +78,20 @@ class AssessmentHistoryFragment : BaseFragment() {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     if (!isBPSummary)
-                        loadBGValues(resourceState.data?.latest_glucoselog)
+                        loadBGValues(resourceState.data)
                 }
             }
         }
     }
 
-    private fun loadBPValues(latestBPLog: BPResponse?) {
+    private fun loadBPValues(bpLog: BPLogListResponse?) {
+        bpLog?.let {
+            renderLatestBPLogDetails(it.lastest_bplog)
+            renderBPLogsToGraph(it.data)
+        }
+    }
+
+    private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         latestBPLog?.apply {
             binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
                 created_at,
@@ -100,7 +110,31 @@ class AssessmentHistoryFragment : BaseFragment() {
         }
     }
 
-    private fun loadBGValues(latestGlucoseLog: BloodGlucose?) {
+    private fun renderBPLogsToGraph(logs: ArrayList<BPResponse>?) {
+        logs?.let { bpLogs ->
+            if (bpLogs.isNotEmpty()) {
+                hideNoRecordView()
+                val bundle = Bundle().apply {
+                    putString(TAG, BP_TAG)
+                    putSerializable(IntentConstants.graphDetails, bpLogs)
+                }
+                replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
+            } else {
+                showNoRecordView()
+            }
+        } ?: kotlin.run {
+            showNoRecordView()
+        }
+    }
+
+    private fun loadBGValues(data: BloodGlucoseListResponse?) {
+        data?.let {
+            renderLatestBGLogDetails(data.latest_glucoselog)
+            renderBGLogsToGraph(it.data)
+        }
+    }
+
+    private fun renderLatestBGLogDetails(latestGlucoseLog: BloodGlucose?) {
         latestGlucoseLog?.apply {
             if (created_at != null) {
                 binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
@@ -115,6 +149,23 @@ class AssessmentHistoryFragment : BaseFragment() {
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
             binding.llSymptoms.tvValue.text = if (symptoms.isNotEmpty()) symptoms else "-"
+        }
+    }
+
+    private fun renderBGLogsToGraph(logs: ArrayList<BloodGlucose>?) {
+        logs?.let { bpLogs ->
+            if (bpLogs.isNotEmpty()) {
+                hideNoRecordView()
+                val bundle = Bundle().apply {
+                    putString(TAG, BG_TAG)
+                    putSerializable(IntentConstants.graphDetails, bpLogs)
+                }
+                replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
+            } else {
+                showNoRecordView()
+            }
+        } ?: kotlin.run {
+            showNoRecordView()
         }
     }
 
@@ -157,5 +208,30 @@ class AssessmentHistoryFragment : BaseFragment() {
 
         @JvmStatic
         fun newInstance() = AssessmentHistoryFragment()
+    }
+
+    private inline fun <reified fragment : Fragment> replaceFragmentInId(
+        id: Int? = null,
+        bundle: Bundle? = null,
+        tag: String? = null
+    ) {
+        childFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace<fragment>(
+                id ?: binding.llGraph.id,
+                args = bundle,
+                tag = tag
+            )
+        }
+    }
+
+    private fun showNoRecordView() {
+        binding.llGraph.visibility = View.INVISIBLE
+        binding.tvNoData.visibility = View.VISIBLE
+    }
+
+    private fun hideNoRecordView() {
+        binding.llGraph.visibility = View.VISIBLE
+        binding.tvNoData.visibility = View.GONE
     }
 }

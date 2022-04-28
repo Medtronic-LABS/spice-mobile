@@ -26,4 +26,5 @@ object IntentConstants {
     const val isFromCMR = "is_from_cmr"
     const val homeMenuID = "HomeMenuIDValues"
     const val isFromSummaryPage = "is_from_summary_page"
+    const val graphDetails = "history_graph_details"
 }

@@ -18,9 +18,11 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/_24sdp"
+        android:layout_marginBottom="@dimen/_24sdp"
         android:paddingHorizontal="@dimen/_24sdp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/summaryDetails"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintWidth_percent="0.45">
 
         <TextView
@@ -66,11 +68,11 @@
         android:id="@+id/dateOfReviewHolder"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_24sdp"
         android:paddingHorizontal="@dimen/_24sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/clinicianNameHolder"
-        app:layout_constraintTop_toBottomOf="@id/summaryDetails"
+        app:layout_constraintTop_toTopOf="@id/clinicianNameHolder"
+        app:layout_constraintBottom_toBottomOf="@id/clinicianNameHolder"
         app:layout_constraintWidth_percent="0.45">
 
         <TextView

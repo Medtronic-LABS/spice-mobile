@@ -1,5 +1,7 @@
 package com.mdtlabs.ncd.data.model
 
+import java.io.Serializable
+
 data class BPResponse(
     val _id: String,
     val avg_systolic: Double,
@@ -7,4 +9,4 @@ data class BPResponse(
     val avg_pulse: Double?,
     val created_at: String,
     val symptoms: ArrayList<String>? = null
-)
+): Serializable
