@@ -263,4 +263,8 @@ object DefinedParams {
     const val BG_Check_Freq = "bg_check_freq"
 
     const val mentalHealthScore = "score"
+
+    const val Red_Risk_Low = "Low"
+    const val Red_Risk_Moderate = "Moderate"
+    const val Red_Risk_High = "High"
 }

@@ -162,6 +162,11 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
+    fun setRedRiskPatient(isRedRiskPatient: Boolean?) {
+        binding.ivRedAlert.visibility = if(isRedRiskPatient == true) View.VISIBLE else View.GONE
+        binding.tvRedAlert.visibility = if(isRedRiskPatient == true) View.VISIBLE else View.GONE
+    }
+
     fun showLoading() {
         binding.loadingProgress.visibility = View.VISIBLE
     }

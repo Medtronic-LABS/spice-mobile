@@ -42,5 +42,6 @@ data class PatientDetailsModel(
     var prescriber_details: PrescriberModel? = null,
     val gad7_score: Int? = null,
     val is_phq9: Boolean = false,
-    val is_gad7: Boolean = false
+    val is_gad7: Boolean = false,
+    var is_red_risk_patient: Boolean = false,
 ) : Serializable

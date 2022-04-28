@@ -516,4 +516,6 @@
     <string name="none_text">None</string>
     <string name="investigations_referred_cmr">Investigations Referred</string>
     <string name="referred_successfully">Lab tests referred successfully</string>
+    <string name="red_risk">Red Risk</string>
+    <string name="red_alert">(Red Alert)</string>
 </resources>

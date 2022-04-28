@@ -27,7 +27,9 @@ data class PatientDetails(
     val gender: String,
     val program_id: Double?,
     val national_id: String,
-    val site_name: String
+    val site_name: String,
+    val risk_level: String?,
+    val risk_message: String?
 )
 
 data class PHQ4Model(

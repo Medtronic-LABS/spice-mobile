@@ -5,15 +5,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.data.assesssment.AssessmentPatientResponse
 import com.mdtlabs.ncd.data.assesssment.MedicalComplianceResponse
+import com.mdtlabs.ncd.data.assesssment.PatientDetails
 import com.mdtlabs.ncd.data.assesssment.SymptomResponse
 import com.mdtlabs.ncd.databinding.CardLayoutBinding
 import com.mdtlabs.ncd.databinding.FragmentAssessmentSummaryBinding
 import com.mdtlabs.ncd.databinding.SummaryLayoutBinding
+import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseFragment
@@ -67,8 +70,29 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun addChildViews(data: AssessmentPatientResponse) {
         binding.llRoot.removeAllViews()
+        updateRedRiskDetails(data.patient_details)
         addCardView(getString(R.string.bio_data), 1, data)
         addCardView(getString(R.string.result), 2, data)
+    }
+
+    private fun updateRedRiskDetails(patientDetails: PatientDetails?) {
+        binding.tvRedRiskStatus.text = patientDetails?.risk_message ?: ""
+        patientDetails?.risk_level?.let {
+            when(it){
+                DefinedParams.Red_Risk_Low -> {
+                    binding.ivRedRisk.setImageResource(R.drawable.ic_red_risk_green)
+                    binding.clRedRisk.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_red_risk_green)
+                }
+                DefinedParams.Red_Risk_Moderate -> {
+                    binding.ivRedRisk.setImageResource(R.drawable.ic_red_risk_orange)
+                    binding.clRedRisk.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_red_risk_orange)
+                }
+                DefinedParams.Red_Risk_High -> {
+                    binding.ivRedRisk.setImageResource(R.drawable.ic_red_risk_red)
+                    binding.clRedRisk.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_red_risk)
+                }
+            }
+        }
     }
 
     private fun addCardView(cardTitle: String, cardCode: Int, data: AssessmentPatientResponse) {

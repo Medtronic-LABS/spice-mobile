@@ -36,6 +36,15 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     }
 
     private fun attachObserver() {
+        viewModel.patientDetailsResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
+                ResourceState.SUCCESS -> {
+                    setRedRiskPatient(resourceState.data?.is_red_risk_patient)
+                }
+            }
+        }
         medicalReviewBaseViewModel.badgeCountResponse.observe(this){resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
