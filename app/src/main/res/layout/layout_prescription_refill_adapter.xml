@@ -69,7 +69,8 @@
             android:layout_gravity="center_vertical"
             android:layout_weight="1"
             android:contentDescription="@string/form"
-            android:gravity="center" />
+            android:gravity="center"
+            app:tint="@color/purple" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvFrequency"
@@ -174,24 +175,41 @@
             android:text="@string/hypen_symbol"
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp"
-            app:layout_constraintEnd_toStartOf="@+id/tvDosageForm"
+            app:layout_constraintEnd_toStartOf="@+id/fromLayout"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelPrescribed"
             app:layout_constraintWidth="0.5" />
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvDosageForm"
-            style="@style/TextStyle_Regular_18"
+        <LinearLayout
+            android:id="@+id/fromLayout"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_16sdp"
-            android:text="@string/hypen_symbol"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_16ssp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constraintEnd_toStartOf="@+id/tvBrand"
             app:layout_constraintStart_toEndOf="@+id/tvPrescribedDate"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelPrescribed"
-            app:layout_constraintWidth="0.5" />
+            app:layout_constraintWidth="0.5">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivDosageFrom"
+                android:layout_width="@dimen/_24sdp"
+                android:layout_height="@dimen/_24sdp"
+                android:src="@drawable/ic_tablet"
+                android:tint="@color/purple" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvDosageForm"
+                style="@style/TextStyle_Regular_18"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:text="@string/hypen_symbol"
+                android:textColor="@color/black"
+                android:textSize="@dimen/_16ssp" />
+
+        </LinearLayout>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvBrand"
@@ -203,16 +221,16 @@
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/tvDosageForm"
+            app:layout_constraintStart_toEndOf="@+id/fromLayout"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelPrescribed"
             app:layout_constraintWidth="0.5" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvLabelClassification"
             style="@style/TextStyle_Regular_16"
-            android:layout_marginTop="@dimen/_16ssp"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_16ssp"
             android:text="@string/classification"
             android:textColor="@color/b_w_black"
             app:layout_constraintEnd_toEndOf="parent"
@@ -230,7 +248,7 @@
             android:text="@string/hypen_symbol"
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp"
-            app:layout_constraintEnd_toStartOf="@+id/tvDosageForm"
+            app:layout_constraintEnd_toStartOf="@+id/fromLayout"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelClassification"
             app:layout_constraintWidth="0.5" />

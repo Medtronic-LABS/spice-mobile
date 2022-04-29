@@ -14,5 +14,5 @@ data class FillPrescription(
     var reason: String? = null,
     var other_reason_detail: String? = null,
     var instruction_note: String = "",
-    var Instruction_updated: Boolean = false
+    var instruction_updated: Boolean = false
 )

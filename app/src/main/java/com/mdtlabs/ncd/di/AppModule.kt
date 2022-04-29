@@ -14,12 +14,10 @@ import com.mdtlabs.ncd.db.dao.RiskFactorDAO
 import com.mdtlabs.ncd.db.dao.ScreeningDAO
 import com.mdtlabs.ncd.db.local.RoomHelper
 import com.mdtlabs.ncd.db.local.RoomHelperImpl
-import com.mdtlabs.ncd.location.ForegroundOnlyLocationService
 import com.mdtlabs.ncd.network.ApiHelper
 import com.mdtlabs.ncd.network.ApiHelperImpl
 import com.mdtlabs.ncd.network.ApiService
 import com.mdtlabs.ncd.network.NetworkConstants.BASE_URL
-import com.mdtlabs.ncd.ui.boarding.LoginActivity
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -43,25 +41,25 @@ object AppModule {
     @Singleton
     @Provides
     fun provideOkHttpClient(@ApplicationContext context: Context) = if (BuildConfig.DEBUG) {
-        val loggingInterceptor = HttpLoggingInterceptor()
-        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-        OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor)
-            .addInterceptor(Interceptor { chain ->
-                var request: Request = chain.request()
-                request = request.newBuilder()
-                    .header(
-                        "Authorization",
-                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
-                            ?: ""
-                    ).build()
-                val response = chain.proceed(request)
-                if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)&&!response.isSuccessful && response.code == 401) {
-                    redirectLogin(context)
-                }
-                response
-            })
-            .build()
+            val loggingInterceptor = HttpLoggingInterceptor()
+            loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
+            OkHttpClient.Builder()
+                .addInterceptor(loggingInterceptor)
+                .addInterceptor(Interceptor { chain ->
+                    var request: Request = chain.request()
+                    request = request.newBuilder()
+                        .header(
+                            "Authorization",
+                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                                ?: ""
+                        ).build()
+                    val response = chain.proceed(request)
+                    if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
+                        redirectLogin(context)
+                    }
+                    response
+                })
+                .build()
     } else {
         OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
             var request: Request = chain.request()

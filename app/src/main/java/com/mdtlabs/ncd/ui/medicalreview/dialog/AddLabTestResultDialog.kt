@@ -91,8 +91,7 @@ class AddLabTestResultDialog(
     }
 
     private fun setAdapterViews() {
-        val spanCount = if(resources.getBoolean(R.bool.isLargeTablet)) 2 else 1
-        val layoutManager = GridLayoutManager(requireContext(), spanCount, RecyclerView.VERTICAL, false)
+        val layoutManager = GridLayoutManager(requireContext(), 1, RecyclerView.VERTICAL, false)
         binding.rvResults.layoutManager = layoutManager
         binding.rvResults.adapter = resultsAdapter
     }

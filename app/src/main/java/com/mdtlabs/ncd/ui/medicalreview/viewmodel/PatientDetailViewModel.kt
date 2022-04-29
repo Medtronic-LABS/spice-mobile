@@ -8,10 +8,13 @@ import com.google.gson.reflect.TypeToken
 import com.mdtlabs.ncd.appextensions.postError
 import com.mdtlabs.ncd.appextensions.postLoading
 import com.mdtlabs.ncd.appextensions.postSuccess
+import com.mdtlabs.ncd.appextensions.setError
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
+import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -53,62 +56,85 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val treatmentPlanData = MutableLiveData<Resource<HashMap<String, Any>>>()
     var treatmentPlanResultMap = HashMap<String, Any>()
 
-    fun getPatientDetails(is_assessment_data_required: Boolean, is_prescriber_required: Boolean = false) {
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
+
+    fun getPatientDetails(
+        is_assessment_data_required: Boolean,
+        is_prescriber_required: Boolean = false
+    ) {
         patientId?.let {
             val request =
-                PatientDetailsModel(it, is_assessment_data_required = is_assessment_data_required, is_prescriber_required = is_prescriber_required)
-            viewModelScope.launch(Dispatchers.IO) {
-                patientDetailsResponse.postLoading()
-                try {
-                    val response = medicalReviewRepo.getPatientDetails(request)
-                    if (response.isSuccessful) {
-                        response.body().let {
-                            patientDetailsResponse.postSuccess(data = it)
-                        }
-                    } else
+                PatientDetailsModel(
+                    it,
+                    is_assessment_data_required = is_assessment_data_required,
+                    is_prescriber_required = is_prescriber_required
+                )
+            if (connectivityManager.isNetworkAvailable()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    patientDetailsResponse.postLoading()
+                    try {
+                        val response = medicalReviewRepo.getPatientDetails(request)
+                        if (response.isSuccessful) {
+                            response.body().let {
+                                patientDetailsResponse.postSuccess(data = it)
+                            }
+                        } else
+                            patientDetailsResponse.postError()
+                    } catch (e: Exception) {
                         patientDetailsResponse.postError()
-                } catch (e: Exception) {
-                    patientDetailsResponse.postError()
+                    }
                 }
+            } else {
+                patientDetailsResponse.setError(UIConstants.noInternetMessage)
             }
         }
     }
 
     fun getPatientBPLogList(request: AssessmentListRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
-            patientBPLogListResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.getPatientBPLogList(request)
-                if (response.isSuccessful) {
-                    response.body().let {
-                        patientBPLogListResponse.postSuccess(data = it)
-                    }
-                } else
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                patientBPLogListResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.getPatientBPLogList(request)
+                    if (response.isSuccessful) {
+                        response.body().let {
+                            patientBPLogListResponse.postSuccess(data = it)
+                        }
+                    } else
+                        patientBPLogListResponse.postError()
+                } catch (e: Exception) {
                     patientBPLogListResponse.postError()
-            } catch (e: Exception) {
-                patientBPLogListResponse.postError()
+                }
             }
+        } else {
+            patientBPLogListResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
     fun getPatientBloodGlucoseList(request: AssessmentListRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                patientBloodGlucoseListResponse.postLoading()
-                val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
-                if (response.isSuccessful) {
-                    response.body().let {
-                        patientBloodGlucoseListResponse.postSuccess(data = it)
-                    }
-                } else
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    patientBloodGlucoseListResponse.postLoading()
+                    val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
+                    if (response.isSuccessful) {
+                        response.body().let {
+                            patientBloodGlucoseListResponse.postSuccess(data = it)
+                        }
+                    } else
+                        patientBloodGlucoseListResponse.postError()
+                } catch (e: Exception) {
                     patientBloodGlucoseListResponse.postError()
-            } catch (e: Exception) {
-                patientBloodGlucoseListResponse.postError()
+                }
             }
+        } else {
+            patientBloodGlucoseListResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
     fun fetchMentalHealthQuestions(id: String, type: String) {
+
         viewModelScope.launch(Dispatchers.IO) {
             mentalHealthQuestions.postLoading()
             try {
@@ -126,22 +152,26 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     }
 
     fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean, type: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            mentalHealthCreateResponse.postLoading()
-            try {
-                val response: Response<HashMap<String, Any>>
-                if (isUpdate)
-                    response = medicalReviewRepo.updateMentalHealth(request)
-                else
-                    response = medicalReviewRepo.createMentalHealth(request)
-                if (response.isSuccessful) {
-                    isMentalHealthUpdated.postValue(true)
-                    mentalHealthCreateResponse.postSuccess(response.body())
-                } else
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                mentalHealthCreateResponse.postLoading()
+                try {
+                    val response: Response<HashMap<String, Any>>
+                    if (isUpdate)
+                        response = medicalReviewRepo.updateMentalHealth(request)
+                    else
+                        response = medicalReviewRepo.createMentalHealth(request)
+                    if (response.isSuccessful) {
+                        isMentalHealthUpdated.postValue(true)
+                        mentalHealthCreateResponse.postSuccess(response.body())
+                    } else
+                        mentalHealthCreateResponse.postError()
+                } catch (e: Exception) {
                     mentalHealthCreateResponse.postError()
-            } catch (e: Exception) {
-                mentalHealthCreateResponse.postError()
+                }
             }
+        } else {
+            mentalHealthCreateResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
@@ -168,52 +198,64 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     }
 
     fun searchMedication(requestModel: MedicationSearchReqModel) {
-        viewModelScope.launch(Dispatchers.IO) {
-            medicationSearchResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.searchMedication(requestModel)
-                if (response.isSuccessful) {
-                    medicationSearchResponse.postSuccess(data = response.body())
-                } else
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                medicationSearchResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.searchMedication(requestModel)
+                    if (response.isSuccessful) {
+                        medicationSearchResponse.postSuccess(data = response.body())
+                    } else
+                        medicationSearchResponse.postError()
+                } catch (e: Exception) {
                     medicationSearchResponse.postError()
-            } catch (e: Exception) {
-                medicationSearchResponse.postError()
+                }
             }
+        } else {
+            medicationSearchResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
 
     fun createPregnancy(request: HashMap<String, Any>) {
-        viewModelScope.launch(Dispatchers.IO) {
-            pregnancyCreateResponse.postLoading()
-            try {
-                val gson = Gson()
-                val json = gson.toJson(request)
-                val type: Type = object : TypeToken<PregnancyCreateRequest>() {}.type
-                val pregnancyCreateRequest = gson.fromJson<PregnancyCreateRequest>(json, type)
-                val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
-                if (response.isSuccessful)
-                    pregnancyCreateResponse.postSuccess(response.body())
-                else
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                pregnancyCreateResponse.postLoading()
+                try {
+                    val gson = Gson()
+                    val json = gson.toJson(request)
+                    val type: Type = object : TypeToken<PregnancyCreateRequest>() {}.type
+                    val pregnancyCreateRequest = gson.fromJson<PregnancyCreateRequest>(json, type)
+                    val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
+                    if (response.isSuccessful)
+                        pregnancyCreateResponse.postSuccess(response.body())
+                    else
+                        pregnancyCreateResponse.postError()
+                } catch (e: Exception) {
                     pregnancyCreateResponse.postError()
-            } catch (e: Exception) {
-                pregnancyCreateResponse.postError()
+                }
             }
+        } else {
+            pregnancyCreateResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
     fun getPatientPregnancyDetails(request: PatientPregnancyModel) {
-        viewModelScope.launch(Dispatchers.IO) {
-            patientPregnancyDetailResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.getPatientPregnancyDetails(request)
-                if (response.isSuccessful)
-                    patientPregnancyDetailResponse.postSuccess(response.body())
-                else
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                patientPregnancyDetailResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.getPatientPregnancyDetails(request)
+                    if (response.isSuccessful)
+                        patientPregnancyDetailResponse.postSuccess(response.body())
+                    else
+                        patientPregnancyDetailResponse.postError()
+                } catch (e: Exception) {
                     patientPregnancyDetailResponse.postError()
-            } catch (e: Exception) {
-                patientPregnancyDetailResponse.postError()
+                }
             }
+        } else {
+            patientPregnancyDetailResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
@@ -234,39 +276,48 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     }
 
     fun getMentalHealthDetails(request: HashMap<String, Any>) {
-        viewModelScope.launch(Dispatchers.IO) {
-            mentalHealthDetails.postLoading()
-            try {
-                val response = medicalReviewRepo.getMentalHealthDetails(request)
-                if (response.isSuccessful) {
-                    mentalHealthDetails.postSuccess(response.body())
-                } else {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                mentalHealthDetails.postLoading()
+                try {
+                    val response = medicalReviewRepo.getMentalHealthDetails(request)
+                    if (response.isSuccessful) {
+                        mentalHealthDetails.postSuccess(response.body())
+                    } else {
+                        mentalHealthDetails.postError()
+                    }
+                } catch (e: Exception) {
                     mentalHealthDetails.postError()
                 }
-            } catch (e: Exception) {
-                mentalHealthDetails.postError()
             }
+        }
+        else
+        {
+            mentalHealthDetails.setError(UIConstants.noInternetMessage)
         }
     }
 
     fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                medicalReviewSummaryResponse.postLoading()
-                val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
-                if (response.isSuccessful) {
-                    medicalReviewSummaryResponse.postSuccess(response.body())
-                } else {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    medicalReviewSummaryResponse.postLoading()
+                    val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
+                    if (response.isSuccessful) {
+                        medicalReviewSummaryResponse.postSuccess(response.body())
+                    } else {
+                        medicalReviewSummaryResponse.postError()
+                    }
+                } catch (e: Exception) {
                     medicalReviewSummaryResponse.postError()
                 }
-            } catch (e: Exception) {
-                medicalReviewSummaryResponse.postError()
             }
+        } else {
+            medicalReviewSummaryResponse.setError(UIConstants.noInternetMessage)
         }
     }
 
-    fun treatmentPlanDetails()
-    {
+    fun treatmentPlanDetails() {
         try {
             val request = HashMap<String, Any>()
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
@@ -274,13 +325,17 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             }
             request[DefinedParams.patient_track_id] = patientTrackId
 
-            viewModelScope.launch(Dispatchers.IO) {
-                treatmentPlanDetailsResponse.postLoading()
-                val response = medicalReviewRepo.treatmentPlanDetails(request)
-                if(response.isSuccessful)
-                    treatmentPlanDetailsResponse.postSuccess(data = response.body())
-                else
-                    treatmentPlanDetailsResponse.postError()
+            if (connectivityManager.isNetworkAvailable()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    treatmentPlanDetailsResponse.postLoading()
+                    val response = medicalReviewRepo.treatmentPlanDetails(request)
+                    if (response.isSuccessful)
+                        treatmentPlanDetailsResponse.postSuccess(data = response.body())
+                    else
+                        treatmentPlanDetailsResponse.postError()
+                }
+            } else {
+                treatmentPlanDetailsResponse.setError(UIConstants.noInternetMessage)
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -288,16 +343,19 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         }
     }
 
-    fun updateTreatmentPlan()
-    {
+    fun updateTreatmentPlan() {
         try {
-            viewModelScope.launch(Dispatchers.IO) {
-                updateTreatmentPlanResponse.postLoading()
-                val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
-                if(response.isSuccessful)
-                    updateTreatmentPlanResponse.postSuccess(data = response.body())
-                else
-                    updateTreatmentPlanResponse.postError()
+            if (connectivityManager.isNetworkAvailable()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    updateTreatmentPlanResponse.postLoading()
+                    val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
+                    if (response.isSuccessful)
+                        updateTreatmentPlanResponse.postSuccess(data = response.body())
+                    else
+                        updateTreatmentPlanResponse.postError()
+                }
+            } else {
+                updateTreatmentPlanResponse.setError(UIConstants.noInternetMessage)
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -305,17 +363,20 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         }
     }
 
-    fun getTreatmentPlanData()
-    {
+    fun getTreatmentPlanData() {
         try {
-            viewModelScope.launch(Dispatchers.IO) {
-                treatmentPlanData.postLoading()
-                val response = medicalReviewRepo.getTreatmentPlanData()
-                val map = HashMap<String, Any>()
-                response.forEach {
-                    map[it.frequencyKey] = it.value
+            if (connectivityManager.isNetworkAvailable()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    treatmentPlanData.postLoading()
+                    val response = medicalReviewRepo.getTreatmentPlanData()
+                    val map = HashMap<String, Any>()
+                    response.forEach {
+                        map[it.frequencyKey] = it.value
+                    }
+                    treatmentPlanData.postSuccess(data = map)
                 }
-                treatmentPlanData.postSuccess(data = map)
+            } else {
+                treatmentPlanData.setError(UIConstants.noInternetMessage)
             }
         } catch (e: Exception) {
             e.printStackTrace()

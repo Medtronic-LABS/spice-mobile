@@ -10,6 +10,7 @@ const val LIST_LIMIT = 10
 
 class PatientSearchDataSource(
     private val isMyPatients: Boolean,
+    private val isFromEnrollment: Boolean,
     private val isSiteBasedSearch: Boolean,
     private val apiHelper: ApiHelper,
     private val searchPatientId: String,
@@ -37,6 +38,7 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
+                            is_from_enrollment = isFromEnrollment,
                             is_mypatients = isMyPatients,
                             model.tenant_id,
                             model.first_name,
@@ -49,6 +51,7 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
+                            is_from_enrollment = isFromEnrollment,
                             is_mypatients = isMyPatients,
                             model.tenant_id,
                             model.first_name,
@@ -63,7 +66,9 @@ class PatientSearchDataSource(
                         loadedCount,
                         LIST_LIMIT,
                         searchPatientId,
-                        isSiteBasedSearch
+                        isSiteBasedSearch,
+                        is_from_enrollment = isFromEnrollment,
+                        is_mypatients = isMyPatients
                     )
                 )
             }

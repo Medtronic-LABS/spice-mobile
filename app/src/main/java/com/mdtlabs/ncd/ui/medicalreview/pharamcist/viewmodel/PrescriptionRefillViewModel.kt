@@ -81,7 +81,7 @@ class PrescriptionRefillViewModel @Inject constructor(
 
     fun getFillPrescriptionList(): ArrayList<FillPrescription> {
         val list: ArrayList<FillPrescription> = ArrayList()
-        patientRefillMedicationList.value?.data?.filter { (it.Instruction_updated || (it.prescription_filled_days != 0)) }
+        patientRefillMedicationList.value?.data?.filter { (it.instruction_updated || (it.prescription_filled_days != 0)) }
             ?.forEach { data ->
                 data.prescription_filled_days?.let { filledDays ->
                     list.add(
@@ -92,7 +92,7 @@ class PrescriptionRefillViewModel @Inject constructor(
                             data.reason,
                             data.other_reason_detail,
                             data.instruction_note,
-                            data.Instruction_updated
+                            data.instruction_updated
                         )
                     )
                 }

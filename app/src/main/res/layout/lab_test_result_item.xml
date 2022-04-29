@@ -74,7 +74,7 @@
     <androidx.appcompat.widget.AppCompatSpinner
         android:id="@+id/etUnit"
         style="@style/Form_Spinner_Style"
-        android:layout_width="@dimen/_120sdp"
+        android:layout_width="@dimen/_150sdp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="@id/etValue"
         app:layout_constraintEnd_toEndOf="parent"

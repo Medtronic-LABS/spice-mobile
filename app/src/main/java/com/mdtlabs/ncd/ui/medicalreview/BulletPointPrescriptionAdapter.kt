@@ -44,23 +44,24 @@ class BulletPointPrescriptionAdapter(
             with(model) {
                 if(form.isNotEmpty()){
                     prescriptionDetail.append(form)
-                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
                 }
                 if(dosage.isNotEmpty() && unit.isNotEmpty()){
                     val dosagePrescribed = "$dosage $unit"
-                    prescriptionDetail.append(dosagePrescribed)
                     prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+                    prescriptionDetail.append(dosagePrescribed)
+
                 }
                 if(frequency.isNotEmpty()){
-                    prescriptionDetail.append(frequency)
                     prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
+                    prescriptionDetail.append(frequency)
                 }
                 if(days_prescribed.toString().isNotEmpty()){
+                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
                     val days = "$days_prescribed days"
                     prescriptionDetail.append(days)
-                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
                 }
                 if(instruction.isNotEmpty()){
+                    prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
                     prescriptionDetail.append(instruction)
                 }
             }
@@ -70,23 +71,25 @@ class BulletPointPrescriptionAdapter(
             with(model) {
                 if(dosage_form_name.isNotEmpty()){
                     prescriptionDetail.append(dosage_form_name)
-                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
                 }
                 if(dosage_unit_value.isNotEmpty() && dosage_unit_name.isNotEmpty()){
+
+                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
                     val dosagePrescribed = "$dosage_unit_value $dosage_unit_name"
                     prescriptionDetail.append(dosagePrescribed)
-                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
                 }
                 if(dosage_frequency_name.isNotEmpty()){
-                    prescriptionDetail.append(dosage_frequency_name)
+
                     prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
+                    prescriptionDetail.append(dosage_frequency_name)
                 }
                 if(prescribed_days.toString().isNotEmpty()){
                     val days = "$prescribed_days days"
-                    prescriptionDetail.append(days)
                     prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
+                    prescriptionDetail.append(days)
                 }
                 if(instruction_note.isNotEmpty()){
+                    prescriptionDetail.append(holder.context.getString(com.mdtlabs.ncd.R.string.forward_slash))
                     prescriptionDetail.append(instruction_note)
                 }
             }

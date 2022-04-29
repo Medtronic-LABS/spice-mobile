@@ -13,6 +13,8 @@ import com.mdtlabs.ncd.data.model.*
 import com.mdtlabs.ncd.db.tables.*
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams.SIGN_SUFFIX
 import com.mdtlabs.ncd.network.resource.Resource
+import com.mdtlabs.ncd.network.utils.ConnectivityManager
+import com.mdtlabs.ncd.ui.UIConstants
 import com.mdtlabs.ncd.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +30,8 @@ import javax.inject.Inject
 class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
     ViewModel() {
 
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
     val comorbidityListResponse = MutableLiveData<List<ComorbidityEntity>>()
     val complicationListResponse = MutableLiveData<List<ComplicationEntity>>()
     val lifeStyleListResponse = MutableLiveData<List<LifestyleEntity>>()
@@ -89,18 +93,22 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     }
 
     fun createFirstMedicalReview(request: initialEncounterRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
-            createFirstMedicalReviewResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.createFirstMedicalReview(request)
-                if (response.isSuccessful) {
-                    createFirstMedicalReviewResponse.postSuccess(response.body())
-                } else {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                createFirstMedicalReviewResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.createFirstMedicalReview(request)
+                    if (response.isSuccessful) {
+                        createFirstMedicalReviewResponse.postSuccess(response.body())
+                    } else {
+                        createFirstMedicalReviewResponse.postError()
+                    }
+                } catch (e: Exception) {
                     createFirstMedicalReviewResponse.postError()
                 }
-            } catch (e: Exception) {
-                createFirstMedicalReviewResponse.postError()
             }
+        } else {
+            createFirstMedicalReviewResponse.postError(UIConstants.noInternetMessage)
         }
     }
 

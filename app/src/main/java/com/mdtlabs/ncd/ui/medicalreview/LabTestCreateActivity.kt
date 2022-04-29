@@ -219,7 +219,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                         val index = viewModel.labTestLists.indexOfFirst { model._id == it._id }
                         if (index >= 0)
                             viewModel.labTestLists.removeAt(index)
-
+                        enableOrDisableSubmit()
                         viewModel.removeLabTestResponse.setError()
                     }
                 }
@@ -244,6 +244,11 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
         binding.llSearch.etSearch.addTextChangedListener(textWatcher)
 
+    }
+
+    private fun enableOrDisableSubmit() {
+        val labTest = viewModel.labTestLists.find { it._id == null }
+        binding.bottomSheet.btnNext.isEnabled = labTest != null
     }
 
     private val textWatcher = object : TextWatcher {
@@ -401,6 +406,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 viewModel.labTestLists.indexOfFirst { it.labtest_name == model.labtest_name }
             if (index >= 0)
                 viewModel.labTestLists.removeAt(index)
+            enableOrDisableSubmit()
         }
     }
 

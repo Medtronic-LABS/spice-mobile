@@ -15,7 +15,7 @@ data class FillPrescriptionListResponse(
     val tenant_id: String,
     var reason: String? = null,
     var other_reason_detail: String? = null,
-    var Instruction_updated: Boolean = false,
+    var instruction_updated: Boolean = false,
     var prescription: String,
     var created_at: String,
     var classification_name: String,

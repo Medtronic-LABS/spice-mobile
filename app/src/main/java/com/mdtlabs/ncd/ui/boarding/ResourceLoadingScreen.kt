@@ -109,7 +109,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private fun hasProviderRole(): Boolean {
         val list = viewModel.siteListLiveData.value?.data
         if (list != null && list.isNotEmpty()) {
-            val filteredList = list.filter { it.role == RoleConstant.PROVIDER }
+            val filteredList = list.filter { it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER}
             if (filteredList.isNotEmpty()) {
                 return true
             }

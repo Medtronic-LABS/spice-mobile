@@ -524,4 +524,5 @@
     <string name="signature_required">Signature Required</string>
     <string name="pregnancy_diabetes_text">Pregnancy Diabetes</string>
     <string name="both">BOTH</string>
+    <string name="check_internet_connection">Please check your internet connection</string>
 </resources>

@@ -66,6 +66,7 @@ class PatientListViewModel @Inject constructor(
     val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
         PatientSearchDataSource(
             isMyPatients,
+            isFromEnrollment,
             isSiteBasedSearch,
             apiHelper, searchPatientId, AdvancedSearchModel(
                 SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",

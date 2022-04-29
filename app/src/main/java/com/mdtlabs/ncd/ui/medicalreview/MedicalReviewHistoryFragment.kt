@@ -449,4 +449,13 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        apiCalls()
+    }
+
+    private fun apiCalls() {
+        patientViewModel.getPatientDetails(false)
+    }
 }

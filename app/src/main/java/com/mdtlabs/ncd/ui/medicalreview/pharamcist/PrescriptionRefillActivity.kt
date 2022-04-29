@@ -179,25 +179,26 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 QuantityDifferenceDialogue.newInstance()
                     .show(supportFragmentManager, QuantityDifferenceDialogue.TAG)
             } else {
-                val filterList =
-                    viewModel.patientRefillMedicationList.value?.data?.filter { (it.Instruction_updated || (it.prescription_filled_days != null && it.prescription_filled_days != 0)) }
-                if (filterList != null && filterList.isNotEmpty()) {
-                    viewModel.patient_visit_id?.let { patient_visit_id ->
-                        viewModel.patient_track_id?.let { patientId ->
-                            SecuredPreference.getSelectedSiteEntity()?.let {
-                                viewModel.fillPrescriptionUpdate(
-                                    patientId,
-                                    it.tenantId,
-                                    patient_visit_id,
-                                    viewModel.getFillPrescriptionList()
-                                )
-                            }
-                        }
-                    }
-                } else {
-                    Toast.makeText(this, getString(R.string.fill_prescription), Toast.LENGTH_SHORT)
-                        .show()
-                }
+                Toast.makeText(this, getString(R.string.fill_prescription), Toast.LENGTH_SHORT).show()
+//                val filterList =
+//                    viewModel.patientRefillMedicationList.value?.data?.filter { ((it.prescription_filled_days != null && it.prescription_filled_days != 0 && it.remaining_prescription_days != it.prescription_filled_days)) }
+//                if (filterList != null && filterList.isNotEmpty()) {
+//                    viewModel.patient_visit_id?.let { patient_visit_id ->
+//                        viewModel.patient_track_id?.let { patientId ->
+//                            SecuredPreference.getSelectedSiteEntity()?.let {
+//                                viewModel.fillPrescriptionUpdate(
+//                                    patientId,
+//                                    it.tenantId,
+//                                    patient_visit_id,
+//                                    viewModel.getFillPrescriptionList()
+//                                )
+//                            }
+//                        }
+//                    }
+//                } else {
+//                    Toast.makeText(this, getString(R.string.fill_prescription), Toast.LENGTH_SHORT)
+//                        .show()
+//                }
             }
         } ?: kotlin.run {
         }
