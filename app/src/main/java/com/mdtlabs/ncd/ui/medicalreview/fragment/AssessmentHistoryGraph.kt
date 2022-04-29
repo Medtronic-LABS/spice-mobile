@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.charts.LineChart
+import com.github.mikephil.charting.components.Description
 import com.github.mikephil.charting.components.LimitLine
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.components.YAxis
@@ -23,9 +24,12 @@ import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.data.model.BPLogListResponse
 import com.mdtlabs.ncd.data.model.BPResponse
 import com.mdtlabs.ncd.data.model.BloodGlucose
+import com.mdtlabs.ncd.data.model.BloodGlucoseListResponse
 import com.mdtlabs.ncd.databinding.ActivityTestBinding
+import com.mdtlabs.ncd.databinding.FragmentHistoryGraphBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.CustomMarkerView
@@ -38,16 +42,13 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     View.OnClickListener {
 
     private var isBPSummary: Boolean = false
-    private var graphDetails: ArrayList<Any>? = null
-    lateinit var binding: ActivityTestBinding
-    var dateList = ArrayList<String>()
-    var option: Int = 1
+    private var graphDetails: Any? = null
+    private lateinit var binding: FragmentHistoryGraphBinding
+    private var dateList: ArrayList<Triple<Int, String, Boolean>>? = null
+    private val option: Int = 1
     private var systolicXYValues: ArrayList<Entry>? = null
     private var diastolicXYValues: ArrayList<Entry>? = null
-    private var pulseXYValues: ArrayList<Entry>? = null
     private var lineDataSets: ArrayList<ILineDataSet>? = null
-    private val dateFormat: DateFormat = SimpleDateFormat("dd-MMM-yyyy")
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,8 +56,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             it.getString(AssessmentHistoryFragment.TAG)?.let { tag ->
                 isBPSummary = (tag == AssessmentHistoryFragment.BP_TAG)
             }
-            it.getSerializable(IntentConstants.graphDetails)?.let { list ->
-                graphDetails = list as? ArrayList<Any>
+            it.getSerializable(IntentConstants.graphDetails)?.let { details ->
+                graphDetails = details as? Any
             }
         }
     }
@@ -66,19 +67,24 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        binding = ActivityTestBinding.inflate(inflater, container, false)
+        binding = FragmentHistoryGraphBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.btnSwitch.setOnClickListener(this)
-        graphDetails?.let { list ->
-            setGraphProperty(binding.lineChart, 1, list.size.toFloat())
+        graphDetails?.let { graph ->
+            (graph as? BPLogListResponse)?.let { list ->
+                setGraphProperty(binding.lineChart, 1, bpDetails = list)
+            }
+            (graph as? BloodGlucoseListResponse)?.let { list ->
+                setGraphProperty(binding.lineChart, 1, bgDetails = list)
+            }
         }
     }
 
-    private fun setGraphProperty(lineChart: LineChart, option: Int, limit: Float) {
+    private fun setGraphProperty(lineChart: LineChart, option: Int,
+                                 bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null) {
         if (!lineChart.isEmpty) { // reset graph when frequency changed
             lineChart.moveViewToX(0f)
             lineChart.resetZoom()
@@ -107,14 +113,14 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         // set offsets to display label values without clip.
         lineChart.zoom(1.0f, 0f, 1f, 0f)
         lineChart.invalidate()
-        loadChartData(limit)
-        plotGraph()
+        loadChartData(bpDetails, bgDetails)
+        plotGraph(bpDetails, bgDetails)
         // get the legend (only possible after setting data)
         /** */
         // get the legend (only possible after setting data)
         val legend = lineChart.legend
         legend.yOffset = 20f
-        legend.isEnabled = true
+        legend.isEnabled = false
         val markerView = AssessmentMarkerView(
             requireContext(),
             R.layout.custom_marker_view_layout,
@@ -130,7 +136,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         xAxis.setCenterAxisLabels(false)
         xAxis.spaceMax = 1f
         xAxis.isEnabled = true
-        xAxis.labelRotationAngle = 45f
+        xAxis.labelRotationAngle = 25f
         xAxis.position = XAxis.XAxisPosition.BOTTOM
         xAxis.typeface = Typeface.SANS_SERIF
         xAxis.typeface = Typeface.DEFAULT_BOLD
@@ -142,10 +148,14 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         binding.lineChart.xAxis.valueFormatter = object : ValueFormatter() {
             override
             fun getFormattedValue(value: Float): String {
-                return if (value < dateList.size) {
-                    dateList[(value).toInt()]
-                } else {
-                    value.toString()
+                dateList?.let { list ->
+                    return if (value < list.size) {
+                        list[(value).toInt()].second
+                    } else {
+                        ""
+                    }
+                } ?: kotlin.run {
+                    return ""
                 }
             }
         }
@@ -165,25 +175,51 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         val yAxisRight = lineChart.axisRight
         yAxisRight.isEnabled = false
 
-        val limitLine1 = LimitLine(if (isBPSummary) 50f else 0f, "Min Value")
+        var lineSetOneTitle = ""
+        var lineSetTwoTitle = ""
+        var lineSetOne = 0f
+        var lineSetTwo = 0f
+        bpDetails?.bp_threshold?.let {
+            lineSetOneTitle = "(Dia ${it.diastolic})"
+            lineSetTwoTitle = "(Sys ${it.systolic})"
+            lineSetOne = it.diastolic.toFloat()
+            lineSetTwo = it.systolic.toFloat()
+        }
+        bgDetails?.glucose_threshold?.let {
+            lineSetOneTitle = "(FBS: ${it.fbs})"
+            lineSetTwoTitle = "(RBS: ${it.rbs})"
+            lineSetOne = it.fbs.toFloat()
+            lineSetTwo = it.rbs.toFloat()
+        }
+
+        val limitLine1 = LimitLine(lineSetOne, lineSetOneTitle)
         limitLine1.lineWidth = 1f
         limitLine1.enableDashedLine(10f, 10f, 0f)
-        limitLine1.labelPosition = LimitLine.LimitLabelPosition.RIGHT_TOP
-        limitLine1.textSize = 10f
-        limitLine1.lineColor = requireContext().getColor(R.color.target_bp_color)
+        limitLine1.labelPosition = LimitLine.LimitLabelPosition.LEFT_TOP
+        limitLine1.textSize = 12f
+        limitLine1.textColor = requireContext().getColor(R.color.ncd_accent)
+        limitLine1.lineColor = requireContext().getColor(R.color.ncd_accent)
 
-        val limitLine2 = LimitLine(if (isBPSummary) 300f else 30f, "Max Value")
+        val limitLine2 = LimitLine(lineSetTwo, lineSetTwoTitle)
         limitLine2.lineWidth = 1f
         limitLine2.enableDashedLine(10f, 10f, 0f)
-        limitLine2.labelPosition = LimitLine.LimitLabelPosition.RIGHT_TOP
-        limitLine2.textSize = 10f
-        limitLine2.lineColor = requireContext().getColor(R.color.target_bp_color)
+        limitLine2.labelPosition = LimitLine.LimitLabelPosition.LEFT_TOP
+        limitLine2.textSize = 12f
+        limitLine2.textColor = requireContext().getColor(R.color.primary_medium_blue)
+        limitLine2.lineColor = requireContext().getColor(R.color.primary_medium_blue)
 
         //  ll1.setTypeface(tf);
         yAxisLeft.removeAllLimitLines() // reset all limit lines to avoid overlapping lines
         binding.lineChart.isScaleYEnabled = false
         yAxisLeft.addLimitLine(limitLine1)
         yAxisLeft.addLimitLine(limitLine2)
+        var limit = 0f
+        bpDetails?.data?.let {
+            limit = it.size.toFloat()
+        }
+        bgDetails?.data?.let {
+            limit = it.size.toFloat()
+        }
         if (option == 1) {
             lineChart.setVisibleXRangeMaximum(7f)
         } else {
@@ -194,106 +230,100 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
     }
 
-    private fun loadChartData(limit: Float) {
+    private fun loadChartData(bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null) {
         diastolicXYValues = ArrayList()
         systolicXYValues = ArrayList()
         dateList = ArrayList()
-        // pulseXYValues = ArrayList()
-
-        graphDetails?.apply {
-            forEachIndexed { index, assessmentHistoryGraph ->
-                (assessmentHistoryGraph as? BPResponse)?.let { bpResponse ->
-                    systolicXYValues?.add(Entry(index.toFloat(), bpResponse.avg_systolic.toFloat()))
-                    diastolicXYValues?.add(Entry(index.toFloat(), bpResponse.avg_diastolic.toFloat()))
-                    dateList?.add(DateUtils.convertDateTimeToDate(bpResponse.created_at,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
-                    ))
-                }
-                (assessmentHistoryGraph as? BloodGlucose)?.let { bgResponse ->
-                    bgResponse.glucose_value?.let { glucose_value ->
-                        if (bgResponse.glucose_type == DefinedParams.RBS) {
-                            systolicXYValues?.add(Entry(index.toFloat(), glucose_value.toFloat()))
-                        } else if (bgResponse.glucose_type == DefinedParams.FBS) {
-                            diastolicXYValues?.add(Entry(index.toFloat(), glucose_value.toFloat()))
-                        }
-                        dateList?.add(DateUtils.convertDateTimeToDate(bgResponse.created_at,
-                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
-                        ))
+        bpDetails?.data?.let { list ->
+            list.forEachIndexed { index, bpResponse ->
+                systolicXYValues?.add(Entry(index.toFloat(), bpResponse.avg_systolic.toFloat()))
+                diastolicXYValues?.add(Entry(index.toFloat(), bpResponse.avg_diastolic.toFloat()))
+                val date = DateUtils.convertDateTimeToDate(bpResponse.created_at,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy
+                )
+                dateList?.add(Triple(index, date, true))
+            }
+        }
+        bgDetails?.data?.let { list ->
+            list.forEachIndexed { index, bgResponse ->
+                bgResponse.glucose_value?.let { glucose_value ->
+                    var isfbs = false
+                    if (bgResponse.glucose_type == DefinedParams.RBS) {
+                        systolicXYValues?.add(Entry(index.toFloat(), glucose_value.toFloat()))
+                    } else {
+                        isfbs = true
+                        diastolicXYValues?.add(Entry(index.toFloat(), glucose_value.toFloat()))
                     }
+                    val date = DateUtils.convertDateTimeToDate(bgResponse.created_at,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy
+                    )
+                    dateList?.add(Triple(index, date, isfbs))
                 }
             }
         }
     }
 
-    private fun plotGraph() {
-        val diastolicDataSet = LineDataSet(diastolicXYValues, "Diastolic")
-        val systolicDataSet = LineDataSet(systolicXYValues, "Systolic")
-        val pulseDataSet = LineDataSet(pulseXYValues, "Pulse")
-        systolicDataSet.color = requireContext().getColor(R.color.primary_medium_blue)
-        systolicDataSet.lineWidth = 2f
+    private fun plotGraph(bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null) {
+        var dataSetOneTitle = ""
+        var dataSetTwoTitle = ""
+        bpDetails?.bp_threshold?.let {
+            dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
+            dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
+        }
+        bgDetails?.glucose_threshold?.let {
+            dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
+            dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
+        }
+
+        val dataSetOne = LineDataSet(systolicXYValues, dataSetOneTitle)
+        dataSetOne.color = requireContext().getColor(R.color.primary_medium_blue)
+        dataSetOne.lineWidth = 2f
         //Change color on selction of point , 2. Drawing VerticalLine on selection
         //Change color on selction of point , 2. Drawing VerticalLine on selection
-        systolicDataSet.highLightColor =
+        dataSetOne.highLightColor =
             requireContext().getColor(R.color.primary_medium_blue)
-        systolicDataSet.setDrawHorizontalHighlightIndicator(false)
+        dataSetOne.setDrawHorizontalHighlightIndicator(false)
 
-        systolicDataSet.circleRadius = 5f
+        dataSetOne.circleRadius = 5f
 
-        systolicDataSet.setDrawCircleHole(true)
+        dataSetOne.setDrawCircleHole(true)
         //for different circle color around
-        systolicDataSet.setCircleColors(requireContext().getColor(R.color.primary_medium_blue))
+        dataSetOne.setCircleColors(requireContext().getColor(R.color.primary_medium_blue))
 
         //Removing values
-        systolicDataSet.setDrawValues(false)
-        systolicDataSet.axisDependency = YAxis.AxisDependency.LEFT
-        systolicDataSet.color = requireContext().getColor(R.color.primary_medium_blue)
-        systolicDataSet.lineWidth = 1.5f
-        systolicDataSet.setDrawCircles(true)
-        systolicDataSet.fillAlpha = 0
-        systolicDataSet.fillColor = requireContext().getColor(R.color.primary_medium_blue)
-        systolicDataSet.highLightColor =
+        dataSetOne.setDrawValues(false)
+        dataSetOne.axisDependency = YAxis.AxisDependency.LEFT
+        dataSetOne.color = requireContext().getColor(R.color.primary_medium_blue)
+        dataSetOne.lineWidth = 1.5f
+        dataSetOne.setDrawCircles(true)
+        dataSetOne.fillAlpha = 0
+        dataSetOne.fillColor = requireContext().getColor(R.color.primary_medium_blue)
+        dataSetOne.highLightColor =
             ContextCompat.getColor(requireContext(), R.color.primary_medium_blue)
-        systolicDataSet.setDrawCircleHole(false)
+        dataSetOne.setDrawCircleHole(false)
 
-        diastolicDataSet.color =
+        val dataSetTwo = LineDataSet(diastolicXYValues, dataSetTwoTitle)
+        dataSetTwo.color =
             ContextCompat.getColor(requireContext(), R.color.ncd_accent)
-        diastolicDataSet.lineWidth = 2f
+        dataSetTwo.lineWidth = 2f
         //Change color on selction of point , 2. Drawing VerticalLine on selection
         //Change color on selction of point , 2. Drawing VerticalLine on selection
-        diastolicDataSet.highLightColor =
+        dataSetTwo.highLightColor =
             ContextCompat.getColor(requireContext(), R.color.ncd_accent)
-        diastolicDataSet.setDrawHorizontalHighlightIndicator(false)
-        diastolicDataSet.circleRadius = 5f //setCircleSize(5f);
+        dataSetTwo.setDrawHorizontalHighlightIndicator(false)
+        dataSetTwo.circleRadius = 5f //setCircleSize(5f);
 
-        diastolicDataSet.setDrawCircleHole(false)
+        dataSetTwo.setDrawCircleHole(false)
         //for different circle color around
         //for different circle color around
-        diastolicDataSet.setCircleColors(requireContext().getColor(R.color.ncd_accent))
-        diastolicDataSet.setDrawValues(false)
+        dataSetTwo.setCircleColors(requireContext().getColor(R.color.ncd_accent))
+        dataSetTwo.setDrawValues(false)
 
-        pulseDataSet.color = Color.TRANSPARENT //for devider_line
-
-        pulseDataSet.lineWidth = 0f
-        pulseDataSet.highLightColor =
-            ContextCompat.getColor(requireContext(), R.color.pulse_graph_color)
-        pulseDataSet.setDrawHorizontalHighlightIndicator(false)
-        pulseDataSet.circleRadius = 4f
-        pulseDataSet.setDrawCircleHole(false)
-        pulseDataSet.setCircleColor(
-            ContextCompat.getColor(
-                requireContext(),
-                R.color.pulse_graph_color
-            )
-        )
-
-        //Removing values
-        pulseDataSet.setDrawValues(false)
         lineDataSets = ArrayList()
         // create a data object with the datasets
         // Don't change the Data Set order added here sys, dia, pulse as its dependant for marker.
-        lineDataSets?.add(systolicDataSet)
-        lineDataSets?.add(diastolicDataSet)
-        lineDataSets?.add(pulseDataSet)
+        lineDataSets?.add(dataSetOne)
+        lineDataSets?.add(dataSetTwo)
         val data = LineData(lineDataSets)
         // set data
         binding.lineChart.data = data
@@ -344,12 +374,6 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     }
 
     override fun onClick(p0: View?) {
-        option = if (option == 1) {
-            setGraphProperty(binding.lineChart, 2, 30f)
-            2
-        } else {
-            setGraphProperty(binding.lineChart, 1, 30f)
-            1
-        }
+
     }
 }

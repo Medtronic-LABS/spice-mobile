@@ -87,7 +87,7 @@ class AssessmentHistoryFragment : BaseFragment() {
     private fun loadBPValues(bpLog: BPLogListResponse?) {
         bpLog?.let {
             renderLatestBPLogDetails(it.lastest_bplog)
-            renderBPLogsToGraph(it.data)
+            renderBPLogsToGraph(it)
         }
     }
 
@@ -110,14 +110,22 @@ class AssessmentHistoryFragment : BaseFragment() {
         }
     }
 
-    private fun renderBPLogsToGraph(logs: ArrayList<BPResponse>?) {
-        logs?.let { bpLogs ->
+    private fun renderBPLogsToGraph(log: BPLogListResponse) {
+        log.data?.let { bpLogs ->
             if (bpLogs.isNotEmpty()) {
                 hideNoRecordView()
                 val bundle = Bundle().apply {
                     putString(TAG, BP_TAG)
-                    putSerializable(IntentConstants.graphDetails, bpLogs)
+                    putSerializable(IntentConstants.graphDetails, log)
                 }
+                var dataSetOneTitle = ""
+                var dataSetTwoTitle = ""
+                log?.bp_threshold?.let {
+                    dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
+                    dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
+                }
+                binding.tvLineOne.text = dataSetOneTitle
+                binding.tvLineTwo.text = dataSetTwoTitle
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
             } else {
                 showNoRecordView()
@@ -130,7 +138,7 @@ class AssessmentHistoryFragment : BaseFragment() {
     private fun loadBGValues(data: BloodGlucoseListResponse?) {
         data?.let {
             renderLatestBGLogDetails(data.latest_glucoselog)
-            renderBGLogsToGraph(it.data)
+            renderBGLogsToGraph(it)
         }
     }
 
@@ -152,14 +160,23 @@ class AssessmentHistoryFragment : BaseFragment() {
         }
     }
 
-    private fun renderBGLogsToGraph(logs: ArrayList<BloodGlucose>?) {
-        logs?.let { bpLogs ->
-            if (bpLogs.isNotEmpty()) {
+    private fun renderBGLogsToGraph(log: BloodGlucoseListResponse) {
+        log.data?.let { bpLogs ->
+            val filteredValue = bpLogs.filter { it.glucose_type != null }
+            if (filteredValue.isNotEmpty()) {
                 hideNoRecordView()
                 val bundle = Bundle().apply {
                     putString(TAG, BG_TAG)
-                    putSerializable(IntentConstants.graphDetails, bpLogs)
+                    putSerializable(IntentConstants.graphDetails, log)
                 }
+                var dataSetOneTitle = ""
+                var dataSetTwoTitle = ""
+                log?.glucose_threshold?.let {
+                    dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
+                    dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
+                }
+                binding.tvLineOne.text = dataSetOneTitle
+                binding.tvLineTwo.text = dataSetTwoTitle
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
             } else {
                 showNoRecordView()
@@ -172,7 +189,7 @@ class AssessmentHistoryFragment : BaseFragment() {
     private fun getValues() {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             viewModel.patientId?.let {
-                val request = AssessmentListRequest(it, siteEntity.tenantId, true)
+                val request = AssessmentListRequest(it, siteEntity.tenantId, true, limit = "null")
                 if (isBPSummary)
                     viewModel.getPatientBPLogList(request)
                 else
@@ -228,10 +245,14 @@ class AssessmentHistoryFragment : BaseFragment() {
     private fun showNoRecordView() {
         binding.llGraph.visibility = View.INVISIBLE
         binding.tvNoData.visibility = View.VISIBLE
+        binding.tvSummary.visibility = View.INVISIBLE
+        binding.legend.visibility = View.INVISIBLE
     }
 
     private fun hideNoRecordView() {
         binding.llGraph.visibility = View.VISIBLE
         binding.tvNoData.visibility = View.GONE
+        binding.tvSummary.visibility = View.VISIBLE
+        binding.legend.visibility = View.VISIBLE
     }
 }
