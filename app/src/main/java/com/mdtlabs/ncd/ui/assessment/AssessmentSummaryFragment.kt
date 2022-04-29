@@ -70,14 +70,14 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun addChildViews(data: AssessmentPatientResponse) {
         binding.llRoot.removeAllViews()
-        updateRedRiskDetails(data.patient_details)
+        updateRedRiskDetails(data.risk_level, data.risk_message)
         addCardView(getString(R.string.bio_data), 1, data)
         addCardView(getString(R.string.result), 2, data)
     }
 
-    private fun updateRedRiskDetails(patientDetails: PatientDetails?) {
-        binding.tvRedRiskStatus.text = patientDetails?.risk_message ?: ""
-        patientDetails?.risk_level?.let {
+    private fun updateRedRiskDetails(riskLevel: String?, riskMessage: String?) {
+        binding.tvRedRiskStatus.text = riskMessage ?: ""
+        riskLevel?.let {
             when(it){
                 DefinedParams.Red_Risk_Low -> {
                     binding.ivRedRisk.setImageResource(R.drawable.ic_red_risk_green)

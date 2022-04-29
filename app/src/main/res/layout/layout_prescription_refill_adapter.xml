@@ -147,8 +147,20 @@
             android:layout_height="wrap_content"
             android:text="@string/dosage_form"
             android:textColor="@color/b_w_black"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvLabelBrand"
             app:layout_constraintStart_toEndOf="@+id/tvLabelPrescribed"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth="0.5" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvLabelBrand"
+            style="@style/TextStyle_Regular_16"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/brand"
+            android:textColor="@color/b_w_black"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/tvLabelDosageForm"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintWidth="0.5" />
 
@@ -176,9 +188,51 @@
             android:text="@string/hypen_symbol"
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/tvBrand"
             app:layout_constraintStart_toEndOf="@+id/tvPrescribedDate"
             app:layout_constraintTop_toBottomOf="@+id/tvLabelPrescribed"
+            app:layout_constraintWidth="0.5" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvBrand"
+            style="@style/TextStyle_Regular_18"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_16sdp"
+            android:text="@string/hypen_symbol"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/tvDosageForm"
+            app:layout_constraintTop_toBottomOf="@+id/tvLabelPrescribed"
+            app:layout_constraintWidth="0.5" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvLabelClassification"
+            style="@style/TextStyle_Regular_16"
+            android:layout_marginTop="@dimen/_16ssp"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/classification"
+            android:textColor="@color/b_w_black"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvPrescribedDate"
+            app:layout_constraintWidth="0.5" />
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvClassification"
+            style="@style/TextStyle_Regular_18"
+            android:layout_width="@dimen/_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_16sdp"
+            android:text="@string/hypen_symbol"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_16ssp"
+            app:layout_constraintEnd_toStartOf="@+id/tvDosageForm"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tvLabelClassification"
             app:layout_constraintWidth="0.5" />
 
 
@@ -191,7 +245,7 @@
             android:text="@string/Instructions"
             android:textColor="@color/b_w_black"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tvPrescribedDate" />
+            app:layout_constraintTop_toBottomOf="@+id/tvClassification" />
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etInstruction"

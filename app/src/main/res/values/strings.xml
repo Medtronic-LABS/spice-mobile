@@ -471,6 +471,8 @@
     <string name="gad7_score">GAD7 Score %1$s</string>
     <string name="prescriped_on">Prescribed On :</string>
     <string name="dosage_form">Dosage form :</string>
+    <string name="brand">Brand :</string>
+    <string name="classification">Classification :</string>
     <string name="Instructions">Instructions</string>
     <string name="reason_for_quantity">Reason for Quantity Difference</string>
     <string name="prescribed_quantity">Prescribed Days</string>

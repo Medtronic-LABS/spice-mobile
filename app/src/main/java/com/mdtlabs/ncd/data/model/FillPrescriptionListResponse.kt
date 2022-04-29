@@ -17,7 +17,9 @@ data class FillPrescriptionListResponse(
     var other_reason_detail: String? = null,
     var Instruction_updated: Boolean = false,
     var prescription: String,
-    var created_at: String
+    var created_at: String,
+    var classification_name: String,
+    var brand_name: String,
 ) {
     var isSelected: Boolean = false
 }

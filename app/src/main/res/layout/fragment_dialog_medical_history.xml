@@ -8,16 +8,15 @@
 
     <com.google.android.material.card.MaterialCardView
         style="@style/CardView_Style"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_25sdp"
+        android:layout_marginHorizontal="@dimen/_15sdp"
         app:cardUseCompatPadding="true"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="@dimen/_600sdp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -63,7 +62,7 @@
                 android:background="@color/edittext_stroke"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/clTitleCard" />
+                app:layout_constraintTop_toBottomOf="@+id/clTitleCard" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clHeader"
@@ -72,7 +71,7 @@
                 android:padding="@dimen/_10sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/dividerTop">
+                app:layout_constraintTop_toBottomOf="@+id/dividerTop">
 
                 <TextView
                     android:id="@+id/tvPrescribedDate"
@@ -190,30 +189,42 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/clHeader" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvMedicationHistory"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/_250sdp"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/clBody"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:maxHeight="@dimen/_400sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/dividerMiddle"
-                tools:layout="@layout/adapter_medication_history" />
+                app:layout_constraintTop_toBottomOf="@+id/dividerMiddle">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvNoRecord"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="@dimen/_24sdp"
-                android:fontFamily="@font/inter_regular"
-                android:gravity="center"
-                android:padding="@dimen/_8sdp"
-                android:text="@string/no_medication_history"
-                android:textColor="@color/primary_medium_blue"
-                android:textSize="@dimen/_20ssp"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/dividerMiddle" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvMedicationHistory"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:layout="@layout/adapter_medication_history"
+                    tools:listitem="@layout/adapter_medication_history" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvNoRecord"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:gravity="center"
+                    android:paddingVertical="@dimen/_35sdp"
+                    android:text="@string/no_medication_history"
+                    android:textColor="@color/primary_medium_blue"
+                    android:textSize="@dimen/_16ssp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <View
                 android:id="@+id/dividerBottom"
@@ -222,16 +233,14 @@
                 android:background="@color/edittext_stroke"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/rvMedicationHistory" />
+                app:layout_constraintTop_toBottomOf="@+id/clBody" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clFooter"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/_15sdp"
                 android:paddingVertical="@dimen/_8sdp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/dividerBottom">
 
                 <androidx.appcompat.widget.AppCompatButton

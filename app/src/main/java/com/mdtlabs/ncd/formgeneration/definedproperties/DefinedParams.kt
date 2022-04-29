@@ -262,6 +262,7 @@ object DefinedParams {
     const val Medical_Review_Freq = "medical_review_freq"
     const val BG_Check_Freq = "bg_check_freq"
     const val Site_Based_Search = "site_based_search"
+    const val IsFromEnrollment = "IsFromEnrollment"
 
     const val mentalHealthScore = "score"
 

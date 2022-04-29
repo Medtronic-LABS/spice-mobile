@@ -380,6 +380,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         binding.tvPatientCount.visibility = View.GONE
 
         patientListViewModel.isMyPatients = intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
+        patientListViewModel.isFromEnrollment = intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
         patientListViewModel.isPatientsListFetched = false
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
             fetchPatientsList()

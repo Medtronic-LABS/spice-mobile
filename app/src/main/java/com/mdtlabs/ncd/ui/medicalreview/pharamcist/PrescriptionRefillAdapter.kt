@@ -97,6 +97,8 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
         )
 
         holder.binding.tvDosageForm.text = model.dosage_form_name
+        holder.binding.tvBrand.text = model.brand_name
+        holder.binding.tvClassification.text = model.classification_name
 
         holder.binding.etInstruction.setText(model.instruction_note)
 

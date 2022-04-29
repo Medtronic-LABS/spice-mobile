@@ -7,18 +7,19 @@ import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.databinding.AutoCompleteAdapterBinding
+import com.mdtlabs.ncd.databinding.PrescriptionAdapterBinding
 
-class PrescriptionAdapter(context: Context) : ArrayAdapter<String>(context, R.layout.spinner_drop_down_item) {
+class PrescriptionAdapter(context: Context) : ArrayAdapter<Pair<String, String>>(context, R.layout.spinner_drop_down_item) {
 
-    private var itemList = ArrayList<String>()
+    private var itemList = ArrayList<Pair<String, String>>()
 
     override fun getCount(): Int = itemList.size
 
-    override fun getItem(position: Int): String = itemList[position]
+    override fun getItem(position: Int): Pair<String, String> = itemList[position]
 
     override fun getItemId(position: Int): Long = position.toLong()
 
-    fun setData(itemList: ArrayList<String>) {
+    fun setData(itemList: ArrayList<Pair<String, String>>) {
         this.itemList = itemList
     }
 
@@ -27,7 +28,7 @@ class PrescriptionAdapter(context: Context) : ArrayAdapter<String>(context, R.la
         val myHolder: ViewHolder
 
         if (convertView == null) {
-            val binding = AutoCompleteAdapterBinding.inflate(
+            val binding = PrescriptionAdapterBinding.inflate(
                 LayoutInflater.from(parent.context),
                 parent,
                 false
@@ -45,10 +46,11 @@ class PrescriptionAdapter(context: Context) : ArrayAdapter<String>(context, R.la
         return view
     }
 
-    class ViewHolder(val binding: AutoCompleteAdapterBinding) {
-        fun bind(item: String) {
+    class ViewHolder(val binding: PrescriptionAdapterBinding) {
+        fun bind(item: Pair<String, String>) {
 
-            binding.tvTitle.text = item
+            binding.tvTitle.text = item.first
+            binding.tvClassification.text = item.second
         }
     }
 }

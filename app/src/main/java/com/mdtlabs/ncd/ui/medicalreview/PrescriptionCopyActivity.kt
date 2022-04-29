@@ -568,11 +568,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     }
 
     private fun generateSuggestions(searchResultList: ArrayList<PrescriptionModel>) {
-        val searchResults = ArrayList<String>()
+        val searchResults = ArrayList<Pair<String, String>>()
         if (searchResultList.isNotEmpty()) {
             searchResultList.forEach {
                 val search = "${it.medication_name}, ${it.brand_name}, ${it.dosage_form_name}"
-                if (isValidSuggestion(search)) searchResults.add(search)
+                if (isValidSuggestion(search)) searchResults.add(Pair(search, it.classification_name ?: ""))
             }
         }
         prescriptionAdapter.setData(searchResults)
@@ -596,6 +596,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 viewModel.medicationSearchResponse.value?.data?.let {
                     if (it.size > 0) {
                         viewModel.selectedMedication = it[position]
+
+                        val search = getSearchString()
+                        binding.etPrescriptionSearch.setText(search)
+                        binding.etPrescriptionSearch.setSelection(search.length)
                     }
                 }
             }
@@ -625,6 +629,17 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         prescriptionViewModel.getFrequencyList()
     }
 
+    private fun getSearchString(): String {
+        var str = ""
+        viewModel.selectedMedication?.let {
+            val medicationName = it.medication_name ?: ""
+            val brandName = it.brand_name ?: ""
+            val dosageName = it.dosage_form_name ?: ""
+            str = "$medicationName, $brandName, $dosageName"
+        }
+        return str
+    }
+
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnAddMedicine -> {
@@ -646,7 +661,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                                 dosage_frequency_name = it.dosage_frequency_name,
                                 instruction_note = it.instruction_note,
                                 dosage_form_name = it.dosage_form_name,
-                                dosage_form = it.dosage_form
+                                dosage_form = it.dosage_form,
+                                classification_name = it.classification_name,
+                                brand_name = it.brand_name
                             )
                         )
                         viewModel.selectedMedication = null
@@ -663,7 +680,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                                 dosage_frequency_name = it.dosage_frequency_name,
                                 instruction_note = it.instruction_note,
                                 dosage_form_name = it.dosage_form_name,
-                                dosage_form = it.dosage_form
+                                dosage_form = it.dosage_form,
+                                classification_name = it.classification_name,
+                                brand_name = it.brand_name
                             )
                         )
                         viewModel.selectedMedication = null
@@ -775,7 +794,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                             prescribed_days = it.filledPrescriptionDays,
                             instruction_note = it.instruction_note,
                             is_deleted = false,
-                            dosage_unit = it.dosage_unit
+                            dosage_unit = it.dosage_unit,
+                            classification_name = it.classification_name,
+                            brand_name = it.brand_name
                         )
                         prescriptionViewModel.savePrescriptionList?.add(finalModel)
                     } else {
