@@ -1036,7 +1036,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                         hideErrorMessage(binding.tvErrorOtherCurrentMedications)
                     }
                 } else {
-                    hideErrorMessage(binding.tvErrorOtherCurrentMedications)
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvErrorOtherCurrentMedications
+                    )
+                    isValid = false
                 }
             }
         }

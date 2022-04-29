@@ -44,10 +44,11 @@
 
                 <ImageView
                     android:id="@+id/ivClose"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="@dimen/_40sdp"
+                    android:layout_height="@dimen/_40sdp"
+                    android:padding="@dimen/_12sdp"
+                    android:layout_marginEnd="@dimen/_20sdp"
                     android:contentDescription="@string/close"
-                    android:padding="@dimen/_15sdp"
                     android:src="@drawable/ic_close_unfilled"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

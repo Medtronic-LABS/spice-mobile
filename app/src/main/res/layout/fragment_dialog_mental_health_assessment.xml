@@ -42,9 +42,9 @@
 
                     <ImageView
                         android:id="@+id/btnClose"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:padding="@dimen/_5sdp"
+                        android:layout_width="@dimen/_40sdp"
+                        android:layout_height="@dimen/_40sdp"
+                        android:padding="@dimen/_8sdp"
                         android:layout_marginEnd="@dimen/_15sdp"
                         android:contentDescription="@string/close"
                         android:src="@drawable/ic_close_unfilled"
