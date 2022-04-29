@@ -338,13 +338,16 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     selectedItem?.let {
                         model.dosage_frequency_name = it[DefinedParams.NAME] as String
                         model.dosage_frequency = it[DefinedParams.ID] as String
-                        if (it.containsKey(DefinedParams.DESCRIPTION) && !model.isInstructionUpdated) {
-                            medicationEditBinding.etInstruction.text =
-                                (it[DefinedParams.DESCRIPTION] as String?) ?: ""
-                        } else {
-                            medicationEditBinding.etInstruction.text = model.instruction_note
-                            model.isInstructionUpdated = false
+                        var notes = ""
+                        model.instruction_note?.let { notesValue ->
+                            if (it.isNotEmpty()) {
+                                notes = notesValue
+                            }
                         }
+                        if (notes.isEmpty() && it.containsKey(DefinedParams.DESCRIPTION)) {
+                            notes = (it[DefinedParams.DESCRIPTION] as String?) ?: ""
+                        }
+                        medicationEditBinding.etInstruction.text = notes
                     }
                 }
 

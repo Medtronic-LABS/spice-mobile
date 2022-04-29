@@ -191,9 +191,19 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 response.phq9_score?.let { phq9Text ->
                     binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
                     assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
+                    response.phq9_risk_level?.let { risk ->
+                        if (risk.isNotEmpty()) {
+                            assessmentDetails = "$assessmentDetails, $risk"
+                        }
+                    }
                 }
                 response.gad7_score?.let { gad7Text ->
-                    val gad7 = getString(R.string.gad7_score, "- $gad7Text")
+                    var gad7 = getString(R.string.gad7_score, "- $gad7Text")
+                    response.gad7_risk_level?.let { risk ->
+                        if (risk.isNotEmpty()) {
+                            gad7 = "$gad7, $risk"
+                        }
+                    }
                     if (assessmentDetails == getString(R.string.separator_hyphen)) {
                         binding.assessmentCard.tvMHAssessment.tag = DefinedParams.GAD7
                         assessmentDetails = gad7

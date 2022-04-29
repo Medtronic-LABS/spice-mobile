@@ -44,4 +44,7 @@ data class PatientDetailsModel(
     val is_phq9: Boolean = false,
     val is_gad7: Boolean = false,
     var is_red_risk_patient: Boolean = false,
+    var phq4_risk_level: String? = null,
+    var phq9_risk_level: String? = null,
+    var gad7_risk_level: String? = null
 ) : Serializable
