@@ -108,9 +108,20 @@
                 android:gravity="center"
                 android:text="@string/view_detail"
                 android:textColor="@color/medium_blue"
-                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvMHValue" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvgad7Assessment"
+                style="@style/TextStyle_Regular_18"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:gravity="center"
+                android:text="@string/view_detail"
+                android:textColor="@color/medium_blue"
+                app:layout_constraintStart_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvMHAssessment" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

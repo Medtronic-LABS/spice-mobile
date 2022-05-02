@@ -125,7 +125,7 @@
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/_24sdp"
         android:paddingVertical="@dimen/_16sdp"
-        android:visibility="gone">
+        android:visibility="visible">
 
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -194,17 +194,16 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/ivDosageFrom"
-                android:layout_width="@dimen/_24sdp"
-                android:layout_height="@dimen/_24sdp"
+                android:layout_width="@dimen/_20sdp"
+                android:layout_height="@dimen/_18sdp"
                 android:src="@drawable/ic_tablet"
                 android:tint="@color/purple" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvDosageForm"
                 style="@style/TextStyle_Regular_18"
-                android:layout_width="@dimen/_0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_16sdp"
                 android:text="@string/hypen_symbol"
                 android:textColor="@color/black"
                 android:textSize="@dimen/_16ssp" />

@@ -525,4 +525,7 @@
     <string name="pregnancy_diabetes_text">Pregnancy Diabetes</string>
     <string name="both">BOTH</string>
     <string name="check_internet_connection">Please check your internet connection</string>
+    <string name="start_gad7">Start GAD7</string>
+    <string name="start_phq9">Start PHQ9</string>
+    <string name="days_are_required">Days are required</string>
 </resources>

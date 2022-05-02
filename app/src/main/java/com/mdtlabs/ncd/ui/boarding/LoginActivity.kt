@@ -38,7 +38,8 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     private fun disableCopyPaste() {
         binding.password.isLongClickable = false
         binding.userName.isLongClickable = false
-        binding.tlUserName?.isLongClickable = false
+        binding.tlUserName.isLongClickable = false
+        binding.passwordLayout.isLongClickable = false
 
         binding.password.customSelectionActionModeCallback = object : android.view.ActionMode.Callback {
             override fun onActionItemClicked(p0: android.view.ActionMode?, p1: MenuItem?): Boolean {

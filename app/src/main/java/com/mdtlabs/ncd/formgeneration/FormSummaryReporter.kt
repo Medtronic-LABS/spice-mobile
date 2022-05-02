@@ -37,10 +37,13 @@ class FormSummaryReporter(
         serverData.forEach { formLayout ->
             formLayout.apply {
                 isSummary?.let {
-                    when (viewType) {
-                        VIEW_TYPE_FORM_AGE -> createAgeSummaryView(serverData, formLayout, resultMap)
-                        VIEW_TYPE_FORM_BP -> createBPSummaryView(serverData, formLayout, resultMap)
-                        else -> createSummaryView(formLayout, resultMap)
+                    if(it)
+                    {
+                        when (viewType) {
+                            VIEW_TYPE_FORM_AGE -> createAgeSummaryView(serverData, formLayout, resultMap)
+                            VIEW_TYPE_FORM_BP -> createBPSummaryView(serverData, formLayout, resultMap)
+                            else -> createSummaryView(formLayout, resultMap)
+                        }
                     }
                 }
             }

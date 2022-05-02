@@ -11,6 +11,7 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityMedicalReviewBaseBinding
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
@@ -112,7 +113,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
             if (viewModel.ShowContinuousMedicalReview)
-                putBoolean(PatientInfoFragment.SHOW_MENTAL_HEALTH_CARD, true)
+                putBoolean(PatientInfoFragment.SHOW_MENTAL_HEALTH_CARD, SecuredPreference.isPHQ4Enabled())
 
         }
         replaceFragmentInId<PatientInfoFragment>(

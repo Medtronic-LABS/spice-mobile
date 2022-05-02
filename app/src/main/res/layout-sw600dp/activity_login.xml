@@ -58,6 +58,9 @@
                     android:text="@string/email" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tlUserName"
+                    android:longClickable="false"
+                    android:importantForAutofill="no"
                     style="@style/Input_LayoutStyle_withoutToggle"
                     android:layout_marginVertical="@dimen/_8sdp">
 
@@ -88,6 +91,8 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Input_LayoutStyle"
+                    android:id="@+id/passwordLayout"
+                    android:longClickable="false"
                     android:layout_marginVertical="@dimen/_8sdp">
 
                     <com.google.android.material.textfield.TextInputEditText

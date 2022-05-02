@@ -91,7 +91,7 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
 
-            binding.tvDosageForm.text = model.dosage_form_name
+            binding.tvDosageForm.text = if(model.dosage_form_name.isEmpty()) model.dosage_form_name else "-"
             binding.tvBrand.text = model.brand_name
             binding.tvClassification.text = model.classification_name
 

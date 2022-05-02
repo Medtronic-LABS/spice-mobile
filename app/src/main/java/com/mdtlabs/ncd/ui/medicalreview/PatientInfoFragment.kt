@@ -73,6 +73,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         binding.assessmentCard.tvBPViewDetail.setOnClickListener(this)
         binding.assessmentCard.tvDiagnosisConfirm.setOnClickListener(this)
         binding.assessmentCard.tvMHAssessment.setOnClickListener(this)
+        binding.assessmentCard.tvgad7Assessment.setOnClickListener(this)
     }
 
     private fun attachListeners() {
@@ -183,13 +184,16 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         if (viewModel.showMentalHealthCard) {
             var assessmentDetails = getString(R.string.separator_hyphen)
             binding.assessmentCard.tvMHAssessment.visibility = View.GONE
+            binding.assessmentCard.tvgad7Assessment.visibility = View.GONE
             binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
+            binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_assessment)
             if (response.phq4_score == null) {
                 binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
                 binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
             } else {
+                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
                 response.phq9_score?.let { phq9Text ->
-                    binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
                     assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
                     response.phq9_risk_level?.let { risk ->
                         if (risk.isNotEmpty()) {
@@ -206,8 +210,14 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     }
                     if (assessmentDetails == getString(R.string.separator_hyphen)) {
                         binding.assessmentCard.tvMHAssessment.tag = DefinedParams.GAD7
+                        binding.assessmentCard.tvMHAssessment.visibility = View.GONE
+                        binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
                         assessmentDetails = gad7
                     } else {
+                        binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
+                        binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                        binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_gad7)
+                        binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_phq9)
                         assessmentDetails = "$assessmentDetails / $gad7"
                     }
                 }
@@ -255,7 +265,17 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
             binding.assessmentCard.tvMHAssessment.id -> {
-                MentalHealthAssessmentDialog(assessmentType = DefinedParams.PHQ4).show(
+                var type = binding.assessmentCard.tvMHAssessment.tag.toString()
+                if (type.isEmpty()) {
+                    type = DefinedParams.PHQ9
+                }
+                MentalHealthAssessmentDialog(assessmentType = type).show(
+                    childFragmentManager,
+                    MentalHealthAssessmentDialog.TAG
+                )
+            }
+            binding.assessmentCard.tvgad7Assessment.id -> {
+                MentalHealthAssessmentDialog(assessmentType = DefinedParams.GAD7).show(
                     childFragmentManager,
                     MentalHealthAssessmentDialog.TAG
                 )

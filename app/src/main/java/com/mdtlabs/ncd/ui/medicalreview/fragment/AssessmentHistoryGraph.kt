@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.charts.LineChart
-import com.github.mikephil.charting.components.Description
 import com.github.mikephil.charting.components.LimitLine
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.components.YAxis
@@ -25,17 +24,10 @@ import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
 import com.mdtlabs.ncd.data.model.BPLogListResponse
-import com.mdtlabs.ncd.data.model.BPResponse
-import com.mdtlabs.ncd.data.model.BloodGlucose
 import com.mdtlabs.ncd.data.model.BloodGlucoseListResponse
-import com.mdtlabs.ncd.databinding.ActivityTestBinding
 import com.mdtlabs.ncd.databinding.FragmentHistoryGraphBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.ui.BaseFragment
-import com.mdtlabs.ncd.ui.CustomMarkerView
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import kotlin.collections.ArrayList
 
 
 class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartValueSelectedListener,
@@ -165,7 +157,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         yAxisLeft.setDrawGridLines(true)
         yAxisLeft.setDrawAxisLine(true)
         yAxisLeft.axisMinimum = 0f
-        yAxisLeft.axisMaximum = if (isBPSummary) 300f else 30f
+        yAxisLeft.axisMaximum = if (isBPSummary) 300f else 40f
         yAxisLeft.yOffset = 1f
         yAxisLeft.isEnabled = true
         yAxisLeft.typeface = Typeface.SANS_SERIF
