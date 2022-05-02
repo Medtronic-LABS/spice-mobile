@@ -11,9 +11,11 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mdtlabs.ncd.R
 import com.mdtlabs.ncd.common.DateUtils
+import com.mdtlabs.ncd.custom.GeneralErrorDialog
 import com.mdtlabs.ncd.data.model.LabTestModel
 import com.mdtlabs.ncd.databinding.InvestigationAdapterBinding
 import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
+import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.medicalreview.adapter.ResultsAdapter
 
 class LabTestCreateAdapter(
@@ -148,11 +150,15 @@ class LabTestCreateAdapter(
         override fun onClick(mView: View?) {
             when (mView?.id) {
                 binding.ivRemove.id -> {
-                    if (layoutPosition < adapterList.size) {
-                        adapterList[layoutPosition].let {
-                            adapterList.removeAt(layoutPosition)
-                            notifyItemRemoved(layoutPosition)
-                            anInterface.onItemSelected(it, isRemove = true, loadResult = false)
+                    (context as BaseActivity).showAlertDialog(context.getString(R.string.lab_test_delete_confirmation), true, positiveMessage = context.getString(R.string.yes)) {
+                        if (it) {
+                            if (layoutPosition < adapterList.size) {
+                                adapterList[layoutPosition].let {
+                                    adapterList.removeAt(layoutPosition)
+                                    notifyItemRemoved(layoutPosition)
+                                    anInterface.onItemSelected(it, isRemove = true, loadResult = false)
+                                }
+                            }
                         }
                     }
                 }

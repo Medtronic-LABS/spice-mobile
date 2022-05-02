@@ -1,11 +1,14 @@
 package com.mdtlabs.ncd.ui.medicalreview
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.os.Bundle
 import android.text.Editable
+import android.text.SpannableString
 import android.text.TextWatcher
+import android.text.style.UnderlineSpan
 import android.view.View
 import android.widget.AdapterView
 import android.widget.Toast
@@ -18,6 +21,7 @@ import com.mdtlabs.ncd.appextensions.hideKeyboard
 import com.mdtlabs.ncd.common.CustomSpinnerAdapter
 import com.mdtlabs.ncd.common.DateUtils
 import com.mdtlabs.ncd.common.IntentConstants
+import com.mdtlabs.ncd.custom.GeneralErrorDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.data.model.MedicationSearchReqModel
 import com.mdtlabs.ncd.data.model.PatientPrescriptionModel
@@ -29,6 +33,7 @@ import com.mdtlabs.ncd.formgeneration.definedproperties.DefinedParams
 import com.mdtlabs.ncd.formgeneration.formsupport.CommonUtils
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.ui.BaseActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.medicalreview.adapter.PrescriptionAdapter
 import com.mdtlabs.ncd.ui.medicalreview.dialog.InstructionExpansionDialog
 import com.mdtlabs.ncd.ui.medicalreview.dialog.MedicationHistoryDialogFragment
@@ -519,13 +524,13 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationBinding.tvInformation.text =
             model.instruction_note ?: ""
 
+        var strPrescribedSince = getString(R.string.hypen_symbol)
         model.prescribed_since?.let { prescribedSince ->
-            medicationBinding.tvPrescribedSince.text = DateUtils.convertDateTimeToDate(
+            strPrescribedSince = DateUtils.convertDateTimeToDate(
                 prescribedSince,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-            medicationBinding.tvPrescribedSince.paintFlags = Paint.UNDERLINE_TEXT_FLAG
             medicationBinding.tvPrescribedSince.setOnClickListener {
                 model._id?.let { prescriptionID ->
                     prescriptionViewModel.getMedicationHistory(prescriptionID)
@@ -534,6 +539,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         } ?: kotlin.run {
             medicationBinding.tvPrescribedSince.text = getString(R.string.hypen_symbol)
         }
+        val spannableString = SpannableString(strPrescribedSince)
+        spannableString.setSpan(UnderlineSpan(), 0, strPrescribedSince.length, 0)
+        medicationBinding.tvPrescribedSince.text = spannableString
 
         medicationBinding.ivEditMedication.setOnClickListener {
             model.isEdit = true
@@ -543,8 +551,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
 
         medicationBinding.ivDeleteMedication.setOnClickListener {
-            model._id?.let {
-                prescriptionViewModel.removePrescription(it)
+            showAlertDialog(getString(R.string.prescription_delete_confirmation), true, getString(R.string.yes)) {
+                if (it) {
+                    model._id?.let {
+                        prescriptionViewModel.removePrescription(it)
+                    }
+                }
             }
         }
 

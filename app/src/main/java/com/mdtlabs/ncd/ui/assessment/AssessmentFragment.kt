@@ -42,6 +42,7 @@ import com.mdtlabs.ncd.formgeneration.model.FormLayout
 import com.mdtlabs.ncd.formgeneration.model.FormResponseRootModel
 import com.mdtlabs.ncd.network.resource.ResourceState
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
+import com.mdtlabs.ncd.ui.BaseActivity
 import com.mdtlabs.ncd.ui.BaseFragment
 import com.mdtlabs.ncd.ui.FormResultGenerator
 import com.mdtlabs.ncd.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -559,17 +560,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     hideLoading()
                     val error = resourceData?.message ?: getString(R.string.error)
                     error.let { errMessage ->
-                        val generalErrorDialog =
-                            GeneralErrorDialog.newInstance(
-                                errMessage,
-                                {
-                                    if (it)
-                                        fetchPatientDetails()
-                                    else
-                                        activity?.onBackPressed()
-                                }, requireContext(), true, getString(R.string.retry)
-                            )
-                        generalErrorDialog.show(childFragmentManager, GeneralErrorDialog.TAG)
+                        (context as BaseActivity).showAlertDialog(errMessage, true, getString(R.string.retry)) { callBack ->
+                            if (callBack)
+                                fetchPatientDetails()
+                            else
+                                activity?.onBackPressed()
+                        }
                     }
                 }
                 ResourceState.SUCCESS -> {

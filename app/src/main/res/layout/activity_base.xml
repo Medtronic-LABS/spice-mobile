@@ -10,7 +10,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="?android:attr/actionBarSize"
         android:background="@color/blue"
         android:elevation="@dimen/_10sdp"
         android:orientation="horizontal"
@@ -95,6 +95,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/_1sdp"
+            android:visibility="gone"
             android:background="@color/edittext_stroke"
             app:layout_constraintTop_toBottomOf="@+id/clTitle" />
 

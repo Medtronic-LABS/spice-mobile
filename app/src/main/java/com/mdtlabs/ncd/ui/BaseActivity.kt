@@ -215,6 +215,18 @@ open class BaseActivity : AppCompatActivity() {
         generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
 
+    fun showAlertDialog(
+        message: String,
+        isNegativeButtonNeed: Boolean = false,
+        positiveMessage: String,
+        negativeMessage: String = getString(R.string.cancel),
+        callback: ((isPositiveResult: Boolean) -> Unit)
+    ){
+        val generalErrorDialog =
+            GeneralErrorDialog.newInstance(message, callback, this, isNegativeButtonNeed, okayButton = positiveMessage, cancelButton = negativeMessage)
+        generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
+    }
+
     override fun onStart() {
         super.onStart()
         connectivityManager.registerConnectionObserver(this)

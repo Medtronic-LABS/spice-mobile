@@ -15,6 +15,16 @@
         android:paddingVertical="@dimen/_10sdp"
         app:layout_constraintTop_toTopOf="parent">
 
+        <LinearLayout
+            android:id="@+id/llFocus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:orientation="vertical"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <androidx.appcompat.widget.AppCompatAutoCompleteTextView
             android:id="@+id/etPrescriptionSearch"
             style="@style/Form_Input_Style"

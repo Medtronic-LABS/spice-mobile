@@ -7,6 +7,16 @@
     android:paddingStart="@dimen/_0dp"
     android:paddingEnd="@dimen/_8sdp">
 
+    <LinearLayout
+        android:id="@+id/llFocus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:orientation="vertical"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <androidx.appcompat.widget.AppCompatAutoCompleteTextView
         android:id="@+id/etSearch"
         android:layout_width="@dimen/_0dp"

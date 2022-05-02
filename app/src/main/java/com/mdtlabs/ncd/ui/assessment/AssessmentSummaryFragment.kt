@@ -39,7 +39,6 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        hideHomeIcon(true)
         attachObserver()
         attachListeners()
     }
@@ -76,6 +75,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun updateRedRiskDetails(riskLevel: String?, riskMessage: String?) {
+        binding.clRedRisk.visibility = if(riskMessage.isNullOrEmpty() || riskLevel.isNullOrEmpty()) View.GONE else View.VISIBLE
         binding.tvRedRiskStatus.text = riskMessage ?: ""
         riskLevel?.let {
             when(it){
