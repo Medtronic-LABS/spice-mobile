@@ -363,6 +363,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         binding.tvDiabetesControlledTypeTitle.markMandatory()
         binding.tvDiabetesTypeTitle.markMandatory()
         binding.tvPregnancyLabel.markMandatory()
+        binding.tvComplicationLbl.markMandatory()
     }
 
     private fun loadDiabetesType(gender: String?) {
@@ -555,8 +556,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         }
         if (otherModel.isNotEmpty()) {
             binding.etOtherComplications.visibility = View.VISIBLE
+            binding.tvComplicationLbl.visibility = View.VISIBLE
         } else {
             binding.etOtherComplications.visibility = View.GONE
+            binding.tvComplicationLbl.visibility = View.GONE
             binding.etOtherComplications.setText("")
         }
     }

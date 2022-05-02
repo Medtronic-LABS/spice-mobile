@@ -109,9 +109,7 @@
                                 android:id="@+id/tvNationalIdErrorMessage"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/inter_regular"
-                                android:textColor="@color/a_red_error"
-                                android:textSize="@dimen/_12ssp"
+                                style="@style/TextStyle_Error_14"
                                 android:visibility="gone" />
 
                             <LinearLayout

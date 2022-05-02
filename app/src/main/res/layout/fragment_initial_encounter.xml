@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardDiagnosisHolder"
         style="@style/CardView_Style"
@@ -167,7 +168,7 @@
 
                 <TextView
                     android:id="@+id/tvDiabetesErrorMessage"
-                    style="@style/TextStyle_Error_12"
+                    style="@style/TextStyle_Error_14"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="@dimen/_8sdp"
@@ -310,7 +311,7 @@
 
                 <TextView
                     android:id="@+id/tvHypertensionErrorMessage"
-                    style="@style/TextStyle_Error_12"
+                    style="@style/TextStyle_Error_14"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="@dimen/_8sdp"
@@ -408,10 +409,10 @@
                     <TextView
                         android:id="@+id/tvPHQ9Title"
                         style="@style/TextStyle_Regular_16_Blue"
-                        android:text="@string/phq9_display"
                         android:layout_width="@dimen/_0dp"
                         android:layout_height="wrap_content"
                         android:padding="@dimen/_8sdp"
+                        android:text="@string/phq9_display"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@+id/btnStartPHQ9Assessment"
                         app:layout_constraintStart_toStartOf="parent"
@@ -443,8 +444,8 @@
                         style="@style/TextStyle_Regular_16_Blue"
                         android:layout_width="@dimen/_0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/gad7_display"
                         android:padding="@dimen/_8sdp"
+                        android:text="@string/gad7_display"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@+id/btnStartGAD7Assessment"
                         app:layout_constraintStart_toStartOf="parent"
@@ -476,8 +477,8 @@
                         style="@style/TextStyle_Regular_16_Blue"
                         android:layout_width="@dimen/_0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/phq4_display"
                         android:padding="@dimen/_8sdp"
+                        android:text="@string/phq4_display"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@+id/btnStartPhq4Assessment"
                         app:layout_constraintStart_toStartOf="parent"
@@ -488,15 +489,15 @@
                 <TextView
                     android:id="@+id/tvNoAssessmentLabel"
                     style="@style/TextStyle_Regular_16_Blue"
-                    android:text="@string/hypen_symbol"
-                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/_8sdp" />
+                    android:padding="@dimen/_8sdp"
+                    android:text="@string/hypen_symbol"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvMentalHealthErrorMessage"
-                    style="@style/TextStyle_Error_12"
+                    style="@style/TextStyle_Error_14"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="@dimen/_8sdp"
@@ -622,7 +623,7 @@
 
                 <TextView
                     android:id="@+id/tvPregnancyErrorMessage"
-                    style="@style/TextStyle_Error_12"
+                    style="@style/TextStyle_Error_14"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="@dimen/_8sdp"
@@ -704,10 +705,8 @@
                 android:id="@+id/tvErrorOtherCurrentMedications"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                style="@style/TextStyle_Error_14"
                 android:layout_margin="@dimen/_16sdp"
-                android:fontFamily="@font/inter_regular"
-                android:textColor="@color/a_red_error"
-                android:textSize="@dimen/_12ssp"
                 android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@id/etOtherCurrentMedication" />
 
@@ -781,9 +780,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="@dimen/_8sdp"
-                    android:fontFamily="@font/inter_regular"
-                    android:textColor="@color/a_red_error"
-                    android:textSize="@dimen/_12ssp"
+                    style="@style/TextStyle_Error_14"
                     android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/etCommentCurrentMedication" />
@@ -860,9 +857,7 @@
                     android:id="@+id/tvErrorAllergiesToDrugs"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_regular"
-                    android:textColor="@color/a_red_error"
-                    android:textSize="@dimen/_12ssp"
+                    style="@style/TextStyle_Error_14"
                     android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/etCommentAllergies" />
@@ -940,9 +935,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/_16sdp"
-                android:fontFamily="@font/inter_regular"
-                android:textColor="@color/a_red_error"
-                android:textSize="@dimen/_12ssp"
+                style="@style/TextStyle_Error_14"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/etOtherComorbidity" />
@@ -997,6 +990,20 @@
                 android:paddingVertical="@dimen/_12sdp"
                 app:layout_constraintTop_toBottomOf="@+id/viewComplicationsBG" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvComplicationLbl"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/_8sdp"
+                android:layout_marginStart="@dimen/_8sdp"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:gravity="start|center_vertical"
+                android:visibility="gone"
+                android:text="@string/please_specify_the_complication"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/llComplicationsRoot" />
+
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etOtherComplications"
@@ -1012,7 +1019,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/llComplicationsRoot" />
+                app:layout_constraintTop_toBottomOf="@+id/tvComplicationLbl" />
 
 
             <TextView
@@ -1020,9 +1027,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/_16sdp"
-                android:fontFamily="@font/inter_regular"
-                android:textColor="@color/a_red_error"
-                android:textSize="@dimen/_12ssp"
+                style="@style/TextStyle_Error_14"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/etOtherComplications" />
@@ -1073,9 +1078,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/_16sdp"
-                android:fontFamily="@font/inter_regular"
-                android:textColor="@color/a_red_error"
-                android:textSize="@dimen/_12ssp"
+                style="@style/TextStyle_Error_14"
                 android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@id/tvLifeStyleTitle" />
 

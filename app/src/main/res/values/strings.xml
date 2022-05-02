@@ -123,7 +123,7 @@
     <string name="general_min_max_validation">Entered value should be %1$s to %2$s</string>
     <string name="bio_data">Bio Data</string>
     <string name="age">Age</string>
-    <string name="default_user_input_error">Please enter a valid input.</string>
+    <string name="default_user_input_error">Please enter a valid value.</string>
     <string name="please_check_your_inputs">Please check your inputs</string>
     <string name="sno_2">2</string>
     <string name="sno_3">3</string>
@@ -530,5 +530,6 @@
     <string name="start_gad7">Start GAD7</string>
     <string name="start_phq9">Start PHQ9</string>
     <string name="days_are_required">Days are required</string>
+    <string name="please_specify_the_complication">Please specify the complication</string>
     <string name="please_enter_details_prefix">"Please enter a valid value for "</string>
 </resources>
