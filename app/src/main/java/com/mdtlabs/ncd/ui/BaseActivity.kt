@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -18,11 +19,11 @@ import com.mdtlabs.ncd.custom.GeneralErrorDialog
 import com.mdtlabs.ncd.custom.SecuredPreference
 import com.mdtlabs.ncd.databinding.ActivityBaseBinding
 import com.mdtlabs.ncd.network.utils.ConnectivityManager
-import com.mdtlabs.ncd.ui.landing.LandingActivity
 import com.mdtlabs.ncd.ui.boarding.LoginActivity
+import com.mdtlabs.ncd.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
+import timber.log.Timber
 import javax.inject.Inject
-import android.widget.EditText
 
 /**
  * Base activity for all activity
@@ -163,8 +164,8 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun setRedRiskPatient(isRedRiskPatient: Boolean?) {
-        binding.ivRedAlert.visibility = if(isRedRiskPatient == true) View.VISIBLE else View.GONE
-        binding.tvRedAlert.visibility = if(isRedRiskPatient == true) View.VISIBLE else View.GONE
+        binding.ivRedAlert.visibility = if (isRedRiskPatient == true) View.VISIBLE else View.GONE
+        binding.tvRedAlert.visibility = if (isRedRiskPatient == true) View.VISIBLE else View.GONE
     }
 
     fun showLoading() {
@@ -298,11 +299,15 @@ open class BaseActivity : AppCompatActivity() {
             val scrcoords = IntArray(2)
             view.getLocationOnScreen(scrcoords)
             val x = ev!!.rawX + view.getLeft() - scrcoords[0]
-            val y = ev!!.rawY + view.getTop() - scrcoords[1]
-            if (x < view.getLeft() || x > view.getRight() || y < view.getTop() || y > view.getBottom()) (this.getSystemService(
-                INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(
-                this.window.decorView.applicationWindowToken, 0
-            )
+            val y = ev.rawY + view.getTop() - scrcoords[1]
+            if (x < view.getLeft() || x > view.getRight() || y < view.getTop() || y > view.getBottom()) {
+                binding.titleToolbar.requestFocus()
+                (this.getSystemService(
+                    INPUT_METHOD_SERVICE
+                ) as InputMethodManager).hideSoftInputFromWindow(
+                    this.window.decorView.applicationWindowToken, 0
+                )
+            }
         }
         return super.dispatchTouchEvent(ev)
     }

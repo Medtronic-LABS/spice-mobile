@@ -184,12 +184,16 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             )
 
             viewModelScope.launch(Dispatchers.IO) {
-                searchResponse.postLoading()
-                val response = medicalReviewRepo.searchLabTest(request)
-                if (response.isSuccessful) {
-                    searchResponse.postSuccess(data = response.body())
-                } else
+                try {
+                    searchResponse.postLoading()
+                    val response = medicalReviewRepo.searchLabTest(request)
+                    if (response.isSuccessful) {
+                        searchResponse.postSuccess(data = response.body())
+                    } else
+                        searchResponse.postError()
+                } catch (e: Exception) {
                     searchResponse.postError()
+                }
             }
 
         } catch (e: Exception) {
@@ -262,11 +266,15 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     fun confirmDiagnosis(request: ConfirmDiagnosesRequest) {
         try {
             viewModelScope.launch(Dispatchers.IO) {
-                confirmDiagnosisRequest.postLoading()
-                val response = medicalReviewRepo.confirmDiagnosis(request)
-                if (response.isSuccessful) {
-                    confirmDiagnosisRequest.postSuccess(response.body())
-                } else {
+                try {
+                    confirmDiagnosisRequest.postLoading()
+                    val response = medicalReviewRepo.confirmDiagnosis(request)
+                    if (response.isSuccessful) {
+                        confirmDiagnosisRequest.postSuccess(response.body())
+                    } else {
+                        confirmDiagnosisRequest.postError()
+                    }
+                } catch (e: Exception) {
                     confirmDiagnosisRequest.postError()
                 }
             }
@@ -290,9 +298,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                     mentalHealthDetails.postError()
                 }
             }
-        }
-        else
-        {
+        } else {
             mentalHealthDetails.setError(UIConstants.noInternetMessage)
         }
     }
@@ -327,12 +333,16 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(Dispatchers.IO) {
-                    treatmentPlanDetailsResponse.postLoading()
-                    val response = medicalReviewRepo.treatmentPlanDetails(request)
-                    if (response.isSuccessful)
-                        treatmentPlanDetailsResponse.postSuccess(data = response.body())
-                    else
+                    try {
+                        treatmentPlanDetailsResponse.postLoading()
+                        val response = medicalReviewRepo.treatmentPlanDetails(request)
+                        if (response.isSuccessful)
+                            treatmentPlanDetailsResponse.postSuccess(data = response.body())
+                        else
+                            treatmentPlanDetailsResponse.postError()
+                    } catch (e: Exception) {
                         treatmentPlanDetailsResponse.postError()
+                    }
                 }
             } else {
                 treatmentPlanDetailsResponse.setError(UIConstants.noInternetMessage)
@@ -348,11 +358,15 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(Dispatchers.IO) {
                     updateTreatmentPlanResponse.postLoading()
-                    val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
-                    if (response.isSuccessful)
-                        updateTreatmentPlanResponse.postSuccess(data = response.body())
-                    else
+                    try {
+                        val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
+                        if (response.isSuccessful)
+                            updateTreatmentPlanResponse.postSuccess(data = response.body())
+                        else
+                            updateTreatmentPlanResponse.postError()
+                    } catch (e: Exception) {
                         updateTreatmentPlanResponse.postError()
+                    }
                 }
             } else {
                 updateTreatmentPlanResponse.setError(UIConstants.noInternetMessage)

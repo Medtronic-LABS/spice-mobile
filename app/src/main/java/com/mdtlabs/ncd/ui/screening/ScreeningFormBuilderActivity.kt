@@ -254,9 +254,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             val location = intent.getParcelableExtra<Location>(
                 ForegroundOnlyLocationService.EXTRA_LOCATION
             )
-            if (location != null) {
-                Timber.d("${location.latitude} and ${location.longitude}")
-            }
         }
     }
 

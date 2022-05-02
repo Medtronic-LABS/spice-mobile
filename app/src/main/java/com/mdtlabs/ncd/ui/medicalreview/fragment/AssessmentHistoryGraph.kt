@@ -1,4 +1,5 @@
 package com.mdtlabs.ncd.ui.medicalreview.fragment
+
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -49,7 +50,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 isBPSummary = (tag == AssessmentHistoryFragment.BP_TAG)
             }
             it.getSerializable(IntentConstants.graphDetails)?.let { details ->
-                graphDetails = details as? Any
+                graphDetails = details
             }
         }
     }
@@ -75,8 +76,10 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         }
     }
 
-    private fun setGraphProperty(lineChart: LineChart, option: Int,
-                                 bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null) {
+    private fun setGraphProperty(
+        lineChart: LineChart, option: Int,
+        bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null
+    ) {
         if (!lineChart.isEmpty) { // reset graph when frequency changed
             lineChart.moveViewToX(0f)
             lineChart.resetZoom()
@@ -141,8 +144,9 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             override
             fun getFormattedValue(value: Float): String {
                 dateList?.let { list ->
-                    return if (value < list.size) {
-                        list[(value).toInt()].second
+                    val containedList = list.filter { it.first.toFloat() == value }
+                    return if (containedList.isNotEmpty()) {
+                        containedList[0].second
                     } else {
                         ""
                     }
@@ -162,8 +166,10 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         yAxisLeft.isEnabled = true
         yAxisLeft.typeface = Typeface.SANS_SERIF
         yAxisLeft.typeface = Typeface.DEFAULT_BOLD
-        yAxisLeft.textColor = ContextCompat.getColor(requireContext(), R.color.graph_xaxis_textcolor)
-        yAxisLeft.gridColor = ContextCompat.getColor(requireContext(), R.color.graph_limit_linecolor)
+        yAxisLeft.textColor =
+            ContextCompat.getColor(requireContext(), R.color.graph_xaxis_textcolor)
+        yAxisLeft.gridColor =
+            ContextCompat.getColor(requireContext(), R.color.graph_limit_linecolor)
         val yAxisRight = lineChart.axisRight
         yAxisRight.isEnabled = false
 
@@ -222,18 +228,32 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
     }
 
-    private fun loadChartData(bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null) {
+    private fun loadChartData(
+        bpDetails: BPLogListResponse? = null,
+        bgDetails: BloodGlucoseListResponse? = null
+    ) {
         diastolicXYValues = ArrayList()
         systolicXYValues = ArrayList()
         dateList = ArrayList()
         bpDetails?.data?.let { list ->
             list.forEachIndexed { index, bpResponse ->
-                systolicXYValues?.add(Entry(index.toFloat(), bpResponse.avg_systolic.toFloat()))
-                diastolicXYValues?.add(Entry(index.toFloat(), bpResponse.avg_diastolic.toFloat()))
-                val date = DateUtils.convertDateTimeToDate(bpResponse.created_at,
+                systolicXYValues?.add(
+                    Entry(
+                        (index + 1).toFloat(),
+                        bpResponse.avg_systolic.toFloat()
+                    )
+                )
+                diastolicXYValues?.add(
+                    Entry(
+                        (index + 1).toFloat(),
+                        bpResponse.avg_diastolic.toFloat()
+                    )
+                )
+                val date = DateUtils.convertDateTimeToDate(
+                    bpResponse.created_at,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy
                 )
-                dateList?.add(Triple(index, date, true))
+                dateList?.add(Triple(index + 1, date, true))
             }
         }
         bgDetails?.data?.let { list ->
@@ -241,21 +261,30 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 bgResponse.glucose_value?.let { glucose_value ->
                     var isfbs = false
                     if (bgResponse.glucose_type == DefinedParams.RBS) {
-                        systolicXYValues?.add(Entry(index.toFloat(), glucose_value.toFloat()))
+                        systolicXYValues?.add(Entry((index + 1).toFloat(), glucose_value.toFloat()))
                     } else {
                         isfbs = true
-                        diastolicXYValues?.add(Entry(index.toFloat(), glucose_value.toFloat()))
+                        diastolicXYValues?.add(
+                            Entry(
+                                (index + 1).toFloat(),
+                                glucose_value.toFloat()
+                            )
+                        )
                     }
-                    val date = DateUtils.convertDateTimeToDate(bgResponse.created_at,
+                    val date = DateUtils.convertDateTimeToDate(
+                        bgResponse.created_at,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy
                     )
-                    dateList?.add(Triple(index, date, isfbs))
+                    dateList?.add(Triple(index + 1, date, isfbs))
                 }
             }
         }
     }
 
-    private fun plotGraph(bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null) {
+    private fun plotGraph(
+        bpDetails: BPLogListResponse? = null,
+        bgDetails: BloodGlucoseListResponse? = null
+    ) {
         var dataSetOneTitle = ""
         var dataSetTwoTitle = ""
         bpDetails?.bp_threshold?.let {

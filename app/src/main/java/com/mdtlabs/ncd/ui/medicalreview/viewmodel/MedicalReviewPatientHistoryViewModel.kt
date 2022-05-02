@@ -54,7 +54,6 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                     patientLabTestHistoryResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientLabTestHistoryResponse.postError()
             }
         }

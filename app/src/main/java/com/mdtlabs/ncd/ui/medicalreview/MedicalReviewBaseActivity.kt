@@ -204,7 +204,6 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         viewModel.getBadgeCount()
-        Timber.i("MedicalReviewBaseActivity - onresume")
     }
 
     private fun showMedicalSummaryFragment() {

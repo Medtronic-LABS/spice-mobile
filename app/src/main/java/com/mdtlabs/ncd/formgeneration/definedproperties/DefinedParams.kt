@@ -269,4 +269,6 @@ object DefinedParams {
     const val Red_Risk_Low = "Low"
     const val Red_Risk_Moderate = "Moderate"
     const val Red_Risk_High = "High"
+
+    const val ShowErrorHide= "errorViewShowHideInvestigation"
 }

@@ -285,7 +285,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
     override fun onResume() {
         super.onResume()
-        Timber.i("PatientInfoFragment - onresume")
     }
 
     fun hideAssessmentCard() {

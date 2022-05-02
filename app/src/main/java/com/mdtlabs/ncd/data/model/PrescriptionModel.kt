@@ -27,4 +27,10 @@ data class PrescriptionModel(
     var isEdit: Boolean = false
     var isEdited: Boolean = false
     var isInstructionUpdated = false
+    var enteredDosageUnitValue: String? = null
+    var dosage_form_name_entered: String? = null
+    var dosage_unit_selected: String? = null
+    var dosage_unit_name_entered: String? = null
+    var dosage_frequency_name_entered: String? = null
+    var dosage_frequency_entered: String? = null
 }

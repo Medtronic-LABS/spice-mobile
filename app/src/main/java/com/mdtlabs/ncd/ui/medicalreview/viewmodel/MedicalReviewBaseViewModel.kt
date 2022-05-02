@@ -121,10 +121,14 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     fun createContinuousMedicalReview(request: CreateContinuousMedicalRequest) {
         continuousMedicalReviewResponse.postLoading()
         viewModelScope.launch(Dispatchers.IO) {
-            val response = medicalReviewRepo.createContinuousMedicalReview(request)
-            if (response.isSuccessful) {
-                continuousMedicalReviewResponse.postSuccess(response.body())
-            } else {
+            try {
+                val response = medicalReviewRepo.createContinuousMedicalReview(request)
+                if (response.isSuccessful) {
+                    continuousMedicalReviewResponse.postSuccess(response.body())
+                } else {
+                    continuousMedicalReviewResponse.postError()
+                }
+            } catch (e: Exception) {
                 continuousMedicalReviewResponse.postError()
             }
         }
@@ -157,7 +161,8 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
                     val dataRequest = Gson().toJson(request)
                     builder.addFormDataPart("data", dataRequest)
                     val requestBody = builder.build()
-                    val token = SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                    val token =
+                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
                             ?: ""
                     val response = medicalReviewRepo.postMedicalReviewSignature(token, requestBody)
                     if (response.isSuccessful) {
@@ -178,7 +183,12 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         viewModelScope.launch(Dispatchers.IO) {
             badgeCountResponse.postLoading()
             try {
-                val response = medicalReviewRepo.getBadgeCount(BadgeModel(patientTrackId, SecuredPreference.getSelectedSiteEntity()?.tenantId))
+                val response = medicalReviewRepo.getBadgeCount(
+                    BadgeModel(
+                        patientTrackId,
+                        SecuredPreference.getSelectedSiteEntity()?.tenantId
+                    )
+                )
                 if (response.isSuccessful) {
                     response.body().let { list ->
                         badgeCountResponse.postSuccess(list)

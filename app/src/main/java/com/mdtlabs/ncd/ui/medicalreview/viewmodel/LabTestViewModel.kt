@@ -118,7 +118,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     labTestListResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 labTestListResponse.postError()
             }
         }
@@ -143,7 +142,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     referLabTestResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
             } catch (e: Exception) {
-                e.printStackTrace()
                 referLabTestResponse.postError()
             }
         }
@@ -162,7 +160,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     createResultResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 createResultResponse.postError()
             }
         }
@@ -185,7 +182,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     resultDetailsResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 resultDetailsResponse.postError()
             }
         }
@@ -200,7 +196,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                         labTestUnitList.addAll(it)
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
             }
         }
     }
@@ -219,7 +214,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     removeLabTestResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 removeLabTestResponse.postError()
             }
         }
@@ -238,7 +232,6 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 } else
                     reviewResultResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 reviewResultResponse.postError()
             }
         }
