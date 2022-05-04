@@ -20,8 +20,8 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--keepclassmembers class com.mdtlabs.ncd.data.** {*;}
--keepclassmembers class com.mdtlabs.ncd.formgeneration.** {*;}
+-keepclassmembers class com.medtroniclabs.spice.data.** {*;}
+-keepclassmembers class com.medtroniclabs.spice.formgeneration.** {*;}
 
 -keepattributes InnerClasses -keep class **.R -keep class **.R$* { <fields>; }
 
@@ -68,4 +68,4 @@
 -keep public class com.robertlevonyan.views.** { public *;}
 -keep public class com.robertlevonyan.chip.** { public *;}
 
--keepclassmembers class com.mdtlabs.ncd.db.tables.** {*;}
+-keepclassmembers class com.medtroniclabs.spice.db.tables.** {*;}

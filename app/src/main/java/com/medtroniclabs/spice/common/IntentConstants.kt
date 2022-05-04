@@ -1,0 +1,31 @@
+package com.medtroniclabs.spice.common
+
+import android.provider.ContactsContract
+
+object IntentConstants {
+    const val IntentSiteList = "site_list"
+    const val IntentSelectedSite = "selected_site"
+    const val IntentEnrollment = "enrollment_workflow"
+    const val isFromDirectEnrollment = "isFromDirectEnrollment"
+    const val IntentSiteChangeValue = "siteChangeValue"
+    const val IntentStatsFromSummary = "statsFromSummary"
+    const val IntentPatientID = "selectedPatientID"
+    const val IntentVisitId = "patientVisitId"
+    const val IntentPatientInitial = "intentPatientInitial"
+    const val INTENT_SPINNER_ITEMS = "intent_spinner_items"
+    const val INTENT_SPINNER_SELECTED_ITEM = "intent_spinner_selected_item"
+    const val INTENT_ID = "intent_id"
+    const val INTENT_SPINNER_LABEL = "intent_spinner_label"
+    const val ACTION_SESSION_EXPIRED = "${ContactsContract.Directory.PACKAGE_NAME}.action.NCD_SESSION_EXPIRED"
+    const val NCD_SESSION = "ncd_session"
+    const val INTENT_FORM_ID = "intent_form_id"
+    const val IntentPatientDetails = "selectedPatientDetails"
+    const val ShowContinuousMedicalReview = "showContinuousMedicalReview"
+    const val IntentCvdRiskScore = "cvdRiskScore"
+    const val IntentLastReviewDate = "lastReviewDate"
+    const val isFromCMR = "is_from_cmr"
+    const val homeMenuID = "HomeMenuIDValues"
+    const val isFromSummaryPage = "is_from_summary_page"
+    const val graphDetails = "history_graph_details"
+    const val isMedicalReviewSummary = "is_medical_review_summary"
+}

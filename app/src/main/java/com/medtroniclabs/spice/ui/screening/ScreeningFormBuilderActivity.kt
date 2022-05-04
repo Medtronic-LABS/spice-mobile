@@ -1,0 +1,408 @@
+package com.medtroniclabs.spice.ui.screening
+
+import android.Manifest
+import android.app.Activity
+import android.content.*
+import android.content.pm.PackageManager
+import android.location.Location
+import android.net.Uri
+import android.os.Bundle
+import android.os.IBinder
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.core.app.ActivityCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.google.android.material.snackbar.Snackbar
+import com.medtroniclabs.spice.BuildConfig
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.custom.GeneralInfoDialog
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.screening.SiteDetails
+import com.medtroniclabs.spice.databinding.ActivityScreeningFormBuilderBinding
+import com.medtroniclabs.spice.formgeneration.FormGenerator
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBMI
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculatePHQScore
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.processLastMealTime
+import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
+import com.medtroniclabs.spice.location.ForegroundOnlyLocationService
+import com.medtroniclabs.spice.location.LocationConstant
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.FormResultGenerator
+import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewModel
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
+
+    private lateinit var binding: ActivityScreeningFormBuilderBinding
+
+    private val viewModel: ScreeningFormBuilderViewModel by viewModels()
+
+    private lateinit var formGenerator: FormGenerator
+
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data: Intent? = result.data
+                data?.let { resultIntent ->
+                    formGenerator.onSpinnerActivityResult(resultIntent)
+                }
+            }
+        }
+
+    // Provides location updates for while-in-use feature.
+    private var foregroundOnlyLocationService: ForegroundOnlyLocationService? = null
+
+
+    // Listens for location broadcasts from ForegroundOnlyLocationService.
+    private lateinit var foregroundOnlyBroadcastReceiver: ForegroundOnlyBroadcastReceiver
+
+    // Monitors connection to the while-in-use service.
+    private val foregroundOnlyServiceConnection = object : ServiceConnection {
+
+        override fun onServiceConnected(name: ComponentName, service: IBinder) {
+            val binder = service as ForegroundOnlyLocationService.LocalBinder
+            foregroundOnlyLocationService = binder.service
+            viewModel.foregroundOnlyLocationServiceBound = true
+            checkPermissionAndRequestLocationUpdate()
+        }
+
+        override fun onServiceDisconnected(name: ComponentName) {
+            foregroundOnlyLocationService = null
+            viewModel.foregroundOnlyLocationServiceBound = false
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityScreeningFormBuilderBinding.inflate(layoutInflater)
+        setMainContentView(
+            binding.root,
+            true,
+            getString(R.string.screening),
+            isHomeVisible = true,
+            callbackHome = {
+                onHomeIconClicked()
+            }
+        )
+        initializeFormGenerator()
+        initializeBroadcastReceiver()
+        checkPermissionAndRequestLocationUpdate()
+    }
+
+    private fun initializeFormGenerator() {
+        formGenerator =
+            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
+        viewModel.fetchWorkFlow(DefinedParams.Screening)
+        viewModel.getRiskEntityList()
+        attachObservers()
+    }
+
+    private var screeningJSON: List<FormLayout>? = null
+
+    private fun attachObservers() {
+        viewModel.formResponseLiveData.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val formList = resourceState.data?.formLayout
+                    formList?.let {
+                        screeningJSON = formList
+                        formGenerator.populateViews(it)
+                    }
+                }
+            }
+        }
+
+        viewModel.screeningSaveResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val intent = Intent(this, ScreeningSummaryActivity::class.java)
+                    intent.putExtra(DefinedParams.ScreeningEntityId, viewModel.screeningEntityRowId)
+                    startActivity(intent)
+                }
+            }
+        }
+        viewModel.mentalHealthQuestions.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    formGenerator.loadMentalHealthQuestions(resourceState.data)
+                }
+            }
+        }
+
+    }
+
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
+        showLoading()
+        foregroundOnlyLocationService?.getUserLocation()?.let { location ->
+            resultHashMap[DefinedParams.Latitude] = location.latitude.toString()
+            resultHashMap[DefinedParams.Longitude] = location.longitude.toString()
+        } ?: kotlin.run {
+            resultHashMap[DefinedParams.Latitude] = 0.0.toString()
+            resultHashMap[DefinedParams.Longitude] = 0.0.toString()
+        }
+        foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
+        processValuesAndProceed(resultHashMap)
+        hideLoading()
+    }
+
+    private fun processValuesAndProceed(resultHashMap: HashMap<String, Any>) {
+        val map = HashMap<String, Any>()
+        map.putAll(resultHashMap)
+        processLastMealTime(map)
+        calculateBloodGlucose(map, formGenerator)
+        calculateBMI(map)
+        calculateAverageBloodPressure(this, map)
+        formGenerator.setPhQ4Score(calculatePHQScore(map))
+        calculateFurtherAssessment(map)
+        calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
+        SecuredPreference.putScreeningEntry(map)
+        SecuredPreference.getChosenSiteEntity()?.apply {
+            viewModel.siteDetail = SiteDetails(
+                category,
+                category_type,
+                site_name,
+                site_id,
+                category_display_type
+            )
+        }
+        var isReferred = false
+        if (map.containsKey(DefinedParams.ReferAssessment)) {
+            val referralString = map[DefinedParams.ReferAssessment] as String
+            referralString.let {
+                isReferred = it.equals(DefinedParams.Yes, ignoreCase = true)
+            }
+        }
+
+        SecuredPreference.getString(SecuredPreference.EnvironmentKey.DEVICE_ID.name)?.let {
+            map[DefinedParams.Device_Info_Id] = it
+        }
+
+        val result = screeningJSON?.let { FormResultGenerator().groupValues(context = this, serverData = it, map) }
+        result?.let { res->
+            res.first?.let {
+                viewModel.getSavedSiteDetail()?.let { siteDetail ->
+                    viewModel.savePatientScreeningInformation(
+                        it,
+                        siteDetail,
+                        isReferred = isReferred
+                    )
+                }
+            }
+        }
+    }
+
+
+    override fun fieldAction(id: String, value: Any) {
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val serviceIntent = Intent(this, ForegroundOnlyLocationService::class.java)
+        bindService(serviceIntent, foregroundOnlyServiceConnection, Context.BIND_AUTO_CREATE)
+    }
+
+    private fun initializeBroadcastReceiver() {
+        foregroundOnlyBroadcastReceiver = ForegroundOnlyBroadcastReceiver()
+    }
+
+    private fun foregroundPermissionApproved(): Boolean {
+        return PackageManager.PERMISSION_GRANTED == ActivityCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+    }
+
+    /**
+     * Receiver for location broadcasts from [ForegroundOnlyLocationService].
+     */
+    private inner class ForegroundOnlyBroadcastReceiver : BroadcastReceiver() {
+
+        override fun onReceive(context: Context, intent: Intent) {
+            val location = intent.getParcelableExtra<Location>(
+                ForegroundOnlyLocationService.EXTRA_LOCATION
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+            foregroundOnlyBroadcastReceiver,
+            IntentFilter(
+                ForegroundOnlyLocationService.ACTION_FOREGROUND_ONLY_LOCATION_BROADCAST
+            )
+        )
+    }
+
+    override fun onPause() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(
+            foregroundOnlyBroadcastReceiver
+        )
+        super.onPause()
+    }
+
+    override fun onStop() {
+        if (viewModel.foregroundOnlyLocationServiceBound) {
+            unbindService(foregroundOnlyServiceConnection)
+            viewModel.foregroundOnlyLocationServiceBound = false
+        }
+        super.onStop()
+    }
+
+    private fun checkPermissionAndRequestLocationUpdate() {
+        if (foregroundPermissionApproved()) {
+            foregroundOnlyLocationService?.subscribeToLocationUpdates()
+        } else {
+            requestForegroundPermissions()
+        }
+    }
+
+    private fun requestForegroundPermissions() {
+        val provideRationale = foregroundPermissionApproved()
+        // If the user denied a previous request, but didn't check "Don't ask again", provide
+        // additional rationale.
+        if (provideRationale) {
+            Snackbar.make(
+                binding.root,
+                R.string.permission_rationale,
+                Snackbar.LENGTH_LONG
+            )
+                .setAction(R.string.ok) {
+                    // Request permission
+                    ActivityCompat.requestPermissions(
+                        this@ScreeningFormBuilderActivity,
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                        LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE
+                    )
+                }
+                .show()
+        } else {
+            ActivityCompat.requestPermissions(
+                this@ScreeningFormBuilderActivity,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        when (requestCode) {
+            LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE -> when {
+                grantResults.isEmpty() -> {
+
+                }
+                grantResults[0] == PackageManager.PERMISSION_GRANTED ->
+                    // Permission was granted.
+                    foregroundOnlyLocationService?.subscribeToLocationUpdates()
+                else -> {
+                    Snackbar.make(
+                        binding.root,
+                        R.string.permission_denied_explanation,
+                        Snackbar.LENGTH_LONG
+                    )
+                        .setAction(R.string.settings) {
+                            // Build intent that displays the App settings screen.
+                            val intent = Intent()
+                            intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                            val uri = Uri.fromParts(
+                                "package",
+                                BuildConfig.APPLICATION_ID,
+                                null
+                            )
+                            intent.data = uri
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            startActivity(intent)
+                        }
+                        .show()
+                }
+            }
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onDestroy() {
+        foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
+        super.onDestroy()
+    }
+
+    override fun onBPInstructionClicked(informationList: ArrayList<String>) {
+        GeneralInfoDialog.newInstance(
+            getString(R.string.bp_check_instructions_line_breaking),
+            getString(R.string.bp_measure),
+            informationList
+        ).show(supportFragmentManager, GeneralInfoDialog.TAG)
+    }
+
+    override fun onRenderingComplete() {
+
+    }
+
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+        if(localDataCache is String)
+        {
+            when(localDataCache) {
+                DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
+                    viewModel.fetchMentalHealthQuestions(id, localDataCache)
+                }
+                DefinedParams.Fetch_MH_Questions -> {
+                    formGenerator.fetchMHQuestions(viewModel.mentalHealthQuestions.value?.data)
+                }
+            }
+        }
+    }
+
+    override fun onFormError() {
+
+    }
+
+    private fun calculateFurtherAssessment(map: HashMap<String, Any>) {
+        if (checkAssessmentCondition(
+                formGenerator.getSystolicAverage(),
+                formGenerator.getDiastolicAverage(),
+                formGenerator.getPhQ4Score(),
+                formGenerator.getFbsBloodGlucose(),
+                formGenerator.getRbsBloodGlucose()
+            )
+        ) {
+            map[DefinedParams.ReferAssessment] = DefinedParams.Yes
+        } else {
+            map[DefinedParams.ReferAssessment] = DefinedParams.No
+        }
+    }
+}

@@ -1,0 +1,189 @@
+package com.medtroniclabs.spice.ui.medicalreview.pharamcist
+
+import android.os.Bundle
+import android.view.*
+import android.widget.AdapterView
+import android.widget.Toast
+import androidx.core.widget.addTextChangedListener
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.CustomSpinnerAdapter
+import com.medtroniclabs.spice.common.MedicalReviewConstant
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.FillPrescriptionListResponse
+import com.medtroniclabs.spice.databinding.DialogueQuantityDifferenceLayoutBinding
+import com.medtroniclabs.spice.databinding.LayoutQuantityDifferenceBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
+
+class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
+
+    private lateinit var binding: DialogueQuantityDifferenceLayoutBinding
+    private val viewModel: PrescriptionRefillViewModel by activityViewModels()
+
+    companion object {
+        const val TAG = "QuantityDifferenceDialogue"
+        fun newInstance(): QuantityDifferenceDialogue {
+            return QuantityDifferenceDialogue()
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = DialogueQuantityDifferenceLayoutBinding.inflate(inflater, container, false)
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+        return binding.root
+    }
+
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initView()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun initView() {
+        binding.btnClose.setOnClickListener(this)
+        binding.btnDone.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        viewModel.getShortageReasonList()
+        attachObserver()
+    }
+
+    private fun loadMedicationDifferenceDate() {
+        binding.rvDifferenceList.removeAllViews()
+        val list = viewModel.patientRefillMedicationList.value?.data?.filter { it.remaining_prescription_days != it.prescription_filled_days }
+        list?.forEach { model ->
+            val lifeStyleBinding = LayoutQuantityDifferenceBinding.inflate(layoutInflater)
+            lifeStyleBinding.tvMedicationName.text = model.medication_name
+            lifeStyleBinding.tvPrescribedDays.text = "${model.remaining_prescription_days}"
+            lifeStyleBinding.tvfilledDays.text = "${model.prescription_filled_days ?: 0}"
+            val adapter = CustomSpinnerAdapter(requireContext())
+            adapter.setData(getDropDownList())
+            lifeStyleBinding.etReasonSpinner.adapter = adapter
+            lifeStyleBinding.etReasonSpinner.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
+                        model.reason = adapter.getItem(p2)
+                        loadOtherBasedOnReason(lifeStyleBinding, model)
+                    }
+
+                    override fun onNothingSelected(p0: AdapterView<*>?) {
+
+                    }
+                }
+            binding.rvDifferenceList.addView(lifeStyleBinding.root)
+        }
+    }
+
+    private fun attachObserver() {
+        viewModel.shortageReasonList.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+
+                }
+                ResourceState.SUCCESS -> {
+                    loadMedicationDifferenceDate()
+                }
+                ResourceState.ERROR -> {
+                    loadMedicationDifferenceDate()
+                }
+            }
+        }
+    }
+
+    private fun loadOtherBasedOnReason(
+        lifeStyleBinding: LayoutQuantityDifferenceBinding,
+        model: FillPrescriptionListResponse
+    ) {
+        if (model.reason.isNullOrEmpty() || (!model.reason.equals(MedicalReviewConstant.Other_Reason))) {
+            lifeStyleBinding.clOtherHolder.visibility = View.GONE
+            lifeStyleBinding.etOther.setText("")
+        } else {
+            lifeStyleBinding.clOtherHolder.visibility = View.VISIBLE
+        }
+        lifeStyleBinding.etOther.addTextChangedListener {
+            if (it.isNullOrEmpty()) {
+                model.other_reason_detail = null
+            } else {
+                model.other_reason_detail = it.toString()
+            }
+        }
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnClose -> {
+                dialog?.dismiss()
+            }
+            R.id.btnDone -> {
+                dialog?.dismiss()
+                val filterList =
+                    viewModel.patientRefillMedicationList.value?.data?.filter { (it.instruction_updated || (it.prescription_filled_days != null && it.prescription_filled_days != 0)) }
+                if (filterList != null && filterList.isNotEmpty()) {
+                    viewModel.patient_visit_id?.let { patient_visit_id ->
+                        viewModel.patient_track_id?.let { patientId ->
+                            SecuredPreference.getSelectedSiteEntity()?.let {
+                                viewModel.fillPrescriptionUpdate(
+                                    patientId,
+                                    it.tenantId,
+                                    patient_visit_id,
+                                    viewModel.getFillPrescriptionList()
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.fill_prescription),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            R.id.btnCancel -> {
+                dialog?.dismiss()
+            }
+        }
+    }
+
+    private fun getDropDownList(): ArrayList<Map<String, Any>> {
+        val dropDownList = ArrayList<Map<String, Any>>()
+        viewModel.shortageReasonList.value?.data?.forEach {
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to it.reason,
+                    DefinedParams.ID to it._id
+                )
+            )
+        }
+
+        /*dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.Stock_Shortage,
+                DefinedParams.ID to MedicalReviewConstant.Stock_Shortage
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.Other_Reason,
+                DefinedParams.ID to MedicalReviewConstant.Other_Reason
+            )
+        )*/
+        return dropDownList
+    }
+
+}

@@ -1,0 +1,2589 @@
+package com.medtroniclabs.spice.formgeneration
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Point
+import android.text.*
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewParent
+import android.widget.*
+import androidx.activity.result.ActivityResultLauncher
+import androidx.appcompat.widget.AppCompatButton
+import androidx.appcompat.widget.AppCompatEditText
+import androidx.appcompat.widget.AppCompatSpinner
+import androidx.appcompat.widget.AppCompatTextView
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.children
+import androidx.core.view.forEach
+import androidx.core.widget.NestedScrollView
+import androidx.core.widget.addTextChangedListener
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.chip.ChipGroup
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.dp
+import com.medtroniclabs.spice.appextensions.hideKeyboard
+import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.textSizeSsp
+import com.medtroniclabs.spice.common.*
+import com.medtroniclabs.spice.common.IntentConstants.INTENT_ID
+import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_ITEMS
+import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_LABEL
+import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
+import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
+import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
+import com.medtroniclabs.spice.data.model.PatientDetailsModel
+import com.medtroniclabs.spice.data.ui.BPModel
+import com.medtroniclabs.spice.data.ui.MentalHealthOption
+import com.medtroniclabs.spice.databinding.*
+import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.GONE
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.INVISIBLE
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP14
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP16
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.VISIBLE
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BUTTON
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_CARD_FAMILY
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_CHEKBOX
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_DATEPICKER
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_EDITTEXT
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_RADIOGROUP
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_SPINNER
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TAG
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TEXTLABEL
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.SpinnerSelectionActivity
+import com.medtroniclabs.spice.formgeneration.formsupport.adapter.BPResultAdapter
+import com.medtroniclabs.spice.formgeneration.formsupport.adapter.MentalHealthAdapter
+import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
+import com.medtroniclabs.spice.formgeneration.model.ConditionalModel
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.ConditionModelConfig
+import com.medtroniclabs.spice.ui.landing.LandingActivity
+import com.robertlevonyan.views.chip.Chip
+import com.robertlevonyan.views.chip.OnCloseClickListener
+import timber.log.Timber
+import java.text.DecimalFormat
+import java.util.*
+import kotlin.collections.ArrayList
+import kotlin.collections.HashMap
+import kotlin.math.roundToInt
+
+
+class FormGenerator(
+    var context: Context,
+    private val parentLayout: LinearLayout,
+    private val resultLauncher: ActivityResultLauncher<Intent>,
+    private val listener: FormEventListener,
+    var scrollView: NestedScrollView? = null,
+) : ContextWrapper(context) {
+
+    private val rootSuffix = "rootView"
+
+    private val errorSuffix = "errorMessageView"
+
+    private val titleSuffix = "titleTextView"
+    private val actionSuffix = "actionView"
+
+    private val innerRootSuffix = "innerRootView"
+
+    private val innerEntrySuffix = "innerEntryView"
+
+    private val diastolicSuffix = "DiastolicSuffix"
+    private val systolicSuffix = "SystolicSuffix"
+    private val pulseSuffix = "PulseSuffix"
+
+
+    private val resultHashMap = HashMap<String, Any>()
+
+    private var serverData: List<FormLayout>? = null
+    private var mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+    private var systolicAverageSummary: Int? = null
+    private var diastolicAverageSummary: Int? = null
+    private var phQ4Score: Int? = null
+    private var fbsBloodGlucose: Double? = null
+    private var rbsBloodGlucose: Double? = null
+    private var focusNeeded: View? = null
+    private var mentalHealthQuestions: ArrayList<MentalHealthOption>? = null
+
+    private var selectedIndex: Int? = null
+
+    fun populateViews(
+        serverData: List<FormLayout>,
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+    ) {
+        this.serverData = serverData
+        this.mentalHealthEditList = mentalHealthEditList?.let {
+            ArrayList(mentalHealthEditList)
+        }
+        parentLayout.removeAllViews()
+        serverData.forEach { serverViewModel ->
+            when (serverViewModel.viewType) {
+                VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
+                VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
+                VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
+                VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
+                VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
+                VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
+                VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
+                VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
+                VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
+                VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
+                VIEW_TYPE_TIME -> createTimeView(serverViewModel)
+                VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
+                VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+            }
+        }
+    }
+
+
+    fun initialPopulateView(serverData: List<FormLayout>) {
+        this.serverData = serverData
+        parentLayout.removeAllViews()
+        serverData.forEachIndexed { index, serverViewModel ->
+            when (serverViewModel.viewType) {
+                VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
+                else -> {
+                    if (serverViewModel.isNeedAction && serverViewModel.viewType == VIEW_TYPE_FORM_EDITTEXT) {
+                        createEditText(serverViewModel)
+                        selectedIndex = index
+                        return
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadOtherData() {
+        if (selectedIndex != null) {
+            serverData?.forEachIndexed { index, serverViewModel ->
+                if (index > selectedIndex!!) {
+                    when (serverViewModel.viewType) {
+                        VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
+                        VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
+                        VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
+                        VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
+                        VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
+                        VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
+                        VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
+                        VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
+                        VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
+                        VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
+                        VIEW_TYPE_TIME -> createTimeView(serverViewModel)
+                        VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
+                        VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+                    }
+                }
+            }
+        }
+    }
+
+
+    fun resetOtherView() {
+        if (selectedIndex != null) {
+            serverData?.forEachIndexed { index, formLayout ->
+                if (index > selectedIndex!!) {
+                    if (formLayout.family != null) {
+                        getFamilyView(formLayout.family)?.removeView(getViewByTag(formLayout.id + rootSuffix))
+                    } else {
+                        parentLayout.removeView(getViewByTag(formLayout.id + rootSuffix))
+                    }
+                } else if (formLayout.isNeedAction) {
+                    getViewByTag(formLayout.id + errorSuffix)?.let {
+                        (it as TextView).apply {
+                            text = ""
+                            visibility = View.GONE
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    private fun createMentalHealthView(serverViewModel: FormLayout) {
+        val binding = MentalHealthLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.rvMentalHealth.tag = id
+            binding.rvMentalHealth.layoutManager = LinearLayoutManager(context)
+            optionsList?.let {
+                binding.rvMentalHealth.adapter = it.let {
+                    MentalHealthAdapter(
+                        getUIModel(it),
+                        id,
+                        editList = mentalHealthEditList
+                    ) { question, questionId, option, id, answerId, displayOrder ->
+                        processMentalHealthResult(id, question, questionId, option, answerId, displayOrder)
+                    }
+                }
+            }
+
+            localDataCache?.let {
+                listener.loadLocalCache(id, it)
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun processMentalHealthResult(
+        id: String,
+        question: String,
+        questionId: String,
+        option: String,
+        answerId: String,
+        displayOrder: String
+    ) {
+        if (resultHashMap.containsKey(id)) {
+            val resultMap = resultHashMap[id] as HashMap<String, Any>
+            if (resultMap.containsKey(question)) {
+                val subMap = resultMap[question] as HashMap<String, Any>
+                subMap[DefinedParams.NAME] = option
+                subMap[DefinedParams.Question_Id] = questionId
+                subMap[DefinedParams.Answer_Id] = answerId
+                subMap[DefinedParams.Display_Order] = displayOrder
+                resultMap[question] = subMap
+            } else {
+                val subMap = HashMap<String, String>()
+                subMap[DefinedParams.NAME] = option
+                subMap[DefinedParams.Question_Id] = questionId
+                subMap[DefinedParams.Answer_Id] = answerId
+                subMap[DefinedParams.Display_Order] = displayOrder
+                resultMap[question] = subMap
+            }
+        } else {
+            val map = HashMap<String, Map<String, String>>()
+            val subMap = HashMap<String, String>()
+            subMap[DefinedParams.NAME] = option
+            subMap[DefinedParams.Question_Id] = questionId
+            subMap[DefinedParams.Answer_Id] = answerId
+            subMap[DefinedParams.Display_Order] = displayOrder
+            map[question] = subMap
+            resultHashMap[id] = map
+        }
+    }
+
+    private fun getUIModel(optionList: ArrayList<Map<String, Any>>): ArrayList<MentalHealthOption> {
+        val optionListUI = ArrayList<MentalHealthOption>()
+        optionList.forEach {
+            optionListUI.add(MentalHealthOption(map = it))
+        }
+        return optionListUI
+    }
+
+    private fun createTimeView(serverViewModel: FormLayout) {
+        val binding = TimeViewLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.tvTitle.tag = id + titleSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.etHour.tag = id
+            binding.etMinute.tag = binding.etMinute.id
+            binding.amBtn.tag = binding.amBtn.id
+            binding.pmBtn.tag = binding.pmBtn.id
+            binding.timeRadioGroup.tag = binding.timeRadioGroup.id
+            binding.radioGrpDate.tag = binding.radioGrpDate.id
+            binding.rbToday.tag = binding.rbToday.id
+            binding.rbYesterday.tag = binding.rbYesterday.id
+
+            if (title.isNotEmpty()) {
+                binding.tvTitle.text = title
+            }
+            if (isMandatory) {
+                binding.tvTitle.markMandatory()
+            }
+            binding.etHour.addTextChangedListener {
+                storeTimeValue(DefinedParams.Hour, it?.toString(), id)
+            }
+
+            binding.etMinute.addTextChangedListener {
+                storeTimeValue(DefinedParams.Minute, it?.toString(), id)
+            }
+
+            binding.radioGrpDate.setOnCheckedChangeListener { radioGroup, checkedId ->
+                if (checkedId <= 0) {
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        null,
+                        serverViewModel.id
+                    )
+                    changeRadioButtonStyle(binding.rbToday, false)
+                    changeRadioButtonStyle(binding.rbYesterday, false)
+                } else {
+                    storeTimeValue(
+                        DefinedParams.Last_Meal_Date,
+                        if (checkedId == binding.rbToday.id) DefinedParams.Today else DefinedParams.Yesterday,
+                        serverViewModel.id
+                    )
+                    changeRadioButtonStyle(binding.rbToday, checkedId == binding.rbToday.id)
+                    changeRadioButtonStyle(binding.rbYesterday, checkedId == binding.rbYesterday.id)
+                }
+            }
+
+            binding.timeRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
+
+                if (checkedId <= 0) {
+                    storeTimeValue(
+                        DefinedParams.AM_PM,
+                        null,
+                        serverViewModel.id
+                    )
+                    changeRadioButtonStyle(binding.amBtn, false)
+                    changeRadioButtonStyle(binding.pmBtn, false)
+                } else {
+                    storeTimeValue(
+                        DefinedParams.AM_PM,
+                        if (checkedId == binding.amBtn.id) DefinedParams.AM else DefinedParams.PM,
+                        serverViewModel.id
+                    )
+                    changeRadioButtonStyle(binding.amBtn, checkedId == binding.amBtn.id)
+                    changeRadioButtonStyle(binding.pmBtn, checkedId == binding.pmBtn.id)
+                }
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root, true)
+            setViewEnableDisable(isEnabled, binding.root, true)
+        }
+    }
+
+    private fun storeTimeValue(key: String, value: String?, id: String) {
+        if (resultHashMap.containsKey(id)) {
+            if (!value.isNullOrEmpty()) {
+                (resultHashMap[id] as HashMap<String, String>)[key] = value
+            } else {
+                (resultHashMap[id] as HashMap<String, String>).remove(key)
+            }
+        } else {
+            if (!value.isNullOrEmpty()) {
+                val map = HashMap<String, String>()
+                map[key] = value
+                resultHashMap[id] = map
+            }
+        }
+    }
+
+    private fun createBPView(serverViewModel: FormLayout) {
+        val binding = BpReadingLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvInstructionBloodPressure.tag = id + titleSuffix
+            "${0}-${diastolicSuffix}".also { binding.etDiastolicOne.tag = it }
+            "${0}-${systolicSuffix}".also { binding.etSystolicOne.tag = it }
+            "${0}-${pulseSuffix}".also { binding.etPulseOne.tag = it }
+            "${1}-${diastolicSuffix}".also { binding.etDiastolicTwo.tag = it }
+            "${1}-${systolicSuffix}".also { binding.etSystolicTwo.tag = it }
+            "${1}-${pulseSuffix}".also { binding.etPulseTwo.tag = it }
+            "${2}-${diastolicSuffix}".also { binding.etDiastolicThree.tag = it }
+            "${2}-${systolicSuffix}".also { binding.etSystolicThree.tag = it }
+            "${2}-${pulseSuffix}".also { binding.etPulseThree.tag = it }
+            binding.tvSnoReadingTwo.isEnabled = false
+            binding.etSystolicTwo.isEnabled = false
+            binding.etDiastolicTwo.isEnabled = false
+            binding.etPulseTwo.isEnabled = false
+            binding.separatorRowTwo.isEnabled = false
+            binding.tvSnoReadingThree.isEnabled = false
+            binding.etSystolicThree.isEnabled = false
+            binding.etDiastolicThree.isEnabled = false
+            binding.etPulseThree.isEnabled = false
+            binding.separatorRowThree.isEnabled = false
+            val list = DefinedParams.getEmptyBPReading(totalCount ?: 2)
+            resultHashMap[id] = list
+            binding.instructionsLayout.setOnClickListener {
+                instructions?.let {
+                    listener.onBPInstructionClicked(it)
+                }
+            }
+            if (list.size > 2) {
+                binding.bpReadingThree.visibility = View.VISIBLE
+            } else {
+                binding.bpReadingThree.visibility = View.GONE
+            }
+
+            val inputFilter = arrayListOf<InputFilter>()
+            maxLength?.let {
+                inputFilter.add(InputFilter.LengthFilter(it))
+            }
+            if (inputFilter.isNotEmpty()) {
+                binding.etSystolicOne.filters = inputFilter.toTypedArray()
+                binding.etDiastolicOne.filters = inputFilter.toTypedArray()
+                binding.etPulseOne.filters = inputFilter.toTypedArray()
+                binding.etSystolicTwo.filters = inputFilter.toTypedArray()
+                binding.etDiastolicTwo.filters = inputFilter.toTypedArray()
+                binding.etPulseTwo.filters = inputFilter.toTypedArray()
+                binding.etSystolicThree.filters = inputFilter.toTypedArray()
+                binding.etDiastolicThree.filters = inputFilter.toTypedArray()
+                binding.etPulseThree.filters = inputFilter.toTypedArray()
+            }
+
+            binding.etSystolicOne.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
+            }
+            binding.etDiastolicOne.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
+            }
+            binding.etPulseOne.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
+            }
+
+            binding.etSystolicTwo.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+            }
+            binding.etDiastolicTwo.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+            }
+            binding.etPulseTwo.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+            }
+            binding.etSystolicThree.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+            }
+            binding.etDiastolicThree.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+            }
+            binding.etPulseThree.addTextChangedListener {
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+            }
+
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+           // setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun checkInputsAndEnableNextField(
+        text: CharSequence,
+        binding: BpReadingLayoutBinding,
+        list: ArrayList<BPModel>
+    ) {
+        if (text == getString(R.string.sno_1)) {
+            val systolicReadingOne = binding.etSystolicOne.text?.toString()
+            val diastolicReadingOne = binding.etDiastolicOne.text?.toString()
+            val pulseReadingOne = binding.etPulseOne.text?.toString()
+            if (list.size > 0) {
+                val model = list[0]
+                model.systolic = systolicReadingOne?.toDoubleOrNull()
+                model.diastolic = diastolicReadingOne?.toDoubleOrNull()
+                model.pulse = pulseReadingOne?.toDoubleOrNull()
+            }
+            if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty()) {
+                binding.tvSnoReadingTwo.isEnabled = true
+                binding.etSystolicTwo.isEnabled = true
+                binding.etDiastolicTwo.isEnabled = true
+                binding.etPulseTwo.isEnabled = true
+                binding.separatorRowTwo.isEnabled = true
+            }
+        } else if (text == getString(R.string.sno_2)) {
+            val systolicReading = binding.etSystolicTwo.text?.toString()
+            val diastolicReading = binding.etDiastolicTwo.text?.toString()
+            val pulseReading = binding.etPulseTwo.text?.toString()
+            if (list.size > 1) {
+                val model = list[1]
+                model.systolic = systolicReading?.toDoubleOrNull()
+                model.diastolic = diastolicReading?.toDoubleOrNull()
+                model.pulse = pulseReading?.toDoubleOrNull()
+            }
+            if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty()) {
+                binding.tvSnoReadingThree.isEnabled = true
+                binding.etSystolicThree.isEnabled = true
+                binding.etDiastolicThree.isEnabled = true
+                binding.etPulseThree.isEnabled = true
+                binding.separatorRowThree.isEnabled = true
+            }
+        } else if (text == getString(R.string.sno_3)) {
+            val systolicReading = binding.etSystolicThree.text?.toString()
+            val diastolicReading = binding.etDiastolicThree.text?.toString()
+            val pulseReading = binding.etPulseThree.text?.toString()
+            if (list.size > 2) {
+                val model = list[2]
+                model.systolic = systolicReading?.toDoubleOrNull()
+                model.diastolic = diastolicReading?.toDoubleOrNull()
+                model.pulse = pulseReading?.toDoubleOrNull()
+            }
+        }
+    }
+
+    private fun handleBPValidation(
+        editable: Editable?,
+        map: HashMap<String, Double>,
+        definedParam: String,
+        buttonNextInterval: AppCompatButton
+    ) {
+        if (editable.isNullOrEmpty()) {
+            if (map.containsKey(definedParam)) {
+                map.remove(definedParam)
+            }
+        } else {
+            map[definedParam] = editable.toString().toDouble()
+        }
+
+        buttonNextInterval.isEnabled = map.containsKey(DefinedParams.Systolic) &&
+                map.containsKey(DefinedParams.Diastolic) &&
+                map.containsKey(DefinedParams.Pulse)
+    }
+
+    private fun createTagView(serverViewModel: FormLayout) {
+        val binding = TagviewLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.tvTitle.text = title
+            binding.tvTitle.tag = id + titleSuffix
+            binding.ivAdd.setOnClickListener {
+                val userInput = binding.etUserInput.text
+                if (userInput.isNullOrEmpty()) {
+                    return@setOnClickListener
+                } else {
+                    if (resultHashMap.containsKey(id)) {
+                        val list = resultHashMap[id] as ArrayList<String>
+                        if (!list.contains(userInput.toString())) {
+                            list.add(userInput.toString())
+                            createChipViews(binding.tagViewGroup, id)
+                        }
+                    } else {
+                        val list = ArrayList<String>()
+                        list.add(userInput.toString())
+                        resultHashMap[id] = list
+                        createChipViews(binding.tagViewGroup, id)
+                    }
+                }
+                binding.etUserInput.setText("")
+                context.hideKeyboard(binding.etUserInput)
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            // setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun createChipViews(tagViewGroup: ChipGroup, id: String) {
+        tagViewGroup.removeAllViews()
+        val list = resultHashMap[id] as ArrayList<*>
+        list.forEach { label ->
+            if (label is String) {
+                val chip = Chip(context)
+                chip.setText(label)
+                chip.chipBackgroundColor = ContextCompat.getColor(context, R.color.cobalt_blue)
+                chip.chipTextColor = ContextCompat.getColor(context, R.color.white)
+                chip.closable = true
+                chip.textSizeSsp = SSP16
+                chip.chipCloseColor = ContextCompat.getColor(context, R.color.white)
+                chip.onCloseClickListener = OnCloseClickListener {
+                    if (resultHashMap.containsKey(id)) {
+                        resultHashMap[id] = list.filter { it != label }
+                        createChipViews(tagViewGroup, id)
+                    }
+                }
+                tagViewGroup.addView(chip)
+            }
+        }
+    }
+
+    private fun createFormSubmitButton(serverViewModel: FormLayout) {
+        val binding = ButtonLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.actionButton.tag = id
+            binding.actionButton.text = title
+            binding.actionButton.setOnClickListener {
+                when (action) {
+                    ACTION_FORM_SUBMISSION -> {
+                        if (validateInputs()) {
+                            hideKeyboard(binding.actionButton)
+                            listener.onFormSubmit(resultHashMap, serverData = serverData)
+                        } else {
+                            focusNeeded?.let { focusNeeded ->
+                                scrollView?.let { scrollView ->
+                                    scrollToView(scrollView, focusNeeded)
+                                }
+                            }
+                            listener.onFormError()
+                        }
+                    }
+                }
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+        listener.onRenderingComplete()
+    }
+
+    private fun validateInputs(): Boolean {
+        var isValid = true
+        focusNeeded = null
+        serverData?.forEach { serverViewModel ->
+            serverViewModel.apply {
+                if (isMandatory && !resultHashMap.containsKey(id) && isViewVisible(id) && isViewEnabled(
+                        id
+                    )
+                ) {
+                    isValid = false
+                    requestFocusView(serverViewModel)
+                } else {
+                    when (serverViewModel.viewType) {
+                        VIEW_TYPE_FORM_BP -> {
+                            val list = resultHashMap[id] as ArrayList<BPModel>
+                            val validationBPResultModel =
+                                Validator.checkValidBPInput(context, list, serverViewModel)
+                            if (validationBPResultModel.status) {
+                                calculateBPValues(formLayout = serverViewModel, resultHashMap)
+                                hideValidationField(serverViewModel)
+                            } else {
+                                isValid = false
+                                requestFocusView(serverViewModel, validationBPResultModel.message)
+                            }
+                        }
+                        VIEW_TYPE_TIME -> {
+                            if (isViewEnabled(id)) {
+                                if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
+                                    val map = resultHashMap[id] as HashMap<*, *>
+                                    if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
+                                            DefinedParams.Minute
+                                        ) && map.containsKey(DefinedParams.Hour)
+                                    ) {
+                                        if ((map[DefinedParams.Hour] is String && (map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit) ||
+                                            (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                        ) {
+                                            isValid = false
+                                            requestFocusView(serverViewModel)
+                                        } else {
+                                            if (id == DefinedParams.lastMealTime) {
+                                                CommonUtils.processLastMealTime(resultHashMap, isFromValidation = true)?.let {
+                                                    val firstDate = Date(it)
+                                                    val secondDate = Date(System.currentTimeMillis())
+                                                    when {
+                                                        firstDate.after(secondDate) -> {
+                                                            isValid = false
+                                                            requestFocusView(serverViewModel)
+                                                        }
+                                                        firstDate.before(secondDate) -> {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                        firstDate == secondDate -> {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                    }
+                                                } ?: kotlin.run {
+                                                    hideValidationField(serverViewModel)
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        }
+                                    } else {
+                                        isValid = false
+                                        requestFocusView(serverViewModel)
+                                    }
+                                } else {
+                                    isValid = false
+                                    requestFocusView(serverViewModel)
+                                }
+                            } else {
+                                resetTimeViewResultMap()
+                                hideValidationField(serverViewModel)
+                            }
+                        }
+                        VIEW_TYPE_METAL_HEALTH -> {
+                            if (checkValidMentalHealth(this, id)) {
+                                hideValidationField(serverViewModel)
+                            } else {
+                                isValid = false
+                                requestFocusView(serverViewModel)
+                            }
+                        }
+                        VIEW_TYPE_FORM_AGE -> {
+                            if (resultHashMap.containsKey(id)) {
+                                val map = resultHashMap[id] as Map<String, Any>?
+                                if (map != null && map.containsKey(DefinedParams.Age)) {
+                                    val age = map[DefinedParams.Age] as Double?
+                                    if (age != null && age > DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
+                                        hideValidationField(serverViewModel)
+                                    } else {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel, getString(
+                                                R.string.general_min_max_validation,
+                                                DefinedParams.MinimumAge.toString(),
+                                                DefinedParams.MaximumAge.toString()
+                                            )
+                                        )
+                                    }
+                                } else {
+                                    isValid = false
+                                    requestFocusView(serverViewModel)
+                                }
+                            } else {
+                                isValid = false
+                                requestFocusView(serverViewModel)
+                            }
+                        }
+                        else -> {
+                            serverViewModel.apply {
+                                if (resultHashMap.containsKey(id)) {
+                                    val df = DecimalFormat("###.#")
+                                    val actualValue = resultHashMap[id]
+                                    if (maxValue != null || minValue != null) {
+                                        if (maxValue != null && minValue != null) {
+                                            if (actualValue is String) {
+                                                actualValue.toDoubleOrNull()?.let { value ->
+                                                    if (value < minValue!! || value > maxValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_max_validation,
+                                                                df.format(minValue!!),
+                                                                df.format(maxValue!!)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else if (actualValue is Number) {
+                                                actualValue.toDouble().let { value ->
+                                                    if (value < minValue!! || value > maxValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_max_validation,
+                                                                df.format(minValue!!),
+                                                                df.format(maxValue!!)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        } else if (minValue != null) {
+                                            if (actualValue is String) {
+                                                actualValue.toDoubleOrNull()?.let { value ->
+                                                    if (value < minValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_validation,
+                                                                df.format(minValue!!)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else if (actualValue is Number) {
+                                                actualValue.toDouble().let { value ->
+                                                    if (value < minValue!!) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_min_validation,
+                                                                df.format(minValue!!)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        } else if (maxValue != null) {
+                                            if (actualValue is String) {
+                                                actualValue.toDoubleOrNull()?.let { value ->
+                                                    if (value > maxValue!!.toDouble()) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_max_validation,
+                                                                df.format(maxValue!!)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else if (actualValue is Number) {
+                                                actualValue.toDouble().let { value ->
+                                                    if (value > maxValue!!.toDouble()) {
+                                                        isValid = false
+                                                        requestFocusView(
+                                                            serverViewModel,
+                                                            getString(
+                                                                R.string.general_max_validation,
+                                                                df.format(maxValue!!)
+                                                            )
+                                                        )
+                                                    } else {
+                                                        hideValidationField(serverViewModel)
+                                                    }
+                                                }
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        }
+                                    } else if (contentLength != null) {
+                                        val actualValueString = actualValue.toString()
+                                        if (contentLength == actualValueString.length) {
+                                            hideValidationField(serverViewModel)
+                                        } else {
+                                            isValid = false
+                                            requestFocusView(serverViewModel)
+                                        }
+                                    } else {
+                                        hideValidationField(serverViewModel)
+                                    }
+                                } else {
+                                    hideValidationField(serverViewModel)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return isValid
+    }
+
+    private fun resetTimeViewResultMap() {
+        if (resultHashMap.containsKey(DefinedParams.lastMealTime)) {
+            resultHashMap.remove(DefinedParams.lastMealTime)
+        }
+    }
+
+    private fun requestFocusView(serverViewModel: FormLayout, message: String? = null) {
+        if (focusNeeded == null) {
+            focusNeeded = showValidationMessage(serverViewModel, message)
+        } else {
+            showValidationMessage(serverViewModel, message)
+        }
+    }
+
+    private fun checkValidMentalHealth(formLayout: FormLayout, id: String): Boolean {
+
+        formLayout.optionsList?.forEach { option ->
+            val isMandatory =
+                (option[DefinedParams.isMandatory] as Boolean?) ?: false
+            if (isMandatory) {
+                if (resultHashMap.containsKey(id)) {
+                    val map = resultHashMap[id] as HashMap<String, String>
+                    val question = (option[DefinedParams.NAME] as String?) ?: ""
+                    if (!map.containsKey(question)) {
+                        return false
+                    }
+                } else {
+                    return false
+                }
+            }
+        }
+
+        if (mentalHealthQuestions == null)
+            listener.loadLocalCache(id, localDataCache = DefinedParams.Fetch_MH_Questions)
+
+        mentalHealthQuestions?.forEach { option ->
+            val isMandatory =
+                (option.map[DefinedParams.isMandatory] as Boolean?) ?: false
+            if (isMandatory) {
+                if (resultHashMap.containsKey(id)) {
+                    val map = resultHashMap[id] as HashMap<String, String>
+                    val question = (option.map[DefinedParams.NAME] as String?) ?: ""
+                    if (!map.containsKey(question)) {
+                        return false
+                    }
+                } else {
+                    return false
+                }
+            }
+        }
+
+        return true
+    }
+
+    private fun isViewEnabled(id: String): Boolean {
+        val view = getViewByTag(id)
+        return view != null && view.isEnabled
+    }
+
+    private fun isViewVisible(id: String): Boolean {
+        val view = getViewByTag(id + rootSuffix)
+        return view != null && view.visibility == View.VISIBLE
+    }
+
+    private fun hideValidationField(serverViewModel: FormLayout) {
+        serverViewModel.apply {
+            val view = getViewByTag(serverViewModel.id + errorSuffix)
+            if (view != null && view is TextView && view.visibility == View.VISIBLE) {
+                view.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun showValidationMessage(serverViewModel: FormLayout, message: String? = null): View? {
+        serverViewModel.apply {
+            val view = getViewByTag(serverViewModel.id + errorSuffix)
+            if (view is TextView) {
+                view.visibility = View.VISIBLE
+                if (message != null) {
+                    view.text = message
+                } else {
+                    view.text = if(errorMessage.isNullOrEmpty()) getString(R.string.default_user_input_error) else errorMessage
+                }
+                return getViewByTag(serverViewModel.id + titleSuffix)
+            }
+        }
+        return null
+    }
+
+    private fun createCheckBoxView(serverViewModel: FormLayout) {
+        val binding = CheckboxLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.checkBoxRoot.tag = id
+            binding.tvTitle.tag = id + titleSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvTitle.text = title
+            optionsList?.forEachIndexed { index, map ->
+                val name = map[DefinedParams.NAME]
+                if (name != null && name is String) {
+                    val checkBox = CheckBox(binding.root.context)
+                    val layoutParamsCompat = LinearLayout.LayoutParams(
+                        RadioGroup.LayoutParams.WRAP_CONTENT,
+                        RadioGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    layoutParamsCompat.setMargins(0, 30.dp, 0, 30.dp)
+                    checkBox.layoutParams = layoutParamsCompat
+                    checkBox.text = name
+                    val colorStateList = ColorStateList(
+                        arrayOf(
+                            intArrayOf(-android.R.attr.state_enabled),
+                            intArrayOf(android.R.attr.state_enabled)
+                        ), intArrayOf(
+                            ContextCompat.getColor(context, R.color.purple),  // disabled
+                            ContextCompat.getColor(context, R.color.purple) // enabled
+                        )
+                    )
+                    checkBox.buttonTintList = colorStateList
+                    checkBox.invalidate()
+                    checkBox.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
+                    checkBox.textSizeSsp = SSP14
+                    checkBox.id = index
+                    checkBox.setOnCheckedChangeListener { _, boolean ->
+                        if (boolean) {
+                            if (resultHashMap.containsKey(id)) {
+                                val list = resultHashMap[id] as ArrayList<Map<String, Any>>
+                                val selectedMap =
+                                    list.find { it[DefinedParams.ID] == map[DefinedParams.ID] }
+                                if (selectedMap == null) {
+                                    list.add(map)
+                                }
+                            } else {
+                                val list = ArrayList<Map<String, Any>>()
+                                list.add(map)
+                                resultHashMap[id] = list
+                            }
+                        } else {
+                            if (resultHashMap.containsKey(id)) {
+                                val list = resultHashMap[id] as ArrayList<Map<String, Any>>
+                                val selectedMap =
+                                    list.find { it[DefinedParams.ID] == map[DefinedParams.ID] }
+                                if (selectedMap != null) {
+                                    list.remove(map)
+                                }
+                                if (list.isEmpty()) {
+                                    resultHashMap.remove(id)
+                                }
+                            }
+                        }
+                    }
+                    binding.checkBoxRoot.addView(checkBox)
+                }
+            }
+            orientation?.let {
+                binding.checkBoxRoot.orientation = it
+            }
+
+            if (isMandatory)
+                binding.tvTitle.markMandatory()
+
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    var isDOBNeedToChange: Boolean = true
+    private fun createAgeView(serverViewModel: FormLayout) {
+        val binding = AgeDobLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.etDateOfBirth.tag = id
+            binding.etAgeInYears.inputType = 2
+            binding.etAgeInYears.tag = binding.etAgeInYears.id
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvDateOfBirth.tag = id + titleSuffix
+            binding.etDateOfBirth.setOnClickListener {
+                val yearMonthDate =
+                    DateUtils.getYearMonthAndDate(binding.etDateOfBirth.text.toString())
+                openDatePicker(
+                    serverViewModel,
+                    binding.etDateOfBirth,
+                    binding.etAgeInYears,
+                    yearMonthDate.first,
+                    yearMonthDate.second,
+                    yearMonthDate.third
+                )
+            }
+
+            binding.etAgeInYears.addTextChangedListener { age ->
+                if (isDOBNeedToChange) {
+                    binding.etDateOfBirth.text = ""
+                    removeDOB(id)
+                }
+                isDOBNeedToChange = true
+                if (age.isNullOrEmpty()) {
+                    removeMapValue(id)
+                    setConditionalVisibility(serverViewModel, null)
+                } else {
+                    addOrUpdateAgeValue(id, age.toString())
+                    setConditionalVisibility(serverViewModel, age.toString())
+                }
+            }
+
+            if (isMandatory) {
+                binding.tvAge.markMandatory()
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun createTextLabel(serverViewModel: FormLayout) {
+        val binding = TextLabelLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.tvTitle.tag = id
+            binding.tvTitle.text = title
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun removeMapValue(id: String) {
+        if (resultHashMap.containsKey(id)) {
+            resultHashMap.remove(id)
+        }
+    }
+
+    private fun addOrUpdateAgeValue(id: String, age: String) {
+        if (resultHashMap.containsKey(id)) {
+            val map = resultHashMap[id] as HashMap<String, Any>
+            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
+        } else {
+            val map = HashMap<String, Any>()
+            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
+            resultHashMap[id] = map
+        }
+    }
+
+    private fun addOrUpdateDOB(id: String, dateOfBirth: String) {
+        if (resultHashMap.containsKey(id)) {
+            val map = resultHashMap[id] as HashMap<String, Any>
+            map[DefinedParams.DateOfBirth] = dateOfBirth
+        } else {
+            val map = HashMap<String, Any>()
+            map[DefinedParams.DateOfBirth] = dateOfBirth
+            resultHashMap[id] = map
+        }
+    }
+
+
+    private fun removeDOB(id: String) {
+        if (resultHashMap.containsKey(id)) {
+            val map = resultHashMap[id] as HashMap<String, Any>
+            if (map.containsKey(DefinedParams.DateOfBirth))
+                map.remove(DefinedParams.DateOfBirth)
+        }
+    }
+
+    private fun createCustomSpinner(serverViewModel: FormLayout) {
+        val binding = CustomSpinnerBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.etUserInput.tag = id
+            binding.tvTitle.tag = id + titleSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvTitle.text = title
+            val dropDownList = ArrayList<Map<String, Any>>()
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to DefaultIDLabel,
+                    DefinedParams.ID to "-1"
+                )
+            )
+            if (isMandatory) {
+                binding.tvTitle.markMandatory()
+            }
+            val adapter = CustomSpinnerAdapter(context)
+            optionsList?.let { list ->
+                if (list.isNotEmpty()) {
+                    dropDownList.addAll(list)
+                }
+            }
+            adapter.setData(dropDownList)
+            binding.etUserInput.adapter = adapter
+            binding.etUserInput.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(
+                        adapterView: AdapterView<*>?,
+                        view: View?,
+                        pos: Int,
+                        itemId: Long
+                    ) {
+                        val selectedItem = adapter.getData(position = pos)
+                        selectedItem?.let {
+                            val selectedId = it[DefinedParams.id]
+                            if ((selectedId is String && selectedId == "-1")) {
+                                if (resultHashMap.containsKey(id)) {
+                                    resultHashMap.remove(id)
+                                    if (dependentID != null) {
+                                        resetDependantSpinnerView(dependentID!!)
+                                    }
+                                }
+                            } else {
+                                resultHashMap[id] =
+                                    it[DefinedParams.id] as Any
+                                if (dependentID != null) {
+                                    resetDependantSpinnerView(dependentID!!)
+                                    listener.loadLocalCache(
+                                        dependentID!!,
+                                        dependentID!!,
+                                        it[DefinedParams.id] as String
+                                    )
+                                }
+                            }
+                            if (selectedId is String) {
+                                setConditionalVisibility(serverViewModel, selectedId)
+                            }
+                        }
+                    }
+
+                    override fun onNothingSelected(p0: AdapterView<*>?) {
+                    }
+
+                }
+
+            defaultValue?.let { value ->
+                val selectedMapIndex =
+                    dropDownList.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
+
+                if (selectedMapIndex > 0) {
+                    val selectedMap = dropDownList[selectedMapIndex]
+                    selectedMap.let { _ ->
+                        if (selectedMap.isNotEmpty()) {
+                            binding.etUserInput.setSelection(selectedMapIndex)
+                            resultHashMap[id] = value
+                        }
+                    }
+                }
+            }
+
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+            if (localDataCache != null) {
+                listener.loadLocalCache(id, localDataCache!!)
+            }
+        }
+    }
+
+    private fun createSpinner(serverViewModel: FormLayout) {
+        val binding = SpinnerLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.etUserInput.tag = id
+            binding.tvTitle.tag = id + titleSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvTitle.text = title
+            hint?.let {
+                binding.etUserInput.hint = it
+            }
+            if (isMandatory) {
+                binding.tvTitle.markMandatory()
+            }
+
+            defaultValue?.let { value ->
+                val selectedMap =
+                    optionsList?.filter { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
+                selectedMap?.let { _ ->
+                    if (selectedMap.isNotEmpty()) {
+                        binding.etUserInput.text =
+                            (selectedMap[0][DefinedParams.NAME] as String?) ?: ""
+                        resultHashMap[id] = value
+                    }
+                }
+            }
+
+            binding.etUserInput.setOnClickListener {
+                if (optionsList != null && optionsList!!.isNotEmpty()) {
+                    val intent = Intent(context, SpinnerSelectionActivity::class.java)
+                    intent.putExtra(INTENT_SPINNER_ITEMS, optionsList)
+                    intent.putExtra(INTENT_ID, id)
+                    intent.putExtra(INTENT_SPINNER_LABEL, title)
+                    val selected = resultHashMap[id]
+                    if (selected is String) {
+                        intent.putExtra(INTENT_SPINNER_SELECTED_ITEM, selected)
+                    }
+                    resultLauncher.launch(intent)
+                }
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun createDatePicker(serverViewModel: FormLayout) {
+        val binding = DatepickerLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.etUserInput.tag = id
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvTitle.text = title
+            binding.tvTitle.tag = id + titleSuffix
+            binding.etUserInput.setOnClickListener {
+                openDatePicker(serverViewModel, binding.etUserInput)
+            }
+
+            if (isMandatory) {
+                binding.tvTitle.markMandatory()
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+
+            binding.etUserInput.addTextChangedListener { editable ->
+                if (editable.isNullOrEmpty()) {
+                    resultHashMap.remove(id)
+                    setConditionalVisibility(serverViewModel, null)
+                } else {
+                    resultHashMap[id] = editable.toString()
+                    setConditionalVisibility(serverViewModel, editable.toString())
+                }
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+
+    private fun createRadioGroup(serverViewModel: FormLayout) {
+        val binding = RadioGroupLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.rgGroup.tag = id
+            binding.tvTitle.tag = id + titleSuffix
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvTitle.text = title
+            optionsList?.forEachIndexed { index, map ->
+                val name = map[DefinedParams.NAME]
+                if (name != null && name is String) {
+                    val radioButton = RadioButton(binding.rgGroup.context)
+                    radioButton.id = index
+                    radioButton.tag = map[DefinedParams.id]
+                    radioButton.setPadding(20.dp, 0, 20.dp, 0)
+                    val colorStateList = ColorStateList(
+                        arrayOf(
+                            intArrayOf(-android.R.attr.state_checked),
+                            intArrayOf(android.R.attr.state_checked)
+                        ), intArrayOf(
+                            ContextCompat.getColor(context, R.color.purple),  // disabled
+                            ContextCompat.getColor(context, R.color.purple) // enabled
+                        )
+                    )
+
+                    radioButton.buttonTintList = colorStateList
+                    radioButton.invalidate()
+                    radioButton.textSizeSsp = SSP16
+                    radioButton.text = name
+                    radioButton.layoutParams = RadioGroup.LayoutParams(
+                        RadioGroup.LayoutParams.WRAP_CONTENT,
+                        RadioGroup.LayoutParams.WRAP_CONTENT,
+                        1f
+                    )
+                    radioButton.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
+                    radioButton.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
+                    binding.rgGroup.addView(radioButton)
+                }
+            }
+            orientation?.let {
+                binding.rgGroup.orientation = it
+            } ?: kotlin.run {
+                binding.rgGroup.orientation = LinearLayout.HORIZONTAL
+            }
+
+            if (isMandatory)
+                binding.tvTitle.markMandatory()
+
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+
+            binding.rgGroup.setOnCheckedChangeListener { _, checkedId ->
+                if (checkedId >= 0) {
+                    optionsList?.let {
+                        val map = it[checkedId]
+                        resultHashMap[id] = map[DefinedParams.id] as Any
+                        setConditionalVisibility(
+                            serverViewModel,
+                            it[checkedId][DefinedParams.NAME] as String? ?: ""
+                        )
+                    }
+                }
+                changeRadioGroupTypeFace(checkedId, binding.rgGroup)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun changeRadioGroupTypeFace(radioButtonId: Int, rootView: RadioGroup) {
+
+        rootView.let {
+
+            rootView.children.iterator().forEach {
+                val child = it as RadioButton
+                if (child.id == radioButtonId) {
+                    child.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
+                    child.setTextColor(ContextCompat.getColor(context, R.color.purple))
+                } else {
+                    child.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
+                    child.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
+                }
+            }
+        }
+    }
+
+    private fun createEditText(serverViewModel: FormLayout) {
+        val binding = EdittextLayoutBinding.inflate(LayoutInflater.from(context))
+
+        serverViewModel.apply {
+            binding.root.tag = id + rootSuffix
+            binding.tvTitle.tag = id + titleSuffix
+            binding.etUserInput.tag = id
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.ivConfirm.tag = id + actionSuffix
+            binding.ivConfirm.visibility = View.GONE
+            binding.tvNationalIdAction.visibility = View.GONE
+
+            if (serverViewModel.id == DefinedParams.Phone_Number) {
+                val countryCode = SecuredPreference.getString(
+                    SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
+                    null
+                )
+                countryCode?.let {
+                    binding.llCountryCode.visibility = View.VISIBLE
+                    val text = "+${it}"
+                    binding.tvCountryCode.text = text
+                }
+            }
+
+            if (isNeedAction) {
+                when (id) {
+                    DefinedParams.National_Id -> {
+                        binding.tvNationalIdAction.visibility = View.VISIBLE
+                        val clickableSpan = object : ClickableSpan() {
+                            override fun onClick(mView: View) {
+                                generateNationalId()
+                            }
+
+                            override fun updateDrawState(ds: TextPaint) {
+                                super.updateDrawState(ds)
+                                ds.isUnderlineText = false
+                            }
+                        }
+                        binding.tvNationalIdAction.text = getSpannableString(clickableSpan)
+                        binding.tvNationalIdAction.movementMethod = LinkMovementMethod.getInstance()
+                    }
+                    else -> {
+                        binding.ivConfirm.visibility = View.VISIBLE
+                        binding.ivConfirm.setOnClickListener { _ ->
+                            binding.etUserInput.text?.toString()?.let {
+                                if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
+                                    binding.ivConfirm.isEnabled = false
+                                    listener.fieldAction(id, it)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (title.isNotEmpty()) {
+                binding.tvTitle.text = title
+            }
+
+            maxLines?.let { binding.etUserInput.setLines(it) }
+                ?: binding.etUserInput.setSingleLine()
+
+            if (isMandatory) {
+                binding.tvTitle.markMandatory()
+            }
+
+            defaultValue?.let {
+                binding.etUserInput.setText(it)
+                resultHashMap[id] = it
+            }
+
+            hint?.let {
+                binding.etUserInput.hint = it
+            }
+
+            isEnabled?.let {
+                binding.etUserInput.isEnabled = it
+            }
+
+            val inputFilter = arrayListOf<InputFilter>()
+            maxLength?.let {
+                inputFilter.add(InputFilter.LengthFilter(it))
+            }
+
+            contentLength?.let {
+                inputFilter.add(InputFilter.LengthFilter(it))
+            }
+
+            if (inputFilter.isNotEmpty()) {
+                try {
+                    binding.etUserInput.filters = inputFilter.toTypedArray()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+
+            inputType?.let {
+                when (it) {
+                    InputType.TYPE_CLASS_PHONE -> binding.etUserInput.inputType =
+                        InputType.TYPE_CLASS_NUMBER
+                    InputType.TYPE_CLASS_NUMBER -> binding.etUserInput.inputType =
+                        InputType.TYPE_CLASS_NUMBER
+                    InputType.TYPE_NUMBER_FLAG_DECIMAL -> binding.etUserInput.inputType =
+                        InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                }
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+
+            binding.etUserInput.addTextChangedListener { editTable ->
+                Timber.d(editTable.toString())
+                /*if (isNeedAction){
+                    hideFormSubmitButton(DefinedParams.btnSubmit)
+                }*/
+                when {
+                    id.contains(
+                        DefinedParams.Phone_Number,
+                        ignoreCase = true
+                    ) && !Validator.isValidMobileNumber(editTable.toString()) -> {
+                        resultHashMap.remove(id)
+                        setConditionalVisibility(serverViewModel, null)
+                    }
+                    editTable.isNullOrEmpty() -> {
+                        resultHashMap.remove(id)
+                        setConditionalVisibility(serverViewModel, null)
+                        if (id.equals(DefinedParams.National_Id, true))
+                            binding.ivConfirm.isEnabled = true
+                    }
+                    else -> {
+                        if (id.equals(DefinedParams.National_Id, true)) {
+                            binding.ivConfirm.isEnabled = true
+                        }
+                        if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
+                                DefinedParams.Weight,
+                                ignoreCase = true
+                            ) || (inputType != null && (inputType == InputType.TYPE_CLASS_NUMBER ||
+                                    inputType == InputType.TYPE_NUMBER_FLAG_DECIMAL))
+                        ) {
+                            val resultValue = editTable.toString().toDoubleOrNull()
+                            resultValue?.let {
+                                resultHashMap[id] = resultValue
+                            }
+                        } else
+                            resultHashMap[id] = editTable.toString()
+                        setConditionalVisibility(serverViewModel, editTable.toString())
+                    }
+                }
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+
+    }
+
+    private fun getSpannableString(clickableSpan: ClickableSpan): CharSequence {
+        val spannableString =
+            SpannableString(context.getString(R.string.don_t_have_id_generate_id))
+        val index = spannableString.indexOf("Generate")
+
+        spannableString.setSpan(
+            clickableSpan,
+            index,
+            spannableString.length,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+
+        return spannableString
+    }
+
+    fun generateNationalId() {
+        var nationalId = ""
+        var errorVisibility = View.GONE
+        getViewByTag(DefinedParams.First_Name)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
+                    input.substring(0, AppConstants.National_Id_Char_Length)
+                else input
+
+            }
+        }
+        focusNeeded = null
+        getViewByTag(DefinedParams.First_Name + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                if (nationalId.isEmpty()) {
+                    visibility = View.VISIBLE
+                    focusNeeded = getViewByTag(DefinedParams.First_Name + titleSuffix) ?: this
+                } else visibility = View.GONE
+            }
+        }
+
+        getViewByTag(DefinedParams.Last_Name)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                errorVisibility = View.GONE
+                if (nationalId.isNotEmpty()) {
+                    val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                    nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
+                        "$nationalId${
+                            input.substring(
+                                0,
+                                AppConstants.National_Id_Char_Length
+                            )
+                        }"
+                    else "$nationalId$input"
+                }
+            }else {
+                nationalId = ""
+                errorVisibility = View.VISIBLE
+            }
+        }
+
+        getViewByTag(DefinedParams.Last_Name + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = errorVisibility
+                if (errorVisibility == View.VISIBLE && focusNeeded == null)
+                    focusNeeded = getViewByTag(DefinedParams.Last_Name + titleSuffix) ?: this
+            }
+        }
+
+        try {
+            getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
+                if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                    errorVisibility = View.GONE
+                    if (nationalId.isNotEmpty())
+                    {
+                        val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                        nationalId = if (input.length > AppConstants.National_Id_Phone_Length)
+                        {
+                            val phnStartIndex = input.length - AppConstants.National_Id_Phone_Length
+
+                            "$nationalId${
+                                input.substring(phnStartIndex)
+                            }"}
+                        else "$nationalId$input"
+                    }
+                } else {
+                    nationalId = ""
+                    errorVisibility = View.VISIBLE
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = errorVisibility
+                if (errorVisibility == View.VISIBLE && focusNeeded == null)
+                    focusNeeded = getViewByTag(DefinedParams.Phone_Number + titleSuffix) ?: this
+            }
+        }
+
+        if (nationalId.isNotEmpty()) {
+            getViewByTag(DefinedParams.National_Id)?.let { editText ->
+                if (editText is AppCompatEditText) {
+                    editText.setText(nationalId)
+                    editText.isEnabled = false
+                }
+            }
+        }
+        else
+        {
+            focusNeeded?.let { focusNeeded ->
+                scrollView?.let { scrollView ->
+                    scrollToView(scrollView, focusNeeded)
+                }
+            }
+        }
+    }
+
+    private fun setConditionalVisibility(model: FormLayout, actualValue: String?) {
+        val conditionList = model.condition
+        if (conditionList == null || conditionList.isEmpty())
+            return
+
+        conditionList.forEach { conditionalModel ->
+            conditionalModel.apply {
+                targetId ?: return@apply
+                if (visibility != null) {
+                    checkConditionBasedRendering(
+                        conditionalModel,
+                        ConditionModelConfig.VISIBILITY,
+                        actualValue
+                    )
+                } else if (enabled != null) {
+                    checkConditionBasedRendering(
+                        conditionalModel,
+                        ConditionModelConfig.ENABLED,
+                        actualValue
+                    )
+                }
+            }
+        }
+    }
+
+    private fun checkConditionBasedRendering(
+        conditionalModel: ConditionalModel,
+        config: ConditionModelConfig,
+        actualValue: String?
+    ) {
+        conditionalModel.apply {
+            val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
+            targetedView ?: return@apply
+            if (!eq.isNullOrEmpty()) {
+                if (eq == actualValue) {
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(enabled, targetedView, true)
+                } else {
+                    val targetModel = serverData?.find { it.id == targetId }
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(targetModel?.visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
+                }
+            } else if (lengthGreaterThan != null) {
+                if (actualValue != null && actualValue.length > lengthGreaterThan!!) {
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(visibility, targetedView, false)
+                    else
+                        setViewEnableDisable(enabled, targetedView, false)
+                } else {
+                    val targetModel = serverData?.find { it.id == targetId }
+                    if (config == ConditionModelConfig.VISIBILITY)
+                        setViewVisibility(targetModel?.visibility, targetedView, true)
+                    else
+                        setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
+                }
+            }
+        }
+    }
+
+    private fun setViewEnableDisable(
+        enabled: Boolean?,
+        rootLyt: View,
+        resetValue: Boolean = false
+    ) {
+        recursiveLoopChildren(rootLyt as ViewGroup, { view ->
+            view?.apply {
+                if (resetValue) {
+                    resetChildFormViewComponents(view, enabled)
+                } else {
+                    resetSpecificChildViews(view, enabled)
+                }
+                if (enabled == null) {
+                    this.isEnabled = true
+                    return@apply
+                }
+                this.isEnabled = enabled
+            }
+        }) { viewGroup ->
+            if (resetValue) {
+                resetChildFormViewGroupComponents(viewGroup)
+            }
+            viewGroup?.forEach { view ->
+                view.apply {
+                    if (enabled == null) {
+                        this.isEnabled = true
+                        return@apply
+                    }
+                    this.isEnabled = enabled
+                }
+            }
+        }
+    }
+
+    private fun resetSpecificChildViews(view: View?, enabled: Boolean?) {
+        view?.apply {
+            val model = serverData?.find { it.id == tag }
+            when (model?.viewType) {
+                VIEW_TYPE_TIME -> {
+                    if (!view.isEnabled) {
+                        getViewByTag(R.id.radioGrpDate)?.let {
+                            if (enabled != null && enabled) {
+                                resetRadioGroup(it, model, R.id.rbToday)
+                            } else {
+                                resetRadioGroup(it, model)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setViewVisibility(visibility: String?, root: View, resetValue: Boolean = false) {
+
+        if (resetValue && visibility != null && visibility != VISIBLE) {
+            resetChildViews(root)
+        }
+
+        when (visibility) {
+            VISIBLE -> {
+                root.visibility = View.VISIBLE
+            }
+            INVISIBLE -> {
+                root.visibility = View.INVISIBLE
+            }
+            GONE -> {
+                root.visibility = View.GONE
+            }
+            else -> {
+                root.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun createCardViewFamily(serverViewModel: FormLayout) {
+        val binding = CardLayoutBinding.inflate(LayoutInflater.from(context))
+        serverViewModel.apply {
+            setViewVisibility(visibility, binding.root)
+            binding.root.tag = id + rootSuffix
+            binding.llFamilyRoot.tag = id
+            binding.cardTitle.text = title
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            /*binding.ivExpand.setOnClickListener {
+                if (binding.llFamilyRoot.visibility == View.GONE) {
+                    binding.ivExpand.setImageDrawable(
+                        ContextCompat.getDrawable(
+                            context,
+                            R.drawable.ic_minimize
+                        )
+                    )
+                    binding.llFamilyRoot.visibility = View.VISIBLE
+                    val face = ResourcesCompat.getFont(context, R.font.dmsans_medium)
+                    binding.cardTitle.typeface = face
+                    binding.cardTitle.setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            R.color.cobalt_blue
+                        )
+                    )
+                } else {
+                    binding.llFamilyRoot.visibility = View.GONE
+                    val face = ResourcesCompat.getFont(context, R.font.dmsans_regular)
+                    binding.cardTitle.typeface = face
+                    binding.ivExpand.setImageDrawable(
+                        ContextCompat.getDrawable(
+                            context,
+                            R.drawable.ic_expand
+                        )
+                    )
+                    binding.cardTitle.setTextColor(
+                        ContextCompat.getColor(
+                            context,
+                            R.color.navy_blue
+                        )
+                    )
+                }
+            }*/
+        }
+
+    }
+
+    private fun getFamilyView(family: String?): LinearLayout? {
+        family ?: return null
+        return parentLayout.findViewWithTag(family)
+    }
+
+    private fun openDatePicker(
+        serverViewModel: FormLayout,
+        userInput: AppCompatTextView,
+        ageView: AppCompatEditText? = null,
+        year: Int? = null,
+        month: Int? = null,
+        date: Int? = null
+    ) {
+        serverViewModel.run {
+            showDatePicker(
+                context = context,
+                disableFutureDate = disableFutureDate ?: false,
+                minDate = minDate,
+                maxDate = maxDate,
+                year, month, date
+            ) { _, year, month, dayOfMonth ->
+                val stringDate = "$dayOfMonth-$month-$year"
+                val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
+                parsedDate?.let {
+                    isDOBNeedToChange = false
+                    userInput.text = DateUtils.getDatePatternDDMMYY().format(it)
+                    ageView?.setText(DateUtils.getAge(stringDate))
+                    addOrUpdateDOB(id, DateUtils.getDateString(parsedDate.time))
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    fun onSpinnerActivityResult(resultIntent: Intent) {
+        if (resultIntent.hasExtra(INTENT_SPINNER_SELECTED_ITEM) && resultIntent.hasExtra(
+                INTENT_ID
+            )
+        ) {
+            val spinnerId = resultIntent.getStringExtra(INTENT_ID)
+            spinnerId?.let {
+                try {
+                    val selectedItem =
+                        resultIntent.getSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as ArrayList<Map<String, Any>>
+                    val spinnerTextView = parentLayout.findViewWithTag<AppCompatTextView>(spinnerId)
+                    if (selectedItem.isNotEmpty()) {
+                        resultHashMap[spinnerId] = selectedItem[0][DefinedParams.id] as Any
+                        spinnerTextView.text = selectedItem[0][DefinedParams.NAME] as String? ?: ""
+                        val serverViewModel = serverData?.find { it.id == spinnerId }
+                        serverViewModel?.let {
+                            setConditionalVisibility(
+                                serverViewModel,
+                                selectedItem[0][DefinedParams.NAME] as String?
+                            )
+                        } ?: return
+                    } else {
+                        val serverViewModel = serverData?.find { it.id == spinnerId }
+                        serverViewModel?.let {
+                            setConditionalVisibility(serverViewModel, null)
+                        } ?: return
+                    }
+                } catch (e: Exception) {
+                    return
+                }
+            }
+        } else if (resultIntent.hasExtra(INTENT_ID)) {
+            val elementId = resultIntent.getStringExtra(INTENT_ID)
+            elementId?.let { it ->
+                val view = parentLayout.findViewWithTag<View>(it)
+                if (view is RecyclerView) {
+                    val resultHolderView = getViewByTag(elementId + innerRootSuffix)
+                    resultHolderView?.visibility = View.VISIBLE
+                    if (resultHashMap.containsKey(elementId)) {
+                        val list = resultHashMap[elementId] as ArrayList<Map<String, Double>>
+                        view.layoutManager = LinearLayoutManager(context)
+                        view.itemAnimator = DefaultItemAnimator()
+                        view.adapter = BPResultAdapter(list)
+                        val entryHolderView = getViewByTag(elementId + innerEntrySuffix)
+                        if (list.size == 3) {
+                            entryHolderView?.visibility = View.GONE
+                        } else {
+                            entryHolderView?.visibility = View.VISIBLE
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun recursiveLoopChildren(
+        parent: ViewGroup,
+        viewItem: (view: View?) -> Unit,
+        viewGroupItem: (viewGroup: ViewGroup?) -> Unit
+    ) {
+        for (i in 0 until parent.childCount) {
+            val child = parent.getChildAt(i)
+            if (child is ViewGroup) {
+                recursiveLoopChildren(child, {
+                    viewItem.invoke(it)
+                }) { viewGroup ->
+                    viewGroupItem.invoke(viewGroup)
+                }
+                if (child.tag != null) {
+                    viewGroupItem.invoke(child)
+                }
+
+            } else {
+                if (child != null && child.tag != null) {
+                    // DO SOMETHING WITH VIEW
+                    viewItem.invoke(child)
+                }
+            }
+        }
+    }
+
+
+    private fun resetChildViews(rootLyt: View) {
+        recursiveLoopChildren(rootLyt as ViewGroup, { view ->
+            resetChildFormViewComponents(view)
+        }) { viewGroup ->
+            resetChildFormViewGroupComponents(viewGroup)
+        }
+    }
+
+    private fun resetChildFormViewGroupComponents(viewGroup: ViewGroup?) {
+        viewGroup?.apply {
+            val model = serverData?.find { it.id == tag }
+            when (model?.viewType) {
+                VIEW_TYPE_FORM_RADIOGROUP -> resetRadioGroup(this, model)
+                //  VIEW_TYPE_FORM_CHECKBOX -> resetCheckbox(this, model)
+            }
+        }
+    }
+
+    private fun resetChildFormViewComponents(view: View?, enabled: Boolean? = null) {
+        view?.apply {
+            val model = serverData?.find { it.id == tag }
+            when (model?.viewType) {
+                VIEW_TYPE_FORM_DATEPICKER,
+                VIEW_TYPE_FORM_SPINNER,
+                VIEW_TYPE_FORM_EDITTEXT -> resetEditTextDatePicker(this, model)
+                VIEW_TYPE_TIME -> resetTimeView(this, model, enabled)
+                VIEW_TYPE_FORM_AGE -> resetAgeView(this, model)
+            }
+        }
+    }
+
+    private fun resetAgeView(view: View, model: FormLayout) {
+        resetEditTextDatePicker(view, model)
+        getViewByTag(R.id.etAgeInYears)?.let {
+            resetEditTextDatePicker(it, model)
+        }
+    }
+
+    private fun resetTimeView(view: View, model: FormLayout, enabled: Boolean?) {
+        resetEditTextDatePicker(view, model)
+        getViewByTag(R.id.etMinute)?.let {
+            resetEditTextDatePicker(it, model)
+        }
+        getViewByTag(R.id.timeRadioGroup)?.let {
+            resetRadioGroup(it, model)
+        }
+        getViewByTag(R.id.radioGrpDate)?.let {
+            if (enabled != null && enabled) {
+                resetRadioGroup(it, model, R.id.rbToday)
+            } else {
+                resetRadioGroup(it, model)
+            }
+        }
+    }
+
+
+    private fun resetEditTextDatePicker(view: View, model: FormLayout) {
+        if (view is EditText) {
+            model.defaultValue?.let {
+                view.setText(it)
+            } ?: kotlin.run {
+                view.text.clear()
+            }
+        } else if (view is TextView) {
+            model.defaultValue?.let {
+                view.text = it
+            } ?: kotlin.run {
+                view.text = ""
+            }
+        }
+    }
+
+    private fun resetRadioGroup(rgGroup: View, model: FormLayout, button: Int? = null) {
+        if (rgGroup is RadioGroup) {
+            val default = model.defaultValue
+            if (default != null || button != null) {
+                val count = rgGroup.childCount
+                for (i in 0..count) {
+                    rgGroup.forEach {
+                        if (it is RadioButton) {
+                            if (default != null && it.tag == default) {
+                                it.isChecked = true
+                            } else if (button != null && it.id == button) {
+                                it.isChecked = true
+                            }
+                        }
+                    }
+                }
+            } else {
+                rgGroup.clearCheck()
+            }
+        }
+    }
+
+    private fun getViewByTag(tag: Any): View? {
+        return parentLayout.findViewWithTag(tag)
+    }
+
+    fun getResultHashMap(): HashMap<String, Any> {
+        return resultHashMap
+    }
+
+    private fun calculateBPValues(formLayout: FormLayout, resultMap: Map<String, Any>) {
+        formLayout.apply {
+            var systolic = 0.0
+            var diastolic = 0.0
+            if (resultMap.containsKey(id)) {
+                val actualMapList = resultMap[id]
+                if (actualMapList is ArrayList<*>) {
+                    actualMapList.forEach { map ->
+                        if (map is BPModel) {
+                            map.systolic?.let {
+                                systolic += it
+                            }
+                            map.diastolic?.let {
+                                diastolic += it
+                            }
+                        } else {
+                            if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
+                                systolic += (map[DefinedParams.Systolic] as Double)
+                            }
+                            if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
+                                diastolic += (map[DefinedParams.Diastolic] as Double)
+                            }
+                        }
+                    }
+                    if (actualMapList.size > 0) {
+                        val systolicAverage = (systolic / actualMapList.size).roundToInt()
+                        val diastolicAverage = (diastolic / actualMapList.size).roundToInt()
+                        systolicAverageSummary = systolicAverage
+                        diastolicAverageSummary = diastolicAverage
+                    }
+                }
+            }
+        }
+    }
+
+    fun getSystolicAverage(): Int? {
+        return systolicAverageSummary
+    }
+
+    fun getDiastolicAverage(): Int? {
+        return diastolicAverageSummary
+    }
+
+    fun setPhQ4Score(phQ4Score: Int) {
+        this.phQ4Score = phQ4Score
+    }
+
+    fun getPhQ4Score(): Int? {
+        return phQ4Score
+    }
+
+    fun setFbsBloodGlucose(glucose: Double) {
+        fbsBloodGlucose = glucose
+    }
+
+    fun setRbsBloodGlucose(glucose: Double) {
+        rbsBloodGlucose = glucose
+    }
+
+    fun getFbsBloodGlucose(): Double {
+        return fbsBloodGlucose ?: 0.0
+    }
+
+    fun getRbsBloodGlucose(): Double {
+        return rbsBloodGlucose ?: 0.0
+    }
+
+    /**
+     * Used to scroll to the given view.
+     *
+     * @param scrollViewParent Parent ScrollView
+     * @param view View to which we need to scroll.
+     */
+    private fun scrollToView(scrollViewParent: NestedScrollView, view: View) {
+        // Get deepChild Offset
+        val childOffset = Point()
+        getDeepChildOffset(scrollViewParent, view.parent, view, childOffset)
+        // Scroll to child.
+        scrollViewParent.smoothScrollTo(0, childOffset.y)
+    }
+
+    /**
+     * Used to get deep child offset.
+     *
+     *
+     * 1. We need to scroll to child in scrollview, but the child may not the direct child to scrollview.
+     * 2. So to get correct child position to scroll, we need to iterate through all of its parent views till the main parent.
+     *
+     * @param mainParent        Main Top parent.
+     * @param parent            Parent.
+     * @param child             Child.
+     * @param accumulatedOffset Accumulated Offset.
+     */
+    private fun getDeepChildOffset(
+        mainParent: ViewGroup,
+        parent: ViewParent,
+        child: View,
+        accumulatedOffset: Point
+    ) {
+        val parentGroup = parent as ViewGroup
+        accumulatedOffset.x += child.left
+        accumulatedOffset.y += child.top
+        if (parentGroup == mainParent) {
+            return
+        }
+        getDeepChildOffset(mainParent, parentGroup.parent, parentGroup, accumulatedOffset)
+    }
+
+    fun onValidationCompleted(
+        screeningDetails: PatientDetailsModel? = null,
+        isSuccess: Boolean = true,
+        errorText: String? = null,
+        isAssessmentRequired: Boolean
+    ) {
+        if (!isSuccess) {
+            showValidationError(errorText)
+            return
+        }
+        loadOtherData()
+        autoPopulateFields(screeningDetails)
+        changeButtonTitle(isAssessmentRequired)
+    }
+
+    fun changeButtonTitle(isAssessmentRequired: Boolean) {
+        val view = parentLayout.findViewWithTag<AppCompatButton>(DefinedParams.btnSubmit)
+        view?.text =
+            if (isAssessmentRequired) getString(R.string.next) else getString(R.string.fp_submit)
+    }
+
+
+    private fun autoPopulateFields(screeningDetails: PatientDetailsModel?) {
+        screeningDetails?.let { screening ->
+            getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
+                ivConfirm.isEnabled = false
+                getViewByTag(DefinedParams.National_Id + errorSuffix)?.let {
+                    (it as TextView).apply {
+                        screening.message?.let {
+                            text = it
+                            visibility = View.VISIBLE
+                        } ?: kotlin.run {
+                            text = ""
+                            visibility = View.GONE
+                        }
+                    }
+                }
+            }
+
+            screening.national_id?.let { prefillText ->
+                getViewByTag(DefinedParams.National_Id)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.first_name?.let { prefillText ->
+                getViewByTag(DefinedParams.First_Name)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.middle_name?.let { prefillText ->
+                getViewByTag(DefinedParams.Middle_Name)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.last_name?.let { prefillText ->
+                getViewByTag(DefinedParams.Last_Name)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.phone_number?.let { prefillText ->
+                getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.landmark?.let { prefillText ->
+                getViewByTag(DefinedParams.Landmark)?.let { editText ->
+                    if (editText is AppCompatEditText)
+                        editText.setText(prefillText)
+                }
+            }
+
+            screening.gender?.let { prefillOption ->
+                getViewByTag(DefinedParams.Gender)?.let { viewRBGrp ->
+                    viewRBGrp as RadioGroup
+                    viewRBGrp.children.iterator().forEach { radioBtn ->
+                        radioBtn as RadioButton
+                        if (radioBtn.text.toString().equals(prefillOption, ignoreCase = true)) {
+                            radioBtn.isChecked = true
+                            return@forEach
+                        }
+                    }
+                }
+            }
+
+            screening.phone_number_category?.let {
+                val view = getViewByTag(DefinedParams.Phone_Number_Category)
+                if (view is AppCompatSpinner) {
+                    val adapter = view.adapter
+                    if (adapter != null && adapter is CustomSpinnerAdapter) {
+                        val selectedIndex = adapter.getIndexOfItem(it)
+                        if (selectedIndex != -1) {
+                            view.setSelection(selectedIndex)
+                        }
+                    }
+                }
+            }
+
+            screening.date_of_birth?.let { dob ->
+                val prefillText = DateUtils.convertDateTimeToDate(
+                    dob,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMyy
+                )
+                isDOBNeedToChange = false
+                getViewByTag(DefinedParams.DOB_Details.lowercase())?.let {
+                    (it as TextView).text = prefillText
+                }
+                addOrUpdateDOB(
+                    DefinedParams.DOB_Details.lowercase(),
+                    DateUtils.getDateStringInFormat(prefillText)
+                )
+            } ?: run {
+                removeDOB(DefinedParams.DOB_Details.lowercase())
+                isDOBNeedToChange = true
+            }
+
+            screening.age?.let { ageInYears ->
+                getViewByTag(R.id.etAgeInYears)?.let {
+                    val decFormat = DecimalFormat("##")
+                    (it as EditText).setText(decFormat.format(ageInYears))
+                }
+            } ?: run {
+                getViewByTag(R.id.etAgeInYears)?.let {
+                    (it as EditText).setText("")
+                }
+            }
+
+            val df = DecimalFormat("###.#")
+            screening.bplog_details?.forEachIndexed { index, map ->
+                if (map.containsKey(DefinedParams.Diastolic)) {
+                    val view = getViewByTag("${index}-${diastolicSuffix}")
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Diastolic].toString().toDoubleOrNull()?.let {
+                            view.setText(df.format(it) ?: "")
+                        } ?: kotlin.run {
+                            view.setText("")
+                        }
+                    }
+                }
+                if (map.containsKey(DefinedParams.Systolic)) {
+                    val view = getViewByTag("${index}-${systolicSuffix}")
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Systolic].toString().toDoubleOrNull()?.let {
+                            view.setText(df.format(it))
+                        } ?: kotlin.run {
+                            view.setText("")
+                        }
+                    }
+                }
+                if (map.containsKey(DefinedParams.Pulse)) {
+                    val view = getViewByTag("${index}-${pulseSuffix}")
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Pulse].toString().toDoubleOrNull()?.let {
+                            view.setText(
+                                df.format(it)
+                            )
+                        } ?: kotlin.run {
+                            view.setText("")
+                        }
+                    }
+                }
+            }
+
+            screening.glucoselog_details?.let { map ->
+                if (map.containsKey(DefinedParams.Glucose_Value)) {
+                    val view = getViewByTag(DefinedParams.BloodGlucoseID)
+                    if (view != null && view is EditText) {
+                        map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let {
+                            view.setText(df.format(it))
+                        }
+                    }
+                }
+                if (map.containsKey(DefinedParams.Glucose_Date_Time)) {
+
+                }
+            }
+        }
+
+        showFormSubmitButton(DefinedParams.btnSubmit)
+    }
+
+
+    private fun showValidationError(errorText: String?) {
+
+        errorText?.let {
+            if (errorText.startsWith(
+                    getString(R.string.patient_already_enrolled),
+                    ignoreCase = true
+                )
+            ) {
+                (context as BaseActivity).showErrorDialogue(message = it) {
+                    if (it) {
+                        (context as BaseActivity).startAsNewActivity(
+                            Intent(
+                                context,
+                                LandingActivity::class.java
+                            )
+                        )
+                    }
+                }
+                return
+            }
+        }
+
+        resultHashMap.clear()
+
+        val editTextView = getViewByTag(DefinedParams.National_Id)
+
+        val nationalId =
+            editTextView?.let { (it as AppCompatEditText).text.toString() } ?: ""
+
+        resetChildViews(parentLayout)
+        errorText?.let {
+            editTextView?.let { (it as AppCompatEditText).setText(nationalId) }
+            getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
+                ivConfirm.isEnabled = false
+            }
+
+            getViewByTag(DefinedParams.National_Id + errorSuffix)?.let { tvError ->
+                (tvError as TextView).apply {
+                    text = errorText
+                    visibility = View.VISIBLE
+                }
+            }
+        }
+        showFormSubmitButton(DefinedParams.btnSubmit)
+    }
+
+    private fun changeRadioButtonStyle(button: RadioButton, isChecked: Boolean) {
+        if (isChecked) {
+            button.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+        } else {
+            button.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
+        }
+    }
+
+    fun showFormSubmitButton(tag: String) {
+        val view = parentLayout.findViewWithTag<AppCompatButton>(tag)
+        view?.visibility = View.VISIBLE
+    }
+
+    fun hideFormSubmitButton(tag: String) {
+        val view = parentLayout.findViewWithTag<AppCompatButton>(tag)
+        view?.visibility = View.GONE
+    }
+
+    fun setSpinnerData(data: LocalSpinnerResponse) {
+        val view = getViewByTag(data.tag)
+        if (view is AppCompatSpinner) {
+            if (view.adapter is CustomSpinnerAdapter) {
+                val mapList = ArrayList<Map<String, Any>>()
+                mapList.add(
+                    hashMapOf<String, Any>(
+                        DefinedParams.NAME to DefaultIDLabel,
+                        DefinedParams.ID to "-1"
+                    )
+                )
+                if (data.response is List<*>) {
+                    data.response.forEach { properties ->
+                        val map = HashMap<String, Any>()
+                        if (properties is CountryEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        } else if (properties is CountyEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        } else if (properties is SubCountyEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        } else if (properties is ProgramEntity) {
+                            map[DefinedParams.id] = properties._id
+                            map[DefinedParams.NAME] = properties.name
+                        }
+                        mapList.add(map)
+                    }
+                    (view.adapter as CustomSpinnerAdapter).setData(mapList)
+                    if (data.response.size > 0) {
+                        if (data.response[0] is CountryEntity) {
+                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.COUNTRY_ID.name)
+                                ?.let {
+                                    val selectedIndex =
+                                        (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
+                                    if (selectedIndex != -1) {
+                                        view.setSelection(selectedIndex)
+                                        view.isEnabled = false
+                                    }
+                                }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun resetDependantSpinnerView(dependentID: String) {
+        val view = getViewByTag(dependentID)
+        if (view is AppCompatSpinner) {
+            if (view.adapter is CustomSpinnerAdapter) {
+                val dropDownList = ArrayList<Map<String, Any>>()
+                dropDownList.add(
+                    hashMapOf<String, Any>(
+                        DefinedParams.NAME to DefaultIDLabel,
+                        DefinedParams.ID to "-1"
+                    )
+                )
+                (view.adapter as CustomSpinnerAdapter).setData(dropDownList)
+                view.setSelection(0)
+            }
+        }
+    }
+
+    fun saveMentalHealthQuestions(questions: ArrayList<MentalHealthOption>) {
+        mentalHealthQuestions = questions
+    }
+
+
+    fun fetchMHQuestions(questions: LocalSpinnerResponse?) {
+        questions?.let {
+            questions.response as MentalHealthEntity
+            val map = questions.response.formString?.let {
+                StringConverter.convertStringToListOfMap(it)
+            }
+            map?.let { list ->
+                saveMentalHealthQuestions(questions = getUIModel(list))
+            }
+        }
+    }
+
+    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?,
+                                  mentalHealthEditList: ArrayList<Map<String, Any>>? = null,
+                                  isViewOnly: Boolean = false
+    ) {
+        this.mentalHealthEditList = mentalHealthEditList?.let {
+            ArrayList(mentalHealthEditList)
+        }
+
+        questions?.let { response ->
+            questions.response as MentalHealthEntity
+            val map = questions.response.formString?.let {
+                StringConverter.convertStringToListOfMap(it)
+            }
+            map?.let { list ->
+                val model = getUIModel(list)
+                saveMentalHealthQuestions(questions = model)
+                getViewByTag(response.tag)?.let {
+                    if (it is RecyclerView) {
+                        it.adapter = MentalHealthAdapter(
+                            model,
+                            response.tag,
+                            isViewOnly = isViewOnly,
+                            editList = this.mentalHealthEditList
+                        ) { question, questionId, option, id, answerId, displayOrder ->
+                            processMentalHealthResult(id, question, questionId, option, answerId, displayOrder)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun showHeightWeight(height: Double?, weight: Double?) {
+        val df = DecimalFormat("###.#")
+        getViewByTag(DefinedParams.Height)?.let { view ->
+            height?.let { height ->
+                if (view is EditText) {
+                    val formatedText = df.format(height)
+                    view.setText(formatedText)
+                    view.isEnabled = formatedText.isEmpty()
+                }
+            }
+        }
+        getViewByTag(DefinedParams.Weight)?.let { view ->
+            weight?.let { weight ->
+                if (view is EditText) {
+                    view.setText(df.format(weight))
+                }
+            }
+        }
+    }
+}

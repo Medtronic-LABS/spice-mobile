@@ -1,0 +1,263 @@
+package com.medtroniclabs.spice.ui.medicalreview
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.ScrollView
+import androidx.activity.viewModels
+import androidx.core.widget.NestedScrollView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
+import androidx.fragment.app.replace
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.databinding.ActivityMedicalReviewBaseBinding
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.landing.LandingActivity
+import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
+import com.medtroniclabs.spice.ui.medicalreview.fragment.FirstContinuousMedicalReviewFragment
+import com.medtroniclabs.spice.ui.medicalreview.fragment.InitialEncounterFragment
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
+
+    lateinit var binding: ActivityMedicalReviewBaseBinding
+
+    private val patientViewModel: PatientDetailViewModel by viewModels()
+
+    private val viewModel: MedicalReviewBaseViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMedicalReviewBaseBinding.inflate(layoutInflater)
+        setMainContentView(binding.root, true, getString(R.string.initial_counter), callback = {
+            showOnBackPressedAlert()
+        })
+        initView()
+        setListeners()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.badgeCountResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        val prescriptionCount: Int = it.prescription_daysCompletedCount ?: 0
+                        binding.ivPBatchCount.text = prescriptionCount.toString()
+                        binding.ivPBatchCount.visibility =
+                            if (prescriptionCount > 0) View.VISIBLE else View.GONE
+
+                        val investigationCount: Int = it.nonReviewed_TestCount ?: 0
+                        binding.ivIBatchCount.text = investigationCount.toString()
+                        binding.ivIBatchCount.visibility =
+                            if (investigationCount > 0) View.VISIBLE else View.GONE
+                    }
+                }
+            }
+        }
+        viewModel.createFirstMedicalReviewResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
+                        binding.fragmentContainer.id,
+                        tag = FirstContinuousMedicalReviewFragment.TAG
+                    )
+                }
+            }
+        }
+
+        viewModel.continuousMedicalReviewResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    showMedicalSummaryFragment()
+                }
+            }
+        }
+    }
+
+    private fun initView() {
+        viewModel.ShowContinuousMedicalReview =
+            intent.getBooleanExtra(IntentConstants.ShowContinuousMedicalReview, false)
+        val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
+        patientViewModel.patientId = patientId
+        val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
+        patientViewModel.patientVisitId = visitId
+        patientId?.let {
+            viewModel.patientTrackId = it
+        }
+        val bundle = Bundle().apply {
+            putString(PatientInfoFragment.PATIENT_ID, patientId)
+            if (viewModel.ShowContinuousMedicalReview)
+                putBoolean(
+                    PatientInfoFragment.SHOW_MENTAL_HEALTH_CARD,
+                    SecuredPreference.isPHQ4Enabled()
+                )
+
+        }
+        replaceFragmentInId<PatientInfoFragment>(
+            binding.patientDetailFragment.id,
+            bundle = bundle,
+            tag = PatientInfoFragment.TAG
+        )
+        if (viewModel.ShowContinuousMedicalReview) {
+            binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+            val bundle = Bundle().apply {
+                putBoolean(IntentConstants.isFromCMR, true)
+            }
+            replaceFragmentInId<MedicalReviewHistoryFragment>(
+                binding.patientMedicalHistoryFragment.id,
+                bundle = bundle
+            )
+            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
+                binding.fragmentContainer.id,
+                tag = FirstContinuousMedicalReviewFragment.TAG
+            )
+        } else {
+            binding.patientMedicalHistoryFragment.visibility = View.GONE
+            replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
+        }
+    }
+
+    /**
+     * attach listener to view
+     */
+    private fun setListeners() {
+        binding.ivPrescription.setOnClickListener(this)
+        binding.ivInvestigation.setOnClickListener(this)
+        binding.ivTreatmentPlan.setOnClickListener(this)
+        binding.tvInvestigation.setOnClickListener(this)
+        binding.btnNext.setOnClickListener(this)
+    }
+
+    /**
+     * listener for view on click events
+     * @param view respected view clicked
+     */
+    override fun onClick(view: View) {
+        when (view.id) {
+            binding.ivPrescription.id -> {
+                val intent = Intent(this, PrescriptionCopyActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, patientViewModel.patientId)
+                intent.putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
+                startActivity(intent)
+            }
+            binding.ivInvestigation.id, binding.tvInvestigation.id -> {
+                startActivity(
+                    Intent(
+                        this,
+                        LabTestCreateActivity::class.java
+                    ).apply {
+                        putExtra(IntentConstants.IntentPatientID, viewModel.patientTrackId)
+                        putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
+                    }
+                )
+            }
+            R.id.ivTreatmentPlan -> {
+                TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
+            }
+
+            R.id.btnNext -> {
+                if (binding.btnNext.tag.equals(getString(R.string.next))) {
+                    viewModel.validateValues.value = 1
+                } else if (binding.btnNext.tag.equals(getString(R.string.finish_review))) {
+                    viewModel.validateValues.value = 2
+                } else {
+                    viewModel.validateValues.value = 3
+                }
+            }
+        }
+    }
+
+    private inline fun <reified fragment : Fragment> replaceFragmentInId(
+        id: Int? = null,
+        bundle: Bundle? = null,
+        tag: String? = null
+    ) {
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace<fragment>(id ?: binding.patientDetailFragment.id, args = bundle, tag = tag)
+        }
+        binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
+    }
+
+    fun changeButtonTextToFinishMedicalReview(buttonText: String, tag: String) {
+        binding.btnNext.text = buttonText
+        binding.btnNext.tag = tag
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.getBadgeCount()
+    }
+
+    private fun showMedicalSummaryFragment() {
+        if (viewModel.ShowContinuousMedicalReview) {
+            binding.patientMedicalHistoryFragment.visibility = View.GONE
+        }
+        replaceFragmentInId<MedicalSummaryFragment>(
+            binding.fragmentContainer.id,
+            tag = MedicalSummaryFragment.TAG
+        )
+        val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
+        fragment?.let {
+            (it as PatientInfoFragment).hideAssessmentCard()
+        }
+    }
+
+    private fun showOnBackPressedAlert() {
+        val summaryFragment = supportFragmentManager.findFragmentByTag(MedicalSummaryFragment.TAG)
+        val firstReviewFragment =
+            supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
+
+        if (!viewModel.ShowContinuousMedicalReview && (summaryFragment != null || firstReviewFragment != null)) {
+            showErrorDialogue(
+                getString(R.string.medical_review_exit_message),
+                isNegativeButtonNeed = false
+            ) {}
+        } else if (summaryFragment != null || firstReviewFragment != null) {
+            showErrorDialogue(
+                getString(R.string.exit_reason),
+                isNegativeButtonNeed = true
+            ) {
+                if (it) {
+                    startAsNewActivity(Intent(this, LandingActivity::class.java))
+                }
+            }
+        }else super.onBackPressed()
+    }
+
+    override fun onBackPressed() {
+        showOnBackPressedAlert()
+    }
+
+    fun getScrollview(): NestedScrollView {
+        return binding.nestedScrollViewID
+    }
+}

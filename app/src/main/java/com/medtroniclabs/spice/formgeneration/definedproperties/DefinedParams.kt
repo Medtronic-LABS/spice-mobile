@@ -1,0 +1,274 @@
+package com.medtroniclabs.spice.formgeneration.definedproperties
+
+import com.medtroniclabs.spice.data.ui.BPModel
+
+object DefinedParams {
+
+    // visibility related values
+    const val VISIBLE = "visible"
+    const val INVISIBLE = "invisible"
+    const val GONE = "gone"
+
+    // radio group option field
+    const val NAME = "name"
+    const val SSP16 = 16
+    const val SSP14 = 14
+
+    const val ACTION_FORM_SUBMISSION = "formSubmission"
+
+    // age view type related
+    const val DateOfBirth = "date_of_birth"
+
+    // BP view type related
+    const val Systolic = "systolic"
+    const val Diastolic = "diastolic"
+    const val Pulse = "pulse"
+
+    const val ID = "id"
+
+    const val Screening = "screening"
+    const val Enrolment = "enrollment"
+    const val Assessment = "assessment"
+    const val MedicalReview = "MR"
+    const val Refill = "Refill"
+
+    // Risk Calculation factors
+    const val Height = "height"
+    const val Weight = "weight"
+    const val Gender = "gender"
+    const val Smoker = "smoker"
+    const val Age = "age"
+    const val Yes = "yes"
+    const val No = "no"
+    const val Hour = "hour"
+    const val Minute = "minute"
+    const val AM_PM = "am/pm"
+
+    fun getEmptyBPReading(size: Int): ArrayList<BPModel> {
+        val list = ArrayList<BPModel>()
+        for (i in 1..size) {
+            list.add(BPModel())
+        }
+        return list
+    }
+
+    const val Category = "category"
+    const val CategoryType = "category_type"
+    const val Type = "type"
+    const val TenantId = "tenant_id"
+    const val Country = "country"
+    const val County = "county"
+
+    const val Ward = "Ward"
+    const val Diagnosis = "Diagnosis"
+    const val isMandatory = "isMandatory"
+    const val patient_pregnancy_id = "patient_pregnancy_id"
+    const val id = "id"
+    const val diagnosis = "diagnosis"
+    const val is_on_treatment = "is_on_treatment"
+    const val gravida = "gravida"
+    const val parity = "parity"
+    const val last_menstrual_period_date = "last_menstrual_period_date"
+    const val estimated_delivery_date = "estimated_delivery_date"
+    const val pregnancy_fetuses_number = "pregnancy_fetuses_number"
+    const val diagnosis_time = "diagnosis_time"
+    const val gestational_age = "gestational_age"
+
+    // MentalHealthFields
+    const val NotAtAll = "Not At All"
+    const val SeveralDays = "Several Days"
+    const val MoreThanHalfADay = "More than half the days"
+    const val NearlyEveryDay = "Nearly Every Day"
+    const val ScreeningEntityId = "ScreeningEntityId"
+    const val ScoreNotAtAll = 0
+    const val ScoreSeveralDays = 1
+    const val ScoreMoreThanHalfADay = 2
+    const val ScoreNearlyEveryDay = 3
+
+    const val UpperLimitSystolic = 140
+    const val UpperLimitDiastolic = 90
+    const val MaxHourLimit = 12
+    const val MaxMinutesLimit = 59
+
+    const val BloodGlucoseID = "blood_glucose"
+    const val lastMealTime = "last_meal_time"
+    const val BMI = "bmi"
+    const val RBS = "rbs"
+    const val FBS = "fbs"
+    const val PHQ4_Score = "phq4_score"
+    const val PHQ4_Risk_Level = "phq4_risk_level"
+    const val PHQ9_Score = "phq9_score"
+    const val PHQ9_Risk_Level = "phq9_risk_level"
+    const val GAD7_Score = "gad7_score"
+    const val GAD7_Risk_Level = "gad7_risk_level"
+    const val PHQ9_Result = "phq9_result"
+    const val AM = "AM"
+    const val PM = "PM"
+    const val ReferAssessment = "refer_assessment"
+    const val Hemoglobin = "hba1c"
+
+    const val Latitude = "latitude"
+    const val Longitude = "longitude"
+    const val PasswordDB = "%42#94$5K"
+    const val Site = "site"
+    const val Site_Id = "site_id"
+    const val First_Name = "first_name"
+    const val Last_Name = "last_name"
+    const val Middle_Name = "middle_name"
+    const val Phone_Number = "phone_number"
+    const val is_regular_smoker = "is_regular_smoker"
+    const val Question_Id = "question_id"
+    const val Answer_Id = "answer_id"
+    const val PHQ4_Result = "phq4_result"
+    const val Glucose_Type = "glucose_type"
+    const val Glucose_Value = "glucose_value"
+    const val CVD_Risk_Score = "cvd_risk_score"
+    const val CVD_Risk_Level = "cvd_risk_level"
+    const val CVD_Risk_Score_Display = "cvd_risk_score_display"
+    const val Avg_Blood_pressure = "avg_blood_pressure"
+    const val Last_Meal_Date = "last_meal_date"
+    const val Today = "Today"
+    const val Yesterday = "Yesterday"
+    const val National_Id = "national_id"
+    const val Patient_Id = "patient_id"
+    const val Phone_Number_Category = "phone_number_category"
+    const val Landmark = "landmark"
+    const val Sub_County = "sub_county"
+    const val DoorToDoor = "Door to Door"
+    const val outpatient = "Outpatient"
+    const val inpatient = "Inpatient"
+    const val Other = "other"
+    const val OPDTriage = "OPD"
+    const val Camp = "camp"
+    const val Pharmacy = "pharmacy"
+    const val patient_track_id = "patient_track_id"
+    val Normal: String = "Normal"
+    val Mild: String = "Mild"
+    val Moderate = "Moderate"
+    val Severe = "Severe"
+    const val Device_Info_Id = "device_info_id"
+    const val Avg_Systolic = "avg_systolic"
+    const val Avg_Diastolic = "avg_diastolic"
+    const val Avg_Pulse = "avg_pulse"
+    const val BPLog_Details = "bplog_details"
+    const val Glucose_Date_Time = "glucose_date_time"
+    const val Is_Regular_Smoker = "is_regular_smoker"
+    const val PHQ4_Mental_Health = "phq4_mental_health"
+    const val PHQ9_Mental_Health = "phq9_mental_health"
+    const val GAD7_Mental_Health = "gad7_mental_health"
+    const val Health_Text = "health_text"
+    const val PHQ4 = "PHQ4"
+    const val PHQ9 = "PHQ9"
+    const val GAD7 = "GAD7"
+    const val DOB_Details = "dob_details"
+    const val Temperature = "temperature"
+    const val Bio_Metrics = "bio_metrics"
+    const val Patient_Track_Id = "patient_track_id"
+    const val Patient_Visit_Id = "patient_visit_id"
+    const val btnSubmit = "btnSubmit"
+
+    const val BPAverageMinimumValue = 50.0
+    const val BPAverageMaximumValue = 300.0
+    const val PulseMinimumValue = 50.0
+    const val PulseMaximumValue = 300.0
+    const val FBSMaximumValue = 6.1
+    const val RBSMaximumValue = 7.8
+
+    const val country = "country"
+    const val sub_county = "sub_county"
+    const val county = "county"
+    const val program = "program"
+    const val Provisional_Diagnosis = "provisional_diagnosis"
+    const val HTN_Diagnosis = "HTN"
+    const val DM_Diagnosis = "DM"
+    const val Primary_Id = "_id"
+
+    const val compliance_id: String = "compliance_id"
+    const val is_child_exists: String = "is_child_exists"
+    const val other_compliance: String = "other_compliance"
+    const val compliances = "compliances"
+    const val Compliance_Type_Diabetes = "Diabetes"
+    const val Compliance_Type_Hypertension = "Hypertension"
+    const val Compliance_Type_Other = "Other"
+    const val symptoms = "symptoms"
+    const val symptom_id = "symptom_id"
+    const val other_symptom = "other_symptom"
+    const val type = "type"
+    const val Fetch_MH_Questions = "Fetch_MH_Questions"
+    const val Result_Name = "result_name"
+    const val Result_Value = "result_value"
+    const val Unit = "unit"
+    const val Labtest_Id = "labtest_id"
+    const val Display_Order = "display_order"
+    const val Lab_Test = "lab_test"
+
+    // CVD Risks
+    const val very_low_risk_limit = 5
+    const val low_risk_limit = 10
+    const val medium_risk_limit = 20
+    const val medium_high_risk_limit = 30
+
+    const val LIFE_STYLE_SMOKE = "SMOKE"
+    const val LIFE_STYLE_ALCOHOL = "ALCOHOL"
+    const val LIFE_STYLE_NUT = "NUT"
+
+    const val N_A = "n/a"
+    const val NEW = "new"
+    const val KNOWN = "known"
+
+    const val Female = "Female"
+    const val Male = "Male"
+
+    // Add new reading
+    const val bp_log = "bp_log"
+    const val glucose_log = "glucose_log"
+
+    const val MaximumAge = 120
+    const val MinimumAge = 0
+    const val IS_MY_PATIENT = "is_my_patient"
+
+    const val SIGN_SUFFIX = "_signature"
+    const val SIGN_DIR = "sign"
+
+    const val Tablet = "Tablet"
+    const val Liquid_Oral = "Liquid"
+    const val Injection_Injectable_Solution = "Injection"
+    const val Capsule = "Capsule"
+
+    const val span_count_1 = 1
+    const val span_count_2 = 2
+    const val span_count_3 = 3
+    const val Initial = "initial"
+
+    const val TYPE_REFILL = "REFILL"
+    const val DESCRIPTION = "description"
+    const val PRESCRIPTION = "PRESCRIPTION"
+    const val Is_Provisional = "is_provisional"
+
+    const val Origin = "Origin"
+    const val ENROLLED = "ENROLLED"
+    const val Patient_LabTest_Results = "patient_labtest_results"
+    const val Patient_LabTest_Id = "patient_labtest_id"
+    const val Tested_On = "tested_on"
+    const val Comment = "comment"
+    const val Is_Valid = "Is_Valid"
+    const val Patient_Labtest_Results = "patient_labtest_results"
+    const val LABTEST = "LABTEST"
+    const val role_name = "role_name"
+    const val is_latest_required = "is_latest_required"
+    const val message = "message"
+    const val Is_Reviewed = "is_reviewed"
+    const val BP_Check_Freq = "bp_check_freq"
+    const val Medical_Review_Freq = "medical_review_freq"
+    const val BG_Check_Freq = "bg_check_freq"
+    const val Site_Based_Search = "site_based_search"
+    const val IsFromEnrollment = "IsFromEnrollment"
+
+    const val mentalHealthScore = "score"
+
+    const val Red_Risk_Low = "Low"
+    const val Red_Risk_Moderate = "Moderate"
+    const val Red_Risk_High = "High"
+
+    const val ShowErrorHide= "errorViewShowHideInvestigation"
+}

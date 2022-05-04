@@ -1,0 +1,203 @@
+package com.medtroniclabs.spice.network
+
+import com.google.gson.JsonObject
+import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
+import com.medtroniclabs.spice.data.assesssment.BPLogModel
+import com.medtroniclabs.spice.data.assesssment.SearchRequest
+import com.medtroniclabs.spice.data.enrollment.PatientModel
+import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
+import retrofit2.Response
+import retrofit2.http.*
+
+interface ApiService {
+
+    @GET("/culture")
+    suspend fun getCulture(): Response<CultureModel>
+
+    @GET("/translation")
+    suspend fun getTranslations(): Response<HashMap<*, *>>
+
+    @POST("/mobile/login")
+    suspend fun doLogin(@Body loginRequest: LoginRequest): Response<LoginResponse>
+
+    @GET("/{workflow}")
+    suspend fun getDynamicForms(@Path("workflow") workFlow: String): Response<FormResponseRootModel>
+
+    @POST("/user/forgot-password")
+    suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
+
+    @GET("/riskAlgorithm")
+    suspend fun getLabFactor(): Response<RiskFactorResponse>
+
+    @POST("/get-static-data")
+    suspend fun getMetaData(): Response<MetaDataResponse>
+
+    @GET("/get-patients")
+    suspend fun getPatients(): Response<ArrayList<PatientModel>>
+
+    @POST("/screening/create")
+    suspend fun createPatientScreening(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
+
+    @POST("/screening/search")
+    suspend fun getScreeningDetails(@Body request: ScreeningRequestModel): Response<SearchResponse>
+
+    @POST("/patient/create")
+    suspend fun createPatient(@Body request: JsonObject): Response<PatientCreateResponse>
+
+    @POST("/logout")
+    suspend fun userLogout(): Response<LogoutResponse>
+
+    @POST("/patient/search")
+    suspend fun searchPatient(@Body request: SearchRequest): Response<PatientDetailsModel>
+
+    @POST("/assessment/create")
+    suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<AssessmentPatientResponse>
+
+    @POST("/patient/details")
+    suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<PatientDetailsModel>
+
+    @POST("/patient/list")
+    suspend fun patientList(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
+
+    @POST("/get-medical-review-static-data")
+    suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
+
+    @POST("/patient-bplog/list")
+    suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<BPLogListResponse>
+
+    @POST("/patient-bplog/create")
+    suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
+
+    @POST("/initial-medical-review/create")
+    suspend fun createFirstMedicalReview(@Body request: initialEncounterRequest): Response<initialEncounterResponse>
+
+    @POST("/medical-review/create")
+    suspend fun createContinuousMedicalReview(@Body request: CreateContinuousMedicalRequest): Response<initialEncounterResponse>
+
+
+    @POST("/patient-glucoselog/list")
+    suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
+
+    @POST("/glucoselog/create")
+    suspend fun createBloodGlucoseBPLog(@Body request: JsonObject): Response<BPLogModel>
+
+    @POST("/patient/mental-health/create")
+    suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/labtest/search")
+    suspend fun searchLabTest(@Body request: SearchModel): Response<ArrayList<LabTestSearchResponse>>
+
+    @POST("/labtest-result/list")
+    suspend fun getLabTestResult(@Body request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>>
+
+    @POST("/patient-labtest/list")
+    suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>
+
+    @POST("/medication/search")
+    suspend fun searchMedication(@Body request: MedicationSearchReqModel): Response<ArrayList<PrescriptionModel>>
+
+    @POST("/patient/pregnancy-details/create")
+    suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+
+    @POST("/patient/pregnancy-details")
+    suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<PregnancyCreateRequest>
+
+    @POST("/medical-review/list")
+    suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
+
+    @POST("/prescription-history/list")
+    suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
+
+    @POST("/patient/confirm-diagnosis/update")
+    suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
+
+    @POST("/patient/lifestyle/details")
+    suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
+
+    @POST("/patient-visit/create")
+    suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest): Response<PatientVisit>
+
+    @POST("/medical-review/summary")
+    suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<SummaryResponse>
+
+    @POST("/medical-review/update")
+    suspend fun postMedicalReviewSignature(
+        @Header("Authorization") token: String,
+        @Body body: RequestBody
+    ): Response<Map<String, Any>>
+
+    @POST("/update-tenant")
+    suspend fun switchOrganization(@Body request: SwitchOrganizationRequest): Response<Map<String, Any>>
+
+    @POST("/mental-health/details")
+    suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient/mental-health/update")
+    suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/prescription/create")
+    suspend fun createPrescription(
+        @Header("Authorization") token: String,
+        @Body body: RequestBody
+    ): Response<ResponseDataModel>
+
+    @POST("/prescription/update")
+    suspend fun updatePrescription(
+        @Header("Authorization") token: String,
+        @Body body: RequestBody
+    ): Response<ResponseDataModel>
+
+    @POST("/prescription/list")
+    suspend fun getPrescriptionList(@Body request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>>
+
+    @POST("/prescription/remove")
+    suspend fun removePrescription(@Body request: PatientPrescriptionModel): Response<ResponseDataModel>
+
+    @POST("fill-prescription/list")
+    suspend fun getPatientFillPrescriptionList(@Body request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
+
+    @POST("fill-prescription/update")
+    suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
+
+    @POST("/patient-treatment-plan/update")
+    suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient-treatment-plan/details")
+    suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    @POST("/patient/search")
+    suspend fun searchPatientById(@Body request: SearchPatientModel): PatientListRespModel
+
+    @POST("/patient/advance-search/country")
+    suspend fun advancedSearchCountry(@Body request: PatientListReqModel): PatientListRespModel
+
+    @POST("/patient/advance-search/site")
+    suspend fun advancedSearchSite(@Body request: PatientListReqModel): PatientListRespModel
+
+    @POST("/patient-labtest/list")
+    suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<LabTestListResponse>
+
+    @POST("/patient-labtest/create")
+    suspend fun referLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient-labtest-result/create")
+    suspend fun createLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient-labtest-result/details")
+    suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/medical-review/count")
+    suspend fun getBadgeCount(@Body request: BadgeModel): Response<BadgeResponseModel>
+
+    @POST("/patient-labtest/remove")
+    suspend fun removeLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/patient-labtest/review")
+    suspend fun reviewLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @GET("/validate")
+    suspend fun validateSession(): Response<ResponseBody>
+
+}

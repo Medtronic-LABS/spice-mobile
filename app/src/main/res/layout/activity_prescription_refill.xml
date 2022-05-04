@@ -30,7 +30,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvProgramIdLbl"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/program_id"
                     android:textColor="@color/b_w_black"
@@ -40,7 +40,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvSeparator1"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
@@ -53,7 +53,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvProgramId"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/hypen_symbol"
                     android:textColor="@color/black"
@@ -74,7 +74,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPrescriberNameLbl"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/prescriber"
                     android:textColor="@color/b_w_black"
@@ -85,7 +85,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvSeparator2"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
@@ -98,7 +98,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPrescriberName"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/hypen_symbol"
                     android:textColor="@color/black"
@@ -129,7 +129,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvNationalIdLbl"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/national_id"
                     android:textColor="@color/b_w_black"
@@ -139,7 +139,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvSeparator3"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
@@ -152,7 +152,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvNationalId"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/hypen_symbol"
                     android:textColor="@color/black"
@@ -173,7 +173,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPrescriberNumberLbl"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/prescriber_number"
                     android:textColor="@color/b_w_black"
@@ -184,7 +184,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvSeparator4"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
@@ -197,7 +197,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvPrescriberNumber"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/hypen_symbol"
                     android:textColor="@color/black"
@@ -228,7 +228,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvLastRefillDateLbl"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/last_refill_date"
                     android:textColor="@color/b_w_black"
@@ -238,7 +238,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvSeparator5"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:gravity="center_horizontal"
@@ -251,7 +251,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvLastRefillDate"
-                    style="@style/TextStyle_Regular_12"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/hypen_symbol"
                     android:textColor="@color/black"

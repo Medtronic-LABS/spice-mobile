@@ -1,0 +1,273 @@
+package com.medtroniclabs.spice.ui.screening
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.RadioGroup
+import androidx.activity.viewModels
+import com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.common.CustomSpinnerAdapter
+import com.medtroniclabs.spice.common.StringConverter
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.databinding.ActivityGeneralDetailsBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.screening.viewmodel.GeneralDetailsViewModel
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
+    RadioGroup.OnCheckedChangeListener, FlexBoxRadioGroup.OnCheckedChangeListener {
+
+    private lateinit var binding: ActivityGeneralDetailsBinding
+    private var adapter: CustomSpinnerAdapter? = null
+
+    private val viewModel: GeneralDetailsViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
+        setMainContentView(binding.root,
+            true, getString(R.string.screening),
+            isBackVisible = false,
+            isHomeVisible = true,
+            callbackHome = { handleHomeClick() })
+        init()
+        setListeners()
+        attachObserver()
+    }
+
+    private fun setListeners() {
+
+        binding.etSiteChange.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                adapterView: AdapterView<*>?,
+                view: View?,
+                pos: Int,
+                itemId: Long
+            ) {
+                adapter?.getData(pos)?.let {
+                    processSiteSelection(it)
+                }
+            }
+
+            override fun onNothingSelected(p0: AdapterView<*>?) {
+
+            }
+
+        }
+    }
+
+    /**
+     * Initialize Views, Listeners And Other Objects
+     */
+    private fun init() {
+        binding.tvTitleCategory.markMandatory()
+        binding.tvTitleType.markMandatory()
+        binding.btnNext.setOnClickListener(this)
+        binding.rgCategoryRow.setOnCheckedChangeListener(this)
+        binding.rgType.setOnCheckedChangeListener(this)
+        binding.rbFacility.isChecked = true
+        viewModel.fetchAccountSiteList()
+    }
+
+    private fun attachObserver() {
+        viewModel.siteDetailSaved.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                    binding.btnNext.isEnabled = true
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    if (resourceState.data != null && resourceState.data) {
+                        val intent = Intent(this, StatsActivity::class.java)
+                        startActivity(intent)
+                    }
+                    binding.btnNext.isEnabled = true
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    binding.btnNext.isEnabled = true
+                }
+            }
+        })
+
+        viewModel.accountSiteListLiveData.observe(this, { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val list = ArrayList<Map<String, Any>>()
+                    resourceState.data?.forEach { site ->
+                        StringConverter.convertSiteModelToMap(site)?.let {
+                            list.add(it)
+                        }
+                    }
+                    adapter = CustomSpinnerAdapter(this)
+                    adapter?.setData(list)
+                    binding.etSiteChange.adapter = adapter
+
+                    SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+
+                        val index =
+                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == siteEntity.id }
+                        if (index >= 0) {
+                            binding.etSiteChange.setSelection(index)
+                        }
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        })
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnNext -> {
+                binding.btnNext.isEnabled = false
+                if (binding.etOthers.visibility == View.VISIBLE) {
+                    binding.etOthers.text?.let {
+                        if (it.isNotEmpty()) {
+                            viewModel.siteDetail.category_display_type = it.toString()
+                        }
+                    }
+                }
+                viewModel.saveChosenSiteDetails()
+            }
+        }
+    }
+
+    /**
+     * Validate All The Required Fields Are Selected
+     * */
+    private fun validateToEnableNext(): Boolean {
+        val categorySelected = binding.rgCategoryRow.checkedRadioButtonId != -1
+        var typeSelected = binding.rgType.checkedRadioButtonId != -1
+
+        return categorySelected && typeSelected
+    }
+
+    override fun onCheckedChanged(radioGroup: RadioGroup, radioButton: Int) {
+        when (radioGroup.id) {
+            R.id.rgCategoryRow -> {
+                when (radioButton) {
+                    R.id.rbFacility -> {
+                        viewModel.siteDetail.category = getString(R.string.clinic)
+                        changeScreenTypeDetails(radioButton)
+                    }
+                    R.id.rbCommunity -> {
+                        viewModel.siteDetail.category = getString(R.string.community)
+                        changeScreenTypeDetails(radioButton)
+                    }
+                }
+            }
+        }
+
+        val fieldsAreValidated = validateToEnableNext()
+        binding.btnNext.isEnabled = fieldsAreValidated
+    }
+
+    override fun onCheckedChanged(group: FlexBoxRadioGroup?, checkedId: Int) {
+        val isFacilitySelected = viewModel.siteDetail.category == getString(R.string.clinic)
+        when (group?.checkedRadioButtonId) {
+            R.id.rbTypeBtn1 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.opd_triage)
+                    viewModel.siteDetail.category_type = DefinedParams.OPDTriage
+                } else {
+                    viewModel.siteDetail.category_display_type = getString(R.string.door_to_door)
+                    viewModel.siteDetail.category_type = DefinedParams.DoorToDoor
+                }
+            }
+            R.id.rbTypeBtn2 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.outpatient)
+                    viewModel.siteDetail.category_type = DefinedParams.outpatient
+                } else {
+                    viewModel.siteDetail.category_display_type = getString(R.string.camp)
+                    viewModel.siteDetail.category_type = DefinedParams.Camp
+                }
+            }
+            R.id.rbTypeBtn3 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.inpatient)
+                    viewModel.siteDetail.category_type = DefinedParams.inpatient
+                }
+            }
+            R.id.rbTypeBtn4 -> {
+                binding.etOthers.visibility = View.GONE
+                if (isFacilitySelected) {
+                    viewModel.siteDetail.category_display_type = getString(R.string.pharmacy)
+                    viewModel.siteDetail.category_type = DefinedParams.Pharmacy
+                }
+            }
+            R.id.rbTypeBtn5 -> {
+                if (isFacilitySelected) {
+                    binding.etOthers.visibility = View.VISIBLE
+                    binding.etOthers.text = null
+                    viewModel.siteDetail.category_display_type = getString(R.string.Other)
+                    viewModel.siteDetail.category_type = DefinedParams.Other
+                }
+            }
+        }
+        val fieldsAreValidated = validateToEnableNext()
+        binding.btnNext.isEnabled = fieldsAreValidated
+    }
+
+    /**
+     *   To show category type.
+     *   The category type should be shown only on the selected 'Category' is 'Community'.
+     * */
+    private fun changeScreenTypeDetails(category: Int) {
+        binding.rgType.clearCheck()
+        binding.rbTypeBtn3.visibility = View.GONE
+        binding.rbTypeBtn4.visibility = View.GONE
+        binding.rbTypeBtn5.visibility = View.GONE
+        binding.etOthers.visibility = View.GONE
+        when (category) {
+            R.id.rbFacility -> {
+                binding.rbTypeBtn3.visibility = View.VISIBLE
+                binding.rbTypeBtn4.visibility = View.VISIBLE
+                binding.rbTypeBtn5.visibility = View.VISIBLE
+                binding.rbTypeBtn1.text = getString(R.string.opd_triage)
+                binding.rbTypeBtn2.text = getString(R.string.outpatient)
+                binding.rbTypeBtn3.text = getString(R.string.inpatient)
+                binding.rbTypeBtn4.text = getString(R.string.pharmacy)
+                binding.rbTypeBtn5.text = getString(R.string.Other)
+            }
+            R.id.rbCommunity -> {
+                binding.rbTypeBtn1.text = getString(R.string.door_to_door)
+                binding.rbTypeBtn2.text = getString(R.string.camp)
+            }
+        }
+    }
+
+    private fun handleHomeClick() {
+        super.onBackPressed()
+    }
+
+    private fun processSiteSelection(map: Map<String, Any>) {
+
+        map.let {
+            viewModel.siteDetail.site_name =
+                if (it.containsKey(DefinedParams.NAME)) it.get(DefinedParams.NAME) as String else ""
+            viewModel.siteDetail.site_id =
+                if (it.containsKey(DefinedParams.ID)) it.get(DefinedParams.ID) as String else ""
+            viewModel.siteDetail.tenant_id =
+                if (it.containsKey(DefinedParams.TenantId)) it.get(DefinedParams.TenantId) as String else ""
+        }
+    }
+
+}

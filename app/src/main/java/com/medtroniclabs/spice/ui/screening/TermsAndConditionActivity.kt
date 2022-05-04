@@ -1,0 +1,194 @@
+package com.medtroniclabs.spice.ui.screening
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.http.SslError
+import android.os.Bundle
+import android.view.View
+import android.webkit.*
+import androidx.activity.viewModels
+import androidx.core.widget.addTextChangedListener
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.hideKeyboard
+import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.ViewUtil.statusCheck
+import com.medtroniclabs.spice.databinding.ActivityTermsAndConditionBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.enrollment.EnrollmentFormBuilderActivity
+import com.medtroniclabs.spice.ui.landing.LandingActivity
+import com.medtroniclabs.spice.ui.screening.viewmodel.TermsAndConditionViewModel
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
+
+    lateinit var binding: ActivityTermsAndConditionBinding
+
+    private val viewModel: TermsAndConditionViewModel by viewModels()
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
+        setMainContentView(binding.root, true, getString(R.string.terms_condition), isHomeVisible = true, callbackHome = {
+           onHomeIconClicked()
+        })
+        initializeView()
+        attachObserver()
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        if (viewModel.isFromSummaryPage) {
+            startAsNewActivity(Intent(this, LandingActivity::class.java))
+        }
+    }
+
+    private fun attachObserver() {
+        binding.etUserInitial.addTextChangedListener { patientInitial ->
+            if (patientInitial.isNullOrEmpty()) {
+                viewModel.patientInitial.value = null
+            } else {
+                viewModel.patientInitial.value = patientInitial.toString()
+            }
+        }
+        viewModel.consentDoneLiveDate.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { url ->
+                        loadRespectiveWebpage(url)
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        }
+
+        viewModel.patientInitial.observe(this) { initial ->
+            if (viewModel.enrollmentConsent) {
+                binding.btnAccept.isEnabled = (initial != null && initial.isNotEmpty())
+            }
+        }
+    }
+
+    private fun loadRespectiveWebpage(url: String) {
+        binding.termsConditionWebView.loadDataWithBaseURL(null, url, "text/html", "utf-8", null)
+    }
+
+    private fun initializeView() {
+        viewModel.enrollmentConsent =
+            intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
+        viewModel.isFromSummaryPage =
+            intent.getBooleanExtra(IntentConstants.isFromSummaryPage, false)
+        viewModel.isFromDirectEnrollment =
+            intent.getBooleanExtra(IntentConstants.isFromDirectEnrollment, false)
+        binding.tvTitle.markMandatory()
+        if (viewModel.enrollmentConsent) {
+            binding.tvTitle.visibility = View.VISIBLE
+            binding.btnAccept.isEnabled = false
+            binding.etUserInitial.visibility = View.VISIBLE
+            binding.tvTermsAndConditionInfo.text =
+                getString(R.string.terms_condition_info_enrollment)
+        } else {
+            binding.tvTitle.visibility = View.GONE
+            binding.btnAccept.isEnabled = true
+            binding.etUserInitial.visibility = View.GONE
+            binding.tvTermsAndConditionInfo.text =
+                getString(R.string.terms_condition_info_screening)
+        }
+        binding.termsConditionWebView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                return super.shouldOverrideUrlLoading(
+                    view,
+                    request
+                )
+            }
+
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                showLoading()
+            }
+
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                hideLoading()
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                hideLoading()
+            }
+
+            override fun onReceivedHttpError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                errorResponse: WebResourceResponse?
+            ) {
+                hideLoading()
+            }
+
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                super.onReceivedSslError(view, handler, error)
+                hideLoading()
+            }
+        }
+        binding.termsConditionWebView.settings.javaScriptEnabled = true
+        viewModel.fetchConsentRawHTML()
+        binding.btnAccept.setOnClickListener(this)
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnAccept -> {
+                binding.btnAccept.isEnabled = false
+                hideKeyboard(view)
+                if (viewModel.enrollmentConsent) {
+                    startActivity(
+                        Intent(
+                            this@TermsAndConditionActivity,
+                            EnrollmentFormBuilderActivity::class.java
+                        ).apply {
+                            putExtra(DefinedParams.Patient_Id, intent.getStringExtra(DefinedParams.Patient_Id))
+                            putExtra(IntentConstants.IntentPatientInitial, binding.etUserInitial.text?.toString())
+                            putExtra(IntentConstants.isFromDirectEnrollment, viewModel.isFromDirectEnrollment)
+                        }
+                    )
+
+                } else {
+                    startActivity(
+                        Intent(
+                            this@TermsAndConditionActivity,
+                            ScreeningFormBuilderActivity::class.java
+                        )
+                    )
+                }
+                binding.btnAccept.isEnabled = true
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        statusCheck(this)
+    }
+}

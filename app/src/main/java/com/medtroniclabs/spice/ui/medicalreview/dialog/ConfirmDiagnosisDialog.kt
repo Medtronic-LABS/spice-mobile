@@ -1,0 +1,197 @@
+package com.medtroniclabs.spice.ui.medicalreview.dialog
+
+import android.os.Bundle
+import android.view.*
+import android.widget.Toast
+import androidx.core.widget.addTextChangedListener
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.PatientDetailsModel
+import com.medtroniclabs.spice.databinding.FragmentConfirmDiagnosisBinding
+import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.TagListCustomView
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+
+class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.OnClickListener {
+
+    private lateinit var binding: FragmentConfirmDiagnosisBinding
+    private lateinit var tagListCustomView: TagListCustomView
+    private var patientDetails: PatientDetailsModel? = null
+    private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
+    private val viewModel: PatientDetailViewModel by activityViewModels()
+
+    companion object {
+        const val TAG = "ConfirmDiagnosis"
+        fun newInstance(isSummary: Boolean): ConfirmDiagnosisDialog {
+            return ConfirmDiagnosisDialog(isSummary)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        isCancelable = false
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentConfirmDiagnosisBinding.inflate(inflater, container, false)
+
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewModel.patientDetailsResponse.value?.data?.let { details ->
+            val list = arrayListOf((getString(R.string.pregnancy_diabetes_text)).uppercase())
+            if (!SecuredPreference.isPHQ4Enabled()) {
+                list.add(getString(R.string.mental_health_text).uppercase())
+            }
+            val genderList = arrayListOf((details.gender!!).uppercase(), getString(R.string.both))
+            medicalReviewBaseViewModel.getConfirmDiagnosisList(genderList, list)
+        }
+        setListeners()
+        initializeTagView()
+        attachObserver()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val window = dialog?.window
+        window?.setLayout(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    private fun setListeners() {
+        binding.btnClose.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        binding.btnConfirm.setOnClickListener(this)
+    }
+
+    private fun initializeTagView() {
+        tagListCustomView = TagListCustomView(requireContext(), binding.cgDiagnosis) { isEmpty ->
+            enableConfirm(isEmpty)
+        }
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+            R.id.btnClose -> {
+                dismiss()
+            }
+            R.id.btnCancel -> {
+                dismiss()
+            }
+            R.id.btnConfirm -> {
+                saveDiagnosis()
+            }
+        }
+    }
+
+    private fun enableConfirm(isEmptyCheck: Boolean) {
+        val selectedTag = tagListCustomView.getSelectedTags()
+        val list: ArrayList<String> = ArrayList()
+        selectedTag.forEach {
+            if (it is String) {
+                list.add(it)
+            }
+        }
+        viewModel.confirmDiagnosisRequestData.confirm_diagnosis = list
+    }
+
+    private fun attachObserver() {
+
+        viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    resourceState.data?.let {
+                        patientDetails = it
+                    }
+                }
+            }
+        }
+
+        medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { list ->
+            val diagnosisList = list.map { it.diagnosis }
+            var selectedDiagnosis: ArrayList<String>? = null
+            patientDetails?.let {
+                it.confirm_diagnosis?.let {
+                    selectedDiagnosis = it
+                }
+            }
+            tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis)
+        }
+
+        viewModel.confirmDiagnosisRequest.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    dismiss()
+                    if (isSummary) {
+                        medicalReviewBaseViewModel.medicalReViewRequest?.let {
+                            viewModel.getPatientMedicalReviewSummary(it)
+                        }
+                    } else {
+                        viewModel.getPatientDetails(false)
+                    }
+                    viewModel.confirmDiagnosisRequest.value = Resource(ResourceState.ERROR)
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+            }
+        }
+
+        binding.etCommentDiagnosis.addTextChangedListener {
+            if (!it.isNullOrEmpty()) {
+                viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
+            }
+        }
+    }
+
+    private fun saveDiagnosis() {
+        if (validateInputs()) {
+            patientDetails?.let { patientDetails ->
+                viewModel.confirmDiagnosisRequestData.patient_track_id = patientDetails._id
+                SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+                    viewModel.confirmDiagnosisRequestData.tenant_id = patientDetails.tenant_id
+                    viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
+                }
+            }
+        }
+    }
+
+    private fun validateInputs(): Boolean {
+        var isValidInput = true
+        if (viewModel.confirmDiagnosisRequestData.confirm_diagnosis == null || (viewModel.confirmDiagnosisRequestData.confirm_diagnosis != null && viewModel.confirmDiagnosisRequestData.confirm_diagnosis!!.size <= 0)) {
+            Toast.makeText(
+                requireContext(),
+                requireContext().getString(R.string.default_user_input_error),
+                Toast.LENGTH_SHORT
+            ).show()
+            isValidInput = false
+
+        }
+        return isValidInput
+    }
+
+    private fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    private fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
+    }
+}

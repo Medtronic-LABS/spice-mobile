@@ -1,0 +1,77 @@
+package com.medtroniclabs.spice.custom
+
+import android.os.Bundle
+import android.view.*
+import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.medtroniclabs.spice.databinding.DialogGeneralInfoBinding
+
+class GeneralInfoDialog : DialogFragment() {
+
+    companion object {
+
+        const val TAG = "GeneralInfoDialog"
+
+        private const val KEY_TITLE = "KEY_TITLE"
+        private const val KEY_SUB_TITLE = "KEY_SUB_TITLE"
+        private const val KEY_INFORMATION = "KEY_INFORMATION"
+
+        fun newInstance(
+            title: String,
+            subTitle: String,
+            information: ArrayList<String>
+        ): GeneralInfoDialog {
+
+            val args = Bundle()
+            args.putString(KEY_TITLE, title)
+            args.putString(KEY_SUB_TITLE, subTitle)
+            args.putStringArrayList(KEY_INFORMATION, information)
+            val fragment = GeneralInfoDialog()
+            fragment.arguments = args
+            return fragment
+        }
+    }
+
+    private lateinit var binding: DialogGeneralInfoBinding
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = DialogGeneralInfoBinding.inflate(inflater, container, false)
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setupView()
+        setupClickListeners()
+    }
+
+    private fun setupView() {
+        binding.tvTitle.text = requireArguments().getString(KEY_TITLE)
+        binding.tvSubTitle.text = requireArguments().getString(KEY_SUB_TITLE)
+        val information = requireArguments().getStringArrayList(KEY_INFORMATION)
+        binding.rvDetails.layoutManager =
+            LinearLayoutManager(view?.context, LinearLayoutManager.VERTICAL, false)
+        binding.rvDetails.adapter = information?.let { GeneralInfoAdapter(it) }
+    }
+
+    private fun setupClickListeners() {
+        binding.btnOkay.setOnClickListener {
+            dismiss()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+}

@@ -1,0 +1,115 @@
+package com.medtroniclabs.spice.ui.enrollment.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
+import com.medtroniclabs.spice.appextensions.postError
+import com.medtroniclabs.spice.appextensions.postLoading
+import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.enrollment.LIST_LIMIT
+import com.medtroniclabs.spice.data.enrollment.PatientListDataSource
+import com.medtroniclabs.spice.data.model.AdvancedSearchModel
+import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
+import com.medtroniclabs.spice.data.model.PatientDetails
+import com.medtroniclabs.spice.data.model.PatientListReqModel
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.ApiHelper
+import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.ui.AdvancedSearchListener
+import com.medtroniclabs.spice.ui.PatientSearchDataSource
+import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
+import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class PatientListViewModel @Inject constructor(
+    private val apiHelper: ApiHelper,
+    private val medicalReviewRepo: MedicalReviewRepository
+) : ViewModel(),
+    GetPatientsCount,
+    AdvancedSearchListener {
+
+    var spanCount: Int = DefinedParams.span_count_1
+    var totalPatientCount = MutableLiveData<String>()
+    var advancedPatientsCount = MutableLiveData<String>()
+    val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
+
+    var searchPatientId = ""
+    var menuInfo: String = ""
+    var firstName = ""
+    var lastName = ""
+    var mobileNumber = ""
+    var cvd_risk_score = -1
+    var last_review_date = ""
+
+    var origin = ""
+    var isPatientsListFetched = false
+    var isSiteBasedSearch = true
+    var isMyPatients = false
+    var isFromEnrollment = false
+
+    val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
+        PatientListDataSource(apiHelper, this, isMyPatients, isFromEnrollment)
+    }).flow.cachedIn(viewModelScope)
+
+    override fun patientsCount(count: String) {
+        totalPatientCount.postValue(count)
+    }
+
+    val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
+        PatientSearchDataSource(
+            isMyPatients,
+            isFromEnrollment,
+            isSiteBasedSearch,
+            apiHelper, searchPatientId, AdvancedSearchModel(
+                SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",
+                firstName,
+                lastName,
+                mobileNumber,
+                sort = if (last_review_date.isEmpty()) null else PatientListReqModel.Sort(
+                    cvd_risk_score,
+                    last_review_date
+                )
+            ), this
+        )
+    }).flow.cachedIn(viewModelScope)
+
+    fun createPatientVisit(
+        request: MedicalReviewBaseRequest,
+        isInitialReview: Boolean,
+        patientID: String
+    ) {
+        patientVisitResponse.postLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val response = medicalReviewRepo.createPatientVisit(request)
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        patientVisitResponse.postSuccess(
+                            PatientDetails(
+                                it._id,
+                                isInitialReview,
+                                patientID
+                            )
+                        )
+                    }
+                } else {
+                    patientVisitResponse.postError()
+                }
+            } catch (e: Exception) {
+                patientVisitResponse.postError()
+            }
+        }
+    }
+
+    override fun advancedPatientsCount(count: String) {
+        advancedPatientsCount.postValue(count)
+    }
+}

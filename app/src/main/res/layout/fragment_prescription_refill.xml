@@ -27,7 +27,7 @@
                 android:layout_width="@dimen/_0dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_vertical"
-                android:layout_weight="1"
+                android:layout_weight="1.5"
                 android:fontFamily="@font/inter_regular"
                 android:gravity="center"
                 android:paddingHorizontal="@dimen/_4sdp"

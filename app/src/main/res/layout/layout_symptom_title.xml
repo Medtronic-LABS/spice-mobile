@@ -9,6 +9,8 @@
         style="@style/TextStyle_Bold_14_NoBG"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="start"
+        android:paddingVertical="@dimen/_10sdp"
         android:textColor="@color/navy_blue"
         app:layout_constraintTop_toTopOf="parent" />
 

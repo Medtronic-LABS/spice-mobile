@@ -10,7 +10,7 @@ android {
     compileSdk 31
 
     defaultConfig {
-        applicationId "com.mdtlabs.ncd"
+        applicationId "com.medtroniclabs.spice"
         minSdk 23
         targetSdk 31
         versionCode 1
@@ -24,10 +24,10 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        debug {
+        /*debug {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
+        }*/
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -39,6 +39,25 @@ android {
 
     buildFeatures {
         viewBinding  true
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
+    }
+
+    flavorDimensions "version"
+    productFlavors {
+        development {
+            dimension "version"
+            applicationIdSuffix ".dev"
+        }
+        training {
+            dimension "version"
+            applicationIdSuffix ".training"
+        }
+        production {
+            dimension "version"
+        }
     }
 }
 

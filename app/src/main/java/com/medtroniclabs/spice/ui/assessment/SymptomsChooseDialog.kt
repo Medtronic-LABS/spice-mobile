@@ -1,0 +1,134 @@
+package com.medtroniclabs.spice.ui.assessment
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.data.ui.SymptomModel
+import com.medtroniclabs.spice.databinding.LayoutChooseSymptomsBinding
+import com.medtroniclabs.spice.db.tables.SymptomEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+
+class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
+
+    lateinit var binding: LayoutChooseSymptomsBinding
+
+    private val viewModel: AssessmentViewModel by activityViewModels()
+
+    companion object {
+        const val TAG = "SymptomsChooseDialog"
+        fun newInstance(): SymptomsChooseDialog {
+            return SymptomsChooseDialog()
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = LayoutChooseSymptomsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initializeView(view)
+        viewModel.getSymptomList()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.symptomListResponse.observe(viewLifecycleOwner) {
+            binding.rvSymptom.adapter = SymptomAdapter(getSymptomModelList(it))
+        }
+    }
+
+    private fun getSymptomModelList(symptomList: List<SymptomEntity>?): ArrayList<SymptomModel> {
+        val selectedSymptoms = viewModel.selectedSymptoms.value
+        val tempList = ArrayList<SymptomModel>()
+        symptomList?.forEach { symptom ->
+            if (selectedSymptoms != null && selectedSymptoms.isNotEmpty()) {
+                val model = selectedSymptoms.find { it._id == symptom._id }
+                if (model != null) {
+                    tempList.add(SymptomModel(symptom._id, symptom.symptom, true,symptom.type))
+                } else {
+                    tempList.add(SymptomModel(symptom._id, symptom.symptom, type = symptom.type))
+                }
+            } else {
+                tempList.add(SymptomModel(symptom._id, symptom.symptom, type = symptom.type))
+            }
+        }
+
+        val list = ArrayList<SymptomModel>()
+        list.add(
+            SymptomModel(
+                "",
+                "",
+                false,
+                DefinedParams.Compliance_Type_Hypertension,
+                viewType = 1
+            )
+        )
+        list.addAll(tempList.filter {
+            it.type.equals(
+                DefinedParams.Compliance_Type_Hypertension,
+                true
+            )
+        })
+        list.add(
+            SymptomModel(
+                "",
+                "",
+                false,
+                DefinedParams.Compliance_Type_Diabetes,
+                viewType = 1
+            )
+        )
+        list.addAll(tempList.filter {
+            it.type.equals(
+                DefinedParams.Compliance_Type_Diabetes,
+                true
+            )
+        })
+        return list
+    }
+
+
+    private fun initializeView(view: View) {
+        binding.rvSymptom.layoutManager = LinearLayoutManager(view.context)
+        binding.btnCancel.setOnClickListener(this)
+        binding.btnOkay.setOnClickListener(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    override fun onClick(view: View?) {
+        when (view?.id) {
+
+            R.id.btnCancel -> {
+                dismiss()
+            }
+
+            R.id.btnOkay -> {
+                val adapter = binding.rvSymptom.adapter
+                if (adapter != null && adapter is SymptomAdapter) {
+                    viewModel.selectedSymptoms.value = adapter.getSelectedSymptomList()
+                }
+                dismiss()
+            }
+        }
+    }
+
+}

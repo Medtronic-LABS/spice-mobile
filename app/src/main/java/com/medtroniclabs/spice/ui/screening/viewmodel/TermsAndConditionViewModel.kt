@@ -1,0 +1,48 @@
+package com.medtroniclabs.spice.ui.screening.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.medtroniclabs.spice.appextensions.postError
+import com.medtroniclabs.spice.appextensions.postLoading
+import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.db.tables.ConsentEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class TermsAndConditionViewModel @Inject constructor(private val screeningRepository: ScreeningRepository) :
+    ViewModel() {
+
+    var enrollmentConsent = false
+    var isFromSummaryPage = false
+    var isFromDirectEnrollment = false
+    var consentDoneLiveDate = MutableLiveData<Resource<String>>()
+    var patientInitial = MutableLiveData<String?>()
+
+    fun fetchConsentRawHTML() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                consentDoneLiveDate.postLoading()
+                val response:ConsentEntity = if (enrollmentConsent){
+                    screeningRepository.getConsentHtmlRawString(DefinedParams.Enrolment,SecuredPreference.getUserId())
+                }else{
+                    screeningRepository.getConsentHtmlRawString(
+                        DefinedParams.Screening,
+                        SecuredPreference.getUserId()
+                    )
+                }
+                consentDoneLiveDate.postSuccess(response.consentHtmlRaw)
+            } catch (e: Exception) {
+                consentDoneLiveDate.postError(e.message)
+            }
+        }
+    }
+
+}

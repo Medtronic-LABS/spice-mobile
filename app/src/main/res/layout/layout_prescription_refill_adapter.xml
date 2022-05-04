@@ -19,7 +19,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
-            android:layout_weight="1">
+            android:layout_weight="1.5">
 
             <ImageView
                 android:id="@+id/ivDropDown"
@@ -103,6 +103,7 @@
             android:id="@+id/tvDaysFilled"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:layout_margin="@dimen/_4sdp"
             android:layout_weight="1"
             android:background="@drawable/edittext_background"
@@ -203,6 +204,7 @@
                 android:id="@+id/tvDosageForm"
                 style="@style/TextStyle_Regular_18"
                 android:layout_width="wrap_content"
+                android:paddingHorizontal="@dimen/_4sdp"
                 android:layout_height="wrap_content"
                 android:text="@string/hypen_symbol"
                 android:textColor="@color/black"
