@@ -41,6 +41,7 @@ interface ApiHelper {
     suspend fun getLabTestResult(request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>>
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>
     suspend fun createPregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+    suspend fun updatePregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>>
     suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel): Response<PregnancyCreateRequest>
     suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>

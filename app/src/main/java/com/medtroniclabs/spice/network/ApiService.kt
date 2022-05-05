@@ -102,6 +102,9 @@ interface ApiService {
     @POST("/patient/pregnancy-details/create")
     suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
 
+    @POST("/patient/pregnancy-details/update")
+    suspend fun updatePregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+
     @POST("/patient/pregnancy-details")
     suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<PregnancyCreateRequest>
 

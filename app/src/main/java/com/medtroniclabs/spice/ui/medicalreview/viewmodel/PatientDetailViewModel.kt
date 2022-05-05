@@ -32,6 +32,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
     var patientId: String? = null
     var patientVisitId: String? = null
+    var patientPregnancyId: String? = null
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
     var selectedLabTest: LabTestSearchResponse? = null
     val medicationSearchResponse = MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()
@@ -48,7 +49,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val confirmDiagnosisRequest = MutableLiveData<Resource<HashMap<String, Any>>>()
     var topCardShow = true
     var showMentalHealthCard = false
-
+    var isFromCMR = false
     var isMentalHealthUpdated = MutableLiveData<Boolean>()
     var mentalHealthDetails = MutableLiveData<Resource<HashMap<String, Any>>>()
     val treatmentPlanDetailsResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -223,7 +224,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     }
 
 
-    fun createPregnancy(request: HashMap<String, Any>) {
+    fun createPregnancy(request: HashMap<String, Any>, isFromUpdate: Boolean) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(Dispatchers.IO) {
                 pregnancyCreateResponse.postLoading()
@@ -232,11 +233,19 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                     val json = gson.toJson(request)
                     val type: Type = object : TypeToken<PregnancyCreateRequest>() {}.type
                     val pregnancyCreateRequest = gson.fromJson<PregnancyCreateRequest>(json, type)
-                    val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
-                    if (response.isSuccessful)
-                        pregnancyCreateResponse.postSuccess(response.body())
-                    else
-                        pregnancyCreateResponse.postError()
+                    if (!isFromUpdate) {
+                        val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
+                        if (response.isSuccessful)
+                            pregnancyCreateResponse.postSuccess(response.body())
+                        else
+                            pregnancyCreateResponse.postError()
+                    } else {
+                        val response = medicalReviewRepo.updatePregnancy(pregnancyCreateRequest)
+                        if (response.isSuccessful)
+                            pregnancyCreateResponse.postSuccess(response.body())
+                        else
+                            pregnancyCreateResponse.postError()
+                    }
                 } catch (e: Exception) {
                     pregnancyCreateResponse.postError()
                 }

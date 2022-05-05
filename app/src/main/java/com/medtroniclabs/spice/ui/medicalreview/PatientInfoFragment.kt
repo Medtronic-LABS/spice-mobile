@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview
 
+import android.graphics.Paint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,10 +16,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
-import com.medtroniclabs.spice.ui.medicalreview.dialog.BPDialog
-import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodGlucoseDialog
-import com.medtroniclabs.spice.ui.medicalreview.dialog.ConfirmDiagnosisDialog
-import com.medtroniclabs.spice.ui.medicalreview.dialog.MentalHealthAssessmentDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.text.DecimalFormat
 
@@ -33,6 +31,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             viewModel.patientId = it.getString(PATIENT_ID)
             viewModel.topCardShow = it.getBoolean(SHOW_TOP_CARD, true)
             viewModel.showMentalHealthCard = it.getBoolean(SHOW_MENTAL_HEALTH_CARD, false)
+            viewModel.isFromCMR = it.getBoolean(IS_FROM_CMR, false)
         }
     }
 
@@ -180,6 +179,23 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
         }
 
+        if (SecuredPreference.isPregnancyWorkFlowEnabled()
+            && response.gender == DefinedParams.Female
+            && response.is_pregnant) {
+            response.gestational_age?.let { age ->
+                binding.pregnancyGroup.visibility = View.VISIBLE
+                binding.tvPregnancyId.text = "$age Weeks"
+                if (viewModel.isFromCMR) {
+                    binding.btnEditPregnancy.setOnClickListener(this)
+                    binding.btnEditPregnancy.visibility = View.VISIBLE
+                    binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+                } else {
+                    binding.btnEditPregnancy.visibility = View.INVISIBLE
+                    binding.tvPregnancyId.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+                }
+            }
+        }
+
         if (viewModel.showMentalHealthCard) {
             var assessmentDetails = getString(R.string.separator_hyphen)
             binding.assessmentCard.tvMHAssessment.visibility = View.GONE
@@ -240,6 +256,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         const val TAG = "PatientInfoFragment"
         const val SHOW_TOP_CARD = "show_top_card"
         const val SHOW_MENTAL_HEALTH_CARD = "show_mental_health"
+        const val IS_FROM_CMR = "is_from_cmr"
 
         @JvmStatic
         fun newInstance(patientId: String? = null, showTopCard: Boolean = true) =
@@ -278,6 +295,21 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     childFragmentManager,
                     MentalHealthAssessmentDialog.TAG
                 )
+            }
+            binding.btnEditPregnancy.id -> {
+                viewModel.allowDismiss = false
+                PregnantDetailsDialogFragment(pregnancyListener).show(
+                    childFragmentManager,
+                    PregnantDetailsDialogFragment.TAG
+                )
+            }
+        }
+    }
+
+    private val pregnancyListener = object : PregnancySubmitListener {
+        override fun onSubmit(isSubmitComplete: Boolean) {
+            if (isSubmitComplete) {
+                viewModel.getPatientDetails(false)
             }
         }
     }

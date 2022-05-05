@@ -122,7 +122,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_8sdp"
                         android:background="@drawable/edittext_background"
-                        android:inputType="phone"
+                        android:inputType="number"
                         android:maxLength="4"
                         android:minWidth="@dimen/_360sdp"
                         android:paddingHorizontal="@dimen/_12sdp"
@@ -300,7 +300,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_8sdp"
                         android:background="@drawable/edittext_background"
-                        android:inputType="phone"
+                        android:inputType="number"
                         android:maxLength="4"
                         android:minWidth="@dimen/_360sdp"
                         android:paddingHorizontal="@dimen/_12sdp"
@@ -414,9 +414,20 @@
                         android:padding="@dimen/_8sdp"
                         android:text="@string/phq9_display"
                         app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btnStartPHQ9Assessment"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvPHQ9Score"
+                        android:layout_width="@dimen/_0dp"
+                        style="@style/TextStyle_Regular_16_Blue"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:layout_marginHorizontal="@dimen/_5sdp"
+                        app:layout_constraintBottom_toBottomOf="@id/tvPHQ9Title"
+                        app:layout_constraintEnd_toStartOf="@id/btnStartPHQ9Assessment"
+                        app:layout_constraintStart_toEndOf="@id/tvPHQ9Title"
+                        app:layout_constraintTop_toTopOf="@id/tvPHQ9Title" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -442,14 +453,25 @@
                     <TextView
                         android:id="@+id/tvGAD7Title"
                         style="@style/TextStyle_Regular_16_Blue"
-                        android:layout_width="@dimen/_0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:padding="@dimen/_8sdp"
                         android:text="@string/gad7_display"
                         app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btnStartGAD7Assessment"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvGAD7Score"
+                        android:layout_width="@dimen/_0dp"
+                        style="@style/TextStyle_Regular_16_Blue"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:layout_marginHorizontal="@dimen/_5sdp"
+                        app:layout_constraintBottom_toBottomOf="@id/tvGAD7Title"
+                        app:layout_constraintEnd_toStartOf="@id/btnStartGAD7Assessment"
+                        app:layout_constraintStart_toEndOf="@id/tvGAD7Title"
+                        app:layout_constraintTop_toTopOf="@id/tvGAD7Title" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -483,6 +505,18 @@
                         app:layout_constraintEnd_toStartOf="@+id/btnStartPhq4Assessment"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvPHQ4Score"
+                        android:layout_width="@dimen/_0dp"
+                        style="@style/TextStyle_Regular_16_Blue"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone"
+                        android:layout_marginHorizontal="@dimen/_5sdp"
+                        app:layout_constraintBottom_toBottomOf="@id/tvPHQ4Title"
+                        app:layout_constraintEnd_toStartOf="@id/btnStartPhq4Assessment"
+                        app:layout_constraintStart_toEndOf="@id/tvPHQ4Title"
+                        app:layout_constraintTop_toTopOf="@id/tvPHQ4Title" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -616,7 +650,7 @@
                         android:text="@string/add_pregnancy_details"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/rgPregnancy" />
+                        app:layout_constraintTop_toTopOf="parent" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

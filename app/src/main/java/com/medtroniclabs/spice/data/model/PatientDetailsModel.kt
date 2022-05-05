@@ -46,5 +46,7 @@ data class PatientDetailsModel(
     var is_red_risk_patient: Boolean = false,
     var phq4_risk_level: String? = null,
     var phq9_risk_level: String? = null,
-    var gad7_risk_level: String? = null
+    var gad7_risk_level: String? = null,
+    var gestational_age: Int? = null,
+    var is_pregnant: Boolean = false
 ) : Serializable

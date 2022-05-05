@@ -47,6 +47,9 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun createPregnancy(request: PregnancyCreateRequest) =
         apiHelper.createPregnancy(request)
 
+    suspend fun updatePregnancy(request: PregnancyCreateRequest) =
+        apiHelper.updatePregnancy(request)
+
     suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel) =
         apiHelper.getPatientPregnancyDetails(request)
 

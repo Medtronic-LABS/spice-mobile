@@ -217,7 +217,7 @@
     <string name="gravida">Gravida</string>
     <string name="parity">Parity</string>
     <string name="temperature_in_celsius">Temperature (in Celsius)</string>
-    <string name="date_of_last_mestrual_period">Date of Last Mestrual Period</string>
+    <string name="date_of_last_mestrual_period">Date of Last Menstrual Period</string>
     <string name="estimated_delivery_date">Estimated Delivery Date</string>
     <string name="number_of_fetuses_in_pregnancy">Number of Fetuses in Pregnancy</string>
     <string name="diagnosis_question">Have you ever been diagnosed with any of the following?</string>
@@ -226,7 +226,7 @@
     <string name="pre_eclampsia">Pre-Eclampsia</string>
     <string name="gestational_diabetes">Gestational Diabetes</string>
     <string name="is_the_patient_on_treatment">Is the patient on treatment?</string>
-    <string name="gestational_age">Gestational Age</string>
+    <string name="gestational_age">Gestational Age:</string>
     <string name="no_of_pregnancies">No. of Pregnancies</string>
     <string name="no_of_live_birth">No. of Live Birth</string>
     <string name="search_lab_radiology_test_and_add">Search lab/radiology test and add</string>
@@ -446,8 +446,8 @@
     <string name="enter_value">Enter Value</string>
     <string name="required">Required</string>
     <string name="no_record_found">No Record Found</string>
-    <string name="add_pregnancy_details">Add Pregnancy Details</string>
-    <string name="edit_pregnancy_details">Edit Pregnancy Details</string>
+    <string name="add_pregnancy_details">Add/View Details</string>
+    <string name="edit_pregnancy_details">Edit Details</string>
     <string name="time_of_diagnosis">Time of Diagnosis</string>
     <string name="summary">Summary</string>
     <string name="review_completed">Review Completed</string>
@@ -471,6 +471,7 @@
     <string name="phq9_score">PHQ9 Score %1$s</string>
     <string name="phq9_score_display">PHQ9 Score</string>
     <string name="gad7_score">GAD7 Score %1$s</string>
+    <string name="gad7_score_display">GAD7 Score</string>
     <string name="prescriped_on">Prescribed On :</string>
     <string name="dosage_form">Dosage form :</string>
     <string name="brand">Brand :</string>
@@ -535,6 +536,7 @@
     <string name="please_enter_details_prefix">"Please enter a valid value for"</string>
     <string name="please_specify_the_comorbidity">Please Specify the comorbidity</string>
     <string name="validation_message_lifestyle">Please answer all the questions</string>
+    <string name="gestational_age_weeks">Gestational Age: %1$s Weeks</string>
     <string name="lab_test">LabTest</string>
     <string name="lab_test_saved_successfully">LabTest Saved Successfully.</string>
 </resources>

@@ -11,7 +11,7 @@ data class PregnancyCreateRequest(
     var last_menstrual_period_date: String? = null,
     var estimated_delivery_date: String? = null,
     var pregnancy_fetuses_number: Int? = null,
-    var diagnosis: String? = null,
+    var diagnosis: ArrayList<String>? = null,
     var is_on_treatment: String? = null,
     var diagnosis_time: String? = null,
     var gestational_age: Int? = null

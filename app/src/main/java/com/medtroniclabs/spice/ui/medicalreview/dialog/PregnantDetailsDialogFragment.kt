@@ -19,6 +19,11 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import java.text.SimpleDateFormat
+import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.collections.ArrayList
+import kotlin.collections.HashMap
 
 class PregnantDetailsDialogFragment(private val pregnancySubmitListener: PregnancySubmitListener) :
     DialogFragment(), View.OnClickListener {
@@ -27,6 +32,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     private val viewModel: PatientDetailViewModel by activityViewModels()
     private var resultHashMap = HashMap<String, Any>()
     private var patientDetails: PatientDetailsModel? = null
+    private var lastMenstrualDate: Date? = null
+    private var estimatedDeliveryDate: Date? = null
 
     companion object {
         const val TAG = "PregnantDetails"
@@ -59,16 +66,10 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     }
 
     private fun apiCalls() {
-        val tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId
-        val patientPregnancyId: String? =
-            viewModel.pregnancyCreateResponse.value?.data?.get(DefinedParams.Primary_Id)?.toString()
-        viewModel.getPatientPregnancyDetails(
-            PatientPregnancyModel(
-                patientDetails?._id,
-                tenantId,
-                patientPregnancyId
-            )
-        )
+        patientDetails?.let {
+            val tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId
+            viewModel.getPatientPregnancyDetails(PatientPregnancyModel(it._id, tenantId))
+        }
     }
 
     override fun onStart() {
@@ -94,34 +95,62 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 val yearMonthDate =
                     DateUtils.getYearMonthAndDate(binding.etLastMensturalDate.text.toString())
                 openDatePicker(
-                    binding.etLastMensturalDate,
                     yearMonthDate.first,
                     yearMonthDate.second,
-                    yearMonthDate.third
-
-                )
+                    yearMonthDate.third,
+                    disableFutureDate = true
+                ) { parsedDate ->
+                    lastMenstrualDate = parsedDate
+                    binding.etLastMensturalDate.text =
+                        DateUtils.getDatePatternDDMMYY().format(parsedDate)
+                    calculateGestationalAge()
+                }
             }
 
             R.id.etEstimatedDelivery -> {
                 val yearMonthDate =
                     DateUtils.getYearMonthAndDate(binding.etEstimatedDelivery.text.toString())
                 openDatePicker(
-                    binding.etEstimatedDelivery,
                     yearMonthDate.first,
                     yearMonthDate.second,
                     yearMonthDate.third,
                     disableFutureDate = false
-                )
+                ) { parsedDate ->
+                    estimatedDeliveryDate = parsedDate
+                    binding.etEstimatedDelivery.text =
+                        DateUtils.getDatePatternDDMMYY().format(parsedDate)
+                    calculateGestationalAge()
+                }
             }
             R.id.etTimeOfDiagnosis -> {
                 val yearMonthDate =
                     DateUtils.getYearMonthAndDate(binding.etTimeOfDiagnosis.text.toString())
                 openDatePicker(
-                    binding.etTimeOfDiagnosis,
                     yearMonthDate.first,
                     yearMonthDate.second,
                     yearMonthDate.third
-                )
+                ) { parsedDate ->
+                    binding.etTimeOfDiagnosis.text = DateUtils.getDatePatternDDMMYY().format(parsedDate)
+                }
+            }
+            R.id.rbNone -> {
+                showTreatmentDetails(false)
+                binding.rbEclampsia.isChecked = false
+                binding.rbPreEclampsia.isChecked = false
+                binding.rbGestationalDiabetes.isChecked = false
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+            R.id.rbEclampsia -> {
+                showTreatmentDetails(true)
+                binding.rbNone.isChecked = false
+            }
+            R.id.rbPreEclampsia -> {
+                showTreatmentDetails(true)
+                binding.rbNone.isChecked = false
+            }
+            R.id.rbGestationalDiabetes -> {
+                showTreatmentDetails(true)
+                binding.rbNone.isChecked = false
             }
         }
     }
@@ -172,6 +201,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     private fun populateData(data: PregnancyCreateRequest?) {
         data?.let {
+            viewModel.patientPregnancyId = it._id
             binding.apply {
                 it.gravida?.let { gravida ->
                     etGravida.setText(gravida.toString())
@@ -186,7 +216,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
                 }
                 it.gestational_age?.let { gestational_age ->
-                    etGestationalAge.setText(gestational_age.toString())
+                    tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $gestational_age")
+                    resultHashMap[DefinedParams.gestational_age] = gestational_age
                 }
                 it.diagnosis_time?.let { diagnosis_time ->
                     etTimeOfDiagnosis.text = DateUtils.convertDateTimeToDate(
@@ -196,6 +227,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     )
                 }
                 it.last_menstrual_period_date?.let { last_menstrual_period_date ->
+                    lastMenstrualDate = SimpleDateFormat(
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH
+                    ).parse(last_menstrual_period_date)
                     etLastMensturalDate.text = DateUtils.convertDateTimeToDate(
                         last_menstrual_period_date,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -203,6 +237,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     )
                 }
                 it.estimated_delivery_date?.let { estimated_delivery_date ->
+                    estimatedDeliveryDate = SimpleDateFormat(
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH
+                    ).parse(estimated_delivery_date)
                     etEstimatedDelivery.text = DateUtils.convertDateTimeToDate(
                         estimated_delivery_date,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -210,12 +247,26 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     )
                 }
                 it.diagnosis?.let { diagnosis ->
-                    when (diagnosis) {
-                        getString(R.string.none) -> rbNone.isChecked = true
-                        getString(R.string.eclampsia) -> rbEclampsia.isChecked = true
-                        getString(R.string.pre_eclampsia) -> rbPreEclampsia.isChecked = true
-                        getString(R.string.gestational_diabetes) -> rbGestationalDiabetes.isChecked =
-                            true
+                    rbNone.isChecked = false
+                    rbEclampsia.isChecked = false
+                    rbPreEclampsia.isChecked = false
+                    rbGestationalDiabetes.isChecked = false
+                    if (diagnosis.isNotEmpty()) {
+                        if (diagnosis.contains(getString(R.string.none))) {
+                            rbNone.isChecked = true
+                            showTreatmentDetails(false)
+                        } else {
+                            if (diagnosis.contains(getString(R.string.eclampsia))) {
+                                rbEclampsia.isChecked = true
+                            }
+                            if (diagnosis.contains(getString(R.string.pre_eclampsia))) {
+                                rbPreEclampsia.isChecked = true
+                            }
+                            if (diagnosis.contains(getString(R.string.gestational_diabetes))) {
+                                rbGestationalDiabetes.isChecked = true
+                            }
+                            showTreatmentDetails(true)
+                        }
                     }
                 }
                 it.is_on_treatment?.let { is_on_treatment ->
@@ -231,36 +282,10 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
         binding.etLastMensturalDate.setOnClickListener(this)
         binding.etEstimatedDelivery.setOnClickListener(this)
         binding.etTimeOfDiagnosis.setOnClickListener(this)
-        binding.rgDiagnosis.setOnCheckedChangeListener { radionGroup, buttonID ->
-            when (buttonID) {
-                R.id.rbNone -> {
-                    showTreatmentDetails(false)
-                    resultHashMap[DefinedParams.diagnosis] =
-                        requireContext().getString(R.string.none)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-                else -> {
-                    showTreatmentDetails(true)
-                    when (buttonID) {
-                        R.id.rbEclampsia -> {
-                            resultHashMap[DefinedParams.diagnosis] =
-                                requireContext().getString(R.string.eclampsia)
-                            resultHashMap.remove(DefinedParams.is_on_treatment)
-                        }
-                        R.id.rbPreEclampsia -> {
-                            resultHashMap[DefinedParams.diagnosis] =
-                                requireContext().getString(R.string.pre_eclampsia)
-                            resultHashMap.remove(DefinedParams.is_on_treatment)
-                        }
-                        R.id.rbGestationalDiabetes -> {
-                            resultHashMap[DefinedParams.diagnosis] =
-                                requireContext().getString(R.string.gestational_diabetes)
-                            resultHashMap.remove(DefinedParams.is_on_treatment)
-                        }
-                    }
-                }
-            }
-        }
+        binding.rbNone.setOnClickListener(this)
+        binding.rbEclampsia.setOnClickListener(this)
+        binding.rbPreEclampsia.setOnClickListener(this)
+        binding.rbGestationalDiabetes.setOnClickListener(this)
         binding.rgPatientOnTreatment.setOnCheckedChangeListener { radionGroup, buttonID ->
             when (buttonID) {
                 R.id.rbNo -> {
@@ -279,11 +304,11 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     }
 
     private fun openDatePicker(
-        editView: AppCompatTextView,
         year: Int? = null,
         month: Int? = null,
         date: Int? = null,
-        disableFutureDate: Boolean = true
+        disableFutureDate: Boolean = true,
+        callBack: (parsedDate: Date) -> Unit
     ) {
         ViewUtil.showDatePicker(
             context = requireContext(),
@@ -293,9 +318,30 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             val stringDate = "$mDayOfMonth-$mMonth-$mYear"
             val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
             parsedDate?.let {
-                editView.text = DateUtils.getDatePatternDDMMYY().format(it)
+                callBack(it)
             }
         }
+    }
+
+    private fun calculateGestationalAge() {
+        if (isValidDatesForGestationalAgeCalculation()) {
+            val timeDifference = estimatedDeliveryDate!!.time - lastMenstrualDate!!.time
+            val weeks = (TimeUnit.DAYS.convert(timeDifference, TimeUnit.MILLISECONDS) / 7).toInt()
+            resultHashMap[DefinedParams.gestational_age] = weeks
+            binding.tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $weeks")
+        } else {
+            binding.tvGestationalAge.text = getText(R.string.gestational_age)
+        }
+    }
+
+    private fun isValidDatesForGestationalAgeCalculation() : Boolean {
+        var isValid = false
+        if (lastMenstrualDate != null && estimatedDeliveryDate != null) {
+            if (estimatedDeliveryDate!!.after(lastMenstrualDate!!)) {
+                isValid = true
+            }
+        }
+        return isValid
     }
 
     private fun showTreatmentDetails(hasToBeShown: Boolean) {
@@ -311,10 +357,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     private fun showDiagnosisDetails(hasToBeShown: Boolean) {
         if (hasToBeShown) {
             binding.llTimeOfDiagnosis.visibility = View.VISIBLE
-            binding.llGestationalAge.visibility = View.VISIBLE
         } else {
             binding.llTimeOfDiagnosis.visibility = View.GONE
-            binding.llGestationalAge.visibility = View.GONE
         }
     }
 
@@ -340,16 +384,11 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     resultHashMap[DefinedParams.pregnancy_fetuses_number] = it.toString()
                 }
             }
-            binding.etGestationalAge.text?.let {
-                if (it.isNotEmpty()) {
-                    resultHashMap[DefinedParams.gestational_age] = it.toString()
-                }
-            }
-            val lastMenstrualDate = binding.etLastMensturalDate.text.toString()
-            if (lastMenstrualDate.isNotEmpty()) {
+            val lastMenstrualDateString = binding.etLastMensturalDate.text.toString()
+            if (lastMenstrualDateString.isNotEmpty()) {
                 resultHashMap[DefinedParams.last_menstrual_period_date] =
                     DateUtils.convertDateTimeToDate(
-                        lastMenstrualDate,
+                        lastMenstrualDateString,
                         DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                     )
             }
@@ -374,11 +413,13 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     resultHashMap[DefinedParams.TenantId] = siteEntity.tenantId
                 }
             }
-            viewModel.patientPregnancyDetailResponse.value?.data?.let {
-                resultHashMap[DefinedParams.patient_pregnancy_id] = it._id.toString()
+            var isFromUpdate = false
+            viewModel.patientPregnancyId?.let {
+                isFromUpdate = true
+                resultHashMap[DefinedParams.patient_pregnancy_id] = it
             }
             viewModel.allowDismiss = true
-            viewModel.createPregnancy(resultHashMap)
+            viewModel.createPregnancy(resultHashMap, isFromUpdate)
         }
     }
 
@@ -386,14 +427,18 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
         var isValidInput = true
         binding.tvErrorDiagnosis.visibility = View.GONE
         binding.tvErrorPatientOnTreatment.visibility = View.GONE
+        binding.tvErrorLastMensturalDate.visibility = View.GONE
+        val list = selectedDiagnosis()
+        if (list.isNotEmpty()) {
+            resultHashMap[DefinedParams.diagnosis] = list
+        }
         if (resultHashMap.isNullOrEmpty()) {
             binding.tvErrorDiagnosis.visibility = View.VISIBLE
             binding.tvErrorDiagnosis.text =
                 requireContext().getString(R.string.default_user_input_error)
             isValidInput = false
         } else {
-            val diagnosis = resultHashMap[DefinedParams.diagnosis] as String
-            if (diagnosis != requireContext().getString(R.string.none)) {
+            if (!list.contains(getString(R.string.none))) {
                 if (!resultHashMap.containsKey(DefinedParams.is_on_treatment)) {
                     binding.tvErrorPatientOnTreatment.text =
                         requireContext().getString(R.string.default_user_input_error)
@@ -403,6 +448,24 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             }
         }
         return isValidInput
+    }
+
+    private fun selectedDiagnosis(): ArrayList<String> {
+        var list = ArrayList<String>()
+        if (binding.rbNone.isChecked) {
+            list.add(getString(R.string.none))
+        } else {
+            if (binding.rbEclampsia.isChecked) {
+                list.add(getString(R.string.eclampsia))
+            }
+            if (binding.rbPreEclampsia.isChecked) {
+                list.add(getString(R.string.pre_eclampsia))
+            }
+            if (binding.rbGestationalDiabetes.isChecked) {
+                list.add(getString(R.string.gestational_diabetes))
+            }
+        }
+        return  list
     }
 
     private fun showLoading() {

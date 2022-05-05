@@ -1176,10 +1176,16 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private fun loadPatientInformation(data: PatientDetailsModel?) {
         data?.apply {
             viewModel.initialEncounterRequest.patient_track_id = _id
-            if (gender == DefinedParams.Female) {
-                binding.cardPregnancyHolder.visibility =
-                    if (SecuredPreference.isPregnancyWorkFlowEnabled()) View.VISIBLE else View.GONE
+            if (SecuredPreference.isPregnancyWorkFlowEnabled() && gender == DefinedParams.Female) {
+                binding.cardPregnancyHolder.visibility = View.VISIBLE
+                binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)
                 binding.btnEditPregnancy.visibility = View.GONE
+                if (is_pregnant) {
+                    binding.rbPregnancy.isChecked = true
+                    binding.btnEditPregnancy.visibility = View.VISIBLE
+                } else {
+                    binding.rbPregnancyNa.isChecked = true
+                }
             } else {
                 binding.cardPregnancyHolder.visibility = View.GONE
             }
@@ -1215,12 +1221,29 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     binding.tvNoAssessmentLabel.visibility = View.VISIBLE
                 }
             }
+            binding.tvPHQ4Score.visibility = View.GONE
+            binding.tvPHQ9Score.visibility = View.GONE
+            binding.tvGAD7Score.visibility = View.GONE
             data.phq9_score?.let {
+                binding.tvPHQ9Score.visibility = View.VISIBLE
+                data.phq9_risk_level?.let { risk ->
+                    binding.tvPHQ9Score.text = "- $it, $risk"
+                } ?: kotlin.run {
+                    binding.tvPHQ9Score.text = "- $it"
+                }
                 binding.btnStartPHQ9Assessment.text = getString(R.string.view_detail)
             }
             data.gad7_score?.let {
+                binding.tvGAD7Score.visibility = View.VISIBLE
+                data.gad7_risk_level?.let { risk ->
+                    binding.tvGAD7Score.text = "- $it, $risk"
+                } ?: kotlin.run {
+                    binding.tvGAD7Score.text = "- $it"
+                }
                 binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)
             }
+        } else {
+            binding.tvNoAssessmentLabel.visibility = View.VISIBLE
         }
     }
 
@@ -1257,13 +1280,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     private val pregnancyListener = object : PregnancySubmitListener {
         override fun onSubmit(isSubmitComplete: Boolean) {
             if (isSubmitComplete) {
-                val patientPregnancyId: String? =
-                    patientViewModel.pregnancyCreateResponse.value?.data?.get(DefinedParams.Primary_Id)
-                        ?.toString()
-                binding.btnEditPregnancy.text =
-                    if (patientPregnancyId.isNullOrEmpty()) getString(R.string.add_pregnancy_details) else getString(
-                        R.string.edit_pregnancy_details
-                    )
+                binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)
+                patientViewModel.getPatientDetails(false)
             }
         }
     }

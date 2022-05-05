@@ -88,6 +88,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         val bundle = Bundle().apply {
             putString(PatientInfoFragment.PATIENT_ID, patientId)
             putBoolean(PatientInfoFragment.SHOW_TOP_CARD, false)
+            putBoolean(PatientInfoFragment.IS_FROM_CMR, true)
         }
         replaceFragmentInId<PatientInfoFragment>(
             binding.patientDetailFragment.id,
