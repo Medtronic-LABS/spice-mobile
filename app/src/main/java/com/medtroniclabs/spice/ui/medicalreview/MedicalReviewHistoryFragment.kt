@@ -236,8 +236,11 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                         }
                     }
 
+                    resultStringBuilder.toString().ifEmpty {
+                        resultStringBuilder.append(getString(R.string.hypen_symbol))
+                    }
                     list.physical_exam_comments?.let { comments ->
-                        resultStringBuilder.append(" (${comments})")
+                        resultStringBuilder.append(" [${comments}]")
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count+1).physical_exams?.let {
@@ -267,8 +270,12 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                         }
                     }
 
+                    resultStringBuilder.toString().ifEmpty {
+                        resultStringBuilder.append(getString(R.string.hypen_symbol))
+                    }
+
                     list.complaint_comments?.let { comments ->
-                        resultStringBuilder.append(" (${comments})")
+                        resultStringBuilder.append(" [${comments}]")
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count+1).complaints?.let {

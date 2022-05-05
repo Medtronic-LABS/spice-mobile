@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
@@ -9,12 +10,32 @@ import com.medtroniclabs.spice.databinding.DialogueReviewMedicationSuccessBindin
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 
-class PrescriptionSuccessDialog : DialogFragment(), View.OnClickListener {
+class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
 
     companion object {
         const val TAG = "PrescriptionSuccessDialogue"
-        fun newInstance(): PrescriptionSuccessDialog {
-            return PrescriptionSuccessDialog()
+
+        private const val TITLE = "TITLE"
+        private const val MESSAGE = "MESSAGE"
+        private const val BUTTON_TEXT = "BUTTON_TEXT"
+
+        fun newInstance(
+            context: Context,
+            title: String,
+            message: String,
+            doneButton: String = context.getString(R.string.done)
+        ): GeneralSuccessDialog {
+            val args = Bundle()
+            args.putString(TITLE, title)
+            args.putString(MESSAGE, message)
+            args.putString(BUTTON_TEXT, doneButton)
+            val fragment = GeneralSuccessDialog()
+            fragment.arguments = args
+            return fragment
+        }
+
+        fun newInstance(): GeneralSuccessDialog {
+            return GeneralSuccessDialog()
         }
     }
 
@@ -35,6 +56,13 @@ class PrescriptionSuccessDialog : DialogFragment(), View.OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initializeView()
+        setupView()
+    }
+
+    private fun setupView() {
+        binding.tvTitle.text = requireArguments().getString(TITLE)
+        binding.tvMessage.text = requireArguments().getString(MESSAGE)
+        binding.btnDone.text = requireArguments().getString(BUTTON_TEXT)
     }
 
     override fun onStart() {

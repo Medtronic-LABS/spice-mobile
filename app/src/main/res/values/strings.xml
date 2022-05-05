@@ -523,7 +523,7 @@
     <string name="red_risk">Red Risk</string>
     <string name="red_alert">(Red Alert)</string>
     <string name="graph_empty">No Data Found</string>
-    <string name="signature_required">Signature Required</string>
+    <string name="signature_required">Signature is required</string>
     <string name="pregnancy_diabetes_text">Pregnancy Diabetes</string>
     <string name="mental_health_text">Mental Health</string>
     <string name="both">BOTH</string>
@@ -535,4 +535,6 @@
     <string name="please_enter_details_prefix">"Please enter a valid value for"</string>
     <string name="please_specify_the_comorbidity">Please Specify the comorbidity</string>
     <string name="validation_message_lifestyle">Please answer all the questions</string>
+    <string name="lab_test">LabTest</string>
+    <string name="lab_test_saved_successfully">LabTest Saved Successfully.</string>
 </resources>

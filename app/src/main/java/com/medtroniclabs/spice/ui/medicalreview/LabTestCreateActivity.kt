@@ -22,6 +22,7 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.adapter.AutoCompleteAdapter
 import com.medtroniclabs.spice.ui.medicalreview.dialog.AddLabTestResultDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.LabTestConfirmationDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
 import java.util.*
@@ -155,10 +156,14 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        AddLabTestResultDialog(viewModel.editModel!!).show(
+                        AddLabTestResultDialog(viewModel.editModel!!) { status ->
+                            if(status){
+                                GeneralSuccessDialog.newInstance(this, getString(R.string.lab_test), getString(R.string.lab_test_saved_successfully))
+                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                            }
+                        }.show(
                             supportFragmentManager,
-                            AddLabTestResultDialog.TAG
-                        )
+                            AddLabTestResultDialog.TAG)
                     }
                 }
             }

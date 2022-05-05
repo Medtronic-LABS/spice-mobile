@@ -17,7 +17,7 @@ import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.ActivityPrescriptionRefillBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.medicalreview.dialog.PrescriptionSuccessDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -61,8 +61,8 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
                 ResourceState.SUCCESS -> {
-                    PrescriptionSuccessDialog.newInstance()
-                        .show(supportFragmentManager, PrescriptionSuccessDialog.TAG)
+                    GeneralSuccessDialog.newInstance(this, getString(R.string.prescription), getString(R.string.prescription_saved_successfully))
+                        .show(supportFragmentManager, GeneralSuccessDialog.TAG)
                 }
             }
         }

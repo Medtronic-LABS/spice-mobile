@@ -7,12 +7,14 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.data.model.LabTestListResponse
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.FragmentLabtestResultsBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.AddLabTestResultDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
 
 class LabTestResultsFragment : BaseFragment(), LabResultInterface {
@@ -52,7 +54,7 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
             }
         }
 
-        viewModel.labTestResultResponse.observe(this) { resourceState ->
+        viewModel.labTestResultResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -63,10 +65,15 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        AddLabTestResultDialog(viewModel.editModel!!, true).show(
+                        AddLabTestResultDialog(viewModel.editModel!!, true) { status ->
+                            if(status){
+                                GeneralSuccessDialog.newInstance(requireContext(), getString(R.string.lab_test), getString(
+                                    R.string.lab_test_saved_successfully))
+                                    .show(childFragmentManager, GeneralSuccessDialog.TAG)
+                            }
+                        }.show(
                             childFragmentManager,
-                            AddLabTestResultDialog.TAG
-                        )
+                            AddLabTestResultDialog.TAG)
                     }
                 }
             }

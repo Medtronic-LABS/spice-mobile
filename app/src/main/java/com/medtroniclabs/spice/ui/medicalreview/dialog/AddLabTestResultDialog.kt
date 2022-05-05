@@ -24,7 +24,8 @@ import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
 
 class AddLabTestResultDialog(
     private val labTestModel: LabTestModel,
-    private val isFromTechnicianLogin: Boolean = false
+    private val isFromTechnicianLogin: Boolean = false,
+    private val callback: (isPositiveResult: Boolean) -> Unit,
 ) : DialogFragment(),
     View.OnClickListener {
 
@@ -63,13 +64,8 @@ class AddLabTestResultDialog(
                 ResourceState.ERROR -> hideLoading()
                 ResourceState.SUCCESS -> {
                     viewModel.createResultResponse.setError()
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.results_added_successfully),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    viewModel.getLabTestList(isFromTechnicianLogin)
                     dismiss()
+                    callback.invoke(true)
                 }
             }
         }
@@ -133,6 +129,7 @@ class AddLabTestResultDialog(
 
             binding.btnCancel.id, binding.btnClose.id -> {
                 dismiss()
+                callback.invoke(false)
             }
 
             binding.tvTestedOn.id -> showDatePickerDialog()
