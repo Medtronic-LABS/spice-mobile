@@ -66,7 +66,7 @@
             android:paddingHorizontal="@dimen/_15sdp"
             android:paddingVertical="@dimen/_15sdp"
             android:visibility="visible"
-            app:layout_constraintEnd_toEndOf="@id/etPatientSearch"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/etPatientSearch">
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -103,19 +103,19 @@
                 android:text="@string/first_name"
                 android:textColor="@color/table_title"
                 android:textSize="@dimen/_14ssp"
-                app:layout_constraintStart_toStartOf="@id/etFirstName"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvLastNameLbl"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_10sdp"
                 android:text="@string/last_name"
                 android:textColor="@color/table_title"
                 android:textSize="@dimen/_14ssp"
-                app:layout_constraintStart_toStartOf="@id/etLastName"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/etFirstName" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvMobileNumberLbl"
@@ -125,13 +125,13 @@
                 android:text="@string/mobile_number"
                 android:textColor="@color/table_title"
                 android:textSize="@dimen/_14ssp"
-                app:layout_constraintStart_toStartOf="@+id/etMobileNumber"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/etLastName" />
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etFirstName"
                 style="@style/Form_Input_Style"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:background="@drawable/edittext_background"
@@ -140,17 +140,14 @@
                 android:maxLines="1"
                 android:padding="@dimen/_12sdp"
                 android:singleLine="true"
-                app:layout_constraintEnd_toStartOf="@id/etLastName"
-                app:layout_constraintHorizontal_weight="3"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvFirstNameLbl" />
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etLastName"
                 style="@style/Form_Input_Style"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/_15sdp"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:background="@drawable/edittext_background"
                 android:imeOptions="actionDone"
@@ -158,15 +155,13 @@
                 android:maxLines="1"
                 android:padding="@dimen/_12sdp"
                 android:singleLine="true"
-                app:layout_constraintEnd_toStartOf="@id/etMobileNumber"
-                app:layout_constraintHorizontal_weight="3"
-                app:layout_constraintStart_toEndOf="@id/etFirstName"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvLastNameLbl" />
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etMobileNumber"
                 style="@style/Form_Input_Style"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:background="@drawable/edittext_background"
@@ -176,21 +171,17 @@
                 android:maxLines="1"
                 android:padding="@dimen/_12sdp"
                 android:singleLine="true"
-                app:layout_constraintEnd_toStartOf="@id/clActions"
-                app:layout_constraintHorizontal_weight="3"
-                app:layout_constraintStart_toEndOf="@id/etLastName"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvMobileNumberLbl" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clActions"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/_15sdp"
+                android:layout_marginTop="@dimen/_15sdp"
                 android:paddingVertical="@dimen/_10sdp"
-                app:layout_constraintBottom_toBottomOf="@+id/etMobileNumber"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/etMobileNumber"
-                app:layout_constraintTop_toTopOf="@id/etMobileNumber">
+                app:layout_constraintTop_toBottomOf="@id/etMobileNumber">
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnCancel"

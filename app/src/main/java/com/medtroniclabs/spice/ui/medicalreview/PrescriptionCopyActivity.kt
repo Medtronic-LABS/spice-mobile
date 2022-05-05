@@ -305,7 +305,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
 
         medicationEditBinding.tvMedicineErrorMessage.tag =
-            "${index}${model.medication_name}"
+            "${model.datetime}${model.medication_name}"
 
         if (dividerStatus) {
             medicationEditBinding.divider.visibility = View.GONE
@@ -344,18 +344,19 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
                     val selectedItem = adapter.getData(position = p2)
                     selectedItem?.let {
-                        model.dosage_frequency_name_entered = it[DefinedParams.NAME] as String
-                        model.dosage_frequency_entered = it[DefinedParams.ID] as String
-                        var notes = ""
-                        model.instruction_note?.let { notesValue ->
-                            if (it.isNotEmpty()) {
-                                notes = notesValue
+                        if (!(model.dosage_frequency_name_entered != null && model.dosage_frequency_name_entered!!.isNotEmpty() && model.dosage_frequency_name_entered == (it[DefinedParams.NAME] as String))) {
+                            if (it.containsKey(DefinedParams.DESCRIPTION)) {
+                                medicationEditBinding.etInstruction.text = it[DefinedParams.DESCRIPTION] as String
+                            }
+                        } else {
+                            if (!model.instruction_note.isNullOrEmpty()) {
+                                medicationEditBinding.etInstruction.text = model.instruction_note
+                            } else {
+                                medicationEditBinding.etInstruction.text = it[DefinedParams.DESCRIPTION] as String
                             }
                         }
-                        if (notes.isEmpty() && it.containsKey(DefinedParams.DESCRIPTION)) {
-                            notes = (it[DefinedParams.DESCRIPTION] as String?) ?: ""
-                        }
-                        medicationEditBinding.etInstruction.text = notes
+                        model.dosage_frequency_name_entered = it[DefinedParams.NAME] as String
+                        model.dosage_frequency_entered = it[DefinedParams.ID] as String
                     }
                 }
 
@@ -579,7 +580,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
 
         medicationBinding.ivDeleteMedication.setOnClickListener {
-            showAlertDialog(getString(R.string.prescription_delete_confirmation), true, getString(R.string.yes)) {
+            showAlertDialog(
+                getString(R.string.prescription_delete_confirmation),
+                true,
+                getString(R.string.yes)
+            ) {
                 if (it) {
                     model._id?.let {
                         prescriptionViewModel.removePrescription(it)
@@ -831,17 +836,19 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         invalidList.add(getString(R.string.dosage))
                     }
                     it.dosage_unit_name_entered?.let {
-                        if (it.isEmpty() || it == getString(R.string.please_select))
+                        if (it.isEmpty() || it == getString(R.string.please_select)) {
                             isValid = false
-                        invalidList.add(getString(R.string.unit))
+                            invalidList.add(getString(R.string.unit))
+                        }
                     } ?: kotlin.run {
                         isValid = false
                         invalidList.add(getString(R.string.unit))
                     }
                     it.dosage_frequency_name_entered?.let {
-                        if (it.isEmpty() || it == getString(R.string.please_select))
+                        if (it.isEmpty() || it == getString(R.string.please_select)) {
                             isValid = false
-                        invalidList.add(getString(R.string.frequency))
+                            invalidList.add(getString(R.string.frequency))
+                        }
                     } ?: kotlin.run {
                         isValid = false
                         invalidList.add(getString(R.string.frequency))
@@ -854,7 +861,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     if (isValid) {
                         invalidList.clear()
                         showHideMedicineErrorMessage(
-                            index,
+                            it.datetime,
                             it.medication_name,
                             ArrayList(),
                             View.GONE
@@ -877,12 +884,14 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         )
                         prescriptionViewModel.savePrescriptionList?.add(finalModel)
                     } else {
-                        showHideMedicineErrorMessage(
-                            index,
-                            it.medication_name,
-                            invalidList,
-                            View.VISIBLE
-                        )
+                        if (prescriptionViewModel.prescriptionUIModel != null && prescriptionViewModel.prescriptionUIModel!!.isNotEmpty()) {
+                            showHideMedicineErrorMessage(
+                                it.datetime,
+                                it.medication_name,
+                                invalidList,
+                                View.VISIBLE
+                            )
+                        }
                         prescriptionViewModel.savePrescriptionList?.clear()
                         return@forEachIndexed
                     }
@@ -915,16 +924,20 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     }
 
     private fun showHideMedicineErrorMessage(
-        index: Int,
+        index: Long?,
         medicationName: String?,
         invalidList: ArrayList<String>,
         visiblity: Int
     ) {
-        getViewByTag("${index}${medicationName}")?.let { view ->
-            if (view is TextView) {
-                view.visibility = visiblity
-                if (invalidList.isNotEmpty()) {
-                    view.text = "${getString(R.string.please_enter_details_prefix)} ${invalidList.joinToString(separator = ",")}"
+        index?.let {
+            getViewByTag("${index}${medicationName}")?.let { view ->
+                if (view is TextView) {
+                    view.visibility = visiblity
+                    if (invalidList.isNotEmpty()) {
+                        view.text = "${getString(R.string.please_enter_details_prefix)} ${
+                            invalidList.joinToString(separator = ", ")
+                        }"
+                    }
                 }
             }
         }

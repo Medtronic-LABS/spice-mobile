@@ -1,5 +1,7 @@
 package com.medtroniclabs.spice.data.model
 
+import java.util.*
+
 data class PrescriptionModel(
     var _id: String? = null,
     var is_deleted: Boolean? = null,
@@ -23,6 +25,10 @@ data class PrescriptionModel(
     var discontinued_on: String? = null,
     var dosage_form_name: String? = null,
 ) {
+    var datetime :Long ?= null
+    init {
+        datetime = Calendar.getInstance().timeInMillis
+    }
     var filledPrescriptionDays: Int? = null
     var isEdit: Boolean = false
     var isEdited: Boolean = false

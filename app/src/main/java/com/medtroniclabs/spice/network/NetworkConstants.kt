@@ -1,6 +1,8 @@
 package com.medtroniclabs.spice.network
 
+import com.medtroniclabs.spice.BuildConfig
+
 object NetworkConstants {
-    const val BASE_URL = "http://3.111.106.69:3030/"
+    const val BASE_URL = BuildConfig.SERVER_URL
     const val NETWORK_ERROR = "1"
 }

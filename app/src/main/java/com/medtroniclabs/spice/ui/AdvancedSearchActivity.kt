@@ -292,7 +292,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 val intent = Intent(this, TermsAndConditionActivity::class.java)
                 intent.putExtra(IntentConstants.IntentEnrollment, true)
                 intent.putExtra(IntentConstants.isFromDirectEnrollment, true)
-                startAsNewActivity(intent)
+                startActivity(intent)
             }
         }
     }
@@ -323,9 +323,9 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientListViewModel.apply {
             binding.let {
                 searchPatientId = ""
-                firstName = it.etFirstName.text.toString()
-                lastName = it.etLastName.text.toString()
-                mobileNumber = it.etMobileNumber.text.toString()
+                firstName = it.etFirstName.text?.trim().toString()
+                lastName = it.etLastName.text?.trim().toString()
+                mobileNumber = it.etMobileNumber.text?.trim().toString()
             }
         }
     }

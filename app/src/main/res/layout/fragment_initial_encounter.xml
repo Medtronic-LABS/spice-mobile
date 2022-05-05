@@ -703,9 +703,9 @@
 
             <TextView
                 android:id="@+id/tvErrorOtherCurrentMedications"
+                style="@style/TextStyle_Error_14"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                style="@style/TextStyle_Error_14"
                 android:layout_margin="@dimen/_16sdp"
                 android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@id/etOtherCurrentMedication" />
@@ -777,10 +777,10 @@
 
                 <TextView
                     android:id="@+id/tvErrorCurrentMedications"
+                    style="@style/TextStyle_Error_14"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="@dimen/_8sdp"
-                    style="@style/TextStyle_Error_14"
                     android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/etCommentCurrentMedication" />
@@ -855,9 +855,9 @@
 
                 <TextView
                     android:id="@+id/tvErrorAllergiesToDrugs"
+                    style="@style/TextStyle_Error_14"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/TextStyle_Error_14"
                     android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/etCommentAllergies" />
@@ -913,32 +913,46 @@
                 android:paddingVertical="@dimen/_12sdp"
                 app:layout_constraintTop_toBottomOf="@+id/viewComorbidityBG" />
 
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/etOtherComorbidity"
-                style="@style/Form_Input_Style_BG"
-                android:layout_height="@dimen/_112sdp"
-                android:layout_margin="@dimen/_16sdp"
-                android:layout_marginVertical="@dimen/_8sdp"
-                android:layout_marginEnd="@dimen/_8sdp"
-                android:gravity="start|top"
-                android:hint="@string/other_comorbidity"
-                android:padding="@dimen/_8sdp"
+            <LinearLayout
+                android:id="@+id/etOtherComorbidityHolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_16sdp"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/_8sdp"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/llComorbidityRoot" />
+                app:layout_constraintTop_toBottomOf="@+id/llComorbidityRoot">
 
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvComorbidityLbl"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_4sdp"
+                    android:text="@string/please_specify_the_comorbidity" />
 
-            <TextView
-                android:id="@+id/tvErrorOtherComorbidity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="@dimen/_16sdp"
-                style="@style/TextStyle_Error_14"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/etOtherComorbidity" />
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etOtherComorbidity"
+                    style="@style/Form_Input_Style_BG"
+                    android:layout_height="@dimen/_112sdp"
+                    android:layout_marginVertical="@dimen/_4sdp"
+                    android:layout_marginBottom="@dimen/_8sdp"
+                    android:gravity="start|top"
+                    android:hint="@string/other_comorbidity"
+                    android:padding="@dimen/_8sdp" />
+
+                <TextView
+                    android:id="@+id/tvErrorOtherComorbidity"
+                    style="@style/TextStyle_Error_14"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_4sdp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -990,48 +1004,46 @@
                 android:paddingVertical="@dimen/_12sdp"
                 app:layout_constraintTop_toBottomOf="@+id/viewComplicationsBG" />
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvComplicationLbl"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginVertical="@dimen/_8sdp"
-                android:layout_marginStart="@dimen/_8sdp"
-                android:layout_marginEnd="@dimen/_8sdp"
-                android:gravity="start|center_vertical"
-                android:visibility="gone"
-                android:text="@string/please_specify_the_complication"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/llComplicationsRoot" />
-
-
-            <androidx.appcompat.widget.AppCompatEditText
-                android:id="@+id/etOtherComplications"
-                style="@style/Form_Input_Style_BG"
-                android:layout_height="@dimen/_112sdp"
-                android:layout_margin="@dimen/_16sdp"
-                android:layout_marginVertical="@dimen/_8sdp"
-                android:layout_marginEnd="@dimen/_8sdp"
-                android:gravity="start|top"
-                android:hint="@string/other_complication"
-                android:padding="@dimen/_8sdp"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvComplicationLbl" />
-
-
-            <TextView
-                android:id="@+id/tvErrorOtherComplication"
+            <LinearLayout
+                android:id="@+id/etOtherComplicationsHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/_16sdp"
-                style="@style/TextStyle_Error_14"
+                android:layout_marginHorizontal="@dimen/_16sdp"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/_8sdp"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/etOtherComplications" />
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/llComplicationsRoot">
 
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvComplicationLbl"
+                    style="@style/Form_Label_Style"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/_4sdp"
+                    android:text="@string/please_specify_the_complication"
+                    android:visibility="gone" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/etOtherComplications"
+                    style="@style/Form_Input_Style_BG"
+                    android:layout_height="@dimen/_112sdp"
+                    android:layout_marginVertical="@dimen/_4sdp"
+                    android:gravity="start|top"
+                    android:hint="@string/other_complication"
+                    android:padding="@dimen/_8sdp" />
+
+                <TextView
+                    android:id="@+id/tvErrorOtherComplication"
+                    style="@style/TextStyle_Error_14"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_4sdp"
+                    android:visibility="gone" />
+
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -1075,10 +1087,11 @@
 
             <TextView
                 android:id="@+id/tvErrorLifeStyle"
+                style="@style/TextStyle_Error_14"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/_16sdp"
-                style="@style/TextStyle_Error_14"
+                android:layout_marginHorizontal="@dimen/_16sdp"
+                android:layout_marginTop="@dimen/_8sdp"
                 android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@id/tvLifeStyleTitle" />
 
@@ -1086,7 +1099,6 @@
                 android:id="@+id/llLifeStyleParentHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginVertical="@dimen/_16sdp"
                 android:orientation="vertical"
                 android:paddingHorizontal="@dimen/_8sdp"
                 android:paddingVertical="@dimen/_12sdp"

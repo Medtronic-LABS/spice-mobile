@@ -38,7 +38,7 @@ android {
     }
 
     buildFeatures {
-        viewBinding  true
+        viewBinding true
     }
 
     lintOptions {
@@ -50,13 +50,38 @@ android {
         development {
             dimension "version"
             applicationIdSuffix ".dev"
+            ext {
+                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                salt = [debug: "REMOVED", release: "REMOVED"]
+            }
         }
         training {
             dimension "version"
             applicationIdSuffix ".training"
+            ext {
+                server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                salt = [debug: "ncd_train", release: "ncd_train"]
+            }
         }
         production {
             dimension "version"
+            ext {
+                server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                salt = [debug: "ncd", release: "ncd"]
+            }
+        }
+    }
+
+    applicationVariants.all { variant ->
+        def flavor = variant.productFlavors[0]
+        println "Setting up server URL ${flavor.ext.server[variant.buildType.name]} for variant [${variant.name}]"
+        variant.buildConfigField "String", "SERVER_URL", "\"${flavor.ext.server[variant.buildType.name]}\""
+        variant.buildConfigField "String", "SALT", "\"${flavor.ext.salt[variant.buildType.name]}\""
+        variant.outputs.each{
+                output->
+                    def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')
+                    def name = "SPICE_${flavor.name}_${variant.buildType.name}_${formattedDate}.apk"
+                    output.outputFileName = name
         }
     }
 }

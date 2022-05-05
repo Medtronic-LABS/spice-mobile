@@ -365,6 +365,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         binding.tvDiabetesTypeTitle.markMandatory()
         binding.tvPregnancyLabel.markMandatory()
         binding.tvComplicationLbl.markMandatory()
+        binding.tvComorbidityLbl.markMandatory()
     }
 
     private fun loadDiabetesType(gender: String?) {
@@ -556,10 +557,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             )
         }
         if (otherModel.isNotEmpty()) {
-            binding.etOtherComplications.visibility = View.VISIBLE
+            binding.etOtherComplicationsHolder.visibility = View.VISIBLE
             binding.tvComplicationLbl.visibility = View.VISIBLE
         } else {
-            binding.etOtherComplications.visibility = View.GONE
+            binding.etOtherComplicationsHolder.visibility = View.GONE
             binding.tvComplicationLbl.visibility = View.GONE
             binding.etOtherComplications.setText("")
         }
@@ -590,9 +591,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             )
         }
         if (otherModel.isNotEmpty()) {
-            binding.etOtherComorbidity.visibility = View.VISIBLE
+            binding.etOtherComorbidityHolder.visibility = View.VISIBLE
         } else {
-            binding.etOtherComorbidity.visibility = View.GONE
+            binding.etOtherComorbidityHolder.visibility = View.GONE
             binding.etOtherComorbidity.setText("")
         }
     }
@@ -1119,7 +1120,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             if (errorView == null) {
                 errorView = binding.tvLifeStyleTitle
             }
-            showErrorMessage(getString(R.string.default_user_input_error), binding.tvErrorLifeStyle)
+            showErrorMessage(getString(R.string.validation_message_lifestyle), binding.tvErrorLifeStyle)
         } else {
             val unAnsweredList = resultLifeStyleList.filter { it.lifestyle_answer == null }
             if (unAnsweredList.isNotEmpty()) {

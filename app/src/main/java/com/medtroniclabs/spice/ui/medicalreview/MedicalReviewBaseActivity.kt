@@ -236,12 +236,12 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         val firstReviewFragment =
             supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
 
-        if (!viewModel.ShowContinuousMedicalReview && (summaryFragment != null || firstReviewFragment != null)) {
+        if (!viewModel.ShowContinuousMedicalReview && (firstReviewFragment != null)) {
             showErrorDialogue(
                 getString(R.string.medical_review_exit_message),
                 isNegativeButtonNeed = false
             ) {}
-        } else if (summaryFragment != null || firstReviewFragment != null) {
+        } else if (firstReviewFragment != null) {
             showErrorDialogue(
                 getString(R.string.exit_reason),
                 isNegativeButtonNeed = true
@@ -250,7 +250,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     startAsNewActivity(Intent(this, LandingActivity::class.java))
                 }
             }
-        }else super.onBackPressed()
+        } else {
+            startAsNewActivity(Intent(this, LandingActivity::class.java))
+        }
     }
 
     override fun onBackPressed() {

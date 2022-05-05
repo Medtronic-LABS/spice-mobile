@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.medtroniclabs.spice.ui.medicalreview.fragment.PatientMedicalReviewHistory
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -30,9 +31,15 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityContinuousMedicalReviewBaseBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true)
+        setMainContentView(binding.root, true, isHomeVisible = true, callbackHome = {
+            onHomeClicked()
+        })
         initializeView()
         attachObserver()
+    }
+
+    private fun onHomeClicked() {
+        startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 
     private fun attachObserver() {
@@ -45,7 +52,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 }
             }
         }
-        medicalReviewBaseViewModel.badgeCountResponse.observe(this){resourceState ->
+        medicalReviewBaseViewModel.badgeCountResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -56,13 +63,15 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        val prescriptionCount : Int = it.prescription_daysCompletedCount ?: 0
+                        val prescriptionCount: Int = it.prescription_daysCompletedCount ?: 0
                         binding.ivPBatchCount.text = prescriptionCount.toString()
-                        binding.ivPBatchCount.visibility = if(prescriptionCount > 0) View.VISIBLE else View.GONE
+                        binding.ivPBatchCount.visibility =
+                            if (prescriptionCount > 0) View.VISIBLE else View.GONE
 
-                        val investigationCount : Int = it.nonReviewed_TestCount ?: 0
+                        val investigationCount: Int = it.nonReviewed_TestCount ?: 0
                         binding.ivIBatchCount.text = investigationCount.toString()
-                        binding.ivIBatchCount.visibility = if(investigationCount > 0) View.VISIBLE else View.GONE
+                        binding.ivIBatchCount.visibility =
+                            if (investigationCount > 0) View.VISIBLE else View.GONE
                     }
                 }
             }

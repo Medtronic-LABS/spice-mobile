@@ -1,8 +1,10 @@
 package com.medtroniclabs.spice.common
 
+import com.medtroniclabs.spice.BuildConfig
+
 object AppConstants {
     @kotlin.jvm.JvmStatic
-    val SALT: String = "REMOVED"
+    val SALT: String = BuildConfig.SALT
 
     @kotlin.jvm.JvmStatic
     val SHA_MAC = "HmacSHA512"
