@@ -783,6 +783,9 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         screeningDetailsModel.is_regular_smoker?.let {
             viewModel.bioDataMap!![DefinedParams.is_regular_smoker] = it
         }
+        screeningDetailsModel.tenant_id?.let {
+            viewModel.bioDataMap!![DefinedParams.TenantId] = it
+        }
 
         screeningDetailsModel._id.let {
             viewModel.bioDataMap!![DefinedParams.patient_track_id] = it

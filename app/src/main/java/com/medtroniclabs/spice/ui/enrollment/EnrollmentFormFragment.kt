@@ -201,6 +201,9 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         viewModel.patient_track_id?.let {
             map[DefinedParams.Patient_Track_Id] = it
         }
+        patientDetailsViewModel.patientDetailsResponse.value?.data?.let {
+            map[DefinedParams.TenantId] = it
+        }
         map[DefinedParams.Initial] = viewModel.patientInitial
         val result = serverData?.let {
             FormResultGenerator().groupValues(

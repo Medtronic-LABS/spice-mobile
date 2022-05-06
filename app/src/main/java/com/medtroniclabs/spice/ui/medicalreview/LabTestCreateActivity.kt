@@ -155,16 +155,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.let {
-                        AddLabTestResultDialog(viewModel.editModel!!) { status ->
-                            if(status){
-                                GeneralSuccessDialog.newInstance(this, getString(R.string.lab_test), getString(R.string.lab_test_saved_successfully))
-                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
-                            }
-                        }.show(
-                            supportFragmentManager,
-                            AddLabTestResultDialog.TAG)
-                    }
                 }
             }
         }

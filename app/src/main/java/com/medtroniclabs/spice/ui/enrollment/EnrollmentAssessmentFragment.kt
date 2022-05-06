@@ -26,6 +26,7 @@ import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import kotlin.math.roundToInt
 
 class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
@@ -165,6 +166,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
                 formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
             )
+            searchResponse.tenant_id?.let {
+                map[DefinedParams.TenantId] = it
+            }
         }
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap
