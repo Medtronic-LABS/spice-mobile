@@ -276,6 +276,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvNoMedication"
+                        style="@style/TextStyle_Regular_16"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
@@ -291,7 +292,7 @@
 
                 <TextView
                     android:id="@+id/tvLabTestLbl"
-                    style="@style/TextStyle_Regular_14"
+                    style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginTop="@dimen/_15sdp"
                     android:text="@string/investigations_referred_cmr"
@@ -323,6 +324,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvNoLabTest"
+                        style="@style/TextStyle_Regular_16"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"

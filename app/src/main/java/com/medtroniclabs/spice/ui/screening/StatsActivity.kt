@@ -38,7 +38,9 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         when (button.id) {
             R.id.btnScreenNextPatient -> {
                 binding.btnScreenNextPatient.isEnabled = false
-                startActivity(Intent(this@StatsActivity, TermsAndConditionActivity::class.java))
+                val intent = Intent(this@StatsActivity, TermsAndConditionActivity::class.java)
+                intent.putExtra(IntentConstants.IntentScreening, true)
+                startActivity(intent)
                 binding.btnScreenNextPatient.isEnabled = true
             }
         }

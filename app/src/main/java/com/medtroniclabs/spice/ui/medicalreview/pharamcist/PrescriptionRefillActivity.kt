@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.pharamcist
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
@@ -54,10 +53,6 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
             when (resourceState.state) {
                 ResourceState.LOADING -> showLoading()
                 ResourceState.ERROR -> {
-                    resourceState.message?.let {
-                        Toast.makeText(this, it, Toast.LENGTH_SHORT)
-                            .show()
-                    }
                     hideLoading()
                 }
                 ResourceState.SUCCESS -> {
@@ -194,8 +189,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         }
                     }
                 } else {
-                    Toast.makeText(this, getString(R.string.days_are_required), Toast.LENGTH_SHORT)
-                        .show()
+                    showErrorDialogue(getString(R.string.days_are_required),false,{})
                 }
             }
         }

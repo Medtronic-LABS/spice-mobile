@@ -260,11 +260,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     binding.ivNationalIDConfirm.isEnabled = false
                     fetchDataFromNationalId()
                 } else {
-                    Toast.makeText(
-                        requireContext(),
+                    (activity as BaseActivity).showErrorDialogue(
                         getString(R.string.no_internet_error),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                        false,
+                        {})
                 }
             }
             binding.llAge.etDateOfBirth.id -> {
@@ -381,7 +380,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     saveAssessmentBaseValues(resultHashMap, serverData)
                 }
 
-            } else {
             }
         } else {
             if (binding.symptomCard.root.visibility == View.VISIBLE) {
@@ -491,7 +489,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceData?.message?.let { message ->
-                        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -562,7 +560,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     hideLoading()
                     val error = resourceData?.message ?: getString(R.string.error)
                     error.let { errMessage ->
-                        (context as BaseActivity).showAlertDialog(
+                        (activity as BaseActivity).showAlertDialog(
                             errMessage,
                             true,
                             getString(R.string.retry)
@@ -783,10 +781,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         screeningDetailsModel.is_regular_smoker?.let {
             viewModel.bioDataMap!![DefinedParams.is_regular_smoker] = it
         }
-        screeningDetailsModel.tenant_id?.let {
-            viewModel.bioDataMap!![DefinedParams.TenantId] = it
-        }
-
         screeningDetailsModel._id.let {
             viewModel.bioDataMap!![DefinedParams.patient_track_id] = it
         }
@@ -1068,11 +1062,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                                 val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
                                 viewModel.createPatientAssessment(rootJson)
                             } else {
-                                Toast.makeText(
-                                    requireContext(),
+                                (activity as BaseActivity).showErrorDialogue(
                                     getString(R.string.no_internet_error),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                    false,
+                                    {})
                             }
                         }
                     }

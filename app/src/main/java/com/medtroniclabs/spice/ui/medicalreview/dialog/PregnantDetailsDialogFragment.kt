@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 
 import android.os.Bundle
 import android.view.*
-import android.widget.Toast
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
@@ -163,8 +162,6 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -179,8 +176,6 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()

@@ -440,10 +440,10 @@ object CommonUtils {
 
     private fun getPhQ4RiskLevel(phq4Score: Int): String {
         return when (phq4Score) {
-            9, 10, 12 -> DefinedParams.Severe
             3, 4, 5 -> DefinedParams.Mild
             6, 7, 8 -> DefinedParams.Moderate
-            else -> DefinedParams.Normal
+            0, 1, 2 -> DefinedParams.Normal
+            else -> DefinedParams.Severe
         }
     }
 

@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.ui.medicalreview
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.google.gson.JsonObject
@@ -137,21 +136,13 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                         val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
                         viewModel.createNewBPLogForPatient(rootJson)
                     } else {
-                        Toast.makeText(
-                            this,
-                            getString(R.string.no_internet_error),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        showErrorDialogue(getString(R.string.no_internet_error),false,{})
                     }
                 }
             }
             DefinedParams.glucose_log -> { // Add new Glucose log
                 if (map.isNullOrEmpty()) {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.default_user_input_error),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showErrorDialogue(getString(R.string.default_user_input_error),false,{})
                 } else {
                     map[DefinedParams.patient_track_id] = patientDetails._id
                     CommonUtils.processLastMealTime(map)
@@ -161,11 +152,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                             val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
                             viewModel.createNewBloodGlucoseForPatient(rootJson)
                         } else {
-                            Toast.makeText(
-                                this,
-                                getString(R.string.no_internet_error),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            showErrorDialogue(getString(R.string.no_internet_error),false,{})
                         }
                     }
                 }

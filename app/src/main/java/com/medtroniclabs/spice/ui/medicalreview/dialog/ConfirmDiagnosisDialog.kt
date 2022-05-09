@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 
 import android.os.Bundle
 import android.view.*
-import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
@@ -12,6 +11,7 @@ import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentConfirmDiagnosisBinding
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -176,11 +176,7 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
     private fun validateInputs(): Boolean {
         var isValidInput = true
         if (viewModel.confirmDiagnosisRequestData.confirm_diagnosis == null || (viewModel.confirmDiagnosisRequestData.confirm_diagnosis != null && viewModel.confirmDiagnosisRequestData.confirm_diagnosis!!.size <= 0)) {
-            Toast.makeText(
-                requireContext(),
-                requireContext().getString(R.string.default_user_input_error),
-                Toast.LENGTH_SHORT
-            ).show()
+            (activity as BaseActivity).showErrorDialogue(requireContext().getString(R.string.default_user_input_error),false,{})
             isValidInput = false
 
         }

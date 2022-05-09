@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -111,8 +110,6 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()

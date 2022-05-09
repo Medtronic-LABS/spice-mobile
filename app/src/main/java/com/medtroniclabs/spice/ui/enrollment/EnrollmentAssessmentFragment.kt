@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
@@ -22,11 +21,11 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateC
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
-import kotlin.math.roundToInt
 
 class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
@@ -84,11 +83,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        Toast.makeText(
-                            requireContext(),
-                            it,
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        (activity as BaseActivity).showErrorDialogue(it, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -166,9 +161,6 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
                 formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
             )
-            searchResponse.tenant_id?.let {
-                map[DefinedParams.TenantId] = it
-            }
         }
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap

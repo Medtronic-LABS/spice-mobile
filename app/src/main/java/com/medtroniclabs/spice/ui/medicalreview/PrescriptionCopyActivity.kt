@@ -10,7 +10,6 @@ import android.text.style.UnderlineSpan
 import android.view.View
 import android.widget.AdapterView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
@@ -87,7 +86,6 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 ResourceState.LOADING -> {
                 }
                 ResourceState.ERROR -> {
-                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let {
@@ -104,7 +102,6 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -201,7 +198,6 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -274,11 +270,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationEditBinding.tvMedicationName.text =
             model.medication_name ?: getString(R.string.hypen_symbol)
         medicationEditBinding.etDosage.setText(model.enteredDosageUnitValue ?: "")
-        model.dosage_form_name_entered?.let {
-            medicationEditBinding.tvForm.visibility = View.VISIBLE
-            medicationEditBinding.spinnerForm.visibility = View.GONE
-            medicationEditBinding.tvForm.text = it
-        } ?: kotlin.run {
+        if (model.dosage_form_name_entered.isNullOrEmpty() || model.medication == "other") {
             medicationEditBinding.tvForm.visibility = View.GONE
             medicationEditBinding.spinnerForm.visibility = View.VISIBLE
             val spinnerFormAdapter = CustomSpinnerAdapter(this)
@@ -297,6 +289,23 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
                     }
                 }
+            model.dosage_form_name_entered?.let {
+                if (it != getString(R.string.please_select) && spinnerFormAdapter.getIndexOfItemByName(
+                        it
+                    ) != -1
+                )
+                    medicationEditBinding.spinnerForm.setSelection(
+                        spinnerFormAdapter.getIndexOfItemByName(
+                            it
+                        )
+                    )
+            } ?: kotlin.run {
+                medicationEditBinding.spinnerForm.setSelection(0)
+            }
+        } else {
+            medicationEditBinding.tvForm.visibility = View.VISIBLE
+            medicationEditBinding.spinnerForm.visibility = View.GONE
+            medicationEditBinding.tvForm.text = model.dosage_form_name_entered
         }
         model.filledPrescriptionDays?.let {
             medicationEditBinding.etPrescribedDays.setText(it.toString())
@@ -346,13 +355,15 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     selectedItem?.let {
                         if (!(model.dosage_frequency_name_entered != null && model.dosage_frequency_name_entered!!.isNotEmpty() && model.dosage_frequency_name_entered == (it[DefinedParams.NAME] as String))) {
                             if (it.containsKey(DefinedParams.DESCRIPTION)) {
-                                medicationEditBinding.etInstruction.text = it[DefinedParams.DESCRIPTION] as String
+                                medicationEditBinding.etInstruction.text =
+                                    it[DefinedParams.DESCRIPTION] as String
                             }
                         } else {
                             if (!model.instruction_note.isNullOrEmpty()) {
                                 medicationEditBinding.etInstruction.text = model.instruction_note
                             } else {
-                                medicationEditBinding.etInstruction.text = it[DefinedParams.DESCRIPTION] as String
+                                medicationEditBinding.etInstruction.text =
+                                    it[DefinedParams.DESCRIPTION] as String
                             }
                         }
                         model.dosage_frequency_name_entered = it[DefinedParams.NAME] as String
@@ -571,7 +582,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             model.isEdited = true
             model.filledPrescriptionDays = null
             model.enteredDosageUnitValue = null
-            model.dosage_form_name_entered = null
+            model.dosage_form_name_entered = model.dosage_form_name
             model.dosage_unit_name_entered = null
             model.dosage_unit_selected = null
             model.dosage_frequency_entered = null
@@ -812,7 +823,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 it.isEdited = true
                 it.filledPrescriptionDays = null
                 it.enteredDosageUnitValue = null
-                it.dosage_form_name_entered = null
+                it.dosage_form_name_entered = it.dosage_form_name
                 it.dosage_frequency_entered = null
                 it.dosage_frequency_name_entered = null
                 it.dosage_unit_name_entered = null
@@ -899,27 +910,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 if (prescriptionViewModel.savePrescriptionList?.size ?: 0 > 0) {
                     SignatureDialogFragment.newInstance(this)
                         .show(supportFragmentManager, SignatureDialogFragment.TAG)
-                } else {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.please_check_your_inputs),
-                        Toast.LENGTH_SHORT
-                    ).show()
                 }
             } else {
-                Toast.makeText(
-                    this,
-                    getString(R.string.no_new_medicines_prescribed),
-                    Toast.LENGTH_SHORT
-                ).show()
+                showErrorDialogue(getString(R.string.no_new_medicines_prescribed), false, {})
             }
         } ?: kotlin.run {
-            Toast.makeText(
-                this,
-                getString(R.string.no_new_medicines_prescribed),
-                Toast.LENGTH_SHORT
-            )
-                .show()
+            showErrorDialogue(getString(R.string.no_new_medicines_prescribed), false, {})
         }
     }
 

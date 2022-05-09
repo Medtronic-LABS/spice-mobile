@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
@@ -25,8 +24,6 @@ import com.medtroniclabs.spice.ui.medicalreview.dialog.AddLabTestResultDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.LabTestConfirmationDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
-import java.util.*
-import kotlin.collections.HashMap
 
 class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInterface {
 
@@ -106,7 +103,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        Toast.makeText(this, it, Toast.LENGTH_SHORT).show()
+                        showErrorDialogue(it, false, {})
                         viewModel.isToRefer.value = true
                     }
                 }
@@ -114,8 +111,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     hideLoading()
                     resourceState.data?.let {
                         viewModel.getLabTestList()
-                        Toast.makeText(this, getString(R.string.referred_successfully), Toast.LENGTH_SHORT)
-                            .show()
                     }
                     finish()
                 }
@@ -155,6 +150,18 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
+                    resourceState.data?.let {
+                        AddLabTestResultDialog(viewModel.editModel!!) { status ->
+                            if(status) {
+                                viewModel.getLabTestList()
+                                GeneralSuccessDialog.newInstance(this, getString(R.string.lab_test), getString(
+                                    R.string.lab_test_saved_successfully), needHomeNav = false)
+                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                            }
+                        }.show(
+                            supportFragmentManager,
+                            AddLabTestResultDialog.TAG)
+                    }
                 }
             }
         }
@@ -203,13 +210,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let { result ->
-                        Toast.makeText(
-                            this,
-                            result[DefinedParams.message] as String?
-                                ?: getString(R.string.lab_test_deleted_successfully),
-                            Toast.LENGTH_SHORT
-                        ).show()
-
                         val model = result[DefinedParams.Other] as LabTestModel
                         val index = viewModel.labTestLists.indexOfFirst { model._id == it._id }
                         if (index >= 0)
@@ -304,9 +304,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val adapterList = labTestCreateAdapter.getData()
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
-            if(it.referred_by != null && it.referred_by is Map<*, *>) {
+            if (it.referred_by != null && it.referred_by is Map<*, *>) {
                 val primaryId = (it.referred_by as Map<String, Any>)
-                if(primaryId.containsKey(DefinedParams.Primary_Id)) {
+                if (primaryId.containsKey(DefinedParams.Primary_Id)) {
                     it.referred_by = primaryId[DefinedParams.Primary_Id] as String
                 }
             }
@@ -320,7 +320,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             viewModel.isToRefer.value = false
             viewModel.referLabTest(labTests)
         } else
-            Toast.makeText(this, "No Lab test to refer", Toast.LENGTH_SHORT).show()
+            showErrorDialogue(getString(R.string.no_lab_test_to_refer),false,{})
     }
 
     private fun addPatientLabTest() {
@@ -336,11 +336,12 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     val map = HashMap<String, Any>()
                     map[DefinedParams.First_Name] = user.first_name ?: ""
                     map[DefinedParams.Last_Name] = user.last_name ?: ""
-                    map[DefinedParams.Primary_Id] = user._id ?: ""
+                    map[DefinedParams.Primary_Id] = user._id
                     model.referred_by = map
                 }
 
-                model.referDateDisplay = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                model.referDateDisplay =
+                    DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
 
                 if (viewModel.selectedLabTest != null) {
                     model.labtest_name = viewModel.selectedLabTest?.name

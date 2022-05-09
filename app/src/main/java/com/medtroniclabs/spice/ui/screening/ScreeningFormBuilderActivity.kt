@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
@@ -152,7 +151,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(this, "Some error occurred", Toast.LENGTH_SHORT).show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -209,8 +207,14 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             map[DefinedParams.Device_Info_Id] = it
         }
 
-        val result = screeningJSON?.let { FormResultGenerator().groupValues(context = this, serverData = it, map) }
-        result?.let { res->
+        val result = screeningJSON?.let {
+            FormResultGenerator().groupValues(
+                context = this,
+                serverData = it,
+                map
+            )
+        }
+        result?.let { res ->
             res.first?.let {
                 viewModel.getSavedSiteDetail()?.let { siteDetail ->
                     viewModel.savePatientScreeningInformation(
@@ -374,9 +378,8 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-        if(localDataCache is String)
-        {
-            when(localDataCache) {
+        if (localDataCache is String) {
+            when (localDataCache) {
                 DefinedParams.PHQ4, DefinedParams.PHQ9 -> {
                     viewModel.fetchMentalHealthQuestions(id, localDataCache)
                 }

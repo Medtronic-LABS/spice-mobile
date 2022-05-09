@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui
 
 import android.animation.ObjectAnimator
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -68,7 +69,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientListViewModel.last_review_date =
             intent.getStringExtra(IntentConstants.IntentLastReviewDate) ?: ""
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
-        patientListViewModel.isSiteBasedSearch = intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
+        patientListViewModel.isSiteBasedSearch =
+            intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
     }
 
     private fun setObserver() {
@@ -197,8 +199,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         val tabletSize =
             resources.getBoolean(R.bool.isLargeTablet) || resources.getBoolean(R.bool.isTablet)
         if (tabletSize) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
             patientListViewModel.spanCount = DefinedParams.span_count_3
         } else {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             patientListViewModel.spanCount = DefinedParams.span_count_1
         }
     }
@@ -277,7 +281,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             binding.btnSearch -> {
                 if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                     binding.btnCancel.performClick()
-                patientListViewModel.searchPatientId = binding.etPatientSearch.text?.trim().toString()
+                patientListViewModel.searchPatientId =
+                    binding.etPatientSearch.text?.trim().toString()
                 searchPatient(v)
 
                 clearAdvancedSearch()
@@ -379,8 +384,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
         binding.tvPatientCount.visibility = View.GONE
 
-        patientListViewModel.isMyPatients = intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
-        patientListViewModel.isFromEnrollment = intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
+        patientListViewModel.isMyPatients =
+            intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
+        patientListViewModel.isFromEnrollment =
+            intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
         patientListViewModel.isPatientsListFetched = false
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
             fetchPatientsList()

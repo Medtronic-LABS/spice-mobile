@@ -82,8 +82,6 @@ import com.robertlevonyan.views.chip.OnCloseClickListener
 import timber.log.Timber
 import java.text.DecimalFormat
 import java.util.*
-import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 
@@ -232,7 +230,14 @@ class FormGenerator(
                         id,
                         editList = mentalHealthEditList
                     ) { question, questionId, option, id, answerId, displayOrder ->
-                        processMentalHealthResult(id, question, questionId, option, answerId, displayOrder)
+                        processMentalHealthResult(
+                            id,
+                            question,
+                            questionId,
+                            option,
+                            answerId,
+                            displayOrder
+                        )
                     }
                 }
             }
@@ -473,7 +478,7 @@ class FormGenerator(
                 parentLayout.addView(binding.root)
             }
             setViewVisibility(visibility, binding.root)
-           // setViewEnableDisable(isEnabled, binding.root)
+            // setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -677,27 +682,36 @@ class FormGenerator(
                                             isValid = false
                                             requestFocusView(serverViewModel)
                                         } else {
-                                            if (id == DefinedParams.lastMealTime) {
-                                                CommonUtils.processLastMealTime(resultHashMap, isFromValidation = true)?.let {
-                                                    val firstDate = Date(it)
-                                                    val secondDate = Date(System.currentTimeMillis())
-                                                    when {
-                                                        firstDate.after(secondDate) -> {
-                                                            isValid = false
-                                                            requestFocusView(serverViewModel)
+                                            if (!map.containsKey(DefinedParams.Last_Meal_Date)) {
+                                                isValid = false
+                                                requestFocusView(serverViewModel)
+                                            } else {
+                                                if (id == DefinedParams.lastMealTime) {
+                                                    CommonUtils.processLastMealTime(
+                                                        resultHashMap,
+                                                        isFromValidation = true
+                                                    )?.let {
+                                                        val firstDate = Date(it)
+                                                        val secondDate =
+                                                            Date(System.currentTimeMillis())
+                                                        when {
+                                                            firstDate.after(secondDate) -> {
+                                                                isValid = false
+                                                                requestFocusView(serverViewModel)
+                                                            }
+                                                            firstDate.before(secondDate) -> {
+                                                                hideValidationField(serverViewModel)
+                                                            }
+                                                            firstDate == secondDate -> {
+                                                                hideValidationField(serverViewModel)
+                                                            }
                                                         }
-                                                        firstDate.before(secondDate) -> {
-                                                            hideValidationField(serverViewModel)
-                                                        }
-                                                        firstDate == secondDate -> {
-                                                            hideValidationField(serverViewModel)
-                                                        }
+                                                    } ?: kotlin.run {
+                                                        hideValidationField(serverViewModel)
                                                     }
-                                                } ?: kotlin.run {
+                                                } else {
                                                     hideValidationField(serverViewModel)
                                                 }
-                                            } else {
-                                                hideValidationField(serverViewModel)
                                             }
                                         }
                                     } else {
@@ -962,7 +976,8 @@ class FormGenerator(
                 if (message != null) {
                     view.text = message
                 } else {
-                    view.text = if(errorMessage.isNullOrEmpty()) getString(R.string.default_user_input_error) else errorMessage
+                    view.text =
+                        if (errorMessage.isNullOrEmpty()) getString(R.string.default_user_input_error) else errorMessage
                 }
                 return getViewByTag(serverViewModel.id + titleSuffix)
             }
@@ -1617,7 +1632,7 @@ class FormGenerator(
                         }"
                     else "$nationalId$input"
                 }
-            }else {
+            } else {
                 nationalId = ""
                 errorVisibility = View.VISIBLE
             }
@@ -1636,17 +1651,15 @@ class FormGenerator(
             getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
                 if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
                     errorVisibility = View.GONE
-                    if (nationalId.isNotEmpty())
-                    {
+                    if (nationalId.isNotEmpty()) {
                         val input = editText.text!!.trim().replace("\\s".toRegex(), "")
-                        nationalId = if (input.length > AppConstants.National_Id_Phone_Length)
-                        {
+                        nationalId = if (input.length > AppConstants.National_Id_Phone_Length) {
                             val phnStartIndex = input.length - AppConstants.National_Id_Phone_Length
 
                             "$nationalId${
                                 input.substring(phnStartIndex)
-                            }"}
-                        else "$nationalId$input"
+                            }"
+                        } else "$nationalId$input"
                     }
                 } else {
                     nationalId = ""
@@ -1673,9 +1686,7 @@ class FormGenerator(
                     editText.isEnabled = false
                 }
             }
-        }
-        else
-        {
+        } else {
             focusNeeded?.let { focusNeeded ->
                 scrollView?.let { scrollView ->
                     scrollToView(scrollView, focusNeeded)
@@ -1789,7 +1800,7 @@ class FormGenerator(
                     if (!view.isEnabled) {
                         getViewByTag(R.id.radioGrpDate)?.let {
                             if (enabled != null && enabled) {
-                                resetRadioGroup(it, model, R.id.rbToday)
+                                resetRadioGroup(it, model)
                             } else {
                                 resetRadioGroup(it, model)
                             }
@@ -2035,7 +2046,7 @@ class FormGenerator(
         }
         getViewByTag(R.id.radioGrpDate)?.let {
             if (enabled != null && enabled) {
-                resetRadioGroup(it, model, R.id.rbToday)
+                resetRadioGroup(it, model)
             } else {
                 resetRadioGroup(it, model)
             }
@@ -2535,9 +2546,10 @@ class FormGenerator(
         }
     }
 
-    fun loadMentalHealthQuestions(questions: LocalSpinnerResponse?,
-                                  mentalHealthEditList: ArrayList<Map<String, Any>>? = null,
-                                  isViewOnly: Boolean = false
+    fun loadMentalHealthQuestions(
+        questions: LocalSpinnerResponse?,
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null,
+        isViewOnly: Boolean = false
     ) {
         this.mentalHealthEditList = mentalHealthEditList?.let {
             ArrayList(mentalHealthEditList)
@@ -2559,7 +2571,14 @@ class FormGenerator(
                             isViewOnly = isViewOnly,
                             editList = this.mentalHealthEditList
                         ) { question, questionId, option, id, answerId, displayOrder ->
-                            processMentalHealthResult(id, question, questionId, option, answerId, displayOrder)
+                            processMentalHealthResult(
+                                id,
+                                question,
+                                questionId,
+                                option,
+                                answerId,
+                                displayOrder
+                            )
                         }
                     }
                 }

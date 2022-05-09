@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 import android.os.Bundle
 import android.view.*
 import android.widget.AdapterView
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.google.gson.Gson
@@ -20,6 +19,7 @@ import com.medtroniclabs.spice.databinding.TreatmentPlanDialogBinding
 import com.medtroniclabs.spice.databinding.TreatmentPlanSpinnerBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.lang.reflect.Type
 
@@ -121,11 +121,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                     hideLoading()
                     dismiss()
                     resourceState.data?.let {
-                        Toast.makeText(
-                            requireContext(),
-                            getString(R.string.treatment_plan_success_message),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.treatment_plan_success_message),false,{})
                         viewModel.updateTreatmentPlanResponse.postError()
                     }
                 }
@@ -258,11 +254,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             }
             viewModel.updateTreatmentPlan()
         } else
-            Toast.makeText(
-                requireContext(),
-                getString(R.string.please_check_your_inputs),
-                Toast.LENGTH_SHORT
-            ).show()
+        (activity as BaseActivity).showErrorDialogue(getString(R.string.please_check_your_inputs),false,{})
     }
 
     private fun validateInputs(): Boolean {

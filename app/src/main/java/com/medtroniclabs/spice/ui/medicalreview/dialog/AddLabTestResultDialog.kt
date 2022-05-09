@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.*
-import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager

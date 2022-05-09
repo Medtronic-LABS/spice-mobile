@@ -241,7 +241,7 @@
 
                 <TextView
                     android:id="@+id/tvMedicationLbl"
-                    style="@style/TextStyle_Regular_16"
+                    style="@style/TextStyle_Regular_14"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:text="@string/medication_prescribed"
@@ -275,6 +275,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvNoMedication"
+                        style="@style/TextStyle_Regular_16"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="start"
@@ -331,6 +332,7 @@
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvNoLabTest"
+                        style="@style/TextStyle_Regular_16"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="start"

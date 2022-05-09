@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.ui.medicalreview.pharamcist
 import android.os.Bundle
 import android.view.*
 import android.widget.AdapterView
-import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
@@ -16,6 +15,7 @@ import com.medtroniclabs.spice.databinding.DialogueQuantityDifferenceLayoutBindi
 import com.medtroniclabs.spice.databinding.LayoutQuantityDifferenceBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
 
 class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
@@ -147,11 +147,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                         }
                     }
                 } else {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.fill_prescription),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    (activity as BaseActivity).showErrorDialogue(getString(R.string.fill_prescription),false,{})
                 }
             }
             R.id.btnCancel -> {

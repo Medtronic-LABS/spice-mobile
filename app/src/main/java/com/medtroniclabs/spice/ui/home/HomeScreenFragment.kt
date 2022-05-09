@@ -115,15 +115,18 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.myPatientsUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
+                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 intent.putExtra(DefinedParams.Origin, DefinedParams.MedicalReview)
                 startActivity(intent)
             }
             UIConstants.investigation -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
+                intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
+                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 intent.putExtra(IntentConstants.homeMenuID, UIConstants.investigation)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(DefinedParams.Origin, UIConstants.investigation)
-
                 startActivity(intent)
             }
         }

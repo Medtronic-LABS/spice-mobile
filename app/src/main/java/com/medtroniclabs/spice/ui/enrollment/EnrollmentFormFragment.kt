@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
@@ -21,6 +20,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
@@ -84,9 +84,9 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     formList?.let {
                         formGenerator.populateViews(it)
                         if (viewModel.isFromDirectEnrollment) {
-                            viewModel.assessment_required =  true
+                            viewModel.assessment_required = true
                             viewModel.patient_track_id = null
-                            formGenerator.changeButtonTitle(viewModel.assessment_required )
+                            formGenerator.changeButtonTitle(viewModel.assessment_required)
                         } else {
                             patientDetailsViewModel.patientId?.let { patientId ->
                                 if (patientId.isNotEmpty()) {
@@ -117,11 +117,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        Toast.makeText(
-                            requireContext(),
-                            it,
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        (activity as BaseActivity).showErrorDialogue(it, false, {})
                     }
                 }
             }
@@ -135,11 +131,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        Toast.makeText(
-                            requireContext(),
-                            it,
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        (activity as BaseActivity).showErrorDialogue(it, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -156,8 +148,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    Toast.makeText(requireContext(), "Some error occurred", Toast.LENGTH_SHORT)
-                        .show()
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -197,12 +187,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         val map = HashMap<String, Any>(resultHashMap)
         SecuredPreference.getSelectedSiteEntity()?.let {
             map.put(DefinedParams.Site, it.id)
-        }
-        viewModel.patient_track_id?.let {
-            map[DefinedParams.Patient_Track_Id] = it
-        }
-        patientDetailsViewModel.patientDetailsResponse.value?.data?.let {
-            map[DefinedParams.TenantId] = it
         }
         map[DefinedParams.Initial] = viewModel.patientInitial
         val result = serverData?.let {

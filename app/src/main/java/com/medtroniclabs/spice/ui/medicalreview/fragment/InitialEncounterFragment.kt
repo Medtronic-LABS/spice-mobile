@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.view.ViewParent
 import android.widget.AdapterView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
@@ -34,6 +33,7 @@ import com.medtroniclabs.spice.databinding.LayoutLifeStyleBinding
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
@@ -127,12 +127,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             if (statusCode == 1) {
                 if (validateValues()) {
                     viewModel.createFirstMedicalReview(viewModel.initialEncounterRequest)
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.please_check_your_inputs),
-                        Toast.LENGTH_SHORT
-                    ).show()
                 }
             }
         }
@@ -1129,7 +1123,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                     errorView = binding.tvLifeStyleTitle
                 }
                 showErrorMessage(
-                    getString(R.string.default_user_input_error),
+                    getString(R.string.validation_message_lifestyle),
                     binding.tvErrorLifeStyle
                 )
             } else {
@@ -1141,7 +1135,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                         errorView = binding.tvLifeStyleTitle
                     }
                     showErrorMessage(
-                        getString(R.string.default_user_input_error),
+                        getString(R.string.validation_message_lifestyle),
                         binding.tvErrorLifeStyle
                     )
                 } else {

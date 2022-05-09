@@ -18,17 +18,20 @@ class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
         private const val TITLE = "TITLE"
         private const val MESSAGE = "MESSAGE"
         private const val BUTTON_TEXT = "BUTTON_TEXT"
+        private const val NAV_HOME_PAGE = "NAV_HOME_PAGE"
 
         fun newInstance(
             context: Context,
             title: String,
             message: String,
-            doneButton: String = context.getString(R.string.done)
+            doneButton: String = context.getString(R.string.done),
+            needHomeNav: Boolean = true,
         ): GeneralSuccessDialog {
             val args = Bundle()
             args.putString(TITLE, title)
             args.putString(MESSAGE, message)
             args.putString(BUTTON_TEXT, doneButton)
+            args.putBoolean(NAV_HOME_PAGE,needHomeNav)
             val fragment = GeneralSuccessDialog()
             fragment.arguments = args
             return fragment
@@ -84,7 +87,7 @@ class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
             R.id.ivClose,
             R.id.btnDone -> {
                 dismiss()
-                if (requireActivity() is BaseActivity) {
+                if (requireArguments().getBoolean(NAV_HOME_PAGE) && requireActivity() is BaseActivity) {
                     (requireActivity() as BaseActivity).startAsNewActivity(
                         Intent(
                             requireContext(),

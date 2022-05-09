@@ -34,7 +34,11 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.terms_condition), isHomeVisible = true, callbackHome = {
-           onHomeIconClicked()
+            if (viewModel.isFromScreening) {
+                startAsNewActivity(Intent(this, LandingActivity::class.java))
+            } else {
+                onHomeIconClicked()
+            }
         })
         initializeView()
         attachObserver()
@@ -84,6 +88,8 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeView() {
+        viewModel.isFromScreening =
+            intent.getBooleanExtra(IntentConstants.IntentScreening, false)
         viewModel.enrollmentConsent =
             intent.getBooleanExtra(IntentConstants.IntentEnrollment, false)
         viewModel.isFromSummaryPage =

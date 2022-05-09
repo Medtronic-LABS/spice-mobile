@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.*
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
@@ -130,11 +129,6 @@ class MentalHealthAssessmentDialog(
                     hideLoading()
                 }
                 ResourceState.SUCCESS -> {
-                    Toast.makeText(
-                        requireContext(),
-                        getString(R.string.mental_health_submitted_successfully, assessmentType),
-                        Toast.LENGTH_SHORT
-                    ).show()
                     viewModel.mentalHealthCreateResponse.value = Resource(ResourceState.ERROR)
                     dismiss()
                 }
