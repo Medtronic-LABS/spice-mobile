@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -82,6 +83,16 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun attachObserver() {
+        viewModel.refreshMedicalReview.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    viewModel.refreshMedicalReview.setError()
+                    getPatientMedicalReviewSummary()
+                }
+                else -> {}
+            }
+        }
+
         viewModel.medicalReviewSummaryResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {

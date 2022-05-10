@@ -9,8 +9,8 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
-import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.setError
+import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -121,9 +121,11 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                     hideLoading()
                     dismiss()
                     resourceState.data?.let {
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.treatment_plan_success_message),false,{})
-                        viewModel.updateTreatmentPlanResponse.postError()
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.treatment_plan_success_message),false) {
+                            viewModel.refreshMedicalReview.setSuccess()
+                        }
                     }
+                    viewModel.updateTreatmentPlanResponse.setError()
                 }
             }
         }
