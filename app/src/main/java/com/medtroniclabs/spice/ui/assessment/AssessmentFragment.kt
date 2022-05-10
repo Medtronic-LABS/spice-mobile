@@ -1036,13 +1036,15 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
+        var isConfirmDiagnosis = false
         viewModel.patientIdDetails.value?.data?.let { searchResponse ->
-            calculateProvisionalDiagnosis(
-                map, searchResponse.is_confirm_diagnosis,
-                formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
-                formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
-            )
+            isConfirmDiagnosis = searchResponse.is_confirm_diagnosis
         }
+        calculateProvisionalDiagnosis(
+            map, isConfirmDiagnosis,
+            formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
+            formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
+        )
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {
             id.let {
@@ -1140,7 +1142,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             val riskFactor = CommonUtils.calculateRiskFactor(
                 map,
                 viewModel.list,
-                (map[DefinedParams.BMI] as Int),
+                (map[DefinedParams.BMI] as Double),
                 formGenerator.getSystolicAverage()
             )
 

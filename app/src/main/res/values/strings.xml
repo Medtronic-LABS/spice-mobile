@@ -137,7 +137,7 @@
     <!--    // Screening Form related strings-->
     <string name="screening">Screening</string>
     <string name="bp_check_instructions_line_breaking">Blood Pressure \nMeasurement Instructions</string>
-    <string name="screening_type">Department</string>
+    <string name="screening_type">Department/Screening Type</string>
     <string name="unit_mmol_l">%1$s mmol/L</string>
     <string name="no_assessment_required">No Assessment required</string>
     <string name="phq4_score">PHQ 4 Score</string>

@@ -268,7 +268,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     private fun showPHQ4Score(serverData: List<FormLayout>, map: Map<String, Any>) {
         FormResultGenerator.findGroupId(serverData, DefinedParams.PHQ4_Score)?.let {
             val subMap = map[it] as Map<String, Any>
-            if (subMap.containsKey(DefinedParams.PHQ4_Score)) {
+            if (SecuredPreference.isPHQ4Enabled() && subMap.containsKey(DefinedParams.PHQ4_Score)) {
                 val phq4Score = subMap[DefinedParams.PHQ4_Score]
                 if (phq4Score is Double) {
                     formSummaryReporter.setPHQ4Score(phq4Score.toInt())
@@ -304,7 +304,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             if (subMap.containsKey(DefinedParams.BMI)) {
                 val bmiValue = subMap[DefinedParams.BMI]
                 if (bmiValue is Double) {
-                    showBindingValue(getString(R.string.bmi), bmiValue.toLong().toString())
+                    showBindingValue(getString(R.string.bmi), bmiValue.toString())
                 }
             }
         }

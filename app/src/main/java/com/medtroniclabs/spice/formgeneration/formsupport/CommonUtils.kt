@@ -52,7 +52,8 @@ object CommonUtils {
             }
 
             bmiValue = (((weight / height) / height) * 10000)
-            map[DefinedParams.BMI] = bmiValue.roundToInt()
+            val formattedValue = String.format("%.2f", bmiValue).toDouble()
+            map[DefinedParams.BMI] = formattedValue
         }
     }
 
@@ -108,7 +109,7 @@ object CommonUtils {
             val riskFactor = calculateRiskFactor(
                 map,
                 list,
-                (map[DefinedParams.BMI] as Int),
+                (map[DefinedParams.BMI] as Double),
                 avgSystolic
             )
 
@@ -209,7 +210,7 @@ object CommonUtils {
     fun calculateRiskFactor(
         map: Map<String, Any>,
         list: ArrayList<RiskClassificationModel>,
-        bmiValue: Int?,
+        bmiValue: Double?,
         systolicAverage: Int?
     ): Map<String, Any>? {
         val age: Double? = if (map.containsKey(DefinedParams.DOB_Details)) {
@@ -258,7 +259,7 @@ object CommonUtils {
 
     private fun getRiskBasedOnParams(
         riskFactors: ArrayList<RiskFactorModel>,
-        bmiValue: Int?,
+        bmiValue: Double?,
         systolicAverage: Int?
     ): Map<String, Any>? {
         if (bmiValue == null || systolicAverage == null)
@@ -313,7 +314,7 @@ object CommonUtils {
     }
 
 
-    private fun checkBMIValue(bmi: String, bmiValue: Int): Boolean {
+    private fun checkBMIValue(bmi: String, bmiValue: Double): Boolean {
 
         if (bmi.contains(">=")) {
             val stringList = bmi.split(">=")

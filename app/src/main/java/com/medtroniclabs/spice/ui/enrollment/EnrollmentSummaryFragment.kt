@@ -191,17 +191,19 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
             }
 
-            responseModel.phq4?.apply {
-                var phq4Text = ""
-                phq4_score?.let {
-                    phq4Text = "$it"
-                }
+            if (SecuredPreference.isPHQ4Enabled()) {
+                responseModel.phq4?.apply {
+                    var phq4Text = ""
+                    phq4_score?.let {
+                        phq4Text = "$it"
+                    }
 
-                phq4_risk_level?.let {
-                    phq4Text = "$phq4Text - $it"
-                }
+                    phq4_risk_level?.let {
+                        phq4Text = "$phq4Text - $it"
+                    }
 
-                layout.addView(inflateChildView(getString(R.string.phq4_score), phq4Text))
+                    layout.addView(inflateChildView(getString(R.string.phq4_score), phq4Text))
+                }
             }
         }
     }

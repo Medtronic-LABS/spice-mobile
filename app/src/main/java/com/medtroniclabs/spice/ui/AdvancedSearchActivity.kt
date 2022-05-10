@@ -141,7 +141,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 intent.putExtra(DefinedParams.Patient_Id, item._id)
                 startActivity(intent)
             }
-            DefinedParams.MedicalReview -> {
+            DefinedParams.MedicalReview, DefinedParams.Patients -> {
                 createPatientVisit(item.is_initial_review, item._id)
             }
             DefinedParams.Refill, UIConstants.investigation -> {
@@ -169,10 +169,18 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
         } else if (details.isInitialReview) {
-            val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
-            startActivity(intent)
+            if (patientListViewModel.origin == DefinedParams.MedicalReview) {
+                val intent = Intent(this, MedicalReviewBaseActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                intent.putExtra(IntentConstants.ShowContinuousMedicalReview, true)
+                startActivity(intent)
+            } else {
+                val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                startActivity(intent)
+            }
         } else {
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)

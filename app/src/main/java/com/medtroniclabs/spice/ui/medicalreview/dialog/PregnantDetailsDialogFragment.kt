@@ -320,7 +320,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     private fun calculateGestationalAge() {
         if (isValidDatesForGestationalAgeCalculation()) {
-            val timeDifference = estimatedDeliveryDate!!.time - lastMenstrualDate!!.time
+            val timeDifference = DateUtils.getTodayDateInMilliseconds() - lastMenstrualDate!!.time
             val weeks = (TimeUnit.DAYS.convert(timeDifference, TimeUnit.MILLISECONDS) / 7).toInt()
             resultHashMap[DefinedParams.gestational_age] = weeks
             binding.tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $weeks")
@@ -331,10 +331,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     private fun isValidDatesForGestationalAgeCalculation() : Boolean {
         var isValid = false
-        if (lastMenstrualDate != null && estimatedDeliveryDate != null) {
-            if (estimatedDeliveryDate!!.after(lastMenstrualDate!!)) {
-                isValid = true
-            }
+        if (lastMenstrualDate != null) {
+            isValid = true
         }
         return isValid
     }

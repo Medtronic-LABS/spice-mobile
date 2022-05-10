@@ -155,13 +155,15 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
+        var isConfirmDiagnosis = false
         patientDetailsViewModel.patientDetailsResponse.value?.data?.let { searchResponse ->
-            CommonUtils.calculateProvisionalDiagnosis(
-                map, searchResponse.is_confirm_diagnosis,
-                formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
-                formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
-            )
+            isConfirmDiagnosis = searchResponse.is_confirm_diagnosis
         }
+        CommonUtils.calculateProvisionalDiagnosis(
+            map, isConfirmDiagnosis,
+            formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
+            formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
+        )
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap
         val bioMetricMap = enrollmentMap[DefinedParams.Bio_Metrics] as HashMap<String, Any>

@@ -11,7 +11,7 @@ data class BPLogResponse(
     var avg_pulse: Double = 0.0,
     var height: Int? = null,
     var weight: Int? = null,
-    var bmi: Int? = null,
+    var bmi: Double? = null,
     var temperature: Int? = null,
     var cvd_risk_level: String? = null,
     var cvd_risk_score: Int? = null,

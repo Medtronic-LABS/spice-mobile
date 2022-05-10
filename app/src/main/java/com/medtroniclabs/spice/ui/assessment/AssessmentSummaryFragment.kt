@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
 import com.medtroniclabs.spice.data.assesssment.MedicalComplianceResponse
 import com.medtroniclabs.spice.data.assesssment.SymptomResponse
@@ -211,13 +212,15 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             )
                         }
                     }
-                    data.phq4?.apply {
-                        addView(
-                            inflateChildView(
-                                getString(R.string.phq4_score),
-                                "${df.format(phq4_score)} - $phq4_risk_level"
+                    if (SecuredPreference.isPHQ4Enabled()) {
+                        data.phq4?.apply {
+                            addView(
+                                inflateChildView(
+                                    getString(R.string.phq4_score),
+                                    "${df.format(phq4_score)} - $phq4_risk_level"
+                                )
                             )
-                        )
+                        }
                     }
 
                     data.symptoms?.apply {
