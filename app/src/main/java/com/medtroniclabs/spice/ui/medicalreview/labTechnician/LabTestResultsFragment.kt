@@ -68,7 +68,7 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                         AddLabTestResultDialog(viewModel.editModel!!, true) { status ->
                             if(status){
                                 GeneralSuccessDialog.newInstance(requireContext(), getString(R.string.lab_test), getString(
-                                    R.string.lab_test_saved_successfully))
+                                    R.string.lab_test_saved_successfully), needHomeNav = false)
                                     .show(childFragmentManager, GeneralSuccessDialog.TAG)
                             }
                         }.show(

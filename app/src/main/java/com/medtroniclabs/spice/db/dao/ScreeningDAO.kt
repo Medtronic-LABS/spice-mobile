@@ -43,7 +43,7 @@ interface ScreeningDAO {
     @Query("DELETE FROM ScreeningEntity WHERE uploadStatus = 1 AND createdAt < :dateTime")
     suspend fun deleteUploadedScreeningRecords(dateTime: Long)
 
-    @Query("SELECT * FROM ScreeningEntity WHERE uploadStatus = :uploadStatus")
+    @Query("SELECT * FROM ScreeningEntity WHERE uploadStatus = :uploadStatus ORDER BY createdAt DESC")
     suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>
 
     @Query("UPDATE ScreeningEntity SET uploadStatus = :uploadStatus WHERE id = :id")

@@ -90,6 +90,7 @@ object DefinedParams {
     const val UpperLimitDiastolic = 90
     const val MaxHourLimit = 12
     const val MaxMinutesLimit = 59
+    const val DialogWidth = 720f
 
     const val BloodGlucoseID = "blood_glucose"
     const val lastMealTime = "last_meal_time"

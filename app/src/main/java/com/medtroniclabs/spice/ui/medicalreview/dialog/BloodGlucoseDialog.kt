@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.customviews.DividerNCDItemDecoration
 import com.medtroniclabs.spice.ui.medicalreview.AssessmentReadingActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import kotlin.math.roundToInt
 
 class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
 
@@ -60,7 +61,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
-            WindowManager.LayoutParams.WRAP_CONTENT,
+            (resources.displayMetrics.density * DefinedParams.DialogWidth).roundToInt(),
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }
