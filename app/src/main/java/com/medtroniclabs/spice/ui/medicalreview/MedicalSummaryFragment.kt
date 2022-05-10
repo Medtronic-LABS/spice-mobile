@@ -211,9 +211,11 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
     private fun renderPrescriptionsDetails(prescriptions: ArrayList<SummaryPrescription>) {
         if (prescriptions.isEmpty()) {
+            binding.summaryDetails.tvMedicationPrescribed.visibility = View.VISIBLE
             binding.summaryDetails.rvPrescription.visibility = View.GONE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.VISIBLE
         } else {
+            binding.summaryDetails.tvMedicationPrescribed.visibility = View.GONE
             binding.summaryDetails.rvPrescription.visibility = View.VISIBLE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.GONE
             binding.summaryDetails.rvPrescription.adapter = BulletPointPrescriptionAdapter(prescriptions)

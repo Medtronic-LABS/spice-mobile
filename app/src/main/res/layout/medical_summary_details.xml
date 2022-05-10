@@ -292,6 +292,17 @@
                     app:layout_constraintStart_toEndOf="@id/tvPrescriptionTitle"
                     app:layout_constraintTop_toTopOf="parent" />
 
+                <TextView
+                    android:id="@+id/tvMedicationPrescribed"
+                    style="@style/TextStyle_Regular_16"
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    android:text="@string/hypen_symbol"
+                    android:visibility="gone"
+                    app:layout_constraintHorizontal_weight="1"
+                    app:layout_constraintStart_toEndOf="@id/tvPrescriptionRowSeparator"
+                    app:layout_constraintTop_toTopOf="parent" />
+
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/btnMedicationPrescribed"
                     android:layout_width="wrap_content"
@@ -308,7 +319,7 @@
                     android:textColor="@color/cobalt_blue"
                     android:textSize="@dimen/_20ssp"
                     android:visibility="gone"
-                    app:layout_constraintStart_toEndOf="@id/tvPrescriptionRowSeparator"
+                    app:layout_constraintStart_toEndOf="@id/tvMedicationPrescribed"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <androidx.recyclerview.widget.RecyclerView

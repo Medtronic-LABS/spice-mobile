@@ -58,12 +58,12 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                         val prescriptionCount: Int = it.prescription_daysCompletedCount ?: 0
                         binding.ivPBatchCount.text = prescriptionCount.toString()
                         binding.ivPBatchCount.visibility =
-                            if (prescriptionCount > 0) View.VISIBLE else View.GONE
+                            if (prescriptionCount > 0) View.VISIBLE else View.INVISIBLE
 
                         val investigationCount: Int = it.nonReviewed_TestCount ?: 0
                         binding.ivIBatchCount.text = investigationCount.toString()
                         binding.ivIBatchCount.visibility =
-                            if (investigationCount > 0) View.VISIBLE else View.GONE
+                            if (investigationCount > 0) View.VISIBLE else View.INVISIBLE
                     }
                 }
             }

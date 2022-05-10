@@ -123,7 +123,7 @@
     <string name="general_min_max_validation">Entered value should be %1$s to %2$s</string>
     <string name="bio_data">Bio Data</string>
     <string name="age">Age</string>
-    <string name="default_user_input_error">Please enter a valid value.</string>
+    <string name="default_user_input_error">Please enter a valid value</string>
     <string name="please_check_your_inputs">Please check your inputs</string>
     <string name="sno_2">2</string>
     <string name="sno_3">3</string>

@@ -57,7 +57,7 @@ class PatientListViewModel @Inject constructor(
 
     val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
         PatientListDataSource(apiHelper, this, isMyPatients, isFromEnrollment)
-    }).flow
+    }).flow.cachedIn(viewModelScope)
 
     override fun patientsCount(count: String) {
         totalPatientCount.postValue(count)
