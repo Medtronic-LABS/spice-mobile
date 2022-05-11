@@ -525,7 +525,7 @@
                     style="@style/TextStyle_Regular_16_Blue"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:padding="@dimen/_8sdp"
+                    android:padding="@dimen/_20sdp"
                     android:text="@string/hypen_symbol"
                     android:visibility="gone" />
 

@@ -15,12 +15,13 @@ import com.medtroniclabs.spice.data.model.PatientPregnancyModel
 import com.medtroniclabs.spice.data.model.PregnancyCreateRequest
 import com.medtroniclabs.spice.databinding.FragmentPregnantDetailsDialogBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
 
@@ -142,14 +143,17 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             R.id.rbEclampsia -> {
                 showTreatmentDetails(true)
                 binding.rbNone.isChecked = false
+                resultHashMap.remove(DefinedParams.is_on_treatment)
             }
             R.id.rbPreEclampsia -> {
                 showTreatmentDetails(true)
                 binding.rbNone.isChecked = false
+                resultHashMap.remove(DefinedParams.is_on_treatment)
             }
             R.id.rbGestationalDiabetes -> {
                 showTreatmentDetails(true)
                 binding.rbNone.isChecked = false
+                resultHashMap.remove(DefinedParams.is_on_treatment)
             }
         }
     }
@@ -176,6 +180,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    (activity as BaseActivity).showErrorDialogue(getString(R.string.error), false, {})
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -210,10 +215,6 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 it.pregnancy_fetuses_number?.let { pregnancy_fetuses_number ->
                     etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
                 }
-                it.gestational_age?.let { gestational_age ->
-                    tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $gestational_age")
-                    resultHashMap[DefinedParams.gestational_age] = gestational_age
-                }
                 it.diagnosis_time?.let { diagnosis_time ->
                     etTimeOfDiagnosis.text = DateUtils.convertDateTimeToDate(
                         diagnosis_time,
@@ -241,6 +242,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
                 }
+                calculateGestationalAge()
                 it.diagnosis?.let { diagnosis ->
                     rbNone.isChecked = false
                     rbEclampsia.isChecked = false
@@ -319,23 +321,13 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     }
 
     private fun calculateGestationalAge() {
-        if (isValidDatesForGestationalAgeCalculation()) {
-            val timeDifference = DateUtils.getTodayDateInMilliseconds() - lastMenstrualDate!!.time
-            val weeks = (TimeUnit.DAYS.convert(timeDifference, TimeUnit.MILLISECONDS) / 7).toInt()
-            resultHashMap[DefinedParams.gestational_age] = weeks
+        CommonUtils.calculateGestationalAge(lastMenstrualDate, estimatedDeliveryDate)?.let { weeks ->
             binding.tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $weeks")
-        } else {
-            binding.tvGestationalAge.text = getText(R.string.gestational_age)
+        } ?: kotlin.run {
+            binding.tvGestationalAge.text = getString(R.string.gestational_age)
         }
     }
 
-    private fun isValidDatesForGestationalAgeCalculation() : Boolean {
-        var isValid = false
-        if (lastMenstrualDate != null) {
-            isValid = true
-        }
-        return isValid
-    }
 
     private fun showTreatmentDetails(hasToBeShown: Boolean) {
         if (hasToBeShown) {

@@ -175,9 +175,9 @@
     <string name="treatment_plan">Treatment Plan</string>
     <string name="treatment_plan_caps">TREATMENT PLAN</string>
     <string name="medical_review_frequency">Medical Review Frequency</string>
-    <string name="bp_check_frequency">"BP Check Frequency "</string>
+    <string name="bp_check_frequency">"Blood Pressure Check Frequency"</string>
     <string name="target_bp">Target BP</string>
-    <string name="bg_check_frequency">BG Check Frequency</string>
+    <string name="bg_check_frequency">Blood Glucose Check Frequency</string>
     <string name="mental_health_check_frequency">Mental Health Check Frequency</string>
     <string name="hba1c_check_frequency">HbA1c Check Frequency</string>
     <string name="diabetic_foot_check_frequency">Diabetic Foot Check Frequency</string>
@@ -226,7 +226,7 @@
     <string name="pre_eclampsia">Pre-Eclampsia</string>
     <string name="gestational_diabetes">Gestational Diabetes</string>
     <string name="is_the_patient_on_treatment">Is the patient on treatment?</string>
-    <string name="gestational_age">Gestational Age:</string>
+    <string name="gestational_age">Gestational Age: - </string>
     <string name="no_of_pregnancies">No. of Pregnancies</string>
     <string name="no_of_live_birth">No. of Live Birth</string>
     <string name="search_lab_radiology_test_and_add">Search lab/radiology test and add</string>

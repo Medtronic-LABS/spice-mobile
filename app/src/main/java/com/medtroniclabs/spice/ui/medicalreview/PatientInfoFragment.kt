@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
+import com.medtroniclabs.spice.data.model.PregnancyDetails
 import com.medtroniclabs.spice.databinding.FragmentPatientInfoBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
@@ -19,11 +20,14 @@ import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.text.DecimalFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentPatientInfoBinding
     private val viewModel: PatientDetailViewModel by activityViewModels()
+    private var patientDetails: PatientDetailsModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +67,18 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun showPHQScore() {
-        binding.phqGroup.visibility = if (viewModel.topCardShow) View.GONE else View.VISIBLE
+        binding.phqGroup.visibility = View.GONE
+        binding.gad7Group.visibility = View.GONE
+        if (SecuredPreference.isPHQ4Enabled()) {
+            patientDetails?.let { details ->
+                if (details.is_gad7) {
+                    binding.gad7Group.visibility = View.VISIBLE
+                }
+                if (details.is_phq9) {
+                    binding.phqGroup.visibility = View.VISIBLE
+                }
+            }
+        }
     }
 
     private fun initializeViews() {
@@ -94,12 +109,17 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         viewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) {
             viewModel.getPatientDetails(false)
         }
+
+        viewModel.pregnancyDetails.observe(viewLifecycleOwner) {
+            renderPregnancyDetails(it)
+        }
     }
 
     private fun loadDetails(response: PatientDetailsModel?) {
         if (response == null) {
             return
         }
+        patientDetails = response
         viewModel.patientTrackId = response._id
         response.first_name?.let {
             val text = StringConverter.appendTexts(firstText = it, response.last_name)
@@ -183,21 +203,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
         }
 
-        if (SecuredPreference.isPregnancyWorkFlowEnabled()
-            && response.gender == DefinedParams.Female
-            && response.is_pregnant) {
-            response.gestational_age?.let { age ->
-                binding.pregnancyGroup.visibility = View.VISIBLE
-                binding.tvPregnancyId.text = "$age Weeks"
-                if (viewModel.isFromCMR) {
-                    binding.btnEditPregnancy.setOnClickListener(this)
-                    binding.btnEditPregnancy.visibility = View.VISIBLE
-                    binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-                } else {
-                    binding.btnEditPregnancy.visibility = View.INVISIBLE
-                    binding.tvPregnancyId.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-                }
-            }
+        if (response.is_pregnant) {
+            renderPregnancyDetails(response.pregnancy_details)
         }
 
         if (viewModel.showMentalHealthCard) {
@@ -251,6 +258,38 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     binding.tvPHQ.text = it
             }
             binding.tvDiagnosis.text = binding.assessmentCard.tvDiagnosis.text
+        }
+    }
+
+    private fun renderPregnancyDetails(pregnancyDetails: PregnancyDetails?) {
+        patientDetails?.let { patientDetails ->
+            if (SecuredPreference.isPregnancyWorkFlowEnabled()
+                && patientDetails.gender == DefinedParams.Female) {
+                binding.pregnancyGroup.visibility = View.VISIBLE
+                binding.tvPregnancyId.text = getString(R.string.hypen_symbol)
+                if (viewModel.isFromCMR) {
+                    binding.btnEditPregnancy.setOnClickListener(this)
+                    binding.btnEditPregnancy.visibility = View.VISIBLE
+                    binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+                } else {
+                    binding.btnEditPregnancy.visibility = View.INVISIBLE
+                }
+                pregnancyDetails?.let { pregnancy ->
+                    var menstrualDate: Date? = null
+                    pregnancy.last_menstrual_period_date?.let {
+                        menstrualDate = SimpleDateFormat(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
+                            .parse(it)
+                    }
+                    var deliveryDate: Date? = null
+                    pregnancy.estimated_delivery_date?.let {
+                        deliveryDate = SimpleDateFormat(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
+                            .parse(it)
+                    }
+                    CommonUtils.calculateGestationalAge(menstrualDate, deliveryDate)?.let {
+                        binding.tvPregnancyId.text = "$it Weeks"
+                    }
+                }
+            }
         }
     }
 
@@ -313,7 +352,17 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     private val pregnancyListener = object : PregnancySubmitListener {
         override fun onSubmit(isSubmitComplete: Boolean) {
             if (isSubmitComplete) {
-                viewModel.getPatientDetails(false)
+                viewModel.pregnancyCreateResponse.value?.let { value ->
+                    value.data?.let { patientData ->
+                        val periodDate = patientData.get(DefinedParams.last_menstrual_period_date)
+                        val deliveryDate = patientData.get(DefinedParams.estimated_delivery_date)
+                        if (periodDate != null && periodDate is String) {
+                            if (deliveryDate != null && deliveryDate is String) {
+                                renderPregnancyDetails(PregnancyDetails(periodDate, deliveryDate))
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -401,7 +401,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone"
-            app:constraint_referenced_ids="tvGAD7Lbl, tvSeparatorGad7, tvGAD7Lbl" />
+            app:constraint_referenced_ids="tvGAD7Lbl, tvSeparatorGad7, tvGAD7Lbl, tvGAD7" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

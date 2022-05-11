@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.os.Build
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.data.model.RiskFactorModel
 import com.medtroniclabs.spice.data.ui.BPModel
@@ -12,6 +13,8 @@ import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import java.io.File
 import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 object CommonUtils {
@@ -53,6 +56,7 @@ object CommonUtils {
 
             bmiValue = (((weight / height) / height) * 10000)
             val formattedValue = String.format("%.2f", bmiValue).toDouble()
+
             map[DefinedParams.BMI] = formattedValue
         }
     }
@@ -532,4 +536,17 @@ object CommonUtils {
         return  key
     }
 
+    fun calculateGestationalAge(menstrualDate: Date?,
+                                            deliveryDate: Date?): String? {
+
+        if (menstrualDate != null) {
+            if (deliveryDate != null && deliveryDate!!.before(Date())) {
+                return null
+            }
+            val timeDifference = abs(DateUtils.getTodayDateInMilliseconds() - menstrualDate!!.time)
+            val weeks = (TimeUnit.DAYS.convert(timeDifference, TimeUnit.MILLISECONDS) / 7).toInt()
+            return weeks.toString()
+        }
+        return null
+    }
 }

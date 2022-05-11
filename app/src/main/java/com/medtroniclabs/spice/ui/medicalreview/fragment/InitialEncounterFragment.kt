@@ -1209,7 +1209,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             } else if (data.is_gad7) {
                 binding.gad7Holder.visibility = View.VISIBLE
             } else {
-                if (data.phq9_score == null) {
+                if (data.phq4_score == null) {
                     binding.phq4Holder.visibility = View.VISIBLE
                 } else {
                     binding.tvNoAssessmentLabel.visibility = View.VISIBLE
@@ -1237,7 +1237,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)
             }
         } else {
-            binding.tvNoAssessmentLabel.visibility = View.VISIBLE
+            binding.phq4Holder.visibility = View.VISIBLE
         }
     }
 
@@ -1275,7 +1275,19 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         override fun onSubmit(isSubmitComplete: Boolean) {
             if (isSubmitComplete) {
                 binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)
-                patientViewModel.getPatientDetails(false)
+                patientViewModel.pregnancyCreateResponse.value?.let { value ->
+                    value.data?.let { patientData ->
+                        val periodDate = patientData.get(DefinedParams.last_menstrual_period_date)
+                        val deliveryDate = patientData.get(DefinedParams.estimated_delivery_date)
+                        if (periodDate != null && periodDate is String) {
+                            if (deliveryDate != null && deliveryDate is String) {
+                                patientViewModel.pregnancyDetails.postValue(
+                                    PregnancyDetails(periodDate, deliveryDate)
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
