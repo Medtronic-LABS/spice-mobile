@@ -127,7 +127,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         }
 
         viewModel.dataCount.observe(this) { count ->
-            if (count > 1) {
+            if (count > 0) {
                 callSyncService()
             }
         }

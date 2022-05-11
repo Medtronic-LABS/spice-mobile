@@ -838,6 +838,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             prescriptionViewModel.prescriptionUIModel?.filter { it.isEdited || it.prescribed_since.isNullOrEmpty() }
         list?.let { _ ->
             if (list.isNotEmpty()) {
+                var errorList = ArrayList<String>()
                 prescriptionViewModel.savePrescriptionList = ArrayList()
                 list.forEachIndexed { index, it ->
                     var isValid = true
@@ -868,7 +869,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         isValid = false
                         invalidList.add(getString(R.string.prescribed_days))
                     }
-
+                    errorList.addAll(invalidList)
                     if (isValid) {
                         invalidList.clear()
                         showHideMedicineErrorMessage(
@@ -907,7 +908,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         return@forEachIndexed
                     }
                 }
-                if (prescriptionViewModel.savePrescriptionList?.size ?: 0 > 0) {
+                if (errorList.size <= 0) {
                     SignatureDialogFragment.newInstance(this)
                         .show(supportFragmentManager, SignatureDialogFragment.TAG)
                 }

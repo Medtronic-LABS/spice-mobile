@@ -172,47 +172,51 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun showPopup(popUpView: View, type: String) {
-        viewModel.patientLifeStyleResponse.value?.data?.first { it.lifestyle_type == type }
-            ?.let {
-                val inflater =
-                    requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-                val layout = inflater.inflate(R.layout.layout_patient_lifestyle_details, null)
-                popupWindow = PopupWindow(requireContext())
-                popupWindow?.apply {
-                    contentView = layout
-                    width = LinearLayout.LayoutParams.WRAP_CONTENT
-                    height = LinearLayout.LayoutParams.WRAP_CONTENT
-                    isFocusable = true
-                    isOutsideTouchable = true
-                    setBackgroundDrawable(
-                        ContextCompat.getDrawable(
-                            requireContext(),
-                            R.drawable.bg_popup_window
+        viewModel.patientLifeStyleResponse.value?.data?.let { list ->
+            if (list.isNotEmpty()) {
+                list.firstOrNull { it.lifestyle_type == type }?.let {
+                    val inflater =
+                        requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+                    val layout =
+                        inflater.inflate(R.layout.layout_patient_lifestyle_details, null)
+                    popupWindow = PopupWindow(requireContext())
+                    popupWindow?.apply {
+                        contentView = layout
+                        width = LinearLayout.LayoutParams.WRAP_CONTENT
+                        height = LinearLayout.LayoutParams.WRAP_CONTENT
+                        isFocusable = true
+                        isOutsideTouchable = true
+                        setBackgroundDrawable(
+                            ContextCompat.getDrawable(
+                                requireContext(),
+                                R.drawable.bg_popup_window
+                            )
                         )
+                    }
+                    val tvPatientLifeStyleTitle =
+                        layout.findViewById<TextView>(R.id.tvPatientLifestyleTitle)
+                    val tvPatientLifestyleDesc =
+                        layout.findViewById<TextView>(R.id.tvPatientLifestyleDesc)
+                    tvPatientLifeStyleTitle.text =
+                        getTitleText(type) ?: getString(R.string.hypen_symbol)
+                    tvPatientLifestyleDesc.text = it.comments
+                    val size = Size(
+                        popupWindow?.contentView?.measuredWidth!!,
+                        popupWindow?.contentView?.measuredHeight!!
                     )
-                }
-                val tvPatientLifeStyleTitle =
-                    layout.findViewById<TextView>(R.id.tvPatientLifestyleTitle)
-                val tvPatientLifestyleDesc =
-                    layout.findViewById<TextView>(R.id.tvPatientLifestyleDesc)
-                tvPatientLifeStyleTitle.text =
-                    getTitleText(type) ?: getString(R.string.hypen_symbol)
-                tvPatientLifestyleDesc.text = it.comments
-                val size = Size(
-                    popupWindow?.contentView?.measuredWidth!!,
-                    popupWindow?.contentView?.measuredHeight!!
-                )
-                val location = IntArray(2)
-                popUpView.getLocationOnScreen(location)
-                if (!it.comments.isNullOrEmpty()) {
-                    popupWindow?.showAtLocation(
-                        popUpView,
-                        Gravity.TOP or Gravity.START,
-                        location[0] - -(size.width - popUpView.width) / 2,
-                        location[1] - size.height
-                    )
+                    val location = IntArray(2)
+                    popUpView.getLocationOnScreen(location)
+                    if (!it.comments.isNullOrEmpty()) {
+                        popupWindow?.showAtLocation(
+                            popUpView,
+                            Gravity.TOP or Gravity.START,
+                            location[0] - -(size.width - popUpView.width) / 2,
+                            location[1] - size.height
+                        )
+                    }
                 }
             }
+        }
     }
 
     private fun getTitleText(type: String): String? {

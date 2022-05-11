@@ -32,6 +32,7 @@
             android:layout_gravity="center"
             android:layout_marginEnd="@dimen/_5sdp"
             android:layout_weight="1"
+            android:inputType="numberDecimal"
             android:background="@drawable/et_background"
             android:paddingHorizontal="@dimen/_5sdp"
             android:textColor="@color/black"

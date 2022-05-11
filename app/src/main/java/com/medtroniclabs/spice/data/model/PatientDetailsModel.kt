@@ -19,7 +19,7 @@ data class PatientDetailsModel(
     val cvd_risk_score: String? = null,
     val avg_systolic: Double? = null,
     val avg_diastolic: Double? = null,
-    val bmi: String? = null,
+    val bmi: Double? = null,
     val phq4_score: Int? = null,
     val glucose_value: Double? = null,
     val provisional_diagnosis: ArrayList<String>? = null,

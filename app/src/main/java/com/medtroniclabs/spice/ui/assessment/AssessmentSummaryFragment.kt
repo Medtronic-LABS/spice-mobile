@@ -194,7 +194,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.bmi),
-                                df.format(bmi)
+                                DecimalFormat("###.##").format(bmi)
                             )
                         )
 

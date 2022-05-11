@@ -147,7 +147,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             val textColor = CommonUtils.cvdRiskColorCode(it.toDouble(), requireContext())
             binding.tvCVD.setTextColor(textColor)
         }
-        binding.tvBMI.text = response.bmi ?: "-"
+        response.bmi?.let {
+            binding.tvBMI.text = DecimalFormat("###.##").format(it)
+        } ?: kotlin.run {
+            binding.tvBMI.text = "-"
+        }
 
         var text: String? = null
 

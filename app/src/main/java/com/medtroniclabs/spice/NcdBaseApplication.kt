@@ -6,7 +6,6 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.log.CrashReportingTree
 import dagger.hilt.android.HiltAndroidApp
-import net.sqlcipher.BuildConfig
 import timber.log.Timber
 
 @HiltAndroidApp
