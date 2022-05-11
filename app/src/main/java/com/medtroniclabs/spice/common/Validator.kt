@@ -39,7 +39,7 @@ object Validator {
                 val df = DecimalFormat("###.#")
                 val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
                 val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
-                val pulseMinValue = model?.pulseMinvalue ?: DefinedParams.PulseMinimumValue
+                val pulseMinValue = model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
                 val pulseMaxValue = model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
                 minValue.let { _ ->
                     if (it.diastolic!! < minValue.toDouble() || it.systolic!! < minValue.toDouble()) {

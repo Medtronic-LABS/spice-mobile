@@ -250,7 +250,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         val resultString = StringBuilder()
         list.forEachIndexed { index, medicalComplianceResponse ->
             resultString.append(medicalComplianceResponse.name)
-            if (index == 0) {
+            if (list.size > 1 && index == 0) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.hypen_symbol))
                 resultString.append(getString(R.string.empty_space))

@@ -29,7 +29,7 @@ data class FormLayout(
     var maxLines: Int? = null,
     var minValue: Double? = null,
     var maxValue: Double? = null,
-    var pulseMinvalue: Double? = null,
+    var pulseMinValue: Double? = null,
     var pulseMaxValue: Double? = null,
     var totalCount: Int? = null,
     var contentLength: Int? = null,
