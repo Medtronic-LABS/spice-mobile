@@ -32,6 +32,7 @@ import com.medtroniclabs.spice.databinding.FragmentInitialEncounterBinding
 import com.medtroniclabs.spice.databinding.LayoutLifeStyleBinding
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
@@ -1218,22 +1219,16 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             binding.tvPHQ4Score.visibility = View.GONE
             binding.tvPHQ9Score.visibility = View.GONE
             binding.tvGAD7Score.visibility = View.GONE
-            data.phq9_score?.let {
+            val phq9Score = CommonUtils.getMentalHealthScoreWithRisk(data, DefinedParams.PHQ9)
+            if (phq9Score != getString(R.string.hypen_symbol)) {
                 binding.tvPHQ9Score.visibility = View.VISIBLE
-                data.phq9_risk_level?.let { risk ->
-                    binding.tvPHQ9Score.text = "- $it, $risk"
-                } ?: kotlin.run {
-                    binding.tvPHQ9Score.text = "- $it"
-                }
+                binding.tvPHQ9Score.text = "- $phq9Score"
                 binding.btnStartPHQ9Assessment.text = getString(R.string.view_detail)
             }
-            data.gad7_score?.let {
+            val gad7Score = CommonUtils.getMentalHealthScoreWithRisk(data, DefinedParams.GAD7)
+            if (gad7Score != getString(R.string.hypen_symbol)) {
                 binding.tvGAD7Score.visibility = View.VISIBLE
-                data.gad7_risk_level?.let { risk ->
-                    binding.tvGAD7Score.text = "- $it, $risk"
-                } ?: kotlin.run {
-                    binding.tvGAD7Score.text = "- $it"
-                }
+                binding.tvPHQ9Score.text = "- $gad7Score"
                 binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)
             }
         } else {

@@ -56,7 +56,6 @@ object CommonUtils {
 
             bmiValue = (((weight / height) / height) * 10000)
             val formattedValue = String.format("%.2f", bmiValue).toDouble()
-
             map[DefinedParams.BMI] = formattedValue
         }
     }
@@ -536,6 +535,39 @@ object CommonUtils {
         return  key
     }
 
+    fun getMentalHealthScoreWithRisk(response: PatientDetailsModel, type: String) : String {
+        var details = "-"
+        when (type) {
+            DefinedParams.PHQ9 -> {
+                response.phq9_score?.toString()?.let {
+                    response.phq9_risk_level?.let { risk ->
+                        details = "$it, $risk"
+                    } ?: kotlin.run {
+                        details = "$it"
+                    }
+                }
+            }
+            DefinedParams.GAD7 -> {
+                response.gad7_score?.let {
+                    response.gad7_risk_level?.let { risk ->
+                        details = "$it, $risk"
+                    } ?: kotlin.run {
+                        details = "$it"
+                    }
+                }
+            }
+            else -> {
+                response.phq4_score?.let {
+                    response.phq4_risk_level?.let { risk ->
+                        details = "$it, $risk"
+                    } ?: kotlin.run {
+                        details = "$it"
+                    }
+                }
+            }
+        }
+        return details
+    }
     fun calculateGestationalAge(menstrualDate: Date?,
                                             deliveryDate: Date?): String? {
 

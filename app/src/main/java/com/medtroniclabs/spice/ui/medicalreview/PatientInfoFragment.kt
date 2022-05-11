@@ -57,7 +57,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         } else {
             hideAssessmentCard()
         }
-        showPHQScore()
         showDiagnosis()
         changeMHCardVisibility(viewModel.showMentalHealthCard)
     }
@@ -213,50 +212,41 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.assessmentCard.tvgad7Assessment.visibility = View.GONE
             binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
             binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_assessment)
-            if (response.phq4_score == null) {
-                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
-                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
-            } else {
+            if (response.is_phq9 && response.is_gad7) {
+                binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
                 binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
                 binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
-                response.phq9_score?.let { phq9Text ->
-                    assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
-                    response.phq9_risk_level?.let { risk ->
-                        if (risk.isNotEmpty()) {
-                            assessmentDetails = "$assessmentDetails, $risk"
-                        }
-                    }
-                }
-                response.gad7_score?.let { gad7Text ->
-                    var gad7 = getString(R.string.gad7_score, "- $gad7Text")
-                    response.gad7_risk_level?.let { risk ->
-                        if (risk.isNotEmpty()) {
-                            gad7 = "$gad7, $risk"
-                        }
-                    }
-                    if (assessmentDetails == getString(R.string.separator_hyphen)) {
-                        binding.assessmentCard.tvMHAssessment.tag = DefinedParams.GAD7
-                        binding.assessmentCard.tvMHAssessment.visibility = View.GONE
-                        binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
-                        assessmentDetails = gad7
-                    } else {
-                        binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
-                        binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
-                        binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_gad7)
-                        binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_phq9)
-                        assessmentDetails = "$assessmentDetails / $gad7"
-                    }
+                binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_gad7)
+                binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_phq9)
+            } else if (response.is_phq9) {
+                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
+                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+            } else if (response.is_gad7) {
+                binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
+            } else if (response.phq4_score == null) {
+                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
+                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+            }
+            val phq9Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
+            if (phq9Text.isNotEmpty() && phq9Text != getString(R.string.hypen_symbol)) {
+                assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
+            }
+            val gad7Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
+            if (gad7Text.isNotEmpty() && gad7Text != getString(R.string.hypen_symbol)) {
+                var gad7 = getString(R.string.gad7_score, "- $gad7Text")
+                assessmentDetails = if (assessmentDetails == getString(R.string.separator_hyphen)) {
+                    gad7
+                } else {
+                    "$assessmentDetails / $gad7"
                 }
             }
             binding.assessmentCard.tvMHValue.text = assessmentDetails
         }
 
         if (!viewModel.topCardShow) {
-            binding.tvPHQ.text = "-"
-            response.phq9_score?.toString()?.let {
-                if (it.isNotEmpty())
-                    binding.tvPHQ.text = it
-            }
+            showPHQScore()
+            binding.tvPHQ.text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
+            binding.tvGAD7.text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
             binding.tvDiagnosis.text = binding.assessmentCard.tvDiagnosis.text
         }
     }
