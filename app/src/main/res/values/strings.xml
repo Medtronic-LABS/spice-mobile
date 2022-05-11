@@ -537,7 +537,7 @@
     <string name="please_specify_the_comorbidity">Please specify the comorbidity</string>
     <string name="validation_message_lifestyle">Please answer all the questions</string>
     <string name="no_lab_test_to_refer">No Lab test to refer</string>
-    <string name="gestational_age_weeks">Gestational Age: %1$s Weeks</string>
+    <string name="gestational_age_weeks">Gestational Age: %1$s</string>
     <string name="lab_test">LabTest</string>
     <string name="lab_test_saved_successfully">LabTest Saved Successfully.</string>
 </resources>

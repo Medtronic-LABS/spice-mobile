@@ -107,7 +107,6 @@
             style="@style/TextStyle_Regular_16"
             android:layout_marginStart="@dimen/_8sdp"
             app:layout_constraintHorizontal_weight="1"
-            android:hint="@string/diagnoses"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/tvDateOfReviewRowSeparator"
             app:layout_constraintTop_toTopOf="parent" />

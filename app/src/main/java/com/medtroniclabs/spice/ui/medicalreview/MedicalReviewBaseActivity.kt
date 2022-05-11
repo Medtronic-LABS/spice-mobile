@@ -35,12 +35,18 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMedicalReviewBaseBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.initial_counter), callback = {
-            showOnBackPressedAlert()
+        setMainContentView(binding.root, true, getString(R.string.initial_counter),isHomeVisible = true, callback = {
+            backNavigation()
+        }, callbackHome = {
+            backNavigation()
         })
         initView()
         setListeners()
         attachObserver()
+    }
+
+    private fun backNavigation() {
+        showOnBackPressedAlert()
     }
 
     private fun attachObserver() {

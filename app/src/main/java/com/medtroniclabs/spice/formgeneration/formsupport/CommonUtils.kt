@@ -572,12 +572,12 @@ object CommonUtils {
                                             deliveryDate: Date?): String? {
 
         if (menstrualDate != null) {
-            if (deliveryDate != null && deliveryDate!!.before(Date())) {
+            if (deliveryDate != null && deliveryDate.before(Date())) {
                 return null
             }
-            val timeDifference = abs(DateUtils.getTodayDateInMilliseconds() - menstrualDate!!.time)
+            val timeDifference = abs(DateUtils.getTodayDateInMilliseconds() - menstrualDate.time)
             val weeks = (TimeUnit.DAYS.convert(timeDifference, TimeUnit.MILLISECONDS) / 7).toInt()
-            return weeks.toString()
+            return "$weeks ${if (weeks <= 1) "Week" else "Weeks"}"
         }
         return null
     }

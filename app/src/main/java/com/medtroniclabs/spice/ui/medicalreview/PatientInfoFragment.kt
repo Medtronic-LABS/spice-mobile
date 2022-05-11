@@ -276,7 +276,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                             .parse(it)
                     }
                     CommonUtils.calculateGestationalAge(menstrualDate, deliveryDate)?.let {
-                        binding.tvPregnancyId.text = "$it Weeks"
+                        binding.tvPregnancyId.text = it
                     }
                 }
             }
