@@ -46,7 +46,6 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter_regular"
                 android:gravity="center"
-                android:maxWidth="@dimen/_200sdp"
                 android:paddingVertical="@dimen/_11sdp"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_16ssp" />
@@ -66,7 +65,6 @@
                 android:layout_marginStart="@dimen/_5sdp"
                 android:fontFamily="@font/inter_regular"
                 android:gravity="center"
-                android:maxWidth="@dimen/_200sdp"
                 android:paddingVertical="@dimen/_11sdp"
                 android:text="@string/red_alert"
                 android:textColor="@color/white"
