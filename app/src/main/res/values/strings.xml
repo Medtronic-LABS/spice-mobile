@@ -121,6 +121,7 @@
     <string name="general_min_validation">Entered value should be greater than %1$s</string>
     <string name="general_max_validation">Entered value should be lesser than %1$s</string>
     <string name="general_min_max_validation">Entered value should be %1$s to %2$s</string>
+    <string name="min_char_length_validation">Minimum %1$s characters required</string>
     <string name="bio_data">Bio Data</string>
     <string name="age">Age</string>
     <string name="default_user_input_error">Please enter a valid value</string>

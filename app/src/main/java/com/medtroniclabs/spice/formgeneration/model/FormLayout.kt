@@ -9,6 +9,7 @@ data class FormLayout(
     var prefixText: String? = null,
     var isMandatory: Boolean = false,
     var maxLength: Int? = null,
+    var minLength: Int? = null,
     var blockedCharacterSet: String? = null,
     var inputType: Int? = null,
     var orientation: Int? = null,

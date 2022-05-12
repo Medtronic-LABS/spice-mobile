@@ -79,7 +79,6 @@ import com.medtroniclabs.spice.ui.ConditionModelConfig
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
-import timber.log.Timber
 import java.text.DecimalFormat
 import java.util.*
 import kotlin.math.roundToInt
@@ -766,7 +765,20 @@ class FormGenerator(
                                 if (resultHashMap.containsKey(id)) {
                                     val df = DecimalFormat("###.#")
                                     val actualValue = resultHashMap[id]
-                                    if (maxValue != null || minValue != null) {
+                                    if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
+                                        && actualValue != null && actualValue is String
+                                        && actualValue.length < minLength!!)
+                                    {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel,
+                                            getString(
+                                                R.string.min_char_length_validation,
+                                                minLength!!.toString()
+                                            )
+                                        )
+                                    }
+                                    else if (maxValue != null || minValue != null) {
                                         if (maxValue != null && minValue != null) {
                                             if (actualValue is String) {
                                                 actualValue.toDoubleOrNull()?.let { value ->
@@ -1536,10 +1548,6 @@ class FormGenerator(
             }
 
             binding.etUserInput.addTextChangedListener { editTable ->
-                Timber.d(editTable.toString())
-                /*if (isNeedAction){
-                    hideFormSubmitButton(DefinedParams.btnSubmit)
-                }*/
                 when {
                     id.contains(
                         DefinedParams.Phone_Number,
@@ -1564,13 +1572,13 @@ class FormGenerator(
                             ) || (inputType != null && (inputType == InputType.TYPE_CLASS_NUMBER ||
                                     inputType == InputType.TYPE_NUMBER_FLAG_DECIMAL))
                         ) {
-                            val resultValue = editTable.toString().toDoubleOrNull()
+                            val resultValue = editTable.trim().toString().toDoubleOrNull()
                             resultValue?.let {
                                 resultHashMap[id] = resultValue
                             }
                         } else
-                            resultHashMap[id] = editTable.toString()
-                        setConditionalVisibility(serverViewModel, editTable.toString())
+                            resultHashMap[id] = editTable.trim().toString()
+                        setConditionalVisibility(serverViewModel, editTable.trim().toString())
                     }
                 }
             }
