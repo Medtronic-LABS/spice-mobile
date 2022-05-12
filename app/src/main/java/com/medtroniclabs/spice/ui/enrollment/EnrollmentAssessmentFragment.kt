@@ -151,8 +151,10 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
-        CommonUtils.processLastMealTime(map)
-        CommonUtils.calculateBloodGlucose(map, formGenerator)
+        if (!map.containsKey(DefinedParams.glucose_log)) {
+            CommonUtils.processLastMealTime(map)
+            CommonUtils.calculateBloodGlucose(map, formGenerator)
+        }
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false

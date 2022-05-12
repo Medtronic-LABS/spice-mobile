@@ -19,7 +19,7 @@
         android:roundIcon="@mipmap/ic_launcher_circle"
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="@bool/clearText">
 
         <activity
             android:name="com.medtroniclabs.spice.ui.AdvancedSearchActivity"
@@ -137,7 +137,6 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>

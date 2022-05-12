@@ -6,6 +6,7 @@ import java.util.*
 object DateUtils {
     const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
     const val DATE_FORMAT_ddMMyy = "dd/MM/yy"
+    const val DATE_FORMAT_ddMMyyHHmmss = "dd/MM/yy HH:mm"
     const val DATE_FORMAT_ddMMyy_GRAPH = "dd-MM-yy"
     const val DATE_FORMAT_yyyyMMddHHmmss = "yyyy-MM-dd'T'HH:mm:ss"
     const val DATE_FORMAT_yyyyMMddHHmmssSSS = "yyyy-MM-dd'T'HH:mm:ss.SSS"
