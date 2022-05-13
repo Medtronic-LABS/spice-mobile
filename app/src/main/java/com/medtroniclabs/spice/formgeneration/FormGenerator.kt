@@ -751,7 +751,7 @@ class FormGenerator(
                                 val map = resultHashMap[id] as Map<String, Any>?
                                 if (map != null && map.containsKey(DefinedParams.Age)) {
                                     val age = map[DefinedParams.Age] as Double?
-                                    if (age != null && age > DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
+                                    if (age != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
                                         hideValidationField(serverViewModel)
                                     } else {
                                         isValid = false
@@ -2439,6 +2439,10 @@ class FormGenerator(
                     }
                     resultHashMap[DefinedParams.glucose_log] = map
                 }
+            }
+
+            screeningDetails._id.let {
+                resultHashMap[DefinedParams.PatientTrackId] = it
             }
         }
 

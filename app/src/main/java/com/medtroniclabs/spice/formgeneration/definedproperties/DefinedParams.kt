@@ -225,8 +225,8 @@ object DefinedParams {
     const val bp_log = "bp_log"
     const val glucose_log = "glucose_log"
 
-    const val MaximumAge = 120
-    const val MinimumAge = 0
+    const val MaximumAge = 130
+    const val MinimumAge = 1
     const val IS_MY_PATIENT = "is_my_patient"
 
     const val SIGN_SUFFIX = "_signature"
@@ -273,4 +273,7 @@ object DefinedParams {
     const val Red_Risk_High = "High"
 
     const val ShowErrorHide= "errorViewShowHideInvestigation"
+
+    const val PatientTrackId = "patient_track_id"
+
 }

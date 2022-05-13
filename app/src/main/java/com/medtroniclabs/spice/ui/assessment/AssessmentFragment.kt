@@ -880,7 +880,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             isValid = binding.llAge.etAgeInYears.text?.toString()?.isNotEmpty() ?: isValid
             if (isValid) {
                 val ageValue = binding.llAge.etAgeInYears.text.toString().toDouble()
-                if (ageValue > DefinedParams.MinimumAge && ageValue < DefinedParams.MaximumAge) {
+                if (ageValue >= DefinedParams.MinimumAge && ageValue < DefinedParams.MaximumAge) {
                     val ageMap = HashMap<String, Any>()
                     ageMap[DefinedParams.DateOfBirth] = binding.llAge.etDateOfBirth.text.toString()
                     ageMap[DefinedParams.Age] = ageValue

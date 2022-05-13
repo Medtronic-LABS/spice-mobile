@@ -123,8 +123,8 @@ class AssessmentHistoryFragment : BaseFragment() {
                     dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
                     dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
                 }
-                binding.tvLineOne.text = dataSetOneTitle
-                binding.tvLineTwo.text = dataSetTwoTitle
+                binding.tvLineOne.text = getString(R.string.systolic)
+                binding.tvLineTwo.text = getString(R.string.diastolic)
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
             } else {
                 showNoRecordView()
@@ -174,8 +174,8 @@ class AssessmentHistoryFragment : BaseFragment() {
                     dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
                     dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
                 }
-                binding.tvLineOne.text = dataSetOneTitle
-                binding.tvLineTwo.text = dataSetTwoTitle
+                binding.tvLineOne.text = getString(R.string.rbs)
+                binding.tvLineTwo.text = getString(R.string.fbs)
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
             } else {
                 showNoRecordView()

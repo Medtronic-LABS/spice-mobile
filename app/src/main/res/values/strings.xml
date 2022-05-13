@@ -541,5 +541,7 @@
     <string name="gestational_age_weeks">Gestational Age: %1$s</string>
     <string name="lab_test">LabTest</string>
     <string name="lab_test_saved_successfully">LabTest Saved Successfully.</string>
+    <string name="rbs">RBS</string>
+    <string name="fbs">FBS</string>
     <bool name="clearText">false</bool>
 </resources>

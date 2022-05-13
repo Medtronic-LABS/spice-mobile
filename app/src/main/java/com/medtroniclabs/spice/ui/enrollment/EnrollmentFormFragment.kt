@@ -196,8 +196,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 map
             )
         }
-
-
         result?.second?.let {
             viewModel.groupedEnrollmentHashMap = it
         }

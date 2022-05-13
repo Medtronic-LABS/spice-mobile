@@ -1228,7 +1228,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             val gad7Score = CommonUtils.getMentalHealthScoreWithRisk(data, DefinedParams.GAD7)
             if (gad7Score != getString(R.string.hypen_symbol)) {
                 binding.tvGAD7Score.visibility = View.VISIBLE
-                binding.tvPHQ9Score.text = "- $gad7Score"
+                binding.tvGAD7Score.text = "- $gad7Score"
                 binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)
             }
         } else {

@@ -26,6 +26,7 @@ import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import timber.log.Timber
 
 class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
@@ -152,6 +153,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
         if (!map.containsKey(DefinedParams.glucose_log)) {
+            if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.glucose_log)){
+                viewModel.groupedEnrollmentHashMap.remove(DefinedParams.glucose_log)
+            }
             CommonUtils.processLastMealTime(map)
             CommonUtils.calculateBloodGlucose(map, formGenerator)
         }
@@ -183,7 +187,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         result?.second?.let {
             it.putAll(enrollmentMap)
             StringConverter.convertGivenMapToString(it)?.let { str ->
-                viewModel.enrollPatient(requireContext(), str)
+             viewModel.enrollPatient(requireContext(), str)
             }
         }
     }
