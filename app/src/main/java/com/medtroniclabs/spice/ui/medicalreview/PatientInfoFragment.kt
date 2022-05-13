@@ -110,7 +110,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         }
 
         viewModel.pregnancyDetails.observe(viewLifecycleOwner) {
-            renderPregnancyDetails(it)
+            renderPregnancyDetails(age = it)
         }
     }
 
@@ -247,7 +247,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    private fun renderPregnancyDetails(pregnancyDetails: PregnancyDetails?) {
+    private fun renderPregnancyDetails(pregnancyDetails: PregnancyDetails? = null, age: String? = null) {
         patientDetails?.let { patientDetails ->
             if (SecuredPreference.isPregnancyWorkFlowEnabled()
                 && patientDetails.gender == DefinedParams.Female) {
@@ -274,6 +274,9 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     CommonUtils.calculateGestationalAge(menstrualDate, deliveryDate)?.let {
                         binding.tvPregnancyId.text = it
                     }
+                }
+                age?.let {
+                    binding.tvPregnancyId.text = it
                 }
             }
         }
@@ -336,19 +339,9 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     }
 
     private val pregnancyListener = object : PregnancySubmitListener {
-        override fun onSubmit(isSubmitComplete: Boolean) {
-            if (isSubmitComplete) {
-                viewModel.pregnancyCreateResponse.value?.let { value ->
-                    value.data?.let { patientData ->
-                        val periodDate = patientData.get(DefinedParams.last_menstrual_period_date)
-                        val deliveryDate = patientData.get(DefinedParams.estimated_delivery_date)
-                        if (periodDate != null && periodDate is String) {
-                            if (deliveryDate != null && deliveryDate is String) {
-                                renderPregnancyDetails(PregnancyDetails(periodDate, deliveryDate))
-                            }
-                        }
-                    }
-                }
+        override fun onSubmit(gestationalAge: String?) {
+            gestationalAge?.let { age ->
+                renderPregnancyDetails(age = age)
             }
         }
     }

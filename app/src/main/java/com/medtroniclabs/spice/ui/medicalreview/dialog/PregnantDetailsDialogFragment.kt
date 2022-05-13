@@ -34,6 +34,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     private var patientDetails: PatientDetailsModel? = null
     private var lastMenstrualDate: Date? = null
     private var estimatedDeliveryDate: Date? = null
+    private var gestationalAge: String? = null
 
     companion object {
         const val TAG = "PregnantDetails"
@@ -186,7 +187,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     hideLoading()
                     resourceState.data?.let { response ->
                         if (viewModel.allowDismiss) {
-                            pregnancySubmitListener.onSubmit(true)
+                            pregnancySubmitListener.onSubmit(gestationalAge)
                             dismiss()
                         }
                     }
@@ -323,7 +324,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     private fun calculateGestationalAge() {
         CommonUtils.calculateGestationalAge(lastMenstrualDate, estimatedDeliveryDate)?.let { weeks ->
             binding.tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $weeks")
+            gestationalAge = weeks
         } ?: kotlin.run {
+            gestationalAge = "-"
             binding.tvGestationalAge.text = getString(R.string.gestational_age)
         }
     }

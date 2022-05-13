@@ -1267,22 +1267,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private val pregnancyListener = object : PregnancySubmitListener {
-        override fun onSubmit(isSubmitComplete: Boolean) {
-            if (isSubmitComplete) {
-                binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)
-                patientViewModel.pregnancyCreateResponse.value?.let { value ->
-                    value.data?.let { patientData ->
-                        val periodDate = patientData.get(DefinedParams.last_menstrual_period_date)
-                        val deliveryDate = patientData.get(DefinedParams.estimated_delivery_date)
-                        if (periodDate != null && periodDate is String) {
-                            if (deliveryDate != null && deliveryDate is String) {
-                                patientViewModel.pregnancyDetails.postValue(
-                                    PregnancyDetails(periodDate, deliveryDate)
-                                )
-                            }
-                        }
-                    }
-                }
+        override fun onSubmit(gestationalAge: String?) {
+            gestationalAge?.let { age ->
+                patientViewModel.pregnancyDetails.postValue(age)
             }
         }
     }
