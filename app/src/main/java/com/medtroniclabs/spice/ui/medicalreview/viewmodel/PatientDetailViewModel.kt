@@ -182,9 +182,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     fun searchLabTest(searchValue: String) {
         try {
             val request = SearchModel(
-                searchValue = searchValue, country = SecuredPreference.getString(
-                    SecuredPreference.EnvironmentKey.COUNTRY_ID.name
-                )
+                searchValue = searchValue, country = SecuredPreference.getCountryID()
             )
 
             viewModelScope.launch(Dispatchers.IO) {

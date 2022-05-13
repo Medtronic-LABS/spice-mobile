@@ -1466,11 +1466,7 @@ class FormGenerator(
             binding.bgLastMeal.tag = id + rootSummary
 
             if (serverViewModel.id == DefinedParams.Phone_Number) {
-                val countryCode = SecuredPreference.getString(
-                    SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
-                    null
-                )
-                countryCode?.let {
+                SecuredPreference.getCountryCode()?.let {
                     binding.llCountryCode.visibility = View.VISIBLE
                     val text = "+${it}"
                     binding.tvCountryCode.text = text
@@ -2546,15 +2542,14 @@ class FormGenerator(
                     (view.adapter as CustomSpinnerAdapter).setData(mapList)
                     if (data.response.size > 0) {
                         if (data.response[0] is CountryEntity) {
-                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.COUNTRY_ID.name)
-                                ?.let {
-                                    val selectedIndex =
-                                        (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
-                                    if (selectedIndex != -1) {
-                                        view.setSelection(selectedIndex)
-                                        view.isEnabled = false
-                                    }
+                            SecuredPreference.getCountryID()?.let {
+                                val selectedIndex =
+                                    (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
+                                if (selectedIndex != -1) {
+                                    view.setSelection(selectedIndex)
+                                    view.isEnabled = false
                                 }
+                            }
                         }
                     }
                 }

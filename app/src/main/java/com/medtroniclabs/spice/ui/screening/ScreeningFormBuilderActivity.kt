@@ -202,8 +202,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 isReferred = it.equals(DefinedParams.Yes, ignoreCase = true)
             }
         }
-
-        SecuredPreference.getString(SecuredPreference.EnvironmentKey.DEVICE_ID.name)?.let {
+        SecuredPreference.getDeviceID()?.let {
             map[DefinedParams.Device_Info_Id] = it
         }
 

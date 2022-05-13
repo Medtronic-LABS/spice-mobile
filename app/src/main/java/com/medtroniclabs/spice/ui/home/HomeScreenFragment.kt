@@ -10,26 +10,35 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.FragmentHomeScreenBinding
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.AdvancedSearchActivity
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.home.adapter.ActivitiesAdapter
 import com.medtroniclabs.spice.ui.landing.LandingViewModel
 import com.medtroniclabs.spice.ui.medicalreview.SearchPatientPortraitActivity
 import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 
+@AndroidEntryPoint
 class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
 
     lateinit var binding: FragmentHomeScreenBinding
 
     private val viewModel: LandingViewModel by activityViewModels()
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -77,7 +86,19 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
     }
 
     override fun onMenuSelected(name: String) {
-        handleMenuSelection(name)
+        when {
+            connectivityManager.isNetworkAvailable() -> {
+                handleMenuSelection(name)
+            }
+            name == UIConstants.screeningUniqueID -> {
+                handleMenuSelection(name)
+            }
+            else -> {
+                (activity as BaseActivity).showErrorDialogue(getString(R.string.no_internet_error),
+                    false, {}
+                )
+            }
+        }
     }
 
     private fun handleMenuSelection(name: String) {

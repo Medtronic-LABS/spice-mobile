@@ -36,12 +36,13 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
     fun doLogin(username: String, password: String, deviceInfo: DeviceInfo) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val securePassword = getSecurePassword(password)
                 if (connectivityManager.isNetworkAvailable()) {
                     loginResponse.postLoading()
                     noInternetResponse.postValue(false)
                     val response = onBoardingRepo.doLogin(
                         LoginRequest(
-                            username, getSecurePassword(password),
+                            username, securePassword,
                             OptionsModel(),
                             deviceInfo
                         )
@@ -57,24 +58,11 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                         )
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.PASSWORD.name,
-                            getSecurePassword(password)
+                            securePassword
                         )
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.TOKEN.name,
                             loginResponseModel?.token
-                        )
-                        SecuredPreference.putString(
-                            SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
-                            loginResponseModel?.country_code
-                        )
-                        SecuredPreference.putString(
-                            SecuredPreference.EnvironmentKey.DEVICE_ID.name,
-                            loginResponseModel?.device_info_id
-                        )
-
-                        SecuredPreference.putString(
-                            SecuredPreference.EnvironmentKey.COUNTRY_ID.name,
-                            loginResponseModel?.country
                         )
 
                         loginResponse.postSuccess(loginResponseModel)

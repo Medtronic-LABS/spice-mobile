@@ -143,12 +143,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         binding.tvProgramId.text = response.program_id ?: "-"
         binding.tvNationalId.text = response.national_id ?: "-"
         response.phone_number?.let {
-            val countryCode = SecuredPreference.getString(
-                SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
-                null
-            )
             var number = ""
-            countryCode?.let { code ->
+            SecuredPreference.getCountryCode()?.let { code ->
                 number = "+${code} "
             }
             number += it

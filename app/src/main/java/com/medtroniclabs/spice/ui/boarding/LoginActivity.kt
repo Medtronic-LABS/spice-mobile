@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.DeviceInformation.getDeviceDetails
 import com.medtroniclabs.spice.common.Validator
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityLoginBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -118,10 +119,14 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun handleOfflineLoginSuccess() {
+        SecuredPreference.putBoolean(
+            SecuredPreference.EnvironmentKey.ISOFFLINELOGIN.name,
+            true
+        )
         startAsNewActivity(
             Intent(
                 this@LoginActivity,
-                LandingActivity::class.java
+                ResourceLoadingScreen::class.java
             )
         )
     }

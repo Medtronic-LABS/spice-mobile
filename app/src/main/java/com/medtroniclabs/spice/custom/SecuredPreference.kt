@@ -332,8 +332,14 @@ object SecuredPreference {
      * @see android.content.SharedPreferences.Editor.clear
      */
     fun clear(): SharedPreferences.Editor {
+        val username = getString(EnvironmentKey.USERNAME.name)
+        val password = getString(EnvironmentKey.PASSWORD.name)
+        val loginResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
         val editor = preferences.edit().clear()
         editor.apply()
+        putString(EnvironmentKey.USERNAME.name, username)
+        putString(EnvironmentKey.PASSWORD.name, password)
+        putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
         return editor
     }
 
@@ -419,17 +425,23 @@ object SecuredPreference {
     }
 
     fun getUserId(): String {
-        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
-        val type: Type = object : TypeToken<LoginResponse>() {}.type
-        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
-        return usersResponse._id
+        return getUserDetails()._id
     }
 
     fun getUserName(): String {
-        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
-        val type: Type = object : TypeToken<LoginResponse>() {}.type
-        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
-        return usersResponse.first_name.toString()
+        return getUserDetails().first_name.toString()
+    }
+
+    fun getCountryCode(): String? {
+        return getUserDetails().country_code
+    }
+
+    fun getCountryID(): String? {
+        return getUserDetails().country
+    }
+
+    fun getDeviceID(): String? {
+        return getUserDetails().device_info_id
     }
 
     fun isPHQ4Enabled(): Boolean {
@@ -475,11 +487,9 @@ object SecuredPreference {
         USERNAME,
         PASSWORD,
         USER_RESPONSE,
-        COUNTRY_CODE,
         ISLOGGEDIN,
-        DEVICE_ID,
-        COUNTRY_ID,
-        CLINICAL_WORKFLOW
+        CLINICAL_WORKFLOW,
+        ISOFFLINELOGIN
     }
 
 }

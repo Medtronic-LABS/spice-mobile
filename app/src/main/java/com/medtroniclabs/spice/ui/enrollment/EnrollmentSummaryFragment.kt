@@ -255,10 +255,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 phone_number?.let { phnNo ->
-                    val countryCode = SecuredPreference.getString(
-                        SecuredPreference.EnvironmentKey.COUNTRY_CODE.name,
-                        null
-                    ) ?: ""
+                    val countryCode = SecuredPreference.getCountryCode() ?: ""
                     layout.addView(
                         inflateChildView(
                             getString(R.string.mobile_number),

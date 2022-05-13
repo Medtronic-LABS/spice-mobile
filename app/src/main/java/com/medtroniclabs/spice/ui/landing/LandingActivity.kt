@@ -184,7 +184,12 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.logout -> {
-                viewModel.userLogout()
+                if (connectivityManager.isNetworkAvailable()) {
+                    viewModel.userLogout()
+                } else {
+                    SecuredPreference.clear()
+                    redirectToLogin()
+                }
             }
         }
         selectNavigationMenu(item)
@@ -237,12 +242,18 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     }
 
     private fun showSiteDialogue(list: List<SiteEntity>) {
-        chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
-            ArrayList(list),
-            SecuredPreference.getSelectedSiteEntity(),
-            listener = this
-        )
-        chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
+        if (connectivityManager.isNetworkAvailable()) {
+            chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
+                ArrayList(list),
+                SecuredPreference.getSelectedSiteEntity(),
+                listener = this
+            )
+            chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
+        } else {
+            showErrorDialogue(getString(R.string.no_internet_error),
+                false, {}
+            )
+        }
     }
 
     /**
