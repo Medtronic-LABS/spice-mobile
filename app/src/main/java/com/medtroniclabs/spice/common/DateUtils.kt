@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.common
 
+import com.medtroniclabs.spice.custom.SecuredPreference
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -63,10 +64,26 @@ object DateUtils {
         try {
             inputText?.let {
                 if (it.isNotEmpty()) {
+                    var userTimeZone: TimeZone? = null
+                    if(inputFormat == DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                    {
+                        val timeZoneInput = SecuredPreference.getTimeZoneId()
+                                            ?: if(it.contains("+")) it.substring(it.indexOf("+"))
+                                            else it.substring(it.indexOf("-"))
+                        userTimeZone = TimeZone.getTimeZone(
+                            if (timeZoneInput.contains("UTC") ||
+                                timeZoneInput.contains("GMT")
+                            ) timeZoneInput else "GMT$timeZoneInput"
+                        )
+                    }
                     val sdfInput = SimpleDateFormat(inputFormat, Locale.ENGLISH)
+                    if (userTimeZone != null)
+                        sdfInput.timeZone = userTimeZone
                     val date = sdfInput.parse(it)
                     date?.let {
                         val sdfOutput = SimpleDateFormat(outputFormat, Locale.ENGLISH)
+                        if (userTimeZone != null)
+                            sdfOutput.timeZone = userTimeZone
                         return sdfOutput.format(date)
                     }
                 }

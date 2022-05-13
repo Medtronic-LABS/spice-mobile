@@ -11,5 +11,6 @@ data class LoginResponse(
     val _id: String,
     val country_code: String?,
     val device_info_id: String,
-    val country: String?
+    val country: String?,
+    val timezone_offset: String? = null
 )

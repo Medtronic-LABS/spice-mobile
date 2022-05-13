@@ -478,6 +478,13 @@ object SecuredPreference {
         return usersResponse
     }
 
+    fun getTimeZoneId(): String? {
+        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
+        val type: Type = object : TypeToken<LoginResponse>() {}.type
+        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
+        return usersResponse.timezone_offset
+    }
+
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
