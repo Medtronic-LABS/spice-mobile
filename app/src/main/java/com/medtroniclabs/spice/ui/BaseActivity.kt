@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -40,6 +41,10 @@ open class BaseActivity : AppCompatActivity() {
         setContentView(binding.root)
         sessionExpiredBroadcastReceiver = SessionExpiredBroadcastReceiver()
         setListener()
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE
+        )
     }
 
     private fun setListener() {
@@ -76,7 +81,9 @@ open class BaseActivity : AppCompatActivity() {
         title?.let {
             binding.titleToolbar.text = it
         }
-        binding.baseFlContent.addView(view)
+
+        binding.frameBaseLayout.addView(view)
+
         if (isHomeVisible) {
             binding.ivHome.visibility = View.VISIBLE
         } else {
