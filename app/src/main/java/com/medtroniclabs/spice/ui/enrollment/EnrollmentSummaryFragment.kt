@@ -136,7 +136,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             "$diagnosisText ${requireContext().getString(R.string.provisional_text)}"
                     layout.addView(inflateChildView(getString(R.string.diagnosis), diagnosisText))
                 } else
-                    layout.addView(inflateChildView(getString(R.string.diagnosis), getString(R.string.none_text)))
+                    layout.addView(inflateChildView(getString(R.string.diagnosis), getString(R.string.none)))
             }
 
             responseModel.bp_log?.apply {

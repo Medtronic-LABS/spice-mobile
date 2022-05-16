@@ -680,7 +680,7 @@ class FormGenerator(
                                                 DefinedParams.Minute
                                             ) && map.containsKey(DefinedParams.Hour)
                                         ) {
-                                            if ((map[DefinedParams.Hour] is String && (map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit) ||
+                                            if ((map[DefinedParams.Hour] is String && ((map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit || (map[DefinedParams.Hour] as String).toInt() == 0)) ||
                                                 (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
                                             ) {
                                                 isValid = false

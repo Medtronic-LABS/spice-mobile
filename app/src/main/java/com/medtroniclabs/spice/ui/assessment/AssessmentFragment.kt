@@ -756,24 +756,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
         binding.dobAge.tvKey.text = getString(R.string.age)
         var date: String? = null
-        screeningDetailsModel.date_of_birth?.let { dob ->
-            date = DateUtils.convertDateTimeToDate(
-                dob,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                DateUtils.DATE_FORMAT_ddMMyy
-            )
-        }
         screeningDetailsModel.age?.let { age ->
-            val formattedAge = df.format(age)
-            date?.let {
-                date = if (it.isNotEmpty()) {
-                    "$date - $formattedAge"
-                } else {
-                    formattedAge
-                }
-            } ?: kotlin.run {
-                date = formattedAge
-            }
+            date = df.format(age)
             val ageMap = HashMap<String, Any>()
             ageMap[DefinedParams.Age] = age
             viewModel.bioDataMap!![DefinedParams.DOB_Details] = ageMap

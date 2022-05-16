@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.widget.LinearLayout
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.chip.Chip
@@ -73,6 +74,12 @@ class TagListCustomView(
                             chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                             chip.chipStrokeWidth = 3f
                         }
+                        if(chip.text.toString().equals(context.getString(R.string.none), ignoreCase = true)) {
+                            if(isChecked)
+                                onNoneSelected(isChecked)
+                        }
+                        else if(isChecked)
+                            resetNone()
                     }
                     chipGroup.addView(binding.root)
                 } else {
@@ -93,6 +100,7 @@ class TagListCustomView(
                                     R.color.white
                                 )
                             )
+                            resetNone()
                         } else {
                             binding.tagView.tag = null
                             binding.tvOther.typeface =
@@ -181,8 +189,34 @@ class TagListCustomView(
         return tags
     }
 
+    fun resetNone() {
+        for (chipId in chipGroup.checkedChipIds) {
+            val chip = chipGroup.findViewById<Chip>(chipId)
+            if (chip != null && chip.text.toString().equals(context.getString(R.string.none), true) && chip.isChecked) {
+                chip.isChecked = false
+                break
+            }
+        }
+    }
+
     fun clearSelection() {
         chipGroup.clearCheck()
     }
 
+    fun onNoneSelected(isChecked: Boolean) {
+        for (chipId in chipGroup.checkedChipIds) {
+            chipGroup.findViewById<Chip>(chipId)?.let { chip ->
+                if (!chip.text.toString().equals(context.getString(R.string.none), true)) {
+                    chip.isChecked = false
+                }
+            }
+        }
+        chipGroup.findViewWithTag<LinearLayout>(otherTypeText)?.let { chipLayout ->
+            chipLayout.getChildAt(1)?.tag?.let {
+                chipLayout.getChildAt(0)?.let { view ->
+                    (view as AppCompatTextView).performClick()
+                }
+            }
+        }
+    }
 }

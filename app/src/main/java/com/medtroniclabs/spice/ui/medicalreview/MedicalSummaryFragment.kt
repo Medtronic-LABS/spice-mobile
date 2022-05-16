@@ -233,9 +233,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         val resultStringBuilder = StringBuilder()
         var localList = list
         localList?.let { list ->
-            comments?.let {
-                localList.add(it)
-            }
             if (list.isNotEmpty()) {
                 list.forEachIndexed { index, generalModel ->
                     resultStringBuilder.append(generalModel)
@@ -245,6 +242,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 }
             } else {
                 resultStringBuilder.append(getString(R.string.hypen_symbol))
+            }
+            comments?.let { cmt ->
+                resultStringBuilder.append(" [${cmt}]")
             }
         }
         return resultStringBuilder.toString()

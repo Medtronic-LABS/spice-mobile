@@ -55,7 +55,7 @@
             app:layout_constraintEnd_toStartOf="@id/tvSeparator2"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvEnrollDateLbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvEnrollDate" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvSeparator2"
@@ -88,7 +88,7 @@
             app:layout_constraintEnd_toStartOf="@id/tvSeparator3"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvProgramIdLbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvProgramId" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvSeparator3"
@@ -217,7 +217,7 @@
             app:layout_constraintEnd_toStartOf="@id/cvdSeparator"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvContactLbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvContact" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/cvdSeparator"
@@ -250,7 +250,7 @@
             app:layout_constraintEnd_toStartOf="@id/bmiSeparator"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvCVDLbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvCVD" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/bmiSeparator"
@@ -284,7 +284,7 @@
             app:layout_constraintEnd_toStartOf="@id/tvSeparator4"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvBMILbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvBMI" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvSeparator4"
@@ -324,7 +324,7 @@
             app:layout_constraintEnd_toStartOf="@id/bmiSeparator"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvPHQLbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvPHQ" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/diagnosisSeparator"
@@ -364,7 +364,7 @@
             app:layout_constraintEnd_toStartOf="@id/tvSeparatorGad7"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvDiagnosisLbl" />
+            app:layout_constraintTop_toBottomOf="@id/tvDiagnosis" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvSeparatorGad7"

@@ -143,34 +143,24 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
         viewModel.localDataCacheResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
                 ResourceState.SUCCESS -> {
-                    hideLoading()
                     resourceState.data?.let {
                         formGenerator.setSpinnerData(it)
                     }
+                } else -> {
+
                 }
             }
         }
 
         viewModel.programListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
                 ResourceState.SUCCESS -> {
-                    hideLoading()
                     resourceState.data?.let {
                         formGenerator.setSpinnerData(it)
                     }
+                } else -> {
+
                 }
             }
         }

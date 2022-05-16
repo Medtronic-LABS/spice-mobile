@@ -393,7 +393,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 viewModelScope.launch(Dispatchers.IO) {
                     treatmentPlanData.postLoading()
                     val response = medicalReviewRepo.getTreatmentPlanData()
-                    val map = HashMap<String, Any>()
+                    val map = LinkedHashMap<String, Any>()
                     response.forEach {
                         map[it.frequencyKey] = it.value
                     }

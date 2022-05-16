@@ -24,22 +24,24 @@ class SpiceBaseApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        if (CommonUtils.isEmulator() || isDeviceRooted()) {
-            throw IllegalStateException()
-        } else {
-            if (GoogleApiAvailability.getInstance()
-                    .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
-            ) {
-                isRootedDevice { isRooted ->
-                    if (isRooted) {
-                        throw IllegalStateException()
-                    }
-                }
-            } else {
+        if (BuildConfig.FLAVOR != "development") {
+            if (CommonUtils.isEmulator() || isDeviceRooted()) {
                 throw IllegalStateException()
+            } else {
+                if (GoogleApiAvailability.getInstance()
+                        .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
+                ) {
+                    isRootedDevice { isRooted ->
+                        if (isRooted) {
+                            throw IllegalStateException()
+                        }
+                    }
+                } else {
+                    throw IllegalStateException()
+                }
             }
+            if (CommonUtils.isEmulator()) throw IllegalStateException()
         }
-       // if (CommonUtils.isEmulator() && BuildConfig.FLAVOR != "development") throw IllegalStateException()
         initTimber()
         initPreference()
     }

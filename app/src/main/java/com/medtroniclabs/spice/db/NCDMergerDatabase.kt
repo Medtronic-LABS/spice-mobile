@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.data.model.UnitMetricEntity
 import com.medtroniclabs.spice.db.dao.LanguageDAO
 import com.medtroniclabs.spice.db.dao.MetaDataDAO
@@ -73,7 +74,9 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 NCDMergerDatabase::class.java,
                 DATABASE_NAME
             )
-            .openHelperFactory(addEncryption())
+            if (!BuildConfig.DEBUG) {
+                db.openHelperFactory(addEncryption())
+            }
             return db.build()
         }
 

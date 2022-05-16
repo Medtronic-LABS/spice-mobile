@@ -519,7 +519,6 @@
     <string name="finish">Finish</string>
     <string name="enroll">Enroll</string>
     <string name="enter_patient_national_id">Enter Patient/National ID</string>
-    <string name="none_text">None</string>
     <string name="investigations_referred_cmr">Investigations Referred</string>
     <string name="referred_successfully">Lab tests referred successfully</string>
     <string name="red_risk">Red Risk</string>

@@ -54,6 +54,9 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.LOADING -> showLoading()
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState.message?.let {
+                        showErrorDialogue(it, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     GeneralSuccessDialog.newInstance(this, getString(R.string.prescription), getString(R.string.prescription_saved_successfully))
