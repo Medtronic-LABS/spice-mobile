@@ -134,28 +134,6 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     binding.etTimeOfDiagnosis.text = DateUtils.getDatePatternDDMMYY().format(parsedDate)
                 }
             }
-            R.id.rbNone -> {
-                showTreatmentDetails(false)
-                binding.rbEclampsia.isChecked = false
-                binding.rbPreEclampsia.isChecked = false
-                binding.rbGestationalDiabetes.isChecked = false
-                resultHashMap.remove(DefinedParams.is_on_treatment)
-            }
-            R.id.rbEclampsia -> {
-                showTreatmentDetails(true)
-                binding.rbNone.isChecked = false
-                resultHashMap.remove(DefinedParams.is_on_treatment)
-            }
-            R.id.rbPreEclampsia -> {
-                showTreatmentDetails(true)
-                binding.rbNone.isChecked = false
-                resultHashMap.remove(DefinedParams.is_on_treatment)
-            }
-            R.id.rbGestationalDiabetes -> {
-                showTreatmentDetails(true)
-                binding.rbNone.isChecked = false
-                resultHashMap.remove(DefinedParams.is_on_treatment)
-            }
         }
     }
 
@@ -216,13 +194,6 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 it.pregnancy_fetuses_number?.let { pregnancy_fetuses_number ->
                     etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
                 }
-                it.diagnosis_time?.let { diagnosis_time ->
-                    etTimeOfDiagnosis.text = DateUtils.convertDateTimeToDate(
-                        diagnosis_time,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy
-                    )
-                }
                 it.last_menstrual_period_date?.let { last_menstrual_period_date ->
                     lastMenstrualDate = SimpleDateFormat(
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH
@@ -272,6 +243,13 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     rbYes.isChecked = isUnderTreatment
                     rbNo.isChecked = !isUnderTreatment
                 }
+                it.diagnosis_time?.let { diagnosis_time ->
+                    etTimeOfDiagnosis.text = DateUtils.convertDateTimeToDate(
+                        diagnosis_time,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy
+                    )
+                }
             }
         }
     }
@@ -280,17 +258,70 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
         binding.etLastMensturalDate.setOnClickListener(this)
         binding.etEstimatedDelivery.setOnClickListener(this)
         binding.etTimeOfDiagnosis.setOnClickListener(this)
-        binding.rbNone.setOnClickListener(this)
-        binding.rbEclampsia.setOnClickListener(this)
-        binding.rbPreEclampsia.setOnClickListener(this)
-        binding.rbGestationalDiabetes.setOnClickListener(this)
+        binding.rbNone.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked) {
+                showTreatmentDetails(false)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+                binding.rbEclampsia.isChecked = false
+                binding.rbPreEclampsia.isChecked = false
+                binding.rbGestationalDiabetes.isChecked = false
+            }
+        }
+        binding.rbEclampsia.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked) {
+                binding.rbNone.isChecked = false
+                if (binding.llPatientOnTreatment.visibility == View.GONE) {
+                    showTreatmentDetails(true)
+                    resultHashMap.remove(DefinedParams.is_on_treatment)
+                }
+            } else {
+                val list = selectedDiagnosis()
+                if (list.isEmpty()) {
+                    showTreatmentDetails(false)
+                    resultHashMap.remove(DefinedParams.is_on_treatment)
+                }
+            }
+        }
+
+        binding.rbPreEclampsia.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked) {
+                binding.rbNone.isChecked = false
+                if (binding.llPatientOnTreatment.visibility == View.GONE) {
+                    showTreatmentDetails(true)
+                    resultHashMap.remove(DefinedParams.is_on_treatment)
+                }
+            } else {
+                val list = selectedDiagnosis()
+                if (list.isEmpty()) {
+                    showTreatmentDetails(false)
+                    resultHashMap.remove(DefinedParams.is_on_treatment)
+                }
+            }
+        }
+        binding.rbGestationalDiabetes.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked) {
+                binding.rbNone.isChecked = false
+                if (binding.llPatientOnTreatment.visibility == View.GONE) {
+                    showTreatmentDetails(true)
+                    resultHashMap.remove(DefinedParams.is_on_treatment)
+                }
+            } else {
+                val list = selectedDiagnosis()
+                if (list.isEmpty()) {
+                    showTreatmentDetails(false)
+                    resultHashMap.remove(DefinedParams.is_on_treatment)
+                }
+            }
+        }
         binding.rgPatientOnTreatment.setOnCheckedChangeListener { radionGroup, buttonID ->
             when (buttonID) {
                 R.id.rbNo -> {
+                    binding.etTimeOfDiagnosis.text = ""
                     resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.No
                     showDiagnosisDetails(false)
                 }
                 R.id.rbYes -> {
+                    binding.etTimeOfDiagnosis.text = ""
                     resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.Yes
                     showDiagnosisDetails(true)
                 }
@@ -419,6 +450,11 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
         val list = selectedDiagnosis()
         if (list.isNotEmpty()) {
             resultHashMap[DefinedParams.diagnosis] = list
+        } else {
+            binding.tvErrorDiagnosis.visibility = View.VISIBLE
+            binding.tvErrorDiagnosis.text =
+                requireContext().getString(R.string.default_user_input_error)
+            isValidInput = false
         }
         if (resultHashMap.isNullOrEmpty()) {
             binding.tvErrorDiagnosis.visibility = View.VISIBLE
