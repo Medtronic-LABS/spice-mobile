@@ -40,7 +40,6 @@ class SpiceBaseApplication : Application() {
                     throw IllegalStateException()
                 }
             }
-            if (CommonUtils.isEmulator()) throw IllegalStateException()
         }
         initTimber()
         initPreference()
@@ -68,7 +67,7 @@ class SpiceBaseApplication : Application() {
     }
 
     private fun isRootedDevice(isRootedDevice: ((isRooted: Boolean) -> Unit)) {
-        SafetyNet.getClient(this).attest(generateOnce(), "REMOVED")
+        SafetyNet.getClient(this).attest(generateOnce(), BuildConfig.SAFETYNET_KEY)
             .addOnSuccessListener { response ->
                 val jwsResponse: String = decodeJws(response.jwsResult)
                 try {
@@ -77,7 +76,6 @@ class SpiceBaseApplication : Application() {
                     val basicIntegrity = attestationResponse.getBoolean("basicIntegrity")
                     isRootedDevice.invoke(!ctsProfileMatch || !basicIntegrity)
                 } catch (e: JSONException) {
-                    e.printStackTrace()
                     isRootedDevice.invoke(false)
                 }
             }

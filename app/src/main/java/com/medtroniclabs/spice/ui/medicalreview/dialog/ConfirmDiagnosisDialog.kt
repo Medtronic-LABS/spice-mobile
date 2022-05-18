@@ -155,7 +155,9 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
         }
 
         binding.etCommentDiagnosis.addTextChangedListener {
-            if (!it.isNullOrEmpty()) {
+            if (it.isNullOrEmpty()) {
+                viewModel.confirmDiagnosisRequestData.diagnosis_comments = null
+            } else {
                 viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
             }
         }

@@ -158,7 +158,7 @@ class AddLabTestResultDialog(
             request[DefinedParams.Tested_On] = DateUtils.convertDateTimeToDate(
                 binding.tvTestedOn.text.toString(),
                 DateUtils.DATE_FORMAT_ddMMMyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssSSS
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
             )
             request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
             if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER)

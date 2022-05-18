@@ -52,7 +52,8 @@ android {
             applicationIdSuffix ".dev"
             ext {
                 server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
-                salt = [debug: "REMOVED", release: "REMOVED"]
+                salt = [debug: "", release: ""]
+                safetyNet = [debug: "", release: ""]
             }
         }
         training {
@@ -60,14 +61,16 @@ android {
             applicationIdSuffix ".training"
             ext {
                 server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
-                salt = [debug: "ncd_train", release: "ncd_train"]
+                salt = [debug: "", release: ""]
+                safetyNet = [debug: "", release: ""]
             }
         }
         production {
             dimension "version"
             ext {
                 server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
-                salt = [debug: "ncd", release: "ncd"]
+                salt = [debug: "", release: ""]
+                safetyNet = [debug: "", release: ""]
             }
         }
     }
@@ -77,6 +80,7 @@ android {
         println "Setting up server URL ${flavor.ext.server[variant.buildType.name]} for variant [${variant.name}]"
         variant.buildConfigField "String", "SERVER_URL", "\"${flavor.ext.server[variant.buildType.name]}\""
         variant.buildConfigField "String", "SALT", "\"${flavor.ext.salt[variant.buildType.name]}\""
+        variant.buildConfigField "String", "SAFETYNET_KEY", "\"${flavor.ext.safetyNet[variant.buildType.name]}\""
         variant.outputs.each{
                 output->
                     def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')
