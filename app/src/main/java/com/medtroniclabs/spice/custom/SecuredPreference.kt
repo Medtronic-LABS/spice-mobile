@@ -482,7 +482,7 @@ object SecuredPreference {
         val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
         val type: Type = object : TypeToken<LoginResponse>() {}.type
         val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
-        return usersResponse.timezone_offset
+        return usersResponse.timezone?.zone
     }
 
     enum class EnvironmentKey {

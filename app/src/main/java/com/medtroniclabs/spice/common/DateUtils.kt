@@ -67,18 +67,43 @@ object DateUtils {
                     var userTimeZone: TimeZone? = null
                     if(inputFormat == DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
                     {
-                        val timeZoneInput = SecuredPreference.getTimeZoneId()
-                                            ?: if(it.contains("+")) it.substring(it.indexOf("+"))
-                                            else it.substring(it.indexOf("-"))
-                        userTimeZone = TimeZone.getTimeZone(
-                            if (timeZoneInput.contains("UTC") ||
-                                timeZoneInput.contains("GMT")
-                            ) timeZoneInput else "GMT$timeZoneInput"
-                        )
+                        var timeZoneInput = SecuredPreference.getTimeZoneId()
+                        if(timeZoneInput.isNullOrEmpty())
+                        {
+                            timeZoneInput = "GMT${if(it.contains("+")) it.substring(it.indexOf("+"))
+                            else it.substring(it.indexOf("-"))}"
+                        }
+                        userTimeZone = TimeZone.getTimeZone(timeZoneInput)
                     }
                     val sdfInput = SimpleDateFormat(inputFormat, Locale.ENGLISH)
                     if (userTimeZone != null)
                         sdfInput.timeZone = userTimeZone
+                    val date = sdfInput.parse(it)
+                    date?.let {
+                        val sdfOutput = SimpleDateFormat(outputFormat, Locale.ENGLISH)
+                        if (userTimeZone != null)
+                            sdfOutput.timeZone = userTimeZone
+                        return sdfOutput.format(date)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return ""
+
+    }
+
+    fun parseTextInUserTimeZone(inputText: String?, inputFormat: String, outputFormat: String) : String {
+        try {
+            val timeZoneInput = SecuredPreference.getTimeZoneId()
+            inputText?.let {
+                if (it.isNotEmpty() && timeZoneInput != null) {
+                    val userTimeZone = TimeZone.getTimeZone(timeZoneInput)
+                    val sdfInput = SimpleDateFormat(inputFormat, Locale.ENGLISH)
+                    if (userTimeZone != null) {
+                        sdfInput.timeZone = userTimeZone
+                    }
                     val date = sdfInput.parse(it)
                     date?.let {
                         val sdfOutput = SimpleDateFormat(outputFormat, Locale.ENGLISH)
@@ -182,5 +207,13 @@ object DateUtils {
     fun getCurrentDateTime(inputFormat: String) : String {
         val calendar = Calendar.getInstance()
         return SimpleDateFormat(inputFormat, Locale.ENGLISH).format(calendar.time)
+    }
+
+    fun parseDateWithTimeZone(inputFormat : String): SimpleDateFormat {
+        val sdf = SimpleDateFormat(inputFormat, Locale.ENGLISH)
+        SecuredPreference.getTimeZoneId()?.let {
+            sdf.timeZone = TimeZone.getTimeZone("GMT$it")
+        }
+        return sdf
     }
 }

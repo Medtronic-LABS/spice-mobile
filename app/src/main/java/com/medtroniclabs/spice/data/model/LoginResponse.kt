@@ -12,5 +12,7 @@ data class LoginResponse(
     val country_code: String?,
     val device_info_id: String,
     val country: String?,
-    val timezone_offset: String? = null
+    var timezone: TimeZoneModel? = null
 )
+
+data class TimeZoneModel(val _id: String, val offset: String? = null, val zone: String? = null)

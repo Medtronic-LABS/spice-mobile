@@ -46,11 +46,12 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/diagnosisHolder"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginTop="@dimen/_28sdp"
-                android:paddingHorizontal="@dimen/_24sdp"
+                android:layout_height="wrap_content"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/divider">
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/divider"
+                android:layout_marginTop="@dimen/_24sdp"
+                android:paddingHorizontal="@dimen/_24sdp">
 
                 <TextView
                     android:id="@+id/tvDiagnosisTitle"
@@ -61,53 +62,64 @@
                     android:text="@string/diagnoses"
                     android:textColor="@color/b_w_black"
                     android:textSize="@dimen/_16ssp"
-                    app:layout_constraintBottom_toBottomOf="@id/btnConfirmDiagnosis"
+                    app:layout_constraintWidth_percent="0.3"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/btnConfirmDiagnosis"
-                    app:layout_constraintWidth_percent="0.3" />
+                    app:layout_constraintTop_toTopOf="parent"/>
 
-                <TextView
-                    android:id="@+id/tvDiagnosisRowSeparator"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/insideHolder"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_regular"
-                    android:text=":"
-                    android:textColor="@color/b_w_black"
-                    android:textSize="@dimen/_16ssp"
-                    app:layout_constraintBottom_toBottomOf="@id/btnConfirmDiagnosis"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintTop_toBottomOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvDiagnosisTitle"
-                    app:layout_constraintTop_toTopOf="@id/btnConfirmDiagnosis" />
+                    app:layout_constraintEnd_toEndOf="parent">
 
-                <TextView
-                    android:id="@+id/tvDiagnosisDescription"
-                    style="@style/TextStyle_Regular_16"
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_marginStart="@dimen/_8sdp"
-                    android:hint="@string/hypen_symbol"
-                    android:textColor="@color/black"
-                    app:layout_constraintBottom_toBottomOf="@id/btnConfirmDiagnosis"
-                    app:layout_constraintHorizontal_weight="1"
-                    app:layout_constraintStart_toEndOf="@id/tvDiagnosisRowSeparator"
-                    app:layout_constraintTop_toTopOf="@id/btnConfirmDiagnosis" />
+                    <TextView
+                        android:id="@+id/tvDiagnosisRowSeparator"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_regular"
+                        android:text=":"
+                        android:textColor="@color/b_w_black"
+                        android:textSize="@dimen/_16ssp"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintTop_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"/>
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/btnConfirmDiagnosis"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_16sdp"
-                    android:background="@drawable/button_white_background"
-                    android:drawableStart="@drawable/ic_summary_warning"
-                    android:drawablePadding="@dimen/_8sdp"
-                    android:fontFamily="@font/inter_medium"
-                    android:gravity="center"
-                    android:paddingHorizontal="@dimen/_21sdp"
-                    android:paddingVertical="@dimen/_8sdp"
-                    android:text="@string/confirm_provisional_diagnosis"
-                    android:textColor="@color/cobalt_blue"
-                    android:textSize="@dimen/_20ssp"
-                    android:visibility="visible"
-                    app:layout_constraintStart_toEndOf="@id/tvDiagnosisDescription"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    <TextView
+                        android:id="@+id/tvDiagnosisDescription"
+                        style="@style/TextStyle_Regular_16"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:hint="@string/hypen_symbol"
+                        android:textColor="@color/black"
+                        app:layout_constraintStart_toEndOf="@id/tvDiagnosisRowSeparator"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/btnConfirmDiagnosis"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_16sdp"
+                        android:background="@drawable/button_white_background"
+                        android:drawableStart="@drawable/ic_summary_warning"
+                        android:drawablePadding="@dimen/_8sdp"
+                        android:fontFamily="@font/inter_medium"
+                        android:gravity="center"
+                        android:paddingHorizontal="@dimen/_21sdp"
+                        android:paddingVertical="@dimen/_8sdp"
+                        android:text="@string/confirm_provisional_diagnosis"
+                        android:textColor="@color/cobalt_blue"
+                        android:textSize="@dimen/_20ssp"
+                        android:visibility="gone"
+                        app:layout_constraintStart_toEndOf="@id/tvDiagnosisDescription"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -115,7 +127,7 @@
                 android:id="@+id/chiefComplaintsHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_24sdp"
+                android:layout_marginTop="@dimen/_12sdp"
                 android:paddingHorizontal="@dimen/_24sdp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/diagnosisHolder">

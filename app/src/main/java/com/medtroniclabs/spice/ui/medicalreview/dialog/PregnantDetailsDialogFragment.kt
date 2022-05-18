@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 
 import android.os.Bundle
 import android.view.*
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
@@ -20,7 +19,6 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
-import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.collections.ArrayList
 import kotlin.collections.HashMap
@@ -102,8 +100,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     disableFutureDate = true
                 ) { parsedDate ->
                     lastMenstrualDate = parsedDate
-                    binding.etLastMensturalDate.text =
-                        DateUtils.getDatePatternDDMMYY().format(parsedDate)
+                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyy)
+                    binding.etLastMensturalDate.text = sdf.format(parsedDate)
                     calculateGestationalAge()
                 }
             }
@@ -118,8 +116,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     disableFutureDate = false
                 ) { parsedDate ->
                     estimatedDeliveryDate = parsedDate
-                    binding.etEstimatedDelivery.text =
-                        DateUtils.getDatePatternDDMMYY().format(parsedDate)
+                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyy)
+                    binding.etEstimatedDelivery.text = sdf.format(parsedDate)
                     calculateGestationalAge()
                 }
             }
@@ -131,7 +129,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     yearMonthDate.second,
                     yearMonthDate.third
                 ) { parsedDate ->
-                    binding.etTimeOfDiagnosis.text = DateUtils.getDatePatternDDMMYY().format(parsedDate)
+                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyy)
+                    binding.etTimeOfDiagnosis.text = sdf.format(parsedDate)
                 }
             }
         }
@@ -195,20 +194,16 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
                 }
                 it.last_menstrual_period_date?.let { last_menstrual_period_date ->
-                    lastMenstrualDate = SimpleDateFormat(
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH
-                    ).parse(last_menstrual_period_date)
-                    etLastMensturalDate.text = DateUtils.convertDateTimeToDate(
+                    lastMenstrualDate = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ).parse(last_menstrual_period_date)
+                    etLastMensturalDate.text = DateUtils.parseTextInUserTimeZone(
                         last_menstrual_period_date,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
                 }
                 it.estimated_delivery_date?.let { estimated_delivery_date ->
-                    estimatedDeliveryDate = SimpleDateFormat(
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH
-                    ).parse(estimated_delivery_date)
-                    etEstimatedDelivery.text = DateUtils.convertDateTimeToDate(
+                    estimatedDeliveryDate = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ).parse(estimated_delivery_date)
+                    etEstimatedDelivery.text = DateUtils.parseTextInUserTimeZone(
                         estimated_delivery_date,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
@@ -244,7 +239,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     rbNo.isChecked = !isUnderTreatment
                 }
                 it.diagnosis_time?.let { diagnosis_time ->
-                    etTimeOfDiagnosis.text = DateUtils.convertDateTimeToDate(
+                    etTimeOfDiagnosis.text = DateUtils.parseTextInUserTimeZone(
                         diagnosis_time,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
@@ -345,7 +340,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             year = year, month = month, date = date
         ) { _, mYear, mMonth, mDayOfMonth ->
             val stringDate = "$mDayOfMonth-$mMonth-$mYear"
-            val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
+            val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyyyy)
+            val parsedDate = sdf.parse(stringDate)
             parsedDate?.let {
                 callBack(it)
             }
@@ -406,7 +402,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             val lastMenstrualDateString = binding.etLastMensturalDate.text.toString()
             if (lastMenstrualDateString.isNotEmpty()) {
                 resultHashMap[DefinedParams.last_menstrual_period_date] =
-                    DateUtils.convertDateTimeToDate(
+                    DateUtils.parseTextInUserTimeZone(
                         lastMenstrualDateString,
                         DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                     )
@@ -414,14 +410,14 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             val estimatedDelivery = binding.etEstimatedDelivery.text.toString()
             if (estimatedDelivery.isNotEmpty()) {
                 resultHashMap[DefinedParams.estimated_delivery_date] =
-                    DateUtils.convertDateTimeToDate(
+                    DateUtils.parseTextInUserTimeZone(
                         estimatedDelivery,
                         DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                     )
             }
             val timeOfDiagnosis = binding.etTimeOfDiagnosis.text.toString()
             if (timeOfDiagnosis.isNotEmpty()) {
-                resultHashMap[DefinedParams.diagnosis_time] = DateUtils.convertDateTimeToDate(
+                resultHashMap[DefinedParams.diagnosis_time] = DateUtils.parseTextInUserTimeZone(
                     timeOfDiagnosis,
                     DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                 )

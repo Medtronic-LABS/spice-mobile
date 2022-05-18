@@ -141,7 +141,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             if (patient.is_confirm_diagnosis) {
                 binding.summaryDetails.tvDiagnosisDescription.text =
                     getListAsText(patient.confirm_diagnosis)
-                binding.summaryDetails.btnConfirmDiagnosis.visibility = View.INVISIBLE
+                binding.summaryDetails.btnConfirmDiagnosis.visibility = View.GONE
             } else {
                 binding.summaryDetails.btnConfirmDiagnosis.visibility = View.VISIBLE
                 binding.summaryDetails.tvDiagnosisDescription.text =

@@ -39,4 +39,5 @@ data class PrescriptionModel(
     var dosage_unit_name_entered: String? = null
     var dosage_frequency_name_entered: String? = null
     var dosage_frequency_entered: String? = null
+    var instruction_entered: String? = null
 }

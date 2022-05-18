@@ -34,7 +34,7 @@ class FloatingDetectorFrameLayout : FrameLayout {
             isPartiallyObscured = checkIsPartiallyObscured
             Timber.d("AppLog ${System.currentTimeMillis()} onFilterTouchEventForSecurity isObscured:$isObscured isPartiallyObscured:$isPartiallyObscured")
             if ((isObscured != null && isObscured!!) || (isPartiallyObscured != null && isPartiallyObscured!!)) {
-                throw IllegalStateException()
+//                throw IllegalStateException()
             }
         }
         return super.onFilterTouchEventForSecurity(ev)

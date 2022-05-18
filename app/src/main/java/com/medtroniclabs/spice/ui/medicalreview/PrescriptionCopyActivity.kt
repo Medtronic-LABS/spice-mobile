@@ -321,7 +321,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         } else {
             medicationEditBinding.divider.visibility = View.VISIBLE
         }
-        medicationEditBinding.etInstruction.text = model.instruction_note ?: ""
+        medicationEditBinding.etInstruction.text = model.instruction_entered ?: ""
         val dosageAdapter = CustomSpinnerAdapter(this)
         dosageAdapter.setData(getDosageUnit())
         medicationEditBinding.tvUnit.adapter = dosageAdapter
@@ -359,8 +359,8 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                                     it[DefinedParams.DESCRIPTION] as String
                             }
                         } else {
-                            if (!model.instruction_note.isNullOrEmpty()) {
-                                medicationEditBinding.etInstruction.text = model.instruction_note
+                            if (!model.instruction_entered.isNullOrEmpty()) {
+                                medicationEditBinding.etInstruction.text = model.instruction_entered
                             } else {
                                 medicationEditBinding.etInstruction.text =
                                     it[DefinedParams.DESCRIPTION] as String
@@ -408,9 +408,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
         medicationEditBinding.etInstruction.addTextChangedListener {
             if (it == null) {
-                model.instruction_note = null
+                model.instruction_entered = null
             } else {
-                model.instruction_note = it.toString()
+                model.instruction_entered = it.toString()
             }
         }
         medicationEditBinding.ivRemoveMedication.setOnClickListener {
@@ -427,6 +427,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             model.dosage_frequency_entered = model.dosage_frequency
             model.dosage_unit_selected = model.dosage_unit
             model.dosage_unit_name_entered = model.dosage_unit_name
+            model.instruction_entered = model.instruction_note
             loadPrescriptionListData()
         }
         medicationEditBinding.etInstruction.setOnClickListener {
@@ -584,6 +585,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             model.enteredDosageUnitValue = null
             model.dosage_form_name_entered = model.dosage_form_name
             model.dosage_unit_name_entered = null
+            model.instruction_entered = null
             model.dosage_unit_selected = null
             model.dosage_frequency_entered = null
             model.dosage_frequency_name_entered = null
@@ -827,6 +829,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 it.dosage_frequency_entered = null
                 it.dosage_frequency_name_entered = null
                 it.dosage_unit_name_entered = null
+                it.instruction_entered = null
                 it.dosage_unit_selected = null
             }
         }
@@ -888,7 +891,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                             dosage_frequency_name = it.dosage_frequency_name_entered,
                             dosage_frequency = it.dosage_frequency_entered,
                             prescribed_days = it.filledPrescriptionDays,
-                            instruction_note = it.instruction_note,
+                            instruction_note = it.instruction_entered,
                             is_deleted = false,
                             dosage_unit = it.dosage_unit_selected,
                             classification_name = it.classification_name,

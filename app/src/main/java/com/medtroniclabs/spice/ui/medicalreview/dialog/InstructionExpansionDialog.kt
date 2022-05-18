@@ -53,14 +53,14 @@ class InstructionExpansionDialog(val model: PrescriptionModel) : DialogFragment(
     private fun initView() {
         binding.btnDone.setOnClickListener(this)
         binding.ivClose.setOnClickListener(this)
-        binding.etInstruction.setText(model.instruction_note)
+        binding.etInstruction.setText(model.instruction_entered)
     }
 
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
                 val instructionText = binding.etInstruction.text
-                model.instruction_note = instructionText.toString()
+                model.instruction_entered = instructionText.toString()
                 model.isInstructionUpdated = true
                 prescriptionViewModel.reloadInstruction.value = true
                 dismiss()
