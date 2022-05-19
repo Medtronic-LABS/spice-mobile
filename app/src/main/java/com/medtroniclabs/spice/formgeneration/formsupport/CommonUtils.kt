@@ -82,6 +82,8 @@ object CommonUtils {
 
                 if (amPm == DefinedParams.AM) {
                     calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt())
+                } else if (hour.toDouble().roundToInt() == 12) {
+                    calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt())
                 } else {
                     calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt() + 12)
                 }

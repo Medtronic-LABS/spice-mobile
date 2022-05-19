@@ -20,8 +20,6 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
-import kotlin.collections.ArrayList
-import kotlin.collections.HashMap
 
 class PregnantDetailsDialogFragment(private val pregnancySubmitListener: PregnancySubmitListener) :
     DialogFragment(), View.OnClickListener {
@@ -372,8 +370,10 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     private fun showDiagnosisDetails(hasToBeShown: Boolean) {
         if (hasToBeShown) {
             binding.llTimeOfDiagnosis.visibility = View.VISIBLE
+            binding.etTimeOfDiagnosis.text = ""
         } else {
             binding.llTimeOfDiagnosis.visibility = View.GONE
+            binding.etTimeOfDiagnosis.text = ""
         }
     }
 
@@ -421,6 +421,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     timeOfDiagnosis,
                     DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                 )
+            } else {
+                resultHashMap.remove(DefinedParams.diagnosis_time)
             }
             patientDetails?.let { patientDetails ->
                 resultHashMap[DefinedParams.patient_track_id] = patientDetails._id
