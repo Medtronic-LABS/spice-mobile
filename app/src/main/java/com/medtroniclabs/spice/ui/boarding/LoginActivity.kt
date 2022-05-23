@@ -34,6 +34,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         setListeners()
         attachObserver()
         disableCopyPaste()
+        checkDeviceDetails()
     }
 
     private fun disableCopyPaste() {

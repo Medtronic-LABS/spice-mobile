@@ -4,23 +4,45 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
+import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.safetynet.SafetyNet
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityBaseBinding
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.File
+import java.io.InputStreamReader
+import java.io.UnsupportedEncodingException
+import java.security.InvalidAlgorithmParameterException
+import java.security.InvalidKeyException
+import java.security.NoSuchAlgorithmException
+import java.security.SecureRandom
+import java.security.spec.InvalidKeySpecException
+import java.security.spec.InvalidParameterSpecException
+import javax.crypto.*
+import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
+import kotlin.system.exitProcess
 
 /**
  * Base activity for all activity
@@ -294,25 +316,154 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    /*override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-        val view = currentFocus
-        if (view != null && (ev!!.action === MotionEvent.ACTION_UP || ev!!.action === MotionEvent.ACTION_MOVE)
-            && view is EditText && !view.javaClass.name.startsWith("android.webkit.")
-        ) {
-            val scrcoords = IntArray(2)
-            view.getLocationOnScreen(scrcoords)
-            val x = ev!!.rawX + view.getLeft() - scrcoords[0]
-            val y = ev.rawY + view.getTop() - scrcoords[1]
-            if (x < view.getLeft() || x > view.getRight() || y < view.getTop() || y > view.getBottom()) {
-                binding.titleToolbar.requestFocus()
-                (this.getSystemService(
-                    INPUT_METHOD_SERVICE
-                ) as InputMethodManager).hideSoftInputFromWindow(
-                    this.window.decorView.applicationWindowToken, 0
-                )
+    fun checkDeviceDetails() {
+        if (BuildConfig.FLAVOR != "development") {
+            if (CommonUtils.isEmulator() || isDeviceRooted()) {
+                showDeviceError()
+            } else {
+                if (GoogleApiAvailability.getInstance()
+                        .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
+                ) {
+                    isRootedDevice { isRooted ->
+                        if (isRooted) {
+                            showDeviceError()
+                        }
+                    }
+                } else {
+                    showDeviceError()
+                }
             }
         }
-        return super.dispatchTouchEvent(ev)
-    }*/
+    }
 
+    private fun showDeviceError() {
+        showErrorDialogue("We are not supporting for Emulator and Rooted Devices.", callback = {
+            finish()
+            exitProcess(0)
+        })
+    }
+
+    private fun isRootedDevice(isRootedDevice: ((isRooted: Boolean) -> Unit)) {
+        try {
+            SafetyNet.getClient(this).attest(
+                generateOnce(),
+                decryptMsg(BuildConfig.SAFETYNET_KEY, generateKey("Metr0NicL@bsEn2y"))
+            )
+                .addOnSuccessListener { response ->
+                    val jwsResponse: String = decodeJws(response.jwsResult)
+                    try {
+                        val attestationResponse = JSONObject(jwsResponse)
+                        val ctsProfileMatch = attestationResponse.getBoolean("ctsProfileMatch")
+                        val basicIntegrity = attestationResponse.getBoolean("basicIntegrity")
+                        isRootedDevice.invoke(!ctsProfileMatch || !basicIntegrity)
+                    } catch (e: JSONException) {
+                        isRootedDevice.invoke(false)
+                    }
+                }
+                .addOnFailureListener {
+                    isRootedDevice.invoke(false)
+                }
+        } catch (e: Exception) {
+            isRootedDevice.invoke(false)
+        }
+    }
+
+    private fun decodeJws(jwsResult: String?): String {
+        if (jwsResult == null) {
+            return ""
+        }
+        val jwtParts = jwsResult.split(".")
+        return if (jwtParts.size == 3) {
+            String(Base64.decode(jwtParts[1], Base64.DEFAULT))
+        } else {
+            ""
+        }
+    }
+
+
+    private fun generateOnce(): ByteArray {
+        val nonce = ByteArray(16)
+        SecureRandom().nextBytes(nonce)
+        return nonce
+    }
+
+    private fun isDeviceRooted(): Boolean {
+        return checkRootMethod1() || checkRootMethod2() || checkRootMethod3()
+    }
+
+    private fun checkRootMethod1(): Boolean {
+        val buildTags = Build.TAGS
+        return buildTags != null && buildTags.contains("test-keys")
+    }
+
+    private fun checkRootMethod2(): Boolean {
+        val paths = arrayOf(
+            "/system/app/Superuser.apk",
+            "/sbin/su",
+            "/system/bin/su",
+            "/system/xbin/su",
+            "/data/local/xbin/su",
+            "/data/local/bin/su",
+            "/system/sd/xbin/su",
+            "/system/bin/failsafe/su",
+            "/data/local/su",
+            "/su/bin/su"
+        )
+        for (path in paths) {
+            if (File(path).exists()) return true
+        }
+        return false
+    }
+
+    private fun checkRootMethod3(): Boolean {
+        var process: Process? = null
+        return try {
+            process = Runtime.getRuntime().exec(arrayOf("/system/xbin/which", "su"))
+            val `in` = BufferedReader(InputStreamReader(process.inputStream))
+            `in`.readLine() != null
+        } catch (t: Throwable) {
+            false
+        } finally {
+            process?.destroy()
+        }
+    }
+
+    @Throws(
+        NoSuchAlgorithmException::class,
+        NoSuchPaddingException::class,
+        InvalidKeyException::class,
+        InvalidParameterSpecException::class,
+        IllegalBlockSizeException::class,
+        BadPaddingException::class,
+        UnsupportedEncodingException::class
+    )
+    open fun encryptMsg(message: String, secret: SecretKey): String {
+        val cipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
+        cipher.init(Cipher.ENCRYPT_MODE, secret)
+        val cipherText: ByteArray = cipher.doFinal(message.toByteArray(charset("UTF-8")))
+        return Base64.encodeToString(cipherText, Base64.NO_WRAP)
+    }
+
+    @Throws(
+        NoSuchPaddingException::class,
+        NoSuchAlgorithmException::class,
+        InvalidParameterSpecException::class,
+        InvalidAlgorithmParameterException::class,
+        InvalidKeyException::class,
+        BadPaddingException::class,
+        IllegalBlockSizeException::class,
+        UnsupportedEncodingException::class
+    )
+    open fun decryptMsg(cipherText: String, secret: SecretKey): String {
+        val cipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
+        cipher.init(Cipher.DECRYPT_MODE, secret)
+        val decode =
+            Base64.decode(cipherText, Base64.NO_WRAP)
+        return String(cipher.doFinal(decode), charset("UTF-8"))
+    }
+
+    @Throws(NoSuchAlgorithmException::class, InvalidKeySpecException::class)
+    open fun generateKey(key: String): SecretKey {
+        return SecretKeySpec(key.toByteArray(), "AES")
+    }
 }
