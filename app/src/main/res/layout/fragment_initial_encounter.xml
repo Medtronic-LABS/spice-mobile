@@ -729,6 +729,7 @@
                 android:gravity="start|top"
                 android:hint="@string/other_medication"
                 android:padding="@dimen/_8sdp"
+                android:inputType="textCapWords"
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -804,6 +805,7 @@
                     android:gravity="start|top"
                     android:hint="@string/comment_current_medication"
                     android:padding="@dimen/_8sdp"
+                    android:inputType="textCapWords"
                     android:visibility="gone"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -881,6 +883,7 @@
                     android:gravity="start|top"
                     android:hint="@string/other_allergies"
                     android:padding="@dimen/_8sdp"
+                    android:inputType="textCapWords"
                     android:visibility="gone"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -975,6 +978,7 @@
                     android:layout_marginVertical="@dimen/_4sdp"
                     android:layout_marginBottom="@dimen/_8sdp"
                     android:gravity="start|top"
+                    android:inputType="textCapWords"
                     android:hint="@string/other_comorbidity"
                     android:padding="@dimen/_8sdp" />
 
@@ -1066,6 +1070,7 @@
                     android:layout_height="@dimen/_112sdp"
                     android:layout_marginVertical="@dimen/_4sdp"
                     android:gravity="start|top"
+                    android:inputType="textCapWords"
                     android:hint="@string/other_complication"
                     android:padding="@dimen/_8sdp" />
 

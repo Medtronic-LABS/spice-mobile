@@ -542,5 +542,6 @@
     <string name="lab_test_saved_successfully">LabTest Saved Successfully.</string>
     <string name="rbs">RBS</string>
     <string name="fbs">FBS</string>
+    <string name="previous">previous</string>
     <bool name="clearText">false</bool>
 </resources>

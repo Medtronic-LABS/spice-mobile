@@ -20,6 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginVertical="@dimen/_8sdp"
         android:background="@drawable/edittext_background"
+        android:inputType="textCapWords"
         android:paddingHorizontal="@dimen/_12sdp"
         android:paddingVertical="@dimen/_10sdp" />
 

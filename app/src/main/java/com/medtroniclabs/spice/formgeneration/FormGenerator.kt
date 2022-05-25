@@ -1552,6 +1552,9 @@ class FormGenerator(
                         InputType.TYPE_CLASS_NUMBER
                     InputType.TYPE_NUMBER_FLAG_DECIMAL -> binding.etUserInput.inputType =
                         InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    else -> {
+                        binding.etUserInput.inputType = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                    }
                 }
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
