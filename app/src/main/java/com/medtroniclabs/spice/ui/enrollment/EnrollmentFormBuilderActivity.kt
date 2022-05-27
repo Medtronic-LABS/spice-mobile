@@ -3,7 +3,10 @@ package com.medtroniclabs.spice.ui.enrollment
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.fragment.app.*
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.add
+import androidx.fragment.app.commit
+import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.ActivityEnrollmentFormBuilderBinding
@@ -27,6 +30,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
         intent?.getStringExtra(IntentConstants.IntentPatientInitial)?.let {
             viewModel.patientInitial = it
         }
+        viewModel.screeningId = intent.getStringExtra(DefinedParams.Screening_Id)
         setMainContentView(
             binding.root,
             true,

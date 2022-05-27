@@ -53,6 +53,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var programListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var patientInitial: String = ""
     var isFromDirectEnrollment = false
+    var screeningId:String ?= null
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {

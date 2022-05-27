@@ -275,5 +275,6 @@ object DefinedParams {
     const val ShowErrorHide= "errorViewShowHideInvestigation"
 
     const val PatientTrackId = "patient_track_id"
+    const val Screening_Id = "screening_id"
 
 }

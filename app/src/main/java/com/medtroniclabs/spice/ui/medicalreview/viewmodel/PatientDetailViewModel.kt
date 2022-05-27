@@ -57,6 +57,9 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val refreshMedicalReview = MutableLiveData<Resource<Boolean>>()
     val treatmentPlanData = MutableLiveData<Resource<HashMap<String, Any>>>()
     var treatmentPlanResultMap = HashMap<String, Any>()
+    val screeningDetailResponse = MutableLiveData<Resource<PatientDetailsModel>>()
+    var totalBGCount: Int? = null
+    var totalBPCount: Int? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -403,8 +406,23 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 treatmentPlanData.setError(UIConstants.noInternetMessage)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
             treatmentPlanData.postError()
+        }
+    }
+
+    fun getScreeningDetails(request: ScreeningDetail) {
+        try {
+            if (connectivityManager.isNetworkAvailable()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    screeningDetailResponse.postLoading()
+                    val response = medicalReviewRepo.getScreeningDetails(request)
+                    screeningDetailResponse.postSuccess(response.body())
+                }
+            } else {
+                screeningDetailResponse.postError()
+            }
+        } catch (e: Exception) {
+            screeningDetailResponse.postError()
         }
     }
 }

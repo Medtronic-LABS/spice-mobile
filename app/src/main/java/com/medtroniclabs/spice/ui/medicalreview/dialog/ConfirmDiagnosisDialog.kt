@@ -58,6 +58,9 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
             }
             val genderList = arrayListOf((details.gender!!).uppercase(), getString(R.string.both))
             medicalReviewBaseViewModel.getConfirmDiagnosisList(genderList, list)
+            binding.etCommentDiagnosis.setText(
+                details.diagnosis_comments ?: ""
+            )
         }
         setListeners()
         initializeTagView()

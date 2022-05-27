@@ -99,7 +99,7 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getUnitList(type: String) = roomHelper.getUnitList(type)
 
     suspend fun getPatientLabTests(request: HashMap<String, Any?>) = apiHelper.getPatientLabTests(request)
-    
+
     suspend fun referLabTest(request: HashMap<String, Any>) = apiHelper.referLabTest(request)
 
     suspend fun createLabTestResult(request: HashMap<String, Any>) = apiHelper.createLabTestResult(request)
@@ -148,5 +148,9 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun removeLabTest(request: HashMap<String, Any>) = apiHelper.removeLabTest(request)
 
-    suspend fun reviewLabTestResult(request: HashMap<String, Any>) = apiHelper.reviewLabTestResult(request)
+    suspend fun reviewLabTestResult(request: HashMap<String, Any>) =
+        apiHelper.reviewLabTestResult(request)
+
+    suspend fun getScreeningDetails(request: ScreeningDetail) =
+        apiHelper.getScreeningDetails(request)
 }

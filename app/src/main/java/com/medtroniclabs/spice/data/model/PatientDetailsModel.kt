@@ -48,7 +48,8 @@ data class PatientDetailsModel(
     var phq9_risk_level: String? = null,
     var gad7_risk_level: String? = null,
     var is_pregnant: Boolean = false,
-    var pregnancy_details: PregnancyDetails? = null
+    var pregnancy_details: PregnancyDetails? = null,
+    var diagnosis_comments: String? = null
 ) : Serializable
 
 data class PregnancyDetails(

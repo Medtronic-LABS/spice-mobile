@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.ScreeningDetail
 import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentFormBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -90,7 +91,12 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                         } else {
                             patientDetailsViewModel.patientId?.let { patientId ->
                                 if (patientId.isNotEmpty()) {
-                                    patientDetailsViewModel.getPatientDetails(true)
+                                    viewModel.screeningId?.let { screeningID ->
+                                        val request = ScreeningDetail(patientId, screeningID, true)
+                                        patientDetailsViewModel.getScreeningDetails(
+                                            request
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -98,7 +104,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
             }
         }
-        patientDetailsViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+        patientDetailsViewModel.screeningDetailResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()

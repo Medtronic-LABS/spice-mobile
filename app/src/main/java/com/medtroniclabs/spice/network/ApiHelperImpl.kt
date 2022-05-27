@@ -256,6 +256,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.reviewLabTestResult(request)
     }
 
+    override suspend fun getScreeningDetails(request: ScreeningDetail): Response<PatientDetailsModel> {
+        return apiService.getScreeningDetails(request)
+    }
+
     override suspend fun validateSession(): Response<ResponseBody> {
         return apiService.validateSession()
     }

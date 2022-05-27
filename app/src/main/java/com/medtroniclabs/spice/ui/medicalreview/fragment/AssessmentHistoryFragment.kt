@@ -86,6 +86,7 @@ class AssessmentHistoryFragment : BaseFragment() {
     private fun loadBPValues(bpLog: BPLogListResponse?) {
         bpLog?.let {
             renderLatestBPLogDetails(it.lastest_bplog)
+            viewModel.totalBPCount = it.total
             renderBPLogsToGraph(it)
         }
     }
@@ -136,6 +137,7 @@ class AssessmentHistoryFragment : BaseFragment() {
 
     private fun loadBGValues(data: BloodGlucoseListResponse?) {
         data?.let {
+            viewModel.totalBGCount = data.total
             renderLatestBGLogDetails(data.latest_glucoselog)
             renderBGLogsToGraph(it)
         }
@@ -247,14 +249,12 @@ class AssessmentHistoryFragment : BaseFragment() {
     private fun showNoRecordView() {
         binding.llGraph.visibility = View.INVISIBLE
         binding.tvNoData.visibility = View.VISIBLE
-        binding.tvSummary.visibility = View.INVISIBLE
-        binding.legend.visibility = View.INVISIBLE
+        binding.llSummaryHolder.visibility = View.INVISIBLE
     }
 
     private fun hideNoRecordView() {
         binding.llGraph.visibility = View.VISIBLE
         binding.tvNoData.visibility = View.GONE
-        binding.tvSummary.visibility = View.VISIBLE
-        binding.legend.visibility = View.VISIBLE
+        binding.llSummaryHolder.visibility = View.VISIBLE
     }
 }

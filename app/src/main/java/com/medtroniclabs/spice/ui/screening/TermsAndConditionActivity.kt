@@ -177,6 +177,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                             putExtra(DefinedParams.Patient_Id, intent.getStringExtra(DefinedParams.Patient_Id))
                             putExtra(IntentConstants.IntentPatientInitial, binding.etUserInitial.text?.toString())
                             putExtra(IntentConstants.isFromDirectEnrollment, viewModel.isFromDirectEnrollment)
+                            putExtra(DefinedParams.Screening_Id,intent.getStringExtra(DefinedParams.Screening_Id))
                         }
                     )
 

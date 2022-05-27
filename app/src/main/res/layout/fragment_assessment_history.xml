@@ -43,28 +43,74 @@
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
                 app:layout_constraintTop_toTopOf="@id/viewCardBG" />
 
-            <TextView
-                android:id="@+id/tvSummary"
-                style="@style/Form_Header_Style"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/llSummaryHolder"
                 android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:layout_marginStart="@dimen/_16sdp"
                 android:layout_marginTop="@dimen/_22sdp"
-                android:gravity="start"
-                android:paddingHorizontal="@dimen/_8sdp"
-                android:text="@string/summary"
-                android:textSize="@dimen/_16ssp"
+                android:layout_marginEnd="@dimen/_24sdp"
                 app:layout_constraintEnd_toEndOf="@id/viewCardBG"
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
-                app:layout_constraintTop_toBottomOf="@id/cardTitle" />
+                app:layout_constraintTop_toBottomOf="@id/cardTitle">
+
+                <ImageView
+                    android:id="@+id/ivGraphNext"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/next"
+                    android:src="@drawable/ic_next_graph_selector"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageView
+                    android:id="@+id/ivGraphPrevious"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/_24sdp"
+                    android:contentDescription="@string/previous"
+                    android:src="@drawable/ic_previous_graph_selector"
+                    app:layout_constraintEnd_toStartOf="@+id/ivGraphNext"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="@dimen/_0dp"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/ivGraphPrevious"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <TextView
+                        android:id="@+id/tvSummary"
+                        style="@style/Form_Header_Style"
+                        android:layout_width="wrap_content"
+                        android:gravity="start"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/summary"
+                        android:textSize="@dimen/_16ssp" />
+
+                    <androidx.appcompat.widget.AppCompatSpinner
+                        android:id="@+id/spinnerRbsFbs"
+                        style="@style/Form_Spinner_Style"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/legend"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_50sdp"
                 android:paddingHorizontal="@dimen/_8sdp"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvSummary">
+                app:layout_constraintTop_toBottomOf="@id/llSummaryHolder">
 
                 <View
                     android:id="@+id/lineOneView"
@@ -112,13 +158,13 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
 
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:layout_width="match_parent"
                 android:id="@+id/llGraphHolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/legend"
-                android:layout_height="wrap_content">
+                app:layout_constraintTop_toBottomOf="@id/llSummaryHolder">
 
                 <LinearLayout
                     android:id="@+id/llGraph"
@@ -130,11 +176,11 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvNoData"
-                    android:paddingHorizontal="@dimen/_8sdp"
                     style="@style/MR_NoData_Style"
                     android:layout_gravity="center"
                     android:layout_marginTop="@dimen/_50sdp"
                     android:gravity="center"
+                    android:paddingHorizontal="@dimen/_8sdp"
                     android:text="@string/graph_empty"
                     android:visibility="gone" />
 
@@ -145,10 +191,10 @@
             <include
                 android:id="@+id/llLastAssessment"
                 layout="@layout/summary_layout"
-                android:paddingHorizontal="@dimen/_8sdp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_10sdp"
+                android:paddingHorizontal="@dimen/_8sdp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/llGraphHolder" />

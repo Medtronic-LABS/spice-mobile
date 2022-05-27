@@ -203,4 +203,6 @@ interface ApiService {
     @GET("/validate")
     suspend fun validateSession(): Response<ResponseBody>
 
+    @POST("/screening/details")
+    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<PatientDetailsModel>
 }

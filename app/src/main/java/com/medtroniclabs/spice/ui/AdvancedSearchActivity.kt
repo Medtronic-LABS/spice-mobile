@@ -133,6 +133,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     val intent = Intent(this, TermsAndConditionActivity::class.java)
                     intent.putExtra(IntentConstants.IntentEnrollment, true)
                     intent.putExtra(DefinedParams.Patient_Id, item._id)
+                    intent.putExtra(DefinedParams.Screening_Id, item.screening_id)
                     startActivity(intent)
                 }
             }

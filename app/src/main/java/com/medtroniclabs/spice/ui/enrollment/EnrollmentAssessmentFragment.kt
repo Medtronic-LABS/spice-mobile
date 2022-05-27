@@ -107,7 +107,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.populateViews(it)
-                        patientDetailsViewModel.patientDetailsResponse.value?.data?.let { search ->
+                        patientDetailsViewModel.screeningDetailResponse.value?.data?.let { search ->
                             formGenerator.showHeightWeight(search.height, search.weight)
                         }
                     }
@@ -162,7 +162,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateBMI(map)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
-        patientDetailsViewModel.patientDetailsResponse.value?.data?.let { searchResponse ->
+        patientDetailsViewModel.screeningDetailResponse.value?.data?.let { searchResponse ->
             isConfirmDiagnosis = searchResponse.is_confirm_diagnosis
         }
         CommonUtils.calculateProvisionalDiagnosis(
@@ -209,10 +209,10 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
     override fun onRenderingComplete() {
         formGenerator.onValidationCompleted(
-            screeningDetails = patientDetailsViewModel.patientDetailsResponse.value?.data,
+            screeningDetails = patientDetailsViewModel.screeningDetailResponse.value?.data,
             isAssessmentRequired = viewModel.assessment_required
         )
-        patientDetailsViewModel.patientDetailsResponse.value?.data?.let {
+        patientDetailsViewModel.screeningDetailResponse.value?.data?.let {
             formGenerator.showHeightWeight(it.height, it.weight)
         }
     }
