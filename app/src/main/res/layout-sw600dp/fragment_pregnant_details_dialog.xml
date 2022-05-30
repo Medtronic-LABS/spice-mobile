@@ -38,28 +38,15 @@
                     app:layout_constraintBottom_toBottomOf="@id/labelHeader"
                     app:layout_constraintTop_toTopOf="@id/labelHeader" />
 
-                <androidx.appcompat.widget.AppCompatTextView
+                <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
                     android:id="@+id/labelHeader"
-                    style="@style/TextStyle_Bold_24"
-                    android:fontFamily="@font/inter_bold"
-                    android:gravity="start"
-                    android:paddingHorizontal="@dimen/_10sdp"
-                    android:paddingVertical="@dimen/_10sdp"
-                    android:text="@string/pregnancy_details"
-                    app:layout_constraintEnd_toStartOf="@+id/btnClose"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:dialogTitle="@string/pregnancy_details"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <ImageView
-                    android:id="@+id/btnClose"
-                    android:layout_width="@dimen/_40sdp"
-                    android:layout_height="@dimen/_40sdp"
-                    android:padding="@dimen/_12sdp"
-                    android:layout_margin="@dimen/_10sdp"
-                    android:contentDescription="@string/close"
-                    android:src="@drawable/ic_close_blue"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"/>
 
                 <View
                     android:id="@+id/divider"

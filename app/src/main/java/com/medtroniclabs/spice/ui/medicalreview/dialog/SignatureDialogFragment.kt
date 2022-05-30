@@ -52,7 +52,7 @@ class SignatureDialogFragment(private val signatureListener: SignatureListener) 
 
     private fun setListeners() {
         binding.btnClearSign.setOnClickListener(this)
-        binding.ivClose.setOnClickListener(this)
+        binding.clTitleCard.ivClose.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         binding.btnConfirm.setOnClickListener(this)
         binding.signatureView.setOnSignedListener(signListener)
@@ -62,7 +62,7 @@ class SignatureDialogFragment(private val signatureListener: SignatureListener) 
         when (view.id) {
             binding.btnClearSign.id -> binding.signatureView.clear()
             binding.btnCancel.id -> dismiss()
-            binding.ivClose.id -> dismiss()
+            binding.clTitleCard.ivClose.id -> dismiss()
             binding.btnConfirm.id -> {
                 if (isSigned()) {
                     signatureListener.applySignature(binding.signatureView.getSignatureBitmap())

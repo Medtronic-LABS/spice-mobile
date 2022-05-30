@@ -23,50 +23,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
-                <LinearLayout
+                <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
                     android:id="@+id/titleCard"
                     android:layout_width="@dimen/_0dp"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
+                    app:dialogTitle="@string/blood_pressure"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/divider"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/card_background">
-
-                        <TextView
-                            android:id="@+id/tvTitle"
-                            style="@style/Form_Header_Style"
-                            android:layout_width="@dimen/_0dp"
-                            android:gravity="start"
-                            android:paddingHorizontal="@dimen/_21sdp"
-                            android:paddingVertical="@dimen/_16sdp"
-                            android:text="@string/blood_pressure"
-                            android:textSize="@dimen/_16ssp"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <ImageView
-                            android:id="@+id/ivClose"
-                            style="@style/ImageView_Style"
-                            android:layout_width="@dimen/_40sdp"
-                            android:layout_height="@dimen/_40sdp"
-                            android:padding="@dimen/_12sdp"
-                            android:layout_marginEnd="@dimen/_23sdp"
-                            android:contentDescription="@string/close"
-                            android:src="@drawable/ic_close_unfilled"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="@id/tvTitle" />
-
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
-                </LinearLayout>
+                    app:layout_constraintTop_toTopOf="parent"/>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvAssessmentDate"
@@ -94,7 +59,7 @@
                     android:textSize="@dimen/_16ssp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@id/tvAssessmentDate"
-                    app:layout_constraintTop_toTopOf="@id/tvAssessmentDate" />
+                    app:layout_constraintTop_toBottomOf="@id/titleCard" />
 
                 <View
                     android:id="@+id/dividerOne"

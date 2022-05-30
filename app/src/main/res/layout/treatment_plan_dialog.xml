@@ -30,10 +30,11 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/labelHeader"
-                style="@style/TextStyle_Bold_20"
+                style="@style/Form_Header_Style"
                 android:layout_width="@dimen/_0dp"
                 android:gravity="start"
-                android:padding="@dimen/_15sdp"
+                android:paddingHorizontal="@dimen/_21sdp"
+                android:paddingVertical="@dimen/_16sdp"
                 android:text="@string/review_treatment_plan"
                 app:layout_constraintEnd_toStartOf="@+id/btnClose"
                 app:layout_constraintStart_toStartOf="parent"
@@ -41,15 +42,16 @@
 
             <ImageView
                 android:id="@+id/btnClose"
-                android:layout_width="@dimen/_40sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:padding="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_5sdp"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/_20sdp"
                 android:contentDescription="@string/close"
-                android:src="@drawable/ic_close_blue"
+                android:padding="@dimen/_8sdp"
+                android:src="@drawable/close_black"
                 app:layout_constraintBottom_toBottomOf="@id/labelHeader"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/labelHeader" />
+                app:layout_constraintTop_toTopOf="@id/labelHeader"
+                app:tint="@color/black"/>
 
             <View
                 android:id="@+id/divider"

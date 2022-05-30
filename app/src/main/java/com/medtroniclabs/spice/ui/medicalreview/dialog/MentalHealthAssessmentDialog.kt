@@ -59,8 +59,8 @@ class MentalHealthAssessmentDialog(
     }
 
     private fun initializeView() {
-        mentalHealthAssessmentBinding.btnClose.setOnClickListener(this)
-        mentalHealthAssessmentBinding.labelHeader.text = "${getDisplayText(assessmentType)} Assessment"
+        mentalHealthAssessmentBinding.clTitleCard.ivClose.setOnClickListener(this)
+        mentalHealthAssessmentBinding.clTitleCard.titleView.text = "${getDisplayText(assessmentType)} Assessment"
     }
 
     private fun getDisplayText(assessmentType: String): String {
@@ -226,7 +226,7 @@ class MentalHealthAssessmentDialog(
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            R.id.btnClose -> {
+            R.id.ivClose -> {
                 this.dismiss()
             }
         }

@@ -55,15 +55,16 @@
                         <ImageView
                             android:id="@+id/ivClose"
                             style="@style/ImageView_Style"
-                            android:layout_width="@dimen/_40sdp"
-                            android:layout_height="@dimen/_40sdp"
+                            android:layout_width="@dimen/_45sdp"
+                            android:layout_height="@dimen/_45sdp"
                             android:layout_marginEnd="@dimen/_23sdp"
                             android:contentDescription="@string/close"
                             android:padding="@dimen/_12sdp"
-                            android:src="@drawable/ic_close_unfilled"
+                            android:src="@drawable/close_black"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="@id/tvTitle" />
+                            app:layout_constraintTop_toTopOf="@id/tvTitle"
+                            app:tint="@color/black"/>
 
 
                     </androidx.constraintlayout.widget.ConstraintLayout>

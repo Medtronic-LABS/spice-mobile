@@ -23,45 +23,16 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
+                    android:id="@+id/titleCard"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/_0dp"
-                        android:background="@color/black_white_grey"
-                        app:layout_constraintBottom_toBottomOf="@id/labelHeader"
-                        app:layout_constraintTop_toTopOf="@id/labelHeader" />
-
-
-                    <ImageView
-                        android:id="@+id/btnClose"
-                        android:layout_width="@dimen/_40sdp"
-                        android:layout_height="@dimen/_40sdp"
-                        android:padding="@dimen/_12sdp"
-                        android:layout_marginEnd="@dimen/_15sdp"
-                        android:contentDescription="@string/close"
-                        android:src="@drawable/ic_close_blue"
-                        app:layout_constraintBottom_toBottomOf="@id/labelHeader"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="@id/labelHeader" />
-
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/labelHeader"
-                        style="@style/TextStyle_Medium_20"
-                        android:layout_width="@dimen/_0dp"
-                        android:gravity="start"
-                        android:padding="@dimen/_15sdp"
-                        android:text="@string/reason_for_quantity"
-                        android:textColor="@color/black"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/btnClose"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:dialogTitle="@string/reason_for_quantity"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
 
                 <View
                     android:id="@+id/divider"

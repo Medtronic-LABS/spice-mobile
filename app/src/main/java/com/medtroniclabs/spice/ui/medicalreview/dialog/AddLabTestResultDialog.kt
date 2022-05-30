@@ -81,7 +81,7 @@ class AddLabTestResultDialog(
     private fun setListeners() {
         binding.btnSave.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
-        binding.btnClose.setOnClickListener(this)
+        binding.titleCard.ivClose.setOnClickListener(this)
         binding.tvTestedOn.setOnClickListener(this)
     }
 
@@ -94,7 +94,7 @@ class AddLabTestResultDialog(
     private fun initializeViews() {
         resultsAdapter = LabTestResultsAdapter(labTestModel.labtest_name)
         labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it, getUnitsMap()) }
-        binding.tvTestName.text = labTestModel.labtest_name ?: "-"
+        binding.titleCard.titleView.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
     }
 
@@ -126,7 +126,7 @@ class AddLabTestResultDialog(
                 validateInputs()
             }
 
-            binding.btnCancel.id, binding.btnClose.id -> {
+            binding.btnCancel.id, binding.titleCard.ivClose.id -> {
                 dismiss()
                 callback.invoke(false)
             }

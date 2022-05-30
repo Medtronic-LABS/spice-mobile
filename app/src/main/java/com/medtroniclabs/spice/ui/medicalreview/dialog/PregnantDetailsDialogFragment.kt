@@ -320,7 +320,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
             }
         }
-        binding.btnClose.setOnClickListener(this)
+        binding.labelHeader.ivClose.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         binding.btnConfirm.setOnClickListener(this)
     }

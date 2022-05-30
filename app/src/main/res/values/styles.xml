@@ -432,6 +432,10 @@
         <attr name="clearOnDoubleClick" format="boolean" />
     </declare-styleable>
 
+    <declare-styleable name="DialogTitleFrameLayout">
+        <attr name="dialogTitle" format="string"/>
+    </declare-styleable>
+
     <style name="dialogEnterExitAnimation" parent="android:Animation">
         <item name="android:windowEnterAnimation">@anim/dialog_animation_on</item>
         <item name="android:windowExitAnimation">@anim/dialog_animation_off</item>

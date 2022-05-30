@@ -58,7 +58,7 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
             binding.tvNoRecord.visibility = View.GONE
             binding.rvMedicationHistory.visibility = View.VISIBLE
             val titleCard = getString(R.string.medication_history) + " - " + prescriptionLists[0].medication_name
-            binding.tvTitle.text = titleCard
+            binding.clTitleCard.titleView.text = titleCard
         } else {
             binding.tvNoRecord.visibility = View.VISIBLE
             binding.rvMedicationHistory.visibility = View.GONE
@@ -66,13 +66,13 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
     }
 
     private fun setListeners() {
-        binding.ivClose.setOnClickListener(this)
+        binding.clTitleCard.ivClose.setOnClickListener(this)
         binding.btnClose.setOnClickListener(this)
     }
 
     override fun onClick(view: View) {
         when (view.id) {
-            binding.ivClose.id -> dismiss()
+            binding.clTitleCard.ivClose.id -> dismiss()
             binding.btnClose.id -> dismiss()
         }
     }

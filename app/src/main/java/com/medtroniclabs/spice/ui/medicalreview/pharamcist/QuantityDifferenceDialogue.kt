@@ -56,7 +56,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
     }
 
     private fun initView() {
-        binding.btnClose.setOnClickListener(this)
+        binding.titleCard.ivClose.setOnClickListener(this)
         binding.btnDone.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         viewModel.getShortageReasonList()
@@ -126,7 +126,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            R.id.btnClose -> {
+            R.id.ivClose -> {
                 dialog?.dismiss()
             }
             R.id.btnDone -> {

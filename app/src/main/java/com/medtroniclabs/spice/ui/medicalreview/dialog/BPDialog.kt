@@ -59,7 +59,7 @@ class BPDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun initializeView() {
-        binding.ivClose.setOnClickListener(this)
+        binding.titleCard.ivClose.setOnClickListener(this)
         binding.btnAddNew.setOnClickListener(this)
     }
 
