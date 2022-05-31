@@ -276,5 +276,6 @@ object DefinedParams {
 
     const val PatientTrackId = "patient_track_id"
     const val Screening_Id = "screening_id"
+    const val PageLimit = 15
 
 }

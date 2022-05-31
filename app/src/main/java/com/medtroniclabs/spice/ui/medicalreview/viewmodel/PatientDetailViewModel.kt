@@ -29,6 +29,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
+    val patientBPLogGraphListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
     var patientId: String? = null
     var patientVisitId: String? = null
@@ -58,8 +59,9 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val treatmentPlanData = MutableLiveData<Resource<HashMap<String, Any>>>()
     var treatmentPlanResultMap = HashMap<String, Any>()
     val screeningDetailResponse = MutableLiveData<Resource<PatientDetailsModel>>()
-    var totalBGCount: Int? = null
-    var totalBPCount: Int? = null
+    var totalBGCount: Int = 0
+    var totalBPCount: Int = 0
+    var selectedBGDropDown = MutableLiveData<Int>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -114,6 +116,28 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             }
         } else {
             patientBPLogListResponse.setError(UIConstants.noInternetMessage)
+        }
+    }
+
+
+    fun getPatientBPLogList(request: AssessmentListRequest, forward: Boolean? = null) {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                patientBPLogGraphListResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.getPatientBPLogList(request)
+                    if (response.isSuccessful) {
+                        response.body().let {
+                            patientBPLogGraphListResponse.postSuccess(data = it, forward)
+                        }
+                    } else
+                        patientBPLogGraphListResponse.postError()
+                } catch (e: Exception) {
+                    patientBPLogGraphListResponse.postError()
+                }
+            }
+        } else {
+            patientBPLogGraphListResponse.setError(UIConstants.noInternetMessage)
         }
     }
 

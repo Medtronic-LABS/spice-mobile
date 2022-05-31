@@ -19,4 +19,12 @@ object MedicalReviewConstant {
     const val Other_Reason = "Other Reason"
 
     const val ISCMR = "is_cmr"
+
+    const val FBS = "FBS"
+    const val RBS = "RBS"
+    const val FBS_RBS = "FBS&RBS"
+
+    const val fbs_code = 1
+    const val rbs_code = 2
+    const val fbs_rbs_code = 3
 }

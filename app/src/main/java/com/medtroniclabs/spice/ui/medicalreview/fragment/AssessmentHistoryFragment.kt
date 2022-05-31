@@ -4,22 +4,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.IntentConstants.IntentSelectedBGValue
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentAssessmentHistoryBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.text.DecimalFormat
 
-class AssessmentHistoryFragment : BaseFragment() {
+class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private var isBPSummary: Boolean = false
     private lateinit var binding: FragmentAssessmentHistoryBinding
@@ -50,7 +55,7 @@ class AssessmentHistoryFragment : BaseFragment() {
     }
 
     private fun attachObservers() {
-        viewModel.patientBPLogListResponse.observe(viewLifecycleOwner) { resourceState ->
+        viewModel.patientBPLogGraphListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -61,7 +66,7 @@ class AssessmentHistoryFragment : BaseFragment() {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     if (isBPSummary)
-                        loadBPValues(resourceState.data)
+                        loadBPValues(resourceState.data, resourceState.optionalData)
                 }
             }
         }
@@ -83,10 +88,15 @@ class AssessmentHistoryFragment : BaseFragment() {
         }
     }
 
-    private fun loadBPValues(bpLog: BPLogListResponse?) {
+    private fun loadBPValues(bpLog: BPLogListResponse?, forward: Boolean?) {
         bpLog?.let {
+            if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
+                binding.ivGraphNext.isEnabled = bpLog.skip != 0
+                binding.ivGraphPrevious.isEnabled =
+                    viewModel.totalBPCount < (it.total / DefinedParams.PageLimit)
+
+            }
             renderLatestBPLogDetails(it.lastest_bplog)
-            viewModel.totalBPCount = it.total
             renderBPLogsToGraph(it)
         }
     }
@@ -136,8 +146,12 @@ class AssessmentHistoryFragment : BaseFragment() {
     }
 
     private fun loadBGValues(data: BloodGlucoseListResponse?) {
-        data?.let {
-            viewModel.totalBGCount = data.total
+        data?.let { it ->
+            if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
+                binding.ivGraphNext.isEnabled = it.skip != 0
+                binding.ivGraphPrevious.isEnabled =
+                    viewModel.totalBGCount < (it.total / DefinedParams.PageLimit)
+            }
             renderLatestBGLogDetails(data.latest_glucoselog)
             renderBGLogsToGraph(it)
         }
@@ -187,17 +201,42 @@ class AssessmentHistoryFragment : BaseFragment() {
         }
     }
 
-    private fun getValues() {
+    private fun getValues(forward: Boolean? = null) {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             viewModel.patientId?.let {
                 val request = AssessmentListRequest(
-                    it, siteEntity.tenantId, true, limit = "null",
+                    it, siteEntity.tenantId, true, limit = DefinedParams.PageLimit,
                     SortRequestObject(1)
                 )
-                if (isBPSummary)
-                    viewModel.getPatientBPLogList(request)
-                else
+                if (isBPSummary) {
+                    when {
+                        forward == null -> {
+                            viewModel.totalBPCount = 0
+                        }
+                        forward -> {
+                            viewModel.totalBPCount = viewModel.totalBPCount - 1
+                        }
+                        else -> {
+                            viewModel.totalBPCount = viewModel.totalBPCount + 1
+                        }
+                    }
+                    request.skip = viewModel.totalBPCount * DefinedParams.PageLimit
+                    viewModel.getPatientBPLogList(request, forward)
+                } else {
+                    when {
+                        forward == null -> {
+                            viewModel.totalBGCount = 0
+                        }
+                        forward -> {
+                            viewModel.totalBGCount = viewModel.totalBGCount - 1
+                        }
+                        else -> {
+                            viewModel.totalBGCount = viewModel.totalBGCount + 1
+                        }
+                    }
+                    request.skip = viewModel.totalBGCount * DefinedParams.PageLimit
                     viewModel.getPatientBloodGlucoseList(request)
+                }
             }
         }
     }
@@ -220,6 +259,58 @@ class AssessmentHistoryFragment : BaseFragment() {
         binding.llSymptoms.tvKey.text = getString(R.string.symptoms)
         binding.llSymptoms.tvRowSeparator.text = getString(R.string.separator_colon)
         binding.llSymptoms.tvValue.text = getString(R.string.hypen_symbol)
+
+        binding.ivGraphNext.setOnClickListener(this)
+        binding.ivGraphPrevious.setOnClickListener(this)
+        binding.ivGraphNext.tag = isBPSummary
+        binding.ivGraphPrevious.tag = isBPSummary
+        if (!isBPSummary) {
+            binding.spinnerRbsFbs.visibility = View.VISIBLE
+            val adapter = CustomSpinnerAdapter(requireContext())
+            val dropDownList = ArrayList<Map<String, Any>>()
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to MedicalReviewConstant.FBS_RBS,
+                    DefinedParams.ID to MedicalReviewConstant.fbs_rbs_code
+                )
+            )
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to MedicalReviewConstant.FBS,
+                    DefinedParams.ID to MedicalReviewConstant.fbs_code
+                )
+            )
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to MedicalReviewConstant.RBS,
+                    DefinedParams.ID to MedicalReviewConstant.rbs_code
+                )
+            )
+            adapter.setData(dropDownList)
+            binding.spinnerRbsFbs.adapter = adapter
+            binding.spinnerRbsFbs.onItemSelectedListener =
+                object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(
+                        adapterView: AdapterView<*>?,
+                        view: View?,
+                        pos: Int,
+                        itemId: Long
+                    ) {
+                        val selectedItem = adapter.getData(position = pos)
+                        if (selectedItem != null && selectedItem.containsKey(DefinedParams.ID)) {
+                            viewModel.selectedBGDropDown.value = selectedItem[DefinedParams.ID] as Int
+                        } else {
+                            viewModel.selectedBGDropDown.value = 3
+                        }
+                    }
+
+                    override fun onNothingSelected(p0: AdapterView<*>?) {
+                    }
+
+                }
+        } else {
+            binding.spinnerRbsFbs.visibility = View.GONE
+        }
     }
 
     companion object {
@@ -256,5 +347,18 @@ class AssessmentHistoryFragment : BaseFragment() {
         binding.llGraph.visibility = View.VISIBLE
         binding.tvNoData.visibility = View.GONE
         binding.llSummaryHolder.visibility = View.VISIBLE
+    }
+
+    override fun onClick(view: View) {
+        when (view.id) {
+
+            R.id.ivGraphNext -> {
+                getValues(true)
+            }
+
+            R.id.ivGraphPrevious -> {
+                getValues(false)
+            }
+        }
     }
 }

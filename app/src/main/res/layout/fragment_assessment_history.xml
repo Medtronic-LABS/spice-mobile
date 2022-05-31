@@ -93,7 +93,8 @@
                     <androidx.appcompat.widget.AppCompatSpinner
                         android:id="@+id/spinnerRbsFbs"
                         style="@style/Form_Spinner_Style"
-                        android:layout_width="wrap_content"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layout_width="@dimen/_145sdp"
                         android:layout_height="wrap_content" />
 
                 </androidx.appcompat.widget.LinearLayoutCompat>

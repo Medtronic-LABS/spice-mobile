@@ -29,4 +29,5 @@ object IntentConstants {
     const val graphDetails = "history_graph_details"
     const val isMedicalReviewSummary = "is_medical_review_summary"
     const val IntentScreening = "screening_workflow"
+    const val IntentSelectedBGValue = "selected_bg_value"
 }

@@ -8,8 +8,8 @@ fun <T> MutableLiveData<Resource<T>>.setSuccess(data: T? = null) {
     value = Resource(ResourceState.SUCCESS, data)
 }
 
-fun <T> MutableLiveData<Resource<T>>.postSuccess(data: T? = null) {
-    postValue(Resource(ResourceState.SUCCESS, data))
+fun <T> MutableLiveData<Resource<T>>.postSuccess(data: T? = null, optionalData: Boolean? = null) {
+    postValue(Resource(ResourceState.SUCCESS, data, optionalData = optionalData))
 }
 
 fun <T> MutableLiveData<Resource<T>>.setLoading() {

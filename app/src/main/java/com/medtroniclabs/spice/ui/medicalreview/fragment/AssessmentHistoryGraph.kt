@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.activityViewModels
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.LimitLine
 import com.github.mikephil.charting.components.XAxis
@@ -24,11 +25,13 @@ import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.data.model.BPLogListResponse
 import com.medtroniclabs.spice.data.model.BloodGlucoseListResponse
 import com.medtroniclabs.spice.databinding.FragmentHistoryGraphBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 
 class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartValueSelectedListener,
@@ -42,6 +45,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     private var systolicXYValues: ArrayList<Entry>? = null
     private var diastolicXYValues: ArrayList<Entry>? = null
     private var lineDataSets: ArrayList<ILineDataSet>? = null
+    private val viewModel: PatientDetailViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,11 +78,28 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 setGraphProperty(binding.lineChart, 1, bgDetails = list)
             }
         }
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.selectedBGDropDown.observe(viewLifecycleOwner) {
+            graphDetails?.let { graph ->
+                (graph as? BloodGlucoseListResponse)?.let { list ->
+                    setGraphProperty(
+                        binding.lineChart,
+                        1,
+                        bgDetails = list,
+                        selectedBGDropDown = it
+                    )
+                }
+            }
+        }
     }
 
     private fun setGraphProperty(
         lineChart: LineChart, option: Int,
-        bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null
+        bpDetails: BPLogListResponse? = null, bgDetails: BloodGlucoseListResponse? = null,
+        selectedBGDropDown: Int = 3
     ) {
         if (!lineChart.isEmpty) { // reset graph when frequency changed
             lineChart.moveViewToX(0f)
@@ -109,7 +130,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         lineChart.zoom(1.0f, 0f, 1f, 0f)
         lineChart.invalidate()
         loadChartData(bpDetails, bgDetails)
-        plotGraph(bpDetails, bgDetails)
+        plotGraph(bpDetails, bgDetails, selectedBGDropDown)
         // get the legend (only possible after setting data)
         /** */
         // get the legend (only possible after setting data)
@@ -282,7 +303,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
     private fun plotGraph(
         bpDetails: BPLogListResponse? = null,
-        bgDetails: BloodGlucoseListResponse? = null
+        bgDetails: BloodGlucoseListResponse? = null,
+        selectedBGDropDown: Int
     ) {
         var dataSetOneTitle = ""
         var dataSetTwoTitle = ""
@@ -342,8 +364,17 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         lineDataSets = ArrayList()
         // create a data object with the datasets
         // Don't change the Data Set order added here sys, dia, pulse as its dependant for marker.
-        lineDataSets?.add(dataSetOne)
-        lineDataSets?.add(dataSetTwo)
+        if (isBPSummary || selectedBGDropDown == MedicalReviewConstant.fbs_rbs_code) {
+            lineDataSets?.add(dataSetOne)
+            lineDataSets?.add(dataSetTwo)
+        } else {
+            if (selectedBGDropDown == MedicalReviewConstant.rbs_code) {
+                lineDataSets?.add(dataSetOne)
+            }
+            if (selectedBGDropDown == MedicalReviewConstant.fbs_code) {
+                lineDataSets?.add(dataSetTwo)
+            }
+        }
         val data = LineData(lineDataSets)
         // set data
         binding.lineChart.data = data
