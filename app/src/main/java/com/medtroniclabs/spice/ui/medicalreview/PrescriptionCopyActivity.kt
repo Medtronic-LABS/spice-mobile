@@ -123,6 +123,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -142,6 +145,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -244,6 +250,8 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 hideRecyclerView()
             }
         }
+
+        changeButtonVisibility()
     }
 
     private fun loadPrescriptionData(data: ArrayList<PrescriptionModel>) {
@@ -607,6 +615,16 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
 
         binding.llMedicationList.addView(medicationBinding.root)
+    }
+
+    private fun changeButtonVisibility() {
+        if(prescriptionViewModel.prescriptionUIModel != null && prescriptionViewModel.prescriptionUIModel!!.size > 0) {
+            val data = prescriptionViewModel.prescriptionUIModel?.firstOrNull { !it._id.isNullOrEmpty() && !it.isEdit}
+            binding.btnRenewAll.visibility = if(data == null) View.GONE else View.VISIBLE
+        }
+        else
+            binding.btnRenewAll.visibility = View.GONE
+
     }
 
     private fun hideRecyclerView() {

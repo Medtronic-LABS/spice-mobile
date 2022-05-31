@@ -95,15 +95,15 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
                 if (model.dosage_form_name.isNullOrEmpty()) "-" else model.dosage_form_name
             binding.tvBrand.text = model.brand_name
             binding.tvClassification.text = model.classification_name
-            binding.etInstruction.setText(model.instruction_note)
+            binding.etInstruction.setText(model.instruction_modified ?: model.instruction_note)
             binding.etInstruction.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable.isNullOrEmpty()) {
-                        it.instruction_note = ""
+                        it.instruction_modified = ""
                     } else {
-                        it.instruction_note = editable.toString()
+                        it.instruction_modified = editable.toString()
                     }
-                    it.instruction_updated = true
+                    it.instruction_updated = !model.instruction_note.equals(it.instruction_modified, false)
                 }
             }
         }

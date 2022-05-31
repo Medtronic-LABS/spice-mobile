@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.InvestigationAdapterBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.ResultsAdapter
 
 class LabTestCreateAdapter(
@@ -60,17 +61,18 @@ class LabTestCreateAdapter(
             }
             binding.tvRefBy.text = "-"
 
-            item.referred_by?.let { map ->
-                var text = ""
-                if (map is Map<*, *>) {
+            var text = ""
+            if(item.referred_by != null && item.referred_by is Map<*, *>) {
+                (item.referred_by as Map<*, *>).let { map ->
                     if (map.containsKey(DefinedParams.First_Name))
                         text = map[DefinedParams.First_Name] as String
                     if (map.containsKey(DefinedParams.Last_Name))
                         text = "$text ${map[DefinedParams.Last_Name] as String}"
                 }
-
-                binding.tvRefBy.text = text
+            } else {
+                text = item.referred_by_display ?: ""
             }
+            binding.tvRefBy.text = text
 
             binding.tvRefBy.setTextColor(getTextColor(context, item.referred_by))
 
@@ -149,16 +151,20 @@ class LabTestCreateAdapter(
         override fun onClick(mView: View?) {
             when (mView?.id) {
                 binding.ivRemove.id -> {
-                    (context as BaseActivity).showAlertDialog(context.getString(R.string.lab_test_delete_confirmation), true, positiveMessage = context.getString(R.string.yes)) {
-                        if (it) {
-                            if (layoutPosition < adapterList.size) {
-                                adapterList[layoutPosition].let {
-                                    adapterList.removeAt(layoutPosition)
-                                    notifyItemRemoved(layoutPosition)
-                                    anInterface.onItemSelected(it, isRemove = true, loadResult = false)
+                    if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
+                        (context as BaseActivity).showAlertDialog(context.getString(R.string.lab_test_delete_confirmation), true, positiveMessage = context.getString(R.string.yes)) {
+                            if (it) {
+                                if (layoutPosition < adapterList.size) {
+                                    adapterList[layoutPosition].let {
+                                        adapterList.removeAt(layoutPosition)
+                                        notifyItemRemoved(layoutPosition)
+                                        anInterface.onItemSelected(it, isRemove = true, loadResult = false)
+                                    }
                                 }
                             }
                         }
+                    } else {
+                        (context as BaseActivity).showErrorDialogue(UIConstants.noInternetMessage, false, {})
                     }
                 }
 

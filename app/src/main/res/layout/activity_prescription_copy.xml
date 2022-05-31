@@ -444,6 +444,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/_5sdp"
             android:text="@string/renew_all"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnPrescribe"
             app:layout_constraintTop_toTopOf="parent" />

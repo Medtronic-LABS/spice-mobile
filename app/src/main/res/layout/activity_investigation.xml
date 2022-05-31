@@ -134,6 +134,7 @@
                         android:layout_gravity="center"
                         android:gravity="center"
                         android:text="@string/no_investigation_referred"
+                        android:textSize="@dimen/_14ssp"
                         android:visibility="gone" />
 
                 </LinearLayout>
