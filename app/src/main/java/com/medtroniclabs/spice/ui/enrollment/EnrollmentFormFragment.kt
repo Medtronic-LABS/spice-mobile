@@ -112,8 +112,13 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { responseData ->
-                        viewModel.assessment_required = responseData.assessment_required ?: true
-                        viewModel.patient_track_id = responseData.patient_track_id
+                        if (responseData.containsKey(DefinedParams.assessment_required)) {
+                            viewModel.assessment_required =
+                                responseData[DefinedParams.assessment_required] as Boolean
+                        }
+                        if (responseData.containsKey(DefinedParams.Patient_Track_Id)) {
+                            viewModel.patient_track_id = responseData[DefinedParams.Patient_Track_Id] as String
+                        }
                     }
                     formGenerator.onValidationCompleted(
                         screeningDetails = resourceState.data,

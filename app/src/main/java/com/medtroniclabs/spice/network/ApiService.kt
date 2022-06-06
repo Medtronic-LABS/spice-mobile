@@ -170,6 +170,7 @@ interface ApiService {
 
     @POST("/patient-treatment-plan/details")
     suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
     @POST("/patient/search")
     suspend fun searchPatientById(@Body request: SearchPatientModel): PatientListRespModel
 
@@ -204,5 +205,5 @@ interface ApiService {
     suspend fun validateSession(): Response<ResponseBody>
 
     @POST("/screening/details")
-    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<PatientDetailsModel>
+    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
 }

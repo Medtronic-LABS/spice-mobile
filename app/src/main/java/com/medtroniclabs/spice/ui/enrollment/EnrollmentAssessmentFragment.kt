@@ -26,7 +26,6 @@ import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
-import timber.log.Timber
 
 class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
@@ -108,7 +107,16 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     formList?.let {
                         formGenerator.populateViews(it)
                         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { search ->
-                            formGenerator.showHeightWeight(search.height, search.weight)
+                            if (search.containsKey(DefinedParams.Height) && search.containsKey(DefinedParams.Weight)) {
+                                val height = search[DefinedParams.Height]
+                                val weight = search[DefinedParams.Weight]
+                                if (height is Double && weight is Double) {
+                                    formGenerator.showHeightWeight(
+                                        height,
+                                        weight
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -163,7 +171,11 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { searchResponse ->
-            isConfirmDiagnosis = searchResponse.is_confirm_diagnosis
+            if (searchResponse.containsKey(DefinedParams.is_confirm_diagnosis)) {
+                if (searchResponse[DefinedParams.is_confirm_diagnosis] is Boolean) {
+                    isConfirmDiagnosis = searchResponse[DefinedParams.is_confirm_diagnosis] as Boolean
+                }
+            }
         }
         CommonUtils.calculateProvisionalDiagnosis(
             map, isConfirmDiagnosis,
@@ -213,7 +225,16 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             isAssessmentRequired = viewModel.assessment_required
         )
         patientDetailsViewModel.screeningDetailResponse.value?.data?.let {
-            formGenerator.showHeightWeight(it.height, it.weight)
+            if (it.containsKey(DefinedParams.Height) && it.containsKey(DefinedParams.Weight)) {
+                val height = it[DefinedParams.Height]
+                val weight = it[DefinedParams.Weight]
+                if (height is Double && weight is Double) {
+                    formGenerator.showHeightWeight(
+                        height,
+                        weight
+                    )
+                }
+            }
         }
     }
 

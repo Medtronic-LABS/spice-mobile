@@ -61,7 +61,7 @@ object CommonUtils {
     }
 
 
-    fun processLastMealTime(map: HashMap<String, Any>, isFromValidation: Boolean = false) : Long? {
+    fun processLastMealTime(map: HashMap<String, Any>, isFromValidation: Boolean = false): Long? {
         if (map.containsKey(DefinedParams.lastMealTime)) {
             val lastMealTimeMap = map[DefinedParams.lastMealTime] as Map<*, *>
             if (lastMealTimeMap.containsKey(DefinedParams.Hour) &&
@@ -218,11 +218,11 @@ object CommonUtils {
         bmiValue: Double?,
         systolicAverage: Int?
     ): Map<String, Any>? {
-        val age: Double? = if (map.containsKey(DefinedParams.DOB_Details)) {
-            val ageMap = map[DefinedParams.DOB_Details] as Map<*, *>
+
+        val age: Double? = if (map.containsKey(DefinedParams.Age)) {
             when {
-                ageMap.containsKey(DefinedParams.Age) -> {
-                    (ageMap[DefinedParams.Age] as Double)
+                map.containsKey(DefinedParams.Age) -> {
+                    (map[DefinedParams.Age] as Double)
                 }
                 else -> {
                     null
@@ -380,8 +380,10 @@ object CommonUtils {
         return status
     }
 
-    fun calculatePHQScore(map: HashMap<String, Any>,
-                          type: String = DefinedParams.PHQ4): Int {
+    fun calculatePHQScore(
+        map: HashMap<String, Any>,
+        type: String = DefinedParams.PHQ4
+    ): Int {
         val phqMap = ArrayList<HashMap<String, Any>>()
         var phqScore = 0
         val key = mentalHealthKey(type)
@@ -527,6 +529,7 @@ object CommonUtils {
                 || Build.PRODUCT.contains("emulator")
                 || Build.PRODUCT.contains("simulator"))
     }
+
     fun mentalHealthKey(type: String): String {
         var key = DefinedParams.PHQ4_Mental_Health
         if (type == DefinedParams.PHQ9) {
@@ -534,10 +537,10 @@ object CommonUtils {
         } else if (type == DefinedParams.GAD7) {
             key = DefinedParams.GAD7_Mental_Health
         }
-        return  key
+        return key
     }
 
-    fun getMentalHealthScoreWithRisk(response: PatientDetailsModel, type: String) : String {
+    fun getMentalHealthScoreWithRisk(response: PatientDetailsModel, type: String): String {
         var details = "-"
         when (type) {
             DefinedParams.PHQ9 -> {
@@ -570,8 +573,11 @@ object CommonUtils {
         }
         return details
     }
-    fun calculateGestationalAge(menstrualDate: Date?,
-                                            deliveryDate: Date?): String? {
+
+    fun calculateGestationalAge(
+        menstrualDate: Date?,
+        deliveryDate: Date?
+    ): String? {
 
         if (menstrualDate != null) {
             if (deliveryDate != null && deliveryDate.before(Date())) {

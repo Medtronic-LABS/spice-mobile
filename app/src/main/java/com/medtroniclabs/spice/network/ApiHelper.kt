@@ -83,5 +83,5 @@ interface ApiHelper {
     suspend fun validateSession(): Response<ResponseBody>
     suspend fun removeLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
-    suspend fun getScreeningDetails(request: ScreeningDetail): Response<PatientDetailsModel>
+    suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>>
 }

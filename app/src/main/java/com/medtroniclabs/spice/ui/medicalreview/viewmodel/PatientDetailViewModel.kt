@@ -58,7 +58,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val refreshMedicalReview = MutableLiveData<Resource<Boolean>>()
     val treatmentPlanData = MutableLiveData<Resource<HashMap<String, Any>>>()
     var treatmentPlanResultMap = HashMap<String, Any>()
-    val screeningDetailResponse = MutableLiveData<Resource<PatientDetailsModel>>()
+    val screeningDetailResponse = MutableLiveData<Resource<HashMap<String,Any>>>()
     var totalBGCount: Int = 0
     var totalBPCount: Int = 0
     var selectedBGDropDown = MutableLiveData<Int>()

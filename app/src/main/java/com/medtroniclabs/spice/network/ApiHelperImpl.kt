@@ -256,7 +256,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.reviewLabTestResult(request)
     }
 
-    override suspend fun getScreeningDetails(request: ScreeningDetail): Response<PatientDetailsModel> {
+    override suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>> {
         return apiService.getScreeningDetails(request)
     }
 
