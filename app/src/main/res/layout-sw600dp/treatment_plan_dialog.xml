@@ -106,6 +106,7 @@
                 android:paddingHorizontal="@dimen/_20sdp"
                 android:paddingVertical="@dimen/_10sdp"
                 android:text="@string/fp_submit"
+                android:visibility="invisible"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
@@ -118,6 +119,7 @@
                 android:paddingHorizontal="@dimen/_20sdp"
                 android:paddingVertical="@dimen/_10sdp"
                 android:text="@string/cancel"
+                android:visibility="invisible"
                 app:layout_constraintEnd_toStartOf="@id/submitButton"
                 app:layout_constraintTop_toTopOf="@id/submitButton" />
 

@@ -8,7 +8,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
+import com.github.mikephil.charting.charts.Chart
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.components.LimitLine
 import com.github.mikephil.charting.components.XAxis
@@ -125,6 +127,12 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
         lineChart.setDrawBorders(false)
         lineChart.setOnChartValueSelectedListener(this)
+
+        lineChart.setNoDataText(getString(R.string.graph_empty))
+        val paint = lineChart.getPaint(Chart.PAINT_INFO)
+        paint.color = ContextCompat.getColor(requireContext(), R.color.cobalt_blue)
+        paint.textSize = 24f
+        lineChart.setNoDataTextTypeface(ResourcesCompat.getFont(requireContext(), R.font.inter_regular))
 
         // set offsets to display label values without clip.
         lineChart.zoom(1.0f, 0f, 1f, 0f)
@@ -365,19 +373,24 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         // create a data object with the datasets
         // Don't change the Data Set order added here sys, dia, pulse as its dependant for marker.
         if (isBPSummary || selectedBGDropDown == MedicalReviewConstant.fbs_rbs_code) {
-            lineDataSets?.add(dataSetOne)
-            lineDataSets?.add(dataSetTwo)
+            if (dataSetOne.entryCount > 0)
+                lineDataSets?.add(dataSetOne)
+            if (dataSetTwo.entryCount > 0)
+                lineDataSets?.add(dataSetTwo)
         } else {
-            if (selectedBGDropDown == MedicalReviewConstant.rbs_code) {
+            if (selectedBGDropDown == MedicalReviewConstant.rbs_code && dataSetOne.entryCount > 0) {
                 lineDataSets?.add(dataSetOne)
             }
-            if (selectedBGDropDown == MedicalReviewConstant.fbs_code) {
+            if (selectedBGDropDown == MedicalReviewConstant.fbs_code && dataSetTwo.entryCount > 0) {
                 lineDataSets?.add(dataSetTwo)
             }
         }
         val data = LineData(lineDataSets)
         // set data
-        binding.lineChart.data = data
+        lineDataSets?.let {
+            if(it.size > 0)
+                binding.lineChart.data = data
+        }
     }
 
     override fun onChartGestureStart(

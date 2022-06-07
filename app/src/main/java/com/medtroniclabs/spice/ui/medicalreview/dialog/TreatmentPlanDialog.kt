@@ -280,10 +280,14 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
 
     fun showLoading() {
         binding.loadingProgress.visibility = View.VISIBLE
+        binding.submitButton.visibility = View.INVISIBLE
+        binding.cancelButton.visibility = View.INVISIBLE
     }
 
     fun hideLoading() {
         binding.loadingProgress.visibility = View.GONE
+        binding.submitButton.visibility = View.VISIBLE
+        binding.cancelButton.visibility = View.VISIBLE
     }
 
     companion object {
