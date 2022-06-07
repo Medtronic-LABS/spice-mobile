@@ -36,6 +36,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     val patientMedicalHistoryListResponse = MutableLiveData<Resource<SummaryResponse>>()
 
     val patientMedicalHistoryListResponseByID = MutableLiveData<Resource<SummaryResponse>>()
+    val reviewHistoryList = MutableLiveData<Resource<PatientMedicalReviewHistoryResponse>>()
 
     val patientPrescriptionHistoryResponse =
         MutableLiveData<Resource<PatientPrescriptionHistoryResponse>>()
@@ -103,6 +104,29 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 patientMedicalHistoryListResponseByID.postError()
+            }
+        }
+    }
+
+    fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest, canUpdateDate: Boolean = true) {
+        viewModelScope.launch(Dispatchers.IO) {
+            reviewHistoryList.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
+                if (response.isSuccessful) {
+                    if (response.body() != null)
+                        response.body()?.let {
+                            it.canUpdateDate = canUpdateDate
+                            reviewHistoryList.postSuccess(it)
+                        }
+                    else
+                        reviewHistoryList.postSuccess(response.body())
+                } else {
+                    reviewHistoryList.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                reviewHistoryList.postError()
             }
         }
     }

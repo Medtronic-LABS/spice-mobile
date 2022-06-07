@@ -109,7 +109,7 @@ interface ApiService {
     suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<PregnancyCreateRequest>
 
     @POST("/medical-review/list")
-    suspend fun getPatientMedicalReviewHistoryList(@Body request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse>
+    suspend fun getPatientMedicalReviewHistoryList(@Body request: MedicalReviewBaseRequest): Response<PatientMedicalReviewHistoryResponse>
 
     @POST("/prescription-history/list")
     suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>

@@ -8,7 +8,7 @@ data class SummaryResponse(
     var prescriptions: ArrayList<SummaryPrescription>,
     var investigations: ArrayList<LabTestHistory>,
     var medical_review_dates: ArrayList<VisitDateModel>? = null,
-    var reviewed_at: String,
+    var reviewed_at: String?=null,
     var medical_review_frequency: String? = null,
 )
 

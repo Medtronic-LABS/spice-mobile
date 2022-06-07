@@ -136,7 +136,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientPregnancyDetails(request)
     }
 
-    override suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest): Response<PatientMedicalReviewHistoryResponse> {
+    override suspend fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest): Response<PatientMedicalReviewHistoryResponse> {
         return apiService.getPatientMedicalReviewHistoryList(request)
     }
 

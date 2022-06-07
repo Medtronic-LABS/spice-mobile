@@ -10,7 +10,6 @@ import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.MedicalReviewConstant.enabled
 import com.medtroniclabs.spice.common.MedicalReviewConstant.otherTypeText
 import com.medtroniclabs.spice.databinding.CustomLayoutTagviewComponentBinding
@@ -32,7 +31,7 @@ class TagListCustomView(
         chipItemList.forEach { data ->
             getChipText(data)?.let { chipText ->
                 val chip: Chip
-                if (!chipText.startsWith(MedicalReviewConstant.otherTypeText, ignoreCase = true)) {
+                if (!chipText.startsWith(otherTypeText, ignoreCase = true)) {
                     val binding =
                         CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
                     chip = binding.root
@@ -66,6 +65,7 @@ class TagListCustomView(
                         }
                     }
                     chip.setOnCheckedChangeListener { btn, isChecked ->
+
                         callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
                         if (isChecked) {
                             chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)

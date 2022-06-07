@@ -117,6 +117,32 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 }
             }
         }
+
+        viewModel.reviewHistoryList.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                    binding.CenterProgress.visibility = View.VISIBLE
+                    binding.ivRefresh.visibility = View.GONE
+                }
+                ResourceState.SUCCESS -> {
+                    binding.cardMedicalReviewHistory.visibility = View.VISIBLE
+                    binding.CenterProgress.visibility = View.GONE
+                    binding.ivRefresh.visibility = View.GONE
+                    resourceState.data?.let {
+                        val request = SummaryResponse(medical_reviews = it.patientMedicalReview, medical_review_dates = it.patient_review_dates
+                        , patient_details = null, reviewer_details = null, prescriptions = ArrayList(),
+                        investigations = ArrayList())
+                        loadReviewData(request, it.canUpdateDate)
+                    }
+                }
+                ResourceState.ERROR -> {
+                    binding.ivRefresh.visibility = View.VISIBLE
+                    binding.cardMedicalReviewHistory.visibility = View.GONE
+                    binding.CenterProgress.visibility = View.GONE
+                }
+            }
+        }
     }
 
     private fun loadReviewData(data: SummaryResponse?, updateDate: Boolean) {
@@ -151,11 +177,23 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 binding.tvNotes.text = getClinicalNotes(medical_reviews)
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
-                binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                    reviewed_at,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
-                )
+                if(!reviewed_at.isNullOrEmpty()) {
+                    binding.tvDate.text = DateUtils.convertDateTimeToDate(
+                        reviewed_at,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMMyyyy
+                    )
+                } else {
+                    if(!medical_reviews.isNullOrEmpty() && !medical_reviews[0].reviewed_at.isNullOrEmpty())
+                    {
+                        binding.tvDate.text = DateUtils.convertDateTimeToDate(
+                            medical_reviews[0].reviewed_at,
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            DateUtils.DATE_FORMAT_ddMMMyyyy
+                        )
+                    }
+                }
+
                 renderPrescriptionDetails(this)
                 renderInvestigationDetails(this)
             }
@@ -299,7 +337,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                     is_latest_required = true,
                     is_medical_review_summary = viewModel.isMedicalReviewSummary
                 )
-                viewModel.getPatientMedicalHistory(request)
+                if (viewModel.isMedicalReviewSummary)
+                    viewModel.getPatientMedicalReviewHistoryList(request)
+                else
+                    viewModel.getPatientMedicalHistory(request)
             }
         }
     }
@@ -334,14 +375,21 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                                 tenant_id = it.tenantId,
                                 is_latest_required = true
                             )
-                            viewModel.getPatientMedicalHistory(request)
+                            if (viewModel.isMedicalReviewSummary)
+                                viewModel.getPatientMedicalReviewHistoryList(request)
+                            else
+                                viewModel.getPatientMedicalHistory(request)
                         } else {
                             val request = MedicalReviewBaseRequest(
                                 patient_track_id = patient._id,
                                 tenant_id = it.tenantId,
                                 viewModel.SelectedPatientMedicalReviewId
                             )
-                            viewModel.getPatientMedicalHistoryByID(request)
+
+                            if (viewModel.isMedicalReviewSummary)
+                                viewModel.getPatientMedicalReviewHistoryList(request, false)
+                            else
+                                viewModel.getPatientMedicalHistoryByID(request)
                         }
                     }
                 }
@@ -379,7 +427,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                     tenant_id = site.tenantId,
                     _id
                 )
-                viewModel.getPatientMedicalHistoryByID(request)
+                if (viewModel.isMedicalReviewSummary)
+                    viewModel.getPatientMedicalReviewHistoryList(request, false)
+                else
+                    viewModel.getPatientMedicalHistoryByID(request)
             }
         }
         listPopupWindow?.dismiss()
@@ -398,7 +449,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                                 tenant_id = site.tenantId,
                                 reviewDates[selectedIndex]._id
                             )
-                            viewModel.getPatientMedicalHistoryByID(request)
+                            if (viewModel.isMedicalReviewSummary)
+                                viewModel.getPatientMedicalReviewHistoryList(request, false)
+                            else
+                                viewModel.getPatientMedicalHistoryByID(request)
                         }
                     }
                 }
@@ -449,7 +503,11 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                                 tenant_id = site.tenantId,
                                 patient_visit_id = reviewDates[selectedIndex]._id
                             )
-                            viewModel.getPatientMedicalHistoryByID(request)
+
+                            if (viewModel.isMedicalReviewSummary)
+                                viewModel.getPatientMedicalReviewHistoryList(request, false)
+                            else
+                                viewModel.getPatientMedicalHistoryByID(request)
                         }
                     }
                 }

@@ -53,7 +53,7 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel) =
         apiHelper.getPatientPregnancyDetails(request)
 
-    suspend fun getPatientMedicalReviewHistoryList(request: PatientHistoryRequest) =
+    suspend fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest) =
         apiHelper.getPatientMedicalReviewHistoryList(request)
 
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest) =
