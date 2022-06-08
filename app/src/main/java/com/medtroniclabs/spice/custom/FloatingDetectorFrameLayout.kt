@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.FrameLayout
-import timber.log.Timber
 
 class FloatingDetectorFrameLayout : FrameLayout {
     var isObscured: Boolean? = null
@@ -32,7 +31,6 @@ class FloatingDetectorFrameLayout : FrameLayout {
         if (checkIsObscured != isObscured || checkIsPartiallyObscured != isPartiallyObscured) {
             isObscured = checkIsObscured
             isPartiallyObscured = checkIsPartiallyObscured
-            Timber.d("AppLog ${System.currentTimeMillis()} onFilterTouchEventForSecurity isObscured:$isObscured isPartiallyObscured:$isPartiallyObscured")
             if ((isObscured != null && isObscured!!) || (isPartiallyObscured != null && isPartiallyObscured!!)) {
 //                throw IllegalStateException()
             }
