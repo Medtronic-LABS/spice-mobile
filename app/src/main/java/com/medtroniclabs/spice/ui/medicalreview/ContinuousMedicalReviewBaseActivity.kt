@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.medtroniclabs.spice.ui.medicalreview.fragment.PatientMedicalReviewHistory
@@ -148,7 +149,10 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 startActivity(intent)
             }
             R.id.ivTreatmentPlan -> {
-                TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
+                if(connectivityManager.isNetworkAvailable())
+                    TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
+                else
+                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
             }
         }
     }

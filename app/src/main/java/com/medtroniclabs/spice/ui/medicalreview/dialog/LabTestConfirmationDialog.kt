@@ -9,12 +9,21 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.FragmentLabTestConfirmationDialogBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentLabTestConfirmationDialogBinding
     private val viewModel: LabTestViewModel by activityViewModels()
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,7 +56,7 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
     }
 
     private fun setListeners() {
-        binding.btnClose.setOnClickListener(this)
+        binding.labelHeader.ivClose.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         binding.btnConfirm.setOnClickListener(this)
     }
@@ -69,20 +78,24 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
 
         when(mView?.id)
         {
-            binding.btnClose.id -> dismiss()
+            binding.labelHeader.ivClose.id -> dismiss()
 
             binding.btnCancel.id -> dismiss()
 
             binding.btnConfirm.id -> {
-                val request = HashMap<String, Any>()
-                request[DefinedParams.Comment] = model.result_comments ?: ""
-                SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
-                    request[DefinedParams.TenantId] = it
+                if (connectivityManager.isNetworkAvailable()) {
+                    val request = HashMap<String, Any>()
+                    request[DefinedParams.Comment] = model.result_comments ?: ""
+                    SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                        request[DefinedParams.TenantId] = it
+                    }
+                    request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
+                    request[DefinedParams.Primary_Id] = model._id ?: ""
+                    viewModel.reviewLabTestResult(request)
+                    dismiss()
+                } else {
+                    (activity as BaseActivity).showErrorDialogue(UIConstants.noInternetMessage, false, {})
                 }
-                request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
-                request[DefinedParams.Primary_Id] = model._id ?: ""
-                viewModel.reviewLabTestResult(request)
-                dismiss()
             }
         }
     }

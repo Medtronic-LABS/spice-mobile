@@ -119,18 +119,22 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     }
 
     fun createContinuousMedicalReview(request: CreateContinuousMedicalRequest) {
-        continuousMedicalReviewResponse.postLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val response = medicalReviewRepo.createContinuousMedicalReview(request)
-                if (response.isSuccessful) {
-                    continuousMedicalReviewResponse.postSuccess(response.body())
-                } else {
+        if (connectivityManager.isNetworkAvailable()) {
+            continuousMedicalReviewResponse.postLoading()
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    val response = medicalReviewRepo.createContinuousMedicalReview(request)
+                    if (response.isSuccessful) {
+                        continuousMedicalReviewResponse.postSuccess(response.body())
+                    } else {
+                        continuousMedicalReviewResponse.postError()
+                    }
+                } catch (e: Exception) {
                     continuousMedicalReviewResponse.postError()
                 }
-            } catch (e: Exception) {
-                continuousMedicalReviewResponse.postError()
             }
+        } else {
+            continuousMedicalReviewResponse.postError(UIConstants.noInternetMessage)
         }
     }
 

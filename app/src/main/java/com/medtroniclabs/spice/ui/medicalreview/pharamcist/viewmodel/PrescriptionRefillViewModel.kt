@@ -14,6 +14,8 @@ import com.medtroniclabs.spice.data.model.FillPrescriptionUpdateRequest
 import com.medtroniclabs.spice.db.tables.ShortageReasonEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_REFILL
 import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,9 @@ class PrescriptionRefillViewModel @Inject constructor(
 
     var patient_track_id: String? = null
     var patient_visit_id: String? = null
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     val patientRefillMedicationList =
         MutableLiveData<Resource<ArrayList<FillPrescriptionListResponse>>>()
@@ -59,18 +64,22 @@ class PrescriptionRefillViewModel @Inject constructor(
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val request = FillPrescriptionUpdateRequest(
-                    patient_track_id,
-                    tenant_id,
-                    patient_visit_id,
-                    fillprescriptions
-                )
-                fillPrescriptionUpdateRequest.postLoading()
-                val response = medicalReviewRepo.fillPrescriptionUpdate(request)
-                if (response.isSuccessful) {
-                    fillPrescriptionUpdateRequest.postSuccess(response.body())
+                if (connectivityManager.isNetworkAvailable()) {
+                    val request = FillPrescriptionUpdateRequest(
+                        patient_track_id,
+                        tenant_id,
+                        patient_visit_id,
+                        fillprescriptions
+                    )
+                    fillPrescriptionUpdateRequest.postLoading()
+                    val response = medicalReviewRepo.fillPrescriptionUpdate(request)
+                    if (response.isSuccessful) {
+                        fillPrescriptionUpdateRequest.postSuccess(response.body())
+                    } else {
+                        fillPrescriptionUpdateRequest.postError(StringConverter.getErrorMessage(response.errorBody()))
+                    }
                 } else {
-                    fillPrescriptionUpdateRequest.postError(StringConverter.getErrorMessage(response.errorBody()))
+                    fillPrescriptionUpdateRequest.postError(UIConstants.noInternetMessage)
                 }
             } catch (e: Exception) {
                 fillPrescriptionUpdateRequest.postError()
@@ -81,7 +90,7 @@ class PrescriptionRefillViewModel @Inject constructor(
 
     fun getFillPrescriptionList(): ArrayList<FillPrescription> {
         val list: ArrayList<FillPrescription> = ArrayList()
-        patientRefillMedicationList.value?.data?.filter { (it.instruction_updated || (it.prescription_filled_days != 0)) }
+        patientRefillMedicationList.value?.data?.filter { it.prescription_filled_days != 0 }
             ?.forEach { data ->
                 data.prescription_filled_days?.let { filledDays ->
                     list.add(
@@ -91,7 +100,7 @@ class PrescriptionRefillViewModel @Inject constructor(
                             filledDays,
                             data.reason,
                             data.other_reason_detail,
-                            data.instruction_note,
+                            data.instruction_modified ?: data.instruction_note,
                             data.instruction_updated
                         )
                     )

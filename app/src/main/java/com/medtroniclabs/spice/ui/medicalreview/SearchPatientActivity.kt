@@ -130,6 +130,9 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
                 ResourceState.ERROR -> {
                     hideLoading()
                     binding.pbSearchPatient.visibility = View.GONE
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     binding.pbSearchPatient.visibility = View.GONE

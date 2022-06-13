@@ -156,7 +156,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    (activity as BaseActivity).showErrorDialogue(getString(R.string.error), false, {})
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()

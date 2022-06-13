@@ -304,12 +304,16 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         try {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    confirmDiagnosisRequest.postLoading()
-                    val response = medicalReviewRepo.confirmDiagnosis(request)
-                    if (response.isSuccessful) {
-                        confirmDiagnosisRequest.postSuccess(response.body())
+                    if (connectivityManager.isNetworkAvailable()) {
+                        confirmDiagnosisRequest.postLoading()
+                        val response = medicalReviewRepo.confirmDiagnosis(request)
+                        if (response.isSuccessful) {
+                            confirmDiagnosisRequest.postSuccess(response.body())
+                        } else {
+                            confirmDiagnosisRequest.postError()
+                        }
                     } else {
-                        confirmDiagnosisRequest.postError()
+                        confirmDiagnosisRequest.postError(UIConstants.noInternetMessage)
                     }
                 } catch (e: Exception) {
                     confirmDiagnosisRequest.postError()

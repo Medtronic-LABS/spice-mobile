@@ -237,7 +237,7 @@
     <string name="tested_date">Tested Date</string>
     <string name="value">Value Entered By</string>
     <string name="test_details">Test details</string>
-    <string name="no_investigation_referred">No investigation referred</string>
+    <string name="no_investigation_referred">No Investigation Referred</string>
     <string name="investigation">Investigation</string>
     <string name="investigation_caps">INVESTIGATION</string>
     <string name="tobacoo_question">Are you a regular smoker or have you been a regular smoker in the past 12 months?</string>
@@ -404,7 +404,7 @@
     <string name="other_comorbidity">Other Comorbidity</string>
     <string name="comment_current_medication">Comments on current medication</string>
     <string name="other_allergies">Comments on allergies</string>
-    <string name="diabetes_controlled_type">Diabetes controlled Type</string>
+    <string name="diabetes_controlled_type">Diabetes Controlled Type</string>
     <string name="diabetes_type">Diabetes Type</string>
     <string name="tobacoo_question_child_one">Quantity of tobacco products being taken</string>
     <string name="tobacoo_question_child_one_smoke">Please enter the Date stopped</string>

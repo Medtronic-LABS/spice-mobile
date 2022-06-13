@@ -11,6 +11,8 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +37,9 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     val isToRefer = MutableLiveData(false)
     var labTestLists = ArrayList<LabTestModel>()
     var labTestUnitList = ArrayList<UnitMetricEntity>()
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     init {
         getLabTestUnitList()
@@ -63,32 +68,36 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
             request[DefinedParams.TenantId] = it
         }
         viewModelScope.launch(Dispatchers.IO) {
-            labTestResultResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.getLabTestResult(request)
-                if (response.isSuccessful) {
-                    response.body().let { list ->
-                        val resultList = ArrayList<HashMap<String, Any>>()
-                        if(list.isNullOrEmpty())
-                        {
-                            val resultMap = HashMap<String, Any>()
-                            resultMap[DefinedParams.NAME] = labtestName ?: ""
-                            resultMap[DefinedParams.Display_Order] = 1
-                            resultList.add(resultMap)
-                            editModel?.patient_labtest_results = resultList
-                            labTestResultResponse.postSuccess(resultList)
+            if (connectivityManager.isNetworkAvailable()) {
+                labTestResultResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.getLabTestResult(request)
+                    if (response.isSuccessful) {
+                        response.body().let { list ->
+                            val resultList = ArrayList<HashMap<String, Any>>()
+                            if(list.isNullOrEmpty())
+                            {
+                                val resultMap = HashMap<String, Any>()
+                                resultMap[DefinedParams.NAME] = labtestName ?: ""
+                                resultMap[DefinedParams.Display_Order] = 1
+                                resultList.add(resultMap)
+                                editModel?.patient_labtest_results = resultList
+                                labTestResultResponse.postSuccess(resultList)
+                            }
+                            else
+                            {
+                                list.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
+                                editModel?.patient_labtest_results = list
+                                labTestResultResponse.postSuccess(list)
+                            }
                         }
-                        else
-                        {
-                            list.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
-                            editModel?.patient_labtest_results = list
-                            labTestResultResponse.postSuccess(list)
-                        }
-                    }
-                } else
+                    } else
+                        labTestResultResponse.postError()
+                } catch (e: Exception) {
                     labTestResultResponse.postError()
-            } catch (e: Exception) {
-                labTestResultResponse.postError()
+                }
+            } else {
+                labTestResultResponse.postError(UIConstants.noInternetMessage)
             }
         }
     }
@@ -128,17 +137,21 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
             request[DefinedParams.TenantId] = it
         }
         viewModelScope.launch(Dispatchers.IO) {
-            labTestListResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.referLabTest(request)
-                if (response.isSuccessful) {
-                    response.body().let { list ->
-                        referLabTestResponse.postSuccess(list)
-                    }
-                } else
-                    referLabTestResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
-            } catch (e: Exception) {
-                referLabTestResponse.postError()
+            if (connectivityManager.isNetworkAvailable()) {
+                labTestListResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.referLabTest(request)
+                    if (response.isSuccessful) {
+                        response.body().let { list ->
+                            referLabTestResponse.postSuccess(list)
+                        }
+                    } else
+                        referLabTestResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
+                } catch (e: Exception) {
+                    referLabTestResponse.postError()
+                }
+            } else {
+                referLabTestResponse.postError(UIConstants.noInternetMessage)
             }
         }
     }
@@ -146,17 +159,21 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     fun createLabTestResult(request: HashMap<String, Any>) {
 
         viewModelScope.launch(Dispatchers.IO) {
-            createResultResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.createLabTestResult(request)
-                if (response.isSuccessful) {
-                    response.body().let { list ->
-                        createResultResponse.postSuccess(list)
-                    }
-                } else
+            if (connectivityManager.isNetworkAvailable()) {
+                createResultResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.createLabTestResult(request)
+                    if (response.isSuccessful) {
+                        response.body().let { list ->
+                            createResultResponse.postSuccess(list)
+                        }
+                    } else
+                        createResultResponse.postError()
+                } catch (e: Exception) {
                     createResultResponse.postError()
-            } catch (e: Exception) {
-                createResultResponse.postError()
+                }
+            } else {
+                createResultResponse.postError(UIConstants.noInternetMessage)
             }
         }
     }
@@ -199,18 +216,22 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     fun removeLabTest(request: HashMap<String, Any>, model: LabTestModel) {
 
         viewModelScope.launch(Dispatchers.IO) {
-            removeLabTestResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.removeLabTest(request)
-                if (response.isSuccessful) {
-                    response.body().let { list ->
-                        list?.set(DefinedParams.Other, model)
-                        removeLabTestResponse.postSuccess(list)
-                    }
-                } else
+            if (connectivityManager.isNetworkAvailable()) {
+                removeLabTestResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.removeLabTest(request)
+                    if (response.isSuccessful) {
+                        response.body().let { list ->
+                            list?.set(DefinedParams.Other, model)
+                            removeLabTestResponse.postSuccess(list)
+                        }
+                    } else
+                        removeLabTestResponse.postError()
+                } catch (e: Exception) {
                     removeLabTestResponse.postError()
-            } catch (e: Exception) {
-                removeLabTestResponse.postError()
+                }
+            } else {
+                removeLabTestResponse.postError(UIConstants.noInternetMessage)
             }
         }
     }
@@ -218,17 +239,21 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     fun reviewLabTestResult(request: HashMap<String, Any>) {
 
         viewModelScope.launch(Dispatchers.IO) {
-            reviewResultResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.reviewLabTestResult(request)
-                if (response.isSuccessful) {
-                    response.body().let { list ->
-                        reviewResultResponse.postSuccess(list)
-                    }
-                } else
+            if (connectivityManager.isNetworkAvailable()) {
+                reviewResultResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.reviewLabTestResult(request)
+                    if (response.isSuccessful) {
+                        response.body().let { list ->
+                            reviewResultResponse.postSuccess(list)
+                        }
+                    } else
+                        reviewResultResponse.postError()
+                } catch (e: Exception) {
                     reviewResultResponse.postError()
-            } catch (e: Exception) {
-                reviewResultResponse.postError()
+                }
+            } else {
+                reviewResultResponse.postError(UIConstants.noInternetMessage)
             }
         }
     }

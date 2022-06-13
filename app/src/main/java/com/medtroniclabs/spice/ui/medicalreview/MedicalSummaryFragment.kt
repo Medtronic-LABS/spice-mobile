@@ -17,12 +17,18 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentMedicalSummaryBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.BulletPointsAdapter
 import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, PrescriptionDueListener {
 
     private lateinit var binding: FragmentMedicalSummaryBinding
@@ -30,6 +36,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     private val viewModel: PatientDetailViewModel by activityViewModels()
 
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     private var resultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -282,7 +291,10 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 resultLauncher.launch(intent)
             }
             R.id.btnTreatmentPlan -> {
-                TreatmentPlanDialog().show(childFragmentManager, TreatmentPlanDialog.TAG)
+                if(connectivityManager.isNetworkAvailable())
+                    TreatmentPlanDialog().show(childFragmentManager, TreatmentPlanDialog.TAG)
+                else
+                    (context as BaseActivity).showErrorDialogue(UIConstants.noInternetMessage, false, {})
             }
         }
     }

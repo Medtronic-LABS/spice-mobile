@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.data.model.LabTestListResponse
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.FragmentLabtestResultsBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.AddLabTestResultDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
@@ -50,6 +51,9 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                    }
                 }
             }
         }
@@ -61,6 +65,9 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()

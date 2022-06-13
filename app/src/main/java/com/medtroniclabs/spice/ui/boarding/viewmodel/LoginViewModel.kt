@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.data.model.LoginResponse
 import com.medtroniclabs.spice.data.model.OptionsModel
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +80,7 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
                     if (isToShowAlert)
                         noInternetResponse.postValue(isToShowAlert)
                     else
-                        loginResponse.postError("No Internet connection available")
+                        loginResponse.postError(UIConstants.noInternetMessage)
                 }
             } catch (e: Exception) {
                 loginResponse.postError()

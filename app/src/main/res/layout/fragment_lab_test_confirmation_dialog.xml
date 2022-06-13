@@ -22,43 +22,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_0dp"
-                android:background="@color/black_white_grey"
-                app:layout_constraintBottom_toBottomOf="@id/labelHeader"
-                app:layout_constraintTop_toTopOf="@id/labelHeader" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/labelHeader"
-                style="@style/Form_Header_Style"
-                android:gravity="start"
-                android:layout_width="@dimen/_0dp"
-                android:paddingHorizontal="@dimen/_21sdp"
-                android:paddingVertical="@dimen/_16sdp"
-                android:text="@string/test_review_confirmation"
-                app:layout_constraintEnd_toStartOf="@+id/btnClose"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/titleCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintEnd_toEndOf="parent">
 
-            <ImageView
-                android:id="@+id/btnClose"
-                android:layout_width="@dimen/_40sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:padding="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_23sdp"
-                android:contentDescription="@string/close"
-                android:src="@drawable/close_black"
-                app:layout_constraintBottom_toBottomOf="@id/labelHeader"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@id/labelHeader"
-                app:tint="@color/black" />
+                <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
+                    android:id="@+id/labelHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:dialogTitle="@string/test_review_confirmation"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <View
                 android:id="@+id/divider"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_1sdp"
-                app:layout_constraintTop_toBottomOf="@id/labelHeader"
+                app:layout_constraintTop_toBottomOf="@id/titleCard"
                 android:background="@color/edittext_stroke" />
 
             <androidx.appcompat.widget.AppCompatTextView

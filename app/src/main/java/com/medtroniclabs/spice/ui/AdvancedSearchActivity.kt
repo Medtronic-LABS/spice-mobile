@@ -87,6 +87,9 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -169,6 +172,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
+            finish()
         } else if (details.isInitialReview) {
             if (patientListViewModel.origin == DefinedParams.MedicalReview) {
                 val intent = Intent(this, MedicalReviewBaseActivity::class.java)
@@ -288,19 +292,29 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 clearAdvancedSearch()
             }
             binding.btnSearch -> {
-                if (binding.clAdvancedSearch.visibility == View.VISIBLE)
-                    binding.btnCancel.performClick()
-                patientListViewModel.searchPatientId =
-                    binding.etPatientSearch.text?.trim().toString()
-                searchPatient(v)
+                hideKeyboard(v)
+                if (connectivityManager.isNetworkAvailable()) {
+                    if (binding.clAdvancedSearch.visibility == View.VISIBLE)
+                        binding.btnCancel.performClick()
+                    patientListViewModel.searchPatientId =
+                        binding.etPatientSearch.text?.trim().toString()
+                    searchPatient()
 
-                clearAdvancedSearch()
+                    clearAdvancedSearch()
+                } else {
+                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                }
             }
             binding.btnAdvancedSearch -> {
-                saveInputs()
-                searchPatient(v)
+                hideKeyboard(v)
+                if (connectivityManager.isNetworkAvailable()) {
+                    saveInputs()
+                    searchPatient()
 
-                clearIdSearch()
+                    clearIdSearch()
+                } else {
+                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                }
             }
             binding.btnEnrol -> {
                 val intent = Intent(this, TermsAndConditionActivity::class.java)
@@ -323,8 +337,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         binding.btnSearch.isEnabled = false
     }
 
-    private fun searchPatient(v: View) {
-        hideKeyboard(v)
+    private fun searchPatient() {
         patientsListAdapter.refresh()
         lifecycleScope.launch {
             patientListViewModel.patientSearch.collectLatest { pagedData ->

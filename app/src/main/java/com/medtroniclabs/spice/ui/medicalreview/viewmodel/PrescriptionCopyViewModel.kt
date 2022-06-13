@@ -13,6 +13,8 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.FrequencyEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +45,9 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
     val medicationHistoryLiveData = MutableLiveData<Resource<PatientPrescriptionHistoryResponse>>()
     val reloadInstruction = MutableLiveData<Boolean>()
     val unitList = MutableLiveData<List<UnitMetricEntity>>()
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     fun getPrescriptionList(
         isDiscontinuedMedicationList: Boolean
@@ -93,24 +98,28 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
     }
 
     fun removePrescription(prescriptionId: String) {
-        removePrescriptionLiveDate.postLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val response = medicalReviewRepo.removePrescription(
-                    PatientPrescriptionModel(
-                        _id = prescriptionId,
-                        patient_visit_id = patient_visit_id,
-                        tenant_id = tenant_id
+        if (connectivityManager.isNetworkAvailable()) {
+            removePrescriptionLiveDate.postLoading()
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    val response = medicalReviewRepo.removePrescription(
+                        PatientPrescriptionModel(
+                            _id = prescriptionId,
+                            patient_visit_id = patient_visit_id,
+                            tenant_id = tenant_id
+                        )
                     )
-                )
-                if (response.isSuccessful) {
-                    removePrescriptionLiveDate.postSuccess(response.body())
-                } else {
+                    if (response.isSuccessful) {
+                        removePrescriptionLiveDate.postSuccess(response.body())
+                    } else {
+                        removePrescriptionLiveDate.postError()
+                    }
+                } catch (e: Exception) {
                     removePrescriptionLiveDate.postError()
                 }
-            } catch (e: Exception) {
-                removePrescriptionLiveDate.postError()
             }
+        } else {
+            removePrescriptionLiveDate.postError(UIConstants.noInternetMessage)
         }
     }
 
@@ -120,44 +129,48 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
         filePath: File,
         request: PatientPrescriptionModel
     ) {
-        updatePrescriptionLiveDate.postLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                filePath.mkdirs()
-                val signature = "${request.patient_visit_id}${DefinedParams.SIGN_SUFFIX}.jpeg"
-                val file = File(filePath, signature)
-                if (file.exists()) file.delete()
+        if (connectivityManager.isNetworkAvailable()) {
+            updatePrescriptionLiveDate.postLoading()
+            viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    val out = FileOutputStream(file)
-                    signatureBitmap.compress(Bitmap.CompressFormat.JPEG, 20, out)
-                    out.flush()
-                    out.close()
-                    val builder = MultipartBody.Builder()
-                    builder.setType(MultipartBody.FORM)
-                    builder.addFormDataPart(
-                        "uri",
-                        file.name,
-                        file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                    )
-                    val dataRequest = Gson().toJson(request)
-                    builder.addFormDataPart("data", dataRequest)
-                    val requestBody = builder.build()
-                    val token =
-                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
-                            ?: ""
-                    val response: Response<ResponseDataModel> =
-                        medicalReviewRepo.updatePrescription(token, requestBody)
-                    if (response.isSuccessful) {
-                        updatePrescriptionLiveDate.postSuccess(response.body())
-                    } else {
+                    filePath.mkdirs()
+                    val signature = "${request.patient_visit_id}${DefinedParams.SIGN_SUFFIX}.jpeg"
+                    val file = File(filePath, signature)
+                    if (file.exists()) file.delete()
+                    try {
+                        val out = FileOutputStream(file)
+                        signatureBitmap.compress(Bitmap.CompressFormat.JPEG, 20, out)
+                        out.flush()
+                        out.close()
+                        val builder = MultipartBody.Builder()
+                        builder.setType(MultipartBody.FORM)
+                        builder.addFormDataPart(
+                            "uri",
+                            file.name,
+                            file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
+                        )
+                        val dataRequest = Gson().toJson(request)
+                        builder.addFormDataPart("data", dataRequest)
+                        val requestBody = builder.build()
+                        val token =
+                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                                ?: ""
+                        val response: Response<ResponseDataModel> =
+                            medicalReviewRepo.updatePrescription(token, requestBody)
+                        if (response.isSuccessful) {
+                            updatePrescriptionLiveDate.postSuccess(response.body())
+                        } else {
+                            updatePrescriptionLiveDate.postError()
+                        }
+                    } catch (e: Exception) {
                         updatePrescriptionLiveDate.postError()
                     }
                 } catch (e: Exception) {
                     updatePrescriptionLiveDate.postError()
                 }
-            } catch (e: Exception) {
-                updatePrescriptionLiveDate.postError()
             }
+        } else {
+            updatePrescriptionLiveDate.postError(UIConstants.noInternetMessage)
         }
     }
 

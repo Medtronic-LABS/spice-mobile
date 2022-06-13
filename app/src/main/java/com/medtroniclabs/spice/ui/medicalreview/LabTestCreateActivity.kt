@@ -35,13 +35,17 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityInvestigationBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, isToolbarVisible = true, getString(R.string.investigation))
-        onNewIntent(intent)
-        initializeView()
-        setListeners()
-        attachObservers()
-        viewModel.getLabTestList()
+        try {
+            binding = ActivityInvestigationBinding.inflate(layoutInflater)
+            setMainContentView(binding.root, isToolbarVisible = true, getString(R.string.investigation))
+            onNewIntent(intent)
+            initializeView()
+            setListeners()
+            attachObservers()
+            viewModel.getLabTestList()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun setListeners() {
@@ -77,6 +81,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -147,6 +154,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -301,15 +311,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     }
 
     private fun referLabTest() {
-        val adapterList = labTestCreateAdapter.getData()
+        val adapterList = ArrayList(labTestCreateAdapter.getData())
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
-            if (it.referred_by != null && it.referred_by is Map<*, *>) {
-                val primaryId = (it.referred_by as Map<String, Any>)
-                if (primaryId.containsKey(DefinedParams.Primary_Id)) {
-                    it.referred_by = primaryId[DefinedParams.Primary_Id] as String
-                }
-            }
             if (it.referred_date == null) {
                 if (it.labtest_id.isNullOrEmpty())
                     it.labtest_id = DefinedParams.Other
@@ -333,11 +337,8 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 val model = LabTestModel()
                 model.is_reviewed = false
                 SecuredPreference.getUserDetails().let { user ->
-                    val map = HashMap<String, Any>()
-                    map[DefinedParams.First_Name] = user.first_name ?: ""
-                    map[DefinedParams.Last_Name] = user.last_name ?: ""
-                    map[DefinedParams.Primary_Id] = user._id
-                    model.referred_by = map
+                    model.referred_by = user._id
+                    model.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
                 }
 
                 model.referDateDisplay =

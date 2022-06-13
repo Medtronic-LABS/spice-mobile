@@ -19,8 +19,10 @@ import com.medtroniclabs.spice.data.model.PatientListReqModel
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.AdvancedSearchListener
 import com.medtroniclabs.spice.ui.PatientSearchDataSource
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,6 +57,9 @@ class PatientListViewModel @Inject constructor(
     var isMyPatients = false
     var isFromEnrollment = false
 
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
+
     val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
         PatientListDataSource(apiHelper, this, isMyPatients, isFromEnrollment)
     }).flow.cachedIn(viewModelScope)
@@ -86,26 +91,30 @@ class PatientListViewModel @Inject constructor(
         isInitialReview: Boolean,
         patientID: String
     ) {
-        patientVisitResponse.postLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val response = medicalReviewRepo.createPatientVisit(request)
-                if (response.isSuccessful) {
-                    response.body()?.let {
-                        patientVisitResponse.postSuccess(
-                            PatientDetails(
-                                it._id,
-                                isInitialReview,
-                                patientID
+        if (connectivityManager.isNetworkAvailable()) {
+            patientVisitResponse.postLoading()
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    val response = medicalReviewRepo.createPatientVisit(request)
+                    if (response.isSuccessful) {
+                        response.body()?.let {
+                            patientVisitResponse.postSuccess(
+                                PatientDetails(
+                                    it._id,
+                                    isInitialReview,
+                                    patientID
+                                )
                             )
-                        )
+                        }
+                    } else {
+                        patientVisitResponse.postError()
                     }
-                } else {
+                } catch (e: Exception) {
                     patientVisitResponse.postError()
                 }
-            } catch (e: Exception) {
-                patientVisitResponse.postError()
             }
+        } else {
+            patientVisitResponse.postError(UIConstants.noInternetMessage)
         }
     }
 

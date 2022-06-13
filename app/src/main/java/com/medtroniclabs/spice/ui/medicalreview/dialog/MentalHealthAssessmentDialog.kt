@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentDialogMentalHealthAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -18,6 +19,7 @@ import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class MentalHealthAssessmentDialog(
@@ -127,6 +129,10 @@ class MentalHealthAssessmentDialog(
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        viewModel.mentalHealthCreateResponse.postError(null)
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     viewModel.mentalHealthCreateResponse.value = Resource(ResourceState.ERROR)
