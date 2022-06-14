@@ -63,7 +63,7 @@ class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun setupView() {
-        binding.tvTitle.text = requireArguments().getString(TITLE)
+        binding.labelHeader.titleView.text = requireArguments().getString(TITLE)
         binding.tvMessage.text = requireArguments().getString(MESSAGE)
         binding.btnDone.text = requireArguments().getString(BUTTON_TEXT)
     }
@@ -78,7 +78,7 @@ class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
 
     private fun initializeView() {
         isCancelable = false
-        binding.ivClose.setOnClickListener(this)
+        binding.labelHeader.ivClose.setOnClickListener(this)
         binding.btnDone.setOnClickListener(this)
     }
 

@@ -34,7 +34,6 @@ import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
-import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
@@ -422,6 +421,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
                 }
 
             }
+        if(binding.etDiabetesTypeUserInput.visibility == View.VISIBLE)
+        {
+            viewModel.initialEncounterRequest.diagnosis?.diabetes_diagnosis?.let { diagnosisType ->
+                val index = dropDownList.indexOfFirst { (it[DefinedParams.id] as String?) == diagnosisType }
+                binding.etDiabetesTypeUserInput.setSelection(index)
+            }
+        }
     }
 
     private fun loadDiabetesControlledType() {
@@ -812,8 +818,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         } else {
             binding.llDiabetesYearDiagnosisHolder.visibility = View.GONE
             binding.etUserInputDiabetes.setText("")
-            binding.etDiabetesTypeUserInput.setSelection(0)
             binding.etDiabetesControlledUserInput.setSelection(0)
+            binding.etDiabetesTypeUserInput.setSelection(0)
             hideDiabetesMedicationList()
         }
     }

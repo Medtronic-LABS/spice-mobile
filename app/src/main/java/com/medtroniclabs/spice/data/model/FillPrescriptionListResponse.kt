@@ -20,6 +20,7 @@ data class FillPrescriptionListResponse(
     var created_at: String,
     var classification_name: String,
     var brand_name: String,
+    var instruction_modified: String?,
 ) {
     var isSelected: Boolean = false
 }

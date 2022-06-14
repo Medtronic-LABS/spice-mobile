@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
@@ -17,6 +18,7 @@ import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.AddLabTestResultBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LabTestResultsAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
@@ -60,7 +62,13 @@ class AddLabTestResultDialog(
         viewModel.createResultResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        viewModel.createResultResponse.postError(null)
+                    }
+                }
                 ResourceState.SUCCESS -> {
                     viewModel.createResultResponse.setError()
                     dismiss()

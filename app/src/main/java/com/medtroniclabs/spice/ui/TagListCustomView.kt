@@ -65,8 +65,7 @@ class TagListCustomView(
                         }
                     }
                     chip.setOnCheckedChangeListener { btn, isChecked ->
-
-                        callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
+                        callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
                         if (isChecked) {
                             chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
                             chip.chipStrokeWidth = 0f
@@ -76,7 +75,7 @@ class TagListCustomView(
                         }
                         if(chip.text.toString().equals(context.getString(R.string.none), ignoreCase = true)) {
                             if(isChecked)
-                                onNoneSelected(isChecked)
+                                onNoneSelected()
                         }
                         else if(isChecked)
                             resetNone()
@@ -114,7 +113,7 @@ class TagListCustomView(
                                 )
                             )
                         }
-                        callBack?.invoke(chipGroup.checkedChipIds.isNullOrEmpty())
+                        callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
                     }
 
                     chipGroup.addView(binding.root)
@@ -175,9 +174,12 @@ class TagListCustomView(
 
     fun getSelectedTags(): List<Any> {
         val tags = arrayListOf<Any>()
-        for (chipId in chipGroup.checkedChipIds) {
-            val chip = chipGroup.findViewById<Chip>(chipId)
-            tags.add(chip.tag)
+        for (chipId in 0..chipGroup.childCount) {
+            chipGroup.getChildAt(chipId)?.let {
+                if (it is Chip && it.isChecked) {
+                    tags.add(it.tag)
+                }
+            }
         }
         chipGroup.findViewWithTag<LinearLayout>(otherTypeText)?.let { layout ->
             layout.getChildAt(1)?.tag?.let {
@@ -189,7 +191,7 @@ class TagListCustomView(
         return tags
     }
 
-    fun resetNone() {
+    private fun resetNone() {
         for (chipId in chipGroup.checkedChipIds) {
             val chip = chipGroup.findViewById<Chip>(chipId)
             if (chip != null && chip.text.toString().equals(context.getString(R.string.none), true) && chip.isChecked) {
@@ -203,7 +205,7 @@ class TagListCustomView(
         chipGroup.clearCheck()
     }
 
-    fun onNoneSelected(isChecked: Boolean) {
+    private fun onNoneSelected() {
         for (chipId in chipGroup.checkedChipIds) {
             chipGroup.findViewById<Chip>(chipId)?.let { chip ->
                 if (!chip.text.toString().equals(context.getString(R.string.none), true)) {

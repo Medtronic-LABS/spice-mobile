@@ -25,6 +25,7 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
+import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class EnrollmentFormFragment : BaseFragment(), FormEventListener {
@@ -128,7 +129,16 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        (activity as BaseActivity).showErrorDialogue(it, false, {})
+                        (activity as BaseActivity).showErrorDialogue(it, false) { ok ->
+                            if (ok) {
+                                (activity as BaseActivity).startAsNewActivity(
+                                    Intent(
+                                        context,
+                                        LandingActivity::class.java
+                                    )
+                                )
+                            }
+                        }
                     }
                 }
             }

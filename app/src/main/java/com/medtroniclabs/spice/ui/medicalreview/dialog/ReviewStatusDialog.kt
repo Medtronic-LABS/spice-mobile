@@ -56,7 +56,7 @@ class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
     private fun initializeView() {
         isCancelable = false
         binding.btnEnroll.visibility = View.VISIBLE
-        binding.ivClose.setOnClickListener(this)
+        binding.labelHeader.ivClose.setOnClickListener(this)
         binding.btnDone.setOnClickListener(this)
         binding.btnEnroll.setOnClickListener(this)
     }
@@ -75,8 +75,8 @@ class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.ivClose,
-            R.id.btnDone -> {
+            binding.labelHeader.ivClose.id,
+            binding.btnDone.id -> {
                 dismiss()
                 if (requireActivity() is BaseActivity) {
                     (requireActivity() as BaseActivity).startAsNewActivity(
@@ -87,7 +87,7 @@ class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
                     )
                 }
             }
-            R.id.btnEnroll -> {
+            binding.btnEnroll.id -> {
                 dismiss()
                 val intent = Intent(requireContext(), TermsAndConditionActivity::class.java)
                 intent.putExtra(IntentConstants.IntentEnrollment, true)

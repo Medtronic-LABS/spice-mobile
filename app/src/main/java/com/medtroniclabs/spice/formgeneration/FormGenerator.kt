@@ -2067,6 +2067,7 @@ class FormGenerator(
         viewGroup?.apply {
             val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
+                VIEW_TYPE_FORM_SPINNER -> resetSpinner(this)
                 VIEW_TYPE_FORM_RADIOGROUP -> resetRadioGroup(this, model)
                 //  VIEW_TYPE_FORM_CHECKBOX -> resetCheckbox(this, model)
             }
@@ -2124,6 +2125,12 @@ class FormGenerator(
             } ?: kotlin.run {
                 view.text = ""
             }
+        }
+    }
+
+    private fun resetSpinner(spinnerView: View) {
+        if (spinnerView is Spinner) {
+            spinnerView.setSelection(0)
         }
     }
 

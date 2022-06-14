@@ -20,35 +20,19 @@
                 android:id="@+id/titleCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:background="@color/card_background"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
-                <androidx.appcompat.widget.AppCompatTextView
+                <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
                     android:id="@+id/labelHeader"
-                    style="@style/Form_Header_Style"
-                    android:gravity="start"
-                    android:paddingHorizontal="@dimen/_21sdp"
-                    android:paddingVertical="@dimen/_16sdp"
-                    android:text="@string/confirm_diagnoses"
-                    app:layout_constraintTop_toTopOf="parent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    app:dialogTitle="@string/confirm_diagnoses"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/btnClose"/>
-
-                <ImageView
-                    android:id="@+id/btnClose"
-                    style="@style/ImageView_Style"
-                    android:layout_width="@dimen/_45sdp"
-                    android:layout_height="@dimen/_45sdp"
-                    android:layout_marginEnd="@dimen/_8sdp"
-                    android:contentDescription="@string/close"
-                    android:padding="@dimen/_12sdp"
-                    android:src="@drawable/close_black"
-                    app:tint="@color/black"
-                    app:layout_constraintTop_toTopOf="@id/labelHeader"
-                    app:layout_constraintBottom_toBottomOf="@id/labelHeader"
-                    app:layout_constraintEnd_toEndOf="parent"/>
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"/>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

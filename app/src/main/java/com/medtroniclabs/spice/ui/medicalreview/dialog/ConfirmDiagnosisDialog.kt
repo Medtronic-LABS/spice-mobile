@@ -6,6 +6,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentConfirmDiagnosisBinding
@@ -77,20 +78,20 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
     }
 
     private fun setListeners() {
-        binding.btnClose.setOnClickListener(this)
+        binding.labelHeader.ivClose.setOnClickListener(this)
         binding.btnCancel.setOnClickListener(this)
         binding.btnConfirm.setOnClickListener(this)
     }
 
     private fun initializeTagView() {
         tagListCustomView = TagListCustomView(requireContext(), binding.cgDiagnosis) { isEmpty ->
-            enableConfirm(isEmpty)
+            enableConfirm()
         }
     }
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            R.id.btnClose -> {
+            binding.labelHeader.ivClose.id -> {
                 dismiss()
             }
             R.id.btnCancel -> {
@@ -102,7 +103,7 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
         }
     }
 
-    private fun enableConfirm(isEmptyCheck: Boolean) {
+    private fun enableConfirm() {
         val selectedTag = tagListCustomView.getSelectedTags()
         val list: ArrayList<String> = ArrayList()
         selectedTag.forEach {
@@ -134,6 +135,7 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
                 }
             }
             tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis)
+            enableConfirm()
         }
 
         viewModel.confirmDiagnosisRequest.observe(this) { resourceState ->
@@ -153,6 +155,10 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        viewModel.confirmDiagnosisRequest.postError(null)
+                    }
                 }
             }
         }

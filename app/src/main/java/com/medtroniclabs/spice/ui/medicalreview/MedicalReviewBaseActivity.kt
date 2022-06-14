@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityMedicalReviewBaseBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.medtroniclabs.spice.ui.medicalreview.fragment.FirstContinuousMedicalReviewFragment
@@ -81,6 +82,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -99,6 +103,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -149,6 +156,16 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
             replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
         }
+
+        binding.refreshLayout.setOnRefreshListener {
+            patientViewModel.getPatientDetails(false)
+            fetchBadgeCount()
+            binding.refreshLayout.isRefreshing = false
+        }
+    }
+
+    private fun fetchBadgeCount() {
+        viewModel.getBadgeCount()
     }
 
     /**
@@ -186,7 +203,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 )
             }
             R.id.ivTreatmentPlan -> {
-                TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
+                if(connectivityManager.isNetworkAvailable())
+                    TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
+                else
+                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
             }
 
             R.id.btnNext -> {
@@ -220,7 +240,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     override fun onResume() {
         super.onResume()
-        viewModel.getBadgeCount()
+        fetchBadgeCount()
     }
 
     private fun showMedicalSummaryFragment() {

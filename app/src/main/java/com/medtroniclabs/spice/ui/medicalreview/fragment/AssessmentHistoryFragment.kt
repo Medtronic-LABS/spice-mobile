@@ -51,20 +51,30 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         initializeViews()
         attachObservers()
-        getValues()
     }
 
     private fun attachObservers() {
+        viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                }
+                ResourceState.SUCCESS -> {
+                    getValues()
+                }
+                ResourceState.ERROR -> {
+                }
+            }
+        }
         viewModel.patientBPLogGraphListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-                    showLoading()
+                    showGraphLoader()
                 }
                 ResourceState.ERROR -> {
-                    hideLoading()
+                    hideGraphLoader()
                 }
                 ResourceState.SUCCESS -> {
-                    hideLoading()
+                    hideGraphLoader()
                     if (isBPSummary)
                         loadBPValues(resourceState.data, resourceState.optionalData)
                 }
@@ -74,18 +84,28 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         viewModel.patientBloodGlucoseListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-                    showLoading()
+                    showGraphLoader()
                 }
                 ResourceState.ERROR -> {
-                    hideLoading()
+                    hideGraphLoader()
                 }
                 ResourceState.SUCCESS -> {
-                    hideLoading()
+                    hideGraphLoader()
                     if (!isBPSummary)
                         loadBGValues(resourceState.data)
                 }
             }
         }
+    }
+
+    private fun hideGraphLoader() {
+        binding.clGraph.visibility = View.VISIBLE
+        binding.CenterProgress.visibility = View.GONE
+    }
+
+    private fun showGraphLoader() {
+        binding.clGraph.visibility = View.GONE
+        binding.CenterProgress.visibility = View.VISIBLE
     }
 
     private fun loadBPValues(bpLog: BPLogListResponse?, forward: Boolean?) {

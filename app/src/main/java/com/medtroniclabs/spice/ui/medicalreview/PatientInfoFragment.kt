@@ -309,14 +309,19 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
             binding.assessmentCard.tvMHAssessment.id -> {
-                var type = binding.assessmentCard.tvMHAssessment.tag.toString()
-                if (type.isEmpty()) {
-                    type = DefinedParams.PHQ9
+                binding.assessmentCard.tvMHAssessment.tag?.let {
+                    if(it is String) {
+                        var type = it
+                        if (type.isEmpty()) {
+                            type = DefinedParams.PHQ9
+                        }
+
+                        MentalHealthAssessmentDialog(assessmentType = type).show(
+                            childFragmentManager,
+                            MentalHealthAssessmentDialog.TAG
+                        )
+                    }
                 }
-                MentalHealthAssessmentDialog(assessmentType = type).show(
-                    childFragmentManager,
-                    MentalHealthAssessmentDialog.TAG
-                )
             }
             binding.assessmentCard.tvgad7Assessment.id -> {
                 MentalHealthAssessmentDialog(assessmentType = DefinedParams.GAD7).show(

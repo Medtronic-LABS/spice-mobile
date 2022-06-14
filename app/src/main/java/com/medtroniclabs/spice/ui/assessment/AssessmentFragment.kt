@@ -1085,7 +1085,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                                 binding.symptomCard.otherDiabetesSymptom.tvErrorMessage
                             )
                         } else {
-                            other[0].otherSymptom = otherDiabetesText.toString()
+                            val filteredOther = other.first { symptomOther ->
+                                symptomOther.type == DefinedParams.Compliance_Type_Diabetes
+                            }
+                            filteredOther.otherSymptom = otherDiabetesText.toString()
                             hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
                         }
                     } else {
@@ -1102,7 +1105,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                                 binding.symptomCard.otherHypertensionSymptom.tvErrorMessage
                             )
                         } else {
-                            other[0].otherSymptom = otherHyperTensionText.toString()
+                            val filteredOther = other.first { symptomOther ->
+                                symptomOther.type == DefinedParams.Compliance_Type_Hypertension
+                            }
+                            filteredOther.otherSymptom = otherHyperTensionText.toString()
                             hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
                         }
                     } else {
