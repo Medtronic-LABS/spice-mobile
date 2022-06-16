@@ -75,7 +75,6 @@ object StringConverter {
             val map: ArrayList<Map<String, Any>>? = gson.fromJson(data, type)
             map
         } catch (e: Exception) {
-            e.printStackTrace()
             null
         }
     }

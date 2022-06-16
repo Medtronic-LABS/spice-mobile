@@ -200,7 +200,6 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
                 } else
                     badgeCountResponse.postError()
             } catch (e: Exception) {
-                e.printStackTrace()
                 badgeCountResponse.postError()
             }
         }

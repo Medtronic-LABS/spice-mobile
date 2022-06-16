@@ -48,7 +48,6 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
         }
         return ""
     }
@@ -88,7 +87,6 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
         }
         return ""
 
@@ -114,7 +112,6 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
         }
         return ""
 
@@ -199,7 +196,6 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
         }
         return ""
     }

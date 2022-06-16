@@ -127,7 +127,6 @@ class AssessmentViewModel @Inject constructor(
             try {
                 medicationParentComplianceResponse.postValue(onBoardingRepo.getMedicationParentComplianceList())
             } catch (e: Exception) {
-                e.printStackTrace()
             }
         }
     }
@@ -137,7 +136,6 @@ class AssessmentViewModel @Inject constructor(
             try {
                 symptomListResponse.postValue(onBoardingRepo.getSymptomList())
             } catch (e: Exception) {
-                e.printStackTrace()
             }
         }
     }
@@ -151,7 +149,6 @@ class AssessmentViewModel @Inject constructor(
                     )
                 )
             } catch (e: Exception) {
-                e.printStackTrace()
             }
         }
     }

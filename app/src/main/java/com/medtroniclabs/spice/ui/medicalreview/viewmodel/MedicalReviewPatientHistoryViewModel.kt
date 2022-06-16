@@ -125,7 +125,6 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                     reviewHistoryList.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 reviewHistoryList.postError()
             }
         }

@@ -1054,7 +1054,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                         }
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
                 }
             }
         }

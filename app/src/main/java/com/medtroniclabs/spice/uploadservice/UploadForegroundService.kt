@@ -175,22 +175,25 @@ class UploadForegroundService : Service() {
                             else
                                 it.addProperty(DefinedParams.Type, "")
                         }
-                        val response = onBoardingRepo.createPatientScreening(it)
-
-                        if (response.isSuccessful) {
-                            val responseBody = response.body()
-                            responseBody?.let {
-                                screeningRepository.updateScreeningRecordById(
-                                    id,
-                                    true
+                        try {
+                            val response = onBoardingRepo.createPatientScreening(it)
+                            if (response.isSuccessful) {
+                                val responseBody = response.body()
+                                responseBody?.let {
+                                    screeningRepository.updateScreeningRecordById(
+                                        id,
+                                        true
+                                    )
+                                    uploadAPIServiceCall(index + 1, initialCounter)
+                                }
+                            } else
+                                uploadAPIServiceCall(
+                                    if (skipCounter < totalSkipCount) index else index + 1,
+                                    if (skipCounter < totalSkipCount) skipCounter + 1 else initialCounter
                                 )
-                                uploadAPIServiceCall(index + 1, initialCounter)
-                            }
-                        } else
-                            uploadAPIServiceCall(
-                                if (skipCounter < totalSkipCount) index else index + 1,
-                                if (skipCounter < totalSkipCount) skipCounter + 1 else initialCounter
-                            )
+                        } catch (e: Exception) {
+                            return Result.success(false)
+                        }
                     }
                 }
             } else {

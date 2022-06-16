@@ -20,7 +20,6 @@ object ViewUtil {
             val idField: Field = c.getDeclaredField(resName)
             idField.getInt(idField)
         } catch (e: Exception) {
-            e.printStackTrace()
             -1
         }
     }

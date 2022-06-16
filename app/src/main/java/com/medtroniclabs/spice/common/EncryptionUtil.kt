@@ -25,7 +25,6 @@ object EncryptionUtil {
             try {
                 mac.init(secretKeySpec)
             } catch (e: InvalidKeyException) {
-                e.printStackTrace()
             }
             val bytes = mac.doFinal(passwordToHash.toByteArray(StandardCharsets.UTF_8))
             val hash = BigInteger(1, bytes)

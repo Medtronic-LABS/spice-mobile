@@ -389,7 +389,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 treatmentPlanDetailsResponse.setError(UIConstants.noInternetMessage)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
             treatmentPlanDetailsResponse.postError()
         }
     }
@@ -413,7 +412,6 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 updateTreatmentPlanResponse.setError(UIConstants.noInternetMessage)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
             updateTreatmentPlanResponse.postError()
         }
     }

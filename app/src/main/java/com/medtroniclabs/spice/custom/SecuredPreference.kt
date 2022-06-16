@@ -358,7 +358,6 @@ object SecuredPreference {
             val type: Type = object : TypeToken<Map<String, Any>>() {}.type
             putString(EnvironmentKey.CURRENT_PATIENT_SCREENING.name, Gson().toJson(map, type))
         } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
@@ -370,7 +369,6 @@ object SecuredPreference {
                 return Gson().fromJson(it, type)
             } ?: return null
         } catch (e: Exception) {
-            e.printStackTrace()
         }
         return null
     }

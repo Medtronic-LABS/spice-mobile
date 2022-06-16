@@ -30,6 +30,7 @@ import okhttp3.Request
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -60,6 +61,9 @@ object AppModule {
                     }
                     response
                 })
+                .connectTimeout(60, TimeUnit.SECONDS)
+                .writeTimeout(120, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
                 .build()
     } else {
         OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
@@ -75,7 +79,10 @@ object AppModule {
                 redirectLogin(context)
             }
             response
-        }).build()
+        }).connectTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
     }
 
     private fun redirectLogin(context: Context) {

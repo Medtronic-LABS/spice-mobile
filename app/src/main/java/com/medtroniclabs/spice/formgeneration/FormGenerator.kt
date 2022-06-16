@@ -1576,7 +1576,6 @@ class FormGenerator(
                 try {
                     binding.etUserInput.filters = inputFilter.toTypedArray()
                 } catch (e: Exception) {
-                    e.printStackTrace()
                 }
             }
 
@@ -1734,7 +1733,6 @@ class FormGenerator(
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
         }
 
         getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->

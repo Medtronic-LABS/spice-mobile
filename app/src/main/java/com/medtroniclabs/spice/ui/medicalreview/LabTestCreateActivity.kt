@@ -44,7 +44,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             attachObservers()
             viewModel.getLabTestList()
         } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 

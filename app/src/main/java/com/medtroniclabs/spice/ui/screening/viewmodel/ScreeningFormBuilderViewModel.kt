@@ -54,7 +54,6 @@ class ScreeningFormBuilderViewModel @Inject constructor(
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
-                e.printStackTrace()
             }
         }
     }
@@ -80,7 +79,6 @@ class ScreeningFormBuilderViewModel @Inject constructor(
                 screeningEntityRowId = rowId
                 screeningSaveResponse.postSuccess(rowId)
             } catch (e: Exception) {
-                e.printStackTrace()
                 screeningSaveResponse.postError()
             }
         }
@@ -93,7 +91,6 @@ class ScreeningFormBuilderViewModel @Inject constructor(
                 screeningRepository.updateGeneralDetailsById(id, generalDetail)
                 screeningLiveDate.postValue(Resource(ResourceState.SUCCESS, true))
             } catch (e: Exception) {
-                e.printStackTrace()
                 screeningLiveDate.postValue(Resource(ResourceState.SUCCESS, false))
             }
         }
@@ -129,7 +126,6 @@ class ScreeningFormBuilderViewModel @Inject constructor(
                 val entity = screeningRepository.getScreeningRecordById(rowId)
                 screeningEntity.postSuccess(entity)
             } catch (e: Exception) {
-                e.printStackTrace()
                 screeningEntity.postError()
             }
         }
