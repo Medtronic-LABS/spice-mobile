@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.db.dao.RiskFactorDAO
 import com.medtroniclabs.spice.db.dao.ScreeningDAO
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.local.RoomHelperImpl
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.ApiHelperImpl
 import com.medtroniclabs.spice.network.ApiService

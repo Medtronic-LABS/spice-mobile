@@ -62,14 +62,14 @@
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="@id/viewCardBG"
                 app:layout_constraintStart_toStartOf="@id/viewCardBG"
-                app:layout_constraintTop_toBottomOf="@id/cardTitle">
+                app:layout_constraintTop_toBottomOf="@id/viewCardBG">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/llSummaryHolder"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginStart="@dimen/_16sdp"
-                    android:layout_marginTop="@dimen/_22sdp"
+                    android:layout_marginTop="@dimen/_12sdp"
                     android:layout_marginEnd="@dimen/_24sdp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -82,7 +82,8 @@
                         android:contentDescription="@string/next"
                         android:src="@drawable/ic_next_graph_selector"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"/>
 
                     <ImageView
                         android:id="@+id/ivGraphPrevious"
@@ -92,33 +93,30 @@
                         android:contentDescription="@string/previous"
                         android:src="@drawable/ic_previous_graph_selector"
                         app:layout_constraintEnd_toStartOf="@+id/ivGraphNext"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"/>
 
-                    <androidx.appcompat.widget.LinearLayoutCompat
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toStartOf="@+id/ivGraphPrevious"
+                    <TextView
+                        android:id="@+id/tvSummary"
+                        style="@style/Form_Header_Style"
+                        android:layout_width="wrap_content"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:paddingHorizontal="@dimen/_8sdp"
+                        android:text="@string/summary"
+                        android:textSize="@dimen/_16ssp" />
 
-                        <TextView
-                            android:id="@+id/tvSummary"
-                            style="@style/Form_Header_Style"
-                            android:layout_width="wrap_content"
-                            android:gravity="start"
-                            android:paddingHorizontal="@dimen/_8sdp"
-                            android:text="@string/summary"
-                            android:textSize="@dimen/_16ssp" />
-
-                        <androidx.appcompat.widget.AppCompatSpinner
-                            android:id="@+id/spinnerRbsFbs"
-                            style="@style/Form_Spinner_Style"
-                            android:layout_width="@dimen/_145sdp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/_8sdp" />
-
-                    </androidx.appcompat.widget.LinearLayoutCompat>
+                    <androidx.appcompat.widget.AppCompatSpinner
+                        android:id="@+id/spinnerRbsFbs"
+                        style="@style/Form_Spinner_Style"
+                        android:layout_width="@dimen/_145sdp"
+                        android:layout_height="wrap_content"
+                        android:paddingVertical="@dimen/_6sdp"
+                        app:layout_constraintStart_toEndOf="@id/tvSummary"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:layout_marginStart="@dimen/_8sdp" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -243,8 +243,8 @@ object CommonUtils {
         }
 
         val smoker: Boolean? = if (map.containsKey(DefinedParams.Is_Regular_Smoker)) {
-            val tobaccoUsage = map[DefinedParams.Is_Regular_Smoker] as String?
-            tobaccoUsage?.let { it.equals(DefinedParams.Yes, true) }
+            val tobaccoUsage = map[DefinedParams.Is_Regular_Smoker] as Boolean
+            tobaccoUsage
         } else {
             null
         }

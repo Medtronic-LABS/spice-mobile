@@ -13,7 +13,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
-import com.medtroniclabs.spice.common.IntentConstants.IntentSelectedBGValue
 import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
@@ -284,52 +283,54 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         binding.ivGraphPrevious.setOnClickListener(this)
         binding.ivGraphNext.tag = isBPSummary
         binding.ivGraphPrevious.tag = isBPSummary
+
+        val adapter = CustomSpinnerAdapter(requireContext())
+        val dropDownList = ArrayList<Map<String, Any>>()
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.RBS_FBS,
+                DefinedParams.ID to MedicalReviewConstant.fbs_rbs_code
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.RBS,
+                DefinedParams.ID to MedicalReviewConstant.rbs_code
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.FBS,
+                DefinedParams.ID to MedicalReviewConstant.fbs_code
+            )
+        )
+        adapter.setData(dropDownList)
+        binding.spinnerRbsFbs.adapter = adapter
+        binding.spinnerRbsFbs.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    adapterView: AdapterView<*>?,
+                    view: View?,
+                    pos: Int,
+                    itemId: Long
+                ) {
+                    val selectedItem = adapter.getData(position = pos)
+                    if (selectedItem != null && selectedItem.containsKey(DefinedParams.ID)) {
+                        viewModel.selectedBGDropDown.value = selectedItem[DefinedParams.ID] as Int
+                    } else {
+                        viewModel.selectedBGDropDown.value = 3
+                    }
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {
+                }
+
+            }
+
         if (!isBPSummary) {
             binding.spinnerRbsFbs.visibility = View.VISIBLE
-            val adapter = CustomSpinnerAdapter(requireContext())
-            val dropDownList = ArrayList<Map<String, Any>>()
-            dropDownList.add(
-                hashMapOf<String, Any>(
-                    DefinedParams.NAME to MedicalReviewConstant.FBS_RBS,
-                    DefinedParams.ID to MedicalReviewConstant.fbs_rbs_code
-                )
-            )
-            dropDownList.add(
-                hashMapOf<String, Any>(
-                    DefinedParams.NAME to MedicalReviewConstant.FBS,
-                    DefinedParams.ID to MedicalReviewConstant.fbs_code
-                )
-            )
-            dropDownList.add(
-                hashMapOf<String, Any>(
-                    DefinedParams.NAME to MedicalReviewConstant.RBS,
-                    DefinedParams.ID to MedicalReviewConstant.rbs_code
-                )
-            )
-            adapter.setData(dropDownList)
-            binding.spinnerRbsFbs.adapter = adapter
-            binding.spinnerRbsFbs.onItemSelectedListener =
-                object : AdapterView.OnItemSelectedListener {
-                    override fun onItemSelected(
-                        adapterView: AdapterView<*>?,
-                        view: View?,
-                        pos: Int,
-                        itemId: Long
-                    ) {
-                        val selectedItem = adapter.getData(position = pos)
-                        if (selectedItem != null && selectedItem.containsKey(DefinedParams.ID)) {
-                            viewModel.selectedBGDropDown.value = selectedItem[DefinedParams.ID] as Int
-                        } else {
-                            viewModel.selectedBGDropDown.value = 3
-                        }
-                    }
-
-                    override fun onNothingSelected(p0: AdapterView<*>?) {
-                    }
-
-                }
         } else {
-            binding.spinnerRbsFbs.visibility = View.GONE
+            binding.spinnerRbsFbs.visibility = View.INVISIBLE
         }
     }
 

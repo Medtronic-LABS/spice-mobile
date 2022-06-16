@@ -4,6 +4,9 @@ import com.medtroniclabs.spice.data.ui.BPModel
 
 object DefinedParams {
 
+    const val PositiveValue: Boolean = true
+    const val NegativeValue:Boolean = false
+
     // visibility related values
     const val VISIBLE = "visible"
     const val INVISIBLE = "invisible"

@@ -914,12 +914,22 @@ class FormGenerator(
                                             }
                                         }
                                     } else if (contentLength != null) {
-                                        val actualValueString = actualValue.toString()
-                                        if (contentLength == actualValueString.length) {
-                                            hideValidationField(serverViewModel)
+                                        if (actualValue is Number) {
+                                            val actualValueString = df.format(actualValue)
+                                            if (contentLength == actualValueString.length) {
+                                                hideValidationField(serverViewModel)
+                                            } else {
+                                                isValid = false
+                                                requestFocusView(serverViewModel)
+                                            }
                                         } else {
-                                            isValid = false
-                                            requestFocusView(serverViewModel)
+                                            val actualValueString = actualValue.toString()
+                                            if (contentLength == actualValueString.length) {
+                                                hideValidationField(serverViewModel)
+                                            } else {
+                                                isValid = false
+                                                requestFocusView(serverViewModel)
+                                            }
                                         }
                                     } else {
                                         hideValidationField(serverViewModel)
@@ -2311,6 +2321,13 @@ class FormGenerator(
                             radioBtn as RadioButton
                             if (value is String) {
                                 if (radioBtn.text.toString().equals(value, ignoreCase = true)) {
+                                    radioBtn.isChecked = true
+                                    return@forEach
+                                }
+                            } else if (value is Boolean) {
+                                if (radioBtn.text.toString()
+                                        .equals(DefinedParams.Yes, ignoreCase = true) && value
+                                ) {
                                     radioBtn.isChecked = true
                                     return@forEach
                                 }

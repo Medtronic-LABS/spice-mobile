@@ -197,9 +197,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
         var isReferred = false
         if (map.containsKey(DefinedParams.ReferAssessment)) {
-            val referralString = map[DefinedParams.ReferAssessment] as String
+            val referralString = map[DefinedParams.ReferAssessment] as Boolean
             referralString.let {
-                isReferred = it.equals(DefinedParams.Yes, ignoreCase = true)
+                isReferred = it
             }
         }
         SecuredPreference.getDeviceID()?.let {
@@ -402,9 +402,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 formGenerator.getRbsBloodGlucose()
             )
         ) {
-            map[DefinedParams.ReferAssessment] = DefinedParams.Yes
+            map[DefinedParams.ReferAssessment] = DefinedParams.PositiveValue
         } else {
-            map[DefinedParams.ReferAssessment] = DefinedParams.No
+            map[DefinedParams.ReferAssessment] = DefinedParams.NegativeValue
         }
     }
 }

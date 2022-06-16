@@ -156,9 +156,10 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    resourceState?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(message, false, {})
-                    }
+                    (activity as BaseActivity).showErrorDialogue(
+                        getString(R.string.error),
+                        false,
+                        {})
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -194,7 +195,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
                 }
                 it.last_menstrual_period_date?.let { last_menstrual_period_date ->
-                    lastMenstrualDate = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ).parse(last_menstrual_period_date)
+                    lastMenstrualDate =
+                        DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                            .parse(last_menstrual_period_date)
                     etLastMensturalDate.text = DateUtils.parseTextInUserTimeZone(
                         last_menstrual_period_date,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -202,7 +205,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     )
                 }
                 it.estimated_delivery_date?.let { estimated_delivery_date ->
-                    estimatedDeliveryDate = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ).parse(estimated_delivery_date)
+                    estimatedDeliveryDate =
+                        DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                            .parse(estimated_delivery_date)
                     etEstimatedDelivery.text = DateUtils.parseTextInUserTimeZone(
                         estimated_delivery_date,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -234,7 +239,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     }
                 }
                 it.is_on_treatment?.let { is_on_treatment ->
-                    val isUnderTreatment = is_on_treatment.equals("true", true)
+                    val isUnderTreatment = is_on_treatment
                     rbYes.isChecked = isUnderTreatment
                     rbNo.isChecked = !isUnderTreatment
                 }
@@ -312,12 +317,12 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             when (buttonID) {
                 R.id.rbNo -> {
                     binding.etTimeOfDiagnosis.text = ""
-                    resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.No
+                    resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.NegativeValue
                     showDiagnosisDetails(false)
                 }
                 R.id.rbYes -> {
                     binding.etTimeOfDiagnosis.text = ""
-                    resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.Yes
+                    resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.PositiveValue
                     showDiagnosisDetails(true)
                 }
             }
@@ -349,10 +354,11 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     }
 
     private fun calculateGestationalAge() {
-        CommonUtils.calculateGestationalAge(lastMenstrualDate, estimatedDeliveryDate)?.let { weeks ->
-            binding.tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $weeks")
-            gestationalAge = weeks
-        } ?: kotlin.run {
+        CommonUtils.calculateGestationalAge(lastMenstrualDate, estimatedDeliveryDate)
+            ?.let { weeks ->
+                binding.tvGestationalAge.text = getString(R.string.gestational_age_weeks, " $weeks")
+                gestationalAge = weeks
+            } ?: kotlin.run {
             gestationalAge = "-"
             binding.tvGestationalAge.text = getString(R.string.gestational_age)
         }
@@ -489,7 +495,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 list.add(getString(R.string.gestational_diabetes))
             }
         }
-        return  list
+        return list
     }
 
     private fun showLoading() {

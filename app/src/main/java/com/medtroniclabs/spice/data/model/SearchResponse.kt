@@ -18,7 +18,7 @@ data class SearchResponse(
     val height: Double? = null,
     val weight: Double? = null,
     val landmark: String? = null,
-    val is_regular_smoker: String? = null,
+    val is_regular_smoker: Boolean? = null,
     val message: String? = null,
     val _id: String? = null,
     val assessment_required: Boolean? = true,

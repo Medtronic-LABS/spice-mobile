@@ -22,7 +22,7 @@ object MedicalReviewConstant {
 
     const val FBS = "FBS"
     const val RBS = "RBS"
-    const val FBS_RBS = "FBS&RBS"
+    const val RBS_FBS = "RBS & FBS"
 
     const val fbs_code = 1
     const val rbs_code = 2

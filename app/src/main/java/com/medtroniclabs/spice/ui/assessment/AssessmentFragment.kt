@@ -758,9 +758,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         var date: String? = null
         screeningDetailsModel.age?.let { age ->
             date = df.format(age)
-            val ageMap = HashMap<String, Any>()
-            ageMap[DefinedParams.Age] = age
-            viewModel.bioDataMap!![DefinedParams.DOB_Details] = ageMap
+            viewModel.bioDataMap!![DefinedParams.Age] = age
         }
         screeningDetailsModel.is_regular_smoker?.let {
             viewModel.bioDataMap!![DefinedParams.is_regular_smoker] = it
