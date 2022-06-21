@@ -178,6 +178,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
      * attach listener to view
      */
     private fun setListeners() {
+        binding.ivLifestyle.setOnClickListener(this)
         binding.ivPrescription.setOnClickListener(this)
         binding.ivInvestigation.setOnClickListener(this)
         binding.ivTreatmentPlan.setOnClickListener(this)
@@ -213,6 +214,17 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
                     showErrorDialogue(UIConstants.noInternetMessage, false, {})
+            }
+            binding.ivLifestyle.id -> {
+                startActivity(
+                    Intent(
+                        this,
+                        LifestyleBaseActivity::class.java
+                    ).apply {
+                        putExtra(IntentConstants.IntentPatientID, viewModel.patientTrackId)
+                        putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
+                    }
+                )
             }
 
             R.id.btnNext -> {

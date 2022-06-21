@@ -1,0 +1,211 @@
+package com.medtroniclabs.spice.ui.medicalreview.adapter
+
+import android.animation.ObjectAnimator
+import android.content.Context
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.data.model.LifeStyleManagement
+import com.medtroniclabs.spice.databinding.LifestyleManagementAdapterBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
+import com.medtroniclabs.spice.ui.medicalreview.LifeStyleInterface
+
+class LifeStyleManagementAdapter(
+    private val anInterface: LifeStyleInterface
+) :
+    RecyclerView.Adapter<LifeStyleManagementAdapter.ViewHolder>() {
+
+    private var adapterList = ArrayList<LifeStyleManagement>()
+    private var selectedItem: String = ""
+
+    inner class ViewHolder(val binding: LifestyleManagementAdapterBinding) :
+        RecyclerView.ViewHolder(binding.root), View.OnClickListener {
+        val context: Context = binding.root.context
+
+        fun bind(position: Int, item: LifeStyleManagement) {
+
+            binding.headerDivider.visibility =
+                if (position == adapterList.size - 1) View.GONE else View.VISIBLE
+            binding.tvRefferedFor.text = item.referred_for ?: "-"
+            binding.tvRefDate.text = "-"
+            binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
+            binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessed_date))
+
+            item.referred_date?.let {
+                binding.tvRefDate.text = DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            }
+
+            item.assessed_date?.let {
+                binding.tvAssessedDate.text = DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            }
+            binding.tvRefBy.text = "-"
+
+            var text = ""
+            if (item.referred_by != null && item.referred_by is Map<*, *>) {
+                (item.referred_by as Map<*, *>).let { map ->
+                    if (map.containsKey(DefinedParams.First_Name))
+                        text = map[DefinedParams.First_Name] as String
+                    if (map.containsKey(DefinedParams.Last_Name))
+                        text = "$text ${map[DefinedParams.Last_Name] as String}"
+                }
+            } else {
+                text = item.referred_by as String? ?: ""
+            }
+            binding.tvRefBy.text = text
+
+            binding.tvRefBy.setTextColor(getTextColor(context, item.referred_by))
+
+            binding.tvAssessedBy.text = context.getString(R.string.not_available)
+            item.assessed_by?.let { map ->
+                var text = ""
+                if (map.containsKey(DefinedParams.First_Name))
+                    text = map[DefinedParams.First_Name] as String
+                if (map.containsKey(DefinedParams.Last_Name))
+                    text = "$text ${map[DefinedParams.Last_Name] as String}"
+
+                binding.tvAssessedBy.text = text
+            }
+            binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessed_by))
+
+            binding.ivDelete.visibility = View.GONE
+            binding.ivDropDown.visibility = View.VISIBLE
+            binding.ivEdit.visibility = View.VISIBLE
+            binding.ivRemove.visibility = View.VISIBLE
+            binding.ivEdit.setOnClickListener(this)
+            binding.ivDropDown.setOnClickListener(this)
+            binding.tvRefferedFor.setOnClickListener(this)
+            binding.ivRemove.setOnClickListener(this)
+
+            binding.etComment.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+                override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                    item.result_comments = if (text.isNullOrEmpty()) "" else text.toString()
+                }
+
+                override fun afterTextChanged(p0: Editable?) {}
+            })
+
+            binding.ivDropDown.rotation = 0f
+
+            if (item._id == selectedItem) {
+                binding.resultsLayout.visibility = View.VISIBLE
+                rotateArrow180f(binding.ivDropDown)
+                selectedItem = ""
+            } else {
+                binding.resultsLayout.visibility = View.GONE
+            }
+        }
+
+        override fun onClick(mView: View?) {
+            when (mView?.id) {
+                binding.ivRemove.id -> {
+                    if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
+                        context.showAlertDialog(
+                            context.getString(R.string.lab_test_delete_confirmation),
+                            true,
+                            positiveMessage = context.getString(
+                                R.string.yes
+                            )
+                        ) {
+                            if (it) {
+                                if (layoutPosition < adapterList.size) {
+                                    adapterList[layoutPosition].let {
+                                        adapterList.removeAt(layoutPosition)
+                                        notifyItemRemoved(layoutPosition)
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        context.showErrorDialogue(
+                            UIConstants.noInternetMessage,
+                            false,
+                            {})
+                    }
+                }
+
+                binding.ivEdit.id -> {
+                    if (layoutPosition < adapterList.size) {
+                        adapterList[layoutPosition].let {
+                        }
+                    }
+                }
+
+                binding.tvRefferedFor.id -> {
+                    if (binding.ivDropDown.visibility == View.VISIBLE)
+                        binding.ivDropDown.performClick()
+                }
+
+                binding.ivDropDown.id -> {
+                    if (binding.resultsLayout.visibility == View.GONE) {
+                        if (layoutPosition < adapterList.size) {
+                            selectedItem = adapterList[layoutPosition]._id ?: ""
+                            adapterList[layoutPosition].let {
+                            }
+                        }
+                    } else {
+                        rotateArrow0f(binding.ivDropDown)
+                        binding.resultsLayout.visibility = View.GONE
+                    }
+                }
+            }
+        }
+    }
+
+    private fun rotateArrow180f(view: View) {
+        val ivArrow = ObjectAnimator.ofFloat(view, "rotation", 0f, 180f)
+        ivArrow.start()
+    }
+
+    private fun rotateArrow0f(view: View) {
+        val ivArrow = ObjectAnimator.ofFloat(view, "rotation", 180f, 0f)
+        ivArrow.start()
+    }
+
+    private fun getTextColor(context: Context, enteredBy: Any?): Int {
+        return if (enteredBy == null) context.getColor(R.color.disabled_text_color) else context.getColor(
+            R.color.navy_blue
+        )
+    }
+
+    fun getData() = adapterList
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        return ViewHolder(
+            LifestyleManagementAdapterBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
+        )
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        adapterList.let {
+            holder.bind(position, it[position])
+        }
+    }
+
+    override fun getItemCount(): Int = adapterList.size
+
+    fun submitData(list: ArrayList<LifeStyleManagement>) {
+        adapterList = ArrayList(list)
+        notifyItemRangeChanged(0, adapterList.size)
+    }
+}

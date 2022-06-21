@@ -27,7 +27,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="@bool/clearText">
-
+        <activity
+            android:name=".ui.medicalreview.LifestyleBaseActivity"
+            android:exported="false" />
         <activity
             android:name="com.medtroniclabs.spice.ui.AdvancedSearchActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"

@@ -102,6 +102,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             viewModel.getPatientDetails(false)
             binding.refreshLayout.isRefreshing = false
         }
+        binding.ivLifestyle.setOnClickListener(this)
         binding.btnMedicalReview.setOnClickListener(this)
         binding.ivInvestigation.setOnClickListener(this)
         binding.ivPrescription.setOnClickListener(this)
@@ -153,6 +154,18 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
                     showErrorDialogue(UIConstants.noInternetMessage, false, {})
+            }
+
+            binding.ivLifestyle.id -> {
+                startActivity(
+                    Intent(
+                        this,
+                        LifestyleBaseActivity::class.java
+                    ).apply {
+                        putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
+                        putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
+                    }
+                )
             }
         }
     }

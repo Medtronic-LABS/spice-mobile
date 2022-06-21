@@ -171,6 +171,9 @@ interface MetaDataDAO {
     @Query("SELECT * FROM lifestyle ORDER BY display_order ASC")
     suspend fun getLifeStyle(): List<LifestyleEntity>
 
+    @Query("SELECT * FROM lifestyle ORDER BY display_order ASC")
+    suspend fun getLifeStyleList(): List<LifestyleEntity>
+
     @Query("SELECT * FROM current_medication ORDER BY display_order ASC")
     suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity>
 

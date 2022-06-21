@@ -8,6 +8,7 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.data.model.PatientLifeStyle
 import com.medtroniclabs.spice.data.model.PatientLifeStyleRequest
+import com.medtroniclabs.spice.db.tables.LifestyleEntity
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +20,10 @@ import javax.inject.Inject
 class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
     ViewModel() {
 
+    var patientTrackId: String = ""
+    var patientVisitId: String = ""
     val patientLifeStyleResponse = MutableLiveData<Resource<ArrayList<PatientLifeStyle>>>()
+    val lifestyleList = MutableLiveData<List<LifestyleEntity>>()
 
     fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -33,6 +37,13 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
             } catch (e: Exception) {
                 patientLifeStyleResponse.postError()
             }
+        }
+    }
+
+    fun getLifeStyleList()
+    {
+        viewModelScope.launch(Dispatchers.IO) {
+            lifestyleList.postValue(medicalReviewRepo.getLifestyleList())
         }
     }
 }

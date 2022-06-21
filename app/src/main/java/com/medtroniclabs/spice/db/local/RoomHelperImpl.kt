@@ -351,4 +351,8 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deleteTreatmentPlan()
     }
 
+    override suspend fun getLifestyleList(): List<LifestyleEntity> {
+        return metaDataDAO.getLifeStyleList()
+    }
+
 }

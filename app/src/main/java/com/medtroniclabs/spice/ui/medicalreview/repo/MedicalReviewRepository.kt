@@ -153,4 +153,6 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getScreeningDetails(request: ScreeningDetail) =
         apiHelper.getScreeningDetails(request)
+
+    suspend fun getLifestyleList() = roomHelper.getLifestyleList()
 }

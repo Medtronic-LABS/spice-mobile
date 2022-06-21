@@ -101,4 +101,5 @@ interface RoomHelper {
     suspend fun saveTreatmentPlan(model: TreatmentPlanEntity)
     suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity>
     suspend fun deleteTreatmentPlan()
+    suspend fun getLifestyleList() : List<LifestyleEntity>
 }
