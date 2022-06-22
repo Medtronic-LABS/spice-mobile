@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui.screening
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
 import android.view.View
@@ -115,10 +116,13 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                 view: WebView?,
                 request: WebResourceRequest?
             ): Boolean {
-                return super.shouldOverrideUrlLoading(
-                    view,
-                    request
-                )
+
+                request?.url?.let { emailUri ->
+                    if(emailUri.toString().startsWith("mailto"))
+                        startActivity(Intent(Intent.ACTION_VIEW, emailUri))
+                }
+
+                return true
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
