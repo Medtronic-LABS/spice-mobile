@@ -2345,6 +2345,13 @@ class FormGenerator(
         }
 
         screeningDetails?.let {
+            if(it.containsKey(DefinedParams.DateOfBirth))
+            {
+                getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
+                    view as AppCompatTextView
+                    view.text = DateUtils.convertDateTimeToDate(it[DefinedParams.DateOfBirth] as String?, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
+                }
+            }
             if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
                 val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]
                 if (bpLogDetail is ArrayList<*>) {
@@ -2418,6 +2425,19 @@ class FormGenerator(
                                             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                                             DateUtils.DATE_FORMAT_ddMMyyHHmmss
                                         )
+                                    }
+                                }
+                            }
+                            if (map.containsKey(DefinedParams.Hemoglobin)) {
+                                map[DefinedParams.Hemoglobin]?.let { value ->
+                                    getViewByTag(DefinedParams.Hemoglobin)?.let {view ->
+                                        if (view is AppCompatEditText) {
+                                            if (value is String) {
+                                                view.setText(value)
+                                            } else if (value is Number) {
+                                                view.setText(df.format(value))
+                                            }
+                                        }
                                     }
                                 }
                             }
