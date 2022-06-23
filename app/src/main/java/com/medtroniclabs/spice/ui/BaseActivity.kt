@@ -23,6 +23,7 @@ import com.google.android.gms.safetynet.SafetyNet
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.custom.CommentsAlertDialog
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityBaseBinding
@@ -239,6 +240,26 @@ open class BaseActivity : AppCompatActivity() {
             }
         }
         builder.show()
+    }
+
+    fun showAlertDialogWithComments(
+        title: String? = null,
+        message: String,
+        positiveButtonName: String = getString(R.string.ok),
+        isNegativeButtonNeed: Boolean = false,
+        negativeButtonName: String = getString(R.string.cancel),
+        callback: ((isPositiveResult: Boolean, reason: String?) -> Unit)
+    ) {
+        val dialog = CommentsAlertDialog.newInstance(
+            this,
+            title,
+            message,
+            isNegativeButtonNeed,
+            positiveButtonName,
+            negativeButtonName,
+            callback
+        )
+        dialog.show(supportFragmentManager, CommentsAlertDialog.TAG)
     }
 
 

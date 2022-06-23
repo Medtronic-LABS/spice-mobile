@@ -608,12 +608,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
 
         medicationBinding.ivDeleteMedication.setOnClickListener {
-            showAlertDialog(
-                getString(R.string.prescription_delete_confirmation),
-                true,
-                getString(R.string.yes)
-            ) {
-                if (it) {
+            showAlertDialogWithComments(
+                getString(R.string.alert), message = getString(R.string.prescription_delete_confirmation),
+                getString(R.string.ok),
+                true) { isPositiveResult, comment ->
+                if (isPositiveResult) {
                     model._id?.let {
                         prescriptionViewModel.removePrescription(it)
                     }
