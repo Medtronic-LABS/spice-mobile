@@ -57,7 +57,7 @@ object CommonUtils {
             }
 
             bmiValue = (((weight / height) / height) * 10000)
-            val formattedValue = String.format("%.2f", bmiValue).toDouble()
+            val formattedValue = String.format(Locale.US, "%.2f", bmiValue).toDouble()
             map[DefinedParams.BMI] = formattedValue
         }
     }
