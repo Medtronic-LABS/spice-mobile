@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.capitalizeFirstChar
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.databinding.LabTestResultItemBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
@@ -67,8 +68,8 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         else
             holder.binding.etValue.setText("")
 
-        if (data.containsKey(DefinedParams.Is_Valid)) {
-            val isValid = data[DefinedParams.Is_Valid]
+        if (data.containsKey(DefinedParams.Is_Result_Value_Valid)) {
+            val isValid = data[DefinedParams.Is_Result_Value_Valid]
             if (isValid is Boolean && isValid) {
                 holder.binding.tvError.visibility = View.GONE
             } else {
@@ -78,6 +79,17 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             }
         } else {
             holder.binding.tvError.visibility = View.GONE
+        }
+
+        if (data.containsKey(DefinedParams.Is_Unit_Valid)) {
+            val isValid = data[DefinedParams.Is_Unit_Valid]
+            if (isValid is Boolean && isValid) {
+                holder.binding.tvUnitError.visibility = View.GONE
+            } else {
+                holder.binding.tvUnitError.visibility = View.VISIBLE
+            }
+        } else {
+            holder.binding.tvUnitError.visibility = View.GONE
         }
 
         if (data.containsKey(DefinedParams.Unit)) {
@@ -95,13 +107,13 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             if (editable.isNullOrEmpty()) {
                 if (data.containsKey(DefinedParams.Result_Value)) {
                     data.remove(DefinedParams.Result_Value)
-                    data[DefinedParams.Is_Valid] = false
+                    data[DefinedParams.Is_Result_Value_Valid] = false
                     // holder.binding.tvError.visibility = View.VISIBLE
                 }
             } else {
                 data[DefinedParams.Result_Value] = editable.toString()
                 //holder.binding.tvError.visibility = View.GONE
-                data[DefinedParams.Is_Valid] = true
+                data[DefinedParams.Is_Result_Value_Valid] = true
             }
         }
 
@@ -111,11 +123,14 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                 selectedItem?.let {
                     val selectedId = it[DefinedParams.ID]
                     if ((selectedId is String && selectedId == "-1")) {
-                        if (data.containsKey(DefinedParams.Unit))
+                        if (data.containsKey(DefinedParams.Unit)) {
+                            data[DefinedParams.Is_Unit_Valid] = false
                             data.remove(DefinedParams.NAME)
+                        }
                     } else {
                         data[DefinedParams.Unit] =
                             it[DefinedParams.NAME] as Any
+                        data[DefinedParams.Is_Unit_Valid] = true
                     }
                 }
             }
@@ -133,16 +148,31 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     fun validateInputs(): Boolean {
         var isValid = true
         resultsList.forEachIndexed { index, hashMap ->
-            if (hashMap.containsKey(DefinedParams.Result_Value) && hashMap.containsKey(DefinedParams.Unit)) {
-                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrEmpty()
-                    || (hashMap[DefinedParams.Unit] as String?).isNullOrEmpty()
-                ) {
-                    hashMap[DefinedParams.Is_Valid] = false
+            if (hashMap.containsKey(DefinedParams.Result_Value)) {
+                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrEmpty()) {
+                    hashMap[DefinedParams.Is_Result_Value_Valid] = false
                     isValid = false
-                } else
-                    hashMap[DefinedParams.Is_Valid] = true
+                } else {
+                    hashMap[DefinedParams.Is_Result_Value_Valid] = true
+                }
             } else {
-                hashMap[DefinedParams.Is_Valid] = false
+                hashMap[DefinedParams.Is_Result_Value_Valid] = false
+                isValid = false
+            }
+
+            if (hashMap.containsKey(DefinedParams.Unit)) {
+                if ((hashMap[DefinedParams.Unit] as String?).isNullOrEmpty()) {
+                    hashMap[DefinedParams.Is_Unit_Valid] = false
+                    isValid = false
+                } else {
+                    if ((hashMap[DefinedParams.Unit] as String) == MedicalReviewConstant.DefaultIDLabel) {
+                        hashMap[DefinedParams.Is_Unit_Valid] = false
+                        isValid = false
+                    } else
+                        hashMap[DefinedParams.Is_Unit_Valid] = true
+                }
+            } else {
+                hashMap[DefinedParams.Is_Unit_Valid] = false
                 isValid = false
             }
         }

@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LabTestModel
@@ -108,6 +109,10 @@ class AddLabTestResultDialog(
 
     private fun getUnitsMap(): ArrayList<HashMap<String, Any>> {
         val unitList = ArrayList<HashMap<String, Any>>()
+        val hashMap = HashMap<String, Any>()
+        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
+        hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
+        unitList.add(hashMap)
         viewModel.labTestUnitList.forEach { entity ->
             val hashMap = HashMap<String, Any>()
             hashMap[DefinedParams.ID] = entity._id

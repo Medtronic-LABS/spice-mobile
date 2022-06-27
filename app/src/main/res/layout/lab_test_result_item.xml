@@ -74,11 +74,20 @@
     <androidx.appcompat.widget.AppCompatSpinner
         android:id="@+id/etUnit"
         style="@style/Form_Spinner_Style"
-        android:layout_width="@dimen/_150sdp"
+        android:layout_width="@dimen/_180sdp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="@id/etValue"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvUnitLbl"
         app:layout_constraintTop_toTopOf="@id/etValue" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvUnitError"
+        style="@style/TextStyle_Error_16"
+        android:layout_width="@dimen/_0dp"
+        android:text="@string/please_select_unit"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="@id/etUnit"
+        app:layout_constraintTop_toBottomOf="@id/etUnit"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

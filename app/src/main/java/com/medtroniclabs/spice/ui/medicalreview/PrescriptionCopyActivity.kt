@@ -19,6 +19,7 @@ import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.MedicationSearchReqModel
 import com.medtroniclabs.spice.data.model.PatientPrescriptionModel
@@ -449,6 +450,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(
             hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.DefaultIDLabel,
+                DefinedParams.ID to MedicalReviewConstant.DefaultID,
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
                 DefinedParams.NAME to DefinedParams.Tablet,
                 DefinedParams.ID to DefinedParams.Tablet,
             )
@@ -876,6 +883,15 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     } ?: kotlin.run {
                         isValid = false
                         invalidList.add(getString(R.string.unit))
+                    }
+                    it.dosage_form_name_entered?.let {
+                        if (it.isEmpty() || it == MedicalReviewConstant.DefaultID) {
+                            isValid = false
+                            invalidList.add(getString(R.string.form))
+                        }
+                    } ?: kotlin.run {
+                        isValid = false
+                        invalidList.add(getString(R.string.form))
                     }
                     it.dosage_frequency_name_entered?.let {
                         if (it.isEmpty() || it == getString(R.string.please_select)) {

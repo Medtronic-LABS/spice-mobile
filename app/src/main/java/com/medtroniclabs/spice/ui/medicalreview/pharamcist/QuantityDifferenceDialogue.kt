@@ -130,21 +130,28 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                 dialog?.dismiss()
             }
             R.id.btnDone -> {
-                dialog?.dismiss()
                 val filterList =
                     viewModel.patientRefillMedicationList.value?.data?.filter { it.prescription_filled_days != null && it.prescription_filled_days != 0 }
                 if (filterList != null && filterList.isNotEmpty()) {
-                    viewModel.patient_visit_id?.let { patient_visit_id ->
-                        viewModel.patient_track_id?.let { patientId ->
-                            SecuredPreference.getSelectedSiteEntity()?.let {
-                                viewModel.fillPrescriptionUpdate(
-                                    patientId,
-                                    it.tenantId,
-                                    patient_visit_id,
-                                    viewModel.getFillPrescriptionList()
-                                )
+                    val listWithoutReason = filterList.filter {
+                        it.reason != null && it.reason.equals(MedicalReviewConstant.DefaultIDLabel)
+                    }
+                    if (listWithoutReason.isEmpty()) {
+                        dialog?.dismiss()
+                        viewModel.patient_visit_id?.let { patient_visit_id ->
+                            viewModel.patient_track_id?.let { patientId ->
+                                SecuredPreference.getSelectedSiteEntity()?.let {
+                                    viewModel.fillPrescriptionUpdate(
+                                        patientId,
+                                        it.tenantId,
+                                        patient_visit_id,
+                                        viewModel.getFillPrescriptionList()
+                                    )
+                                }
                             }
                         }
+                    } else {
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.reason_error),false,{})
                     }
                 } else {
                     (activity as BaseActivity).showErrorDialogue(getString(R.string.fill_prescription),false,{})
@@ -158,6 +165,12 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
 
     private fun getDropDownList(): ArrayList<Map<String, Any>> {
         val dropDownList = ArrayList<Map<String, Any>>()
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to MedicalReviewConstant.DefaultIDLabel,
+                DefinedParams.ID to MedicalReviewConstant.DefaultID
+            )
+        )
         viewModel.shortageReasonList.value?.data?.forEach {
             dropDownList.add(
                 hashMapOf<String, Any>(

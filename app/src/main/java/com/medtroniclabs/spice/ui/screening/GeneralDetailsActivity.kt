@@ -10,6 +10,7 @@ import com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityGeneralDetailsBinding
@@ -105,6 +106,12 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     val list = ArrayList<Map<String, Any>>()
+                    list.add(
+                        hashMapOf<String, Any>(
+                            DefinedParams.NAME to MedicalReviewConstant.DefaultIDLabel,
+                            DefinedParams.ID to MedicalReviewConstant.DefaultID
+                        )
+                    )
                     resourceState.data?.forEach { site ->
                         StringConverter.convertSiteModelToMap(site)?.let {
                             list.add(it)
@@ -133,15 +140,21 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                binding.btnNext.isEnabled = false
-                if (binding.etOthers.visibility == View.VISIBLE) {
-                    binding.etOthers.text?.let {
-                        if (it.isNotEmpty()) {
-                            viewModel.siteDetail.category_display_type = it.toString()
+                viewModel.siteDetail.let {
+                    if (it.site_id != "-1") {
+                        binding.btnNext.isEnabled = false
+                        if (binding.etOthers.visibility == View.VISIBLE) {
+                            binding.etOthers.text?.let {
+                                if (it.isNotEmpty()) {
+                                    viewModel.siteDetail.category_display_type = it.toString()
+                                }
+                            }
                         }
+                        viewModel.saveChosenSiteDetails()
+                    } else {
+                        showErrorDialogue(getString(R.string.facility_error),false,{})
                     }
                 }
-                viewModel.saveChosenSiteDetails()
             }
         }
     }

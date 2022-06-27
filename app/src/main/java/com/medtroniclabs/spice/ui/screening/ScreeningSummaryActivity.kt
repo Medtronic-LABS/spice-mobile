@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.common.StringConverter.getPHQ4ReadableName
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -168,6 +169,12 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     val list = ArrayList<Map<String, Any>>()
+                    list.add(
+                        hashMapOf<String, Any>(
+                            DefinedParams.NAME to MedicalReviewConstant.DefaultIDLabel,
+                            DefinedParams.ID to MedicalReviewConstant.DefaultID
+                        )
+                    )
                     resourceState.data?.forEach { site ->
                         StringConverter.convertSiteModelToMap(site)?.let {
                             list.add(it)
@@ -335,9 +342,15 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnNext -> {
-                if (isSiteChanged)
-                    updatePatientScreening()
-                else
+                if (isSiteChanged) {
+                    viewModel.siteDetail?.let {
+                        if (it.site_id != "-1") {
+                            updatePatientScreening()
+                        } else {
+                            showErrorDialogue(getString(R.string.facility_error),false,{})
+                        }
+                    }
+                } else
                     viewModel.screeningLiveDate.setSuccess(data = true)
             }
         }

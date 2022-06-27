@@ -256,7 +256,6 @@ object DefinedParams {
     const val Patient_LabTest_Id = "patient_labtest_id"
     const val Tested_On = "tested_on"
     const val Comment = "comment"
-    const val Is_Valid = "Is_Valid"
     const val Patient_Labtest_Results = "patient_labtest_results"
     const val LABTEST = "LABTEST"
     const val role_name = "role_name"
@@ -284,5 +283,8 @@ object DefinedParams {
     const val _ID= "_id"
     const val assessment_required = "assessment_required"
     const val is_confirm_diagnosis = "is_confirm_diagnosis"
+
+    const val Is_Result_Value_Valid = "Is_Result_Value_Valid"
+    const val Is_Unit_Valid = "Is_Unit_Valid"
 
 }
