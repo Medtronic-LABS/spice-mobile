@@ -41,7 +41,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
                 showOnBackPressedAlert()
             },
             callback = {
-                onBackPressed()
+                showOnBackPressedAlert()
             })
         if (savedInstanceState == null) {
             supportFragmentManager.commit {

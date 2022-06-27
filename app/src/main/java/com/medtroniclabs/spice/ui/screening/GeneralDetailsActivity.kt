@@ -33,7 +33,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
         setMainContentView(binding.root,
             true, getString(R.string.screening),
-            isBackVisible = false,
+            isBackVisible = true,
             isHomeVisible = true,
             callbackHome = { handleHomeClick() })
         init()
@@ -76,7 +76,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     }
 
     private fun attachObserver() {
-        viewModel.siteDetailSaved.observe(this, { resourceState ->
+        viewModel.siteDetailSaved.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -95,9 +95,9 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                     binding.btnNext.isEnabled = true
                 }
             }
-        })
+        }
 
-        viewModel.accountSiteListLiveData.observe(this, { resourceState ->
+        viewModel.accountSiteListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -127,7 +127,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                     hideLoading()
                 }
             }
-        })
+        }
     }
 
     override fun onClick(view: View?) {
@@ -151,8 +151,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
      * */
     private fun validateToEnableNext(): Boolean {
         val categorySelected = binding.rgCategoryRow.checkedRadioButtonId != -1
-        var typeSelected = binding.rgType.checkedRadioButtonId != -1
-
+        val typeSelected = binding.rgType.checkedRadioButtonId != -1
         return categorySelected && typeSelected
     }
 

@@ -27,9 +27,11 @@ object CommonUtils {
         rbs: Double
     ): Boolean {
         var status = false
-        if (systolicAverage ?: 0 > DefinedParams.UpperLimitSystolic || diastolicAverage ?: 0 > DefinedParams.UpperLimitDiastolic) {
+        if ((systolicAverage ?: 0) > DefinedParams.UpperLimitSystolic || (diastolicAverage
+                ?: 0) > DefinedParams.UpperLimitDiastolic
+        ) {
             status = true
-        } else if (phQ4Score ?: 0 > 4) {
+        } else if ((phQ4Score ?: 0) > 4) {
             status = true
         } else if (fbs > DefinedParams.FBSMaximumValue || rbs >= DefinedParams.RBSMaximumValue) {
             status = true

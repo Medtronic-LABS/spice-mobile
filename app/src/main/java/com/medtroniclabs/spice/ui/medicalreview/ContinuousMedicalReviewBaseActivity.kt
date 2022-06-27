@@ -162,8 +162,4 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         viewModel.getPatientDetails(false)
         medicalReviewBaseViewModel.getBadgeCount()
     }
-
-    override fun onBackPressed() {
-        startAsNewActivity(Intent(this,LandingActivity::class.java))
-    }
 }

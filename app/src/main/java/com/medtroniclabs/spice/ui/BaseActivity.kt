@@ -130,7 +130,11 @@ open class BaseActivity : AppCompatActivity() {
                 onBackPressed()
         }
         binding.ivHome.setOnClickListener {
-            callbackHome?.invoke()
+            if (callbackHome == null) {
+                redirectToHome()
+            } else {
+                callbackHome.invoke()
+            }
         }
     }
 
@@ -523,5 +527,9 @@ open class BaseActivity : AppCompatActivity() {
             }
         }
         return super.dispatchTouchEvent(event)
+    }
+
+    private fun redirectToHome() {
+        startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 }

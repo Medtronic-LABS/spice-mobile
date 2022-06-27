@@ -49,9 +49,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         binding = ActivityAdvancedSearchBinding.inflate(layoutInflater)
         setMainContentView(
             binding.root,
-            title = "Search Patient",
+            title = getString(R.string.search_patient),
             isToolbarVisible = true,
-            isBackVisible = true
+            isBackVisible = true,
+            isHomeVisible = true
         )
         getIntentValues()
         initView()
@@ -200,6 +201,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 if (!patientListViewModel.isPatientsListFetched) {
                     patientListViewModel.isPatientsListFetched = true
                     patientsListAdapter.submitData(pagedData)
+                    patientsListAdapter.refresh()
                 }
             }
         }
@@ -276,7 +278,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 if (binding.clAdvancedSearch.visibility == View.GONE) {
                     binding.clAdvancedSearch.visibility = View.VISIBLE
                     rotateArrow180f()
-
                     clearIdSearch()
                 } else {
                     binding.clAdvancedSearch.visibility = View.GONE
@@ -288,7 +289,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 binding.llAdvancedSearch.visibility = View.VISIBLE
                 binding.clAdvancedSearch.visibility = View.GONE
                 rotateArrow0f()
-
                 clearAdvancedSearch()
             }
             binding.btnSearch -> {
@@ -299,7 +299,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     patientListViewModel.searchPatientId =
                         binding.etPatientSearch.text?.trim().toString()
                     searchPatient()
-
                     clearAdvancedSearch()
                 } else {
                     showErrorDialogue(UIConstants.noInternetMessage, false, {})
@@ -310,7 +309,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 if (connectivityManager.isNetworkAvailable()) {
                     saveInputs()
                     searchPatient()
-
                     clearIdSearch()
                 } else {
                     showErrorDialogue(UIConstants.noInternetMessage, false, {})
@@ -399,13 +397,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     override fun onResume() {
         super.onResume()
-
         clearIdSearch()
         clearAdvancedSearch()
-
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
         binding.tvPatientCount.visibility = View.GONE
-
         patientListViewModel.isMyPatients =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
         patientListViewModel.isFromEnrollment =

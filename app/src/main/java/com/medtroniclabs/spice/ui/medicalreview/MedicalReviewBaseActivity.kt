@@ -36,18 +36,24 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMedicalReviewBaseBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.initial_counter),isHomeVisible = true, callback = {
-            backNavigation()
-        }, callbackHome = {
-            backNavigation()
-        })
+        setMainContentView(
+            binding.root,
+            true,
+            getString(R.string.initial_counter),
+            isHomeVisible = true,
+            callback = {
+                backNavigation(true)
+            },
+            callbackHome = {
+                backNavigation(false)
+            })
         initView()
         setListeners()
         attachObserver()
     }
 
-    private fun backNavigation() {
-        showOnBackPressedAlert()
+    private fun backNavigation(isBack: Boolean) {
+        showOnBackPressedAlert(isBack)
     }
 
     private fun attachObserver() {
@@ -203,7 +209,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 )
             }
             R.id.ivTreatmentPlan -> {
-                if(connectivityManager.isNetworkAvailable())
+                if (connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
                     showErrorDialogue(UIConstants.noInternetMessage, false, {})
@@ -257,7 +263,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun showOnBackPressedAlert() {
+    private fun showOnBackPressedAlert(isBack: Boolean) {
         val summaryFragment = supportFragmentManager.findFragmentByTag(MedicalSummaryFragment.TAG)
         val firstReviewFragment =
             supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
@@ -272,17 +278,23 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 getString(R.string.exit_reason),
                 isNegativeButtonNeed = true
             ) {
-                if (it) {
+                if (isBack) {
+                    super.onBackPressed()
+                } else {
                     startAsNewActivity(Intent(this, LandingActivity::class.java))
                 }
             }
         } else {
-            startAsNewActivity(Intent(this, LandingActivity::class.java))
+            if (isBack) {
+                super.onBackPressed()
+            } else {
+                startAsNewActivity(Intent(this, LandingActivity::class.java))
+            }
         }
     }
 
     override fun onBackPressed() {
-        showOnBackPressedAlert()
+        showOnBackPressedAlert(true)
     }
 
     fun getScrollview(): NestedScrollView {
