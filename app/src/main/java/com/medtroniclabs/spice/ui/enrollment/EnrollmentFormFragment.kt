@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
-import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -227,10 +226,10 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         }
     }
 
-    override fun onBPInstructionClicked(informationList: ArrayList<String>) {
+    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
         GeneralInfoDialog.newInstance(
-            getString(R.string.bp_check_instructions_line_breaking),
-            getString(R.string.bp_measure),
+            title,
+            description,
             informationList
         ).show(childFragmentManager, GeneralInfoDialog.TAG)
     }

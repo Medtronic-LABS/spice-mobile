@@ -18,13 +18,15 @@ class GeneralInfoDialog : DialogFragment() {
 
         fun newInstance(
             title: String,
-            subTitle: String,
+            subTitle: String? = null,
             information: ArrayList<String>
         ): GeneralInfoDialog {
 
             val args = Bundle()
             args.putString(KEY_TITLE, title)
-            args.putString(KEY_SUB_TITLE, subTitle)
+            subTitle?.let {
+                args.putString(KEY_SUB_TITLE, subTitle)
+            }
             args.putStringArrayList(KEY_INFORMATION, information)
             val fragment = GeneralInfoDialog()
             fragment.arguments = args
@@ -53,7 +55,10 @@ class GeneralInfoDialog : DialogFragment() {
 
     private fun setupView() {
         binding.tvTitle.text = requireArguments().getString(KEY_TITLE)
-        binding.tvSubTitle.text = requireArguments().getString(KEY_SUB_TITLE)
+        requireArguments().getString(KEY_SUB_TITLE)?.let {
+            binding.tvSubTitle.visibility = View.VISIBLE
+            binding.tvSubTitle.text = it
+        }
         val information = requireArguments().getStringArrayList(KEY_INFORMATION)
         binding.rvDetails.layoutManager =
             LinearLayoutManager(view?.context, LinearLayoutManager.VERTICAL, false)

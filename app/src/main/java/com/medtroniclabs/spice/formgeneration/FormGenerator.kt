@@ -64,6 +64,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TY
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_SPINNER
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TAG
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TEXTLABEL
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_INSTRUCTION
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
@@ -149,6 +150,28 @@ class FormGenerator(
                 VIEW_TYPE_TIME -> createTimeView(serverViewModel)
                 VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
                 VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+                VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
+            }
+        }
+    }
+
+    private fun createInstructionView(serverViewModel: FormLayout) {
+        serverViewModel.apply {
+            if (!instructions.isNullOrEmpty()) {
+                val binding = InstructionLayoutBinding.inflate(LayoutInflater.from(context))
+                binding.root.tag = id + rootSuffix
+                binding.tvTitle.tag = id
+                binding.tvTitle.text = title
+                binding.imgRightArrow.setOnClickListener {
+                    instructions?.let {
+                        listener.onBPInstructionClicked(title, it)
+                    }
+                }
+                getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                    parentLayout.addView(binding.root)
+                }
+                setViewVisibility(visibility, binding.root)
+                setViewEnableDisable(isEnabled, binding.root)
             }
         }
     }
@@ -189,6 +212,7 @@ class FormGenerator(
                         VIEW_TYPE_TIME -> createTimeView(serverViewModel)
                         VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
                         VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+                        VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
                     }
                 }
             }
@@ -422,7 +446,7 @@ class FormGenerator(
             resultHashMap[id] = list
             binding.instructionsLayout.setOnClickListener {
                 instructions?.let {
-                    listener.onBPInstructionClicked(it)
+                    listener.onBPInstructionClicked(title, it, getString(R.string.bp_measure))
                 }
             }
             if (list.size > 2) {

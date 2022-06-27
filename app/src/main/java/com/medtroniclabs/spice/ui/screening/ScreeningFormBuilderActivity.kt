@@ -364,10 +364,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         super.onDestroy()
     }
 
-    override fun onBPInstructionClicked(informationList: ArrayList<String>) {
+    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
         GeneralInfoDialog.newInstance(
-            getString(R.string.bp_check_instructions_line_breaking),
-            getString(R.string.bp_measure),
+            title,
+            description,
             informationList
         ).show(supportFragmentManager, GeneralInfoDialog.TAG)
     }

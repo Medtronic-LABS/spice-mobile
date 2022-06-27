@@ -274,7 +274,7 @@ class MentalHealthAssessmentDialog(
     override fun fieldAction(id: String, value: Any) {
     }
 
-    override fun onBPInstructionClicked(informationList: ArrayList<String>) {
+    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
     }
 
     override fun onRenderingComplete() {
