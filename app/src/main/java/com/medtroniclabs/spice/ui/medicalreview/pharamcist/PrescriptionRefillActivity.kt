@@ -33,7 +33,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPrescriptionRefillBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true)
+        setMainContentView(binding.root, true, isHomeVisible = true)
         initView()
         attachObserver()
         viewModel.patient_track_id?.let { patient_tracker_id ->

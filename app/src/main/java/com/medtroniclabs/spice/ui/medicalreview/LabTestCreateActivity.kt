@@ -118,7 +118,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     resourceState.data?.let {
                         viewModel.getLabTestList()
                     }
-                    finish()
                 }
             }
         }

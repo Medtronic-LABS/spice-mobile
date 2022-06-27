@@ -173,7 +173,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
-            finish()
         } else if (details.isInitialReview) {
             if (patientListViewModel.origin == DefinedParams.MedicalReview) {
                 val intent = Intent(this, MedicalReviewBaseActivity::class.java)

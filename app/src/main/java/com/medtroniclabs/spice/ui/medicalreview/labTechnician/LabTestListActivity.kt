@@ -29,8 +29,7 @@ class LabTestListActivity: BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLabtestListBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true)
-
+        setMainContentView(binding.root, true, isHomeVisible = true, isBackVisible = true)
         initView()
         attachObserver()
     }
