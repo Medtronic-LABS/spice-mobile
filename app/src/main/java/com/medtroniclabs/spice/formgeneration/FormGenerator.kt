@@ -306,7 +306,7 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.etHour.tag = id + DefinedParams.Hour
+            binding.etHour.tag = id
             binding.etMinute.tag = binding.etMinute.id
             binding.amBtn.tag = binding.amBtn.id
             binding.pmBtn.tag = binding.pmBtn.id
@@ -672,7 +672,7 @@ class FormGenerator(
                         }
                         VIEW_TYPE_TIME -> {
                             if (!resultHashMap.containsKey(DefinedParams.glucose_log)) {
-                                if (isViewEnabled(id + DefinedParams.Hour)) {
+                                if (isViewEnabled(id)) {
                                     if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
                                         val map = resultHashMap[id] as HashMap<*, *>
                                         if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
