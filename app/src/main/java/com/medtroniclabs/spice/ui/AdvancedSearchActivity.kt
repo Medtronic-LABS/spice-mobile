@@ -197,12 +197,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun fetchPatientsList() {
+        patientsListAdapter.refresh()
         lifecycleScope.launch {
             patientListViewModel.patients.collectLatest { pagedData ->
                 if (!patientListViewModel.isPatientsListFetched) {
                     patientListViewModel.isPatientsListFetched = true
                     patientsListAdapter.submitData(pagedData)
-                    patientsListAdapter.refresh()
                 }
             }
         }

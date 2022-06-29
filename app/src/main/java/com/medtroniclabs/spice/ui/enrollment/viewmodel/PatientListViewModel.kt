@@ -71,7 +71,7 @@ class PatientListViewModel @Inject constructor(
             last_review_date,
             cvd_risk_score
         )
-    }).flow.cachedIn(viewModelScope)
+    }).flow
 
     override fun patientsCount(count: String) {
         totalPatientCount.postValue(count)
