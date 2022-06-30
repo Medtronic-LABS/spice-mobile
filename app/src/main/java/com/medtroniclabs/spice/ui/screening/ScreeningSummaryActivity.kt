@@ -222,12 +222,17 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun calculateOtherMetrics(serverData: List<FormLayout>, map: Map<String, Any>) {
+    private fun calculateOtherMetrics(
+        serverData: List<FormLayout>,
+        map: Map<String, Any>
+    ) {
+
+        val unitGenericType = SecuredPreference.getUnitMeasurementType()
         showBloodGlucoseValue(serverData, map)
         showBMIValue(serverData, map)
         showPHQ4Score(serverData, map)
         showCVDRiskValue(map)
-        showFurtherAssessment()
+        showFurtherAssessment(unitGenericType)
     }
 
     private fun showBloodGlucoseValue(serverData: List<FormLayout>, map: Map<String, Any>) {
@@ -254,22 +259,23 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun showFurtherAssessment() {
-        binding.riskResultLayout.isEnabled = checkAssessmentCondition()
-        if (checkAssessmentCondition()) {
+    private fun showFurtherAssessment(unitGenericType: String?) {
+        binding.riskResultLayout.isEnabled = checkAssessmentCondition(unitGenericType)
+        if (checkAssessmentCondition(unitGenericType)) {
             binding.riskResultLayout.text = getString(R.string.referred_for_nfurther_assessment)
         } else {
             binding.riskResultLayout.text = getString(R.string.no_assessment_required)
         }
     }
 
-    private fun checkAssessmentCondition(): Boolean {
+    private fun checkAssessmentCondition(unitGenericType: String?): Boolean {
         return CommonUtils.checkAssessmentCondition(
             formSummaryReporter.getSystolicAverage(),
             formSummaryReporter.getDiastolicAverage(),
             formSummaryReporter.getPHQ4Score(),
             formSummaryReporter.getFBSBloodGlucose(),
-            formSummaryReporter.getRBSBloodGlucose()
+            formSummaryReporter.getRBSBloodGlucose(),
+            unitGenericType ?: DefinedParams.Unit_Measurement_Metric_Type
         )
     }
 
@@ -347,7 +353,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         if (it.site_id != "-1") {
                             updatePatientScreening()
                         } else {
-                            showErrorDialogue(getString(R.string.facility_error),false,{})
+                            showErrorDialogue(getString(R.string.facility_error), false, {})
                         }
                     }
                 } else

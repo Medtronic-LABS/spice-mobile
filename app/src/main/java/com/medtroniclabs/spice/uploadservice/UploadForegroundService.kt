@@ -16,7 +16,6 @@ import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.db.tables.ScreeningEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
@@ -177,11 +176,11 @@ class UploadForegroundService : Service() {
                                 it.addProperty(DefinedParams.Type, "")
                         }
                         try {
-                            if(!it.has(DefinedParams.Unit_Measurement))
-                            {
-                                SecuredPreference.getString(SecuredPreference.EnvironmentKey.MEASUREMENT_TYPE_KEY.name, DefinedParams.Unit_Measurement_Metric_Type)?.let { unitSystem ->
-                                    it.addProperty(DefinedParams.Unit_Measurement, unitSystem)
-                                }
+                            if (!it.has(DefinedParams.Unit_Measurement)) {
+                                it.addProperty(
+                                    DefinedParams.Unit_Measurement,
+                                    DefinedParams.Unit_Measurement_Metric_Type
+                                )
                             }
                             val response = onBoardingRepo.createPatientScreening(it)
                             if (response.isSuccessful) {

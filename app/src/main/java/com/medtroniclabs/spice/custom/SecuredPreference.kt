@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.data.model.LoginResponse
 import com.medtroniclabs.spice.data.model.WorkflowModel
 import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import java.lang.reflect.Type
 
 
@@ -417,7 +418,7 @@ object SecuredPreference {
         return getBoolean(EnvironmentKey.KEY_FOREGROUND_ENABLED.name)
     }
 
-     fun putUserResponse(loginResponse: LoginResponse) {
+    fun putUserResponse(loginResponse: LoginResponse) {
         val loginResponseString = Gson().toJson(loginResponse)
         putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
     }
@@ -461,11 +462,10 @@ object SecuredPreference {
     }
 
     fun saveClinicalWorkflow(workflowModel: WorkflowModel?) {
-        if(workflowModel != null) {
+        if (workflowModel != null) {
             val model = Gson().toJson(workflowModel)
             putString(EnvironmentKey.CLINICAL_WORKFLOW.name, model)
-        }
-        else
+        } else
             putString(EnvironmentKey.CLINICAL_WORKFLOW.name, null)
     }
 
@@ -481,6 +481,17 @@ object SecuredPreference {
         val type: Type = object : TypeToken<LoginResponse>() {}.type
         val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
         return usersResponse.timezone?.zone
+    }
+
+    fun getUnitMeasurementType(): String {
+        getString(
+            EnvironmentKey.MEASUREMENT_TYPE_KEY.name,
+            DefinedParams.Unit_Measurement_Metric_Type
+        )?.let {
+            return it
+        } ?: kotlin.run {
+            return DefinedParams.Unit_Measurement_Metric_Type
+        }
     }
 
     enum class EnvironmentKey {

@@ -64,6 +64,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TY
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_SPINNER
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TAG
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_TEXTLABEL
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_HEIGHT
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_INSTRUCTION
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
@@ -151,6 +152,7 @@ class FormGenerator(
                 VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
                 VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
                 VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
+                VIEW_TYPE_HEIGHT -> createHeightView(serverViewModel)
             }
         }
     }
@@ -770,7 +772,7 @@ class FormGenerator(
                             }
                         }
                         VIEW_TYPE_FORM_AGE -> {
-                            if (resultHashMap.containsKey(DefinedParams.Age)){
+                            if (resultHashMap.containsKey(DefinedParams.Age)) {
                                 val age = resultHashMap[DefinedParams.Age] as Double?
                                 if (age != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
                                     hideValidationField(serverViewModel)
@@ -784,34 +786,30 @@ class FormGenerator(
                                         )
                                     )
                                 }
-                            }else {
+                            } else {
                                 isValid = false
                                 requestFocusView(serverViewModel)
                             }
-                            /*if (resultHashMap.containsKey(id)) {
-                                val map = resultHashMap[id] as Map<String, Any>?
-                                if (map != null && map.containsKey(DefinedParams.Age)) {
-                                    val age = map[DefinedParams.Age] as Double?
-                                    if (age != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
-                                        hideValidationField(serverViewModel)
-                                    } else {
-                                        isValid = false
-                                        requestFocusView(
-                                            serverViewModel, getString(
-                                                R.string.general_min_max_validation,
-                                                DefinedParams.MinimumAge.toString(),
-                                                DefinedParams.MaximumAge.toString()
-                                            )
-                                        )
-                                    }
+                        }
+                        VIEW_TYPE_HEIGHT -> {
+                            if (resultHashMap.containsKey(DefinedParams.Height)) {
+                                val heightMap =
+                                    resultHashMap[DefinedParams.Height] as HashMap<String, Any>
+                                if (heightMap.containsKey(DefinedParams.Feet) && heightMap.containsKey(
+                                        DefinedParams.Inches
+                                    )
+                                ) {
+                                    hideValidationField(serverViewModel)
                                 } else {
                                     isValid = false
-                                    requestFocusView(serverViewModel)
+                                    requestFocusView(
+                                        serverViewModel
+                                    )
                                 }
                             } else {
                                 isValid = false
                                 requestFocusView(serverViewModel)
-                            }*/
+                            }
                         }
                         else -> {
                             serverViewModel.apply {
@@ -820,8 +818,8 @@ class FormGenerator(
                                     val actualValue = resultHashMap[id]
                                     if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
                                         && actualValue != null && actualValue is String
-                                        && actualValue.length < minLength!!)
-                                    {
+                                        && actualValue.length < minLength!!
+                                    ) {
                                         isValid = false
                                         requestFocusView(
                                             serverViewModel,
@@ -830,8 +828,7 @@ class FormGenerator(
                                                 minLength!!.toString()
                                             )
                                         )
-                                    }
-                                    else if (maxValue != null || minValue != null) {
+                                    } else if (maxValue != null || minValue != null) {
                                         if (maxValue != null && minValue != null) {
                                             if (actualValue is String) {
                                                 actualValue.toDoubleOrNull()?.let { value ->
@@ -1136,6 +1133,57 @@ class FormGenerator(
             }
             setViewVisibility(visibility, binding.root)
             setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun createHeightView(serverViewModel: FormLayout) {
+        serverViewModel.apply {
+            val binding = HeightFeetInchesLayoutBinding.inflate(LayoutInflater.from(context))
+            binding.root.tag = id + rootSuffix
+            binding.etFeet.tag = id + DefinedParams.Feet
+            binding.etInches.tag = id + DefinedParams.Inches
+            binding.tvErrorMessage.tag = id + errorSuffix
+            binding.tvFeet.tag = id + titleSuffix
+            binding.etFeet.addTextChangedListener {
+                if (it.isNullOrEmpty()) {
+                    removeHeightInformation(DefinedParams.Feet, id)
+                } else {
+                    saveHeightInformation(it.toString(), DefinedParams.Feet, id)
+                }
+            }
+            binding.etInches.addTextChangedListener {
+                if (it.isNullOrEmpty()) {
+                    removeHeightInformation(DefinedParams.Inches, id)
+                } else {
+                    saveHeightInformation(it.toString(), DefinedParams.Inches, id)
+                }
+            }
+            if (isMandatory) {
+                binding.tvFeet.markMandatory()
+                binding.tvInches.markMandatory()
+            }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun removeHeightInformation(key: String, id: String) {
+        if (resultHashMap.containsKey(id)) {
+            resultHashMap.remove(key)
+        }
+    }
+
+    private fun saveHeightInformation(value: String, key: String, id: String) {
+        if (resultHashMap.containsKey(id)) {
+            val map = resultHashMap[id] as HashMap<String, Any>
+            map[key] = value.toDouble()
+        } else {
+            val map = HashMap<String, Any>()
+            map[key] = value.toDouble()
+            resultHashMap[id] = map
         }
     }
 
@@ -2369,11 +2417,14 @@ class FormGenerator(
         }
 
         screeningDetails?.let {
-            if(it.containsKey(DefinedParams.DateOfBirth))
-            {
+            if (it.containsKey(DefinedParams.DateOfBirth)) {
                 getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
                     view as AppCompatTextView
-                    view.text = DateUtils.convertDateTimeToDate(it[DefinedParams.DateOfBirth] as String?, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy)
+                    view.text = DateUtils.convertDateTimeToDate(
+                        it[DefinedParams.DateOfBirth] as String?,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy
+                    )
                 }
             }
             if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
@@ -2454,7 +2505,7 @@ class FormGenerator(
                             }
                             if (map.containsKey(DefinedParams.Hemoglobin)) {
                                 map[DefinedParams.Hemoglobin]?.let { value ->
-                                    getViewByTag(DefinedParams.Hemoglobin)?.let {view ->
+                                    getViewByTag(DefinedParams.Hemoglobin)?.let { view ->
                                         if (view is AppCompatEditText) {
                                             if (value is String) {
                                                 view.setText(value)

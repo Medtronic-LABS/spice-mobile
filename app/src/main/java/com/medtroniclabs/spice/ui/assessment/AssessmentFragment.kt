@@ -29,6 +29,7 @@ import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.data.ui.SymptomModel
 import com.medtroniclabs.spice.databinding.FragmentAssessmentBinding
@@ -371,21 +372,27 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         viewModel.getRiskEntityList()
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
+    override fun onFormSubmit(
+        resultHashMap: HashMap<String, Any>,
+        serverData: List<FormLayout?>?
+    ) {
+
+        val unitGenericType = getUnitMeasurementType()
+
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
             if (validateAssessmentInput()) {
                 if (binding.symptomCard.root.visibility == View.VISIBLE) {
-                    validateSymptomsAndCompliance(resultHashMap, serverData)
+                    validateSymptomsAndCompliance(resultHashMap, serverData, unitGenericType)
                 } else {
-                    saveAssessmentBaseValues(resultHashMap, serverData)
+                    saveAssessmentBaseValues(resultHashMap, serverData, unitGenericType)
                 }
 
             }
         } else {
             if (binding.symptomCard.root.visibility == View.VISIBLE) {
-                validateSymptomsAndCompliance(resultHashMap, serverData)
+                validateSymptomsAndCompliance(resultHashMap, serverData, unitGenericType)
             } else {
-                saveAssessmentBaseValues(resultHashMap, serverData)
+                saveAssessmentBaseValues(resultHashMap, serverData, unitGenericType)
             }
         }
 
@@ -393,7 +400,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun validateSymptomsAndCompliance(
         resultHashMap: HashMap<String, Any>,
-        serverData: List<FormLayout?>?
+        serverData: List<FormLayout?>?,
+        unitGenericType: String
     ) {
         if (validateCompliance() && validateSymptom()) {
             if (viewModel.complianceMap != null) {
@@ -403,18 +411,19 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 resultHashMap[DefinedParams.symptoms] =
                     getSymptomsList(viewModel.selectedSymptoms.value!!)
             }
-            saveAssessmentBaseValues(resultHashMap, serverData)
+            saveAssessmentBaseValues(resultHashMap, serverData, unitGenericType)
         }
     }
 
     private fun saveAssessmentBaseValues(
         resultHashMap: HashMap<String, Any>,
-        serverData: List<FormLayout?>?
+        serverData: List<FormLayout?>?,
+        unitGenericType: String
     ) {
         viewModel.bioDataMap?.let {
             resultHashMap.putAll(it)
         }
-        processValuesAndProceed(resultHashMap, serverData)
+        processValuesAndProceed(resultHashMap, serverData, unitGenericType)
     }
 
     private fun getSymptomsList(list: List<SymptomModel>): ArrayList<HashMap<String, Any>> {
@@ -439,7 +448,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     }
 
-    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
         GeneralInfoDialog.newInstance(
             title,
             description,
@@ -1010,13 +1023,14 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun processValuesAndProceed(
         resultHashMap: HashMap<String, Any>,
-        serverData: List<FormLayout?>?
+        serverData: List<FormLayout?>?,
+        unitGenericType: String
     ) {
         val map = HashMap<String, Any>()
         map.putAll(resultHashMap)
         CommonUtils.processLastMealTime(map)
         CommonUtils.calculateBloodGlucose(map, formGenerator)
-        CommonUtils.calculateBMI(map)
+        CommonUtils.calculateBMI(map, unitGenericType)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         viewModel.patientIdDetails.value?.data?.let { searchResponse ->
@@ -1059,7 +1073,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
     }
 
-    fun validateSymptom(): Boolean {
+    private fun validateSymptom(): Boolean {
         var isValidData = true
         if (viewModel.selectedSymptoms.value != null) {
             val selectedSymptom = viewModel.selectedSymptoms.value!!

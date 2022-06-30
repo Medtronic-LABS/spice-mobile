@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.databinding.ActivityScreeningFormBuilderBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -161,7 +162,13 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
+    override fun onFormSubmit(
+        resultHashMap: HashMap<String, Any>,
+        serverData: List<FormLayout?>?
+    ) {
+
+        val unitGenericType = getUnitMeasurementType()
+
         showLoading()
         foregroundOnlyLocationService?.getUserLocation()?.let { location ->
             resultHashMap[DefinedParams.Latitude] = location.latitude.toString()
@@ -171,19 +178,22 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             resultHashMap[DefinedParams.Longitude] = 0.0.toString()
         }
         foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
-        processValuesAndProceed(resultHashMap)
+        processValuesAndProceed(resultHashMap, unitGenericType)
         hideLoading()
     }
 
-    private fun processValuesAndProceed(resultHashMap: HashMap<String, Any>) {
+    private fun processValuesAndProceed(
+        resultHashMap: HashMap<String, Any>,
+        unitGenericType: String
+    ) {
         val map = HashMap<String, Any>()
         map.putAll(resultHashMap)
         processLastMealTime(map)
         calculateBloodGlucose(map, formGenerator)
-        calculateBMI(map)
+        calculateBMI(map, unitGenericType)
         calculateAverageBloodPressure(this, map)
         formGenerator.setPhQ4Score(calculatePHQScore(map))
-        calculateFurtherAssessment(map)
+        calculateFurtherAssessment(map, unitGenericType)
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
         SecuredPreference.putScreeningEntry(map)
         SecuredPreference.getChosenSiteEntity()?.apply {
@@ -206,9 +216,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             map[DefinedParams.Device_Info_Id] = it
         }
 
-        SecuredPreference.getString(SecuredPreference.EnvironmentKey.MEASUREMENT_TYPE_KEY.name, DefinedParams.Unit_Measurement_Metric_Type)?.let {
-            map[DefinedParams.Unit_Measurement] = it
-        }
+
+        map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
+
 
         val result = screeningJSON?.let {
             FormResultGenerator().groupValues(
@@ -368,7 +378,11 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         super.onDestroy()
     }
 
-    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
         GeneralInfoDialog.newInstance(
             title,
             description,
@@ -397,13 +411,14 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     }
 
-    private fun calculateFurtherAssessment(map: HashMap<String, Any>) {
+    private fun calculateFurtherAssessment(map: HashMap<String, Any>, unitGenericType: String) {
         if (checkAssessmentCondition(
                 formGenerator.getSystolicAverage(),
                 formGenerator.getDiastolicAverage(),
                 formGenerator.getPhQ4Score(),
                 formGenerator.getFbsBloodGlucose(),
-                formGenerator.getRbsBloodGlucose()
+                formGenerator.getRbsBloodGlucose(),
+                unitGenericType
             )
         ) {
             map[DefinedParams.ReferAssessment] = DefinedParams.PositiveValue

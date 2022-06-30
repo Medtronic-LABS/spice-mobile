@@ -11,6 +11,8 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -104,12 +106,18 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
             }
         }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
+    override fun onFormSubmit(
+        resultHashMap: HashMap<String, Any>,
+        serverData: List<FormLayout?>?
+    ) {
+
+        val unitGenericType = getUnitMeasurementType()
+
         val map = HashMap<String, Any>(resultHashMap)
         when (formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
                 map[DefinedParams.patient_track_id] = patientDetails._id
-                CommonUtils.calculateBMI(map)
+                CommonUtils.calculateBMI(map, unitGenericType)
                 CommonUtils.calculateAverageBloodPressure(this, map)
                 patientDetails.is_regular_smoker?.let {
                     map[DefinedParams.Is_Regular_Smoker] = it
@@ -136,13 +144,13 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                         val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
                         viewModel.createNewBPLogForPatient(rootJson)
                     } else {
-                        showErrorDialogue(getString(R.string.no_internet_error),false,{})
+                        showErrorDialogue(getString(R.string.no_internet_error), false, {})
                     }
                 }
             }
             DefinedParams.glucose_log -> { // Add new Glucose log
                 if (map.isNullOrEmpty()) {
-                    showErrorDialogue(getString(R.string.default_user_input_error),false,{})
+                    showErrorDialogue(getString(R.string.default_user_input_error), false, {})
                 } else {
                     map[DefinedParams.patient_track_id] = patientDetails._id
                     CommonUtils.processLastMealTime(map)
@@ -152,7 +160,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                             val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
                             viewModel.createNewBloodGlucoseForPatient(rootJson)
                         } else {
-                            showErrorDialogue(getString(R.string.no_internet_error),false,{})
+                            showErrorDialogue(getString(R.string.no_internet_error), false, {})
                         }
                     }
                 }
@@ -164,7 +172,11 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
 
     }
 
-    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
         GeneralInfoDialog.newInstance(
             title,
             description,

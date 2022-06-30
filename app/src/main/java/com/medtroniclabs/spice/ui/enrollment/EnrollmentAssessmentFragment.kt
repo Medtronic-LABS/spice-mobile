@@ -11,6 +11,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -106,7 +108,10 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     formList?.let {
                         formGenerator.populateViews(it)
                         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { search ->
-                            if (search.containsKey(DefinedParams.Height) && search.containsKey(DefinedParams.Weight)) {
+                            if (search.containsKey(DefinedParams.Height) && search.containsKey(
+                                    DefinedParams.Weight
+                                )
+                            ) {
                                 val height = search[DefinedParams.Height]
                                 val weight = search[DefinedParams.Weight]
                                 if (height is Double && weight is Double) {
@@ -157,22 +162,29 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             }
     }
 
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
+    override fun onFormSubmit(
+        resultHashMap: HashMap<String, Any>,
+        serverData: List<FormLayout?>?
+    ) {
+
+        val unitGenericType = getUnitMeasurementType()
+
         val map = HashMap<String, Any>(resultHashMap)
         if (!map.containsKey(DefinedParams.glucose_log)) {
-            if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.glucose_log)){
+            if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.glucose_log)) {
                 viewModel.groupedEnrollmentHashMap.remove(DefinedParams.glucose_log)
             }
             CommonUtils.processLastMealTime(map)
             CommonUtils.calculateBloodGlucose(map, formGenerator)
         }
-        CommonUtils.calculateBMI(map)
+        CommonUtils.calculateBMI(map, unitGenericType)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { searchResponse ->
             if (searchResponse.containsKey(DefinedParams.is_confirm_diagnosis)) {
                 if (searchResponse[DefinedParams.is_confirm_diagnosis] is Boolean) {
-                    isConfirmDiagnosis = searchResponse[DefinedParams.is_confirm_diagnosis] as Boolean
+                    isConfirmDiagnosis =
+                        searchResponse[DefinedParams.is_confirm_diagnosis] as Boolean
                 }
             }
         }
@@ -198,7 +210,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         result?.second?.let {
             it.putAll(enrollmentMap)
             StringConverter.convertGivenMapToString(it)?.let { str ->
-             viewModel.enrollPatient(requireContext(), str)
+                viewModel.enrollPatient(requireContext(), str)
             }
         }
     }
@@ -210,7 +222,11 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         }
     }
 
-    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
         GeneralInfoDialog.newInstance(
             title,
             description,

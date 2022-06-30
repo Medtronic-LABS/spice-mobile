@@ -179,6 +179,8 @@ object DefinedParams {
     const val PulseMaximumValue = 300.0
     const val FBSMaximumValue = 6.1
     const val RBSMaximumValue = 7.8
+    const val FBSMaximumMGDlValue = 110
+    const val RBSMaximumMGDlValue = 140
 
     const val country = "country"
     const val sub_county = "sub_county"
@@ -298,4 +300,6 @@ object DefinedParams {
 
     const val Build_Type_Development = "development"
 
+    const val Feet = "feet"
+    const val Inches = "inches"
 }

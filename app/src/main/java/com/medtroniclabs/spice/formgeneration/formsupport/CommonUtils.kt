@@ -24,7 +24,8 @@ object CommonUtils {
         diastolicAverage: Int? = null,
         phQ4Score: Int? = null,
         fbs: Double,
-        rbs: Double
+        rbs: Double,
+        unitGenericType: String
     ): Boolean {
         var status = false
         if ((systolicAverage ?: 0) > DefinedParams.UpperLimitSystolic || (diastolicAverage
@@ -33,14 +34,16 @@ object CommonUtils {
             status = true
         } else if ((phQ4Score ?: 0) > 4) {
             status = true
-        } else if (fbs > DefinedParams.FBSMaximumValue || rbs >= DefinedParams.RBSMaximumValue) {
+        } else if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type && (fbs > DefinedParams.FBSMaximumValue || rbs >= DefinedParams.RBSMaximumValue)) {
+            status = true
+        } else if (fbs > DefinedParams.FBSMaximumMGDlValue || rbs >= DefinedParams.RBSMaximumMGDlValue) {
             status = true
         }
         return status
     }
 
 
-    fun calculateBMI(map: HashMap<String, Any>) {
+    fun calculateBMI(map: HashMap<String, Any>, unitGenericType: String) {
         val bmiValue: Double?
         if (map.containsKey(DefinedParams.Weight) &&
             map.containsKey(DefinedParams.Height)
@@ -48,16 +51,31 @@ object CommonUtils {
             val weight: Double
             val height: Double
 
-            if (map[DefinedParams.Height] is String && map[DefinedParams.Weight] is String) {
-                weight = (map[DefinedParams.Weight] as String).toDouble()
-                height = (map[DefinedParams.Height] as String).toDouble()
+            if (map[DefinedParams.Height] is Map<*, *>) {
+                weight = if (map[DefinedParams.Weight] is String) {
+                    (map[DefinedParams.Weight] as String).toDouble()
+                } else {
+                    map[DefinedParams.Weight] as Double
+                }
+                val heightMap = map[DefinedParams.Height] as Map<*, *>
+                val feet = heightMap[DefinedParams.Feet] as Double
+                val inches = heightMap[DefinedParams.Inches] as Double
+                height = (feet * 12) + inches
             } else {
-                weight = map[DefinedParams.Weight] as Double
-                height = map[DefinedParams.Height] as Double
+                if (map[DefinedParams.Height] is String && map[DefinedParams.Weight] is String) {
+                    weight = (map[DefinedParams.Weight] as String).toDouble()
+                    height = (map[DefinedParams.Height] as String).toDouble()
+                } else {
+                    weight = map[DefinedParams.Weight] as Double
+                    height = map[DefinedParams.Height] as Double
+                }
             }
-
-            bmiValue = (((weight / height) / height) * 10000)
-            val formattedValue = String.format(Locale.US, "%.2f", bmiValue).toDouble()
+            bmiValue = if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type) {
+                (((weight / height) / height) * 10000)
+            } else {
+                (weight / (height * height)) * 703
+            }
+            val formattedValue = String.format(Locale.US,"%.2f", bmiValue).toDouble()
             map[DefinedParams.BMI] = formattedValue
         }
     }
