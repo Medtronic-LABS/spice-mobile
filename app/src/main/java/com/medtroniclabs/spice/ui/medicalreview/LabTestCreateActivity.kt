@@ -116,7 +116,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        viewModel.getLabTestList()
+                        finish()
                     }
                 }
             }
