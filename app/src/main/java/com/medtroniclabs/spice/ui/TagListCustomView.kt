@@ -55,15 +55,6 @@ class TagListCustomView(
                         context.getColor(R.color.mild_gray)
                     )
 
-                    selectedChipItemList?.let { selectedChipItemList ->
-                        val dataValue = getChipText(data)
-                        dataValue?.let { chipItem ->
-                            val isAlreadySelected = selectedChipItemList.contains(chipItem)
-                            if (isAlreadySelected) {
-                                chip.isChecked = true
-                            }
-                        }
-                    }
                     chip.setOnCheckedChangeListener { btn, isChecked ->
                         callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
                         if (isChecked) {
@@ -80,7 +71,18 @@ class TagListCustomView(
                         else if(isChecked)
                             resetNone()
                     }
+
                     chipGroup.addView(binding.root)
+
+                    selectedChipItemList?.let { selectedChipItemList ->
+                        val dataValue = getChipText(data)
+                        dataValue?.let { chipItem ->
+                            val isAlreadySelected = selectedChipItemList.contains(chipItem)
+                            if (isAlreadySelected) {
+                                chip.isChecked = true
+                            }
+                        }
+                    }
                 } else {
                     val binding = OtherChipLayoutBinding.inflate(LayoutInflater.from(context))
                     binding.root.tag = otherTypeText

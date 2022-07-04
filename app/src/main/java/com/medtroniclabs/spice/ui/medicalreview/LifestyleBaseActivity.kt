@@ -1,19 +1,26 @@
 package com.medtroniclabs.spice.ui.medicalreview
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.ActivityLifestyleBaseBinding
+import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LifeStyleManagementAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
-import java.util.*
+import java.util.stream.Collectors
 
 class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInterface {
 
@@ -41,16 +48,56 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     }
 
     private fun attachObservers() {
+
+        viewModel.lifeStyleReferredList.observe(this) { localList ->
+            binding.bottomSheet.btnNext.isEnabled = !localList.isNullOrEmpty()
+            if (localList.isNullOrEmpty())
+                hideRecyclerView()
+            else {
+                showRecyclerView()
+                adapter.submitData(localList)
+            }
+        }
+
         viewModel.lifestyleList.observe(this) { list ->
             list?.let {
-                tagListCustomView.addChipItemList(list)
+                val nutrition = list.find { it.name == DefinedParams.Nutrition }
+                tagListCustomView.addChipItemList(
+                    list,
+                    if (nutrition?.name != null) arrayListOf(nutrition.name!!) else null
+                )
             }
+        }
+
+        viewModel.newReferralData.observe(this) { model ->
+            if (viewModel.lifeStyleReferredList.value != null)
+                viewModel.lifeStyleReferredList.value!!.let {
+                    if (it.isNotEmpty() && it[0]._id == null)
+                        it.removeAt(0)
+                    if (model != null)
+                        it.add(0, model)
+                    viewModel.lifeStyleReferredList.setValue(it)
+                }
+            else if (model != null)
+                viewModel.lifeStyleReferredList.setValue(arrayListOf(model))
         }
     }
 
     private fun setListeners() {
+
         binding.bottomSheet.btnNext.setOnClickListener(this)
         binding.bottomSheet.btnBack.setOnClickListener(this)
+        binding.etClinicalNotes.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+            }
+
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                viewModel.newReferralData.value?.comment = binding.etClinicalNotes.text?.toString()
+            }
+
+            override fun afterTextChanged(p0: Editable?) {}
+
+        })
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -63,18 +110,41 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     private fun initializeView() {
         viewModel.getLifeStyleList()
         tagListCustomView = TagListCustomView(this, binding.chipGroup) { isEmpty ->
-
+            if (tagListCustomView.getSelectedTags().isEmpty())
+                viewModel.newReferralData.value = null
+            else
+                populateList()
         }
         hideRecyclerView()
         adapter = LifeStyleManagementAdapter(this)
         binding.rvList.layoutManager = LinearLayoutManager(binding.rvList.context ?: this)
-        adapter.submitData(getList())
         binding.rvList.adapter = adapter
     }
 
-    private fun getList(): ArrayList<LifeStyleManagement> {
-        val list = ArrayList<LifeStyleManagement>()
-        return list
+    private fun populateList() {
+        val model = viewModel.newReferralData.value ?: LifeStyleManagement()
+        val referredFor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            tagListCustomView.getSelectedTags().stream()
+                .map { (it as NutritionLifeStyle).name }
+                .collect(Collectors.joining(", "))
+        } else {
+            val list = arrayListOf<String>()
+            tagListCustomView.getSelectedTags().forEach {
+                (it as NutritionLifeStyle).name?.let { name -> list.add(name) }
+            }
+            list.joinToString(separator = ", ")
+        }
+
+        model.referred_for = referredFor
+        if (model.referred_by == null || model.referred_by_display == null) {
+            SecuredPreference.getUserDetails().let { user ->
+                model.referred_by = user._id
+                model.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
+            }
+        }
+        model.referred_date =
+            DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+        viewModel.newReferralData.value = model
     }
 
     private fun showRecyclerView() {
@@ -91,16 +161,24 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.bottomSheet.btnNext.id -> {
-
             }
             binding.bottomSheet.btnBack.id -> {
                 finish()
             }
         }
     }
+
+    override fun removeElement(model: LifeStyleManagement) {
+        if (model._id == null) {
+            tagListCustomView.clearSelection()
+            binding.etClinicalNotes.setText("")
+        } else {
+            //TODO: Remove API call
+        }
+    }
 }
 
 
 interface LifeStyleInterface {
-
+    fun removeElement(model: LifeStyleManagement)
 }

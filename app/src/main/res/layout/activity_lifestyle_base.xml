@@ -38,24 +38,12 @@
                 android:id="@+id/etClinicalNotes"
                 style="@style/TextStyle_Medium_16"
                 android:layout_width="match_parent"
+                android:padding="@dimen/_5sdp"
                 android:layout_marginHorizontal="@dimen/_16sdp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:layout_marginBottom="@dimen/_12sdp"
                 android:minHeight="@dimen/_48sdp" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnAdd"
-                style="@style/Button_Style"
-                android:layout_marginEnd="@dimen/_16sdp"
-                android:layout_width="wrap_content"
-                android:background="@drawable/button_selector_cobalt"
-                android:enabled="false"
-                android:layout_marginBottom="@dimen/_15sdp"
-                android:minWidth="@dimen/_200sdp"
-                android:paddingVertical="@dimen/_6sdp"
-                android:text="@string/add"
-                android:layout_gravity="end"/>
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardView"

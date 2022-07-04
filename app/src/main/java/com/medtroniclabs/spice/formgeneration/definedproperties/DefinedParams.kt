@@ -287,6 +287,7 @@ object DefinedParams {
 
     const val Is_Result_Value_Valid = "Is_Result_Value_Valid"
     const val Is_Unit_Valid = "Is_Unit_Valid"
+    const val Nutrition = "Nutrition"
 
     const val Unit_Measurement_Metric_Type = "metric"
     const val Unit_Measurement_Imperial_Type = "imperial"

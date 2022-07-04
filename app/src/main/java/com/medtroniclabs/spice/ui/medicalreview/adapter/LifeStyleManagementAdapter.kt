@@ -18,7 +18,7 @@ import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleInterface
 
 class LifeStyleManagementAdapter(
-    private val anInterface: LifeStyleInterface
+    private val lifeStyleInterface: LifeStyleInterface
 ) :
     RecyclerView.Adapter<LifeStyleManagementAdapter.ViewHolder>() {
 
@@ -64,7 +64,7 @@ class LifeStyleManagementAdapter(
                         text = "$text ${map[DefinedParams.Last_Name] as String}"
                 }
             } else {
-                text = item.referred_by as String? ?: ""
+                text = item.referred_by_display ?: ""
             }
             binding.tvRefBy.text = text
 
@@ -83,9 +83,9 @@ class LifeStyleManagementAdapter(
             binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessed_by))
 
             binding.ivDelete.visibility = View.GONE
-            binding.ivDropDown.visibility = View.VISIBLE
-            binding.ivEdit.visibility = View.VISIBLE
-            binding.ivRemove.visibility = View.VISIBLE
+            binding.ivDropDown.visibility = if (item._id != null) View.VISIBLE else View.GONE
+            binding.ivEdit.visibility = View.GONE
+            binding.ivRemove.visibility = if (item.assessed_date == null) View.VISIBLE else View.GONE
             binding.ivEdit.setOnClickListener(this)
             binding.ivDropDown.setOnClickListener(this)
             binding.tvRefferedFor.setOnClickListener(this)
@@ -125,8 +125,9 @@ class LifeStyleManagementAdapter(
                         ) {
                             if (it) {
                                 if (layoutPosition < adapterList.size) {
-                                    adapterList[layoutPosition].let {
+                                    adapterList[layoutPosition].let { item ->
                                         adapterList.removeAt(layoutPosition)
+                                        lifeStyleInterface.removeElement(item)
                                         notifyItemRemoved(layoutPosition)
                                     }
                                 }
