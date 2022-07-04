@@ -14,7 +14,10 @@ class PatientListDataSource(
     private val apiHelper: ApiHelper,
     private val getPatientsCount: GetPatientsCount,
     private val is_mypatients: Boolean,
-    private val is_from_enrollment: Boolean
+    private val is_from_enrollment: Boolean,
+    private val is_red_risk_patient: Int?,
+    private val last_review_date: String,
+    private val cvd_risk_score: Int
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -30,7 +33,19 @@ class PatientListDataSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SearchResponse> {
         val pageIndex = params.key ?: PAGE_INDEX
         return try {
-            val response = apiHelper.patientsList(PatientListReqModel(loadedCount, LIST_LIMIT, is_from_enrollment = is_from_enrollment, is_mypatients = is_mypatients))
+            val response = apiHelper.patientsList(
+                PatientListReqModel(
+                    loadedCount,
+                    LIST_LIMIT,
+                    is_from_enrollment = is_from_enrollment,
+                    is_mypatients = is_mypatients,
+                    sort = PatientListReqModel.Sort(
+                        cvd_risk_score,
+                        last_review_date,
+                        is_red_risk_patient
+                    )
+                )
+            )
             if (loadedCount == 0)
                 getPatientsCount.patientsCount(response.total.toString())
             loadedCount += response.data.size

@@ -56,12 +56,21 @@ class PatientListViewModel @Inject constructor(
     var isSiteBasedSearch = true
     var isMyPatients = false
     var isFromEnrollment = false
+    var isRedRiskPatient: Int? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
     val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        PatientListDataSource(apiHelper, this, isMyPatients, isFromEnrollment)
+        PatientListDataSource(
+            apiHelper,
+            this,
+            isMyPatients,
+            isFromEnrollment,
+            isRedRiskPatient,
+            last_review_date,
+            cvd_risk_score
+        )
     }).flow.cachedIn(viewModelScope)
 
     override fun patientsCount(count: String) {
@@ -80,7 +89,8 @@ class PatientListViewModel @Inject constructor(
                 mobileNumber,
                 sort = if (last_review_date.isEmpty()) null else PatientListReqModel.Sort(
                     cvd_risk_score,
-                    last_review_date
+                    last_review_date,
+                    isRedRiskPatient
                 )
             ), this
         )

@@ -30,4 +30,5 @@ object IntentConstants {
     const val isMedicalReviewSummary = "is_medical_review_summary"
     const val IntentScreening = "screening_workflow"
     const val IntentSelectedBGValue = "selected_bg_value"
+    const val ISREDRISKPATIENT = "is_red_risk_patient"
 }

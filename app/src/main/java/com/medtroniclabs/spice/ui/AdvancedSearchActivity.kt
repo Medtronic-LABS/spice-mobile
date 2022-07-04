@@ -62,11 +62,13 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun getIntentValues() {
+        val redRisk = intent.getIntExtra(IntentConstants.ISREDRISKPATIENT, 1)
+        if (redRisk != 1) {
+            patientListViewModel.isRedRiskPatient = redRisk
+        }
         patientListViewModel.menuInfo = intent.getStringExtra(IntentConstants.homeMenuID) ?: ""
-        patientListViewModel.cvd_risk_score = intent.getIntExtra(
-            IntentConstants.IntentCvdRiskScore,
-            -1
-        )
+        patientListViewModel.cvd_risk_score =
+            intent.getIntExtra(IntentConstants.IntentCvdRiskScore, -1)
         patientListViewModel.last_review_date =
             intent.getStringExtra(IntentConstants.IntentLastReviewDate) ?: ""
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
