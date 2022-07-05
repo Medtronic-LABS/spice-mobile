@@ -206,6 +206,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             map[DefinedParams.Device_Info_Id] = it
         }
 
+        SecuredPreference.getString(SecuredPreference.EnvironmentKey.MEASUREMENT_TYPE_KEY.name, DefinedParams.Unit_Measurement_Metric_Type)?.let {
+            map[DefinedParams.Unit_Measurement] = it
+        }
+
         val result = screeningJSON?.let {
             FormResultGenerator().groupValues(
                 context = this,
