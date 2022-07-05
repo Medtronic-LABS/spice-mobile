@@ -271,9 +271,9 @@
     <string name="glucose_hba1c">HbA1c (mmol/mol)</string>
     <string name="patient_already_enrolled">The patient is already enrolled</string>
     <string name="patient_already_enrolled_with_program_id">The patient is already enrolled with Program ID&#160;</string>
-    <string name="no_patient_found">No Patients Found</string>
+    <string name="no_patient_found">No Patients Found.</string>
     <string name="one_patient_found">1 Patient Found</string>
-    <string name="screening_after_search">No Patient found. Please perform screening to proceed.</string>
+    <string name="screening_after_search">No Patient found. Please perform %1$s to proceed.</string>
     <string name="no_patient_found_error">No Patient found for this ID. Continue filling the form to add as new patient under the ID.</string>
     <string name="initial_counter">Initial Encounter</string>
     <string name="enrollment_date">Enrollment Date</string>

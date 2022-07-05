@@ -269,7 +269,6 @@
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnEnrol"
         style="@style/Button_Style"
-        android:layout_marginEnd="@dimen/_20sdp"
         android:paddingHorizontal="@dimen/_22sdp"
         android:text="@string/enroll"
         android:visibility="gone"

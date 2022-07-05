@@ -3,9 +3,15 @@ package com.medtroniclabs.spice.ui
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
+import android.text.Spannable
+import android.text.SpannableStringBuilder
 import android.text.TextWatcher
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.text.style.StyleSpan
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -31,6 +37,7 @@ import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PatientSelectionListener
 import com.medtroniclabs.spice.ui.medicalreview.adapter.PatientsListAdapter
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.PrescriptionRefillActivity
+import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
 import com.medtroniclabs.spice.ui.screening.TermsAndConditionActivity
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -266,6 +273,26 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         } else {
             binding.rvPatientsList.visibility = View.GONE
             binding.tvNoPatientsFound.visibility = View.VISIBLE
+            if (patientListViewModel.origin == DefinedParams.Assessment) {
+                val screening = getString(R.string.screening)
+                val information = getString(R.string.screening_after_search, screening)
+                val informationText = SpannableStringBuilder(information)
+                informationText.setSpan(
+                    StyleSpan(Typeface.BOLD), information.indexOf(screening),
+                    information.indexOf(screening) + screening.length,
+                    Spannable.SPAN_INCLUSIVE_INCLUSIVE
+                )
+                informationText.setSpan(
+                    clickableSpan,
+                    information.indexOf(screening),
+                    information.indexOf(screening) + screening.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                binding.tvNoPatientsFound.movementMethod = LinkMovementMethod.getInstance()
+                binding.tvNoPatientsFound.text = informationText
+            } else {
+                binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
+            }
             if (patientListViewModel.origin == DefinedParams.Enrolment) {
                 binding.btnEnrol.visibility = View.VISIBLE
                 binding.btnEnrol.setOnClickListener(this)
@@ -410,5 +437,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
             fetchPatientsList()
         }
+    }
+
+    private val clickableSpan = object : ClickableSpan() {
+        override fun onClick(mView: View) {
+            startActivity(Intent(this@AdvancedSearchActivity, GeneralDetailsActivity::class.java))
+        }
+
     }
 }
