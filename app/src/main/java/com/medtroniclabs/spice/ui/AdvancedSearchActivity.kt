@@ -439,7 +439,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientListViewModel.isFromEnrollment =
             intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
         patientListViewModel.isPatientsListFetched = false
-        if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill) {
+        if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == DefinedParams.LifeStyle) {
             fetchPatientsList()
         }
     }

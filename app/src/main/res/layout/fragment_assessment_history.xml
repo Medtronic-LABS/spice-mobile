@@ -198,7 +198,7 @@
                         android:layout_marginTop="@dimen/_50sdp"
                         android:gravity="center"
                         android:paddingHorizontal="@dimen/_8sdp"
-                        android:text="@string/graph_empty"
+                        android:text="@string/no_data_dound"
                         android:visibility="gone" />
 
                 </androidx.appcompat.widget.LinearLayoutCompat>

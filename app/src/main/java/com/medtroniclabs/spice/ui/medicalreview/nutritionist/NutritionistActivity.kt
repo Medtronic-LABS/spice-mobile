@@ -1,12 +1,22 @@
 package com.medtroniclabs.spice.ui.medicalreview.nutritionist
 
 import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-import com.medtroniclabs.spice.R
+import androidx.activity.viewModels
+import com.medtroniclabs.spice.databinding.ActivityNutritionistBinding
+import com.medtroniclabs.spice.ui.BaseActivity
 
-class NutritionistActivity : AppCompatActivity() {
+class NutritionistActivity : BaseActivity() {
+
+    private lateinit var binding: ActivityNutritionistBinding
+    private val viewModel: NutritionistViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_nutritionist)
+        binding = ActivityNutritionistBinding.inflate(layoutInflater)
+        setMainContentView(
+            binding.root,
+            isToolbarVisible = true,
+            isBackVisible = true
+        )
     }
 }

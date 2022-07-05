@@ -526,7 +526,7 @@
     <string name="referred_successfully">Lab tests referred successfully</string>
     <string name="red_risk">Red Risk</string>
     <string name="red_alert">(Red Alert)</string>
-    <string name="graph_empty">No Data Found</string>
+    <string name="no_data_dound">No Data Found</string>
     <string name="signature_required">Signature is required</string>
     <string name="pregnancy_diabetes_text">Pregnancy Diabetes</string>
     <string name="mental_health_text">Mental Health</string>
@@ -552,11 +552,17 @@
     <string name="referredBy">Referred By</string>
     <string name="assessed_date">Assessed Date</string>
     <string name="assessed_by">Assessed By</string>
-    <string name="clinical_notes_seperator">Clinical Notes:</string>
+    <string name="clinical_notes_seperator">Clinical Notes:&#160;</string>
     <string name="add">Add</string>
     <string name="no_lifestyle_management_referred">No Lifestyle Management Referred</string>
     <string name="not_assessed">Not Assessed</string>
     <string name="alert">Alert</string>
+    <string name="smoking_status">Smoking Status</string>
+    <string name="alcohol_status">Alcohol Status</string>
+    <string name="patient_risk">Patient Risk</string>
+    <string name="diet_and_nutrition">Diet &amp; Nutrition</string>
+    <string name="physical_activity">Physical Activity</string>
+    <string name="other_notes">Other Notes</string>
     <string name="offline_data">Offline Data</string>
     <string name="offline_screened_data">Offline Screened Data</string>
     <string name="upload">Upload</string>

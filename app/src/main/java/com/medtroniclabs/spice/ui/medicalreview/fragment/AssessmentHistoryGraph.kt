@@ -128,7 +128,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         lineChart.setDrawBorders(false)
         lineChart.setOnChartValueSelectedListener(this)
 
-        lineChart.setNoDataText(getString(R.string.graph_empty))
+        lineChart.setNoDataText(getString(R.string.no_data_dound))
         val paint = lineChart.getPaint(Chart.PAINT_INFO)
         paint.color = ContextCompat.getColor(requireContext(), R.color.cobalt_blue)
         paint.textSize = 24f
