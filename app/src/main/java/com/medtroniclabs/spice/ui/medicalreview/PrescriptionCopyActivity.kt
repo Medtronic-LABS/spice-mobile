@@ -614,7 +614,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 true) { isPositiveResult, comment ->
                 if (isPositiveResult) {
                     model._id?.let {
-                        prescriptionViewModel.removePrescription(it)
+                        prescriptionViewModel.removePrescription(it, discontinuedReason)
                     }
                 }
             }

@@ -97,7 +97,7 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
         }
     }
 
-    fun removePrescription(prescriptionId: String) {
+    fun removePrescription(prescriptionId: String, discontinuedReason: String?) {
         if (connectivityManager.isNetworkAvailable()) {
             removePrescriptionLiveDate.postLoading()
             viewModelScope.launch(Dispatchers.IO) {
@@ -106,7 +106,8 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                         PatientPrescriptionModel(
                             _id = prescriptionId,
                             patient_visit_id = patient_visit_id,
-                            tenant_id = tenant_id
+                            tenant_id = tenant_id,
+                            discontinued_reason = discontinuedReason
                         )
                     )
                     if (response.isSuccessful) {
