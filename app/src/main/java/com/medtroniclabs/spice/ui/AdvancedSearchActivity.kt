@@ -158,7 +158,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             DefinedParams.MedicalReview, DefinedParams.Patients -> {
                 createPatientVisit(item.is_initial_review, item._id)
             }
-            DefinedParams.Refill, UIConstants.investigation -> {
+            DefinedParams.Refill, DefinedParams.LifeStyle, UIConstants.investigation -> {
                 createPatientVisit(item.is_initial_review, item._id)
             }
         }
@@ -178,6 +178,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     open fun startNewReviewActivity(details: PatientDetails) {
         if (patientListViewModel.origin == DefinedParams.Refill) {
+            val intent = Intent(this, PrescriptionRefillActivity::class.java)
+            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+            startActivity(intent)
+        } else if (patientListViewModel.origin == DefinedParams.LifeStyle) {
             val intent = Intent(this, PrescriptionRefillActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)

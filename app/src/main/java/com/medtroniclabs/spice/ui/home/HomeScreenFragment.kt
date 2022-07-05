@@ -147,6 +147,12 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 intent.putExtra(DefinedParams.Origin, UIConstants.investigation)
                 startActivity(intent)
             }
+            UIConstants.lifestyle -> {
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.LifeStyle)
+                intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
+                startActivity(intent)
+            }
         }
     }
 }

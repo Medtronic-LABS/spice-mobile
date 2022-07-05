@@ -28,8 +28,17 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="@bool/clearText">
         <activity
+            android:name="com.medtroniclabs.spice.ui.medicalreview.nutritionist.NutritionistActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:permission="com.medtroniclabs.spice.permission.INTERNAL_ACTIVITY"
+            android:screenOrientation="portrait"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
             android:name=".ui.medicalreview.LifestyleBaseActivity"
-            android:exported="false" />
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:permission="com.medtroniclabs.spice.permission.INTERNAL_ACTIVITY" />
         <activity
             android:name="com.medtroniclabs.spice.ui.AdvancedSearchActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"

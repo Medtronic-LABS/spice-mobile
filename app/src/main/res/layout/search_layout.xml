@@ -33,7 +33,7 @@
             android:background="@drawable/et_background"
             android:drawableStart="@drawable/ic_search_patient"
             android:drawablePadding="@dimen/_8sdp"
-            android:hint="@string/medication_search_hint"
+            android:hint="@string/search_lab_radiology_test_and_add"
             android:imeOptions="actionDone"
             android:inputType="text"
             android:maxLines="1"

@@ -85,6 +85,9 @@ class ActivitiesAdapter(
                 context,
                 R.drawable.ic_investigation
             )
+            UIConstants.lifestyle -> return ContextCompat.getDrawable(
+                context,
+                R.drawable.ic_lifestyle_icon)
             else -> null
         }
     }
