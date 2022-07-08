@@ -1,0 +1,94 @@
+package com.medtroniclabs.spice.ui.landing
+
+import android.os.Bundle
+import android.view.*
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.databinding.DialogOfflineDataBinding
+
+class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : DialogFragment(),
+    View.OnClickListener {
+
+    private val viewModel: LandingViewModel by activityViewModels()
+
+    companion object {
+        const val TAG = "OfflineDataDialog"
+
+        fun newInstance(callback: (startUpload: Boolean) -> Unit): OfflineDataDialog {
+            return OfflineDataDialog(callback)
+        }
+    }
+
+    private lateinit var binding: DialogOfflineDataBinding
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = DialogOfflineDataBinding.inflate(inflater, container, false)
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        clickListeners()
+        getOfflineDataCount()
+    }
+
+    private fun getOfflineDataCount() {
+        viewModel.offlineScreenedData.value.let {
+            updateViews(it)
+        }
+    }
+
+    private fun updateViews(count: Long?) {
+        if (count != null && count > 0) {
+            binding.btnUpload.visibility = View.VISIBLE
+            binding.btnOkay.visibility = View.GONE
+
+            binding.tvMessage.text =
+                if (count > 1) getString(
+                    R.string.screened_patients,
+                    count.toString()
+                ) else getString(
+                    R.string.screened_patient
+                )
+        } else {
+            binding.btnUpload.visibility = View.GONE
+            binding.btnOkay.visibility = View.VISIBLE
+
+            binding.tvMessage.text = getString(R.string.no_screened_patients)
+        }
+    }
+
+    private fun clickListeners() {
+        binding.labelHeader.ivClose.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+        binding.btnOkay.setOnClickListener(this)
+        binding.btnUpload.setOnClickListener(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setLayout(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    override fun onClick(view: View) {
+        when (view.id) {
+            binding.labelHeader.ivClose.id, binding.btnCancel.id, binding.btnOkay.id -> {
+                dismiss()
+            }
+            R.id.btnUpload -> {
+                dismiss()
+                callback.invoke(true)
+            }
+        }
+    }
+}

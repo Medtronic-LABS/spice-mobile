@@ -10,6 +10,11 @@
             android:title="@string/arrow_home" />
 
         <item
+            android:id="@+id/offlineData"
+            android:icon="@drawable/ic_offline_sync"
+            android:title="@string/offline_data" />
+
+        <item
             android:id="@+id/changeFacility"
             android:icon="@drawable/ic_change_facility"
             android:title="@string/change_facility" />

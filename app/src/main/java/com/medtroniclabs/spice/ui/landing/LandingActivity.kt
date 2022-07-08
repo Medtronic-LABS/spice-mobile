@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.databinding.LandingActivityBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.ChooseSiteDialogueFragment
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.boarding.listener.SiteSelectionListener
@@ -210,6 +211,17 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             R.id.home -> {
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.relativelayout, HomeScreenFragment()).commit()
+            }
+            R.id.offlineData -> {
+                viewModel.fetchOfflineScreenedCount()
+                OfflineDataDialog.newInstance { startUpload ->
+                    if(startUpload) {
+                        if(connectivityManager.isNetworkAvailable())
+                            callSyncService()
+                        else
+                            showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    }
+                }.show(supportFragmentManager, OfflineDataDialog.TAG)
             }
             R.id.changeFacility -> {
                 viewModel.siteListLiveData.value?.data?.let {

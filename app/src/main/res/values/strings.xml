@@ -557,4 +557,10 @@
     <string name="no_lifestyle_management_referred">No Lifestyle Management Referred</string>
     <string name="not_assessed">Not Assessed</string>
     <string name="alert">Alert</string>
+    <string name="offline_data">Offline Data</string>
+    <string name="offline_screened_data">Offline Screened Data</string>
+    <string name="upload">Upload</string>
+    <string name="no_screened_patients">No screened patients to upload.</string>
+    <string name="screened_patient">1 screened patient is waiting to upload.</string>
+    <string name="screened_patients">%1$s screened patients are waiting to upload.</string>
 </resources>

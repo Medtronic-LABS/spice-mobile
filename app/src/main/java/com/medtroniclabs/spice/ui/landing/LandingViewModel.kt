@@ -32,6 +32,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     val switchOrganizationResponse = MutableLiveData<Resource<Map<String, Any>>>()
     var selectedSiteEntity: SiteEntity? = null
     val sessionResponse = MutableLiveData<Resource<ResponseBody>>()
+    val offlineScreenedData = MutableLiveData<Long>()
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -120,4 +121,9 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
         }
     }
 
+    fun fetchOfflineScreenedCount() {
+        viewModelScope.launch(Dispatchers.IO) {
+            offlineScreenedData.postValue(onBoardingRepo.getUnSyncedDataCount())
+        }
+    }
 }
