@@ -31,4 +31,5 @@ object IntentConstants {
     const val IntentScreening = "screening_workflow"
     const val IntentSelectedBGValue = "selected_bg_value"
     const val ISREDRISKPATIENT = "is_red_risk_patient"
+    const val CVDRISKSCORE = "cvd_risk_score"
 }

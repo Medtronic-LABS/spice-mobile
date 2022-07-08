@@ -123,21 +123,18 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.MedicalReview)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
-                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 startActivity(intent)
             }
             UIConstants.PrescriptionUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Refill)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
-                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
-                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 intent.putExtra(IntentConstants.ISREDRISKPATIENT,-1)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
                 startActivity(intent)
@@ -145,7 +142,6 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.investigation -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
-                intent.putExtra(IntentConstants.IntentLastReviewDate, "date")
                 intent.putExtra(IntentConstants.homeMenuID, UIConstants.investigation)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(DefinedParams.Origin, UIConstants.investigation)

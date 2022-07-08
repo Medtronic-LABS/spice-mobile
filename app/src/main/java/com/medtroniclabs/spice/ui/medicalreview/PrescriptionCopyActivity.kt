@@ -611,7 +611,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             showAlertDialogWithComments(
                 getString(R.string.alert), message = getString(R.string.prescription_delete_confirmation),
                 getString(R.string.ok),
-                true) { isPositiveResult, comment ->
+                true) { isPositiveResult, discontinuedReason ->
                 if (isPositiveResult) {
                     model._id?.let {
                         prescriptionViewModel.removePrescription(it, discontinuedReason)

@@ -5,18 +5,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import androidx.paging.cachedIn
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.enrollment.LIST_LIMIT
 import com.medtroniclabs.spice.data.enrollment.PatientListDataSource
 import com.medtroniclabs.spice.data.model.AdvancedSearchModel
 import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
 import com.medtroniclabs.spice.data.model.PatientDetails
-import com.medtroniclabs.spice.data.model.PatientListReqModel
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
@@ -49,7 +49,7 @@ class PatientListViewModel @Inject constructor(
     var lastName = ""
     var mobileNumber = ""
     var cvd_risk_score = -1
-    var last_review_date = ""
+    var last_review_date: String? = null
 
     var origin = ""
     var isPatientsListFetched = false
@@ -78,6 +78,13 @@ class PatientListViewModel @Inject constructor(
     }
 
     val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
+        val sortListObject = ArrayList<Pair<String, Any>>()
+        if (isMyPatients) {
+            isRedRiskPatient?.let {
+                sortListObject.add(Pair(IntentConstants.ISREDRISKPATIENT, it))
+            }
+        }
+        sortListObject.add(Pair(IntentConstants.CVDRISKSCORE, cvd_risk_score))
         PatientSearchDataSource(
             isMyPatients,
             isFromEnrollment,
@@ -87,11 +94,7 @@ class PatientListViewModel @Inject constructor(
                 firstName,
                 lastName,
                 mobileNumber,
-                sort = if (last_review_date.isEmpty()) null else PatientListReqModel.Sort(
-                    cvd_risk_score,
-                    last_review_date,
-                    isRedRiskPatient
-                )
+                sort = CommonUtils.getSortHashmap(sortListObject)
             ), this
         )
     }).flow

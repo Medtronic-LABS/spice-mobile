@@ -5,5 +5,5 @@ data class AdvancedSearchModel(
     var first_name: String,
     var last_name: String,
     var phone_number: String,
-    var sort: PatientListReqModel.Sort? = null
+    var sort: LinkedHashMap<String, Any>? = null
 )

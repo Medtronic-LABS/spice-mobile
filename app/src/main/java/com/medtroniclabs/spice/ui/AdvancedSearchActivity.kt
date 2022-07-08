@@ -70,7 +70,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientListViewModel.cvd_risk_score =
             intent.getIntExtra(IntentConstants.IntentCvdRiskScore, -1)
         patientListViewModel.last_review_date =
-            intent.getStringExtra(IntentConstants.IntentLastReviewDate) ?: ""
+            intent.getStringExtra(IntentConstants.IntentLastReviewDate)
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
         patientListViewModel.isSiteBasedSearch =
             intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)

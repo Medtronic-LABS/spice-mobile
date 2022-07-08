@@ -9,11 +9,5 @@ data class PatientListReqModel(
     var first_name: String? = null,
     var last_name: String? = null,
     var phone_number: String? = null,
-    var sort: Sort? = null,
-) {
-    data class Sort(
-        var cvd_risk_score: Int,
-        var last_review_date: String?,
-        var is_red_risk_patient: Int? = null
-    )
-}
+    var sort: LinkedHashMap<String,Any>? = null,
+)

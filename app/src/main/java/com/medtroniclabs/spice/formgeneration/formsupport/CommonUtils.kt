@@ -591,4 +591,12 @@ object CommonUtils {
         }
         return null
     }
+
+    fun getSortHashmap(list: ArrayList<Pair<String, Any>>): LinkedHashMap<String, Any> {
+        val map = LinkedHashMap<String, Any>()
+        list.forEach { pair ->
+            map.put(pair.first, pair.second)
+        }
+        return map
+    }
 }
