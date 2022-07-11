@@ -7,5 +7,6 @@ import androidx.room.PrimaryKey
 data class CountryEntity(
     @PrimaryKey
     val _id: String,
-    val name: String
+    val name: String,
+    val unit_measurement: String?
 )

@@ -112,7 +112,8 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.cvd_risk_algorithm?.let { cvdRiskAlgorithm ->
                                 cvdRiskAlgorithm.non_lab?.let {
                                     val baseType: Type =
-                                        object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+                                        object :
+                                            TypeToken<ArrayList<RiskClassificationModel>>() {}.type
                                     val resultString = Gson().toJson(
                                         it,
                                         baseType
@@ -235,6 +236,18 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.saveUnitList(it)
                             }
                             SecuredPreference.saveClinicalWorkflow(responseBody?.clinical_workflow)
+                            responseBody?.countries?.let { countriesList ->
+                                if (countriesList.size > 0) {
+                                    var measurementType = DefinedParams.Unit_Measurement_Metric_Type
+                                    countriesList[0].unit_measurement?.let {
+                                        measurementType = it
+                                    }
+                                    SecuredPreference.putString(
+                                        SecuredPreference.EnvironmentKey.MEASUREMENT_TYPE_KEY.name,
+                                        measurementType
+                                    )
+                                }
+                            }
                             metaDataComplete.postSuccess()
                         } else {
                             metaDataComplete.postError()

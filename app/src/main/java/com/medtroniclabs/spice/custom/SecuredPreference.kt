@@ -494,7 +494,8 @@ object SecuredPreference {
         USER_RESPONSE,
         ISLOGGEDIN,
         CLINICAL_WORKFLOW,
-        ISOFFLINELOGIN
+        ISOFFLINELOGIN,
+        MEASUREMENT_TYPE_KEY
     }
 
 }

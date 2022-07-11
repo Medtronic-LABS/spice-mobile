@@ -88,12 +88,12 @@ abstract class NCDMergerDatabase : RoomDatabase() {
             return SupportFactory(passphrase)
         }
 
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("CREATE TABLE IF NOT EXISTS 'NutritionLifeStyle' ('_id' TEXT NOT NULL, 'name' TEXT, 'display_order' INTEGER,  PRIMARY KEY('_id'))")
+                database.execSQL("ALTER TABLE 'Country' ADD COLUMN 'unit_measurement' TEXT DEFAULT 'metric' ")
             }
         }
-
     }
 
 }
