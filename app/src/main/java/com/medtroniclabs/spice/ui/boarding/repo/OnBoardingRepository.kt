@@ -233,4 +233,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun saveTreatmentPlan(treatmentPlanEntity: TreatmentPlanEntity) = roomHelper.saveTreatmentPlan(treatmentPlanEntity)
 
     suspend fun validateSession() = apiHelper.validateSession()
+
+    suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>) = roomHelper.saveNutritionLifeStyle(list)
 }

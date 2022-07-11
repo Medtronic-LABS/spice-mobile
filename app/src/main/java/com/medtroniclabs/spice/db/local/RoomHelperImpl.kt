@@ -351,8 +351,12 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deleteTreatmentPlan()
     }
 
-    override suspend fun getLifestyleList(): List<LifestyleEntity> {
+    override suspend fun getLifestyleList(): List<NutritionLifeStyle> {
         return metaDataDAO.getLifeStyleList()
+    }
+
+    override suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>) {
+        return metaDataDAO.saveNutritionLifeStyle(list = list)
     }
 
 }

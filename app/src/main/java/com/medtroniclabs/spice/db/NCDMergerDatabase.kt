@@ -45,8 +45,9 @@ import net.sqlcipher.database.SupportFactory
         DiagnosisEntity::class,
         ShortageReasonEntity::class,
         UnitMetricEntity::class,
-        TreatmentPlanEntity::class
-    ], version = 1
+        TreatmentPlanEntity::class,
+        NutritionLifeStyle::class
+    ], version = 2
 )
 @TypeConverters(Converters::class)
 abstract class NCDMergerDatabase : RoomDatabase() {
@@ -74,6 +75,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 NCDMergerDatabase::class.java,
                 DATABASE_NAME
             )
+            db.addMigrations(MIGRATION_1_2)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(addEncryption())
             }
@@ -86,9 +88,9 @@ abstract class NCDMergerDatabase : RoomDatabase() {
             return SupportFactory(passphrase)
         }
 
-        val MIGRATION_1_2 = object : Migration(1, 2) {
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                //database.execSQL("ALTER TABLE TestEntity ADD COLUMN age TEXT")
+                database.execSQL("CREATE TABLE IF NOT EXISTS 'NutritionLifeStyle' ('_id' TEXT NOT NULL, 'name' TEXT, 'display_order' INTEGER,  PRIMARY KEY('_id'))")
             }
         }
 

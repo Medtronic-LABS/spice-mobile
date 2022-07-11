@@ -343,6 +343,9 @@ class ResourceLoadingViewModel @Inject constructor(
                                         }
                                     }
                                 }
+                                medicalReviewStaticData.nutrition_lifestyle?.let { list ->
+                                    onBoardingRepo.saveNutritionLifeStyle(list)
+                                }
                                 medicalReviewStaticDataResponse.postSuccess(response.body())
                             } ?: kotlin.run {
                                 medicalReviewStaticDataResponse.postSuccess(response.body())

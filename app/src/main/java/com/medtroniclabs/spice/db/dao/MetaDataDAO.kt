@@ -171,8 +171,8 @@ interface MetaDataDAO {
     @Query("SELECT * FROM lifestyle ORDER BY display_order ASC")
     suspend fun getLifeStyle(): List<LifestyleEntity>
 
-    @Query("SELECT * FROM lifestyle ORDER BY display_order ASC")
-    suspend fun getLifeStyleList(): List<LifestyleEntity>
+    @Query("SELECT * FROM NutritionLifeStyle ORDER BY display_order ASC")
+    suspend fun getLifeStyleList(): List<NutritionLifeStyle>
 
     @Query("SELECT * FROM current_medication ORDER BY display_order ASC")
     suspend fun getCurrentMedicationList(): List<CurrentMedicationEntity>
@@ -233,4 +233,7 @@ interface MetaDataDAO {
 
     @Query("DELETE FROM TreatmentPlanEntity")
     suspend fun deleteTreatmentPlan()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>)
 }

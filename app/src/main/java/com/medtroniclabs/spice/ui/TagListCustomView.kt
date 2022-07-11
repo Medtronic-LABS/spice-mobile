@@ -145,6 +145,9 @@ class TagListCustomView(
             is ComplaintsEntity -> {
                 return data.name
             }
+            is NutritionLifeStyle -> {
+                return data.name
+            }
             is String -> {
                 return data
             }
