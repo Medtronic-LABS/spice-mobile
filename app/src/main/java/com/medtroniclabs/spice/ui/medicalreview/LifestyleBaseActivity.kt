@@ -1,7 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -16,11 +15,11 @@ import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.ActivityLifestyleBaseBinding
 import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LifeStyleManagementAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
-import java.util.stream.Collectors
 
 class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInterface {
 
@@ -36,7 +35,8 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             setMainContentView(
                 binding.root,
                 isToolbarVisible = true,
-                getString(R.string.lifestyle_management)
+                getString(R.string.lifestyle_management),
+                isHomeVisible = true
             )
             onNewIntent(intent)
             initializeView()
@@ -48,6 +48,34 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     }
 
     private fun attachObservers() {
+
+        viewModel.lifeStyleReferredList.observe(this) { localList ->
+            binding.bottomSheet.btnNext.isEnabled = !localList.isNullOrEmpty()
+            if (localList.isNullOrEmpty())
+                hideRecyclerView()
+            else {
+                showRecyclerView()
+                adapter.submitData(localList)
+            }
+        }
+
+
+        viewModel.createLifestyleResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        finish()
+                    }
+                }
+            }
+        }
 
         viewModel.lifeStyleReferredList.observe(this) { localList ->
             binding.bottomSheet.btnNext.isEnabled = !localList.isNullOrEmpty()
@@ -92,7 +120,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             }
 
             override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                viewModel.newReferralData.value?.comment = binding.etClinicalNotes.text?.toString()
+                viewModel.newReferralData.value?.clinician_note = binding.etClinicalNotes.text?.toString()
             }
 
             override fun afterTextChanged(p0: Editable?) {}
@@ -123,27 +151,18 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
     private fun populateList() {
         val model = viewModel.newReferralData.value ?: LifeStyleManagement()
-        val referredFor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            tagListCustomView.getSelectedTags().stream()
-                .map { (it as NutritionLifeStyle).name }
-                .collect(Collectors.joining(", "))
-        } else {
-            val list = arrayListOf<String>()
-            tagListCustomView.getSelectedTags().forEach {
-                (it as NutritionLifeStyle).name?.let { name -> list.add(name) }
-            }
-            list.joinToString(separator = ", ")
-        }
-
-        model.referred_for = referredFor
+        model.lifestyle = tagListCustomView.getSelectedTags()
+            .mapNotNull { (it as NutritionLifeStyle).name }
+            .toList()
+        model.patient_visit_id = viewModel.patientVisitId
+        model.patient_track_id = viewModel.patientTrackId
         if (model.referred_by == null || model.referred_by_display == null) {
             SecuredPreference.getUserDetails().let { user ->
                 model.referred_by = user._id
                 model.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
             }
         }
-        model.referred_date =
-            DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+        model.referred_date = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
         viewModel.newReferralData.value = model
     }
 
@@ -161,10 +180,18 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.bottomSheet.btnNext.id -> {
+                referLifestylePrograms()
             }
             binding.bottomSheet.btnBack.id -> {
                 finish()
             }
+        }
+    }
+
+    private fun referLifestylePrograms() {
+        viewModel.newReferralData.value?.let {
+            it.clinician_note = binding.etClinicalNotes.text.toString()
+            viewModel.createPatientLifestyle(it)
         }
     }
 

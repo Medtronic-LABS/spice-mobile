@@ -256,6 +256,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.reviewLabTestResult(request)
     }
 
+    override suspend fun createPatientLifestyle(request: LifeStyleManagement): Response<HashMap<String, Any>> {
+        return apiService.createPatientLifestyle(request)
+    }
+
     override suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>> {
         return apiService.getScreeningDetails(request)
     }

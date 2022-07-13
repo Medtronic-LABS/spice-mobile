@@ -206,4 +206,7 @@ interface ApiService {
 
     @POST("/screening/details")
     suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
+
+    @POST("/patient-lifestyle/create")
+    suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<HashMap<String, Any>>
 }

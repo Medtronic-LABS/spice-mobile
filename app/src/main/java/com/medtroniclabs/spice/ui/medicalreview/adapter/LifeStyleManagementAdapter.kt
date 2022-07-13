@@ -33,7 +33,7 @@ class LifeStyleManagementAdapter(
 
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
-            binding.tvRefferedFor.text = item.referred_for ?: "-"
+            binding.tvRefferedFor.text = item.lifestyle?.joinToString(separator = ", ") ?: "-"
             binding.tvRefDate.text = "-"
             binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
             binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessed_date))

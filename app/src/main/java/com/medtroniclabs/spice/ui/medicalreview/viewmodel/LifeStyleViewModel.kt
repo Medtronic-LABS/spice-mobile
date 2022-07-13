@@ -24,6 +24,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     var patientTrackId: String = ""
     var patientVisitId: String = ""
     val patientLifeStyleResponse = MutableLiveData<Resource<ArrayList<PatientLifeStyle>>>()
+    val createLifestyleResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val lifestyleList = MutableLiveData<List<NutritionLifeStyle>>()
     val lifeStyleReferredList = MutableLiveData<ArrayList<LifeStyleManagement>?>()
     val newReferralData = MutableLiveData<LifeStyleManagement?>()
@@ -39,6 +40,20 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
                     patientLifeStyleResponse.postError()
             } catch (e: Exception) {
                 patientLifeStyleResponse.postError()
+            }
+        }
+    }
+    fun createPatientLifestyle(requestPatient: LifeStyleManagement) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                createLifestyleResponse.postLoading()
+                val response = medicalReviewRepo.createPatientLifestyle(requestPatient)
+                if (response.isSuccessful) {
+                    createLifestyleResponse.postSuccess(data = response.body())
+                } else
+                    createLifestyleResponse.postError()
+            } catch (e: Exception) {
+                createLifestyleResponse.postError()
             }
         }
     }
