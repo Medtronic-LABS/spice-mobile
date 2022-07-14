@@ -10,7 +10,8 @@ import com.medtroniclabs.spice.databinding.DialogueReviewMedicationSuccessBindin
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 
-class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
+class GeneralSuccessDialog(private val callback: (isPositiveResult: Boolean) -> Unit) :
+    DialogFragment(), View.OnClickListener {
 
     companion object {
         const val TAG = "PrescriptionSuccessDialogue"
@@ -26,19 +27,20 @@ class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
             message: String,
             doneButton: String = context.getString(R.string.done),
             needHomeNav: Boolean = true,
+            callback: ((isPositiveResult: Boolean) -> Unit) = {}
         ): GeneralSuccessDialog {
             val args = Bundle()
             args.putString(TITLE, title)
             args.putString(MESSAGE, message)
             args.putString(BUTTON_TEXT, doneButton)
-            args.putBoolean(NAV_HOME_PAGE,needHomeNav)
-            val fragment = GeneralSuccessDialog()
+            args.putBoolean(NAV_HOME_PAGE, needHomeNav)
+            val fragment = GeneralSuccessDialog(callback)
             fragment.arguments = args
             return fragment
         }
 
-        fun newInstance(): GeneralSuccessDialog {
-            return GeneralSuccessDialog()
+        fun newInstance(callback: ((isPositiveResult: Boolean) -> Unit) = {}): GeneralSuccessDialog {
+            return GeneralSuccessDialog(callback)
         }
     }
 
@@ -87,6 +89,7 @@ class GeneralSuccessDialog : DialogFragment(), View.OnClickListener {
             R.id.ivClose,
             R.id.btnDone -> {
                 dismiss()
+                callback.invoke(true)
                 if (requireArguments().getBoolean(NAV_HOME_PAGE) && requireActivity() is BaseActivity) {
                     (requireActivity() as BaseActivity).startAsNewActivity(
                         Intent(

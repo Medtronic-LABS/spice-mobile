@@ -290,6 +290,9 @@ object DefinedParams {
     const val Unit_Measurement = "unit_measurement"
     const val Nutrition = "Nutrition"
 
+    const val FirstName = "first_name"
+    const val LastName = "last_name"
+
     const val Unit_Measurement_Metric_Type = "metric"
     const val Unit_Measurement_Imperial_Type = "imperial"
 

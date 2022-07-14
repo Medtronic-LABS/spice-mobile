@@ -158,4 +158,8 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun createPatientLifestyle(request: LifeStyleManagement) =
         apiHelper.createPatientLifestyle(request)
+
+    suspend fun updatePatientLifestyle(request: PatientLifestyleModel) = apiHelper.updatePatientLifestyle(request)
+
+    suspend fun getPatientLifestyleList(request: PatientLifestyleModel) = apiHelper.getPatientLifestyleList(request)
 }

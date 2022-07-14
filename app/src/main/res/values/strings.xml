@@ -358,7 +358,7 @@
     <string name="lifestyle_alcohol">Alcohol\n-</string>
     <string name="lifestyle_diet_nutrition">Diet and Nutrition\n-</string>
     <string name="lifestyle_physical_activity">Physical Activity\n-</string>
-    <string name="lifestyle_assessment">Lifestyle Assessment</string>
+    <string name="lifestyle_assessment">Lifestyle Assessment<font fgcolor='#FFFF0000'>*</font></string>
     <string name="lifestyle_question_cigarettes">Have you ever smoked cigarettes or used other tobacco products?*</string>
     <string name="lifestyle_question_alcohol">Have you ever consumed alcohol?*</string>
     <string name="lifestyle_question_diet">How would you describe your diet and nutrition?*</string>
@@ -408,7 +408,7 @@
     <string name="diabetes_controlled_type">Diabetes Controlled Type</string>
     <string name="diabetes_type">Diabetes Type</string>
     <string name="tobacoo_question_child_one">Quantity of tobacco products being taken</string>
-    <string name="tobacoo_question_child_one_smoke">Please enter the Date stopped</string>
+    <string name="tobacoo_question_child_one_smoke">Please enter the date stopped</string>
     <string name="tobacoo_question_comment">Comments on Tobacco Usage</string>
     <string name="alcohol_question_comment">Comments on Alcohol Usage</string>
     <string name="drinks_per_week">Drinks per week</string>
@@ -569,4 +569,6 @@
     <string name="no_screened_patients">No screened patients to upload.</string>
     <string name="screened_patient">1 screened patient is waiting to upload.</string>
     <string name="screened_patients">%1$s screened patients are waiting to upload.</string>
+    <string name="life_style_saved_successfully">Lifestyle Saved Successfully.</string>
+    <string name="life_style">Lifestyle</string>
 </resources>

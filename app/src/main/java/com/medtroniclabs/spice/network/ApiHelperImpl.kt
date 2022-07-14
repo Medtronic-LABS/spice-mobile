@@ -268,4 +268,12 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.validateSession()
     }
 
+    override suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<LifeStyleManagement> {
+        return apiService.updatePatientLifestyle(request)
+    }
+
+    override suspend fun getPatientLifestyleList(request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>> {
+        return apiService.getPatientLifestyleList(request)
+    }
+
 }

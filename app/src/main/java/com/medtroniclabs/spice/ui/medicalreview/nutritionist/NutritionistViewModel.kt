@@ -1,14 +1,65 @@
 package com.medtroniclabs.spice.ui.medicalreview.nutritionist
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.medtroniclabs.spice.appextensions.postError
+import com.medtroniclabs.spice.appextensions.postLoading
+import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.data.model.LifeStyleManagement
+import com.medtroniclabs.spice.data.model.PatientLifestyleModel
+import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@HiltViewModel
 class NutritionistViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository
 ) : ViewModel() {
 
+    var patient_track_id: String? = null
+    var patient_visit_id: String? = null
+    var tenant_id: String? = null
+
     @Inject
     lateinit var connectivityManager: ConnectivityManager
+
+    val patientLifestyleList = MutableLiveData<Resource<ArrayList<LifeStyleManagement>>>()
+    val updatePatientLifestyle = MutableLiveData<Resource<LifeStyleManagement>>()
+
+    fun getPatientLifestyleList(request: PatientLifestyleModel) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                patientLifestyleList.postLoading()
+                val response = medicalReviewRepo.getPatientLifestyleList(request)
+                if (response.isSuccessful) {
+                    patientLifestyleList.postSuccess(response.body())
+                } else {
+                    patientLifestyleList.postError()
+                }
+            } catch (e: Exception) {
+                patientLifestyleList.postError()
+            }
+        }
+    }
+
+    fun updatePatientLifestyle(request: PatientLifestyleModel) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                updatePatientLifestyle.postLoading()
+                val response = medicalReviewRepo.updatePatientLifestyle(request)
+                if (response.isSuccessful) {
+                    updatePatientLifestyle.postSuccess(response.body())
+                } else {
+                    updatePatientLifestyle.postError()
+                }
+            } catch (e: Exception) {
+                updatePatientLifestyle.postError()
+            }
+        }
+    }
 }

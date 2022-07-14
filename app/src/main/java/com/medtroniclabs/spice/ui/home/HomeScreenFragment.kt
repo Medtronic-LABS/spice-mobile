@@ -129,6 +129,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Refill)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
+                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
@@ -150,6 +151,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.lifestyle -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.LifeStyle)
+                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, 1)
                 startActivity(intent)
             }
