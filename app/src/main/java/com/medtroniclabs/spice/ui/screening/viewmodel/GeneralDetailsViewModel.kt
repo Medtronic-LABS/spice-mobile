@@ -19,6 +19,7 @@ import javax.inject.Inject
 class GeneralDetailsViewModel @Inject constructor(private val screeningRepository: ScreeningRepository) :
     ViewModel() {
 
+    var isFromAssessment = false
     val siteDetail = SiteDetails()
     val siteDetailSaved = MutableLiveData<Resource<Boolean>>()
     var accountSiteListLiveData = MutableLiveData<Resource<ArrayList<SiteEntity>>>()

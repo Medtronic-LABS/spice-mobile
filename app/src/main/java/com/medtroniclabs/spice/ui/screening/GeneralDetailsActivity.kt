@@ -10,6 +10,7 @@ import com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
+import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -17,6 +18,7 @@ import com.medtroniclabs.spice.databinding.ActivityGeneralDetailsBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.screening.viewmodel.GeneralDetailsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -36,7 +38,13 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             true, getString(R.string.screening),
             isBackVisible = true,
             isHomeVisible = true,
-            callbackHome = { handleHomeClick() })
+            callbackHome = {
+                if (viewModel.isFromAssessment) {
+                    startAsNewActivity(Intent(this, LandingActivity::class.java))
+                } else {
+                    handleHomeClick()
+                }
+            })
         init()
         setListeners()
         attachObserver()
@@ -67,6 +75,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
      * Initialize Views, Listeners And Other Objects
      */
     private fun init() {
+        viewModel.isFromAssessment =
+            intent.getBooleanExtra(IntentConstants.IntentScreening, false)
         binding.tvTitleCategory.markMandatory()
         binding.tvTitleType.markMandatory()
         binding.btnNext.setOnClickListener(this)

@@ -296,4 +296,6 @@ object DefinedParams {
     const val Unit_Measurement_Metric_Type = "metric"
     const val Unit_Measurement_Imperial_Type = "imperial"
 
+    const val Build_Type_Development = "development"
+
 }

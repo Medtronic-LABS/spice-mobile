@@ -27,6 +27,7 @@ import com.medtroniclabs.spice.custom.CommentsAlertDialog
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityBaseBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
@@ -71,10 +72,12 @@ open class BaseActivity : AppCompatActivity() {
         setContentView(binding.root)
         sessionExpiredBroadcastReceiver = SessionExpiredBroadcastReceiver()
         setListener()
-        window.setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE
-        )
+        if (BuildConfig.FLAVOR != DefinedParams.Build_Type_Development) {
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE
+            )
+        }
     }
 
     private fun setListener() {
@@ -356,7 +359,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun checkDeviceDetails() {
-        if (BuildConfig.FLAVOR != "development") {
+        if (BuildConfig.FLAVOR != DefinedParams.Build_Type_Development) {
             if (CommonUtils.isEmulator() || isDeviceRooted()) {
                 showDeviceError()
             } else {

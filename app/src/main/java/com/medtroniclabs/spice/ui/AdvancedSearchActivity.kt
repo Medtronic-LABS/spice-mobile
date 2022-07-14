@@ -266,42 +266,29 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     private fun checkListSize(hasPatients: Boolean) {
         binding.btnEnrol.visibility = View.GONE
+        binding.btnScreening.visibility = View.GONE
+
         binding.tvNoPatientsFound.visibility =
             if (hasPatients) View.GONE else View.VISIBLE
         binding.rvPatientsList.visibility =
             if (hasPatients) View.VISIBLE else View.GONE
 
         if (hasPatients) {
-            binding.rvPatientsList.visibility = View.VISIBLE
-            binding.tvNoPatientsFound.visibility = View.GONE
             binding.clAdvancedSearch.visibility = View.GONE
             rotateArrow0f()
         } else {
-            binding.rvPatientsList.visibility = View.GONE
-            binding.tvNoPatientsFound.visibility = View.VISIBLE
-            if (patientListViewModel.origin == DefinedParams.Assessment) {
-                val screening = getString(R.string.screening)
-                val information = getString(R.string.screening_after_search, screening)
-                val informationText = SpannableStringBuilder(information)
-                informationText.setSpan(
-                    StyleSpan(Typeface.BOLD), information.indexOf(screening),
-                    information.indexOf(screening) + screening.length,
-                    Spannable.SPAN_INCLUSIVE_INCLUSIVE
-                )
-                informationText.setSpan(
-                    clickableSpan,
-                    information.indexOf(screening),
-                    information.indexOf(screening) + screening.length,
-                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-                binding.tvNoPatientsFound.movementMethod = LinkMovementMethod.getInstance()
-                binding.tvNoPatientsFound.text = informationText
-            } else {
-                binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
-            }
             if (patientListViewModel.origin == DefinedParams.Enrolment) {
+                binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
                 binding.btnEnrol.visibility = View.VISIBLE
                 binding.btnEnrol.setOnClickListener(this)
+                binding.btnScreening.visibility = View.GONE
+            } else {
+                binding.tvNoPatientsFound.text = getString(R.string.screening_after_search)
+                if(patientListViewModel.origin == DefinedParams.Assessment) {
+                    binding.btnScreening.visibility = View.VISIBLE
+                    binding.btnScreening.setOnClickListener(this)
+                    binding.btnEnrol.visibility = View.GONE
+                }
             }
         }
     }
@@ -352,6 +339,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 val intent = Intent(this, TermsAndConditionActivity::class.java)
                 intent.putExtra(IntentConstants.IntentEnrollment, true)
                 intent.putExtra(IntentConstants.isFromDirectEnrollment, true)
+                startActivity(intent)
+            }
+            binding.btnScreening -> {
+                val intent = Intent(this, GeneralDetailsActivity::class.java)
+                intent.putExtra(IntentConstants.IntentScreening, true)
                 startActivity(intent)
             }
         }
@@ -443,12 +435,5 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == DefinedParams.LifeStyle) {
             fetchPatientsList()
         }
-    }
-
-    private val clickableSpan = object : ClickableSpan() {
-        override fun onClick(mView: View) {
-            startActivity(Intent(this@AdvancedSearchActivity, GeneralDetailsActivity::class.java))
-        }
-
     }
 }
