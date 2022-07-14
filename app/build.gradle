@@ -19,6 +19,21 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        development {
+            keyAlias 'medtronic'
+            keyPassword 'REMOVED'
+            storeFile file('REMOVED.jks')
+            storePassword 'REMOVED'
+        }
+        release {
+            keyAlias 'medtronic'
+            keyPassword 'REMOVED'
+            storeFile file('REMOVED.jks')
+            storePassword 'REMOVED'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
@@ -55,6 +70,7 @@ android {
                 salt = [debug: "", release: ""]
                 safetyNet = [debug: "", release: ""]
             }
+            signingConfig signingConfigs.development
         }
         uat {
             dimension "version"
@@ -73,6 +89,7 @@ android {
                 salt = [debug: "", release: ""]
                 safetyNet = [debug: "", release: ""]
             }
+            signingConfig signingConfigs.development
         }
         production {
             dimension "version"
@@ -81,6 +98,7 @@ android {
                 salt = [debug: "", release: ""]
                 safetyNet = [debug: "", release: ""]
             }
+            signingConfig signingConfigs.release
         }
     }
 

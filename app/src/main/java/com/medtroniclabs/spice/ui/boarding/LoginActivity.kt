@@ -6,12 +6,19 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
+import com.google.firebase.crashlytics.ktx.crashlytics
+import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.DeviceInformation.getDeviceDetails
+import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.IntentConstants.Country
+import com.medtroniclabs.spice.common.IntentConstants.UserID
+import com.medtroniclabs.spice.common.IntentConstants.UserName
 import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.LoginResponse
 import com.medtroniclabs.spice.databinding.ActivityLoginBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -36,44 +43,53 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         checkDeviceDetails()
     }
 
+
     private fun disableCopyPaste() {
         binding.password.isLongClickable = false
         binding.userName.isLongClickable = false
         binding.tlUserName.isLongClickable = false
         binding.passwordLayout.isLongClickable = false
 
-        binding.password.customSelectionActionModeCallback = object : android.view.ActionMode.Callback {
-            override fun onActionItemClicked(p0: android.view.ActionMode?, p1: MenuItem?): Boolean {
-                return false
-            }
+        binding.password.customSelectionActionModeCallback =
+            object : android.view.ActionMode.Callback {
+                override fun onActionItemClicked(
+                    p0: android.view.ActionMode?,
+                    p1: MenuItem?
+                ): Boolean {
+                    return false
+                }
 
-            override fun onCreateActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
-                return false
-            }
+                override fun onCreateActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
+                    return false
+                }
 
-            override fun onPrepareActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
-                return false
-            }
+                override fun onPrepareActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
+                    return false
+                }
 
-            override fun onDestroyActionMode(p0: android.view.ActionMode?) {
+                override fun onDestroyActionMode(p0: android.view.ActionMode?) {
+                }
             }
-        }
-        binding.userName.customSelectionActionModeCallback = object : android.view.ActionMode.Callback {
-            override fun onActionItemClicked(p0: android.view.ActionMode?, p1: MenuItem?): Boolean {
-                return false
-            }
+        binding.userName.customSelectionActionModeCallback =
+            object : android.view.ActionMode.Callback {
+                override fun onActionItemClicked(
+                    p0: android.view.ActionMode?,
+                    p1: MenuItem?
+                ): Boolean {
+                    return false
+                }
 
-            override fun onCreateActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
-                return false
-            }
+                override fun onCreateActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
+                    return false
+                }
 
-            override fun onPrepareActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
-                return false
-            }
+                override fun onPrepareActionMode(p0: android.view.ActionMode?, p1: Menu?): Boolean {
+                    return false
+                }
 
-            override fun onDestroyActionMode(p0: android.view.ActionMode?) {
+                override fun onDestroyActionMode(p0: android.view.ActionMode?) {
+                }
             }
-        }
     }
 
     private fun initView() {

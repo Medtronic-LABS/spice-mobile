@@ -11,7 +11,11 @@ import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.view.GravityCompat
 import androidx.core.view.forEach
 import com.google.android.material.navigation.NavigationView
+import com.google.firebase.crashlytics.ktx.crashlytics
+import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.DeviceInformation
+import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
 import com.medtroniclabs.spice.databinding.LandingActivityBinding
@@ -144,6 +148,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                     hideLoading()
                     viewModel.selectedSiteEntity?.let {
                         viewModel.storeSelectedEntity(it)
+                        Firebase.crashlytics.setCustomKey(IntentConstants.TenantID, it.tenantId)
                     }
                 }
             }
@@ -284,6 +289,25 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     override fun onResume() {
         super.onResume()
         checkOfflineDataAvailability()
+        firebaseConfiguration()
+    }
+
+    private fun firebaseConfiguration() {
+        SecuredPreference.getUserDetails().let { loginResponse ->
+            val crashlytics = Firebase.crashlytics
+            crashlytics.setUserId(loginResponse._id)
+            crashlytics.setCustomKey(IntentConstants.UserID, loginResponse._id)
+            crashlytics.setCustomKey(
+                loginResponse._id,
+                DeviceInformation.getDeviceDetails(this).toString()
+            )
+            loginResponse.username?.let { userName ->
+                crashlytics.setCustomKey(IntentConstants.UserName, userName)
+            }
+            loginResponse.country?.let { country ->
+                crashlytics.setCustomKey(IntentConstants.Country, country)
+            }
+        }
     }
 
     private fun checkOfflineDataAvailability() {

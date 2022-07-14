@@ -4,7 +4,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import com.google.firebase.crashlytics.ktx.crashlytics
+import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.IntentConstants.TenantID
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityResourceLoadingScreenBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
@@ -109,7 +112,8 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private fun hasProviderRole(): Boolean {
         val list = viewModel.siteListLiveData.value?.data
         if (list != null && list.isNotEmpty()) {
-            val filteredList = list.filter { it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER}
+            val filteredList =
+                list.filter { it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER }
             if (filteredList.isNotEmpty()) {
                 return true
             }
@@ -121,6 +125,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         val siteFilteredList = siteList.filter { it.isDefault }
         if (siteFilteredList.isNotEmpty()) {
             viewModel.storeSelectedEntity(siteFilteredList[0])
+            Firebase.crashlytics.setCustomKey(TenantID, siteFilteredList[0].tenantId)
         } else {
             showSiteError()
         }

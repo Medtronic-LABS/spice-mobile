@@ -16,7 +16,8 @@ object IntentConstants {
     const val INTENT_SPINNER_SELECTED_ITEM = "intent_spinner_selected_item"
     const val INTENT_ID = "intent_id"
     const val INTENT_SPINNER_LABEL = "intent_spinner_label"
-    const val ACTION_SESSION_EXPIRED = "${ContactsContract.Directory.PACKAGE_NAME}.action.NCD_SESSION_EXPIRED"
+    const val ACTION_SESSION_EXPIRED =
+        "${ContactsContract.Directory.PACKAGE_NAME}.action.NCD_SESSION_EXPIRED"
     const val NCD_SESSION = "ncd_session"
     const val INTENT_FORM_ID = "intent_form_id"
     const val IntentPatientDetails = "selectedPatientDetails"
@@ -32,4 +33,11 @@ object IntentConstants {
     const val IntentSelectedBGValue = "selected_bg_value"
     const val ISREDRISKPATIENT = "is_red_risk_patient"
     const val CVDRISKSCORE = "cvd_risk_score"
+
+    // crashlytics related customKeys
+    const val UserName = "User name"
+    const val Country = "Country"
+    const val TenantID = "Tenant ID"
+    const val UserID = "User ID"
+
 }
