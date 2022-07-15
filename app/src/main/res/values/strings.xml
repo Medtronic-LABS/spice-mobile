@@ -248,6 +248,7 @@
     <string name="enter_last_name">Enter last name</string>
     <string name="prescription_delete_confirmation">Are you sure! you want to delete the medication?</string>
     <string name="lab_test_delete_confirmation">Are you sure! you want to delete the investigation?</string>
+    <string name="delete_confirmation">Are you sure want to delete?</string>
     <string name="exit_reason">If you leave this screen, your entered data will not be saved.</string>
 
     <!--Treatmentplan relatedString-->
@@ -572,4 +573,5 @@
     <string name="life_style_saved_successfully">Lifestyle Saved Successfully.</string>
     <string name="life_style">Lifestyle</string>
     <string name="start_screening">Start Screening</string>
+    <string name="clinical_notes_with_separator">Clinical Notes:</string>
 </resources>

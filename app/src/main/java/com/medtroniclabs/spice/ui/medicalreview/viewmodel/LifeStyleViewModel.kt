@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.data.model.PatientLifeStyle
 import com.medtroniclabs.spice.data.model.PatientLifeStyleRequest
+import com.medtroniclabs.spice.data.model.PatientLifestyleModel
 import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,9 +28,11 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     var patientVisitId: String = ""
     val patientLifeStyleResponse = MutableLiveData<Resource<ArrayList<PatientLifeStyle>>>()
     val createLifestyleResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val removeLifestyleResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val lifestyleList = MutableLiveData<List<NutritionLifeStyle>>()
     val lifeStyleReferredList = MutableLiveData<ArrayList<LifeStyleManagement>?>()
     val newReferralData = MutableLiveData<LifeStyleManagement?>()
+    val patientLifestyleList = MutableLiveData<Resource<ArrayList<LifeStyleManagement>>>()
 
     fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -43,6 +48,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
             }
         }
     }
+
     fun createPatientLifestyle(requestPatient: LifeStyleManagement) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -58,10 +64,53 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
         }
     }
 
-    fun getLifeStyleList()
-    {
+    fun getLifeStyleList() {
         viewModelScope.launch(Dispatchers.IO) {
             lifestyleList.postValue(medicalReviewRepo.getLifestyleList())
+        }
+    }
+
+    fun getPatientLifestyleList() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val request = PatientLifestyleModel(
+                    patient_track_id = patientTrackId,
+                    tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId,
+                    is_nutritionist = false
+                )
+                patientLifestyleList.postLoading()
+                val response = medicalReviewRepo.getPatientLifestyleList(request)
+                if (response.isSuccessful) {
+                    patientLifestyleList.postSuccess(response.body())
+                } else {
+                    patientLifestyleList.postError()
+                }
+            } catch (e: Exception) {
+                patientLifestyleList.postError()
+            }
+        }
+    }
+
+    fun removePatientLifestyle(_id: String?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val request = PatientLifestyleModel(
+                    patient_track_id = patientTrackId,
+                    patient_visit_id = patientVisitId,
+                    _id = _id
+                )
+                removeLifestyleResponse.postLoading()
+                val response = medicalReviewRepo.removePatientLifestyle(request)
+                if (response.isSuccessful) {
+                    val res = response.body()
+                    res?.put(DefinedParams.ID, _id!!)
+                    removeLifestyleResponse.postSuccess(res)
+                } else {
+                    removeLifestyleResponse.postError()
+                }
+            } catch (e: Exception) {
+                removeLifestyleResponse.postError()
+            }
         }
     }
 }

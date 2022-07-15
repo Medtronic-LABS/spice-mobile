@@ -260,6 +260,10 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createPatientLifestyle(request)
     }
 
+    override suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<HashMap<String, Any>> {
+        return apiService.removePatientLifestyle(request)
+    }
+
     override suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>> {
         return apiService.getScreeningDetails(request)
     }
@@ -275,5 +279,4 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun getPatientLifestyleList(request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>> {
         return apiService.getPatientLifestyleList(request)
     }
-
 }

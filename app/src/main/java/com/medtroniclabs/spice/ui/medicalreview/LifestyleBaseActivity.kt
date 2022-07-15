@@ -42,6 +42,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             initializeView()
             setListeners()
             attachObservers()
+            viewModel.getPatientLifestyleList()
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -49,16 +50,27 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
     private fun attachObservers() {
 
-        viewModel.lifeStyleReferredList.observe(this) { localList ->
-            binding.bottomSheet.btnNext.isEnabled = !localList.isNullOrEmpty()
-            if (localList.isNullOrEmpty())
-                hideRecyclerView()
-            else {
-                showRecyclerView()
-                adapter.submitData(localList)
+        viewModel.patientLifestyleList.observe(this) {resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    viewModel.getLifeStyleList()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        viewModel.lifeStyleReferredList.value = ArrayList(it)
+                        viewModel.getLifeStyleList()
+                    }
+                }
             }
         }
-
 
         viewModel.createLifestyleResponse.observe(this) { resourceState ->
             when (resourceState.state) {
@@ -77,13 +89,34 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             }
         }
 
-        viewModel.lifeStyleReferredList.observe(this) { localList ->
-            binding.bottomSheet.btnNext.isEnabled = !localList.isNullOrEmpty()
-            if (localList.isNullOrEmpty())
+        viewModel.removeLifestyleResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { map->
+                        val index= viewModel.lifeStyleReferredList.value?.indexOfFirst { (map[DefinedParams.ID] as String?) == it._id }
+                        if (index != null) {
+                            viewModel.lifeStyleReferredList.value?.removeAt(index)
+                        }
+                    }
+                }
+            }
+        }
+
+        viewModel.lifeStyleReferredList.observe(this) { list ->
+            if (list.isNullOrEmpty())
                 hideRecyclerView()
             else {
                 showRecyclerView()
-                adapter.submitData(localList)
+                adapter = LifeStyleManagementAdapter(this)
+                adapter.submitData(list)
+                binding.rvList.adapter = adapter
             }
         }
 
@@ -98,16 +131,21 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         }
 
         viewModel.newReferralData.observe(this) { model ->
-            if (viewModel.lifeStyleReferredList.value != null)
-                viewModel.lifeStyleReferredList.value!!.let {
-                    if (it.isNotEmpty() && it[0]._id == null)
-                        it.removeAt(0)
-                    if (model != null)
-                        it.add(0, model)
-                    viewModel.lifeStyleReferredList.setValue(it)
-                }
-            else if (model != null)
-                viewModel.lifeStyleReferredList.setValue(arrayListOf(model))
+            try {
+                binding.bottomSheet.btnNext.isEnabled = model != null
+                if (viewModel.lifeStyleReferredList.value != null)
+                    viewModel.lifeStyleReferredList.value!!.let {
+                        if (it.isNotEmpty() && it[0]._id == null)
+                            it.removeAt(0)
+                        if (model != null)
+                            it.add(0, model)
+                        viewModel.lifeStyleReferredList.setValue(it)
+                    }
+                else if (model != null)
+                    viewModel.lifeStyleReferredList.value = arrayListOf(model)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 
@@ -136,12 +174,15 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     }
 
     private fun initializeView() {
-        viewModel.getLifeStyleList()
         tagListCustomView = TagListCustomView(this, binding.chipGroup) { isEmpty ->
-            if (tagListCustomView.getSelectedTags().isEmpty())
-                viewModel.newReferralData.value = null
-            else
-                populateList()
+            try {
+                if (tagListCustomView.getSelectedTags().isEmpty())
+                    viewModel.newReferralData.value = null
+                else
+                    populateList()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
         hideRecyclerView()
         adapter = LifeStyleManagementAdapter(this)
@@ -152,8 +193,11 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     private fun populateList() {
         val model = viewModel.newReferralData.value ?: LifeStyleManagement()
         model.lifestyle = tagListCustomView.getSelectedTags()
-            .mapNotNull { (it as NutritionLifeStyle).name }
+            .map { mod -> (mod as NutritionLifeStyle)._id }
             .toList()
+        model.referred_for = tagListCustomView.getSelectedTags()
+            .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
+            .joinToString(separator = ", ")
         model.patient_visit_id = viewModel.patientVisitId
         model.patient_track_id = viewModel.patientTrackId
         if (model.referred_by == null || model.referred_by_display == null) {
@@ -200,7 +244,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             tagListCustomView.clearSelection()
             binding.etClinicalNotes.setText("")
         } else {
-            //TODO: Remove API call
+            viewModel.removePatientLifestyle(model._id)
         }
     }
 }

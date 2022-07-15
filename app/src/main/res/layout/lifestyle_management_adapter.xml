@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/_10sdp"
-        android:paddingVertical="@dimen/_6sdp">
+        android:paddingVertical="@dimen/_10sdp">
 
         <LinearLayout
             android:id="@+id/llTest"
@@ -19,7 +19,7 @@
             android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/tvRefDate"
-            app:layout_constraintHorizontal_weight="0.7"
+            app:layout_constraintHorizontal_weight="0.9"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -101,13 +101,14 @@
             app:flow_maxElementsWrap="2"
             app:justifyContent="flex_end"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_weight="0.5"
+            app:layout_constraintHorizontal_weight="0.3"
             app:layout_constraintStart_toEndOf="@id/tvAssessedBy"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/ivEdit"
                 android:layout_width="@dimen/_38sdp"
+                android:visibility="gone"
                 android:layout_height="@dimen/_38sdp"
                 android:layout_marginTop="@dimen/_2sdp"
                 android:background="@drawable/button_white_background"
@@ -146,6 +147,7 @@
         android:id="@+id/resultsLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/_10sdp"
         android:background="@color/primary_medium_blue_bg"
         android:orientation="vertical"
         android:paddingTop="@dimen/_15sdp"
@@ -159,18 +161,20 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_5sdp"
-            android:text="@string/clinical_notes"
+            android:text="@string/clinical_notes_with_separator"
             app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.appcompat.widget.AppCompatEditText
             android:id="@+id/etComment"
             style="@style/Form_Input_Style_20"
-            android:layout_height="@dimen/_80sdp"
+            android:textSize="@dimen/_16ssp"
+            android:layout_height="@dimen/_70sdp"
             android:layout_marginHorizontal="@dimen/_15sdp"
             android:layout_marginVertical="@dimen/_10sdp"
             android:background="@drawable/edittext_background"
             android:gravity="start"
             android:paddingHorizontal="@dimen/_10sdp"
+            android:enabled="false"
             android:paddingVertical="@dimen/_5sdp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

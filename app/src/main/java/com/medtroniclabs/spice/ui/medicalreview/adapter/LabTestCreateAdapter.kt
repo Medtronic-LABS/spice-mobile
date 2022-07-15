@@ -152,7 +152,7 @@ class LabTestCreateAdapter(
             when (mView?.id) {
                 binding.ivRemove.id -> {
                     if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
-                        (context as BaseActivity).showAlertDialog(context.getString(R.string.lab_test_delete_confirmation), true, positiveMessage = context.getString(R.string.yes)) {
+                        context.showAlertDialog(context.getString(R.string.lab_test_delete_confirmation), true, positiveMessage = context.getString(R.string.yes)) {
                             if (it) {
                                 if (layoutPosition < adapterList.size) {
                                     adapterList[layoutPosition].let {

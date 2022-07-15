@@ -215,4 +215,7 @@ interface ApiService {
 
     @POST("/patient-lifestyle/list")
     suspend fun getPatientLifestyleList(@Body request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>>
+
+    @POST("/patient-lifestyle/remove")
+    suspend fun removePatientLifestyle(@Body request: PatientLifestyleModel): Response<HashMap<String, Any>>
 }

@@ -2,8 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.adapter
 
 import android.animation.ObjectAnimator
 import android.content.Context
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,7 +31,9 @@ class LifeStyleManagementAdapter(
 
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
-            binding.tvRefferedFor.text = item.lifestyle?.joinToString(separator = ", ") ?: "-"
+            binding.tvRefferedFor.text =
+                item.referred_for ?: item.lifestyle?.mapNotNull { if(it is Map<*, *>) it[DefinedParams.NAME] as String else null}
+                    ?.joinToString(separator = ", ") ?: "-"
             binding.tvRefDate.text = "-"
             binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
             binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessed_date))
@@ -83,23 +83,15 @@ class LifeStyleManagementAdapter(
             binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessed_by))
 
             binding.ivDelete.visibility = View.GONE
-            binding.ivDropDown.visibility = if (item._id != null) View.VISIBLE else View.GONE
+            binding.ivDropDown.visibility = if (item._id != null && item.assessed_date != null) View.VISIBLE else View.INVISIBLE
             binding.ivEdit.visibility = View.GONE
-            binding.ivRemove.visibility = if (item.assessed_date == null) View.VISIBLE else View.GONE
+            binding.ivRemove.visibility =
+                if (item.assessed_date == null) View.VISIBLE else View.GONE
             binding.ivEdit.setOnClickListener(this)
             binding.ivDropDown.setOnClickListener(this)
             binding.tvRefferedFor.setOnClickListener(this)
             binding.ivRemove.setOnClickListener(this)
-
-            binding.etComment.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-
-                override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                    item.result_comments = if (text.isNullOrEmpty()) "" else text.toString()
-                }
-
-                override fun afterTextChanged(p0: Editable?) {}
-            })
+            binding.etComment.setText(item.lifestyle_assessment ?: "")
 
             binding.ivDropDown.rotation = 0f
 
@@ -117,7 +109,7 @@ class LifeStyleManagementAdapter(
                 binding.ivRemove.id -> {
                     if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
                         context.showAlertDialog(
-                            context.getString(R.string.lab_test_delete_confirmation),
+                            context.getString(R.string.delete_confirmation),
                             true,
                             positiveMessage = context.getString(
                                 R.string.yes
@@ -157,8 +149,7 @@ class LifeStyleManagementAdapter(
                     if (binding.resultsLayout.visibility == View.GONE) {
                         if (layoutPosition < adapterList.size) {
                             selectedItem = adapterList[layoutPosition]._id ?: ""
-                            adapterList[layoutPosition].let {
-                            }
+                            notifyItemChanged(layoutPosition)
                         }
                     } else {
                         rotateArrow0f(binding.ivDropDown)
