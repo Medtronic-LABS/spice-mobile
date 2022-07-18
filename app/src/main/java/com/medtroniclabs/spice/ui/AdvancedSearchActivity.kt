@@ -3,15 +3,9 @@ package com.medtroniclabs.spice.ui
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
-import android.text.Spannable
-import android.text.SpannableStringBuilder
 import android.text.TextWatcher
-import android.text.method.LinkMovementMethod
-import android.text.style.ClickableSpan
-import android.text.style.StyleSpan
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -77,8 +71,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         patientListViewModel.menuInfo = intent.getStringExtra(IntentConstants.homeMenuID) ?: ""
         patientListViewModel.cvd_risk_score =
             intent.getIntExtra(IntentConstants.IntentCvdRiskScore, -1)
-        patientListViewModel.last_review_date =
-            intent.getStringExtra(IntentConstants.IntentLastReviewDate)
+        if (intent.getIntExtra(IntentConstants.IntentNextMedicalReviewDate, 0) != 0) {
+            patientListViewModel.last_review_date =
+                intent.getIntExtra(IntentConstants.IntentNextMedicalReviewDate, -1)
+        } else {
+            patientListViewModel.last_review_date = null
+        }
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
         patientListViewModel.isSiteBasedSearch =
             intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
@@ -284,7 +282,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 binding.btnScreening.visibility = View.GONE
             } else {
                 binding.tvNoPatientsFound.text = getString(R.string.screening_after_search)
-                if(patientListViewModel.origin == DefinedParams.Assessment) {
+                if (patientListViewModel.origin == DefinedParams.Assessment) {
                     binding.btnScreening.visibility = View.VISIBLE
                     binding.btnScreening.setOnClickListener(this)
                     binding.btnEnrol.visibility = View.GONE

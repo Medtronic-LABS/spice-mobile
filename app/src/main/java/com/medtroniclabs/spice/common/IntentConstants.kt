@@ -23,7 +23,7 @@ object IntentConstants {
     const val IntentPatientDetails = "selectedPatientDetails"
     const val ShowContinuousMedicalReview = "showContinuousMedicalReview"
     const val IntentCvdRiskScore = "cvdRiskScore"
-    const val IntentLastReviewDate = "lastReviewDate"
+    const val IntentNextMedicalReviewDate = "next_medical_review_date"
     const val isFromCMR = "is_from_cmr"
     const val homeMenuID = "HomeMenuIDValues"
     const val isFromSummaryPage = "is_from_summary_page"

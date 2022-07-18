@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.medtroniclabs.spice.common.IntentConstants.CVDRISKSCORE
 import com.medtroniclabs.spice.common.IntentConstants.ISREDRISKPATIENT
+import com.medtroniclabs.spice.common.IntentConstants.IntentNextMedicalReviewDate
 import com.medtroniclabs.spice.data.model.PatientListReqModel
 import com.medtroniclabs.spice.data.model.SearchResponse
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getSortHashmap
@@ -19,7 +20,7 @@ class PatientListDataSource(
     private val is_mypatients: Boolean,
     private val is_from_enrollment: Boolean,
     private val is_red_risk_patient: Int?,
-    private val last_review_date: String?,
+    private val last_review_date: Int?,
     private val cvd_risk_score: Int
 ) :
     PagingSource<Int, SearchResponse>() {
@@ -43,6 +44,9 @@ class PatientListDataSource(
                 }
             }
             sortListObject.add(Pair(CVDRISKSCORE, cvd_risk_score))
+            last_review_date?.let {
+                sortListObject.add(Pair(IntentNextMedicalReviewDate,it))
+            }
             val response = apiHelper.patientsList(
                 PatientListReqModel(
                     loadedCount,

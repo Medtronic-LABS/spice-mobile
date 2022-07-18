@@ -49,7 +49,7 @@ class PatientListViewModel @Inject constructor(
     var lastName = ""
     var mobileNumber = ""
     var cvd_risk_score = -1
-    var last_review_date: String? = null
+    var last_review_date: Int? = null
 
     var origin = ""
     var isPatientsListFetched = false
@@ -85,6 +85,9 @@ class PatientListViewModel @Inject constructor(
             }
         }
         sortListObject.add(Pair(IntentConstants.CVDRISKSCORE, cvd_risk_score))
+        last_review_date?.let {
+            sortListObject.add(Pair(IntentConstants.IntentNextMedicalReviewDate, it))
+        }
         PatientSearchDataSource(
             isMyPatients,
             isFromEnrollment,
