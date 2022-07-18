@@ -226,6 +226,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                         else
                             showErrorDialogue(UIConstants.noInternetMessage, false, {})
                     }
+                    onCancelButtonSelected()
                 }.show(supportFragmentManager, OfflineDataDialog.TAG)
             }
             R.id.changeFacility -> {

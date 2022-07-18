@@ -33,6 +33,11 @@ class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : 
         return binding.root
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        isCancelable = false
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         clickListeners()
@@ -84,6 +89,7 @@ class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : 
         when (view.id) {
             binding.labelHeader.ivClose.id, binding.btnCancel.id, binding.btnOkay.id -> {
                 dismiss()
+                callback.invoke(false)
             }
             R.id.btnUpload -> {
                 dismiss()
