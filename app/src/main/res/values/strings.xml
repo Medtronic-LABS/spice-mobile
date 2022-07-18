@@ -579,6 +579,7 @@
     <string name="clinician_notes">Clinician Notes</string>
     <string name="clinician_notes_with_separator">Clinician Notes:</string>
     <string name="lifestyle_assessment_label">Lifestyle Assessment</string>
+    <string name="prescription_history">Prescription History</string>
     <string name="exit_reason_message">Are you sure you want to leave this page? Changes made may not be saved.</string>
     <string name="feet">Feet</string>
     <string name="inches">Inches</string>
