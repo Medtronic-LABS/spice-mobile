@@ -1,35 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/CardView_Style"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardElevation="@dimen/_16sdp"
-    app:cardUseCompatPadding="true">
+    android:layout_gravity="center">
 
-    <androidx.core.widget.NestedScrollView
+    <com.google.android.material.card.MaterialCardView
+        style="@style/CardView_Style"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true"
-        android:fadeScrollbars="false"
-        android:scrollbars="vertical">
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_15sdp"
+        app:cardUseCompatPadding="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/tvTitle"
+            <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
+                android:id="@+id/clTitleCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/card_background"
-                android:fontFamily="@font/inter_bold"
-                android:gravity="center"
-                android:paddingVertical="@dimen/_12sdp"
-                android:textColor="@color/navy_blue"
-                android:textSize="@dimen/_16ssp"
-                app:layout_constraintTop_toTopOf="parent" />
-
+                android:orientation="vertical"
+                app:dialogTitle="@string/medication_history" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvSubTitle"
@@ -39,23 +34,23 @@
                 android:paddingHorizontal="@dimen/_12sdp"
                 android:paddingVertical="@dimen/_8sdp"
                 android:textColor="@color/navy_blue"
-                android:visibility="gone"
                 android:textSize="@dimen/_16ssp"
-                app:layout_constraintTop_toBottomOf="@+id/tvTitle" />
+                android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDetails"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/_350sdp"
                 android:scrollbarSize="@dimen/_4sdp"
                 android:scrollbarThumbVertical="@color/blue"
                 android:scrollbars="vertical"
-                app:layout_constraintTop_toBottomOf="@+id/tvSubTitle" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/btnOkay"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:layout_marginVertical="@dimen/_16sdp"
                 android:background="@drawable/button_cobalt_bg"
                 android:fontFamily="@font/inter_regular"
@@ -64,14 +59,11 @@
                 android:paddingVertical="@dimen/_8sdp"
                 android:text="@string/close"
                 android:textColor="@color/white"
-                android:textSize="@dimen/_16ssp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/rvDetails" />
+                android:textSize="@dimen/_16ssp" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
 
-    </androidx.core.widget.NestedScrollView>
+    </com.google.android.material.card.MaterialCardView>
 
-</com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>
+

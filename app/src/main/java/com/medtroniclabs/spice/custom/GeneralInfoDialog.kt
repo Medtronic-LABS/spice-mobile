@@ -4,9 +4,10 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.DialogGeneralInfoBinding
 
-class GeneralInfoDialog : DialogFragment() {
+class GeneralInfoDialog : DialogFragment(), View.OnClickListener {
 
     companion object {
 
@@ -50,11 +51,10 @@ class GeneralInfoDialog : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupView()
-        setupClickListeners()
     }
 
     private fun setupView() {
-        binding.tvTitle.text = requireArguments().getString(KEY_TITLE)
+        binding.clTitleCard.titleView.text = requireArguments().getString(KEY_TITLE)
         requireArguments().getString(KEY_SUB_TITLE)?.let {
             binding.tvSubTitle.visibility = View.VISIBLE
             binding.tvSubTitle.text = it
@@ -63,12 +63,8 @@ class GeneralInfoDialog : DialogFragment() {
         binding.rvDetails.layoutManager =
             LinearLayoutManager(view?.context, LinearLayoutManager.VERTICAL, false)
         binding.rvDetails.adapter = information?.let { GeneralInfoAdapter(it) }
-    }
-
-    private fun setupClickListeners() {
-        binding.btnOkay.setOnClickListener {
-            dismiss()
-        }
+        binding.clTitleCard.ivClose.setOnClickListener(this)
+        binding.btnOkay.setOnClickListener(this)
     }
 
     override fun onStart() {
@@ -77,6 +73,12 @@ class GeneralInfoDialog : DialogFragment() {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
+    }
+
+    override fun onClick(v: View?) {
+        when(v?.id) {
+            binding.btnOkay.id, binding.clTitleCard.ivClose.id -> dismiss()
+        }
     }
 
 }

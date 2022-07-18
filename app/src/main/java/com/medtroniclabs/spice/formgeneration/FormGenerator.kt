@@ -162,7 +162,7 @@ class FormGenerator(
                 binding.root.tag = id + rootSuffix
                 binding.tvTitle.tag = id
                 binding.tvTitle.text = title
-                binding.imgRightArrow.setOnClickListener {
+                binding.clInstructionRoot.setOnClickListener {
                     instructions?.let {
                         listener.onBPInstructionClicked(title, it)
                     }
