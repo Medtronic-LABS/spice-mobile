@@ -88,4 +88,5 @@ interface ApiHelper {
     suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<LifeStyleManagement>
     suspend fun getPatientLifestyleList(request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>>
     suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<HashMap<String, Any>>
+    suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>>
 }

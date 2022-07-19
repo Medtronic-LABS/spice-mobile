@@ -1,6 +1,9 @@
 package com.medtroniclabs.spice.ui.medicalreview.pharamcist
 
+import android.graphics.Paint
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.UnderlineSpan
 import android.view.View
 import androidx.activity.viewModels
 import androidx.fragment.app.Fragment
@@ -13,10 +16,12 @@ import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.FillPrescriptionRequest
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
+import com.medtroniclabs.spice.data.model.PatientPrescriptionModel
 import com.medtroniclabs.spice.databinding.ActivityPrescriptionRefillBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
+import com.medtroniclabs.spice.ui.medicalreview.pharamcist.dialog.PrescriptionHistoryDialogFragment
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -38,6 +43,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         attachObserver()
         viewModel.patient_track_id?.let { patient_tracker_id ->
             SecuredPreference.getSelectedSiteEntity()?.let {
+                viewModel.tenant_id = it.tenantId
                 viewModel.getPatientRefillMedicationList(
                     FillPrescriptionRequest(
                         patient_tracker_id,
@@ -98,6 +104,27 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         }
+
+        viewModel.patientRefillHistoryList.observe(this){resourceState ->
+            when(resourceState.state){
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState?.message?.let { message ->
+                        showErrorDialogue(message, false, {})
+                    }
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let {
+                        PrescriptionHistoryDialogFragment.newInstance(it)
+                            .show(supportFragmentManager, PrescriptionHistoryDialogFragment.TAG)
+                    }
+                }
+            }
+        }
     }
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
@@ -129,7 +156,23 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     binding.tvPrescriberNumber.text = prescriberNumber
                 }
                 prescriberDetails.last_refil_date?.let { lastRefillDate ->
-                    binding.tvLastRefillDate.text = DateUtils.getLastRefillDate(lastRefillDate)
+                    val spannableString = SpannableString(DateUtils.getLastRefillDate(lastRefillDate))
+                    spannableString.setSpan(UnderlineSpan(), 0, DateUtils.getLastRefillDate(lastRefillDate).length, 0)
+                    binding.tvLastRefillDate.text = spannableString
+                    binding.tvLastRefillDate.setTextAppearance(R.style.MR_Field_Style)
+                    binding.tvLastRefillDate.setTextColor(this.getColor(R.color.cobalt_blue))
+                    binding.tvLastRefillDate.setOnClickListener {
+                        viewModel.getPrescriptionRefillHistory(
+                            PatientPrescriptionModel(
+                                patient_track_id = viewModel.patient_track_id,
+                                tenant_id = viewModel.tenant_id,
+                                last_refill_visit_id = viewModel.last_refill_visit_id
+                            )
+                        )
+                    }
+                }
+                prescriberDetails.last_refill_visit_id?.let { lastRefillID ->
+                    viewModel.last_refill_visit_id = lastRefillID
                 }
             }
         }

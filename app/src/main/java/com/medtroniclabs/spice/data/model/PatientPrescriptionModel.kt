@@ -8,5 +8,6 @@ data class PatientPrescriptionModel(
     var is_deleted: Boolean? = null,
     var prescription: ArrayList<PrescriptionModel>? = null,
     var items: ArrayList<PrescriptionModel>? = null,
-    var discontinued_reason: String? = null
+    var discontinued_reason: String? = null,
+    var last_refill_visit_id: String? = null
 )

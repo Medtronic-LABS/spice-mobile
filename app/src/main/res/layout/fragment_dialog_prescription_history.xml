@@ -47,17 +47,18 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/dividerTop">
 
+
                 <TextView
-                    android:id="@+id/tvPrescribedDate"
+                    android:id="@+id/tvMedicationName"
                     style="@style/MR_Field_Style"
                     android:layout_width="@dimen/_0dp"
-                    android:layout_marginStart="@dimen/_5sdp"
-                    android:gravity="center_vertical"
-                    android:text="@string/prescribed_date"
+                    android:layout_marginEnd="@dimen/_5sdp"
+                    android:gravity="center"
+                    android:text="@string/medication_name"
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/tvDosage"
+                    app:layout_constraintEnd_toStartOf="@id/tvDosage"
                     app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -74,7 +75,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/tvUnit"
                     app:layout_constraintHorizontal_weight="0.1"
-                    app:layout_constraintStart_toEndOf="@+id/tvPrescribedDate"
+                    app:layout_constraintStart_toEndOf="@+id/tvMedicationName"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
@@ -132,18 +133,18 @@
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toStartOf="@+id/tvInformation"
+                    app:layout_constraintEnd_toStartOf="@+id/tvFilledDays"
                     app:layout_constraintHorizontal_weight="0.1"
                     app:layout_constraintStart_toEndOf="@+id/tvFrequency"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
-                    android:id="@+id/tvInformation"
+                    android:id="@+id/tvFilledDays"
                     style="@style/MR_Field_Style"
                     android:layout_width="@dimen/_0dp"
                     android:layout_marginEnd="@dimen/_5sdp"
-                    android:gravity="center_vertical"
-                    android:text="@string/instruction_to_take"
+                    android:gravity="center"
+                    android:text="@string/days_filled"
                     android:textColor="@color/table_title"
                     android:textSize="@dimen/_12ssp"
                     app:layout_constraintBottom_toBottomOf="parent"

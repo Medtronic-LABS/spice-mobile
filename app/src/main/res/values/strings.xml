@@ -462,7 +462,7 @@
     <string name="type_your_comments">Type your comments</string>
     <string name="freq">Freq.</string>
     <string name="medication_prescribed_in_days">Medication Prescribed( in Days)</string>
-    <string name="Days_filled">Days Filled</string>
+    <string name="days_filled">Days Filled</string>
     <string name="qty">Qty</string>
     <string name="confirm_provisional_diagnosis">Confirm Provisional Diagnosis</string>
     <string name="already_signed">Signed along with Prescription.</string>

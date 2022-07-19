@@ -7,10 +7,7 @@ import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
-import com.medtroniclabs.spice.data.model.FillPrescription
-import com.medtroniclabs.spice.data.model.FillPrescriptionListResponse
-import com.medtroniclabs.spice.data.model.FillPrescriptionRequest
-import com.medtroniclabs.spice.data.model.FillPrescriptionUpdateRequest
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.ShortageReasonEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_REFILL
 import com.medtroniclabs.spice.network.resource.Resource
@@ -29,6 +26,8 @@ class PrescriptionRefillViewModel @Inject constructor(
 
     var patient_track_id: String? = null
     var patient_visit_id: String? = null
+    var last_refill_visit_id: String? = null
+    var tenant_id:String? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -39,6 +38,8 @@ class PrescriptionRefillViewModel @Inject constructor(
     val fillPrescriptionUpdateRequest = MutableLiveData<Resource<HashMap<String, Any>>>()
 
     val shortageReasonList = MutableLiveData<Resource<List<ShortageReasonEntity>>>()
+
+    val patientRefillHistoryList = MutableLiveData<Resource<ArrayList<PrescriptionRefillHistoryResponse>>>()
 
     fun getPatientRefillMedicationList(request: FillPrescriptionRequest) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -120,4 +121,23 @@ class PrescriptionRefillViewModel @Inject constructor(
         }
     }
 
+    fun getPrescriptionRefillHistory(request: PatientPrescriptionModel){
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (connectivityManager.isNetworkAvailable()) {
+                    patientRefillHistoryList.postLoading()
+                    val response = medicalReviewRepo.getPrescriptionRefillHistory(request)
+                    if (response.isSuccessful) {
+                        patientRefillHistoryList.postSuccess(response.body())
+                    } else {
+                        patientRefillHistoryList.postError()
+                    }
+                }else{
+                    patientRefillHistoryList.postError(UIConstants.noInternetMessage)
+                }
+            }catch (e: Exception){
+                patientRefillHistoryList.postError()
+            }
+        }
+    }
 }

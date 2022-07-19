@@ -218,4 +218,8 @@ interface ApiService {
 
     @POST("/patient-lifestyle/remove")
     suspend fun removePatientLifestyle(@Body request: PatientLifestyleModel): Response<HashMap<String, Any>>
+
+    @POST("/prescription/refill-history")
+    suspend fun getPrescriptionRefillHistory(@Body request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>>
+
 }
