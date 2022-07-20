@@ -92,7 +92,8 @@ class LifeStyleManagementAdapter(
 
             binding.clinicianNotesLayout.root.visibility = View.VISIBLE
             binding.clinicianNotesLayout.tvKey.text = context.getString(R.string.clinician_notes)
-            binding.clinicianNotesLayout.tvValue.text = if(item.clinician_note.isNullOrEmpty()) "-" else item.clinician_note
+            binding.clinicianNotesLayout.tvValue.text =
+                if (item.clinician_note.isNullOrEmpty()) "-" else item.clinician_note
 
             binding.ivDropDown.rotation = 0f
 
@@ -118,28 +119,34 @@ class LifeStyleManagementAdapter(
         override fun onClick(mView: View?) {
             when (mView?.id) {
                 binding.ivRemove.id -> {
-                    if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
-                        context.showAlertDialog(
-                            context.getString(R.string.delete_confirmation),
-                            true,
-                            positiveMessage = context.getString(
-                                R.string.yes
-                            )
-                        ) {
-                            if (it) {
-                                if (layoutPosition < adapterList.size) {
-                                    adapterList[layoutPosition].let { item ->
-                                        lifeStyleInterface.removeElement(item)
-                                        notifyItemRemoved(layoutPosition)
+                    if (layoutPosition < adapterList.size) {
+                        adapterList[layoutPosition].let { item ->
+                            if (item._id == null)
+                                lifeStyleInterface.removeElement(item)
+                            else {
+                                if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
+                                    context.showAlertDialogWithComments(
+                                        title = context.getString(R.string.confirmation),
+                                        message = context.getString(R.string.delete_confirmation),
+                                        positiveButtonName = context.getString(
+                                            R.string.ok
+                                        ),
+                                        isNegativeButtonNeed = true,
+                                        negativeButtonName = context.getString(R.string.cancel),
+                                        showComment = false
+                                    ) { isPositiveResult, _ ->
+                                        if (isPositiveResult) {
+                                            lifeStyleInterface.removeElement(item)
+                                        }
                                     }
+                                } else {
+                                    context.showErrorDialogue(
+                                        UIConstants.noInternetMessage,
+                                        false,
+                                        {})
                                 }
                             }
                         }
-                    } else {
-                        context.showErrorDialogue(
-                            UIConstants.noInternetMessage,
-                            false,
-                            {})
                     }
                 }
 
@@ -181,10 +188,12 @@ class LifeStyleManagementAdapter(
 
             binding.assessmentNotesLayout.tvKey.text =
                 context.getString(R.string.lifestyle_assessment_label)
-            binding.assessmentNotesLayout.tvValue.text = if(item.lifestyle_assessment.isNullOrEmpty()) "-" else item.lifestyle_assessment
+            binding.assessmentNotesLayout.tvValue.text =
+                if (item.lifestyle_assessment.isNullOrEmpty()) "-" else item.lifestyle_assessment
 
             binding.otherNotesLayout.tvKey.text = context.getString(R.string.other_notes)
-            binding.otherNotesLayout.tvValue.text = if(item.other_note.isNullOrEmpty()) "-" else item.other_note
+            binding.otherNotesLayout.tvValue.text =
+                if (item.other_note.isNullOrEmpty()) "-" else item.other_note
         }
     }
 

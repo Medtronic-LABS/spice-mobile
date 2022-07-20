@@ -251,6 +251,7 @@ open class BaseActivity : AppCompatActivity() {
         positiveButtonName: String = getString(R.string.ok),
         isNegativeButtonNeed: Boolean = false,
         negativeButtonName: String = getString(R.string.cancel),
+        showComment: Boolean = true,
         callback: ((isPositiveResult: Boolean, reason: String?) -> Unit)
     ) {
         val dialog = CommentsAlertDialog.newInstance(
@@ -260,7 +261,8 @@ open class BaseActivity : AppCompatActivity() {
             isNegativeButtonNeed,
             positiveButtonName,
             negativeButtonName,
-            callback
+            callback = callback,
+            showComment = showComment
         )
         dialog.show(supportFragmentManager, CommentsAlertDialog.TAG)
     }

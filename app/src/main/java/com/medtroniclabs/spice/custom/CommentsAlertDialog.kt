@@ -8,12 +8,13 @@ import android.view.ViewGroup
 import android.view.Window
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.databinding.CommentsAlertDialogBinding
 
 class CommentsAlertDialog(
     private val callback: (isPositiveResult: Boolean, comments: String?) -> Unit,
     private val isNegativeButtonNeed: Boolean
-) : DialogFragment() {
+) : DialogFragment(), View.OnClickListener {
 
     companion object {
 
@@ -23,6 +24,7 @@ class CommentsAlertDialog(
         private const val KEY_MESSAGE = "KEY_MESSAGE"
         private const val KEY_OKAY_BUTTON = "KEY_OKAY_BUTTON"
         private const val KEY_CANCEL_BUTTON = "KEY_CANCEL_BUTTON"
+        private const val KEY_SHOW_COMMENT = "KEY_SHOW_COMMENT"
 
         fun newInstance(
             context: Context,
@@ -31,6 +33,7 @@ class CommentsAlertDialog(
             isNegativeButtonNeed: Boolean,
             okayButton: String = context.getString(R.string.ok),
             cancelButton: String = context.getString(R.string.cancel),
+            showComment: Boolean = true,
             callback: ((isPositiveResult: Boolean, comments: String?) -> Unit),
         ): CommentsAlertDialog {
 
@@ -39,7 +42,8 @@ class CommentsAlertDialog(
             args.putString(KEY_MESSAGE, message)
             args.putString(KEY_OKAY_BUTTON, okayButton)
             args.putString(KEY_CANCEL_BUTTON, cancelButton)
-            val fragment = CommentsAlertDialog(callback,isNegativeButtonNeed)
+            args.putBoolean(KEY_SHOW_COMMENT, showComment)
+            val fragment = CommentsAlertDialog(callback, isNegativeButtonNeed)
             fragment.arguments = args
             return fragment
         }
@@ -60,39 +64,60 @@ class CommentsAlertDialog(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        isCancelable = false
+        isCancelable = true
         setupView()
         setupClickListeners()
     }
 
     private fun setupView() {
 
-        binding.tvTitle.text = requireArguments().getString(KEY_TITLE)
+        binding.titleCard.titleView.text = requireArguments().getString(KEY_TITLE)
         binding.tvSubTitle.text = requireArguments().getString(KEY_MESSAGE)
         binding.btnOkay.text = requireArguments().getString(KEY_OKAY_BUTTON)
         binding.btnCancel.text = requireArguments().getString(KEY_CANCEL_BUTTON)
-        if (isNegativeButtonNeed){
+        arguments?.getBoolean(KEY_SHOW_COMMENT)?.let {
+            binding.commentsGroup.visibility = if (it) View.VISIBLE else View.GONE
+        }
+        if (isNegativeButtonNeed) {
             binding.btnCancel.visibility = View.VISIBLE
-        }else{
+        } else {
             binding.btnCancel.visibility = View.GONE
         }
+        binding.tvCommentLbl.markMandatory()
     }
 
     private fun setupClickListeners() {
-        binding.btnOkay.setOnClickListener {
-            if (!binding.etComments.text?.toString().isNullOrEmpty())
-            {
-                binding.tvErrorMessage.visibility = View.GONE
-                dismiss()
-                callback.invoke(true, binding.etComments.text.toString())
-            }
-            else
-                binding.tvErrorMessage.visibility = View.VISIBLE
+        binding.titleCard.ivClose.setOnClickListener(this)
+        binding.btnOkay.setOnClickListener(this)
+        binding.btnCancel.setOnClickListener(this)
+    }
 
-        }
-        binding.btnCancel.setOnClickListener {
-            dismiss()
-            callback.invoke(false, null)
+    override fun onClick(mView: View?) {
+        when (mView?.id) {
+            binding.titleCard.ivClose.id -> {
+                dismiss()
+            }
+            binding.btnOkay.id -> {
+                if(binding.commentsGroup.visibility == View.VISIBLE)
+                {
+                    if (!binding.etComments.text?.toString().isNullOrEmpty()) {
+                        binding.tvErrorMessage.visibility = View.GONE
+                        callback.invoke(true, binding.etComments.text.toString())
+                        dismiss()
+                    } else
+                        binding.tvErrorMessage.visibility = View.VISIBLE
+                }
+                else
+                {
+                    callback.invoke(true, binding.etComments.text.toString())
+                    dismiss()
+                }
+
+            }
+            binding.btnCancel.id -> {
+                dismiss()
+                callback.invoke(false, null)
+            }
         }
     }
 }

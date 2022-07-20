@@ -248,7 +248,7 @@
     <string name="enter_last_name">Enter last name</string>
     <string name="prescription_delete_confirmation">Are you sure! you want to delete the medication?</string>
     <string name="lab_test_delete_confirmation">Are you sure! you want to delete the investigation?</string>
-    <string name="delete_confirmation">Are you sure want to delete?</string>
+    <string name="delete_confirmation">Are you sure you want to delete?</string>
     <string name="exit_reason">If you leave this screen, your entered data will not be saved.</string>
 
     <!--Treatmentplan relatedString-->
@@ -553,7 +553,7 @@
     <string name="referredBy">Referred By</string>
     <string name="assessed_date">Assessed Date</string>
     <string name="assessed_by">Assessed By</string>
-    <string name="clinical_notes_seperator">Clinical Notes:&#160;</string>
+    <string name="clinician_notes_seperator">Clinician Notes:&#160;</string>
     <string name="add">Add</string>
     <string name="no_lifestyle_management_referred">No Lifestyle Management Referred</string>
     <string name="not_assessed">Not Assessed</string>
@@ -574,6 +574,7 @@
     <string name="life_style">Lifestyle</string>
     <string name="start_screening">Start Screening</string>
     <string name="clinical_notes_with_separator">Clinical Notes:</string>
+    <string name="confirmation">Confirmation</string>
     <string name="please_enter_clinical_notes">Please enter Clinical notes</string>
     <string name="clinician_notes">Clinician Notes</string>
     <string name="lifestyle_assessment_label">Lifestyle Assessment</string>

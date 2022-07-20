@@ -152,19 +152,33 @@ class LabTestCreateAdapter(
             when (mView?.id) {
                 binding.ivRemove.id -> {
                     if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
-                        context.showAlertDialog(context.getString(R.string.lab_test_delete_confirmation), true, positiveMessage = context.getString(R.string.yes)) {
-                            if (it) {
+                        context.showAlertDialogWithComments(
+                            title = context.getString(R.string.confirmation),
+                            message = context.getString(R.string.delete_confirmation),
+                            positiveButtonName = context.getString(R.string.ok),
+                            isNegativeButtonNeed = true,
+                            negativeButtonName = context.getString(R.string.cancel),
+                            showComment = false
+                        ){ isPositiveResult, comment ->
+                            if (isPositiveResult) {
                                 if (layoutPosition < adapterList.size) {
                                     adapterList[layoutPosition].let {
                                         adapterList.removeAt(layoutPosition)
                                         notifyItemRemoved(layoutPosition)
-                                        anInterface.onItemSelected(it, isRemove = true, loadResult = false)
+                                        anInterface.onItemSelected(
+                                            it,
+                                            isRemove = true,
+                                            loadResult = false
+                                        )
                                     }
                                 }
                             }
                         }
                     } else {
-                        (context as BaseActivity).showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                        context.showErrorDialogue(
+                            UIConstants.noInternetMessage,
+                            false
+                        ) {}
                     }
                 }
 

@@ -4,7 +4,6 @@
     style="@style/CardView_Style"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:minHeight="@dimen/_250sdp"
     app:cardElevation="@dimen/_16sdp"
     app:cardUseCompatPadding="true">
 
@@ -13,16 +12,12 @@
         android:layout_width="600dp"
         android:layout_height="wrap_content">
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvTitle"
-            android:layout_width="0dp"
+
+        <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
+            android:id="@+id/titleCard"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/card_background"
-            android:fontFamily="@font/inter_bold"
-            android:gravity="center"
-            android:paddingVertical="@dimen/_12sdp"
-            android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_16ssp"
+            android:orientation="vertical"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -32,18 +27,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="@font/inter_regular"
-            android:paddingHorizontal="@dimen/_12sdp"
+            android:paddingHorizontal="@dimen/_20sdp"
             android:paddingVertical="@dimen/_8sdp"
             android:textColor="@color/navy_blue"
             android:textSize="@dimen/_16ssp"
-            app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+            app:layout_constraintTop_toBottomOf="@id/titleCard" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvCommentLbl"
-            style="@style/Form_Label_Style"
+            style="@style/Form_Label_Style_16"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/_12sdp"
+            android:paddingHorizontal="@dimen/_20sdp"
             android:text="@string/reason"
             app:layout_constraintTop_toBottomOf="@id/tvSubTitle" />
 
@@ -52,15 +47,22 @@
             style="@style/Form_Input_Style"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_10sdp"
+            android:layout_marginHorizontal="@dimen/_20sdp"
             android:layout_marginVertical="@dimen/_5sdp"
             android:background="@drawable/edittext_background"
             android:minHeight="@dimen/_100sdp"
             android:padding="@dimen/_5sdp"
+            android:gravity="start"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvCommentLbl" />
 
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/commentsGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:visibility="visible"
+            app:constraint_referenced_ids="etComments, tvCommentLbl"/>
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvErrorMessage"
@@ -68,7 +70,7 @@
             app:layout_constraintTop_toBottomOf="@id/etComments"
             android:layout_width="match_parent"
             android:text="@string/required"
-            android:paddingHorizontal="@dimen/_12sdp"
+            android:paddingHorizontal="@dimen/_20sdp"
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
@@ -76,9 +78,10 @@
             android:id="@+id/btnOkay"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_26sdp"
-            android:layout_marginEnd="@dimen/_24sdp"
-            android:layout_marginBottom="@dimen/_27sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            app:layout_goneMarginTop="@dimen/_15sdp"
+            android:layout_marginEnd="@dimen/_20sdp"
+            android:layout_marginBottom="@dimen/_16sdp"
             android:background="@drawable/button_cobalt_bg"
             android:fontFamily="@font/inter_medium"
             android:gravity="center"

@@ -609,7 +609,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
         medicationBinding.ivDeleteMedication.setOnClickListener {
             showAlertDialogWithComments(
-                getString(R.string.alert), message = getString(R.string.prescription_delete_confirmation),
+                getString(R.string.confirmation), message = getString(R.string.delete_confirmation),
                 getString(R.string.ok),
                 true) { isPositiveResult, discontinuedReason ->
                 if (isPositiveResult) {

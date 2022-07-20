@@ -525,7 +525,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:gravity="center"
                     android:paddingVertical="@dimen/_25sdp"
-                    android:text="@string/no_data_dound"
+                    android:text="@string/no_lifestyle_management_referred"
                     android:textColor="@color/primary_medium_blue"
                     android:textSize="@dimen/_20ssp"
                     android:visibility="gone" />
