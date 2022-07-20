@@ -29,6 +29,7 @@
                 android:layout_width="@dimen/_24sdp"
                 android:layout_height="@dimen/_24sdp"
                 android:padding="@dimen/_5sdp"
+                android:layout_marginEnd="@dimen/_10sdp"
                 android:src="@drawable/ic_arrow_down"
                 android:tint="@color/black" />
 
@@ -61,7 +62,7 @@
             android:paddingEnd="@dimen/_4sdp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tvAssessedDate"
-            app:layout_constraintHorizontal_weight="0.5"
+            app:layout_constraintHorizontal_weight="0.55"
             app:layout_constraintStart_toEndOf="@+id/tvRefDate"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -84,7 +85,7 @@
             android:layout_width="@dimen/_0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/llMenus"
-            app:layout_constraintHorizontal_weight="0.5"
+            app:layout_constraintHorizontal_weight="0.55"
             app:layout_constraintStart_toEndOf="@+id/tvAssessedDate"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -99,94 +100,69 @@
             app:flexDirection="row"
             app:flexWrap="wrap"
             app:flow_maxElementsWrap="2"
+            app:layout_constraintHeight_min="@dimen/_32sdp"
             app:justifyContent="flex_end"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_weight="0.3"
+            app:layout_constraintHorizontal_weight="0.2"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/tvAssessedBy"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/ivEdit"
-                android:layout_width="@dimen/_38sdp"
-                android:visibility="gone"
-                android:layout_height="@dimen/_38sdp"
-                android:layout_marginTop="@dimen/_2sdp"
-                android:background="@drawable/button_white_background"
-                android:padding="@dimen/_8sdp"
-                android:src="@drawable/ic_edit_icon" />
-
-            <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/ivRemove"
-                android:layout_width="@dimen/_38sdp"
-                android:layout_height="@dimen/_38sdp"
-                android:layout_marginStart="@dimen/_10sdp"
-                android:layout_marginTop="@dimen/_2sdp"
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
                 android:background="@drawable/button_white_background"
-                android:padding="@dimen/_5sdp"
+                android:padding="@dimen/_4sdp"
                 android:src="@drawable/ic_close_error"
                 android:tint="@color/cobalt_blue"
                 android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/ivDelete"
-                android:layout_width="@dimen/_38sdp"
-                android:layout_height="@dimen/_38sdp"
-                android:layout_marginStart="@dimen/_10sdp"
-                android:layout_marginTop="@dimen/_2sdp"
-                android:background="@drawable/button_white_background"
-                android:padding="@dimen/_5sdp"
-                android:src="@drawable/ic_baseline_delete_outline_24"
-                android:tint="@color/cobalt_blue"
-                android:visibility="gone" />
+                android:layout_width="@dimen/_32sdp"
+                android:layout_height="@dimen/_32sdp"
+                android:background="@drawable/action_button_bg"
+                android:paddingStart="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_6sdp"
+                android:paddingVertical="@dimen/_6sdp"
+                android:backgroundTint="@color/a_red_error"
+                android:src="@drawable/ic_bin"
+                android:tint="@color/a_red_error"
+                android:visibility="gone"  />
 
         </com.google.android.flexbox.FlexboxLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:id="@+id/resultsLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/_10sdp"
         android:background="@color/primary_medium_blue_bg"
         android:orientation="vertical"
         android:paddingTop="@dimen/_15sdp"
-        android:paddingBottom="@dimen/_0dp"
+        android:paddingBottom="@dimen/_10sdp"
         android:visibility="gone">
 
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/tvComments"
-            style="@style/MR_Field_Style"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_15sdp"
-            android:layout_marginTop="@dimen/_5sdp"
-            android:text="@string/clinical_notes_with_separator"
-            app:layout_constraintTop_toTopOf="parent" />
+        <include
+            android:id="@+id/clinicianNotesLayout"
+            layout="@layout/lifestyle_result_layout"/>
 
-        <androidx.appcompat.widget.AppCompatEditText
-            android:id="@+id/etComment"
-            style="@style/Form_Input_Style_20"
-            android:textSize="@dimen/_16ssp"
-            android:layout_height="@dimen/_70sdp"
-            android:layout_marginHorizontal="@dimen/_15sdp"
-            android:layout_marginVertical="@dimen/_10sdp"
-            android:background="@drawable/edittext_background"
-            android:gravity="start"
-            android:paddingHorizontal="@dimen/_10sdp"
-            android:enabled="false"
-            android:paddingVertical="@dimen/_5sdp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvComments" />
+        <include
+            android:id="@+id/assessmentNotesLayout"
+            layout="@layout/lifestyle_result_layout"/>
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        <include
+            android:id="@+id/otherNotesLayout"
+            layout="@layout/lifestyle_result_layout" />
+
+    </LinearLayout>
 
     <View
         android:id="@+id/headerDivider"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_1sdp"
-        android:layout_marginBottom="@dimen/_10sdp"
         android:background="@color/divider_color"
         app:layout_constraintTop_toBottomOf="@id/resultsLayout" />
 

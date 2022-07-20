@@ -2,9 +2,8 @@ package com.medtroniclabs.spice.ui.medicalreview
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.View
+import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
@@ -18,6 +17,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
+import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LifeStyleManagementAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
@@ -32,25 +32,52 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         super.onCreate(savedInstanceState)
         binding = ActivityLifestyleBaseBinding.inflate(layoutInflater)
         try {
+            val callback = onBackPressedDispatcher.addCallback(this) {
+                onExitPage()
+            }
+            callback.isEnabled = true
             setMainContentView(
                 binding.root,
                 isToolbarVisible = true,
                 getString(R.string.lifestyle_management),
-                isHomeVisible = true
+                isHomeVisible = true, callbackHome = {
+                    onExitPage(true)
+                }
             )
+
             onNewIntent(intent)
             initializeView()
             setListeners()
             attachObservers()
             viewModel.getPatientLifestyleList()
         } catch (e: Exception) {
-            e.printStackTrace()
+
         }
+    }
+
+    private fun onExitPage(isHome: Boolean = false) {
+        when {
+            viewModel.newReferralData.value != null -> viewModel.newReferralData.value?.let {
+                showErrorDialogue(
+                    getString(R.string.exit_reason_message),
+                    isNegativeButtonNeed = true
+                ) {
+                    if (it)
+                        if(isHome) onHomeClicked() else finish()
+                }
+            }
+            isHome -> onHomeClicked()
+            else -> finish()
+        }
+    }
+
+    private fun onHomeClicked() {
+        startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 
     private fun attachObservers() {
 
-        viewModel.patientLifestyleList.observe(this) {resourceState ->
+        viewModel.patientLifestyleList.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -99,10 +126,13 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.let { map->
-                        val index= viewModel.lifeStyleReferredList.value?.indexOfFirst { (map[DefinedParams.ID] as String?) == it._id }
-                        if (index != null) {
-                            viewModel.lifeStyleReferredList.value?.removeAt(index)
+                    resourceState.data?.let { map ->
+                        val list = viewModel.lifeStyleReferredList.value
+                        val index =
+                            list?.indexOfFirst { (map[DefinedParams.ID] as String?) == it._id }
+                        if (index != null && index >= 0) {
+                            list?.removeAt(index)
+                            viewModel.lifeStyleReferredList.value = list
                         }
                     }
                 }
@@ -133,7 +163,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         viewModel.newReferralData.observe(this) { model ->
             try {
                 binding.bottomSheet.btnNext.isEnabled = model != null
-                if (viewModel.lifeStyleReferredList.value != null)
+                if (viewModel.lifeStyleReferredList.value != null) {
                     viewModel.lifeStyleReferredList.value!!.let {
                         if (it.isNotEmpty() && it[0]._id == null)
                             it.removeAt(0)
@@ -141,10 +171,10 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                             it.add(0, model)
                         viewModel.lifeStyleReferredList.setValue(it)
                     }
-                else if (model != null)
+                } else if (model != null)
                     viewModel.lifeStyleReferredList.value = arrayListOf(model)
             } catch (e: Exception) {
-                e.printStackTrace()
+
             }
         }
     }
@@ -153,17 +183,6 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
         binding.bottomSheet.btnNext.setOnClickListener(this)
         binding.bottomSheet.btnBack.setOnClickListener(this)
-        binding.etClinicalNotes.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-            }
-
-            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                viewModel.newReferralData.value?.clinician_note = binding.etClinicalNotes.text?.toString()
-            }
-
-            override fun afterTextChanged(p0: Editable?) {}
-
-        })
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -176,14 +195,18 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     private fun initializeView() {
         tagListCustomView = TagListCustomView(this, binding.chipGroup) { isEmpty ->
             try {
-                if (tagListCustomView.getSelectedTags().isEmpty())
+                if (tagListCustomView.getSelectedTags().isEmpty()) {
                     viewModel.newReferralData.value = null
-                else
+                    binding.etClinicalNotes.isEnabled = false
+                } else {
+                    binding.etClinicalNotes.isEnabled = true
                     populateList()
+                }
             } catch (e: Exception) {
-                e.printStackTrace()
+
             }
         }
+        binding.bottomSheet.btnNext.text = getString(R.string.fp_submit)
         hideRecyclerView()
         adapter = LifeStyleManagementAdapter(this)
         binding.rvList.layoutManager = LinearLayoutManager(binding.rvList.context ?: this)
@@ -227,12 +250,13 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 referLifestylePrograms()
             }
             binding.bottomSheet.btnBack.id -> {
-                finish()
+                onExitPage()
             }
         }
     }
 
     private fun referLifestylePrograms() {
+
         viewModel.newReferralData.value?.let {
             it.clinician_note = binding.etClinicalNotes.text.toString()
             viewModel.createPatientLifestyle(it)
@@ -240,11 +264,21 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     }
 
     override fun removeElement(model: LifeStyleManagement) {
-        if (model._id == null) {
-            tagListCustomView.clearSelection()
-            binding.etClinicalNotes.setText("")
-        } else {
-            viewModel.removePatientLifestyle(model._id)
+        try {
+            if (model._id == null) {
+                tagListCustomView.clearSelection()
+                binding.etClinicalNotes.setText("")
+                val index = viewModel.lifeStyleReferredList.value?.indexOfFirst { it._id == null }
+                if (index ?: -1 >= 0) {
+                    val list = viewModel.lifeStyleReferredList.value
+                    list?.removeAt(index!!)
+                    viewModel.lifeStyleReferredList.value = list
+                }
+            } else {
+                viewModel.removePatientLifestyle(model._id)
+            }
+        } catch (e: Exception) {
+
         }
     }
 }

@@ -32,8 +32,9 @@ class LifeStyleManagementAdapter(
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
             binding.tvRefferedFor.text =
-                item.referred_for ?: item.lifestyle?.mapNotNull { if(it is Map<*, *>) it[DefinedParams.NAME] as String else null}
-                    ?.joinToString(separator = ", ") ?: "-"
+                item.referred_for
+                    ?: item.lifestyle?.mapNotNull { if (it is Map<*, *>) it[DefinedParams.NAME] as String else null }
+                        ?.joinToString(separator = ", ") ?: "-"
             binding.tvRefDate.text = "-"
             binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
             binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessed_date))
@@ -82,23 +83,33 @@ class LifeStyleManagementAdapter(
             }
             binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessed_by))
 
-            binding.ivDelete.visibility = View.GONE
-            binding.ivDropDown.visibility = if (item._id != null && item.assessed_date != null) View.VISIBLE else View.INVISIBLE
-            binding.ivEdit.visibility = View.GONE
+            binding.ivDropDown.visibility = if (item._id != null) View.VISIBLE else View.INVISIBLE
             binding.ivRemove.visibility =
-                if (item.assessed_date == null) View.VISIBLE else View.GONE
-            binding.ivEdit.setOnClickListener(this)
+                if (item._id == null) View.VISIBLE else View.GONE
+
+            binding.ivDelete.visibility =
+                if (item._id != null && item.assessed_date == null) View.VISIBLE else View.GONE
+
+            binding.clinicianNotesLayout.root.visibility = View.VISIBLE
+            binding.clinicianNotesLayout.tvKey.text = context.getString(R.string.clinician_notes)
+            binding.clinicianNotesLayout.tvValue.text = if(item.clinician_note.isNullOrEmpty()) "-" else item.clinician_note
+
+            binding.ivDropDown.rotation = 0f
+
             binding.ivDropDown.setOnClickListener(this)
             binding.tvRefferedFor.setOnClickListener(this)
             binding.ivRemove.setOnClickListener(this)
-            binding.etComment.setText(item.lifestyle_assessment ?: "")
-
-            binding.ivDropDown.rotation = 0f
+            binding.ivDelete.setOnClickListener(this)
 
             if (item._id == selectedItem) {
                 binding.resultsLayout.visibility = View.VISIBLE
                 rotateArrow180f(binding.ivDropDown)
                 selectedItem = ""
+                if (item.assessed_date != null) {
+                    updateResultLayout(context, binding, View.VISIBLE, item)
+                } else {
+                    updateResultLayout(context, binding, View.GONE, item)
+                }
             } else {
                 binding.resultsLayout.visibility = View.GONE
             }
@@ -118,7 +129,6 @@ class LifeStyleManagementAdapter(
                             if (it) {
                                 if (layoutPosition < adapterList.size) {
                                     adapterList[layoutPosition].let { item ->
-                                        adapterList.removeAt(layoutPosition)
                                         lifeStyleInterface.removeElement(item)
                                         notifyItemRemoved(layoutPosition)
                                     }
@@ -133,11 +143,8 @@ class LifeStyleManagementAdapter(
                     }
                 }
 
-                binding.ivEdit.id -> {
-                    if (layoutPosition < adapterList.size) {
-                        adapterList[layoutPosition].let {
-                        }
-                    }
+                binding.ivDelete.id -> {
+                    binding.ivRemove.performClick()
                 }
 
                 binding.tvRefferedFor.id -> {
@@ -157,6 +164,27 @@ class LifeStyleManagementAdapter(
                     }
                 }
             }
+        }
+    }
+
+    private fun updateResultLayout(
+        context: Context,
+        binding: LifestyleManagementAdapterBinding,
+        visibility: Int,
+        item: LifeStyleManagement
+    ) {
+
+        binding.assessmentNotesLayout.root.visibility = visibility
+        binding.otherNotesLayout.root.visibility = visibility
+
+        if (visibility == View.VISIBLE) {
+
+            binding.assessmentNotesLayout.tvKey.text =
+                context.getString(R.string.lifestyle_assessment_label)
+            binding.assessmentNotesLayout.tvValue.text = if(item.lifestyle_assessment.isNullOrEmpty()) "-" else item.lifestyle_assessment
+
+            binding.otherNotesLayout.tvKey.text = context.getString(R.string.other_notes)
+            binding.otherNotesLayout.tvValue.text = if(item.other_note.isNullOrEmpty()) "-" else item.other_note
         }
     }
 

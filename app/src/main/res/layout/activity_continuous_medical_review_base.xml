@@ -67,7 +67,7 @@
             android:layout_height="match_parent"
             android:alpha="0.2"
             android:background="@color/medium_blue"
-            android:visibility="gone" />
+            android:visibility="visible" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/ivInvestigation"
