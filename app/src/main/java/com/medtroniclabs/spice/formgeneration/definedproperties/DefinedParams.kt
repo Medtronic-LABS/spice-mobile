@@ -299,6 +299,8 @@ object DefinedParams {
     const val Unit_Measurement_Imperial_Type = "imperial"
 
     const val Build_Type_Development = "development"
+    const val bp_log_id = "bp_log_id"
+    const val glucose_log_id = "glucose_log_id"
 
     const val Feet = "feet"
     const val Inches = "inches"

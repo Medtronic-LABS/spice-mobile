@@ -53,6 +53,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.IN
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP14
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP16
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.VISIBLE
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.glucose_log_id
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BUTTON
@@ -2428,6 +2429,12 @@ class FormGenerator(
                 }
             }
             if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
+                if (screeningDetails.containsKey(DefinedParams.bp_log_id)) {
+                    val bp_log_id = screeningDetails[DefinedParams.bp_log_id]
+                    if (bp_log_id is String) {
+                        resultHashMap[DefinedParams.bp_log_id] = bp_log_id
+                    }
+                }
                 val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]
                 if (bpLogDetail is ArrayList<*>) {
                     bpLogDetail.forEachIndexed { index, map ->
@@ -2475,6 +2482,13 @@ class FormGenerator(
             if (screeningDetails.containsKey(DefinedParams.glucoselog_details)) {
                 screeningDetails[DefinedParams.glucoselog_details]?.let { map ->
                     if (map is Map<*, *>) {
+
+                        if (map.containsKey(glucose_log_id)) {
+                            val glucoseId = map[glucose_log_id]
+                            if (glucoseId is String) {
+                                resultHashMap[glucose_log_id] = glucoseId
+                            }
+                        }
                         if (map.containsKey(DefinedParams.Glucose_Value)) {
                             val view = getViewByTag(DefinedParams.BloodGlucoseID)
                             if (view != null && view is EditText) {
@@ -2522,11 +2536,9 @@ class FormGenerator(
                 }
             }
 
-            if (screeningDetails.containsKey(DefinedParams._ID)) {
-                screeningDetails[DefinedParams.patient_track_id].let {
-                    if (it is String) {
-                        resultHashMap[DefinedParams.PatientTrackId] = it
-                    }
+            screeningDetails[DefinedParams.patient_track_id].let {
+                if (it is String) {
+                    resultHashMap[DefinedParams.PatientTrackId] = it
                 }
             }
         }
