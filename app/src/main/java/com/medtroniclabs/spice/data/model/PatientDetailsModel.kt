@@ -49,10 +49,19 @@ data class PatientDetailsModel(
     var gad7_risk_level: String? = null,
     var is_pregnant: Boolean = false,
     var pregnancy_details: PregnancyDetails? = null,
-    var diagnosis_comments: String? = null
+    var diagnosis_comments: String? = null,
+    var is_lifestyle_required: Boolean = false,
+    var lifestyle: LifestyleModel? = null,
 ) : Serializable
 
 data class PregnancyDetails(
     var last_menstrual_period_date: String? = null,
     var estimated_delivery_date: String? = null
+): Serializable
+
+data class LifestyleModel(
+    var smoking_status: String? = null,
+    var alcohol_status: String? = null,
+    var nutrition: String? = null,
+    var physical_activity: String? = null
 ): Serializable

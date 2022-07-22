@@ -34,6 +34,7 @@
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/program_id"
                     android:textColor="@color/b_w_black"
+                    app:layout_constraintEnd_toStartOf="@id/tvSeparator1"
                     app:layout_constraintHorizontal_weight="0.45"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -133,6 +134,7 @@
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/national_id"
                     android:textColor="@color/b_w_black"
+                    app:layout_constraintEnd_toStartOf="@id/tvSeparator3"
                     app:layout_constraintHorizontal_weight="0.45"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -231,6 +233,7 @@
                     style="@style/TextStyle_Regular_16"
                     android:layout_width="@dimen/_0dp"
                     android:text="@string/last_refill_date"
+                    app:layout_constraintEnd_toStartOf="@+id/tvSeparator5"
                     android:textColor="@color/b_w_black"
                     app:layout_constraintHorizontal_weight="0.45"
                     app:layout_constraintStart_toStartOf="parent"

@@ -115,7 +115,7 @@
     <string name="confirm">Confirm</string>
     <string name="last_refill_date">Last Refill Date</string>
     <string name="national_id">National ID</string>
-    <string name="prescriber_number">Prescriber Mobile Number</string>
+    <string name="prescriber_number">Prescriber\'s Number</string>
     <string name="prescriber">Prescriber</string>
     <string name="national_id_program_id">National ID/Program ID</string>
     <string name="general_min_validation">Entered value should be greater than %1$s</string>
@@ -248,7 +248,7 @@
     <string name="enter_last_name">Enter last name</string>
     <string name="prescription_delete_confirmation">Are you sure! you want to delete the medication?</string>
     <string name="lab_test_delete_confirmation">Are you sure! you want to delete the investigation?</string>
-    <string name="delete_confirmation">Are you sure you want to delete?</string>
+    <string name="delete_confirmation">Are you sure you want to delete it?</string>
     <string name="exit_reason">If you leave this screen, your entered data will not be saved.</string>
 
     <!--Treatmentplan relatedString-->
@@ -359,7 +359,7 @@
     <string name="lifestyle_alcohol">Alcohol\n-</string>
     <string name="lifestyle_diet_nutrition">Diet and Nutrition\n-</string>
     <string name="lifestyle_physical_activity">Physical Activity\n-</string>
-    <string name="lifestyle_assessment">Lifestyle Assessment<font fgcolor='#FFFF0000'>*</font></string>
+    <string name="lifestyle_assessment">Lifestyle Assessment<font fgcolor='#FFFF0000'> *</font></string>
     <string name="lifestyle_question_cigarettes">Have you ever smoked cigarettes or used other tobacco products?*</string>
     <string name="lifestyle_question_alcohol">Have you ever consumed alcohol?*</string>
     <string name="lifestyle_question_diet">How would you describe your diet and nutrition?*</string>
@@ -577,6 +577,7 @@
     <string name="confirmation">Confirmation</string>
     <string name="please_enter_clinical_notes">Please enter Clinical notes</string>
     <string name="clinician_notes">Clinician Notes</string>
+    <string name="clinician_notes_with_separator">Clinician Notes:</string>
     <string name="lifestyle_assessment_label">Lifestyle Assessment</string>
-    <string name="exit_reason_message">Are you sure want to leave this page? Changes made may not be saved.</string>
+    <string name="exit_reason_message">Are you sure you want to leave this page? Changes made may not be saved.</string>
 </resources>

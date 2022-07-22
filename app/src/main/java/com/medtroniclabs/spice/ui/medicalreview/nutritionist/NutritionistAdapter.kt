@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview.nutritionist
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +17,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
 
     inner class NutritionistViewHolder(val binding: LayoutNutritionistAdapterBinding) :
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
+        val context: Context = binding.root.context
 
         init {
             binding.clRoot.setOnClickListener(this)
@@ -51,7 +53,11 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
             binding.tvReferredBy.text = "$firstName $lastName"
 
             //Clinical Notes
-            binding.tvClinicalNotes.text = model.clinician_note
+            binding.tvClinicalNotes.text =
+                if (model.clinician_note.isNullOrEmpty())
+                    context.getString(R.string.separator_hyphen)
+                else
+                    model.clinician_note
 
             //Lifestyle Assessment
             binding.etLifestyleAssessment.setText(model.lifestyle_assessment ?: "")
@@ -59,7 +65,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
             binding.etLifestyleAssessment.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable != null) {
-                        it.lifestyle_assessment = editable.toString()
+                        it.lifestyle_assessment = editable.toString().trim()
                     }
                 }
             }
@@ -69,8 +75,8 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
 
             binding.etOtherNotes.addTextChangedListener { editable ->
                 list[layoutPosition].let {
-                    if (!editable.isNullOrEmpty()) {
-                        it.other_note = editable.toString()
+                    if (editable != null) {
+                        it.other_note = editable.toString().trim()
                     }
                 }
             }

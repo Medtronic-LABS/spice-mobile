@@ -42,11 +42,11 @@ class PatientListDataSource(
                 is_red_risk_patient?.let {
                     sortListObject.add(Pair(ISREDRISKPATIENT, it))
                 }
+                last_review_date?.let {
+                    sortListObject.add(Pair(IntentNextMedicalReviewDate,it))
+                }
             }
             sortListObject.add(Pair(CVDRISKSCORE, cvd_risk_score))
-            last_review_date?.let {
-                sortListObject.add(Pair(IntentNextMedicalReviewDate,it))
-            }
             val response = apiHelper.patientsList(
                 PatientListReqModel(
                     loadedCount,

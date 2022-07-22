@@ -138,7 +138,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                 intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
-                intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, -1)
+                intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
                 startActivity(intent)
             }

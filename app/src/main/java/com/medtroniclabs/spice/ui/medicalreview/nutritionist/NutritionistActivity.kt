@@ -17,6 +17,8 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import java.util.*
+import kotlin.collections.ArrayList
 
 class NutritionistActivity : BaseActivity(), View.OnClickListener {
 
@@ -31,7 +33,8 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(
             binding.root,
             isToolbarVisible = true,
-            isBackVisible = true
+            isBackVisible = true,
+            isHomeVisible = true
         )
         initView()
         attachObserver()
@@ -101,7 +104,13 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
             binding.tvNationalId.text = it.national_id ?: "-"
             binding.tvPatientRisk.text = it.cvd_risk_level ?: "-"
             it.bmi?.let { bmi ->
-                binding.tvBMI.text = bmi.toString()
+                binding.tvBMI.text = String.format(Locale.US, "%.2f", bmi)
+            }
+            it.lifestyle?.let {
+                binding.tvSmokingStatus.text = it.smoking_status ?: "-"
+                binding.tvAlcoholStatus.text = it.alcohol_status ?: "-"
+                binding.tvDietNutrition.text = it.nutrition ?: "-"
+                binding.tvPhysicalActivity.text = it.physical_activity ?: "-"
             }
 
             it.first_name?.let { firstName ->
@@ -134,7 +143,8 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
     private fun getPatientDetails() {
         patientViewModel.getPatientDetails(
             is_assessment_data_required = false,
-            is_prescriber_required = false
+            is_prescriber_required = false,
+            is_lifestyle_required = true
         )
     }
 

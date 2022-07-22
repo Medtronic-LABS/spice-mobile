@@ -73,6 +73,11 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                         binding.ivIBatchCount.text = investigationCount.toString()
                         binding.ivIBatchCount.visibility =
                             if (investigationCount > 0) View.VISIBLE else View.INVISIBLE
+
+                        val nutritionCount: Int = it.nutrition_lifestyle_reviewed_count ?: 0
+                        binding.ivLSBadgeCount.text = nutritionCount.toString()
+                        binding.ivLSBadgeCount.visibility =
+                            if (nutritionCount > 0) View.VISIBLE else View.INVISIBLE
                     }
                 }
             }

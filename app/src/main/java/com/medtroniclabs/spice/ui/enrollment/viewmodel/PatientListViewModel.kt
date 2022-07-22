@@ -83,11 +83,11 @@ class PatientListViewModel @Inject constructor(
             isRedRiskPatient?.let {
                 sortListObject.add(Pair(IntentConstants.ISREDRISKPATIENT, it))
             }
+            last_review_date?.let {
+                sortListObject.add(Pair(IntentConstants.IntentNextMedicalReviewDate, it))
+            }
         }
         sortListObject.add(Pair(IntentConstants.CVDRISKSCORE, cvd_risk_score))
-        last_review_date?.let {
-            sortListObject.add(Pair(IntentConstants.IntentNextMedicalReviewDate, it))
-        }
         PatientSearchDataSource(
             isMyPatients,
             isFromEnrollment,

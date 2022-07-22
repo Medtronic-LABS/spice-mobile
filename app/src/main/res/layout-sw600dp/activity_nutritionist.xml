@@ -493,7 +493,7 @@
                         android:layout_width="@dimen/_0dp"
                         android:layout_height="wrap_content"
                         android:padding="@dimen/_10sdp"
-                        android:text="@string/referred_by"
+                        android:text="@string/referredBy"
                         app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintHorizontal_weight="0.25"
@@ -525,7 +525,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:gravity="center"
                     android:paddingVertical="@dimen/_25sdp"
-                    android:text="@string/no_data_dound"
+                    android:text="@string/no_lifestyle_management_referred"
                     android:textColor="@color/primary_medium_blue"
                     android:textSize="@dimen/_20ssp"
                     android:visibility="gone" />

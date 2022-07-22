@@ -73,7 +73,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.getIntExtra(IntentConstants.IntentCvdRiskScore, -1)
         if (intent.getIntExtra(IntentConstants.IntentNextMedicalReviewDate, 0) != 0) {
             patientListViewModel.last_review_date =
-                intent.getIntExtra(IntentConstants.IntentNextMedicalReviewDate, -1)
+                intent.getIntExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
         } else {
             patientListViewModel.last_review_date = null
         }

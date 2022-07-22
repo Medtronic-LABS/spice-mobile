@@ -40,9 +40,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 binding.root,
                 isToolbarVisible = true,
                 getString(R.string.lifestyle_management),
-                isHomeVisible = true, callbackHome = {
-                    onExitPage(true)
-                }
+                isHomeVisible = false
             )
 
             onNewIntent(intent)
@@ -55,7 +53,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         }
     }
 
-    private fun onExitPage(isHome: Boolean = false) {
+    private fun onExitPage() {
         when {
             viewModel.newReferralData.value != null -> viewModel.newReferralData.value?.let {
                 showErrorDialogue(
@@ -63,10 +61,9 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                     isNegativeButtonNeed = true
                 ) {
                     if (it)
-                        if(isHome) onHomeClicked() else finish()
+                        finish()
                 }
             }
-            isHome -> onHomeClicked()
             else -> finish()
         }
     }

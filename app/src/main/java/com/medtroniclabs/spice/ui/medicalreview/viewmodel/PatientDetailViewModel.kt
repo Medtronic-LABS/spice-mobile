@@ -68,14 +68,16 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun getPatientDetails(
         is_assessment_data_required: Boolean,
-        is_prescriber_required: Boolean = false
+        is_prescriber_required: Boolean = false,
+        is_lifestyle_required: Boolean = false
     ) {
         patientId?.let {
             val request =
                 PatientDetailsModel(
                     it,
                     is_assessment_data_required = is_assessment_data_required,
-                    is_prescriber_required = is_prescriber_required
+                    is_prescriber_required = is_prescriber_required,
+                    is_lifestyle_required = is_lifestyle_required
                 )
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(Dispatchers.IO) {

@@ -36,6 +36,7 @@
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
             android:padding="@dimen/_10sdp"
+            android:textColor="@color/black"
             app:layout_constraintEnd_toStartOf="@id/tvReferredDate"
             app:layout_constraintHorizontal_weight="0.4"
             app:layout_constraintStart_toEndOf="@+id/ivArrow"
@@ -48,6 +49,7 @@
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
             android:padding="@dimen/_10sdp"
+            android:textColor="@color/black"
             app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
             app:layout_constraintEnd_toStartOf="@+id/tvReferredBy"
             app:layout_constraintHorizontal_weight="0.2"
@@ -61,6 +63,7 @@
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
             android:padding="@dimen/_10sdp"
+            android:textColor="@color/black"
             app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="0.25"
@@ -83,16 +86,21 @@
             android:id="@+id/tvClinicalNotesLbl"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/clinician_notes_seperator"
+            android:fontFamily="@font/inter_regular"
+            android:text="@string/clinician_notes_with_separator"
+            android:textColor="@color/charcoal_grey"
+            android:textSize="@dimen/_14ssp"
             app:layout_constraintBottom_toBottomOf="@+id/tvClinicalNotes"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
+            android:paddingHorizontal="@dimen/_10sdp"
             android:id="@+id/tvClinicalNotes"
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_regular"
             android:textColor="@color/black"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/tvClinicalNotesLbl"
@@ -104,7 +112,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_15sdp"
+            android:fontFamily="@font/inter_regular"
             android:text="@string/lifestyle_assessment"
+            android:textColor="@color/charcoal_grey"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvClinicalNotes" />
 
@@ -115,8 +125,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_5sdp"
             android:background="@drawable/edittext_background"
+            android:fontFamily="@font/inter_regular"
             android:paddingHorizontal="@dimen/_12sdp"
             android:paddingVertical="@dimen/_10sdp"
+            android:textColor="@color/black"
             app:layout_constraintTop_toBottomOf="@id/tvLifestyleAssessmentLbl" />
 
         <TextView
@@ -124,7 +136,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_15sdp"
+            android:fontFamily="@font/inter_regular"
             android:text="@string/other_notes"
+            android:textColor="@color/charcoal_grey"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/etLifestyleAssessment" />
 
@@ -135,10 +149,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_5sdp"
             android:background="@drawable/edittext_background"
+            android:fontFamily="@font/inter_regular"
             android:gravity="top"
             android:minHeight="@dimen/_80sdp"
             android:paddingHorizontal="@dimen/_12sdp"
             android:paddingVertical="@dimen/_10sdp"
+            android:textColor="@color/black"
             app:layout_constraintTop_toBottomOf="@id/tvOtherNotesLbl" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
