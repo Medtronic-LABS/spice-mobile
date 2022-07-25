@@ -23,7 +23,6 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.landing.LandingActivity
-import java.text.DecimalFormat
 
 class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
@@ -114,7 +113,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         llFamilyRoot: LinearLayout,
         data: AssessmentPatientResponse
     ) {
-        val df = DecimalFormat("###.#")
+        val df = CommonUtils.getDecimalFormat("###.#")
 
         when (cardCode) {
             1 -> {
@@ -194,7 +193,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.bmi),
-                                DecimalFormat("###.##").format(bmi)
+                                CommonUtils.getDecimalFormat("###.##").format(bmi)
                             )
                         )
 

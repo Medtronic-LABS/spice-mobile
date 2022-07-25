@@ -7,9 +7,9 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
-import com.medtroniclabs.spice.databinding.RowBloodPressureBinding
 import com.medtroniclabs.spice.data.model.BPResponse
-import java.text.DecimalFormat
+import com.medtroniclabs.spice.databinding.RowBloodPressureBinding
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 
 class BPAdapter(
     private val context: Context,
@@ -40,7 +40,7 @@ class BPAdapter(
             holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.created_at,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-            val df = DecimalFormat("###.#")
+            val df = CommonUtils.getDecimalFormat("###.#")
             holder.binding.tvAverageBP.text = "${df.format(bpModel.avg_systolic)}/${df.format(bpModel.avg_diastolic)}"
         }
     }

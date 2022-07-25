@@ -732,7 +732,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun showPatientInfoCard(screeningDetailsModel: PatientDetailsModel) {
-        val df = DecimalFormat("###.#")
+        val df = CommonUtils.getDecimalFormat("###.#")
         viewModel.bioDataMap = HashMap()
         binding.llPatientInfo.visibility = View.VISIBLE
         binding.llPatientEdit.visibility = View.GONE

@@ -5,9 +5,9 @@ import android.util.Patterns
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.ValidationUIModel
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
-import java.text.DecimalFormat
 import java.util.regex.Pattern
 
 object Validator {
@@ -36,7 +36,7 @@ object Validator {
             if (it.diastolic == null || it.systolic == null) {
                 return ValidationUIModel(false)
             } else {
-                val df = DecimalFormat("###.#")
+                val df = CommonUtils.getDecimalFormat("###.#")
                 val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
                 val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
                 val pulseMinValue = model?.pulseMinValue ?: DefinedParams.PulseMinimumValue

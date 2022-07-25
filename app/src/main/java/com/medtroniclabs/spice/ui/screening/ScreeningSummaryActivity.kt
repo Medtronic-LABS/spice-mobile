@@ -29,7 +29,6 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import com.medtroniclabs.spice.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
-import java.text.DecimalFormat
 
 @AndroidEntryPoint
 class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
@@ -320,7 +319,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 if (bmiValue is Double) {
                     showBindingValue(
                         getString(R.string.bmi),
-                        DecimalFormat("###.##").format(bmiValue)
+                        CommonUtils.getDecimalFormat("###.##").format(bmiValue)
                     )
                 }
             }

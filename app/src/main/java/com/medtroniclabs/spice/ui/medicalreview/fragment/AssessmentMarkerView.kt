@@ -7,7 +7,7 @@ import com.github.mikephil.charting.components.MarkerView
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.highlight.Highlight
 import com.medtroniclabs.spice.R
-import java.text.DecimalFormat
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 
 class AssessmentMarkerView(
     context: Context?,
@@ -24,7 +24,7 @@ class AssessmentMarkerView(
 
     override fun refreshContent(e: Entry?, highlight: Highlight?) {
         e?.let {
-            val decimalFormat = DecimalFormat("###.#")
+            val decimalFormat = CommonUtils.getDecimalFormat("###.#")
             val systolicValue = systolicXYValues?.filter { e.x == it.x }
             if (systolicValue != null && systolicValue.isNotEmpty()) {
                 val title = if (isBPSummary) "Sys" else "RBS"

@@ -19,7 +19,6 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
-import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -163,7 +162,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.tvCVD.setTextColor(textColor)
         }
         response.bmi?.let {
-            binding.tvBMI.text = DecimalFormat("###.##").format(it)
+            binding.tvBMI.text = CommonUtils.getDecimalFormat("###.##").format(it)
         } ?: kotlin.run {
             binding.tvBMI.text = "-"
         }
@@ -194,7 +193,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
         binding.assessmentCard.tvBGValue.text = "-"
         response.glucose_value?.let {
-            val df = DecimalFormat("###.#")
+            val df = CommonUtils.getDecimalFormat("###.#")
             binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
         }
 

@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentAssessmentHistoryBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -127,7 +128,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-            val df = DecimalFormat("###.#")
+            val df = CommonUtils.getDecimalFormat("###.#")
             binding.llValue.tvValue.text = getString(
                 R.string.average_mmhg_string,
                 df.format(avg_systolic),

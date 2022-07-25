@@ -12,6 +12,8 @@ import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import java.io.File
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -617,4 +619,6 @@ object CommonUtils {
         }
         return map
     }
+
+    fun getDecimalFormat(pattern: String) = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
 }

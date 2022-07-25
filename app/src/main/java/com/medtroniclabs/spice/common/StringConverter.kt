@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.data.model.ErrorResponse
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
 import java.text.DecimalFormat
@@ -12,7 +13,7 @@ import java.util.*
 
 object StringConverter {
 
-    val decimalFormat = DecimalFormat("###.#")
+    val decimalFormat = CommonUtils.getDecimalFormat("###.#")
 
     fun convertStringToMap(data: String): Map<String, Any>? {
         return try {

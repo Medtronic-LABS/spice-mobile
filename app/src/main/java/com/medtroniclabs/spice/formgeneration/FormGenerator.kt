@@ -814,7 +814,7 @@ class FormGenerator(
                         else -> {
                             serverViewModel.apply {
                                 if (resultHashMap.containsKey(id)) {
-                                    val df = DecimalFormat("###.#")
+                                    val df = CommonUtils.getDecimalFormat("###.#")
                                     val actualValue = resultHashMap[id]
                                     if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
                                         && actualValue != null && actualValue is String
@@ -2375,7 +2375,7 @@ class FormGenerator(
 
 
     private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
-        val df = DecimalFormat("###.#")
+        val df = CommonUtils.getDecimalFormat("###.#")
         screeningDetails?.keys?.forEach { key ->
             if (key is String) {
                 getViewByTag(key)?.let { view ->
@@ -2908,7 +2908,7 @@ class FormGenerator(
     }
 
     fun showHeightWeight(height: Double?, weight: Double?) {
-        val df = DecimalFormat("###.#")
+        val df = CommonUtils.getDecimalFormat("###.#")
         getViewByTag(DefinedParams.Height)?.let { view ->
             height?.let { height ->
                 if (view is EditText) {
