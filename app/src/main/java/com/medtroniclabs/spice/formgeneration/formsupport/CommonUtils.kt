@@ -36,9 +36,9 @@ object CommonUtils {
             status = true
         } else if ((phQ4Score ?: 0) > 4) {
             status = true
-        } else if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type && (fbs > DefinedParams.FBSMaximumValue || rbs >= DefinedParams.RBSMaximumValue)) {
+        } else if (unitGenericType == DefinedParams.mgdl && (fbs > DefinedParams.FBSMaximumMGDlValue || rbs >= DefinedParams.RBSMaximumMGDlValue)) {
             status = true
-        } else if (fbs > DefinedParams.FBSMaximumMGDlValue || rbs >= DefinedParams.RBSMaximumMGDlValue) {
+        } else if (fbs > DefinedParams.FBSMaximumValue || rbs >= DefinedParams.RBSMaximumValue) {
             status = true
         }
         return status
@@ -618,6 +618,14 @@ object CommonUtils {
             map.put(pair.first, pair.second)
         }
         return map
+    }
+
+    fun getMeasurementTypeValues(map: HashMap<String, Any>): String {
+        val unitType = map[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY]
+        if (unitType is String) {
+            return unitType
+        }
+        return DefinedParams.mmoll
     }
 
     fun getDecimalFormat(pattern: String) = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))

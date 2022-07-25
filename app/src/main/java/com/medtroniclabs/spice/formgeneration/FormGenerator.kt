@@ -812,6 +812,38 @@ class FormGenerator(
                                 requestFocusView(serverViewModel)
                             }
                         }
+                        VIEW_TYPE_HEIGHT -> {
+                            if (resultHashMap.containsKey(DefinedParams.Height)) {
+                                val heightMap =
+                                    resultHashMap[DefinedParams.Height] as HashMap<String, Any>
+                                if (heightMap.containsKey(DefinedParams.Feet) && heightMap.containsKey(
+                                        DefinedParams.Inches
+                                    )
+                                ) {
+                                    hideValidationField(serverViewModel)
+                                } else {
+                                    isValid = false
+                                    requestFocusView(
+                                        serverViewModel
+                                    )
+                                }
+                                /*if (feet != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
+                                    hideValidationField(serverViewModel)
+                                } else {
+                                    isValid = false
+                                    requestFocusView(
+                                        serverViewModel, getString(
+                                            R.string.general_min_max_validation,
+                                            DefinedParams.MinimumAge.toString(),
+                                            DefinedParams.MaximumAge.toString()
+                                        )
+                                    )
+                                }*/
+                            } else {
+                                isValid = false
+                                requestFocusView(serverViewModel)
+                            }
+                        }
                         else -> {
                             serverViewModel.apply {
                                 if (resultHashMap.containsKey(id)) {
@@ -1582,6 +1614,10 @@ class FormGenerator(
                 }
             }
 
+            unitMeasurement?.let {
+                it.also { resultHashMap["$id${DefinedParams.unitMeasurement_KEY}"] = it }
+            }
+
             if (isNeedAction) {
                 when (id) {
                     DefinedParams.National_Id -> {
@@ -1613,7 +1649,11 @@ class FormGenerator(
                 }
             }
             if (title.isNotEmpty()) {
-                binding.tvTitle.text = title
+                var titleText = title
+                unitMeasurement?.let { measurementType ->
+                    "$titleText (${measurementType})".also { text -> titleText = text }
+                }
+                binding.tvTitle.text = titleText
             }
 
             maxLines?.let { binding.etUserInput.setLines(it) }

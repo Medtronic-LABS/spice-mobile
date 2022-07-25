@@ -35,5 +35,6 @@ data class FormLayout(
     var totalCount: Int? = null,
     var contentLength: Int? = null,
     var localDataCache: String? = null,
-    var dependentID: String? = null
+    var dependentID: String? = null,
+    var unitMeasurement: String? = null
 ) : BaseViewParams

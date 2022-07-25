@@ -29,6 +29,7 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateB
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculatePHQScore
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.processLastMealTime
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -193,7 +194,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         calculateBMI(map, unitGenericType)
         calculateAverageBloodPressure(this, map)
         formGenerator.setPhQ4Score(calculatePHQScore(map))
-        calculateFurtherAssessment(map, unitGenericType)
+        calculateFurtherAssessment(map, getMeasurementTypeValues(map))
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
         SecuredPreference.putScreeningEntry(map)
         SecuredPreference.getChosenSiteEntity()?.apply {
