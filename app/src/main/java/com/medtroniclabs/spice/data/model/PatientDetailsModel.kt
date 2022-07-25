@@ -52,6 +52,7 @@ data class PatientDetailsModel(
     var diagnosis_comments: String? = null,
     var is_lifestyle_required: Boolean = false,
     var lifestyle: LifestyleModel? = null,
+    var screening_id: String? = null
 ) : Serializable
 
 data class PregnancyDetails(

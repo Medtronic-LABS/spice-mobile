@@ -92,6 +92,7 @@ class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
                 val intent = Intent(requireContext(), TermsAndConditionActivity::class.java)
                 intent.putExtra(IntentConstants.IntentEnrollment, true)
                 intent.putExtra(DefinedParams.Patient_Id, viewModel.patientId)
+                intent.putExtra(DefinedParams.Screening_Id, viewModel.screening_id)
                 intent.putExtra(IntentConstants.isFromSummaryPage, true)
                 if (requireActivity() is BaseActivity) {
                     (requireActivity() as BaseActivity).startAsNewActivity(intent)

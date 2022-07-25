@@ -62,6 +62,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     var totalBGCount: Int = 0
     var totalBPCount: Int = 0
     var selectedBGDropDown = MutableLiveData<Int>()
+    var screening_id:String ?= null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -86,6 +87,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                         val response = medicalReviewRepo.getPatientDetails(request)
                         if (response.isSuccessful) {
                             response.body().let {
+                                screening_id = it?.screening_id
                                 patientDetailsResponse.postSuccess(data = it)
                             }
                         } else
