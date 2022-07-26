@@ -40,4 +40,5 @@ object IntentConstants {
     const val TenantID = "Tenant ID"
     const val UserID = "User ID"
 
+    const val APP_UPDATE_REQUEST_CODE = 258
 }

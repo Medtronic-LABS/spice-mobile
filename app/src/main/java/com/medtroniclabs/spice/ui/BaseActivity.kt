@@ -20,6 +20,10 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.safetynet.SafetyNet
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -67,6 +71,8 @@ open class BaseActivity : AppCompatActivity() {
 
     private var downX: Int = 0
 
+    private lateinit var appUpdateManager : AppUpdateManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityBaseBinding.inflate(layoutInflater)
@@ -78,6 +84,22 @@ open class BaseActivity : AppCompatActivity() {
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE
             )
+        }
+        checkInAppUpdate()
+    }
+
+    private fun checkInAppUpdate() {
+        if(connectivityManager.isNetworkAvailable()) {
+            appUpdateManager = AppUpdateManagerFactory.create(this)
+
+            val appUpdateInfoTask = appUpdateManager.appUpdateInfo
+
+            appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
+                if(appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && appUpdateInfo.isUpdateTypeAllowed(
+                        AppUpdateType.IMMEDIATE)) {
+                    appUpdateManager.startUpdateFlowForResult(appUpdateInfo, AppUpdateType.IMMEDIATE, this, IntentConstants.APP_UPDATE_REQUEST_CODE)
+                }
+            }
         }
     }
 
@@ -332,6 +354,27 @@ open class BaseActivity : AppCompatActivity() {
                 IntentConstants.ACTION_SESSION_EXPIRED
             )
         )
+        if (this::appUpdateManager.isInitialized) {
+            appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
+                if(appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                    appUpdateManager.startUpdateFlowForResult(appUpdateInfo, AppUpdateType.IMMEDIATE, this, IntentConstants.APP_UPDATE_REQUEST_CODE)
+                }
+            }
+        }
+    }
+
+    /*
+    https://issuetracker.google.com/issues/181785653
+     */
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode == IntentConstants.APP_UPDATE_REQUEST_CODE) {
+            if(resultCode == RESULT_CANCELED) {
+                finishAffinity()
+                exitProcess(0)
+            }
+        }
     }
 
     override fun onPause() {
