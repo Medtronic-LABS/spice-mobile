@@ -9,6 +9,7 @@ import android.view.Window
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.CommentsAlertDialogBinding
 
 class CommentsAlertDialog(
@@ -87,9 +88,9 @@ class CommentsAlertDialog(
     }
 
     private fun setupClickListeners() {
-        binding.titleCard.ivClose.setOnClickListener(this)
-        binding.btnOkay.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
+        binding.titleCard.ivClose.safeClickListener(this)
+        binding.btnOkay.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
     }
 
     override fun onClick(mView: View?) {

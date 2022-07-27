@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import androidx.activity.viewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.IntentConstants
@@ -72,7 +73,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.btnNext.setOnClickListener(this)
+        binding.btnNext.safeClickListener(this)
 
         binding.etSiteChange.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(

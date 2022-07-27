@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_ID
 import com.medtroniclabs.spice.databinding.ActivityTimerBinding
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -30,7 +31,7 @@ class TimerActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initializeTimerScreenViews() {
-        binding.tvSkip.setOnClickListener(this)
+        binding.tvSkip.safeClickListener(this)
     }
 
     override fun onBackPressed() {

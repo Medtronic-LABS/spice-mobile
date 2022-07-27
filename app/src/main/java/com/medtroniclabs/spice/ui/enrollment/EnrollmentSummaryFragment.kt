@@ -10,6 +10,7 @@ import androidx.activity.addCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter.decimalFormat
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -61,7 +62,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.actionButton.setOnClickListener(this)
+        binding.actionButton.safeClickListener(this)
     }
 
     private fun addChildViews() {

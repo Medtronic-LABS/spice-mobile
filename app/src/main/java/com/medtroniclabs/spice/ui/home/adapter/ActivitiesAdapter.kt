@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.RowActivitiesBinding
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.ui.UIConstants
@@ -48,7 +49,7 @@ class ActivitiesAdapter(
             holder.binding.ivActivity.setImageDrawable(imageModel)
         }
 
-        holder.binding.root.setOnClickListener {
+        holder.binding.root.safeClickListener {
             listener.onMenuSelected(model.menuId)
         }
     }

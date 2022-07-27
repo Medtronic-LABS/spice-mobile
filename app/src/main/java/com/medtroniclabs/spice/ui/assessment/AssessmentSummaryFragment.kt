@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
 import com.medtroniclabs.spice.data.assesssment.MedicalComplianceResponse
@@ -46,7 +47,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun attachListeners() {
-        binding.btnDoneSummary.setOnClickListener(this)
+        binding.btnDoneSummary.safeClickListener(this)
     }
 
     private fun attachObserver() {

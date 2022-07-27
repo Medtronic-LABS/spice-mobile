@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants.TenantID
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityResourceLoadingScreenBinding
@@ -37,7 +38,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     }
 
     private fun setViewListener() {
-        binding.actionButton.setOnClickListener {
+        binding.actionButton.safeClickListener {
             viewModel.getMetaDataInformation()
         }
     }

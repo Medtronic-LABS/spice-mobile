@@ -29,10 +29,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvEnrollDate"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvEnrollDateLbl"
             app:layout_constraintTop_toTopOf="@id/tvEnrollDateLbl" />
 
@@ -62,10 +62,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvProgramId"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvProgramIdLbl"
             app:layout_constraintTop_toTopOf="@id/tvProgramIdLbl" />
 
@@ -95,10 +95,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvNationalId"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvNationalIdLbl"
             app:layout_constraintTop_toTopOf="@id/tvNationalIdLbl" />
 
@@ -128,10 +128,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvPregnancyHolder"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvPregnancyLbl"
             app:layout_constraintTop_toTopOf="@id/tvPregnancyLbl" />
 
@@ -149,23 +149,23 @@
                 android:id="@+id/tvPregnancyId"
                 style="@style/TextStyle_18_NavyBlue"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/btnEditPregnancy"
-                android:layout_height="wrap_content"
                 android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="@dimen/_8sdp"
                 android:text="@string/edit_pregnancy_details"
-                android:textSize="@dimen/_16ssp"
                 android:textColor="@color/primary_medium_blue"
-                android:paddingHorizontal="@dimen/_8sdp"/>
+                android:textSize="@dimen/_16ssp" />
         </LinearLayout>
 
         <androidx.constraintlayout.widget.Group
             android:id="@+id/pregnancyGroup"
-            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             app:constraint_referenced_ids="tvPregnancyLbl, tvSeparator9, tvPregnancyHolder" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -191,10 +191,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvContact"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvContactLbl"
             app:layout_constraintTop_toTopOf="@id/tvContactLbl" />
 
@@ -224,10 +224,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvCVD"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvCVDLbl"
             app:layout_constraintTop_toTopOf="@id/tvCVDLbl" />
 
@@ -257,10 +257,10 @@
             style="@style/TextStyle_Regular_16"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
-            android:text="@string/separator_colon"
             android:gravity="center_horizontal"
-            app:layout_constraintHorizontal_weight="0.1"
+            android:text="@string/separator_colon"
             app:layout_constraintEnd_toStartOf="@id/tvBMI"
+            app:layout_constraintHorizontal_weight="0.1"
             app:layout_constraintStart_toEndOf="@id/tvBMILbl"
             app:layout_constraintTop_toTopOf="@id/tvBMILbl" />
 
@@ -310,9 +310,9 @@
 
         <androidx.constraintlayout.widget.Group
             android:id="@+id/phqGroup"
-            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             app:constraint_referenced_ids="tvPHQ, tvPHQLbl, tvSeparator4" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -401,6 +401,7 @@
         android:id="@+id/assessmentCard"
         layout="@layout/medical_review_assessment_card_layout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:baselineAligned="false" />
 
 </LinearLayout>

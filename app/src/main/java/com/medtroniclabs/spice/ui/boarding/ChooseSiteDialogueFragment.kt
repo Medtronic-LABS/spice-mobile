@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants.IntentSelectedSite
 import com.medtroniclabs.spice.common.IntentConstants.IntentSiteList
 import com.medtroniclabs.spice.databinding.FragmentChooseSiteBinding
@@ -48,8 +49,8 @@ class ChooseSiteDialogueFragment(val listener: SiteSelectionListener) : DialogFr
     ): View {
         binding = FragmentChooseSiteBinding.inflate(inflater, container, false)
 
-        binding.btnConfirm.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
+        binding.btnConfirm.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root

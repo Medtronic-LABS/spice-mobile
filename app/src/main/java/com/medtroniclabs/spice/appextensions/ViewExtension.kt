@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.SafeClickListener
 import com.medtroniclabs.spice.common.ViewUtil.getResId
 import java.util.*
 
@@ -91,4 +92,9 @@ fun Location?.toText(): String {
     } else {
         "Unknown location"
     }
+}
+
+fun View.safeClickListener(clickListener: View.OnClickListener) {
+    val safeClickListener = SafeClickListener(clickListener)
+    setOnClickListener(safeClickListener)
 }

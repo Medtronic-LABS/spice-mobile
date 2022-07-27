@@ -3,6 +3,7 @@ package com.medtroniclabs.spice.ui.assessment
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.ui.SymptomModel
 import com.medtroniclabs.spice.databinding.LayoutSymptomAdapterBinding
 import com.medtroniclabs.spice.databinding.LayoutSymptomTitleBinding
@@ -40,7 +41,7 @@ class SymptomAdapter(val list: ArrayList<SymptomModel>) :
         if (holder is SymptomViewHolder) {
             holder.binding.checkSymptom.isChecked = symptom.isSelected
             holder.binding.checkSymptom.text = symptom.symptom
-            holder.binding.root.setOnClickListener {
+            holder.binding.root.safeClickListener {
                 if (symptom.symptom.startsWith("No symptoms", true)) {
                     if (!symptom.isSelected) {
                         resetSelection(symptom.type, list)

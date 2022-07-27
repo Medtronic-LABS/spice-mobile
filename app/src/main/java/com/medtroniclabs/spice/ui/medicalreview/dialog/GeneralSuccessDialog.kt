@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogueReviewMedicationSuccessBinding
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
@@ -80,8 +81,8 @@ class GeneralSuccessDialog(private val callback: (isPositiveResult: Boolean) -> 
 
     private fun initializeView() {
         isCancelable = false
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.btnDone.setOnClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.btnDone.safeClickListener(this)
     }
 
     override fun onClick(view: View) {

@@ -12,6 +12,7 @@ import androidx.core.widget.addTextChangedListener
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.ViewUtil.statusCheck
 import com.medtroniclabs.spice.databinding.ActivityTermsAndConditionBinding
@@ -164,7 +165,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         }
         binding.termsConditionWebView.settings.javaScriptEnabled = true
         viewModel.fetchConsentRawHTML()
-        binding.btnAccept.setOnClickListener(this)
+        binding.btnAccept.safeClickListener(this)
     }
 
     override fun onClick(view: View?) {

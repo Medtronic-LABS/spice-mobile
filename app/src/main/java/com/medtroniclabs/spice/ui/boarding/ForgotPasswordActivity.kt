@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.databinding.ActivityForgotPasswordBinding
 import com.medtroniclabs.spice.network.NetworkConstants
@@ -85,8 +86,8 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
      * method to attach listener to view
      */
     private fun setListeners() {
-        binding.btnSubmit.setOnClickListener(this)
-        binding.btnBack2Login.setOnClickListener(this)
+        binding.btnSubmit.safeClickListener(this)
+        binding.btnBack2Login.safeClickListener(this)
     }
 
     /**

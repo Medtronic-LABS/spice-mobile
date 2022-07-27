@@ -9,6 +9,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.ui.SymptomModel
 import com.medtroniclabs.spice.databinding.LayoutChooseSymptomsBinding
 import com.medtroniclabs.spice.db.tables.SymptomEntity
@@ -102,8 +103,8 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
 
     private fun initializeView(view: View) {
         binding.rvSymptom.layoutManager = LinearLayoutManager(view.context)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnOkay.setOnClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnOkay.safeClickListener(this)
     }
 
     override fun onStart() {

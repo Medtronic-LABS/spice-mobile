@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogGeneralInfoBinding
 
 class GeneralInfoDialog : DialogFragment(), View.OnClickListener {
@@ -63,8 +64,8 @@ class GeneralInfoDialog : DialogFragment(), View.OnClickListener {
         binding.rvDetails.layoutManager =
             LinearLayoutManager(view?.context, LinearLayoutManager.VERTICAL, false)
         binding.rvDetails.adapter = information?.let { GeneralInfoAdapter(it) }
-        binding.clTitleCard.ivClose.setOnClickListener(this)
-        binding.btnOkay.setOnClickListener(this)
+        binding.clTitleCard.ivClose.safeClickListener(this)
+        binding.btnOkay.safeClickListener(this)
     }
 
     override fun onStart() {

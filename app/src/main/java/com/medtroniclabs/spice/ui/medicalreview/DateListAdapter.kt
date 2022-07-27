@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.VisitDateModel
 import com.medtroniclabs.spice.databinding.LayoutDateListAdapterBinding
@@ -39,7 +40,7 @@ class DateListAdapter(
         } else {
             holder.binding.ivSelected.visibility = View.GONE
         }
-        holder.binding.root.setOnClickListener {
+        holder.binding.root.safeClickListener {
             listener.onDateSelected(model._id)
         }
     }

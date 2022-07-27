@@ -22,6 +22,7 @@ import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.dp
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.textSizeSsp
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
@@ -100,7 +101,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.symptomCard.symptomsSpinner.tvTitle.text =
             getString(R.string.since_the_last_assessment_symptom_info)
         binding.symptomCard.symptomsSpinner.etUserInput.setHintTextColor(requireContext().getColor(R.color.secondary_black))
-        binding.symptomCard.symptomsSpinner.etUserInput.setOnClickListener {
+        binding.symptomCard.symptomsSpinner.etUserInput.safeClickListener {
             SymptomsChooseDialog.newInstance()
                 .show(childFragmentManager, SymptomsChooseDialog.TAG)
         }
@@ -243,8 +244,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.tvNationIdTitle.markMandatory()
         binding.ivNationalIDConfirm.isEnabled = false
         binding.etNationalIdUserInput.hint = getString(R.string.enter_national_id)
-        binding.ivNationalIDConfirm.setOnClickListener(this)
-        binding.llAge.etDateOfBirth.setOnClickListener(this)
+        binding.ivNationalIDConfirm.safeClickListener(this)
+        binding.llAge.etDateOfBirth.safeClickListener(this)
         binding.symptomCard.otherHypertensionSymptom.etUserInput.hint =
             getString(R.string.type_your_comments)
         binding.symptomCard.otherDiabetesSymptom.etUserInput.hint =

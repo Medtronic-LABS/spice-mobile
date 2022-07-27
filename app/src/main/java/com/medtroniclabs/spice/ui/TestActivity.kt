@@ -22,6 +22,7 @@ import com.github.mikephil.charting.listener.OnChartGestureListener
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.github.mikephil.charting.utils.ColorTemplate
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.ActivityTestBinding
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -46,7 +47,7 @@ class TestActivity : AppCompatActivity(), OnChartGestureListener, OnChartValueSe
         binding = ActivityTestBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setGraphProperty(binding.lineChart, 1, 30f)
-        binding.btnSwitch.setOnClickListener(this)
+        binding.btnSwitch.safeClickListener(this)
     }
 
     private fun setGraphProperty(lineChart: LineChart, option: Int, limit: Float) {

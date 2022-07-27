@@ -29,10 +29,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.appextensions.dp
-import com.medtroniclabs.spice.appextensions.hideKeyboard
-import com.medtroniclabs.spice.appextensions.markMandatory
-import com.medtroniclabs.spice.appextensions.textSizeSsp
+import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.*
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_ID
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_ITEMS
@@ -165,7 +162,7 @@ class FormGenerator(
                 binding.root.tag = id + rootSuffix
                 binding.tvTitle.tag = id
                 binding.tvTitle.text = title
-                binding.clInstructionRoot.setOnClickListener {
+                binding.clInstructionRoot.safeClickListener {
                     instructions?.let {
                         listener.onBPInstructionClicked(title, it)
                     }
@@ -447,7 +444,7 @@ class FormGenerator(
             binding.separatorRowThree.isEnabled = false
             val list = DefinedParams.getEmptyBPReading(totalCount ?: 2)
             resultHashMap[id] = list
-            binding.instructionsLayout.setOnClickListener {
+            binding.instructionsLayout.safeClickListener {
                 instructions?.let {
                     listener.onBPInstructionClicked(title, it, getString(R.string.bp_measure))
                 }
@@ -588,10 +585,10 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.tvTitle.text = title
             binding.tvTitle.tag = id + titleSuffix
-            binding.ivAdd.setOnClickListener {
+            binding.ivAdd.safeClickListener {
                 val userInput = binding.etUserInput.text
                 if (userInput.isNullOrEmpty()) {
-                    return@setOnClickListener
+                    return@safeClickListener
                 } else {
                     if (resultHashMap.containsKey(id)) {
                         val list = resultHashMap[id] as ArrayList<String>
@@ -646,7 +643,7 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.actionButton.tag = id
             binding.actionButton.text = title
-            binding.actionButton.setOnClickListener {
+            binding.actionButton.safeClickListener {
                 when (action) {
                     ACTION_FORM_SUBMISSION -> {
                         if (validateInputs()) {
@@ -1230,7 +1227,7 @@ class FormGenerator(
             binding.etAgeInYears.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvDateOfBirth.tag = id + titleSuffix
-            binding.etDateOfBirth.setOnClickListener {
+            binding.etDateOfBirth.safeClickListener {
                 val yearMonthDate =
                     DateUtils.getYearMonthAndDate(binding.etDateOfBirth.text.toString())
                 openDatePicker(
@@ -1449,7 +1446,7 @@ class FormGenerator(
                 }
             }
 
-            binding.etUserInput.setOnClickListener {
+            binding.etUserInput.safeClickListener {
                 if (optionsList != null && optionsList!!.isNotEmpty()) {
                     val intent = Intent(context, SpinnerSelectionActivity::class.java)
                     intent.putExtra(INTENT_SPINNER_ITEMS, optionsList)
@@ -1478,7 +1475,7 @@ class FormGenerator(
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvTitle.text = title
             binding.tvTitle.tag = id + titleSuffix
-            binding.etUserInput.setOnClickListener {
+            binding.etUserInput.safeClickListener {
                 openDatePicker(serverViewModel, binding.etUserInput)
             }
 
@@ -1637,7 +1634,7 @@ class FormGenerator(
                     }
                     else -> {
                         binding.ivConfirm.visibility = View.VISIBLE
-                        binding.ivConfirm.setOnClickListener { _ ->
+                        binding.ivConfirm.safeClickListener { _ ->
                             binding.etUserInput.text?.toString()?.let {
                                 if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
                                     binding.ivConfirm.isEnabled = false
@@ -2021,7 +2018,7 @@ class FormGenerator(
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
-            /*binding.ivExpand.setOnClickListener {
+            /*binding.ivExpand.safeClickListener {
                 if (binding.llFamilyRoot.visibility == View.GONE) {
                     binding.ivExpand.setImageDrawable(
                         ContextCompat.getDrawable(

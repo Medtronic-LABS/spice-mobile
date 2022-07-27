@@ -15,6 +15,7 @@ import androidx.paging.PagingData
 import androidx.recyclerview.widget.GridLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
@@ -236,10 +237,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun setListeners() {
-        binding.llAdvancedSearch.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnSearch.setOnClickListener(this)
-        binding.btnAdvancedSearch.setOnClickListener(this)
+        binding.llAdvancedSearch.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnSearch.safeClickListener(this)
+        binding.btnAdvancedSearch.safeClickListener(this)
 
         binding.etPatientSearch.addTextChangedListener(searchListener)
         binding.etFirstName.addTextChangedListener(advancedSearchListener)
@@ -279,13 +280,13 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             if (patientListViewModel.origin == DefinedParams.Enrolment) {
                 binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
                 binding.btnEnrol.visibility = View.VISIBLE
-                binding.btnEnrol.setOnClickListener(this)
+                binding.btnEnrol.safeClickListener(this)
                 binding.btnScreening.visibility = View.GONE
             } else {
                 binding.tvNoPatientsFound.text = getString(R.string.screening_after_search)
                 if (patientListViewModel.origin == DefinedParams.Assessment) {
                     binding.btnScreening.visibility = View.VISIBLE
-                    binding.btnScreening.setOnClickListener(this)
+                    binding.btnScreening.safeClickListener(this)
                     binding.btnEnrol.visibility = View.GONE
                 }
             }

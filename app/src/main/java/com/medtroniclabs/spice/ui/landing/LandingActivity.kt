@@ -14,6 +14,7 @@ import com.google.android.material.navigation.NavigationView
 import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -168,7 +169,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     private fun initializeHomeViews() {
         viewModel.getSiteList(true)
         applyUserData()
-        binding.appBarMain.ivProfile.setOnClickListener(this)
+        binding.appBarMain.ivProfile.safeClickListener(this)
     }
 
     private fun applyUserData() {

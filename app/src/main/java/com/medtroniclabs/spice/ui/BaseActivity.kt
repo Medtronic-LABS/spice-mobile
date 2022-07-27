@@ -22,6 +22,7 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.safetynet.SafetyNet
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.CommentsAlertDialog
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
@@ -81,7 +82,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     private fun setListener() {
-        binding.loadingProgress.setOnClickListener {
+        binding.loadingProgress.safeClickListener {
 
         }
     }
@@ -127,13 +128,13 @@ open class BaseActivity : AppCompatActivity() {
         } else {
             binding.ivBack.visibility = View.INVISIBLE
         }
-        binding.ivBack.setOnClickListener {
+        binding.ivBack.safeClickListener {
             if (callback != null)
                 callback.invoke()
             else
                 onBackPressed()
         }
-        binding.ivHome.setOnClickListener {
+        binding.ivHome.safeClickListener {
             if (callbackHome == null) {
                 redirectToHome()
             } else {
@@ -191,14 +192,14 @@ open class BaseActivity : AppCompatActivity() {
         } else {
             binding.ivBack.visibility = View.INVISIBLE
         }
-        binding.ivBack.setOnClickListener {
+        binding.ivBack.safeClickListener {
 
             if (callback != null)
                 callback.invoke()
             else
                 onBackPressed()
         }
-        binding.ivHome.setOnClickListener {
+        binding.ivHome.safeClickListener {
             callbackHome?.invoke()
         }
     }

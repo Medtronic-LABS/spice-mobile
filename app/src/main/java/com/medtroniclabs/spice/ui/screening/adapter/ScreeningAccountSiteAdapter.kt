@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.RowAccountSiteBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.ui.screening.listener.SiteChangeListener
@@ -34,7 +35,7 @@ class ScreeningAccountSiteAdapter(
     override fun onBindViewHolder(holder: ScreeningAccountSiteViewHolder, position: Int) {
        val siteModel = accountSiteList[position]
        holder.binding.spinnerName.text = siteModel.name
-       holder.binding.root.setOnClickListener {
+       holder.binding.root.safeClickListener {
            listener.onSiteChange(siteModel)
        }
         if (selectedSite!=null && selectedSite == siteModel.id){

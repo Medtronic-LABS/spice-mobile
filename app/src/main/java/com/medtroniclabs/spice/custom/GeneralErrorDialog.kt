@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogGeneralBinding
 
 class GeneralErrorDialog(
@@ -72,11 +73,11 @@ class GeneralErrorDialog(
     }
 
     private fun setupClickListeners() {
-        binding.btnOkay.setOnClickListener {
+        binding.btnOkay.safeClickListener {
             dismiss()
             callback.invoke(true)
         }
-        binding.btnCancel.setOnClickListener {
+        binding.btnCancel.safeClickListener {
             dismiss()
             callback.invoke(false)
         }

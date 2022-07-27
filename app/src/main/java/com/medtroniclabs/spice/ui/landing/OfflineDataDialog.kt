@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogOfflineDataBinding
 
 class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : DialogFragment(),
@@ -71,10 +72,10 @@ class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : 
     }
 
     private fun clickListeners() {
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnOkay.setOnClickListener(this)
-        binding.btnUpload.setOnClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnOkay.safeClickListener(this)
+        binding.btnUpload.safeClickListener(this)
     }
 
     override fun onStart() {

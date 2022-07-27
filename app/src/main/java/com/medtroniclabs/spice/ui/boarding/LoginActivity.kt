@@ -11,6 +11,7 @@ import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DeviceInformation.getDeviceDetails
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.IntentConstants.Country
@@ -160,9 +161,9 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
      * attach listener to view
      */
     private fun setListeners() {
-        binding.btnLogin.setOnClickListener(this)
-        binding.tvForgotPassword.setOnClickListener(this)
-        binding.ivClose.setOnClickListener(this)
+        binding.btnLogin.safeClickListener(this)
+        binding.tvForgotPassword.safeClickListener(this)
+        binding.ivClose.safeClickListener(this)
     }
 
     /**

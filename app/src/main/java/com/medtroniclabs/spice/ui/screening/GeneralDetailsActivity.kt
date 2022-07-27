@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.MedicalReviewConstant
@@ -79,7 +80,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             intent.getBooleanExtra(IntentConstants.IntentScreening, false)
         binding.tvTitleCategory.markMandatory()
         binding.tvTitleType.markMandatory()
-        binding.btnNext.setOnClickListener(this)
+        binding.btnNext.safeClickListener(this)
         binding.rgCategoryRow.setOnCheckedChangeListener(this)
         binding.rgType.setOnCheckedChangeListener(this)
         binding.rbFacility.isChecked = true

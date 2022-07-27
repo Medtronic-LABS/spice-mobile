@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityScreeningStatsBinding
@@ -68,7 +69,7 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         viewModel.referredPatientCount.observe(this) { count ->
             binding.tvPeopleReferred.text = count.toString()
         }
-        binding.btnScreenNextPatient.setOnClickListener(this)
+        binding.btnScreenNextPatient.safeClickListener(this)
     }
 
     private fun onHomeClicked() {

@@ -10,6 +10,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
@@ -280,8 +281,8 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         binding.llSymptoms.tvRowSeparator.text = getString(R.string.separator_colon)
         binding.llSymptoms.tvValue.text = getString(R.string.hypen_symbol)
 
-        binding.ivGraphNext.setOnClickListener(this)
-        binding.ivGraphPrevious.setOnClickListener(this)
+        binding.ivGraphNext.safeClickListener(this)
+        binding.ivGraphPrevious.safeClickListener(this)
         binding.ivGraphNext.tag = isBPSummary
         binding.ivGraphPrevious.tag = isBPSummary
 
