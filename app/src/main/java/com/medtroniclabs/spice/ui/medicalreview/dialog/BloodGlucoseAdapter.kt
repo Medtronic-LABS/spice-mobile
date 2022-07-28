@@ -10,13 +10,15 @@ import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.BloodGlucose
 import com.medtroniclabs.spice.databinding.RowBloodGlucoseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 
 class BloodGlucoseAdapter(
     private val context: Context,
     private val bloodGlucoseList: ArrayList<BloodGlucose>
-    ): RecyclerView.Adapter<BloodGlucoseAdapter.BloodGlucoseHolder>() {
+) : RecyclerView.Adapter<BloodGlucoseAdapter.BloodGlucoseHolder>() {
 
-    class BloodGlucoseHolder(val binding: RowBloodGlucoseBinding) : RecyclerView.ViewHolder(binding.root) {
+    class BloodGlucoseHolder(val binding: RowBloodGlucoseBinding) :
+        RecyclerView.ViewHolder(binding.root) {
         val viewContext: Context = binding.root.context
     }
 
@@ -37,7 +39,8 @@ class BloodGlucoseAdapter(
             holder.binding.tvNoRecord.text = context.getString(R.string.no_record_blood_glucose)
         } else {
             val model = bloodGlucoseList[position]
-            holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(model.created_at,
+            holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(
+                model.created_at,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
             holder.binding.tvRandomBloodSugar.text = "-"
@@ -45,16 +48,19 @@ class BloodGlucoseAdapter(
             holder.binding.tvHbA1c.text = "-"
             model.glucose_type?.let { glucoseType ->
                 if (glucoseType == DefinedParams.RBS) {
-                    holder.binding.tvRandomBloodSugar.text = model.glucose_value
+                    holder.binding.tvRandomBloodSugar.text =
+                        "${model.glucose_value} ${getGlucoseUnit(model.glucose_unit, false)}"
                 } else {
-                    holder.binding.tvFastingBloodSugar.text = model.glucose_value
+                    holder.binding.tvFastingBloodSugar.text =
+                        "${model.glucose_value} ${getGlucoseUnit(model.glucose_unit, false)}"
                 }
             }
             model.hba1c?.let {
-                holder.binding.tvHbA1c.text = it
+                holder.binding.tvHbA1c.text = "${it} ${getGlucoseUnit(model.hba1c_unit, false)}"
             }
         }
     }
+
 
     override fun getItemCount(): Int {
         return if (bloodGlucoseList.isNullOrEmpty()) {

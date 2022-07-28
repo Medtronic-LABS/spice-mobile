@@ -21,6 +21,7 @@ import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.FormSummaryReporter
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -241,17 +242,25 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             if (subMap.containsKey(DefinedParams.Glucose_Type)) {
                 val type = subMap[DefinedParams.Glucose_Type] as String
                 val glucoseValue = (subMap[DefinedParams.Glucose_Value] as Double)
+                var unit_type: String? = null
+                if (subMap.containsKey(DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY)) {
+                    val unitTypeKey =
+                        subMap[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY]
+                    if (unitTypeKey is String) {
+                        unit_type = unitTypeKey
+                    }
+                }
                 if (type == DefinedParams.RBS) {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
-                        getString(R.string.unit_mmol_l, glucoseValue.toString())
+                        "$glucoseValue ${getGlucoseUnit(unit_type, true)}"
                     )
                 } else if (type == DefinedParams.FBS) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
-                        getString(R.string.unit_mmol_l, glucoseValue.toString())
+                        "$glucoseValue ${getGlucoseUnit(unit_type, true)}"
                     )
                 }
             }

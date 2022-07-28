@@ -43,6 +43,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     private var graphDetails: Any? = null
     private lateinit var binding: FragmentHistoryGraphBinding
     private var dateList: ArrayList<Triple<Int, String, Boolean>>? = null
+    private var unitValue: ArrayList<Pair<Int, String?>>? = null
     private val option: Int = 1
     private var systolicXYValues: ArrayList<Entry>? = null
     private var diastolicXYValues: ArrayList<Entry>? = null
@@ -132,7 +133,12 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         val paint = lineChart.getPaint(Chart.PAINT_INFO)
         paint.color = ContextCompat.getColor(requireContext(), R.color.cobalt_blue)
         paint.textSize = 24f
-        lineChart.setNoDataTextTypeface(ResourcesCompat.getFont(requireContext(), R.font.inter_regular))
+        lineChart.setNoDataTextTypeface(
+            ResourcesCompat.getFont(
+                requireContext(),
+                R.font.inter_regular
+            )
+        )
 
         // set offsets to display label values without clip.
         lineChart.zoom(1.0f, 0f, 1f, 0f)
@@ -151,7 +157,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             systolicXYValues,
             diastolicXYValues,
             dateList,
-            isBPSummary
+            isBPSummary,
+            unitValue
         )
         lineChart.marker = markerView
         val xAxis = lineChart.xAxis
@@ -263,6 +270,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         diastolicXYValues = ArrayList()
         systolicXYValues = ArrayList()
         dateList = ArrayList()
+        unitValue = ArrayList()
         bpDetails?.data?.let { list ->
             list.forEachIndexed { index, bpResponse ->
                 systolicXYValues?.add(
@@ -301,9 +309,11 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                     }
                     val date = DateUtils.convertDateTimeToDate(
                         bgResponse.created_at,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy_GRAPH
                     )
                     dateList?.add(Triple(index + 1, date, isfbs))
+                    unitValue?.add(Pair(index + 1, bgResponse.glucose_unit))
                 }
             }
         }
@@ -388,7 +398,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         val data = LineData(lineDataSets)
         // set data
         lineDataSets?.let {
-            if(it.size > 0)
+            if (it.size > 0)
                 binding.lineChart.data = data
         }
     }

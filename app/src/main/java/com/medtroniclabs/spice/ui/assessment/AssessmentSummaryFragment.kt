@@ -206,7 +206,12 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                         R.string.bg_with_type,
                                         glucose_type?.uppercase() ?: "-"
                                     ),
-                                    getString(R.string.unit_mmol_l, df.format(glucose_value))
+                                    "$this ${
+                                        CommonUtils.getGlucoseUnit(
+                                            data.glucose_log.glucose_unit,
+                                            true
+                                        )
+                                    }"
                                 )
                             )
                         }

@@ -22,6 +22,7 @@ data class PatientDetailsModel(
     val bmi: Double? = null,
     val phq4_score: Int? = null,
     val glucose_value: Double? = null,
+    val glucose_unit:String?= null,
     val provisional_diagnosis: ArrayList<String>? = null,
     val is_regular_smoker: Boolean? = null,
     val confirm_diagnosis: ArrayList<String>? = null,

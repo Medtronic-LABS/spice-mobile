@@ -6,5 +6,6 @@ data class GlucoseLogResponse(
     var glucose_type: String? = null,
     var glucose_date_time: String? = null,
     var last_meal_time: String? = null,
-    var is_latest: Boolean? = null
+    var is_latest: Boolean? = null,
+    val glucose_unit: String? = null
 )

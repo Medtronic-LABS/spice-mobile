@@ -139,7 +139,6 @@
     <string name="screening">Screening</string>
     <string name="bp_check_instructions_line_breaking">Blood Pressure \nMeasurement Instructions</string>
     <string name="screening_type">Department/Screening Type</string>
-    <string name="unit_mmol_l">%1$s mmol/L</string>
     <string name="no_assessment_required">No Assessment required</string>
     <string name="phq4_score">PHQ 4 Score</string>
     <string name="referred_for_nfurther_assessment">Referred for\nFurther Assessment</string>
@@ -267,9 +266,9 @@
     <string name="assessment_date">Assessment Date</string>
     <string name="systolic_diastolic">Systolic / Diastolic (mmHg)</string>
     <string name="add_new_reading">Add New Reading</string>
-    <string name="glucose_rbs">RBS (mmol/L)</string>
-    <string name="glucose_fbs">FBS (mmol/L)</string>
-    <string name="glucose_hba1c">HbA1c (mmol/mol)</string>
+    <string name="glucose_rbs">RBS</string>
+    <string name="glucose_fbs">FBS</string>
+    <string name="glucose_hba1c">HbA1c</string>
     <string name="patient_already_enrolled">The patient is already enrolled</string>
     <string name="patient_already_enrolled_with_program_id">The patient is already enrolled with Program ID&#160;</string>
     <string name="no_patient_found">No Patients Found.</string>

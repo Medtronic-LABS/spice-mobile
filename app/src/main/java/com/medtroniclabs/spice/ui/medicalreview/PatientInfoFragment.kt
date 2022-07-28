@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.data.model.PregnancyDetails
 import com.medtroniclabs.spice.databinding.FragmentPatientInfoBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.*
@@ -194,7 +195,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
         binding.assessmentCard.tvBGValue.text = "-"
         response.glucose_value?.let {
             val df = CommonUtils.getDecimalFormat("###.#")
-            binding.assessmentCard.tvBGValue.text = getString(R.string.unit_mmol_l, df.format(it))
+            binding.assessmentCard.tvBGValue.text =
+                "${df.format(it)} ${getGlucoseUnit(response.glucose_unit, false)}"
         }
 
         if (response.is_pregnant) {
@@ -240,16 +242,22 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
         if (!viewModel.topCardShow) {
             showPHQScore()
-            binding.tvPHQ.text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
-            binding.tvGAD7.text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
+            binding.tvPHQ.text =
+                CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
+            binding.tvGAD7.text =
+                CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
             binding.tvDiagnosis.text = binding.assessmentCard.tvDiagnosis.text
         }
     }
 
-    private fun renderPregnancyDetails(pregnancyDetails: PregnancyDetails? = null, age: String? = null) {
+    private fun renderPregnancyDetails(
+        pregnancyDetails: PregnancyDetails? = null,
+        age: String? = null
+    ) {
         patientDetails?.let { patientDetails ->
             if (SecuredPreference.isPregnancyWorkFlowEnabled()
-                && patientDetails.gender == DefinedParams.Female) {
+                && patientDetails.gender == DefinedParams.Female
+            ) {
                 binding.pregnancyGroup.visibility = View.VISIBLE
                 binding.tvPregnancyId.text = getString(R.string.hypen_symbol)
                 binding.btnEditPregnancy.setOnClickListener(this)
@@ -258,12 +266,18 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 pregnancyDetails?.let { pregnancy ->
                     var menstrualDate: Date? = null
                     pregnancy.last_menstrual_period_date?.let {
-                        menstrualDate = SimpleDateFormat(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
+                        menstrualDate = SimpleDateFormat(
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            Locale.ENGLISH
+                        )
                             .parse(it)
                     }
                     var deliveryDate: Date? = null
                     pregnancy.estimated_delivery_date?.let {
-                        deliveryDate = SimpleDateFormat(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
+                        deliveryDate = SimpleDateFormat(
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            Locale.ENGLISH
+                        )
                             .parse(it)
                     }
                     CommonUtils.calculateGestationalAge(menstrualDate, deliveryDate)?.let {
@@ -309,7 +323,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             }
             binding.assessmentCard.tvMHAssessment.id -> {
                 binding.assessmentCard.tvMHAssessment.tag?.let {
-                    if(it is String) {
+                    if (it is String) {
                         var type = it
                         if (type.isEmpty()) {
                             type = DefinedParams.PHQ9
@@ -344,10 +358,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 renderPregnancyDetails(age = age)
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
     }
 
     fun hideAssessmentCard() {

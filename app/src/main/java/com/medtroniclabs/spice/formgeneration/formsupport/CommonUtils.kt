@@ -72,12 +72,12 @@ object CommonUtils {
                     height = map[DefinedParams.Height] as Double
                 }
             }
-            bmiValue = if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type) {
-                (((weight / height) / height) * 10000)
+            if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type) {
+                bmiValue = (((weight / height) / height) * 10000)
             } else {
-                (weight / (height * height)) * 703
+                bmiValue = (weight / (height * height)) * 703
             }
-            val formattedValue = String.format(Locale.US,"%.2f", bmiValue).toDouble()
+            val formattedValue = String.format(Locale.US, "%.2f", bmiValue).toDouble()
             map[DefinedParams.BMI] = formattedValue
         }
     }
@@ -628,5 +628,28 @@ object CommonUtils {
         return DefinedParams.mmoll
     }
 
-    fun getDecimalFormat(pattern: String) = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
+    fun getDecimalFormat(pattern: String) =
+        DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
+
+
+    fun processHeightMap(map: HashMap<String, Any>, unitGenericType: String) {
+        if (map[DefinedParams.Height] is Map<*, *> && unitGenericType == DefinedParams.Unit_Measurement_Imperial_Type) {
+            val heightMap = map[DefinedParams.Height] as Map<*, *>
+            val feet = heightMap[DefinedParams.Feet] as Double
+            val inches = heightMap[DefinedParams.Inches] as Double
+            map.remove(DefinedParams.Height)
+            map[DefinedParams.Height] = (feet * 12) + inches
+        }
+    }
+
+    fun getGlucoseUnit(glucoseUnit: String?, withoutBracket: Boolean): String {
+        return if (glucoseUnit.isNullOrEmpty()) {
+            ""
+        }else if (withoutBracket) {
+            "$glucoseUnit"
+        } else {
+            "(${glucoseUnit})"
+        }
+    }
+
 }

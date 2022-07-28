@@ -12,7 +12,11 @@ data class AssessmentPatientResponse(
     val risk_message: String?
 )
 
-data class GlucoseLogModel(val glucose_value: Double?, val glucose_type: String?)
+data class GlucoseLogModel(
+    val glucose_value: Double?,
+    val glucose_type: String?,
+    val glucose_unit: String? = null
+)
 
 data class BPLogModel(
     val avg_systolic: Double,
@@ -40,7 +44,7 @@ data class PHQ4Model(
 data class SymptomResponse(
     val other_symptom: String? = null,
     val name: String,
-    val type:String? = null
+    val type: String? = null
 )
 
 data class MedicalComplianceResponse(

@@ -15,7 +15,8 @@ class AssessmentMarkerView(
     val systolicXYValues: ArrayList<Entry>?,
     val diastolicXYValues: ArrayList<Entry>?,
     val dateValues: ArrayList<Triple<Int, String, Boolean>>?,
-    val isBPSummary: Boolean
+    val isBPSummary: Boolean,
+    val unitValue: ArrayList<Pair<Int, String?>>?
 ) :
     MarkerView(context, layoutResource) {
     var tvSystolic: TextView = findViewById(R.id.tvSystolic)
@@ -26,14 +27,17 @@ class AssessmentMarkerView(
         e?.let {
             val decimalFormat = CommonUtils.getDecimalFormat("###.#")
             val systolicValue = systolicXYValues?.filter { e.x == it.x }
+            val unitSuffix = getUnitSuffix(unitValue?.filter { e.x == it.first.toFloat() })
             if (systolicValue != null && systolicValue.isNotEmpty()) {
                 val title = if (isBPSummary) "Sys" else "RBS"
-                tvSystolic.text = "$title: ${decimalFormat.format(systolicValue[0].y)}"
+                tvSystolic.text =
+                    "$title: ${decimalFormat.format(systolicValue[0].y)} ${unitSuffix ?: ""}"
             }
             val diastolicValue = diastolicXYValues?.filter { e.x == it.x }
             if (diastolicValue != null && diastolicValue.isNotEmpty()) {
                 val title = if (isBPSummary) "Dia" else "FBS"
-                tvDiastolic.text = "$title: ${decimalFormat.format(diastolicValue[0].y)}"
+                tvDiastolic.text =
+                    "$title: ${decimalFormat.format(diastolicValue[0].y)} ${unitSuffix ?: ""}"
             }
             val dateValue = dateValues?.filter { e.x == it.first.toFloat() }
             if (dateValue != null && dateValue.isNotEmpty()) {
@@ -51,5 +55,12 @@ class AssessmentMarkerView(
             }
         }
         super.refreshContent(e, highlight)
+    }
+
+    private fun getUnitSuffix(filter: List<Pair<Int, String?>>?): String? {
+        if (filter != null && filter.isNotEmpty()) {
+            return filter[0].second
+        }
+        return ""
     }
 }

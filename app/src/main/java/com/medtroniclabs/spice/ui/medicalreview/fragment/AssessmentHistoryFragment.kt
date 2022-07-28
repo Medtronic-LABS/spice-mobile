@@ -19,10 +19,10 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentAssessmentHistoryBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
-import java.text.DecimalFormat
 
 class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
@@ -187,8 +187,8 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 )
             }
 
-            binding.llValue.tvValue.text = if (glucose_value != null)
-                getString(R.string.unit_mmol_l, glucose_value) else "-"
+            binding.llValue.tvValue.text =
+                if (glucose_value != null) "$glucose_value ${getGlucoseUnit(glucose_unit, false)}" else "-"
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
             binding.llSymptoms.tvValue.text = if (symptoms.isNotEmpty()) symptoms else "-"

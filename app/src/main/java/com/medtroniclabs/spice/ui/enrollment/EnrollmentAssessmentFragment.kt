@@ -178,6 +178,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             CommonUtils.calculateBloodGlucose(map, formGenerator)
         }
         CommonUtils.calculateBMI(map, unitGenericType)
+        CommonUtils.processHeightMap(map, unitGenericType)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { searchResponse ->

@@ -304,7 +304,7 @@ object DefinedParams {
 
     const val Feet = "feet"
     const val Inches = "inches"
-    const val unitMeasurement_KEY = "_unitMeasurement"
+    const val unitMeasurement_KEY = "_unit"
     const val mmoll = "mmol/L"
     const val mgdl = "mg/dL"
 

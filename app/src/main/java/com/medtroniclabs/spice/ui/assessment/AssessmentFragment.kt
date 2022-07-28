@@ -48,7 +48,6 @@ import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import java.text.DecimalFormat
 import javax.inject.Inject
 
 
@@ -1031,6 +1030,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         CommonUtils.processLastMealTime(map)
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map, unitGenericType)
+        CommonUtils.processHeightMap(map, unitGenericType)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         viewModel.patientIdDetails.value?.data?.let { searchResponse ->
