@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityMedicalReviewBaseBinding
@@ -183,12 +184,12 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
      * attach listener to view
      */
     private fun setListeners() {
-        binding.ivLifestyle.setOnClickListener(this)
-        binding.ivPrescription.setOnClickListener(this)
-        binding.ivInvestigation.setOnClickListener(this)
-        binding.ivTreatmentPlan.setOnClickListener(this)
-        binding.tvInvestigation.setOnClickListener(this)
-        binding.btnNext.setOnClickListener(this)
+        binding.ivLifestyle.safeClickListener(this)
+        binding.ivPrescription.safeClickListener(this)
+        binding.ivInvestigation.safeClickListener(this)
+        binding.ivTreatmentPlan.safeClickListener(this)
+        binding.tvInvestigation.safeClickListener(this)
+        binding.btnNext.safeClickListener(this)
     }
 
     /**

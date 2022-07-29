@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultID
@@ -73,10 +74,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.btnStartGAD7Assessment.setOnClickListener(this)
-        binding.btnStartPHQ9Assessment.setOnClickListener(this)
-        binding.btnStartPhq4Assessment.setOnClickListener(this)
-        binding.btnEditPregnancy.setOnClickListener(this)
+        binding.btnStartGAD7Assessment.safeClickListener(this)
+        binding.btnStartPHQ9Assessment.safeClickListener(this)
+        binding.btnStartPhq4Assessment.safeClickListener(this)
+        binding.btnEditPregnancy.safeClickListener(this)
         binding.cardMentalHealthHolder.visibility =
             if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
     }

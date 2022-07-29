@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.PrescriptionModel
 import com.medtroniclabs.spice.databinding.DiscontinedMedicationListAdapterBinding
@@ -54,7 +55,7 @@ class DiscontinuedMedicationAdapter(
                     tvDaysPrescribed.text = prescribed_days.toString()
                 }
 
-                tvDaysPrescribed.setOnClickListener(this@ViewHolder)
+                tvDaysPrescribed.safeClickListener(this@ViewHolder)
             }
         }
 

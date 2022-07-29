@@ -10,6 +10,7 @@ import androidx.core.content.res.ResourcesCompat
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.MedicalReviewConstant.enabled
 import com.medtroniclabs.spice.common.MedicalReviewConstant.otherTypeText
 import com.medtroniclabs.spice.databinding.CustomLayoutTagviewComponentBinding
@@ -88,7 +89,7 @@ class TagListCustomView(
                     binding.root.tag = otherTypeText
                     binding.tvOther.text = chipText
                     binding.tvOther.tag = data
-                    binding.tvOther.setOnClickListener {
+                    binding.tvOther.safeClickListener {
                         if (binding.tagView.tag == null) {
                             binding.tagView.tag = enabled
                             binding.tvOther.typeface =

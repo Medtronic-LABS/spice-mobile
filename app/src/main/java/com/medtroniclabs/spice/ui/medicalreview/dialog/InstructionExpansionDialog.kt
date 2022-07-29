@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.PrescriptionModel
 import com.medtroniclabs.spice.databinding.DialogInstructionExpansionBinding
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PrescriptionCopyViewModel
@@ -51,8 +52,8 @@ class InstructionExpansionDialog(val model: PrescriptionModel) : DialogFragment(
     }
 
     private fun initView() {
-        binding.btnDone.setOnClickListener(this)
-        binding.ivClose.setOnClickListener(this)
+        binding.btnDone.safeClickListener(this)
+        binding.ivClose.safeClickListener(this)
         binding.etInstruction.setText(model.instruction_entered)
     }
 

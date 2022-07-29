@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -346,10 +347,10 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     }
 
     private fun setListeners() {
-        binding.ivChoose.setOnClickListener(this)
-        binding.ivNext.setOnClickListener(this)
-        binding.ivPrevious.setOnClickListener(this)
-        binding.ivRefresh.setOnClickListener(this)
+        binding.ivChoose.safeClickListener(this)
+        binding.ivNext.safeClickListener(this)
+        binding.ivPrevious.safeClickListener(this)
+        binding.ivRefresh.safeClickListener(this)
     }
 
 

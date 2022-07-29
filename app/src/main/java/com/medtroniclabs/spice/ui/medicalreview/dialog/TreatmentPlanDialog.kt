@@ -8,10 +8,7 @@ import androidx.fragment.app.activityViewModels
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.appextensions.markMandatory
-import com.medtroniclabs.spice.appextensions.postError
-import com.medtroniclabs.spice.appextensions.setError
-import com.medtroniclabs.spice.appextensions.setSuccess
+import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -228,9 +225,9 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.cancelButton.setOnClickListener(this)
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.submitButton.setOnClickListener(this)
+        binding.cancelButton.safeClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.submitButton.safeClickListener(this)
     }
 
     override fun onClick(mView: View?) {

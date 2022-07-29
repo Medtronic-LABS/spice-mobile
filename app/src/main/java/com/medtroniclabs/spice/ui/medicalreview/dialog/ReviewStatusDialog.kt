@@ -6,6 +6,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.DialogReviewStatusBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -56,9 +57,9 @@ class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
     private fun initializeView() {
         isCancelable = false
         binding.btnEnroll.visibility = View.VISIBLE
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.btnDone.setOnClickListener(this)
-        binding.btnEnroll.setOnClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.btnDone.safeClickListener(this)
+        binding.btnEnroll.safeClickListener(this)
     }
 
     private fun attachListeners() {

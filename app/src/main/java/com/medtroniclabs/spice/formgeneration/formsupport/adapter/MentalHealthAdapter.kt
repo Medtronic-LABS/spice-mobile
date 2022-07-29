@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.ui.MentalHealthOption
 import com.medtroniclabs.spice.databinding.RowMentalHealthBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -51,25 +52,25 @@ class MentalHealthAdapter(
         holder.binding.btnNearlyEveryDay.isSelected =
             model.selectedOption != null && model.selectedOption.equals(DefinedParams.NearlyEveryDay)
         if (!isViewOnly) {
-            holder.binding.btnNotAtAll.setOnClickListener {
+            holder.binding.btnNotAtAll.safeClickListener {
                 model.selectedOption = DefinedParams.NotAtAll
                 notifyItemChanged(position)
                 val answerId = it?.tag?.toString() ?: ""
                 callback?.invoke(question, questionId, DefinedParams.NotAtAll, baseId, answerId, displayOrder)
             }
-            holder.binding.btnMoreThanHalfDay.setOnClickListener {
+            holder.binding.btnMoreThanHalfDay.safeClickListener {
                 model.selectedOption = DefinedParams.MoreThanHalfADay
                 notifyItemChanged(position)
                 val answerId = it?.tag?.toString() ?: ""
                 callback?.invoke(question, questionId, DefinedParams.MoreThanHalfADay, baseId, answerId, displayOrder)
             }
-            holder.binding.btnSeveralDays.setOnClickListener {
+            holder.binding.btnSeveralDays.safeClickListener {
                 model.selectedOption = DefinedParams.SeveralDays
                 notifyItemChanged(position)
                 val answerId = it?.tag.toString()
                 callback?.invoke(question, questionId, DefinedParams.SeveralDays, baseId, answerId, displayOrder)
             }
-            holder.binding.btnNearlyEveryDay.setOnClickListener {
+            holder.binding.btnNearlyEveryDay.safeClickListener {
                 model.selectedOption = DefinedParams.NearlyEveryDay
                 notifyItemChanged(position)
                 val answerId = it?.tag?.toString() ?: ""

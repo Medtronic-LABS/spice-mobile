@@ -6,6 +6,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -255,9 +256,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
     }
 
     private fun setListeners() {
-        binding.etLastMensturalDate.setOnClickListener(this)
-        binding.etEstimatedDelivery.setOnClickListener(this)
-        binding.etTimeOfDiagnosis.setOnClickListener(this)
+        binding.etLastMensturalDate.safeClickListener(this)
+        binding.etEstimatedDelivery.safeClickListener(this)
+        binding.etTimeOfDiagnosis.safeClickListener(this)
         binding.rbNone.setOnCheckedChangeListener { buttonView, isChecked ->
             if (isChecked) {
                 showTreatmentDetails(false)
@@ -327,9 +328,9 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 }
             }
         }
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnConfirm.setOnClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnConfirm.safeClickListener(this)
     }
 
     private fun openDatePicker(

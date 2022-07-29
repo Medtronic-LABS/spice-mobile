@@ -82,11 +82,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun initializeViews() {
-        binding.assessmentCard.tvBGViewDetail.setOnClickListener(this)
-        binding.assessmentCard.tvBPViewDetail.setOnClickListener(this)
-        binding.assessmentCard.tvDiagnosisConfirm.setOnClickListener(this)
-        binding.assessmentCard.tvMHAssessment.setOnClickListener(this)
-        binding.assessmentCard.tvgad7Assessment.setOnClickListener(this)
+        binding.assessmentCard.tvBGViewDetail.safeClickListener(this)
+        binding.assessmentCard.tvBPViewDetail.safeClickListener(this)
+        binding.assessmentCard.tvDiagnosisConfirm.safeClickListener(this)
+        binding.assessmentCard.tvMHAssessment.safeClickListener(this)
+        binding.assessmentCard.tvgad7Assessment.safeClickListener(this)
     }
 
     private fun attachListeners() {

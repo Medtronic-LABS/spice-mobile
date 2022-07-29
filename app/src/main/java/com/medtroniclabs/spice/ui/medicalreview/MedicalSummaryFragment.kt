@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
@@ -268,9 +269,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
      * attach listener to view
      */
     private fun setListeners() {
-        binding.summaryDetails.btnConfirmDiagnosis.setOnClickListener(this)
-        binding.summaryDetails.btnMedicationPrescribed.setOnClickListener(this)
-        binding.summaryDetails.btnTreatmentPlan.setOnClickListener(this)
+        binding.summaryDetails.btnConfirmDiagnosis.safeClickListener(this)
+        binding.summaryDetails.btnMedicationPrescribed.safeClickListener(this)
+        binding.summaryDetails.btnTreatmentPlan.safeClickListener(this)
     }
 
     /**

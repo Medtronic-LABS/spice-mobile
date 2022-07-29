@@ -7,6 +7,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.data.model.AssessmentListRequest
 import com.medtroniclabs.spice.data.model.BloodGlucose
@@ -87,8 +88,8 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     }
 
     private fun initializeView() {
-        binding.titleCard.ivClose.setOnClickListener(this)
-        binding.btnAddNew.setOnClickListener(this)
+        binding.titleCard.ivClose.safeClickListener(this)
+        binding.btnAddNew.safeClickListener(this)
     }
 
 

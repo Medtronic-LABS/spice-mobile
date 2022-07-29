@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -75,7 +76,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
     }
 
     private fun setListener() {
-        binding.btnSearch.setOnClickListener(this)
+        binding.btnSearch.safeClickListener(this)
     }
 
     //Patient list adapter
@@ -167,7 +168,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
                 binding.tvNoPatientsFound.text = searchResponse.message
                 showSearchPatientList(null)
             }
-            binding.includePatientItem.cardPatient.setOnClickListener {
+            binding.includePatientItem.cardPatient.safeClickListener {
             }
         }
     }

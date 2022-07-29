@@ -3,6 +3,7 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.signature.view.SignatureView
 import com.medtroniclabs.spice.databinding.FragmentDialogSignatureBinding
 import com.medtroniclabs.spice.ui.medicalreview.SignatureListener
@@ -51,10 +52,10 @@ class SignatureDialogFragment(private val signatureListener: SignatureListener) 
     }
 
     private fun setListeners() {
-        binding.btnClearSign.setOnClickListener(this)
-        binding.clTitleCard.ivClose.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnConfirm.setOnClickListener(this)
+        binding.btnClearSign.safeClickListener(this)
+        binding.clTitleCard.ivClose.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnConfirm.safeClickListener(this)
         binding.signatureView.setOnSignedListener(signListener)
     }
 

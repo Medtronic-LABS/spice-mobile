@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -107,11 +108,11 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             viewModel.getPatientDetails(false)
             binding.refreshLayout.isRefreshing = false
         }
-        binding.ivLifestyle.setOnClickListener(this)
-        binding.btnMedicalReview.setOnClickListener(this)
-        binding.ivInvestigation.setOnClickListener(this)
-        binding.ivPrescription.setOnClickListener(this)
-        binding.ivTreatmentPlan.setOnClickListener(this)
+        binding.ivLifestyle.safeClickListener(this)
+        binding.btnMedicalReview.safeClickListener(this)
+        binding.ivInvestigation.safeClickListener(this)
+        binding.ivPrescription.safeClickListener(this)
+        binding.ivTreatmentPlan.safeClickListener(this)
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(

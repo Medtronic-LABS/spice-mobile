@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.RowSpinnerSelectionBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.listener.SpinnerListener
@@ -31,7 +32,7 @@ class SpinnerSelectionAdapter(
     override fun onBindViewHolder(holder: SpinnerSelectionViewHolder, position: Int) {
         val item = itemList[position]
         holder.binding.spinnerName.text = item[DefinedParams.NAME] as String? ?: ""
-        holder.binding.spinnerName.setOnClickListener {
+        holder.binding.spinnerName.safeClickListener {
             listener.onSpinnerItemSelected(item)
         }
         if (item[DefinedParams.id]!=null && item[DefinedParams.id] == spinnerSelectedItemId){
