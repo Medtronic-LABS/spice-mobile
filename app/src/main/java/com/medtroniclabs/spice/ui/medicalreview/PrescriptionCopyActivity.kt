@@ -16,6 +16,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
@@ -74,11 +75,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     }
 
     private fun clickListener() {
-        binding.btnAddMedicine.setOnClickListener(this)
-        binding.btnPrescribe.setOnClickListener(this)
-        binding.tvDiscontinuedMedication.setOnClickListener(this)
-        binding.btnBack.setOnClickListener(this)
-        binding.btnRenewAll.setOnClickListener(this)
+        binding.btnAddMedicine.safeClickListener(this)
+        binding.btnPrescribe.safeClickListener(this)
+        binding.tvDiscontinuedMedication.safeClickListener(this)
+        binding.btnBack.safeClickListener(this)
+        binding.btnRenewAll.safeClickListener(this)
     }
 
     private fun attachObserver() {
@@ -422,11 +423,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 model.instruction_entered = it.toString()
             }
         }
-        medicationEditBinding.ivRemoveMedication.setOnClickListener {
+        medicationEditBinding.ivRemoveMedication.safeClickListener {
             prescriptionViewModel.prescriptionUIModel?.remove(model)
             loadPrescriptionListData()
         }
-        medicationEditBinding.ivResetMedication.setOnClickListener {
+        medicationEditBinding.ivResetMedication.safeClickListener {
             model.isEdit = false
             model.isEdited = false
             model.filledPrescriptionDays = model.prescribed_days
@@ -439,7 +440,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             model.instruction_entered = model.instruction_note
             loadPrescriptionListData()
         }
-        medicationEditBinding.etInstruction.setOnClickListener {
+        medicationEditBinding.etInstruction.safeClickListener {
             InstructionExpansionDialog.newInstance(model)
                 .show(supportFragmentManager, InstructionExpansionDialog.TAG)
         }
@@ -581,7 +582,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-            medicationBinding.tvPrescribedSince.setOnClickListener {
+            medicationBinding.tvPrescribedSince.safeClickListener {
                 model._id?.let { prescriptionID ->
                     prescriptionViewModel.getMedicationHistory(prescriptionID)
                 }
@@ -593,7 +594,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         spannableString.setSpan(UnderlineSpan(), 0, strPrescribedSince.length, 0)
         medicationBinding.tvPrescribedSince.text = spannableString
 
-        medicationBinding.ivEditMedication.setOnClickListener {
+        medicationBinding.ivEditMedication.safeClickListener {
             model.isEdit = true
             model.isEdited = true
             model.filledPrescriptionDays = null
@@ -607,7 +608,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             loadPrescriptionListData()
         }
 
-        medicationBinding.ivDeleteMedication.setOnClickListener {
+        medicationBinding.ivDeleteMedication.safeClickListener {
             showAlertDialogWithComments(
                 getString(R.string.confirmation), message = getString(R.string.delete_confirmation),
                 getString(R.string.ok),

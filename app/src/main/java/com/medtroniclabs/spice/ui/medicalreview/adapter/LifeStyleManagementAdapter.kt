@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.LifestyleManagementAdapterBinding
@@ -97,10 +98,10 @@ class LifeStyleManagementAdapter(
 
             binding.ivDropDown.rotation = 0f
 
-            binding.ivDropDown.setOnClickListener(this)
-            binding.tvRefferedFor.setOnClickListener(this)
-            binding.ivRemove.setOnClickListener(this)
-            binding.ivDelete.setOnClickListener(this)
+            binding.ivDropDown.safeClickListener(this)
+            binding.tvRefferedFor.safeClickListener(this)
+            binding.ivRemove.safeClickListener(this)
+            binding.ivDelete.safeClickListener(this)
 
             if (item._id == selectedItem) {
                 binding.resultsLayout.visibility = View.VISIBLE

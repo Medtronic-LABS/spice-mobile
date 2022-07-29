@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.internal.LinkedTreeMap
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.LayoutLabTestResultsAdapterBinding
@@ -40,7 +41,7 @@ class LabTestResultsAdapter(
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )
-        holder.binding.ivEdit.setOnClickListener {
+        holder.binding.ivEdit.safeClickListener {
             listener.selectedLabResult(model)
         }
     }

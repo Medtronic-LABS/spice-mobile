@@ -8,6 +8,7 @@ import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.PrescriptionModel
 import com.medtroniclabs.spice.databinding.MedicationListAdapterBinding
@@ -197,11 +198,11 @@ class MedicationAdapter(
                     }
                 }
 
-                ivDeleteMedication.setOnClickListener(this@ViewHolder)
-                ivEditMedication.setOnClickListener(this@ViewHolder)
-                ivResetMedication.setOnClickListener(this@ViewHolder)
-                ivRemoveMedication.setOnClickListener(this@ViewHolder)
-                tvPrescribedSince.setOnClickListener(this@ViewHolder)
+                ivDeleteMedication.safeClickListener(this@ViewHolder)
+                ivEditMedication.safeClickListener(this@ViewHolder)
+                ivResetMedication.safeClickListener(this@ViewHolder)
+                ivRemoveMedication.safeClickListener(this@ViewHolder)
+                tvPrescribedSince.safeClickListener(this@ViewHolder)
             }
         }
     }

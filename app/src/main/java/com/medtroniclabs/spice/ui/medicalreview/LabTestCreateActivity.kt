@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
@@ -48,9 +49,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     }
 
     private fun setListeners() {
-        binding.llSearch.btnAdd.setOnClickListener(this)
-        binding.bottomSheet.btnNext.setOnClickListener(this)
-        binding.bottomSheet.btnBack.setOnClickListener(this)
+        binding.llSearch.btnAdd.safeClickListener(this)
+        binding.bottomSheet.btnNext.safeClickListener(this)
+        binding.bottomSheet.btnBack.safeClickListener(this)
     }
 
     override fun onNewIntent(intent: Intent?) {

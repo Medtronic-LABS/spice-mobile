@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.PrescriptionRefillHistoryResponse
 import com.medtroniclabs.spice.databinding.FragmentDialogPrescriptionHistoryBinding
 
@@ -39,8 +40,8 @@ class PrescriptionHistoryDialogFragment (private val prescriptionLists: ArrayLis
     }
 
     private fun setListeners() {
-        binding.clTitleCard.ivClose.setOnClickListener(this)
-        binding.btnClose.setOnClickListener(this)
+        binding.clTitleCard.ivClose.safeClickListener(this)
+        binding.btnClose.safeClickListener(this)
     }
 
     private fun initializeView() {

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.postError
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.MedicalReviewConstant
@@ -88,10 +89,10 @@ class AddLabTestResultDialog(
     }
 
     private fun setListeners() {
-        binding.btnSave.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.titleCard.ivClose.setOnClickListener(this)
-        binding.tvTestedOn.setOnClickListener(this)
+        binding.btnSave.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.titleCard.ivClose.safeClickListener(this)
+        binding.tvTestedOn.safeClickListener(this)
     }
 
     private fun setAdapterViews() {

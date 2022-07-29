@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
@@ -161,7 +162,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     binding.tvLastRefillDate.text = spannableString
                     binding.tvLastRefillDate.setTextAppearance(R.style.MR_Field_Style)
                     binding.tvLastRefillDate.setTextColor(this.getColor(R.color.cobalt_blue))
-                    binding.tvLastRefillDate.setOnClickListener {
+                    binding.tvLastRefillDate.safeClickListener {
                         viewModel.getPrescriptionRefillHistory(
                             PatientPrescriptionModel(
                                 patient_track_id = viewModel.patient_track_id,
@@ -183,8 +184,8 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         viewModel.patient_visit_id = intent.getStringExtra(IntentConstants.IntentVisitId)
         patientViewModel.patientId = viewModel.patient_track_id
         replaceFragmentInId<PrescriptionRefillFragment>(binding.prescriptionRefillFragment.id)
-        binding.btnDone.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
+        binding.btnDone.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
         patientViewModel.getPatientDetails(false, true)
     }
 

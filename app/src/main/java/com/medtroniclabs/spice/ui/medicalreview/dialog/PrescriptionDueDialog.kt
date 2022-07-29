@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.view.Window
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogPrescriptionDueBinding
 
 class PrescriptionDueDialog(val listener: PrescriptionDueListener): DialogFragment(), View.OnClickListener {
@@ -34,8 +35,8 @@ class PrescriptionDueDialog(val listener: PrescriptionDueListener): DialogFragme
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        binding.btnYes.setOnClickListener(this)
-        binding.btnNo.setOnClickListener(this)
+        binding.btnYes.safeClickListener(this)
+        binding.btnNo.safeClickListener(this)
     }
 
     /**

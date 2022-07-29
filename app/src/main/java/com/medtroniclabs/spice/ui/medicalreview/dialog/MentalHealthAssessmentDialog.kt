@@ -9,6 +9,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentDialogMentalHealthAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -61,7 +62,7 @@ class MentalHealthAssessmentDialog(
     }
 
     private fun initializeView() {
-        mentalHealthAssessmentBinding.clTitleCard.ivClose.setOnClickListener(this)
+        mentalHealthAssessmentBinding.clTitleCard.ivClose.safeClickListener(this)
         mentalHealthAssessmentBinding.clTitleCard.titleView.text = "${getDisplayText(assessmentType)} Assessment"
     }
 

@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.NutritionReferralItemBinding
 
 class NutritionReferralAdapter(
@@ -51,7 +52,7 @@ class NutritionReferralAdapter(
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
 
         init {
-            binding.ivDelete?.setOnClickListener(this)
+            binding.ivDelete?.safeClickListener(this)
         }
 
         override fun onClick(view: View?) {

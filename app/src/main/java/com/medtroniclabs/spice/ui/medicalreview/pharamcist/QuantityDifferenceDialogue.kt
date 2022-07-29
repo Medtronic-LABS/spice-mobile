@@ -7,6 +7,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -56,9 +57,9 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
     }
 
     private fun initView() {
-        binding.titleCard.ivClose.setOnClickListener(this)
-        binding.btnDone.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
+        binding.titleCard.ivClose.safeClickListener(this)
+        binding.btnDone.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
         viewModel.getShortageReasonList()
         attachObserver()
     }

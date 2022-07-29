@@ -7,6 +7,7 @@ import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -178,8 +179,8 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
     private fun setListeners() {
 
-        binding.bottomSheet.btnNext.setOnClickListener(this)
-        binding.bottomSheet.btnBack.setOnClickListener(this)
+        binding.bottomSheet.btnNext.safeClickListener(this)
+        binding.bottomSheet.btnBack.safeClickListener(this)
     }
 
     override fun onNewIntent(intent: Intent?) {

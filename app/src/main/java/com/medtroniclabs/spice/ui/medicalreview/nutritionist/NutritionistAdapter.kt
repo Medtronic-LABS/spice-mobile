@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.LayoutNutritionistAdapterBinding
@@ -20,7 +21,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
         val context: Context = binding.root.context
 
         init {
-            binding.clRoot.setOnClickListener(this)
+            binding.clRoot.safeClickListener(this)
         }
 
         fun bind(model: LifeStyleManagement) {

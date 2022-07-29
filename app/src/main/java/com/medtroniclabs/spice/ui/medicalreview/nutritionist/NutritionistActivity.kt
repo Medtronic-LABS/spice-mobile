@@ -5,6 +5,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -133,7 +134,7 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
         viewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId
         patientViewModel.patientId = viewModel.patient_track_id
 
-        binding.btnDone.setOnClickListener(this)
+        binding.btnDone.safeClickListener(this)
 
         getPatientDetails()
 

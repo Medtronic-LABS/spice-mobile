@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.dp
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.LifeStyleAnswerUIModel
 import com.medtroniclabs.spice.data.model.LifeStyleUIModel
 
@@ -69,7 +70,7 @@ class LifeStyleCustomView : LinearLayout {
                 getBackgroundDrawable(index, lifeStyleUI.lifestyle_answer)?.let {
                     textView.background = it
                 }
-                textView.setOnClickListener {
+                textView.safeClickListener {
                     if (!answerModel.isSelected) {
                         forEach { it.isSelected = false }
                         answerModel.isSelected = true

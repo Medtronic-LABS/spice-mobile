@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
@@ -45,10 +46,10 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
         super.onViewCreated(view, savedInstanceState)
         setAdapterViews()
         attachObserver()
-        binding.llPresActions.ivReload.setOnClickListener(this)
-        binding.llPresActions.ivNext.setOnClickListener(this)
-        binding.llPresActions.ivPrevious.setOnClickListener(this)
-        binding.ivRefresh.setOnClickListener(this)
+        binding.llPresActions.ivReload.safeClickListener(this)
+        binding.llPresActions.ivNext.safeClickListener(this)
+        binding.llPresActions.ivPrevious.safeClickListener(this)
+        binding.ivRefresh.safeClickListener(this)
     }
 
     private fun setAdapterViews() {

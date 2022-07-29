@@ -7,6 +7,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentConfirmDiagnosisBinding
@@ -78,9 +79,9 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
     }
 
     private fun setListeners() {
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnConfirm.setOnClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnConfirm.safeClickListener(this)
     }
 
     private fun initializeTagView() {

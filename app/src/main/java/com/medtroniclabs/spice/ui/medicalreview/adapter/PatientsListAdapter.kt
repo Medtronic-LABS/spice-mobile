@@ -7,6 +7,7 @@ import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.data.model.SearchResponse
 import com.medtroniclabs.spice.databinding.ListItemPatientsBinding
@@ -29,7 +30,7 @@ class PatientsListAdapter(
     override fun onBindViewHolder(holder: PatientsListViewHolder, position: Int) {
         getItem(position)?.let { searchItem ->
             holder.bind(searchItem)
-            holder.binding.cardPatient.setOnClickListener {
+            holder.binding.cardPatient.safeClickListener {
                 listener.onSelectedPatient(searchItem)
             }
         }

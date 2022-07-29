@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.FragmentLabTestConfirmationDialogBinding
@@ -56,9 +57,9 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
     }
 
     private fun setListeners() {
-        binding.labelHeader.ivClose.setOnClickListener(this)
-        binding.btnCancel.setOnClickListener(this)
-        binding.btnConfirm.setOnClickListener(this)
+        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
+        binding.btnConfirm.safeClickListener(this)
     }
 
     private fun initializeViews() {

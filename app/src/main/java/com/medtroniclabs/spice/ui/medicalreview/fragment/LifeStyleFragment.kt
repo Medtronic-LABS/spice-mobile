@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.data.model.PatientLifeStyle
@@ -46,13 +47,13 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         attachObserver()
-        binding.ivRefresh.setOnClickListener(this)
+        binding.ivRefresh.safeClickListener(this)
         binding.tvDietNutrition.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-        binding.tvDietNutrition.setOnClickListener(this)
+        binding.tvDietNutrition.safeClickListener(this)
         binding.tvSmoking.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-        binding.tvSmoking.setOnClickListener(this)
+        binding.tvSmoking.safeClickListener(this)
         binding.tvAlcohol.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-        binding.tvAlcohol.setOnClickListener(this)
+        binding.tvAlcohol.safeClickListener(this)
     }
 
     private fun apiCalls(data: PatientDetailsModel?) {

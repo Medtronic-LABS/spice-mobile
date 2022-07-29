@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.InvestigationAdapterBinding
@@ -98,11 +99,11 @@ class LabTestCreateAdapter(
             binding.ivRemove.visibility =
                 if (item.is_reviewed == true || item.result_date != null) View.GONE else View.VISIBLE
 
-            binding.ivEdit.setOnClickListener(this)
-            binding.ivDropDown.setOnClickListener(this)
-            binding.tvTestName.setOnClickListener(this)
-            binding.ivRemove.setOnClickListener(this)
-            binding.btnReview.setOnClickListener(this)
+            binding.ivEdit.safeClickListener(this)
+            binding.ivDropDown.safeClickListener(this)
+            binding.tvTestName.safeClickListener(this)
+            binding.ivRemove.safeClickListener(this)
+            binding.btnReview.safeClickListener(this)
 
             binding.etComment.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}

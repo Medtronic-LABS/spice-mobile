@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.FillPrescriptionListResponse
 import com.medtroniclabs.spice.databinding.LayoutPrescriptionRefillAdapterBinding
@@ -49,7 +50,7 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
                 }
             }
 
-            binding.clMedicationName.setOnClickListener {
+            binding.clMedicationName.safeClickListener {
                 list[layoutPosition].let {
                     it.isSelected = !it.isSelected
                 }

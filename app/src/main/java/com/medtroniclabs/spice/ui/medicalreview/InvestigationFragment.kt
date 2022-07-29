@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.DateUtils.DATE_FORMAT_ddMMMyyyy
 import com.medtroniclabs.spice.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
@@ -47,10 +48,10 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         super.onViewCreated(view, savedInstanceState)
         setAdapterViews()
         attachObserver()
-        binding.llActions.ivReload.setOnClickListener(this)
-        binding.llActions.ivNext.setOnClickListener(this)
-        binding.llActions.ivPrevious.setOnClickListener(this)
-        binding.ivRefresh.setOnClickListener(this)
+        binding.llActions.ivReload.safeClickListener(this)
+        binding.llActions.ivNext.safeClickListener(this)
+        binding.llActions.ivPrevious.safeClickListener(this)
+        binding.ivRefresh.safeClickListener(this)
     }
 
     private fun setAdapterViews() {

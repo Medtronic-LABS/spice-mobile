@@ -261,7 +261,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             ) {
                 binding.pregnancyGroup.visibility = View.VISIBLE
                 binding.tvPregnancyId.text = getString(R.string.hypen_symbol)
-                binding.btnEditPregnancy.setOnClickListener(this)
+                binding.btnEditPregnancy.safeClickListener(this)
                 binding.btnEditPregnancy.visibility = View.VISIBLE
                 binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
                 pregnancyDetails?.let { pregnancy ->
