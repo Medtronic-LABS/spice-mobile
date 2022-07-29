@@ -12,7 +12,7 @@
         android:paddingHorizontal="@dimen/_10sdp"
         android:paddingVertical="@dimen/_6sdp">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/llTest"
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
@@ -30,16 +30,33 @@
                 android:layout_height="@dimen/_24sdp"
                 android:padding="@dimen/_5sdp"
                 android:src="@drawable/ic_arrow_down"
-                android:tint="@color/black" />
+                android:tint="@color/black"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
 
             <TextView
                 android:id="@+id/tvTestName"
                 style="@style/MR_Field_Style"
-                android:layout_width="match_parent"
-                android:paddingStart="@dimen/_0dp"
-                android:paddingEnd="@dimen/_4sdp" />
+                android:layout_width="@dimen/_0dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/ivDropDown"
+                app:layout_constraintEnd_toStartOf="@id/ivDot" />
 
-        </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivDot"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_gravity="center"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:src="@drawable/ic_notification_dot"
+                app:layout_constraintStart_toEndOf="@id/tvTestName"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
             android:id="@+id/tvRefOn"

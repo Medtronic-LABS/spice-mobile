@@ -124,7 +124,7 @@ class LabTestCreateAdapter(
                     binding.resultsGrid.visibility = View.VISIBLE
                     val resultAdapter = ResultsAdapter(item.resultDetails!!)
                     binding.resultsGrid.layoutManager =
-                        GridLayoutManager(context, 2, RecyclerView.VERTICAL, false)
+                        GridLayoutManager(context, 1, RecyclerView.VERTICAL, false)
                     binding.resultsGrid.adapter = resultAdapter
 
                     if (item.is_reviewed == true) {
