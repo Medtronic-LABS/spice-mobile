@@ -185,9 +185,9 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     layout.addView(
                         inflateChildView(
                             getString(R.string.bg_with_type, glucoseType.uppercase()),
-                            "$this ${
+                            "$glucose_value ${
                                 CommonUtils.getGlucoseUnit(
-                                    responseModel.glucose_log?.glucose_unit,
+                                    glucose_unit,
                                     true
                                 )
                             }"

@@ -307,6 +307,7 @@ object DefinedParams {
     const val unitMeasurement_KEY = "_unit"
     const val mmoll = "mmol/L"
     const val mgdl = "mg/dL"
+    const val glucose_unit = "glucose_unit"
 
 
 }

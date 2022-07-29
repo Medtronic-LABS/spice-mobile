@@ -78,7 +78,6 @@ import com.medtroniclabs.spice.ui.ConditionModelConfig
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
-import java.text.DecimalFormat
 import java.util.*
 import kotlin.math.roundToInt
 
@@ -2517,14 +2516,18 @@ class FormGenerator(
             }
 
             if (screeningDetails.containsKey(DefinedParams.glucoselog_details)) {
-                screeningDetails[DefinedParams.glucoselog_details]?.let { map ->
-                    if (map is Map<*, *>) {
-
+                screeningDetails[DefinedParams.glucoselog_details]?.let { details ->
+                    if (details is Map<*, *>) {
+                        val map = HashMap(details)
                         if (map.containsKey(glucose_log_id)) {
                             val glucoseId = map[glucose_log_id]
                             if (glucoseId is String) {
                                 resultHashMap[glucose_log_id] = glucoseId
                             }
+                        }
+                        if (map.containsKey(DefinedParams.glucose_unit)) {
+                            map[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY] =
+                                map[DefinedParams.glucose_unit]
                         }
                         if (map.containsKey(DefinedParams.Glucose_Value)) {
                             val view = getViewByTag(DefinedParams.BloodGlucoseID)
@@ -2579,194 +2582,6 @@ class FormGenerator(
                 }
             }
         }
-
-
-        /* screeningDetails?.let { screening ->
-              getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
-                  ivConfirm.isEnabled = false
-                  getViewByTag(DefinedParams.National_Id + errorSuffix)?.let {
-                      (it as TextView).apply {
-                          screening.message?.let {
-                              text = it
-                              visibility = View.VISIBLE
-                          } ?: kotlin.run {
-                              text = ""
-                              visibility = View.GONE
-                          }
-                      }
-                  }
-              }
-
-              screening.national_id?.let { prefillText ->
-                  getViewByTag(DefinedParams.National_Id)?.let { editText ->
-                      if (editText is AppCompatEditText)
-                          editText.setText(prefillText)
-                  }
-              }
-
-              screening.first_name?.let { prefillText ->
-                  getViewByTag(DefinedParams.First_Name)?.let { editText ->
-                      if (editText is AppCompatEditText)
-                          editText.setText(prefillText)
-                  }
-              }
-
-              screening.middle_name?.let { prefillText ->
-                  getViewByTag(DefinedParams.Middle_Name)?.let { editText ->
-                      if (editText is AppCompatEditText)
-                          editText.setText(prefillText)
-                  }
-              }
-
-              screening.last_name?.let { prefillText ->
-                  getViewByTag(DefinedParams.Last_Name)?.let { editText ->
-                      if (editText is AppCompatEditText)
-                          editText.setText(prefillText)
-                  }
-              }
-
-              screening.phone_number?.let { prefillText ->
-                  getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
-                      if (editText is AppCompatEditText)
-                          editText.setText(prefillText)
-                  }
-              }
-
-              screening.landmark?.let { prefillText ->
-                  getViewByTag(DefinedParams.Landmark)?.let { editText ->
-                      if (editText is AppCompatEditText)
-                          editText.setText(prefillText)
-                  }
-              }
-
-              screening.gender?.let { prefillOption ->
-                  getViewByTag(DefinedParams.Gender)?.let { viewRBGrp ->
-                      viewRBGrp as RadioGroup
-                      viewRBGrp.children.iterator().forEach { radioBtn ->
-                          radioBtn as RadioButton
-                          if (radioBtn.text.toString().equals(prefillOption, ignoreCase = true)) {
-                              radioBtn.isChecked = true
-                              return@forEach
-                          }
-                      }
-                  }
-              }
-
-              screening.phone_number_category?.let {
-                  val view = getViewByTag(DefinedParams.Phone_Number_Category)
-                  if (view is AppCompatSpinner) {
-                      val adapter = view.adapter
-                      if (adapter != null && adapter is CustomSpinnerAdapter) {
-                          val selectedIndex = adapter.getIndexOfItem(it)
-                          if (selectedIndex != -1) {
-                              view.setSelection(selectedIndex)
-                          }
-                      }
-                  }
-              }
-
-              screening.date_of_birth?.let { dob ->
-                  val prefillText = DateUtils.convertDateTimeToDate(
-                      dob,
-                      DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                      DateUtils.DATE_FORMAT_ddMMyy
-                  )
-                  isDOBNeedToChange = false
-                  getViewByTag(DefinedParams.DOB_Details.lowercase())?.let {
-                      (it as TextView).text = prefillText
-                  }
-                  addOrUpdateDOB(
-                      DefinedParams.DOB_Details.lowercase(),
-                      DateUtils.getDateStringInFormat(prefillText)
-                  )
-              } ?: run {
-                  removeDOB(DefinedParams.DOB_Details.lowercase())
-                  isDOBNeedToChange = true
-              }
-
-              screening.age?.let { ageInYears ->
-                  getViewByTag(R.id.etAgeInYears)?.let {
-                      val decFormat = DecimalFormat("##")
-                      (it as EditText).setText(decFormat.format(ageInYears))
-                  }
-              } ?: run {
-                  getViewByTag(R.id.etAgeInYears)?.let {
-                      (it as EditText).setText("")
-                  }
-              }
-
-              val df = DecimalFormat("###.#")
-              screening.bplog_details?.forEachIndexed { index, map ->
-                  if (map.containsKey(DefinedParams.Diastolic)) {
-                      val view = getViewByTag("${index}-${diastolicSuffix}")
-                      if (view != null && view is EditText) {
-                          map[DefinedParams.Diastolic].toString().toDoubleOrNull()?.let {
-                              view.setText(df.format(it) ?: "")
-                          } ?: kotlin.run {
-                              view.setText("")
-                          }
-                      }
-                  }
-                  if (map.containsKey(DefinedParams.Systolic)) {
-                      val view = getViewByTag("${index}-${systolicSuffix}")
-                      if (view != null && view is EditText) {
-                          map[DefinedParams.Systolic].toString().toDoubleOrNull()?.let {
-                              view.setText(df.format(it))
-                          } ?: kotlin.run {
-                              view.setText("")
-                          }
-                      }
-                  }
-                  if (map.containsKey(DefinedParams.Pulse)) {
-                      val view = getViewByTag("${index}-${pulseSuffix}")
-                      if (view != null && view is EditText) {
-                          map[DefinedParams.Pulse].toString().toDoubleOrNull()?.let {
-                              view.setText(
-                                  df.format(it)
-                              )
-                          } ?: kotlin.run {
-                              view.setText("")
-                          }
-                      }
-                  }
-              }
-
-              screening.glucoselog_details?.let { map ->
-                  if (map.containsKey(DefinedParams.Glucose_Value)) {
-                      val view = getViewByTag(DefinedParams.BloodGlucoseID)
-                      if (view != null && view is EditText) {
-                          map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let {
-                              view.setText(df.format(it))
-                          }
-                      }
-                      getViewByTag(DefinedParams.lastMealTime + rootSuffix)?.visibility = View.GONE
-                      getViewByTag(DefinedParams.BloodGlucoseID + rootSummary)?.visibility =
-                          View.VISIBLE
-                      getViewByTag(DefinedParams.BloodGlucoseID + tvKey)?.let {
-                          if (it is TextView) {
-                              it.text = getString(R.string.time_last_meal)
-                          }
-                      }
-                      getViewByTag(DefinedParams.BloodGlucoseID + tvValue)?.let {
-                          if (it is TextView) {
-                              val mealTime = map[DefinedParams.lastMealTime]
-                              if (mealTime is String) {
-                                  it.text = DateUtils.convertDateTimeToDate(
-                                      mealTime,
-                                      DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                      DateUtils.DATE_FORMAT_ddMMyyHHmmss
-                                  )
-                              }
-                          }
-                      }
-                      resultHashMap[DefinedParams.glucose_log] = map
-                  }
-              }
-
-              screeningDetails._id.let {
-                  resultHashMap[DefinedParams.PatientTrackId] = it
-              }
-          }*/
         showFormSubmitButton(DefinedParams.btnSubmit)
     }
 
@@ -2958,12 +2773,35 @@ class FormGenerator(
 
     fun showHeightWeight(height: Double?, weight: Double?) {
         val df = CommonUtils.getDecimalFormat("###.#")
-        getViewByTag(DefinedParams.Height)?.let { view ->
-            height?.let { height ->
-                if (view is EditText) {
-                    val formatedText = df.format(height)
-                    view.setText(formatedText)
-                    view.isEnabled = formatedText.isEmpty()
+        if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type) {
+            height?.let { heightValue ->
+                val feet: Int = heightValue.roundToInt() / 12
+                val inches: Int = heightValue.roundToInt() % 12
+                getViewByTag(DefinedParams.Height+DefinedParams.Feet)?.let { view ->
+                    if (view is EditText) {
+                        val feetText = df.format(feet)
+                        view.setText(feetText)
+                        view.isEnabled = feetText.isEmpty()
+                    }
+                }
+
+                getViewByTag(DefinedParams.Height+DefinedParams.Inches)?.let { view ->
+                    if (view is EditText) {
+                        val inchText = df.format(inches)
+                        view.setText(inchText)
+                        view.isEnabled = inchText.isEmpty()
+                    }
+                }
+            }
+
+        } else {
+            getViewByTag(DefinedParams.Height)?.let { view ->
+                height?.let { height ->
+                    if (view is EditText) {
+                        val formatedText = df.format(height)
+                        view.setText(formatedText)
+                        view.isEnabled = formatedText.isEmpty()
+                    }
                 }
             }
         }
