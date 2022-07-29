@@ -11,6 +11,7 @@ import android.os.IBinder
 import android.provider.ContactsContract
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
@@ -181,6 +182,18 @@ class UploadForegroundService : Service() {
                                     DefinedParams.Unit_Measurement,
                                     DefinedParams.Unit_Measurement_Metric_Type
                                 )
+                            }
+                            if (it.has(DefinedParams.glucose_log) && it.get(DefinedParams.glucose_log) is Map<*, *>) {
+                                (it.get(DefinedParams.glucose_log) as Map<*, *>?)?.let { map ->
+                                    val subMap = HashMap(map)
+                                    if (!subMap.containsKey(DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY)) {
+                                        subMap[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY] =
+                                            DefinedParams.Unit_Measurement_Metric_Type
+                                        Gson().toJsonTree(subMap)?.let { jsonElement ->
+                                            it.add(DefinedParams.glucose_log, jsonElement)
+                                        }
+                                    }
+                                }
                             }
                             val response = onBoardingRepo.createPatientScreening(it)
                             if (response.isSuccessful) {
