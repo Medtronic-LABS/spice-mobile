@@ -157,19 +157,21 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     binding.tvPrescriberNumber.text = prescriberNumber
                 }
                 prescriberDetails.last_refil_date?.let { lastRefillDate ->
-                    val spannableString = SpannableString(DateUtils.getLastRefillDate(lastRefillDate))
-                    spannableString.setSpan(UnderlineSpan(), 0, DateUtils.getLastRefillDate(lastRefillDate).length, 0)
-                    binding.tvLastRefillDate.text = spannableString
-                    binding.tvLastRefillDate.setTextAppearance(R.style.MR_Field_Style)
-                    binding.tvLastRefillDate.setTextColor(this.getColor(R.color.cobalt_blue))
-                    binding.tvLastRefillDate.safeClickListener {
-                        viewModel.getPrescriptionRefillHistory(
-                            PatientPrescriptionModel(
-                                patient_track_id = viewModel.patient_track_id,
-                                tenant_id = viewModel.tenant_id,
-                                last_refill_visit_id = viewModel.last_refill_visit_id
+                    DateUtils.convertDateTimeToDate(lastRefillDate, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy).let { formattedDate ->
+                        val spannableString = SpannableString(formattedDate)
+                        spannableString.setSpan(UnderlineSpan(), 0, formattedDate.length, 0)
+                        binding.tvLastRefillDate.text = spannableString
+                        binding.tvLastRefillDate.setTextAppearance(R.style.MR_Field_Style)
+                        binding.tvLastRefillDate.setTextColor(this.getColor(R.color.cobalt_blue))
+                        binding.tvLastRefillDate.safeClickListener {
+                            viewModel.getPrescriptionRefillHistory(
+                                PatientPrescriptionModel(
+                                    patient_track_id = viewModel.patient_track_id,
+                                    tenant_id = viewModel.tenant_id,
+                                    last_refill_visit_id = viewModel.last_refill_visit_id
+                                )
                             )
-                        )
+                        }
                     }
                 }
                 prescriberDetails.last_refill_visit_id?.let { lastRefillID ->

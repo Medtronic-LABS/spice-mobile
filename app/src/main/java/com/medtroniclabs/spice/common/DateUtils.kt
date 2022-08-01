@@ -182,24 +182,6 @@ object DateUtils {
         return simpleDateFormat.format(milliSeconds)
     }
 
-    fun getLastRefillDate(input: String?): String {
-        try {
-            input?.let {
-                if (it.isNotEmpty()) {
-                    val inputFormat = SimpleDateFormat(DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
-                    val date = inputFormat.parse(it)
-                    date?.let {
-                        val outputFormat =
-                            SimpleDateFormat(DATE_FORMAT_ddMMMyyyy, Locale.ENGLISH)
-                        return outputFormat.format(date)
-                    }
-                }
-            }
-        } catch (e: Exception) {
-        }
-        return ""
-    }
-
     fun getCurrentDateTime(inputFormat: String) : String {
         val calendar = Calendar.getInstance()
         return SimpleDateFormat(inputFormat, Locale.ENGLISH).format(calendar.time)
