@@ -20,6 +20,11 @@
             android:title="@string/change_facility" />
 
         <item
+            android:id="@+id/privacyPolicy"
+            android:icon="@drawable/ic_privacy_policy"
+            android:title="@string/privacy_policy" />
+
+        <item
             android:id="@+id/logout"
             android:icon="@drawable/ic_logout"
             android:title="@string/logout" />

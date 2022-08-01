@@ -176,6 +176,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             siteEntity.apply {
                 binding.appBarMain.tvTitle.text = name
+                binding.appBarMain.tvRole.visibility = View.VISIBLE
                 binding.appBarMain.tvRole.text = roleName ?: getString(R.string.label)
                 role?.let { role ->
                     fetchUserMenuList(role)
@@ -215,6 +216,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     private fun displayScreen(id: Int) {
         when (id) {
             R.id.home -> {
+                applyUserData()
                 supportFragmentManager.beginTransaction()
                     .replace(R.id.relativelayout, HomeScreenFragment()).commit()
             }
@@ -234,6 +236,12 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 viewModel.siteListLiveData.value?.data?.let {
                     showSiteDialogue(it)
                 }
+            }
+            R.id.privacyPolicy -> {
+                    binding.appBarMain.tvTitle.text = getString(R.string.privacy_policy)
+                    binding.appBarMain.tvRole.visibility = View.GONE
+                    supportFragmentManager.beginTransaction()
+                        .replace(R.id.relativelayout, PrivacyPolicyFragment()).commit()
             }
         }
     }
