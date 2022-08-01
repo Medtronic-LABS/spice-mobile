@@ -80,10 +80,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.btnClose -> {
-                dismiss()
-            }
-            R.id.btnCancel -> {
+            R.id.btnClose, binding.labelHeader.ivClose.id, R.id.btnCancel -> {
                 dismiss()
             }
             R.id.btnConfirm -> {
