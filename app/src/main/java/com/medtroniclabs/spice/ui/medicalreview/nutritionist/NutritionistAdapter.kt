@@ -55,7 +55,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
 
             //Clinical Notes
             binding.tvClinicalNotes.text =
-                if (model.clinician_note.isNullOrEmpty())
+                if (model.clinician_note.isNullOrBlank())
                     context.getString(R.string.separator_hyphen)
                 else
                     model.clinician_note

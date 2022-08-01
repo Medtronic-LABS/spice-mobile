@@ -104,7 +104,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         }
 
         holder.binding.etValue.addTextChangedListener { editable ->
-            if (editable.isNullOrEmpty()) {
+            if (editable.isNullOrBlank()) {
                 if (data.containsKey(DefinedParams.Result_Value)) {
                     data.remove(DefinedParams.Result_Value)
                     data[DefinedParams.Is_Result_Value_Valid] = false
@@ -125,7 +125,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                     if ((selectedId is String && selectedId == "-1")) {
                         if (data.containsKey(DefinedParams.Unit)) {
                             data[DefinedParams.Is_Unit_Valid] = false
-                            data.remove(DefinedParams.NAME)
+                            data.remove(DefinedParams.Unit)
                         }
                     } else {
                         data[DefinedParams.Unit] =

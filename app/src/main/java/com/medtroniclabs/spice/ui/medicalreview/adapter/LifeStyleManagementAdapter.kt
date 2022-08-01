@@ -94,7 +94,7 @@ class LifeStyleManagementAdapter(
             binding.clinicianNotesLayout.root.visibility = View.VISIBLE
             binding.clinicianNotesLayout.tvKey.text = context.getString(R.string.clinician_notes)
             binding.clinicianNotesLayout.tvValue.text =
-                if (item.clinician_note.isNullOrEmpty()) "-" else item.clinician_note
+                if (item.clinician_note.isNullOrBlank()) "-" else item.clinician_note
 
             binding.ivDropDown.rotation = 0f
 
@@ -190,11 +190,11 @@ class LifeStyleManagementAdapter(
             binding.assessmentNotesLayout.tvKey.text =
                 context.getString(R.string.lifestyle_assessment_label)
             binding.assessmentNotesLayout.tvValue.text =
-                if (item.lifestyle_assessment.isNullOrEmpty()) "-" else item.lifestyle_assessment
+                if (item.lifestyle_assessment.isNullOrBlank()) "-" else item.lifestyle_assessment
 
             binding.otherNotesLayout.tvKey.text = context.getString(R.string.other_notes)
             binding.otherNotesLayout.tvValue.text =
-                if (item.other_note.isNullOrEmpty()) "-" else item.other_note
+                if (item.other_note.isNullOrBlank()) "-" else item.other_note
         }
     }
 
