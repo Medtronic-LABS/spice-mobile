@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -250,6 +251,13 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     override fun onFormError() {
 
+    }
+
+    override fun onJsonMismatchError() {
+        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(
+            R.string.ok)) {
+
+        }
     }
 
     private var resultLauncher =

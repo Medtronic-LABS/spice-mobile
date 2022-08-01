@@ -294,6 +294,10 @@ class MentalHealthAssessmentDialog(
     override fun onFormError() {
     }
 
+    override fun onJsonMismatchError() {
+
+    }
+
     companion object {
         const val TAG = "MentalHealthAssessmentDialog"
     }

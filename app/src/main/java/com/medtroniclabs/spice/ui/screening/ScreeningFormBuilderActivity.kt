@@ -414,6 +414,12 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     }
 
+    override fun onJsonMismatchError() {
+        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(R.string.ok)) {
+
+        }
+    }
+
     private fun calculateFurtherAssessment(map: HashMap<String, Any>, unitGenericType: String) {
         if (checkAssessmentCondition(
                 formGenerator.getSystolicAverage(),

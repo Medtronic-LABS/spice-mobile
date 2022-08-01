@@ -9,6 +9,7 @@
     android:paddingBottom="@dimen/_2sdp">
 
     <TextView
+        android:id="@+id/tvHeight"
         style="@style/Form_Label_Style"
         android:paddingVertical="@dimen/_10sdp"
         android:text="@string/height"
@@ -28,12 +29,6 @@
             android:layout_weight="0.48"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/tvFeet"
-                style="@style/Form_Label_Style"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="@string/feet"
-                tools:ignore="RtlSymmetry" />
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etFeet"
@@ -59,13 +54,6 @@
             android:layout_height="wrap_content"
             android:layout_weight="0.48"
             android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvInches"
-                style="@style/Form_Label_Style"
-                android:paddingEnd="@dimen/_10sdp"
-                android:text="@string/inches"
-                tools:ignore="RtlSymmetry" />
 
             <androidx.appcompat.widget.AppCompatEditText
                 android:id="@+id/etInches"

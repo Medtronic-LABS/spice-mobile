@@ -198,4 +198,10 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
 
     }
 
+    override fun onJsonMismatchError() {
+        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(R.string.ok)) {
+
+        }
+    }
+
 }

@@ -488,6 +488,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
     }
 
+    override fun onJsonMismatchError() {
+        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(R.string.ok)) {
+
+        }
+    }
+
     private fun attachObserver() {
         fetchPatientDetails()
         viewModel.nationalId.observe(viewLifecycleOwner) { nationalID ->

@@ -789,55 +789,57 @@ class FormGenerator(
                             }
                         }
                         VIEW_TYPE_HEIGHT -> {
-                            if (resultHashMap.containsKey(DefinedParams.Height)) {
-                                val heightMap =
-                                    resultHashMap[DefinedParams.Height] as HashMap<String, Any>
-                                if (heightMap.containsKey(DefinedParams.Feet) && heightMap.containsKey(
-                                        DefinedParams.Inches
-                                    )
-                                ) {
-                                    hideValidationField(serverViewModel)
-                                } else {
-                                    isValid = false
-                                    requestFocusView(
-                                        serverViewModel
-                                    )
-                                }
-                            } else {
-                                isValid = false
-                                requestFocusView(serverViewModel)
-                            }
-                        }
-                        VIEW_TYPE_HEIGHT -> {
-                            if (resultHashMap.containsKey(DefinedParams.Height)) {
-                                val heightMap =
-                                    resultHashMap[DefinedParams.Height] as HashMap<String, Any>
-                                if (heightMap.containsKey(DefinedParams.Feet) && heightMap.containsKey(
-                                        DefinedParams.Inches
-                                    )
-                                ) {
-                                    hideValidationField(serverViewModel)
-                                } else {
-                                    isValid = false
-                                    requestFocusView(
-                                        serverViewModel
-                                    )
-                                }
-                                /*if (feet != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
-                                    hideValidationField(serverViewModel)
-                                } else {
-                                    isValid = false
-                                    requestFocusView(
-                                        serverViewModel, getString(
-                                            R.string.general_min_max_validation,
-                                            DefinedParams.MinimumAge.toString(),
-                                            DefinedParams.MaximumAge.toString()
+                            if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type) {
+                                if (resultHashMap.containsKey(DefinedParams.Height)) {
+                                    if (resultHashMap[DefinedParams.Height] is Map<*, *>) {
+                                        val heightMap =
+                                            resultHashMap[DefinedParams.Height] as HashMap<String, Any>
+                                        if (heightMap.containsKey(DefinedParams.Feet) && heightMap.containsKey(
+                                                DefinedParams.Inches
+                                            )
+                                        ) {
+                                            val feet = heightMap[DefinedParams.Feet] as Double
+                                            val inches = heightMap[DefinedParams.Inches] as Double
+                                            if (feet <= 0 || inches <= 0 || inches > 11) {
+                                                isValid = false
+                                                requestFocusView(
+                                                    serverViewModel
+                                                )
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        } else {
+                                            isValid = false
+                                            requestFocusView(
+                                                serverViewModel
+                                            )
+                                        }
+                                    } else {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel,
+                                            context.getString(R.string.check_form_attribute)
                                         )
-                                    )
-                                }*/
+                                        listener.onJsonMismatchError()
+                                    }
+                                } else {
+                                    isValid = false
+                                    requestFocusView(serverViewModel)
+                                }
                             } else {
-                                isValid = false
-                                requestFocusView(serverViewModel)
+                                if (resultHashMap.containsKey(DefinedParams.Height)) {
+                                    val height = resultHashMap[DefinedParams.Height]
+                                    if (height is Map<*, *>) {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel,
+                                            context.getString(R.string.check_form_attribute)
+                                        )
+                                        listener.onJsonMismatchError()
+                                    } else {
+                                        hideValidationField(serverViewModel)
+                                    }
+                                }
                             }
                         }
                         else -> {
@@ -1172,7 +1174,7 @@ class FormGenerator(
             binding.etFeet.tag = id + DefinedParams.Feet
             binding.etInches.tag = id + DefinedParams.Inches
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvFeet.tag = id + titleSuffix
+            binding.tvHeight.tag = id + titleSuffix
             binding.etFeet.addTextChangedListener {
                 if (it.isNullOrEmpty()) {
                     removeHeightInformation(DefinedParams.Feet, id)
@@ -1188,8 +1190,7 @@ class FormGenerator(
                 }
             }
             if (isMandatory) {
-                binding.tvFeet.markMandatory()
-                binding.tvInches.markMandatory()
+                binding.tvHeight.markMandatory()
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
@@ -2777,7 +2778,7 @@ class FormGenerator(
             height?.let { heightValue ->
                 val feet: Int = heightValue.roundToInt() / 12
                 val inches: Int = heightValue.roundToInt() % 12
-                getViewByTag(DefinedParams.Height+DefinedParams.Feet)?.let { view ->
+                getViewByTag(DefinedParams.Height + DefinedParams.Feet)?.let { view ->
                     if (view is EditText) {
                         val feetText = df.format(feet)
                         view.setText(feetText)
@@ -2785,7 +2786,7 @@ class FormGenerator(
                     }
                 }
 
-                getViewByTag(DefinedParams.Height+DefinedParams.Inches)?.let { view ->
+                getViewByTag(DefinedParams.Height + DefinedParams.Inches)?.let { view ->
                     if (view is EditText) {
                         val inchText = df.format(inches)
                         view.setText(inchText)

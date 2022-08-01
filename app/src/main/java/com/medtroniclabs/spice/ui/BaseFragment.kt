@@ -1,6 +1,7 @@
 package com.medtroniclabs.spice.ui
 
 import androidx.fragment.app.Fragment
+import com.medtroniclabs.spice.R
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -34,6 +35,24 @@ open class BaseFragment : Fragment() {
 
     fun hideHomeIcon(status: Boolean) {
         (requireActivity() as BaseActivity).hideHomeButton(status)
+    }
+
+    fun showAlertWith(
+        message: String,
+        isPositiveButtonNeed: Boolean = false,
+        positiveButtonName: String = getString(R.string.ok),
+        isNegativeButtonNeed: Boolean = false,
+        negativeButtonName: String = getString(R.string.cancel),
+        callback: ((isPositiveResult: Boolean) -> Unit)
+    ) {
+        (requireActivity() as BaseActivity).showAlertWith(
+            message,
+            isPositiveButtonNeed,
+            positiveButtonName,
+            isNegativeButtonNeed,
+            negativeButtonName,
+            callback
+        )
     }
 
 }

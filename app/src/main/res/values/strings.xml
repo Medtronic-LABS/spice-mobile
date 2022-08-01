@@ -583,4 +583,5 @@
     <string name="feet">Feet</string>
     <string name="inches">Inches</string>
     <string name="height">Height</string>
+    <string name="check_form_attribute">The form displayed is incompatitable with region unit type. Please contact admin.</string>
 </resources>
