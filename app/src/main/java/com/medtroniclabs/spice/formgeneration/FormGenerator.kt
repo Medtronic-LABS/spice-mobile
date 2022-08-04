@@ -696,53 +696,60 @@ class FormGenerator(
                         VIEW_TYPE_TIME -> {
                             if (!resultHashMap.containsKey(DefinedParams.glucose_log)) {
                                 if (isViewEnabled(id)) {
-                                    if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
-                                        val map = resultHashMap[id] as HashMap<*, *>
-                                        if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
-                                                DefinedParams.Minute
-                                            ) && map.containsKey(DefinedParams.Hour)
-                                        ) {
-                                            if ((map[DefinedParams.Hour] is String && ((map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit || (map[DefinedParams.Hour] as String).toInt() == 0)) ||
-                                                (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                    if (resultHashMap.containsKey(DefinedParams.BloodGlucoseID)) {
+                                        if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
+                                            val map = resultHashMap[id] as HashMap<*, *>
+                                            if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
+                                                    DefinedParams.Minute
+                                                ) && map.containsKey(DefinedParams.Hour)
                                             ) {
-                                                isValid = false
-                                                requestFocusView(serverViewModel)
-                                            } else {
-                                                if (!map.containsKey(DefinedParams.Last_Meal_Date)) {
+                                                if ((map[DefinedParams.Hour] is String && ((map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit || (map[DefinedParams.Hour] as String).toInt() == 0)) ||
+                                                    (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                                ) {
                                                     isValid = false
                                                     requestFocusView(serverViewModel)
                                                 } else {
-                                                    if (id == DefinedParams.lastMealTime) {
-                                                        CommonUtils.processLastMealTime(
-                                                            resultHashMap,
-                                                            isFromValidation = true
-                                                        )?.let {
-                                                            val firstDate = Date(it)
-                                                            val secondDate =
-                                                                Date(System.currentTimeMillis())
-                                                            when {
-                                                                firstDate.after(secondDate) -> {
-                                                                    isValid = false
-                                                                    requestFocusView(serverViewModel)
+                                                    if (!map.containsKey(DefinedParams.Last_Meal_Date)) {
+                                                        isValid = false
+                                                        requestFocusView(serverViewModel)
+                                                    } else {
+                                                        if (id == DefinedParams.lastMealTime) {
+                                                            CommonUtils.processLastMealTime(
+                                                                resultHashMap,
+                                                                isFromValidation = true
+                                                            )?.let {
+                                                                val firstDate = Date(it)
+                                                                val secondDate =
+                                                                    Date(System.currentTimeMillis())
+                                                                when {
+                                                                    firstDate.after(secondDate) -> {
+                                                                        isValid = false
+                                                                        requestFocusView(
+                                                                            serverViewModel
+                                                                        )
+                                                                    }
+                                                                    firstDate.before(secondDate) -> {
+                                                                        hideValidationField(
+                                                                            serverViewModel
+                                                                        )
+                                                                    }
+                                                                    firstDate == secondDate -> {
+                                                                        hideValidationField(
+                                                                            serverViewModel
+                                                                        )
+                                                                    }
                                                                 }
-                                                                firstDate.before(secondDate) -> {
-                                                                    hideValidationField(
-                                                                        serverViewModel
-                                                                    )
-                                                                }
-                                                                firstDate == secondDate -> {
-                                                                    hideValidationField(
-                                                                        serverViewModel
-                                                                    )
-                                                                }
+                                                            } ?: kotlin.run {
+                                                                hideValidationField(serverViewModel)
                                                             }
-                                                        } ?: kotlin.run {
+                                                        } else {
                                                             hideValidationField(serverViewModel)
                                                         }
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
                                                     }
                                                 }
+                                            } else {
+                                                isValid = false
+                                                requestFocusView(serverViewModel)
                                             }
                                         } else {
                                             isValid = false
@@ -750,7 +757,11 @@ class FormGenerator(
                                         }
                                     } else {
                                         isValid = false
-                                        requestFocusView(serverViewModel)
+                                        if (focusNeeded == null) {
+                                            focusNeeded = showValidationMessageBasedOnId(DefinedParams.BloodGlucoseID)
+                                        } else {
+                                            showValidationMessageBasedOnId(DefinedParams.BloodGlucoseID)
+                                        }
                                     }
                                 } else {
                                     resetTimeViewResultMap()
@@ -1084,6 +1095,20 @@ class FormGenerator(
                 }
                 return getViewByTag(serverViewModel.id + titleSuffix)
             }
+        }
+        return null
+    }
+
+    private fun showValidationMessageBasedOnId(id: String, message: String? = null): View? {
+        val view = getViewByTag(id + errorSuffix)
+        if (view is TextView) {
+            view.visibility = View.VISIBLE
+            if (message != null) {
+                view.text = message
+            } else {
+                view.text = getString(R.string.default_user_input_error)
+            }
+            return getViewByTag(id + titleSuffix)
         }
         return null
     }

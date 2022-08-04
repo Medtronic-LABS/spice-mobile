@@ -164,18 +164,18 @@ object CommonUtils {
                 map[DefinedParams.Glucose_Value] = bloodGlucoseValue
                 if (checkFBS(map)) {
                     map[DefinedParams.Glucose_Type] = "fbs"
-                    formGenerator?.let { generator ->
-                        generator.setFbsBloodGlucose(bloodGlucoseValue)
-                    }
+                    formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
                 } else {
                     map[DefinedParams.Glucose_Type] = "rbs"
-                    formGenerator?.let { generator ->
-                        generator.setRbsBloodGlucose(bloodGlucoseValue)
-                    }
+                    formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
                 }
                 map[DefinedParams.lastMealTime] =
                     DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
                 map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDate_DDMMYYYY()
+            }
+        } else {
+            if (map.containsKey(DefinedParams.lastMealTime)&& map[DefinedParams.lastMealTime] is Long){
+                map[DefinedParams.lastMealTime] = DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
             }
         }
     }
@@ -645,7 +645,7 @@ object CommonUtils {
     fun getGlucoseUnit(glucoseUnit: String?, withoutBracket: Boolean): String {
         return if (glucoseUnit.isNullOrEmpty()) {
             ""
-        }else if (withoutBracket) {
+        } else if (withoutBracket) {
             "$glucoseUnit"
         } else {
             "(${glucoseUnit})"
