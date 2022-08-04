@@ -35,6 +35,7 @@ import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
@@ -127,7 +128,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 1) {
                 if (validateValues()) {
-                    viewModel.createFirstMedicalReview(viewModel.initialEncounterRequest)
+                    if(viewModel.initialEncounterRequest.patient_track_id.isNullOrBlank()) {
+                        (context as BaseActivity).showAlertDialog(getString(R.string.pull_down_refresh_message), false, getString(R.string.refresh)) {
+                            if (activity is MedicalReviewBaseActivity) {
+                                (activity as MedicalReviewBaseActivity).swipeRefresh(true)
+                            }
+                        }
+                    } else {
+                        viewModel.createFirstMedicalReview(viewModel.initialEncounterRequest)
+                    }
                 }
             }
         }

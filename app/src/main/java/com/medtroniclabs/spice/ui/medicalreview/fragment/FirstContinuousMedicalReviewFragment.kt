@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.databinding.FragmentFirstMedicalReviewBinding
 import com.medtroniclabs.spice.db.tables.ComplaintsEntity
 import com.medtroniclabs.spice.db.tables.PhysicalExaminationEntity
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -71,7 +72,15 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             if (statusCode == 2) {
                 if (viewModel.continuousMedicalRequest.clinical_note != null) {
                     binding.tvClinicalNoteErrorMessage.visibility = View.GONE
-                    viewModel.createContinuousMedicalReview(viewModel.continuousMedicalRequest)
+                    if(viewModel.continuousMedicalRequest.patient_track_id.isNullOrBlank()) {
+                        (context as BaseActivity).showAlertDialog(getString(R.string.pull_down_refresh_message), false, getString(R.string.refresh)) {
+                            if (activity is MedicalReviewBaseActivity) {
+                                (activity as MedicalReviewBaseActivity).swipeRefresh(true)
+                            }
+                        }
+                    } else {
+                        viewModel.createContinuousMedicalReview(viewModel.continuousMedicalRequest)
+                    }
                 } else {
                     binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
                     binding.tvClinicalNoteErrorMessage.text =

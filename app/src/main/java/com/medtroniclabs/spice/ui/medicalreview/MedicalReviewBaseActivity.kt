@@ -170,10 +170,15 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
 
         binding.refreshLayout.setOnRefreshListener {
-            patientViewModel.getPatientDetails(false)
-            fetchBadgeCount()
-            binding.refreshLayout.isRefreshing = false
+            swipeRefresh(false)
         }
+    }
+
+    fun swipeRefresh(onlyPatientDetails: Boolean) {
+        patientViewModel.getPatientDetails(false)
+        if(!onlyPatientDetails)
+            fetchBadgeCount()
+        binding.refreshLayout.isRefreshing = false
     }
 
     private fun fetchBadgeCount() {
