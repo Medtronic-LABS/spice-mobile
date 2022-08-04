@@ -11,7 +11,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
@@ -117,6 +116,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
         when (formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
                 map[DefinedParams.patient_track_id] = patientDetails._id
+                CommonUtils.processHeightMap(map, unitGenericType)
                 CommonUtils.calculateBMI(map, unitGenericType)
                 CommonUtils.calculateAverageBloodPressure(this, map)
                 patientDetails.is_regular_smoker?.let {
