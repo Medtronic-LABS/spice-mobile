@@ -1,59 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@android:color/transparent">
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/_20sdp"
+    android:background="@android:color/transparent"
+    app:cardCornerRadius="@dimen/_16sdp"
+    app:cardElevation="@dimen/_2sdp"
+    app:cardUseCompatPadding="true">
 
-
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_margin="@dimen/_16sdp"
-        app:cardBackgroundColor="@color/white"
-        app:cardCornerRadius="@dimen/_16sdp"
-        app:cardElevation="@dimen/_2sdp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:orientation="vertical">
 
-
-        <ScrollView
+        <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
+            android:id="@+id/labelHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:animateLayoutChanges="true"
-            android:fillViewport="true">
+            android:orientation="vertical"
+            app:dialogTitle="@string/pregnancy_details" />
+
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1sdp"
+            android:background="@color/edittext_stroke" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scrollContent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_0dp"
-                    android:background="@color/black_white_grey"
-                    app:layout_constraintBottom_toBottomOf="@id/labelHeader"
-                    app:layout_constraintTop_toTopOf="@id/labelHeader" />
-
-                <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
-                    android:id="@+id/labelHeader"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    app:dialogTitle="@string/pregnancy_details"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"/>
-
-                <View
-                    android:id="@+id/divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_1sdp"
-                    android:background="@color/edittext_stroke"
-                    app:layout_constraintTop_toBottomOf="@id/labelHeader" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_60sdp">
 
                 <LinearLayout
                     android:id="@+id/llGravida"
@@ -65,7 +49,7 @@
                     app:layout_constraintBottom_toTopOf="@+id/secondBarrier"
                     app:layout_constraintEnd_toStartOf="@+id/llParity"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/divider">
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <TextView
                         android:id="@+id/tvGravidaTitle"
@@ -109,7 +93,7 @@
                     app:layout_constraintBottom_toTopOf="@+id/secondBarrier"
                     app:layout_constraintEnd_toStartOf="@+id/llTemperature"
                     app:layout_constraintStart_toEndOf="@+id/llGravida"
-                    app:layout_constraintTop_toBottomOf="@+id/divider">
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <TextView
                         android:id="@+id/tvParityTitle"
@@ -153,7 +137,7 @@
                     app:layout_constraintBottom_toTopOf="@+id/secondBarrier"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/llParity"
-                    app:layout_constraintTop_toBottomOf="@+id/divider">
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <TextView
                         android:id="@+id/tvTemperatureTitle"
@@ -537,67 +521,67 @@
                     app:barrierDirection="bottom"
                     app:constraint_referenced_ids="llPatientOnTreatment,llEstimatedDelivery" />
 
-
-                <View
-                    android:id="@+id/secondDivider"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_1sdp"
-                    android:layout_marginTop="@dimen/_60sdp"
-                    android:background="@color/edittext_stroke"
-                    app:layout_constraintTop_toBottomOf="@id/fifthBarrier" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/btnConfirm"
-                    style="@style/Button_Style_confirm"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/_12sdp"
-                    android:layout_marginEnd="@dimen/_24sdp"
-                    android:layout_marginBottom="@dimen/_12sdp"
-                    android:background="@drawable/btn_bg_selector"
-                    android:enabled="true"
-                    android:text="@string/save"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/secondDivider" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/btnCancel"
-                    style="@style/Button_Style_cancel"
-                    android:layout_width="@dimen/_0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/_8sdp"
-                    android:text="@string/cancel"
-                    app:layout_constraintBottom_toBottomOf="@+id/btnConfirm"
-                    app:layout_constraintEnd_toStartOf="@+id/btnConfirm"
-                    app:layout_constraintTop_toTopOf="@+id/btnConfirm" />
-
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-        </ScrollView>
-    </com.google.android.material.card.MaterialCardView>
+        </androidx.core.widget.NestedScrollView>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/clFooter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <View
+                android:id="@+id/secondDivider"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_1sdp"
+                android:background="@color/edittext_stroke"
+                app:layout_constraintBottom_toTopOf="@id/btnConfirm"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/btnConfirm"
+                style="@style/Button_Style_confirm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:layout_marginEnd="@dimen/_24sdp"
+                android:layout_marginBottom="@dimen/_12sdp"
+                android:background="@drawable/btn_bg_selector"
+                android:enabled="true"
+                android:text="@string/save"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/secondDivider" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/btnCancel"
+                style="@style/Button_Style_cancel"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/_8sdp"
+                android:text="@string/cancel"
+                app:layout_constraintBottom_toBottomOf="@+id/btnConfirm"
+                app:layout_constraintEnd_toStartOf="@+id/btnConfirm"
+                app:layout_constraintTop_toTopOf="@+id/btnConfirm" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </LinearLayout>
 
     <RelativeLayout
         android:id="@+id/loadingProgress"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:visibility="gone">
 
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/spin_kit"
             android:layout_width="@dimen/_75sdp"
             android:layout_height="@dimen/_75sdp"
-            android:layout_gravity="center"
             android:layout_centerInParent="true"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            android:layout_gravity="center"
             app:lottie_autoPlay="true"
             app:lottie_loop="true"
             app:lottie_rawRes="@raw/loader_spice" />
@@ -605,4 +589,5 @@
 
     </RelativeLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
+
