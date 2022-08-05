@@ -73,7 +73,7 @@ open class BaseActivity : AppCompatActivity() {
         setContentView(binding.root)
         sessionExpiredBroadcastReceiver = SessionExpiredBroadcastReceiver()
         setListener()
-        if (BuildConfig.FLAVOR != DefinedParams.Build_Type_Development) {
+        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE
