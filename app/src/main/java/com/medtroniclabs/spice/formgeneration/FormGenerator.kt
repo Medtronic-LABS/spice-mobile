@@ -811,7 +811,7 @@ class FormGenerator(
                                         ) {
                                             val feet = heightMap[DefinedParams.Feet] as Double
                                             val inches = heightMap[DefinedParams.Inches] as Double
-                                            if (feet <= 0 || inches <= 0 || inches > 11) {
+                                            if (feet <= 0 || inches > 11) {
                                                 isValid = false
                                                 requestFocusView(
                                                     serverViewModel
@@ -834,8 +834,7 @@ class FormGenerator(
                                         listener.onJsonMismatchError()
                                     }
                                 } else {
-                                    isValid = false
-                                    requestFocusView(serverViewModel)
+                                    hideValidationField(serverViewModel)
                                 }
                             } else {
                                 if (resultHashMap.containsKey(DefinedParams.Height)) {
@@ -1200,6 +1199,10 @@ class FormGenerator(
             binding.etInches.tag = id + DefinedParams.Inches
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvHeight.tag = id + titleSuffix
+            binding.tvHeight.text = title
+            if (isMandatory){
+                binding.tvHeight.markMandatory()
+            }
             binding.etFeet.addTextChangedListener {
                 if (it.isNullOrEmpty()) {
                     removeHeightInformation(DefinedParams.Feet, id)

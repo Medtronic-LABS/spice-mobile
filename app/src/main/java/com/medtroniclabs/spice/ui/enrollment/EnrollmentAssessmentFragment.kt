@@ -12,7 +12,6 @@ import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
@@ -109,19 +108,20 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     formList?.let {
                         formGenerator.populateViews(it)
                         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { search ->
-                            if (search.containsKey(DefinedParams.Height) && search.containsKey(
-                                    DefinedParams.Weight
-                                )
-                            ) {
-                                val height = search[DefinedParams.Height]
-                                val weight = search[DefinedParams.Weight]
-                                if (height is Double && weight is Double) {
-                                    formGenerator.showHeightWeight(
-                                        height,
-                                        weight
-                                    )
-                                }
+                            var height: Double? = null
+                            var weight: Double? = null
+                            val heightValue = search[DefinedParams.Height]
+                            val weightValue = search[DefinedParams.Weight]
+                            if (heightValue is Double) {
+                                height = heightValue
                             }
+                            if (weightValue is Double) {
+                                weight = weightValue
+                            }
+                            formGenerator.showHeightWeight(
+                                height,
+                                weight
+                            )
                         }
                     }
                 }
@@ -242,16 +242,20 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             isAssessmentRequired = viewModel.assessment_required
         )
         patientDetailsViewModel.screeningDetailResponse.value?.data?.let {
-            if (it.containsKey(DefinedParams.Height) && it.containsKey(DefinedParams.Weight)) {
-                val height = it[DefinedParams.Height]
-                val weight = it[DefinedParams.Weight]
-                if (height is Double && weight is Double) {
-                    formGenerator.showHeightWeight(
-                        height,
-                        weight
-                    )
-                }
+            var height: Double? = null
+            var weight: Double? = null
+            val heightValue = it[DefinedParams.Height]
+            val weightValue = it[DefinedParams.Weight]
+            if (heightValue is Double) {
+                height = heightValue
             }
+            if (weightValue is Double) {
+                weight = weightValue
+            }
+            formGenerator.showHeightWeight(
+                height,
+                weight
+            )
         }
     }
 
@@ -273,8 +277,13 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onJsonMismatchError() {
-        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(
-            R.string.ok)) {
+        showAlertWith(
+            message = getString(R.string.check_form_attribute),
+            isPositiveButtonNeed = true,
+            positiveButtonName = getString(
+                R.string.ok
+            )
+        ) {
 
         }
     }
