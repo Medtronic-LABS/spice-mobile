@@ -205,12 +205,6 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     putString(TAG, BG_TAG)
                     putSerializable(IntentConstants.graphDetails, log)
                 }
-                var dataSetOneTitle = ""
-                var dataSetTwoTitle = ""
-                log.glucose_threshold?.let {
-                    dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
-                    dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
-                }
                 binding.tvLineOne.text = getString(R.string.rbs)
                 binding.tvLineTwo.text = getString(R.string.fbs)
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)

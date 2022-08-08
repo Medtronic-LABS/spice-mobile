@@ -39,6 +39,7 @@ import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateProvisionalDiagnosis
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
@@ -1047,7 +1048,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         calculateProvisionalDiagnosis(
             map, isConfirmDiagnosis,
             formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
-            formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
+            formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose(),
+            getMeasurementTypeValues(map)
         )
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {

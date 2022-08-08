@@ -485,18 +485,31 @@ object CommonUtils {
         avgSystolic: Int? = null,
         avgDiastolic: Int? = null,
         fbsValue: Double = 0.0,
-        rbsValue: Double = 0.0
+        rbsValue: Double = 0.0,
+        unitType: String
     ) {
 
         if (isConfirmDiagnosis == false) {
             val diagnosisMap = ArrayList<String>()
 
-            if (avgSystolic ?: 0 > DefinedParams.UpperLimitSystolic || avgDiastolic ?: 0 > DefinedParams.UpperLimitDiastolic) {
+            if ((avgSystolic ?: 0) > DefinedParams.UpperLimitSystolic || (avgDiastolic
+                    ?: 0) > DefinedParams.UpperLimitDiastolic
+            ) {
                 diagnosisMap.add(DefinedParams.HTN_Diagnosis)
             }
 
-            if (fbsValue > DefinedParams.FBSMaximumValue || rbsValue >= DefinedParams.RBSMaximumValue)
-                diagnosisMap.add(DefinedParams.DM_Diagnosis)
+            when (unitType) {
+                DefinedParams.mgdl -> {
+                    if (fbsValue > DefinedParams.FBSMaximumMGDlValue || rbsValue >= DefinedParams.RBSMaximumMGDlValue) {
+                        diagnosisMap.add(DefinedParams.DM_Diagnosis)
+                    }
+                }
+                else -> {
+                    if (fbsValue > DefinedParams.FBSMaximumValue || rbsValue >= DefinedParams.RBSMaximumValue) {
+                        diagnosisMap.add(DefinedParams.DM_Diagnosis)
+                    }
+                }
+            }
 
             if (diagnosisMap.size > 0)
                 map[DefinedParams.Provisional_Diagnosis] = diagnosisMap

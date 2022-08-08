@@ -18,8 +18,9 @@ import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -194,7 +195,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateProvisionalDiagnosis(
             map, isConfirmDiagnosis,
             formGenerator.getSystolicAverage(), formGenerator.getDiastolicAverage(),
-            formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose()
+            formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose(),
+            getMeasurementTypeValues(map)
         )
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         val enrollmentMap = viewModel.groupedEnrollmentHashMap

@@ -32,6 +32,7 @@ import com.medtroniclabs.spice.data.model.BPLogListResponse
 import com.medtroniclabs.spice.data.model.BloodGlucoseListResponse
 import com.medtroniclabs.spice.databinding.FragmentHistoryGraphBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.mgdl
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
@@ -196,7 +197,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         yAxisLeft.setDrawGridLines(false)
         yAxisLeft.setDrawAxisLine(true)
         yAxisLeft.axisMinimum = 0f
-        yAxisLeft.axisMaximum = if (isBPSummary) 300f else 40f
+        yAxisLeft.axisMaximum = if (isBPSummary) 300f else getUpperLimit()
         yAxisLeft.yOffset = 1f
         yAxisLeft.isEnabled = true
         yAxisLeft.typeface = Typeface.SANS_SERIF
@@ -207,7 +208,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             ContextCompat.getColor(requireContext(), R.color.graph_limit_linecolor)
         val yAxisRight = lineChart.axisRight
         yAxisRight.isEnabled = false
-
+        yAxisLeft.removeAllLimitLines() // reset all limit lines to avoid overlapping lines
+        binding.lineChart.isScaleYEnabled = false
         var lineSetOneTitle = ""
         var lineSetTwoTitle = ""
         var lineSetOne = 0f
@@ -217,35 +219,81 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             lineSetTwoTitle = "(Sys ${it.systolic})"
             lineSetOne = it.diastolic.toFloat()
             lineSetTwo = it.systolic.toFloat()
-        }
-        bgDetails?.glucose_threshold?.let {
-            lineSetOneTitle = "(FBS: ${it.fbs})"
-            lineSetTwoTitle = "(RBS: ${it.rbs})"
-            lineSetOne = it.fbs.toFloat()
-            lineSetTwo = it.rbs.toFloat()
+
+            yAxisLeft.addLimitLine(
+                getLimitLine(
+                    lineSetOne,
+                    lineSetOneTitle,
+                    LimitLine.LimitLabelPosition.LEFT_TOP,
+                    color = R.color.ncd_accent
+                )
+            )
+            yAxisLeft.addLimitLine(
+                getLimitLine(
+                    lineSetTwo,
+                    lineSetTwoTitle,
+                    LimitLine.LimitLabelPosition.LEFT_TOP,
+                    color = R.color.primary_medium_blue
+                )
+            )
         }
 
-        val limitLine1 = LimitLine(lineSetOne, lineSetOneTitle)
-        limitLine1.lineWidth = 1f
-        limitLine1.enableDashedLine(10f, 10f, 0f)
-        limitLine1.labelPosition = LimitLine.LimitLabelPosition.LEFT_TOP
-        limitLine1.textSize = 12f
-        limitLine1.textColor = requireContext().getColor(R.color.ncd_accent)
-        limitLine1.lineColor = requireContext().getColor(R.color.ncd_accent)
+        bgDetails?.glucose_thresholds?.let { thresholdList ->
+            bgDetails.data?.find { it.glucose_unit == DefinedParams.mmoll }?.let {
+                thresholdList.find { it.unit == DefinedParams.mmoll }?.let { res ->
+                    lineSetOneTitle = "(FBS: ${res.fbs}(${DefinedParams.mmoll}))"
+                    lineSetTwoTitle = "(RBS: ${res.rbs}(${DefinedParams.mmoll}))"
+                    lineSetOne = res.fbs.toFloat()
+                    lineSetTwo = res.rbs.toFloat()
 
-        val limitLine2 = LimitLine(lineSetTwo, lineSetTwoTitle)
-        limitLine2.lineWidth = 1f
-        limitLine2.enableDashedLine(10f, 10f, 0f)
-        limitLine2.labelPosition = LimitLine.LimitLabelPosition.LEFT_TOP
-        limitLine2.textSize = 12f
-        limitLine2.textColor = requireContext().getColor(R.color.primary_medium_blue)
-        limitLine2.lineColor = requireContext().getColor(R.color.primary_medium_blue)
+                    yAxisLeft.addLimitLine(
+                        getLimitLine(
+                            lineSetOne,
+                            lineSetOneTitle,
+                            LimitLine.LimitLabelPosition.LEFT_TOP,
+                            color = R.color.ncd_accent
+                        )
+                    )
+
+                    yAxisLeft.addLimitLine(
+                        getLimitLine(
+                            lineSetTwo,
+                            lineSetTwoTitle,
+                            LimitLine.LimitLabelPosition.LEFT_TOP,
+                            color = R.color.primary_medium_blue
+                        )
+                    )
+                }
+            }
+            bgDetails.data?.find { it.glucose_unit == mgdl }?.let {
+                thresholdList.find { it.unit == mgdl }?.let { res ->
+                    lineSetOneTitle = "(FBS: ${res.fbs}($mgdl))"
+                    lineSetTwoTitle = "(RBS: ${res.rbs}($mgdl))"
+                    lineSetOne = res.fbs.toFloat()
+                    lineSetTwo = res.rbs.toFloat()
+
+                    yAxisLeft.addLimitLine(
+                        getLimitLine(
+                            lineSetOne,
+                            lineSetOneTitle,
+                            LimitLine.LimitLabelPosition.LEFT_TOP,
+                            color = R.color.ncd_accent
+                        )
+                    )
+                    yAxisLeft.addLimitLine(
+                        getLimitLine(
+                            lineSetTwo,
+                            lineSetTwoTitle,
+                            LimitLine.LimitLabelPosition.LEFT_TOP,
+                            color = R.color.primary_medium_blue
+                        )
+                    )
+                }
+            }
+        }
 
         //  ll1.setTypeface(tf);
-        yAxisLeft.removeAllLimitLines() // reset all limit lines to avoid overlapping lines
-        binding.lineChart.isScaleYEnabled = false
-        yAxisLeft.addLimitLine(limitLine1)
-        yAxisLeft.addLimitLine(limitLine2)
+
         var limit = 0f
         bpDetails?.data?.let {
             limit = it.size.toFloat()
@@ -262,6 +310,37 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         lineChart.invalidate()
 
     }
+
+    private fun getLimitLine(
+        lineSetOne: Float,
+        lineSetOneTitle: String,
+        pos: LimitLine.LimitLabelPosition,
+        size: Float = 12F,
+        color: Int
+    ): LimitLine {
+        return LimitLine(lineSetOne, lineSetOneTitle).apply {
+            lineWidth = 1f
+            enableDashedLine(10f, 10f, 0f)
+            labelPosition = pos
+            textSize = size
+            textColor = requireContext().getColor(color)
+            lineColor = requireContext().getColor(color)
+        }
+    }
+
+    private fun getUpperLimit(): Float {
+        var upperLimit = 40f
+        graphDetails?.let { graph ->
+            (graph as? BloodGlucoseListResponse)?.let { data ->
+                data.data?.filter { it.glucose_unit == mgdl }?.let {
+                    if (it.isNotEmpty())
+                        upperLimit = 600f
+                }
+            }
+        }
+        return upperLimit
+    }
+
 
     private fun loadChartData(
         bpDetails: BPLogListResponse? = null,
@@ -330,7 +409,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
             dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
         }
-        bgDetails?.glucose_threshold?.let {
+        bgDetails?.glucose_thresholds?.get(0)?.let {
             dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
             dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
         }

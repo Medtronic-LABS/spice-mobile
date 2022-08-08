@@ -8,10 +8,11 @@ data class BloodGlucoseListResponse(
     var total: Int,
     var data: ArrayList<BloodGlucose>?,
     var latest_glucoselog: BloodGlucose?,
-    var glucose_threshold: GlucoseThreshold? = null
+    var glucose_thresholds: List<GlucoseThreshold>? = null
 ) : Serializable
 
 data class GlucoseThreshold(
     var fbs: Int,
-    var rbs: Int
+    var rbs: Int,
+    val unit: String
 ) : Serializable
