@@ -102,6 +102,7 @@ class LifeStyleManagementAdapter(
             binding.tvRefferedFor.safeClickListener(this)
             binding.ivRemove.safeClickListener(this)
             binding.ivDelete.safeClickListener(this)
+            binding.root.safeClickListener(this)
 
             if (item._id == selectedItem) {
                 binding.resultsLayout.visibility = View.VISIBLE
@@ -155,7 +156,7 @@ class LifeStyleManagementAdapter(
                     binding.ivRemove.performClick()
                 }
 
-                binding.tvRefferedFor.id -> {
+                binding.tvRefferedFor.id, binding.root.id -> {
                     if (binding.ivDropDown.visibility == View.VISIBLE)
                         binding.ivDropDown.performClick()
                 }
