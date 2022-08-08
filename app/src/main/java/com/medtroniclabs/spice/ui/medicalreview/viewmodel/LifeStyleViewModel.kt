@@ -7,10 +7,7 @@ import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.LifeStyleManagement
-import com.medtroniclabs.spice.data.model.PatientLifeStyle
-import com.medtroniclabs.spice.data.model.PatientLifeStyleRequest
-import com.medtroniclabs.spice.data.model.PatientLifestyleModel
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
@@ -33,6 +30,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     val lifeStyleReferredList = MutableLiveData<ArrayList<LifeStyleManagement>?>()
     val newReferralData = MutableLiveData<LifeStyleManagement?>()
     val patientLifestyleList = MutableLiveData<Resource<ArrayList<LifeStyleManagement>>>()
+    val clearBadgeNotificationResponse = MutableLiveData<Resource<ResponseDataModel>>()
 
     fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -110,6 +108,26 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
                 }
             } catch (e: Exception) {
                 removeLifestyleResponse.postError()
+            }
+        }
+    }
+
+    fun clearBadgeNotification() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val request = PatientLifestyleModel(
+                    patient_track_id = patientTrackId,
+                    patient_visit_id = patientVisitId
+                )
+                clearBadgeNotificationResponse.postLoading()
+                val response = medicalReviewRepo.clearBadgeNotification(request)
+                if (response.isSuccessful) {
+                    clearBadgeNotificationResponse.postSuccess()
+                } else {
+                    clearBadgeNotificationResponse.postError()
+                }
+            } catch (e: Exception) {
+                clearBadgeNotificationResponse.postError()
             }
         }
     }

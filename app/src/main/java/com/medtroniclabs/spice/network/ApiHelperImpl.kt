@@ -283,4 +283,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>> {
         return apiService.getPrescriptionRefillHistory(request)
     }
+
+    override suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<ResponseDataModel> {
+        return apiService.clearBadgeNotification(request)
+    }
 }

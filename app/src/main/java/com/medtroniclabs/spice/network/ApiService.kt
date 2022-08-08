@@ -222,4 +222,7 @@ interface ApiService {
     @POST("/prescription/refill-history")
     suspend fun getPrescriptionRefillHistory(@Body request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>>
 
+    @POST("/patient-lifestyle/update-view-status")
+    suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<ResponseDataModel>
+
 }

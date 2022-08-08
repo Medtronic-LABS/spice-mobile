@@ -88,11 +88,25 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                     }
                 }
                 ResourceState.SUCCESS -> {
-                    hideLoading()
                     resourceState.data?.let {
                         viewModel.lifeStyleReferredList.value = ArrayList(it)
                         viewModel.getLifeStyleList()
                     }
+                    viewModel.clearBadgeNotification()
+                }
+            }
+        }
+
+        viewModel.clearBadgeNotificationResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
                 }
             }
         }

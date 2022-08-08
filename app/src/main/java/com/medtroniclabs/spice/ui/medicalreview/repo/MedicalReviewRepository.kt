@@ -168,4 +168,6 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel) =
         apiHelper.getPrescriptionRefillHistory(request)
+
+    suspend fun clearBadgeNotification(request: PatientLifestyleModel) = apiHelper.clearBadgeNotification(request)
 }

@@ -201,6 +201,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         map.putAll(bioMetricMap)
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
 
+        map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
+
         val result = serverData?.let {
             FormResultGenerator().groupValues(
                 context = requireContext(),
