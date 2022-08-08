@@ -1034,6 +1034,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     ) {
         val map = HashMap<String, Any>()
         map.putAll(resultHashMap)
+        CommonUtils.updateAccountAndOperatingUnit(map)
         CommonUtils.processLastMealTime(map)
         CommonUtils.calculateBloodGlucose(map, formGenerator)
         CommonUtils.calculateBMI(map, unitGenericType)

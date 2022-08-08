@@ -310,5 +310,8 @@ object DefinedParams {
     const val mgdl = "mg/dL"
     const val glucose_unit = "glucose_unit"
 
+    const val operating_unit = "operating_unit"
+    const val account = "account"
+
 
 }

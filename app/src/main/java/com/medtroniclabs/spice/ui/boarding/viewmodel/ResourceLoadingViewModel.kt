@@ -248,6 +248,12 @@ class ResourceLoadingViewModel @Inject constructor(
                                     )
                                 }
                             }
+                            responseBody?.account?.let { account ->
+                                SecuredPreference.putString(SecuredPreference.EnvironmentKey.ACCOUNT.name,account)
+                            }
+                            responseBody?.operating_unit?.let { operating_unit ->
+                                SecuredPreference.putString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name,operating_unit)
+                            }
                             metaDataComplete.postSuccess()
                         } else {
                             metaDataComplete.postError()

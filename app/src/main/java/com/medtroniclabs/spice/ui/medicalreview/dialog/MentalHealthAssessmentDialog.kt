@@ -63,7 +63,8 @@ class MentalHealthAssessmentDialog(
 
     private fun initializeView() {
         mentalHealthAssessmentBinding.clTitleCard.ivClose.safeClickListener(this)
-        mentalHealthAssessmentBinding.clTitleCard.titleView.text = "${getDisplayText(assessmentType)} Assessment"
+        mentalHealthAssessmentBinding.clTitleCard.titleView.text =
+            "${getDisplayText(assessmentType)} Assessment"
     }
 
     private fun getDisplayText(assessmentType: String): String {
@@ -250,6 +251,7 @@ class MentalHealthAssessmentDialog(
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val resultMap = HashMap(resultHashMap)
         CommonUtils.calculatePHQScore(resultMap, type = assessmentType)
+        CommonUtils.updateAccountAndOperatingUnit(resultMap)
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             resultMap[DefinedParams.TenantId] = it
         }
@@ -260,22 +262,31 @@ class MentalHealthAssessmentDialog(
                 resultMap[DefinedParams.Primary_Id] = value ?: ""
             }
 
-            val key = if (assessmentType == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else null
+            val key =
+                if (assessmentType == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else null
             if (key != null && detailsMap.containsKey(key)) {
                 val map = detailsMap[key] as List<*>
-                if(!map.isNullOrEmpty())
+                if (!map.isNullOrEmpty())
                     return@let key
             }
 
             return@let null
         }
-        viewModel.createOrUpdateMentalHealth(resultMap, isUpdate = id != null, type = assessmentType)
+        viewModel.createOrUpdateMentalHealth(
+            resultMap,
+            isUpdate = id != null,
+            type = assessmentType
+        )
     }
 
     override fun fieldAction(id: String, value: Any) {
     }
 
-    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
     }
 
     override fun onRenderingComplete() {

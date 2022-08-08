@@ -23,6 +23,7 @@ import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.databinding.ActivityScreeningFormBuilderBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
@@ -191,6 +192,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         val map = HashMap<String, Any>()
         map.putAll(resultHashMap)
         processLastMealTime(map)
+        updateAccountAndOperatingUnit(map)
         calculateBloodGlucose(map, formGenerator)
         calculateBMI(map, unitGenericType)
         processHeightMap(map,unitGenericType)

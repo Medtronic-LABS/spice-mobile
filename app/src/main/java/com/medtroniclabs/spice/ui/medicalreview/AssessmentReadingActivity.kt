@@ -117,6 +117,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
             DefinedParams.bp_log -> { // Add new BP log
                 map[DefinedParams.patient_track_id] = patientDetails._id
                 CommonUtils.processHeightMap(map, unitGenericType)
+                CommonUtils.updateAccountAndOperatingUnit(map)
                 CommonUtils.calculateBMI(map, unitGenericType)
                 CommonUtils.calculateAverageBloodPressure(this, map)
                 patientDetails.is_regular_smoker?.let {
@@ -153,6 +154,8 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     showErrorDialogue(getString(R.string.default_user_input_error), false, {})
                 } else {
                     map[DefinedParams.patient_track_id] = patientDetails._id
+                    CommonUtils.processHeightMap(map, unitGenericType)
+                    CommonUtils.updateAccountAndOperatingUnit(map)
                     CommonUtils.processLastMealTime(map)
                     CommonUtils.calculateBloodGlucose(map, formGenerator)
                     StringConverter.convertGivenMapToString(map)?.let {
@@ -199,7 +202,11 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onJsonMismatchError() {
-        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(R.string.ok)) {
+        showAlertWith(
+            message = getString(R.string.check_form_attribute),
+            isPositiveButtonNeed = true,
+            positiveButtonName = getString(R.string.ok)
+        ) {
 
         }
     }

@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentFormBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -118,7 +119,8 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                                 responseData[DefinedParams.assessment_required] as Boolean
                         }
                         if (responseData.containsKey(DefinedParams.Patient_Track_Id)) {
-                            viewModel.patient_track_id = responseData[DefinedParams.Patient_Track_Id] as String
+                            viewModel.patient_track_id =
+                                responseData[DefinedParams.Patient_Track_Id] as String
                         }
                     }
                     formGenerator.onValidationCompleted(
@@ -168,7 +170,8 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     resourceState.data?.let {
                         formGenerator.setSpinnerData(it)
                     }
-                } else -> {
+                }
+                else -> {
 
                 }
             }
@@ -180,7 +183,8 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     resourceState.data?.let {
                         formGenerator.setSpinnerData(it)
                     }
-                } else -> {
+                }
+                else -> {
 
                 }
             }
@@ -196,6 +200,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
+        updateAccountAndOperatingUnit(map)
         SecuredPreference.getSelectedSiteEntity()?.let {
             map.put(DefinedParams.Site, it.id)
         }
@@ -227,7 +232,11 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         }
     }
 
-    override fun onBPInstructionClicked(title: String, informationList: ArrayList<String>, description: String?) {
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
         GeneralInfoDialog.newInstance(
             title,
             description,
@@ -254,8 +263,13 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onJsonMismatchError() {
-        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(
-            R.string.ok)) {
+        showAlertWith(
+            message = getString(R.string.check_form_attribute),
+            isPositiveButtonNeed = true,
+            positiveButtonName = getString(
+                R.string.ok
+            )
+        ) {
 
         }
     }

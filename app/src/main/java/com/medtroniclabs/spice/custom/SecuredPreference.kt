@@ -506,7 +506,9 @@ object SecuredPreference {
         ISLOGGEDIN,
         CLINICAL_WORKFLOW,
         ISOFFLINELOGIN,
-        MEASUREMENT_TYPE_KEY
+        MEASUREMENT_TYPE_KEY,
+        ACCOUNT,
+        OPERATING_UNIT
     }
 
 }

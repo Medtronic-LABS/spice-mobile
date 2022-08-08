@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import android.os.Build
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.data.model.RiskFactorModel
@@ -174,8 +175,9 @@ object CommonUtils {
                 map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDate_DDMMYYYY()
             }
         } else {
-            if (map.containsKey(DefinedParams.lastMealTime)&& map[DefinedParams.lastMealTime] is Long){
-                map[DefinedParams.lastMealTime] = DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
+            if (map.containsKey(DefinedParams.lastMealTime) && map[DefinedParams.lastMealTime] is Long) {
+                map[DefinedParams.lastMealTime] =
+                    DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
             }
         }
     }
@@ -650,6 +652,16 @@ object CommonUtils {
         } else {
             "(${glucoseUnit})"
         }
+    }
+
+    fun updateAccountAndOperatingUnit(map: HashMap<String, Any>) {
+        SecuredPreference.getString(SecuredPreference.EnvironmentKey.ACCOUNT.name)?.let { account ->
+            map[DefinedParams.account] = account
+        }
+        SecuredPreference.getString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name)
+            ?.let { operatingUnit ->
+                map[DefinedParams.operating_unit] = operatingUnit
+            }
     }
 
 }

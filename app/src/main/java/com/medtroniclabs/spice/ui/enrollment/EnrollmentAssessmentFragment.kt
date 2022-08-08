@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -169,8 +170,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     ) {
 
         val unitGenericType = getUnitMeasurementType()
-
         val map = HashMap<String, Any>(resultHashMap)
+        updateAccountAndOperatingUnit(map)
         if (!map.containsKey(DefinedParams.glucose_log)) {
             if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.glucose_log)) {
                 viewModel.groupedEnrollmentHashMap.remove(DefinedParams.glucose_log)
@@ -200,9 +201,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         val bioMetricMap = enrollmentMap[DefinedParams.Bio_Metrics] as HashMap<String, Any>
         map.putAll(bioMetricMap)
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
-
         map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
-
         val result = serverData?.let {
             FormResultGenerator().groupValues(
                 context = requireContext(),
