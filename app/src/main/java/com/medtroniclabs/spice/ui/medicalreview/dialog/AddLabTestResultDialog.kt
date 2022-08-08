@@ -175,8 +175,10 @@ class AddLabTestResultDialog(
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
             )
             request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
-            if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER)
-                request[DefinedParams.Is_Reviewed] = true
+            SecuredPreference.getSelectedSiteEntity()?.let {
+                if(it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
+                    request[DefinedParams.Is_Reviewed] = true
+            }
             viewModel.createLabTestResult(request)
         } else {
             resultsAdapter.notifyDataSetChanged()
