@@ -300,6 +300,8 @@ object DefinedParams {
 
     const val Build_Type_Development = "development"
     const val Build_Type_Production = "production"
+    const val Build_Type_UAT = "uat"
+    const val Build_Type_Training = "training"
     const val bp_log_id = "bp_log_id"
     const val glucose_log_id = "glucose_log_id"
 

@@ -6,8 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.FragmentPrivacyPolicyBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Build_Type_Production
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Build_Type_Training
 import com.medtroniclabs.spice.ui.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -31,7 +34,7 @@ class PrivacyPolicyFragment : BaseFragment() {
     }
 
     private fun initView() {
-        var url = "https://www.medtroniclabs.org/privacy-policy/"
+        val url = "${getBaseURL()}privacy-policy"
         loadURL(url)
 
         binding.refreshLayout.setOnRefreshListener {
@@ -61,6 +64,14 @@ class PrivacyPolicyFragment : BaseFragment() {
 
         binding.webView.settings.javaScriptEnabled = true
         binding.webView.settings.setSupportZoom(true)
+    }
+
+    private fun getBaseURL(): String {
+        return when(BuildConfig.FLAVOR){
+            Build_Type_Production -> "https://ncd-training.labsplatform.com/"
+            Build_Type_Training -> "https://spiceadmin.medtroniclabs.org"
+            else -> "http://3.111.106.69/"
+        }
     }
 
     private fun loadURL(url: String) {
