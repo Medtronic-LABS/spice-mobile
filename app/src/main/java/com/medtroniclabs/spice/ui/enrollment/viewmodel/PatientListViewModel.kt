@@ -57,6 +57,7 @@ class PatientListViewModel @Inject constructor(
     var isMyPatients = false
     var isFromEnrollment = false
     var isRedRiskPatient: Int? = null
+    var operating_unit:String? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -69,7 +70,8 @@ class PatientListViewModel @Inject constructor(
             isFromEnrollment,
             isRedRiskPatient,
             last_review_date,
-            cvd_risk_score
+            cvd_risk_score,
+            operating_unit
         )
     }).flow
 
@@ -97,8 +99,8 @@ class PatientListViewModel @Inject constructor(
                 firstName,
                 lastName,
                 mobileNumber,
-                sort = CommonUtils.getSortHashmap(sortListObject)
-            ), this
+                sort = CommonUtils.getSortHashmap(sortListObject)), this,
+            operating_unit
         )
     }).flow
 

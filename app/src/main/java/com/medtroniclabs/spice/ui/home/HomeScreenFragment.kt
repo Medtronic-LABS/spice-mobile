@@ -118,6 +118,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Site_Based_Search, false)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Assessment)
+                intent.putExtra(DefinedParams.fromAssessment,true)
                 startActivity(intent)
             }
             UIConstants.MedicalReviewUniqueID -> {

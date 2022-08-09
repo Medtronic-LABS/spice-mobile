@@ -10,4 +10,5 @@ data class PatientListReqModel(
     var last_name: String? = null,
     var phone_number: String? = null,
     var sort: LinkedHashMap<String,Any>? = null,
+    var operating_unit: String? = null
 )

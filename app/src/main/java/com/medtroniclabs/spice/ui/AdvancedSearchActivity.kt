@@ -79,8 +79,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             patientListViewModel.last_review_date = null
         }
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
-        patientListViewModel.isSiteBasedSearch =
-            intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
+        patientListViewModel.isSiteBasedSearch = intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
+        val fromAssessment = intent.getBooleanExtra(DefinedParams.fromAssessment, false)
+        if (fromAssessment) {
+            patientListViewModel.operating_unit =
+                SecuredPreference.getString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name)
+        }
     }
 
     private fun setObserver() {

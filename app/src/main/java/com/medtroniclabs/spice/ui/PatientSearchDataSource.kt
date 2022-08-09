@@ -15,7 +15,8 @@ class PatientSearchDataSource(
     private val apiHelper: ApiHelper,
     private val searchPatientId: String,
     private val model: AdvancedSearchModel,
-    private val advancedSearchListener: AdvancedSearchListener
+    private val advancedSearchListener: AdvancedSearchListener,
+    private val operating_unit: String?
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -33,7 +34,7 @@ class PatientSearchDataSource(
         return try {
             val response : PatientListRespModel
             if (searchPatientId.isEmpty()) {
-                response = if (model.sort == null)
+                response = if (!isSiteBasedSearch)
                     apiHelper.advancedSearchCountry(
                         PatientListReqModel(
                             loadedCount,
@@ -43,7 +44,8 @@ class PatientSearchDataSource(
                             model.tenant_id,
                             model.first_name,
                             model.last_name,
-                            model.phone_number
+                            model.phone_number,
+                            operating_unit = operating_unit
                         )
                     )
                 else
@@ -68,7 +70,8 @@ class PatientSearchDataSource(
                         searchPatientId,
                         isSiteBasedSearch,
                         is_from_enrollment = isFromEnrollment,
-                        is_mypatients = isMyPatients
+                        is_mypatients = isMyPatients,
+                        operating_unit
                     )
                 )
             }

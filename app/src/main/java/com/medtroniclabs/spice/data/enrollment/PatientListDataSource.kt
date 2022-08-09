@@ -21,7 +21,8 @@ class PatientListDataSource(
     private val is_from_enrollment: Boolean,
     private val is_red_risk_patient: Int?,
     private val last_review_date: Int?,
-    private val cvd_risk_score: Int
+    private val cvd_risk_score: Int,
+    private val operating_unit: String?
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -53,7 +54,9 @@ class PatientListDataSource(
                     LIST_LIMIT,
                     is_from_enrollment = is_from_enrollment,
                     is_mypatients = is_mypatients,
-                    sort = getSortHashmap(sortListObject)
+                    sort = getSortHashmap(sortListObject),
+                    operating_unit = operating_unit
+
                 )
             )
             if (loadedCount == 0)
