@@ -587,4 +587,6 @@
     <string name="privacy_policy">Privacy Policy</string>
     <string name="refresh">Refresh</string>
     <string name="pull_down_refresh_message">Oops! Some data is missing, please refresh and continue.</string>
+    <string name="view_history">View History</string>
+    <string name="hide_history">Hide History</string>
 </resources>

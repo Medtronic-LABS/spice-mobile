@@ -6,16 +6,12 @@
     android:layout_height="match_parent"
     tools:context=".ui.medicalreview.nutritionist.NutritionistActivity">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/clHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingVertical="@dimen/_15sdp">
+        android:paddingVertical="@dimen/_15sdp"
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/clRow1"
@@ -419,257 +415,278 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/_15sdp">
+        android:layout_height="@dimen/_0dp"
+        app:layout_constraintBottom_toTopOf="@id/btnDone"
+        app:layout_constraintTop_toBottomOf="@id/clHeader">
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/mcvNutritionist"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_20sdp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="@dimen/_12sdp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:strokeColor="@color/mild_gray"
-            app:strokeWidth="@dimen/_1sdp">
+            android:orientation="vertical">
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                app:layout_constraintTop_toTopOf="parent">
+                android:layout_marginVertical="@dimen/_15sdp">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/clRoot"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/mcvNutritionist"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/white"
-                    android:paddingHorizontal="@dimen/_10sdp"
-                    android:paddingVertical="@dimen/_5sdp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_weight="1"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <androidx.appcompat.widget.AppCompatImageView
-                        android:id="@+id/ivArrow"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="@dimen/_24sdp"
-                        android:padding="@dimen/_8sdp"
-                        app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
-                        app:layout_constraintEnd_toStartOf="@id/tvReferredFor"
-                        app:layout_constraintHorizontal_weight="0.05"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <TextView
-                        android:id="@+id/tvReferredFor"
-                        style="@style/TextStyle_Regular_14"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:padding="@dimen/_10sdp"
-                        android:text="@string/referred_for"
-                        app:layout_constraintEnd_toStartOf="@id/tvReferredDate"
-                        app:layout_constraintHorizontal_weight="0.4"
-                        app:layout_constraintStart_toEndOf="@+id/ivArrow"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <TextView
-                        android:id="@+id/tvReferredDate"
-                        style="@style/TextStyle_Regular_14"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:padding="@dimen/_10sdp"
-                        android:text="@string/referred_date"
-                        app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
-                        app:layout_constraintEnd_toStartOf="@+id/tvReferredBy"
-                        app:layout_constraintHorizontal_weight="0.2"
-                        app:layout_constraintStart_toEndOf="@+id/tvReferredFor"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <TextView
-                        android:id="@+id/tvReferredBy"
-                        style="@style/TextStyle_Regular_14"
-                        android:layout_width="@dimen/_0dp"
-                        android:layout_height="wrap_content"
-                        android:padding="@dimen/_10sdp"
-                        android:text="@string/referredBy"
-                        app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintHorizontal_weight="0.25"
-                        app:layout_constraintStart_toEndOf="@+id/tvReferredDate"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_1sdp"
-                    android:layout_marginVertical="@dimen/_4sdp"
-                    android:background="@color/mild_gray" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvPatientLifestyleList"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone"
-                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:layout_marginHorizontal="@dimen/_20sdp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/_12sdp"
                     app:layout_constraintTop_toTopOf="parent"
-                    tools:listitem="@layout/layout_nutritionist_adapter" />
-
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/tvNoRecord"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/_24sdp"
-                    android:fontFamily="@font/inter_regular"
-                    android:gravity="center"
-                    android:paddingVertical="@dimen/_25sdp"
-                    android:text="@string/no_lifestyle_management_referred"
-                    android:textColor="@color/primary_medium_blue"
-                    android:textSize="@dimen/_20ssp"
-                    android:visibility="gone" />
-
-            </LinearLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <TextView
-            android:id="@+id/tvShow"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="@dimen/_10sdp"
-            android:paddingVertical="@dimen/_15sdp"
-            android:text="@string/view_discontinued_medication"
-            android:textColor="@color/cobalt_blue"
-            android:textSize="@dimen/_14ssp" />
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="@dimen/_15sdp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/mcvNutritionist2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/_20sdp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="@dimen/_12sdp"
-                app:layout_constraintTop_toTopOf="parent"
-                app:strokeColor="@color/mild_gray"
-                app:strokeWidth="@dimen/_1sdp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    app:layout_constraintTop_toTopOf="parent">
+                    app:strokeColor="@color/mild_gray"
+                    app:strokeWidth="@dimen/_1sdp">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/clRoot2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@color/white"
-                        android:paddingHorizontal="@dimen/_10sdp"
-                        android:paddingVertical="@dimen/_5sdp"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintHorizontal_weight="1"
-                        app:layout_constraintStart_toStartOf="parent"
+                        android:orientation="vertical"
                         app:layout_constraintTop_toTopOf="parent">
 
-                        <androidx.appcompat.widget.AppCompatImageView
-                            android:id="@+id/ivArrow2"
-                            android:layout_width="@dimen/_0dp"
-                            android:layout_height="@dimen/_24sdp"
-                            android:padding="@dimen/_8sdp"
-                            app:layout_constraintBottom_toBottomOf="@id/tvReferredFor2"
-                            app:layout_constraintEnd_toStartOf="@id/tvReferredFor2"
-                            app:layout_constraintHorizontal_weight="0.05"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <TextView
-                            android:id="@+id/tvReferredFor2"
-                            style="@style/TextStyle_Regular_14"
-                            android:layout_width="@dimen/_0dp"
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:id="@+id/clRoot"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:padding="@dimen/_10sdp"
-                            android:text="@string/referred_for"
-                            app:layout_constraintEnd_toStartOf="@id/tvReferredDate2"
-                            app:layout_constraintHorizontal_weight="0.4"
-                            app:layout_constraintStart_toEndOf="@+id/ivArrow2"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <TextView
-                            android:id="@+id/tvReferredDate2"
-                            style="@style/TextStyle_Regular_14"
-                            android:layout_width="@dimen/_0dp"
-                            android:layout_height="wrap_content"
-                            android:padding="@dimen/_10sdp"
-                            android:text="@string/referred_date"
-                            app:layout_constraintBottom_toBottomOf="@id/tvReferredFor2"
-                            app:layout_constraintEnd_toStartOf="@+id/tvReferredBy2"
-                            app:layout_constraintHorizontal_weight="0.2"
-                            app:layout_constraintStart_toEndOf="@+id/tvReferredFor2"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <TextView
-                            android:id="@+id/tvReferredBy2"
-                            style="@style/TextStyle_Regular_14"
-                            android:layout_width="@dimen/_0dp"
-                            android:layout_height="wrap_content"
-                            android:padding="@dimen/_10sdp"
-                            android:text="@string/referredBy"
-                            app:layout_constraintBottom_toBottomOf="@id/tvReferredFor2"
+                            android:background="@color/white"
+                            android:paddingHorizontal="@dimen/_10sdp"
+                            android:paddingVertical="@dimen/_5sdp"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintHorizontal_weight="0.25"
-                            app:layout_constraintStart_toEndOf="@+id/tvReferredDate2"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            app:layout_constraintHorizontal_weight="1"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+
+                            <androidx.appcompat.widget.AppCompatImageView
+                                android:id="@+id/ivArrow"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="@dimen/_24sdp"
+                                android:padding="@dimen/_8sdp"
+                                app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
+                                app:layout_constraintEnd_toStartOf="@id/tvReferredFor"
+                                app:layout_constraintHorizontal_weight="0.05"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/tvReferredFor"
+                                style="@style/TextStyle_Regular_14"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="wrap_content"
+                                android:padding="@dimen/_10sdp"
+                                android:text="@string/referred_for"
+                                app:layout_constraintEnd_toStartOf="@id/tvReferredDate"
+                                app:layout_constraintHorizontal_weight="0.4"
+                                app:layout_constraintStart_toEndOf="@+id/ivArrow"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/tvReferredDate"
+                                style="@style/TextStyle_Regular_14"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="wrap_content"
+                                android:padding="@dimen/_10sdp"
+                                android:text="@string/referred_date"
+                                app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
+                                app:layout_constraintEnd_toStartOf="@+id/tvReferredBy"
+                                app:layout_constraintHorizontal_weight="0.2"
+                                app:layout_constraintStart_toEndOf="@+id/tvReferredFor"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                            <TextView
+                                android:id="@+id/tvReferredBy"
+                                style="@style/TextStyle_Regular_14"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="wrap_content"
+                                android:padding="@dimen/_10sdp"
+                                android:text="@string/referredBy"
+                                app:layout_constraintBottom_toBottomOf="@id/tvReferredFor"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintHorizontal_weight="0.25"
+                                app:layout_constraintStart_toEndOf="@+id/tvReferredDate"
+                                app:layout_constraintTop_toTopOf="parent" />
+
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                        <View
+                            android:id="@+id/view1"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_1sdp"
+                            android:layout_marginVertical="@dimen/_4sdp"
+                            android:background="@color/mild_gray"
+                            app:layout_constraintTop_toBottomOf="@id/clRoot" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvPatientLifestyleList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="visible"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintHeight_max="@dimen/_600sdp"
+                            app:layout_constraintTop_toBottomOf="@+id/view1"
+                            tools:listitem="@layout/layout_nutritionist_adapter" />
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/tvNoRecord"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_regular"
+                            android:gravity="center"
+                            android:text="@string/no_lifestyle_management_referred"
+                            android:textColor="@color/primary_medium_blue"
+                            android:textSize="@dimen/_16ssp"
+                            android:visibility="gone"
+                            app:layout_constraintHeight_min="@dimen/_200sdp"
+                            app:layout_constraintTop_toBottomOf="@+id/view1" />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/_1sdp"
-                        android:layout_marginVertical="@dimen/_4sdp"
-                        android:background="@color/mild_gray" />
+                </com.google.android.material.card.MaterialCardView>
 
-                    <androidx.recyclerview.widget.RecyclerView
-                        android:id="@+id/rvPatientLifestyleList2"
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <TextView
+                android:id="@+id/tvViewHistory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingVertical="@dimen/_15sdp"
+                android:text="@string/view_history"
+                android:textColor="@color/cobalt_blue"
+                android:textSize="@dimen/_14ssp" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/clLifeStyleHistory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/_15sdp"
+                android:visibility="gone">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/mcvNutritionistHistory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_20sdp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="@dimen/_12sdp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:strokeColor="@color/mild_gray"
+                    app:strokeWidth="@dimen/_1sdp">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:visibility="visible"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        tools:listitem="@layout/layout_nutritionist_adapter" />
+                        android:orientation="vertical"
+                        app:layout_constraintTop_toTopOf="parent">
 
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/tvNoRecord2"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginVertical="@dimen/_24sdp"
-                        android:fontFamily="@font/inter_regular"
-                        android:gravity="center"
-                        android:paddingVertical="@dimen/_25sdp"
-                        android:text="@string/no_lifestyle_management_referred"
-                        android:textColor="@color/primary_medium_blue"
-                        android:textSize="@dimen/_20ssp"
-                        android:visibility="gone" />
+                        <androidx.constraintlayout.widget.ConstraintLayout
+                            android:id="@+id/clRootHistory"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@color/white"
+                            android:paddingHorizontal="@dimen/_10sdp"
+                            android:paddingVertical="@dimen/_5sdp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintHorizontal_weight="1"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
 
-                </LinearLayout>
+                            <androidx.appcompat.widget.AppCompatImageView
+                                android:id="@+id/ivArrowHistory"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="@dimen/_24sdp"
+                                android:padding="@dimen/_8sdp"
+                                app:layout_constraintBottom_toBottomOf="@id/tvReferredForHistory"
+                                app:layout_constraintEnd_toStartOf="@id/tvReferredForHistory"
+                                app:layout_constraintHorizontal_weight="0.05"
+                                app:layout_constraintStart_toStartOf="parent"
+                                app:layout_constraintTop_toTopOf="parent" />
 
-            </com.google.android.material.card.MaterialCardView>
+                            <TextView
+                                android:id="@+id/tvReferredForHistory"
+                                style="@style/TextStyle_Regular_14"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="wrap_content"
+                                android:padding="@dimen/_10sdp"
+                                android:text="@string/referred_for"
+                                app:layout_constraintEnd_toStartOf="@id/tvReferredDateHistory"
+                                app:layout_constraintHorizontal_weight="0.4"
+                                app:layout_constraintStart_toEndOf="@+id/ivArrowHistory"
+                                app:layout_constraintTop_toTopOf="parent" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                            <TextView
+                                android:id="@+id/tvReferredDateHistory"
+                                style="@style/TextStyle_Regular_14"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="wrap_content"
+                                android:padding="@dimen/_10sdp"
+                                android:text="@string/referred_date"
+                                app:layout_constraintBottom_toBottomOf="@id/tvReferredForHistory"
+                                app:layout_constraintEnd_toStartOf="@+id/tvReferredByHistory"
+                                app:layout_constraintHorizontal_weight="0.2"
+                                app:layout_constraintStart_toEndOf="@+id/tvReferredForHistory"
+                                app:layout_constraintTop_toTopOf="parent" />
 
+                            <TextView
+                                android:id="@+id/tvReferredByHistory"
+                                style="@style/TextStyle_Regular_14"
+                                android:layout_width="@dimen/_0dp"
+                                android:layout_height="wrap_content"
+                                android:padding="@dimen/_10sdp"
+                                android:text="@string/referredBy"
+                                app:layout_constraintBottom_toBottomOf="@id/tvReferredForHistory"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintHorizontal_weight="0.25"
+                                app:layout_constraintStart_toEndOf="@+id/tvReferredDateHistory"
+                                app:layout_constraintTop_toTopOf="parent" />
 
-        <androidx.appcompat.widget.AppCompatButton
+                        </androidx.constraintlayout.widget.ConstraintLayout>
+
+                        <View
+                            android:id="@+id/viewHistory"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_1sdp"
+                            android:layout_marginVertical="@dimen/_4sdp"
+                            android:background="@color/mild_gray"
+                            app:layout_constraintTop_toBottomOf="@id/clRootHistory" />
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/rvHistoryLifestyleList"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:visibility="visible"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintHeight_max="@dimen/_400sdp"
+                            app:layout_constraintTop_toBottomOf="@+id/viewHistory"
+                            tools:listitem="@layout/layout_nutritionist_adapter" />
+
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id="@+id/tvNoHistoryRecord"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_regular"
+                            android:gravity="center"
+                            android:text="@string/no_lifestyle_management_referred"
+                            android:textColor="@color/primary_medium_blue"
+                            android:textSize="@dimen/_16ssp"
+                            android:visibility="gone"
+                            app:layout_constraintHeight_min="@dimen/_200sdp"
+                            app:layout_constraintTop_toBottomOf="@+id/viewHistory" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnDone"
         style="@style/Button_Style"
         android:layout_margin="@dimen/_15sdp"
@@ -681,5 +698,4 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

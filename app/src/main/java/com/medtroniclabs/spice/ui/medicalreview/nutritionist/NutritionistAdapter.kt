@@ -13,7 +13,7 @@ import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.LayoutNutritionistAdapterBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
-class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
+class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener: ValidationListener) :
     RecyclerView.Adapter<NutritionistAdapter.NutritionistViewHolder>() {
 
     inner class NutritionistViewHolder(val binding: LayoutNutritionistAdapterBinding) :
@@ -69,6 +69,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
                         it.lifestyle_assessment = editable.toString().trim()
                     }
                 }
+                listener.checkValidation()
             }
 
             //Other Notes
@@ -99,6 +100,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>) :
                             element.is_expanded = !element.is_expanded
                     }
                     notifyItemChanged(layoutPosition)
+                    binding.etLifestyleAssessment.requestFocus()
                 }
             }
         }

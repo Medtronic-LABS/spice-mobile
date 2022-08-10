@@ -19,14 +19,12 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
-import kotlin.collections.ArrayList
 
-class NutritionistActivity : BaseActivity(), View.OnClickListener {
+class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickListener {
 
     private lateinit var binding: ActivityNutritionistBinding
     private val viewModel: NutritionistViewModel by viewModels()
     private val patientViewModel: PatientDetailViewModel by viewModels()
-    private lateinit var nutritionistAdapter: NutritionistAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,19 +78,28 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         }
+        viewModel.historyLifestyleList.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    binding.clLifeStyleHistory.visibility = View.VISIBLE
+                    loadHistoryLifestyleList(resourceState.data)
+                }
+            }
+        }
     }
 
     private fun loadPatientLifestyleList(data: ArrayList<LifeStyleManagement>?) {
         binding.tvNoRecord.visibility = View.GONE
         data?.let { list ->
             if (list.isEmpty()) {
-                binding.btnDone.visibility = View.GONE
                 binding.rvPatientLifestyleList.visibility = View.GONE
                 binding.tvNoRecord.visibility = View.VISIBLE
             } else {
-                binding.btnDone.visibility = View.VISIBLE
                 binding.rvPatientLifestyleList.visibility = View.VISIBLE
-                nutritionistAdapter = NutritionistAdapter(list)
+                val nutritionistAdapter = NutritionistAdapter(list, this)
                 binding.rvPatientLifestyleList.layoutManager = LinearLayoutManager(this)
                 binding.rvPatientLifestyleList.adapter = nutritionistAdapter
             }
@@ -135,6 +142,7 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
         patientViewModel.patientId = viewModel.patient_track_id
 
         binding.btnDone.safeClickListener(this)
+        binding.tvViewHistory.safeClickListener(this)
 
         getPatientDetails()
 
@@ -153,7 +161,8 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
         val request = PatientLifestyleModel(
             patient_track_id = viewModel.patient_track_id,
             tenant_id = viewModel.tenant_id,
-            is_nutritionist = true
+            is_nutritionist = true,
+            is_nutrition_history_required = false
         )
         viewModel.getPatientLifestyleList(request)
     }
@@ -161,6 +170,17 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnDone -> updateLifestyles()
+            R.id.tvViewHistory -> showLifeStyleHistory()
+        }
+    }
+
+    private fun showLifeStyleHistory() {
+        if (binding.clLifeStyleHistory.visibility == View.GONE) {
+            binding.tvViewHistory.text = getString(R.string.hide_history)
+            getHistoryLifestyleList()
+        } else {
+            binding.tvViewHistory.text = getString(R.string.view_history)
+            binding.clLifeStyleHistory.visibility = View.GONE
         }
     }
 
@@ -179,6 +199,7 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
         }
 
         if (lifeStyleList.isNotEmpty()) {
+            binding.clLifeStyleHistory.visibility = View.GONE
             val request = PatientLifestyleModel(
                 patient_track_id = viewModel.patient_track_id,
                 patient_visit_id = viewModel.patient_visit_id,
@@ -188,5 +209,41 @@ class NutritionistActivity : BaseActivity(), View.OnClickListener {
         } else {
             showErrorDialogue(getString(R.string.default_user_input_error), false) {}
         }
+    }
+
+    private fun getHistoryLifestyleList() {
+        val request = PatientLifestyleModel(
+            patient_track_id = viewModel.patient_track_id,
+            tenant_id = viewModel.tenant_id,
+            is_nutritionist = true,
+            is_nutrition_history_required = true
+        )
+        viewModel.getHistoryLifestyleList(request)
+    }
+
+    private fun loadHistoryLifestyleList(data: ArrayList<LifeStyleManagement>?) {
+        binding.tvNoHistoryRecord.visibility = View.GONE
+        data?.let { list ->
+            if (list.isEmpty()) {
+                binding.rvHistoryLifestyleList.visibility = View.GONE
+                binding.tvNoHistoryRecord.visibility = View.VISIBLE
+            } else {
+                binding.rvHistoryLifestyleList.visibility = View.VISIBLE
+                val nutritionistHistoryAdapter = NutritionistHistoryAdapter(list)
+                binding.rvHistoryLifestyleList.layoutManager = LinearLayoutManager(this)
+                binding.rvHistoryLifestyleList.adapter = nutritionistHistoryAdapter
+            }
+        }
+    }
+
+    override fun checkValidation() {
+        var isValid = false
+        viewModel.patientLifestyleList.value?.data?.forEach {
+            if (!it.lifestyle_assessment.isNullOrBlank()) {
+                isValid = true
+                return@forEach
+            }
+        }
+        binding.btnDone.visibility = if (isValid) View.VISIBLE else View.GONE
     }
 }

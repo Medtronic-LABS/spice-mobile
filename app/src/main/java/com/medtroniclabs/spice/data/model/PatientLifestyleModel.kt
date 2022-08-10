@@ -6,7 +6,8 @@ data class PatientLifestyleModel(
     var patient_visit_id: String? = null,
     var patient_track_id: String? = null,
     var is_nutritionist: Boolean? = null,
-    var lifestyle: ArrayList<Lifestyle>? = null
+    var lifestyle: ArrayList<Lifestyle>? = null,
+    var is_nutrition_history_required: Boolean? = null
 )
 
 data class Lifestyle(

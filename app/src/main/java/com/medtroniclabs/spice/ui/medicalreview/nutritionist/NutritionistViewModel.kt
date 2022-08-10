@@ -30,6 +30,7 @@ class NutritionistViewModel @Inject constructor(
 
     val patientLifestyleList = MutableLiveData<Resource<ArrayList<LifeStyleManagement>>>()
     val updatePatientLifestyle = MutableLiveData<Resource<LifeStyleManagement>>()
+    val historyLifestyleList = MutableLiveData<Resource<ArrayList<LifeStyleManagement>>>()
 
     fun getPatientLifestyleList(request: PatientLifestyleModel) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -59,6 +60,22 @@ class NutritionistViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 updatePatientLifestyle.postError()
+            }
+        }
+    }
+
+    fun getHistoryLifestyleList(request: PatientLifestyleModel) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                historyLifestyleList.postLoading()
+                val response = medicalReviewRepo.getPatientLifestyleList(request)
+                if (response.isSuccessful) {
+                    historyLifestyleList.postSuccess(response.body())
+                } else {
+                    historyLifestyleList.postError()
+                }
+            } catch (e: Exception) {
+                historyLifestyleList.postError()
             }
         }
     }
