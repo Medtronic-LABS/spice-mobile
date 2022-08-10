@@ -18,7 +18,6 @@ import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentFormBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -200,7 +199,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
-        updateAccountAndOperatingUnit(map)
         SecuredPreference.getSelectedSiteEntity()?.let {
             map.put(DefinedParams.Site, it.id)
         }

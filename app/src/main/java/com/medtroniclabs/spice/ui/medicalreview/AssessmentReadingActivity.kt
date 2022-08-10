@@ -117,7 +117,6 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
             DefinedParams.bp_log -> { // Add new BP log
                 map[DefinedParams.patient_track_id] = patientDetails._id
                 CommonUtils.processHeightMap(map, unitGenericType)
-                CommonUtils.updateAccountAndOperatingUnit(map)
                 CommonUtils.calculateBMI(map, unitGenericType)
                 CommonUtils.calculateAverageBloodPressure(this, map)
                 patientDetails.is_regular_smoker?.let {
@@ -155,7 +154,6 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 } else {
                     map[DefinedParams.patient_track_id] = patientDetails._id
                     CommonUtils.processHeightMap(map, unitGenericType)
-                    CommonUtils.updateAccountAndOperatingUnit(map)
                     CommonUtils.processLastMealTime(map)
                     CommonUtils.calculateBloodGlucose(map, formGenerator)
                     StringConverter.convertGivenMapToString(map)?.let {

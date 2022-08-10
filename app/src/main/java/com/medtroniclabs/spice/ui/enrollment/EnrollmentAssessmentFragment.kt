@@ -20,7 +20,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.updateAccountAndOperatingUnit
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -172,7 +171,6 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
         val unitGenericType = getUnitMeasurementType()
         val map = HashMap<String, Any>(resultHashMap)
-        updateAccountAndOperatingUnit(map)
         if (!map.containsKey(DefinedParams.glucose_log)) {
             if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.glucose_log)) {
                 viewModel.groupedEnrollmentHashMap.remove(DefinedParams.glucose_log)

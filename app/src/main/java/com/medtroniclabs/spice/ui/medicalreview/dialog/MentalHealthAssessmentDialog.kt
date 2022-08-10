@@ -251,7 +251,6 @@ class MentalHealthAssessmentDialog(
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val resultMap = HashMap(resultHashMap)
         CommonUtils.calculatePHQScore(resultMap, type = assessmentType)
-        CommonUtils.updateAccountAndOperatingUnit(resultMap)
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             resultMap[DefinedParams.TenantId] = it
         }

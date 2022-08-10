@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.view.GravityCompat
 import androidx.core.view.forEach
+import androidx.fragment.app.Fragment
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
@@ -21,6 +22,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
 import com.medtroniclabs.spice.databinding.LandingActivityBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagPrivacyPolicy
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.UIConstants
@@ -238,10 +240,10 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 }
             }
             R.id.privacyPolicy -> {
-                    binding.appBarMain.tvTitle.text = getString(R.string.privacy_policy)
-                    binding.appBarMain.tvRole.visibility = View.GONE
-                    supportFragmentManager.beginTransaction()
-                        .replace(R.id.relativelayout, PrivacyPolicyFragment()).commit()
+                binding.appBarMain.tvTitle.text = getString(R.string.privacy_policy)
+                binding.appBarMain.tvRole.visibility = View.GONE
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.relativelayout, PrivacyPolicyFragment(), TagPrivacyPolicy).commit()
             }
         }
     }
@@ -250,7 +252,16 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
         } else {
-            super.onBackPressed()
+            val currentFragment: Fragment? = supportFragmentManager.findFragmentByTag(TagPrivacyPolicy)
+            if (currentFragment is PrivacyPolicyFragment) {
+                if (currentFragment.canGoBack()) {
+                    currentFragment.goBack()
+                } else {
+                    onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
+                }
+            } else {
+                super.onBackPressed()
+            }
         }
     }
 
@@ -341,4 +352,6 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     private fun fetchUserMenuList(roleName: String) {
         viewModel.getUserMenuListByRole(roleName)
     }
+
+
 }

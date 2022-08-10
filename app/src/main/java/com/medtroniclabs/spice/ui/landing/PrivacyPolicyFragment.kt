@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.medtroniclabs.spice.BuildConfig
-import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.FragmentPrivacyPolicyBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Build_Type_Production
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Build_Type_Training
@@ -23,7 +22,7 @@ class PrivacyPolicyFragment : BaseFragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentPrivacyPolicyBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -58,7 +57,7 @@ class PrivacyPolicyFragment : BaseFragment() {
                 description: String?,
                 failingUrl: String?
             ) {
-                (activity as LandingActivity).showErrorDialogue(getString(R.string.no_internet_error),false,{})
+                // (activity as LandingActivity).showErrorDialogue(getString(R.string.no_internet_error),false,{})
             }
         }
 
@@ -78,4 +77,13 @@ class PrivacyPolicyFragment : BaseFragment() {
         binding.webView.loadUrl(url)
         binding.CenterProgress.visibility = View.VISIBLE
     }
+
+    fun canGoBack(): Boolean {
+        return binding.webView.canGoBack()
+    }
+
+    fun goBack() {
+        return binding.webView.goBack()
+    }
+
 }
