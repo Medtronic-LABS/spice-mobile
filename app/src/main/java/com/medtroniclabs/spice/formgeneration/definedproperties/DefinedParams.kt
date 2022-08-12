@@ -317,6 +317,7 @@ object DefinedParams {
     const val fromAssessment = "fromAssessment"
 
     const val TagPrivacyPolicy = "privacy"
+    const val TagHomeScreen = "home_screen"
 
 
 }

@@ -22,6 +22,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
 import com.medtroniclabs.spice.databinding.LandingActivityBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagHomeScreen
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagPrivacyPolicy
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -220,7 +221,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             R.id.home -> {
                 applyUserData()
                 supportFragmentManager.beginTransaction()
-                    .replace(R.id.relativelayout, HomeScreenFragment()).commit()
+                    .replace(R.id.relativelayout, HomeScreenFragment(), TagHomeScreen).commit()
             }
             R.id.offlineData -> {
                 viewModel.fetchOfflineScreenedCount()
@@ -304,7 +305,13 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     }
 
     override fun onCancelButtonSelected() {
-        selectNavigationMenu(binding.navView.menu.findItem(R.id.home))
+        val homeScreenFragment = supportFragmentManager.findFragmentByTag(TagHomeScreen)
+        val privacyPolicyFragment = supportFragmentManager.findFragmentByTag(TagPrivacyPolicy)
+        if(homeScreenFragment != null) {
+            selectNavigationMenu(binding.navView.menu.findItem(R.id.home))
+        } else if(privacyPolicyFragment != null) {
+            selectNavigationMenu(binding.navView.menu.findItem(R.id.privacyPolicy))
+        }
     }
 
     override fun onResume() {
