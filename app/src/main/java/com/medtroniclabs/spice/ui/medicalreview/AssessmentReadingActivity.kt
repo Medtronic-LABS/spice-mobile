@@ -139,6 +139,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 // Removed after calculation
                 map.remove(DefinedParams.DOB_Details)
                 map.remove(DefinedParams.Gender)
+                map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
                 StringConverter.convertGivenMapToString(map)?.let {
                     if (connectivityManager.isNetworkAvailable()) {
                         val rootJson: JsonObject = JsonParser().parse(it).asJsonObject

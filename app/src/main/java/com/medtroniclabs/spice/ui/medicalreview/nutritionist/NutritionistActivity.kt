@@ -104,6 +104,13 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
                 binding.rvPatientLifestyleList.adapter = nutritionistAdapter
             }
         }
+        resetDefaults()
+    }
+
+    private fun resetDefaults() {
+        binding.clLifeStyleHistory.visibility = View.GONE
+        binding.tvViewHistory.text = getString(R.string.view_history)
+        binding.btnDone.visibility = View.GONE
     }
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
@@ -199,7 +206,6 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
         }
 
         if (lifeStyleList.isNotEmpty()) {
-            binding.clLifeStyleHistory.visibility = View.GONE
             val request = PatientLifestyleModel(
                 patient_track_id = viewModel.patient_track_id,
                 patient_visit_id = viewModel.patient_visit_id,

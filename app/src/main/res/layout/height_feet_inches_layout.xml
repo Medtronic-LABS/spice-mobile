@@ -36,7 +36,7 @@
                 android:layout_marginVertical="@dimen/_8sdp"
                 android:hint="@string/feet"
                 android:inputType="number"
-                android:maxLength="1"
+                android:maxLength="2"
                 android:paddingHorizontal="@dimen/_12sdp"
                 android:paddingVertical="@dimen/_10sdp" />
 

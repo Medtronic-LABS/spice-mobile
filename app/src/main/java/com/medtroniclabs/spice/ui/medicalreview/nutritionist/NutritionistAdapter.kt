@@ -100,7 +100,6 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
                             element.is_expanded = !element.is_expanded
                     }
                     notifyItemChanged(layoutPosition)
-                    binding.etLifestyleAssessment.requestFocus()
                 }
             }
         }

@@ -39,6 +39,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/titleCard" />
 
             <androidx.core.widget.NestedScrollView
+                android:id="@+id/scrollContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fillViewport="true"
@@ -134,36 +135,46 @@
                         android:minHeight="@dimen/_80sdp"
                         android:paddingHorizontal="@dimen/_12sdp"
                         android:paddingVertical="@dimen/_10sdp"
-                        app:layout_constraintBottom_toTopOf="@id/btnSave"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="@id/tvCommentLbl"
                         app:layout_constraintTop_toBottomOf="@id/tvCommentLbl" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/btnSave"
-                        style="@style/Button_Style_confirm"
-                        android:layout_width="wrap_content"
-                        android:layout_marginVertical="@dimen/_10sdp"
-                        android:text="@string/save"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/etComment" />
-
-                    <androidx.appcompat.widget.AppCompatTextView
-                        android:id="@+id/btnCancel"
-                        style="@style/Button_Style_cancel"
-                        android:layout_width="wrap_content"
-                        android:layout_marginVertical="@dimen/_10sdp"
-                        android:layout_marginEnd="@dimen/_10sdp"
-                        android:text="@string/cancel"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintEnd_toStartOf="@id/btnSave"
-                        app:layout_constraintTop_toBottomOf="@id/etComment" />
 
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
             </androidx.core.widget.NestedScrollView>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/scrollContent">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/btnSave"
+                    style="@style/Button_Style_confirm"
+                    android:layout_width="wrap_content"
+                    android:layout_marginVertical="@dimen/_10sdp"
+                    android:text="@string/save"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/btnCancel"
+                    style="@style/Button_Style_cancel"
+                    android:layout_width="wrap_content"
+                    android:layout_marginVertical="@dimen/_10sdp"
+                    android:layout_marginEnd="@dimen/_10sdp"
+                    android:text="@string/cancel"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/btnSave"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <RelativeLayout
                 android:id="@+id/loadingProgress"

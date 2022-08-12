@@ -132,7 +132,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
             }
             R.id.btnDone -> {
                 val filterList =
-                    viewModel.patientRefillMedicationList.value?.data?.filter { it.prescription_filled_days != null && it.prescription_filled_days != 0 }
+                    viewModel.patientRefillMedicationList.value?.data?.filter { it.remaining_prescription_days != it.prescription_filled_days }
                 if (filterList != null && filterList.isNotEmpty()) {
                     val listWithoutReason = filterList.filter {
                         it.reason != null && it.reason.equals(MedicalReviewConstant.DefaultIDLabel)

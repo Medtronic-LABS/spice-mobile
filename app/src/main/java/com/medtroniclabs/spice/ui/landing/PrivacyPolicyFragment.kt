@@ -1,9 +1,12 @@
 package com.medtroniclabs.spice.ui.landing
 
+import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.medtroniclabs.spice.BuildConfig
@@ -42,13 +45,33 @@ class PrivacyPolicyFragment : BaseFragment() {
         }
 
         binding.webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-                view.loadUrl(url)
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                request?.url?.let { emailUri ->
+                    if (emailUri.toString().startsWith("mailto")) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, emailUri))
+                            return true
+                        } catch (e: Exception) {
+                            return false
+                        }
+                    } else {
+                        binding.loadingProgress.visibility = View.VISIBLE
+                        view?.loadUrl(emailUri.toString())
+                    }
+                }
                 return false
             }
 
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+            }
+
             override fun onPageFinished(view: WebView, url: String) {
-                binding.CenterProgress.visibility = View.GONE
+                super.onPageFinished(view, url)
+                binding.loadingProgress.visibility = View.GONE
             }
 
             override fun onReceivedError(
@@ -66,16 +89,16 @@ class PrivacyPolicyFragment : BaseFragment() {
     }
 
     private fun getBaseURL(): String {
-        return when(BuildConfig.FLAVOR){
-            Build_Type_Production -> "https://ncd-training.labsplatform.com/"
-            Build_Type_Training -> "https://spiceadmin.medtroniclabs.org"
+        return when (BuildConfig.FLAVOR) {
+            Build_Type_Production -> "https://spiceadmin.medtroniclabs.org/"
+            Build_Type_Training -> "https://ncd-training.labsplatform.com/"
             else -> "http://3.111.106.69/"
         }
     }
 
     private fun loadURL(url: String) {
         binding.webView.loadUrl(url)
-        binding.CenterProgress.visibility = View.VISIBLE
+        binding.loadingProgress.visibility = View.VISIBLE
     }
 
     fun canGoBack(): Boolean {

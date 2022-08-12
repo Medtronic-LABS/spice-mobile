@@ -1055,6 +1055,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             id.let {
                 map[DefinedParams.Site] = it
                 calculateCVDRiskFactor(map)
+                map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
                 try {
                     val result = serverData?.let {
                         FormResultGenerator().groupValuesAsMap(

@@ -105,14 +105,19 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         replaceFragmentInId<PatientMedicalReviewHistory>(binding.patientHistoryFragment.id)
 
         binding.refreshLayout.setOnRefreshListener {
-            viewModel.getPatientDetails(false)
-            binding.refreshLayout.isRefreshing = false
+            swipeRefresh()
         }
         binding.ivLifestyle.safeClickListener(this)
         binding.btnMedicalReview.safeClickListener(this)
         binding.ivInvestigation.safeClickListener(this)
         binding.ivPrescription.safeClickListener(this)
         binding.ivTreatmentPlan.safeClickListener(this)
+    }
+
+    private fun swipeRefresh() {
+        viewModel.getPatientDetails(false)
+        medicalReviewBaseViewModel.getBadgeCount()
+        binding.refreshLayout.isRefreshing = false
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(
@@ -178,7 +183,6 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
 
     override fun onResume() {
         super.onResume()
-        viewModel.getPatientDetails(false)
-        medicalReviewBaseViewModel.getBadgeCount()
+        swipeRefresh()
     }
 }

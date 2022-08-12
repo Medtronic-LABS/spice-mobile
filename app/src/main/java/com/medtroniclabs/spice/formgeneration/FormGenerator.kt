@@ -79,6 +79,7 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import java.util.*
+import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 
@@ -811,7 +812,7 @@ class FormGenerator(
                                         ) {
                                             val feet = heightMap[DefinedParams.Feet] as Double
                                             val inches = heightMap[DefinedParams.Inches] as Double
-                                            if (feet <= 0 || inches > 11) {
+                                            if (feet <= 1 || feet > 10 || inches > 11) {
                                                 isValid = false
                                                 requestFocusView(
                                                     serverViewModel
@@ -1217,9 +1218,6 @@ class FormGenerator(
                     saveHeightInformation(it.toString(), DefinedParams.Inches, id)
                 }
             }
-            if (isMandatory) {
-                binding.tvHeight.markMandatory()
-            }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
@@ -1230,7 +1228,13 @@ class FormGenerator(
 
     private fun removeHeightInformation(key: String, id: String) {
         if (resultHashMap.containsKey(id)) {
-            resultHashMap.remove(key)
+            val map = resultHashMap[id]
+            if (map is HashMap<*,*>) {
+                map.remove(key)
+                if (map.isEmpty()){
+                    resultHashMap.remove(id)
+                }
+            }
         }
     }
 

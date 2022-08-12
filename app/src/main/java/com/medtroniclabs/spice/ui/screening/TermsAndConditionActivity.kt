@@ -119,11 +119,19 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             ): Boolean {
 
                 request?.url?.let { emailUri ->
-                    if(emailUri.toString().startsWith("mailto"))
-                        startActivity(Intent(Intent.ACTION_VIEW, emailUri))
+                    if (emailUri.toString().startsWith("mailto")) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, emailUri))
+                            return true
+                        } catch (e: Exception) {
+                            return false
+                        }
+                    } else {
+                        showLoading()
+                        view?.loadUrl(emailUri.toString())
+                    }
                 }
-
-                return true
+                return false
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {

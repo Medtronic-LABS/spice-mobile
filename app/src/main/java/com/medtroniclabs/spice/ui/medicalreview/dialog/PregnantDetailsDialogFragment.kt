@@ -51,6 +51,12 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
+        window?.attributes?.apply {
+            width = WindowManager.LayoutParams.MATCH_PARENT
+            height = WindowManager.LayoutParams.MATCH_PARENT
+            gravity = Gravity.CENTER
+        }
+        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         return binding.root
     }
 
