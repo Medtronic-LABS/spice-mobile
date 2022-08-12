@@ -205,7 +205,7 @@
     <string name="navigation_drawer_close">Close navigation drawer</string>
     <string name="terms_conditions">Terms &amp; Conditions</string>
     <string name="logout">Logout</string>
-    <string name="app_version">Application Version \u0020</string>
+    <string name="app_version">Version</string>
 
     <!--  pregnant details dialog related  -->
     <string name="pregnancy_details">Pregnancy Details</string>
