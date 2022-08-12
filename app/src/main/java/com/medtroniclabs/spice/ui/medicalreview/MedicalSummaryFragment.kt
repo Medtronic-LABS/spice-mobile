@@ -151,7 +151,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             if (patient.is_confirm_diagnosis) {
                 binding.summaryDetails.tvDiagnosisDescription.text =
                     getListAsText(patient.confirm_diagnosis)
-                binding.summaryDetails.btnConfirmDiagnosis.visibility = View.GONE
+                binding.summaryDetails.btnConfirmDiagnosis.visibility = View.INVISIBLE
             } else {
                 binding.summaryDetails.btnConfirmDiagnosis.visibility = View.VISIBLE
                 binding.summaryDetails.tvDiagnosisDescription.text =
@@ -227,7 +227,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         } else {
             binding.summaryDetails.tvMedicationPrescribed.visibility = View.GONE
             binding.summaryDetails.rvPrescription.visibility = View.VISIBLE
-            binding.summaryDetails.btnMedicationPrescribed.visibility = View.GONE
+            binding.summaryDetails.btnMedicationPrescribed.visibility = View.INVISIBLE
             binding.summaryDetails.rvPrescription.adapter = BulletPointPrescriptionAdapter(prescriptions)
         }
     }
