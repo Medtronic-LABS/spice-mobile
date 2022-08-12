@@ -164,11 +164,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
         viewModel.lifestyleList.observe(this) { list ->
             list?.let {
-                val nutrition = list.find { it.name == DefinedParams.Nutrition }
-                tagListCustomView.addChipItemList(
-                    list,
-                    if (nutrition?.name != null) arrayListOf(nutrition.name!!) else null
-                )
+                tagListCustomView.addChipItemList(list)
             }
         }
 
