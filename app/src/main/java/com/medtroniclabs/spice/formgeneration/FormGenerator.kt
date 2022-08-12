@@ -79,7 +79,6 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import java.util.*
-import kotlin.collections.HashMap
 import kotlin.math.roundToInt
 
 
@@ -781,23 +780,47 @@ class FormGenerator(
                             }
                         }
                         VIEW_TYPE_FORM_AGE -> {
-                            if (resultHashMap.containsKey(DefinedParams.Age)) {
-                                val age = resultHashMap[DefinedParams.Age] as Double?
-                                if (age != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
-                                    hideValidationField(serverViewModel)
+                            if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type) {
+                                if (resultHashMap.containsKey(DefinedParams.Age) && resultHashMap.containsKey(
+                                        DefinedParams.DateOfBirth
+                                    )
+                                ) {
+                                    val age = resultHashMap[DefinedParams.Age] as Double?
+                                    if (age != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
+                                        hideValidationField(serverViewModel)
+                                    } else {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel, getString(
+                                                R.string.general_min_max_validation,
+                                                DefinedParams.MinimumAge.toString(),
+                                                DefinedParams.MaximumAge.toString()
+                                            )
+                                        )
+                                    }
                                 } else {
                                     isValid = false
-                                    requestFocusView(
-                                        serverViewModel, getString(
-                                            R.string.general_min_max_validation,
-                                            DefinedParams.MinimumAge.toString(),
-                                            DefinedParams.MaximumAge.toString()
-                                        )
-                                    )
+                                    requestFocusView(serverViewModel)
                                 }
                             } else {
-                                isValid = false
-                                requestFocusView(serverViewModel)
+                                if (resultHashMap.containsKey(DefinedParams.Age)) {
+                                    val age = resultHashMap[DefinedParams.Age] as Double?
+                                    if (age != null && age >= DefinedParams.MinimumAge && age <= DefinedParams.MaximumAge) {
+                                        hideValidationField(serverViewModel)
+                                    } else {
+                                        isValid = false
+                                        requestFocusView(
+                                            serverViewModel, getString(
+                                                R.string.general_min_max_validation,
+                                                DefinedParams.MinimumAge.toString(),
+                                                DefinedParams.MaximumAge.toString()
+                                            )
+                                        )
+                                    }
+                                } else {
+                                    isValid = false
+                                    requestFocusView(serverViewModel)
+                                }
                             }
                         }
                         VIEW_TYPE_HEIGHT -> {
@@ -1289,6 +1312,8 @@ class FormGenerator(
 
             if (isMandatory) {
                 binding.tvAge.markMandatory()
+                if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type)
+                    binding.tvDateOfBirth.markMandatory()
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
@@ -2495,6 +2520,10 @@ class FormGenerator(
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
+                }
+                val dateOfBirth = it[DefinedParams.DateOfBirth]
+                if (dateOfBirth is String) {
+                    resultHashMap[DefinedParams.DateOfBirth] = dateOfBirth
                 }
             }
             if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
