@@ -151,7 +151,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
             DefinedParams.glucose_log -> { // Add new Glucose log
                 if (map.isNullOrEmpty()) {
                     showErrorDialogue(getString(R.string.default_user_input_error), false, {})
-                } else {
+                } else if(map.containsKey(DefinedParams.BloodGlucoseID) || map.containsKey(DefinedParams.Hemoglobin)) {
                     map[DefinedParams.patient_track_id] = patientDetails._id
                     CommonUtils.processHeightMap(map, unitGenericType)
                     CommonUtils.processLastMealTime(map)
@@ -164,6 +164,8 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                             showErrorDialogue(getString(R.string.no_internet_error), false, {})
                         }
                     }
+                } else {
+                    showErrorDialogue(getString(R.string.need_glucose_entry), false, {})
                 }
             }
         }

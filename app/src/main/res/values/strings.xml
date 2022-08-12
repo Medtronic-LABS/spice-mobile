@@ -589,4 +589,5 @@
     <string name="pull_down_refresh_message">Oops! Some data is missing, please refresh and continue.</string>
     <string name="view_history">View History</string>
     <string name="hide_history">Hide History</string>
+    <string name="need_glucose_entry">Please enter the valid value to add a new reading.</string>
 </resources>
