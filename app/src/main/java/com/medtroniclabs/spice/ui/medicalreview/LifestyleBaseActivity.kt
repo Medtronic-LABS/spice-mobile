@@ -267,9 +267,12 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
     private fun referLifestylePrograms() {
 
-        viewModel.newReferralData.value?.let {
-            it.clinician_note = binding.etClinicalNotes.text.toString()
-            viewModel.createPatientLifestyle(it)
+        viewModel.newReferralData.value?.let { lifeStyleRequest ->
+            val notes = binding.etClinicalNotes.text
+            if ((!notes.isNullOrEmpty()) && notes.trim().isNotEmpty()){
+                lifeStyleRequest.clinician_note= notes.toString().trim()
+            }
+            viewModel.createPatientLifestyle(lifeStyleRequest)
         }
     }
 
