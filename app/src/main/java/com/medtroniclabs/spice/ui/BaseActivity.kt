@@ -303,7 +303,9 @@ open class BaseActivity : AppCompatActivity() {
     ) {
         val generalErrorDialog =
             GeneralErrorDialog.newInstance(message, callback, this, isNegativeButtonNeed)
-        generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
+        val errorFragment = supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG)
+        if (errorFragment == null)
+            generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
 
     fun showAlertDialog(
