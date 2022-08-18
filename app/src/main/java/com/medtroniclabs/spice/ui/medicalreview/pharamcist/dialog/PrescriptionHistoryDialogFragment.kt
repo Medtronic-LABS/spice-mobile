@@ -54,6 +54,9 @@ class PrescriptionHistoryDialogFragment (private val prescriptionLists: ArrayLis
             binding.rvMedicationHistory.adapter = prescriptionHistoryAdapter
             binding.tvNoRecord.visibility = View.GONE
             binding.rvMedicationHistory.visibility = View.VISIBLE
+        }else{
+            binding.tvNoRecord.visibility = View.VISIBLE
+            binding.rvMedicationHistory.visibility = View.GONE
         }
     }
 

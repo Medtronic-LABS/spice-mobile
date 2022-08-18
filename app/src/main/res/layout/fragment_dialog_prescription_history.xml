@@ -190,7 +190,7 @@
                     android:fontFamily="@font/inter_regular"
                     android:gravity="center"
                     android:paddingVertical="@dimen/_35sdp"
-                    android:text="@string/no_medication_history"
+                    android:text="@string/no_data_dound"
                     android:textColor="@color/primary_medium_blue"
                     android:textSize="@dimen/_16ssp"
                     android:textStyle="bold"
