@@ -8,7 +8,10 @@ import androidx.fragment.app.activityViewModels
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.appextensions.*
+import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.appextensions.setError
+import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.custom.SecuredPreference

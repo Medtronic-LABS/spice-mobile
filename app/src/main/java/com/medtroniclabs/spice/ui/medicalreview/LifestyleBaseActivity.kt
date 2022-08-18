@@ -7,6 +7,7 @@ import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
@@ -255,6 +256,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.bottomSheet.btnNext.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_lifestyle_submit)
                 referLifestylePrograms()
             }
             binding.bottomSheet.btnBack.id -> {

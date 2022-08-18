@@ -7,13 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.PopupWindow
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
@@ -21,11 +21,12 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentMedicalReviewHistoryBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.adapter.BulletPointsAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewPatientHistoryViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelectionListener {
+class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateSelectionListener {
     private lateinit var binding: FragmentMedicalReviewHistoryBinding
     private val patientViewModel: PatientDetailViewModel by activityViewModels()
     val viewModel: MedicalReviewPatientHistoryViewModel by activityViewModels()
@@ -362,9 +363,11 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
                 listPopupWindow?.showAsDropDown(binding.ivChoose)
             }
             binding.ivNext -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_medical_history_right)
                 getNextItemToCurrent()
             }
             binding.ivPrevious -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_medical_history_left)
                 getPreviousItemToCurrent()
             }
             binding.ivRefresh -> {
@@ -420,6 +423,7 @@ class MedicalReviewHistoryFragment : Fragment(), View.OnClickListener, DateSelec
     }
 
     override fun onDateSelected(_id: String) {
+        logFirebaseEvent(FirebaseEventConstants.mr_medical_history_date_picker)
         SecuredPreference.getSelectedSiteEntity()?.let { site ->
             patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
                 viewModel.SelectedPatientMedicalReviewId = _id

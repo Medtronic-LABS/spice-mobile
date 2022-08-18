@@ -61,6 +61,10 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
 
         viewModel.validateSession()
+
+        SecuredPreference.getUserId().let {
+            firebaseAnalytics.setUserId(it)
+        }
     }
 
     private fun initializeDrawerView() {

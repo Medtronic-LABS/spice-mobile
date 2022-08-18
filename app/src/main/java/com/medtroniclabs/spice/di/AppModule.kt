@@ -3,6 +3,8 @@ package com.medtroniclabs.spice.di
 import android.content.Context
 import android.content.Intent
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.common.IntentConstants.ACTION_SESSION_EXPIRED
 import com.medtroniclabs.spice.common.IntentConstants.NCD_SESSION
@@ -14,7 +16,6 @@ import com.medtroniclabs.spice.db.dao.RiskFactorDAO
 import com.medtroniclabs.spice.db.dao.ScreeningDAO
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.local.RoomHelperImpl
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.ApiHelperImpl
 import com.medtroniclabs.spice.network.ApiService
@@ -149,5 +150,8 @@ object AppModule {
     fun provideRoomHelper(roomHelper: RoomHelperImpl): RoomHelper {
         return roomHelper
     }
+
+    @Provides
+    fun provideFirebaseAnalytics() = Firebase.analytics
 
 }

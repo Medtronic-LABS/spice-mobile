@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
@@ -313,12 +314,16 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.assessmentCard.tvBPViewDetail.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_bp_view)
                 BPDialog.newInstance().show(childFragmentManager, BPDialog.TAG)
             }
             binding.assessmentCard.tvBGViewDetail.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_bg_view)
                 BloodGlucoseDialog.newInstance().show(childFragmentManager, BloodGlucoseDialog.TAG)
             }
             binding.assessmentCard.tvDiagnosisConfirm.id -> {
+                if(binding.assessmentCard.tvDiagnosisConfirm.text.toString() == getString(R.string.edit_diagnosis))
+                    logFirebaseEvent(FirebaseEventConstants.mr_edit_diagnosis)
                 ConfirmDiagnosisDialog.newInstance(false)
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }

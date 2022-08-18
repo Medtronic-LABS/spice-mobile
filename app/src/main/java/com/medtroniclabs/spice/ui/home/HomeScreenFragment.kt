@@ -11,6 +11,7 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.FragmentHomeScreenBinding
 import com.medtroniclabs.spice.db.tables.MenuEntity
@@ -122,6 +123,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.MedicalReviewUniqueID -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_menu)
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.MedicalReview)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)

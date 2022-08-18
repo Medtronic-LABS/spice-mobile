@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -54,6 +55,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun backNavigation(isBack: Boolean) {
+        logFirebaseEvent(if (isBack) FirebaseEventConstants.mr_back_button else FirebaseEventConstants.mr_home_button)
         showOnBackPressedAlert(isBack)
     }
 
@@ -227,6 +229,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     showErrorDialogue(UIConstants.noInternetMessage, false, {})
             }
             binding.ivLifestyle.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_lifestyle)
                 startActivity(
                     Intent(
                         this,

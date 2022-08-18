@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
@@ -115,6 +116,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
         val map = HashMap<String, Any>(resultHashMap)
         when (formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
+                logFirebaseEvent(FirebaseEventConstants.mr_bp_submit)
                 map[DefinedParams.patient_track_id] = patientDetails._id
                 CommonUtils.processHeightMap(map, unitGenericType)
                 CommonUtils.calculateBMI(map, unitGenericType)
@@ -149,7 +151,9 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     }
                 }
             }
-            DefinedParams.glucose_log -> { // Add new Glucose log
+            DefinedParams.glucose_log -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_bg_submit)
+                // Add new Glucose log
                 if (map.isNullOrEmpty()) {
                     showErrorDialogue(getString(R.string.default_user_input_error), false, {})
                 } else if(map.containsKey(DefinedParams.BloodGlucoseID) || map.containsKey(DefinedParams.Hemoglobin)) {

@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
@@ -33,7 +34,10 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityContinuousMedicalReviewBaseBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, isHomeVisible = true, callbackHome = {
+        setMainContentView(binding.root, true, isHomeVisible = true, callback = {
+            logFirebaseEvent(FirebaseEventConstants.mr_back_button)
+            onBackPressed()
+        }, callbackHome = {
             onHomeClicked()
         })
         initializeView()
@@ -41,6 +45,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     }
 
     private fun onHomeClicked() {
+        logFirebaseEvent(FirebaseEventConstants.mr_home_button)
         startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 
@@ -168,6 +173,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             }
 
             binding.ivLifestyle.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_lifestyle)
                 startActivity(
                     Intent(
                         this,

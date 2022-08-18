@@ -24,8 +24,10 @@ import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.firebase.analytics.FirebaseAnalytics
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.CommentsAlertDialog
@@ -63,6 +65,9 @@ import kotlin.system.exitProcess
 open class BaseActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityBaseBinding
+
+    @Inject
+    lateinit var firebaseAnalytics: FirebaseAnalytics
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -601,5 +606,14 @@ open class BaseActivity : AppCompatActivity() {
 
     private fun redirectToHome() {
         startAsNewActivity(Intent(this, LandingActivity::class.java))
+    }
+
+    fun logFirebaseEvent(eventName: FirebaseEventConstants, bundle: Bundle? = null) {
+        val eventBundle = bundle ?: Bundle()
+        eventBundle.putString(
+            FirebaseEventConstants.user_role.name,
+            SecuredPreference.getSelectedSiteEntity()?.role
+        )
+        firebaseAnalytics.logEvent(eventName.name, eventBundle)
     }
 }

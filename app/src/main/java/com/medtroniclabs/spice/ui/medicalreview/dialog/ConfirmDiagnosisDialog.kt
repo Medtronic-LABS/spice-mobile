@@ -136,10 +136,8 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
         medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { list ->
             val diagnosisList = list.map { it.diagnosis }
             var selectedDiagnosis: ArrayList<String>? = null
-            patientDetails?.let {
-                it.confirm_diagnosis?.let {
+            patientDetails?.confirm_diagnosis?.let {
                     selectedDiagnosis = it
-                }
             }
             tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis)
             enableConfirm()

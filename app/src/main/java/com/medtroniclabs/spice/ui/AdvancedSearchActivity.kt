@@ -14,6 +14,7 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.recyclerview.widget.GridLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
@@ -318,6 +319,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnSearch -> {
                 hideKeyboard(v)
+                logFirebaseEvent(FirebaseEventConstants.mr_search)
                 if (connectivityManager.isNetworkAvailable()) {
                     if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                         binding.btnCancel.performClick()
@@ -331,6 +333,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnAdvancedSearch -> {
                 hideKeyboard(v)
+                logFirebaseEvent(FirebaseEventConstants.mr_advanced_search)
                 if (connectivityManager.isNetworkAvailable()) {
                     saveInputs()
                     searchPatient()
