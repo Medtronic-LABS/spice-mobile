@@ -335,11 +335,13 @@ object SecuredPreference {
     fun clear(): SharedPreferences.Editor {
         val username = getString(EnvironmentKey.USERNAME.name)
         val password = getString(EnvironmentKey.PASSWORD.name)
+        val unitMeasurement = getString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name)
         val loginResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
         val editor = preferences.edit().clear()
         editor.apply()
         putString(EnvironmentKey.USERNAME.name, username)
         putString(EnvironmentKey.PASSWORD.name, password)
+        putString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name, unitMeasurement)
         putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
         return editor
     }
