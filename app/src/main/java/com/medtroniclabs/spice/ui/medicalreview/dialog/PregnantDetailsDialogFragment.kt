@@ -62,11 +62,21 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.tvTitleDiagnosis.markMandatory()
-        binding.tvPatientOnTreatmentTitle.markMandatory()
+        initViews()
         attachListeners()
         setListeners()
         apiCalls()
+    }
+
+    private fun initViews() {
+        binding.apply {
+            tvTitleDiagnosis.markMandatory()
+            tvPatientOnTreatmentTitle.markMandatory()
+            tvTemperatureTitle.text =
+                if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type) getString(
+                    R.string.temperature_in_fahrenheit
+                ) else getString(R.string.temperature_in_celsius)
+        }
     }
 
     private fun apiCalls() {
@@ -161,7 +171,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                 ResourceState.ERROR -> {
                     hideLoading()
                     (activity as BaseActivity).showErrorDialogue(
-                        getString(R.string.error),
+                        if (resourceState.message.isNullOrBlank()) getString(R.string.error) else resourceState.message,
                         false,
                         {})
                 }
@@ -404,6 +414,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             binding.etTemperature.text?.let {
                 if (it.isNotEmpty()) {
                     resultHashMap[DefinedParams.Temperature] = it.toString()
+                    resultHashMap[DefinedParams.Unit_Measurement] = SecuredPreference.getUnitMeasurementType()
                 }
             }
             binding.etNoOfFetuses.text?.let {

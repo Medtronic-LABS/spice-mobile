@@ -72,15 +72,6 @@ android {
             }
             signingConfig signingConfigs.development
         }
-        uat {
-            dimension "version"
-            applicationIdSuffix ".uat"
-            ext {
-                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
-                salt = [debug: "", release: ""]
-                safetyNet = [debug: "", release: ""]
-            }
-        }
         training {
             dimension "version"
             applicationIdSuffix ".training"

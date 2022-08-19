@@ -216,7 +216,8 @@
     <string name="hide_discontinued_medication">Hide Discontinued Medication</string>
     <string name="gravida">Gravida</string>
     <string name="parity">Parity</string>
-    <string name="temperature_in_celsius">Temperature (in Celsius)</string>
+    <string name="temperature_in_celsius">Temperature (in °C)</string>
+    <string name="temperature_in_fahrenheit">Temperature (in °F)</string>
     <string name="date_of_last_mestrual_period">Date of Last Menstrual Period</string>
     <string name="estimated_delivery_date">Estimated Delivery Date</string>
     <string name="number_of_fetuses_in_pregnancy">Number of Fetuses in Pregnancy</string>

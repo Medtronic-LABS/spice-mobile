@@ -14,5 +14,6 @@ data class PregnancyCreateRequest(
     var diagnosis: ArrayList<String>? = null,
     var is_on_treatment: Boolean? = null,
     var diagnosis_time: String? = null,
-    var gestational_age: Int? = null
+    var gestational_age: Int? = null,
+    var unit_measurement: String? = null,
 )
