@@ -249,28 +249,21 @@ open class BaseActivity : AppCompatActivity() {
      */
     fun showAlertWith(
         message: String,
-        isPositiveButtonNeed: Boolean = false,
         positiveButtonName: String = getString(R.string.ok),
         isNegativeButtonNeed: Boolean = false,
         negativeButtonName: String = getString(R.string.cancel),
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(null)
-        builder.setMessage(message)
-        if (isPositiveButtonNeed) {
-            builder.setPositiveButton(positiveButtonName) { dialog, _ ->
-                dialog.dismiss()
-                callback(true)
-            }
-        }
-        if (isNegativeButtonNeed) {
-            builder.setNegativeButton(negativeButtonName) { dialog, _ ->
-                dialog.dismiss()
-                callback(false)
-            }
-        }
-        builder.show()
+        val generalErrorDialog = GeneralErrorDialog.newInstance(
+            getString(R.string.alert),
+            message,
+            callback,
+            this,
+            isNegativeButtonNeed,
+            okayButton = positiveButtonName,
+            cancelButton = negativeButtonName
+        )
+        generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
 
     fun showAlertDialogWithComments(
@@ -302,29 +295,10 @@ open class BaseActivity : AppCompatActivity() {
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
         val generalErrorDialog =
-            GeneralErrorDialog.newInstance(message, callback, this, isNegativeButtonNeed)
+            GeneralErrorDialog.newInstance(getString(R.string.error), message, callback, this, isNegativeButtonNeed)
         val errorFragment = supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG)
         if (errorFragment == null)
             generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
-    }
-
-    fun showAlertDialog(
-        message: String,
-        isNegativeButtonNeed: Boolean = false,
-        positiveMessage: String,
-        negativeMessage: String = getString(R.string.cancel),
-        callback: ((isPositiveResult: Boolean) -> Unit)
-    ) {
-        val generalErrorDialog =
-            GeneralErrorDialog.newInstance(
-                message,
-                callback,
-                this,
-                isNegativeButtonNeed,
-                okayButton = positiveMessage,
-                cancelButton = negativeMessage
-            )
-        generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
 
     override fun onStart() {

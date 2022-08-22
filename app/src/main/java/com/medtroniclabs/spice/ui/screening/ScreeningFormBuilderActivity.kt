@@ -415,7 +415,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onJsonMismatchError() {
-        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(R.string.ok)) {
+        showAlertWith(message = getString(R.string.check_form_attribute), isNegativeButtonNeed = false, positiveButtonName = getString(R.string.ok)) {
 
         }
     }

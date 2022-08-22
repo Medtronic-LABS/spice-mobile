@@ -73,7 +73,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                 if (viewModel.continuousMedicalRequest.clinical_note != null) {
                     binding.tvClinicalNoteErrorMessage.visibility = View.GONE
                     if(viewModel.continuousMedicalRequest.patient_track_id.isNullOrBlank()) {
-                        (context as BaseActivity).showAlertDialog(getString(R.string.pull_down_refresh_message), false, getString(R.string.refresh)) {
+                        (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message),  getString(R.string.refresh),false) {
                             if (activity is MedicalReviewBaseActivity) {
                                 (activity as MedicalReviewBaseActivity).swipeRefresh(true)
                             }

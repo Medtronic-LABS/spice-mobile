@@ -129,7 +129,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (statusCode == 1) {
                 if (validateValues()) {
                     if(viewModel.initialEncounterRequest.patient_track_id.isNullOrBlank()) {
-                        (context as BaseActivity).showAlertDialog(getString(R.string.pull_down_refresh_message), false, getString(R.string.refresh)) {
+                        (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message), getString(R.string.refresh), false) {
                             if (activity is MedicalReviewBaseActivity) {
                                 (activity as MedicalReviewBaseActivity).swipeRefresh(true)
                             }

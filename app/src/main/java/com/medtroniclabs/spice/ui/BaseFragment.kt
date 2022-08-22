@@ -49,7 +49,6 @@ open class BaseFragment : Fragment() {
     ) {
         (requireActivity() as BaseActivity).showAlertWith(
             message,
-            isPositiveButtonNeed,
             positiveButtonName,
             isNegativeButtonNeed,
             negativeButtonName,

@@ -2,10 +2,7 @@ package com.medtroniclabs.spice.custom
 
 import android.content.Context
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
+import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -24,12 +21,14 @@ class GeneralErrorDialog() : DialogFragment() {
 
         const val TAG = "GeneralErrorDialog"
 
+        private const val KEY_TITLE = "KEY_TITLE"
         private const val KEY_MESSAGE = "KEY_MESSAGE"
         private const val KEY_OKAY_BUTTON = "KEY_OKAY_BUTTON"
         private const val KEY_CANCEL_BUTTON = "KEY_CANCEL_BUTTON"
         private const val IS_NEGATIVE_BUTTON_NEEDED = "IS_NEGATIVE_BUTTON_NEEDED"
 
         fun newInstance(
+            title: String,
             message: String,
             callback: ((isPositiveResult: Boolean) -> Unit),
             context: Context,
@@ -39,6 +38,7 @@ class GeneralErrorDialog() : DialogFragment() {
         ): GeneralErrorDialog {
 
             val args = Bundle()
+            args.putString(KEY_TITLE, title)
             args.putString(KEY_MESSAGE, message)
             args.putString(KEY_OKAY_BUTTON, okayButton)
             args.putString(KEY_CANCEL_BUTTON, cancelButton)
@@ -57,6 +57,9 @@ class GeneralErrorDialog() : DialogFragment() {
         savedInstanceState: Bundle?
     ): View {
         binding = DialogGeneralBinding.inflate(inflater, container, false)
+
+        val window: Window? = dialog?.window
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
     }
 
@@ -75,10 +78,12 @@ class GeneralErrorDialog() : DialogFragment() {
     }
 
     private fun setupView() {
+        binding.labelHeader.titleView.text = requireArguments().getString(KEY_TITLE)
         binding.tvErrorMessage.text = requireArguments().getString(KEY_MESSAGE)
         binding.btnOkay.text = requireArguments().getString(KEY_OKAY_BUTTON)
         binding.btnCancel.text = requireArguments().getString(KEY_CANCEL_BUTTON)
-        if (isNegativeButtonNeed) {
+        binding.labelHeader.ivClose.visibility = View.GONE
+        if (isNegativeButtonNeed){
             binding.btnCancel.visibility = View.VISIBLE
         } else {
             binding.btnCancel.visibility = View.GONE
@@ -99,7 +104,7 @@ class GeneralErrorDialog() : DialogFragment() {
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
     }

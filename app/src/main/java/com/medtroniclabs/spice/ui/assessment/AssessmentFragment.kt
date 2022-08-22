@@ -490,7 +490,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     override fun onJsonMismatchError() {
-        showAlertWith(message = getString(R.string.check_form_attribute), isPositiveButtonNeed = true, positiveButtonName = getString(R.string.ok)) {
+        showAlertWith(message = getString(R.string.check_form_attribute), isNegativeButtonNeed = false, positiveButtonName = getString(R.string.ok)) {
 
         }
     }
@@ -580,10 +580,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     hideLoading()
                     val error = resourceData?.message ?: getString(R.string.error)
                     error.let { errMessage ->
-                        (activity as BaseActivity).showAlertDialog(
+                        (activity as BaseActivity).showAlertWith(
                             errMessage,
+                            getString(R.string.retry),
                             true,
-                            getString(R.string.retry)
                         ) { callBack ->
                             if (callBack)
                                 fetchPatientDetails()
