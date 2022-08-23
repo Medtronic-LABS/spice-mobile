@@ -23,17 +23,33 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class MentalHealthAssessmentDialog(
-    private val assessmentType: String,
-    private val isViewOnly: Boolean = false
-) : DialogFragment(),
+class MentalHealthAssessmentDialog : DialogFragment(),
     View.OnClickListener, FormEventListener {
+
+    companion object {
+        const val TAG = "MentalHealthAssessmentDialog"
+        const val ASSESSMENT_TYPE = "ASSESSMENT_TYPE"
+        const val IS_VIEW_ONLY = "IS_VIEW_ONLY"
+        fun newInstance(assessmentType: String, isViewOnly: Boolean = false) : MentalHealthAssessmentDialog{
+            val fragment = MentalHealthAssessmentDialog()
+            fragment.arguments = Bundle().apply {
+                putString(ASSESSMENT_TYPE, assessmentType)
+                putBoolean(IS_VIEW_ONLY, isViewOnly)
+            }
+            return fragment
+        }
+    }
+
 
     private lateinit var mentalHealthAssessmentBinding: FragmentDialogMentalHealthAssessmentBinding
 
     private val viewModel: PatientDetailViewModel by activityViewModels()
 
     private lateinit var formGenerator: FormGenerator
+
+    private lateinit var assessmentType: String
+    private var isViewOnly: Boolean = false
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,10 +71,20 @@ class MentalHealthAssessmentDialog(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        readArguments()
         initializeView()
         initializeFormGenerator()
         setObserver()
+    }
+
+    private fun readArguments() {
+        arguments?.let { args ->
+            if(args.containsKey(ASSESSMENT_TYPE))
+                assessmentType = args.getString(ASSESSMENT_TYPE, "")
+
+            if(args.containsKey(IS_VIEW_ONLY))
+                isViewOnly = args.getBoolean(IS_VIEW_ONLY, false)
+        }
     }
 
     private fun initializeView() {
@@ -306,9 +332,5 @@ class MentalHealthAssessmentDialog(
 
     override fun onJsonMismatchError() {
 
-    }
-
-    companion object {
-        const val TAG = "MentalHealthAssessmentDialog"
     }
 }

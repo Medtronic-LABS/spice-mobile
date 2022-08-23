@@ -25,7 +25,7 @@ import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
-class PatientInfoFragment : BaseFragment(), View.OnClickListener {
+class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmitListener {
 
     private lateinit var binding: FragmentPatientInfoBinding
     private val viewModel: PatientDetailViewModel by activityViewModels()
@@ -337,7 +337,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                             type = DefinedParams.PHQ9
                         }
 
-                        MentalHealthAssessmentDialog(assessmentType = type).show(
+                        MentalHealthAssessmentDialog.newInstance(assessmentType = type).show(
                             childFragmentManager,
                             MentalHealthAssessmentDialog.TAG
                         )
@@ -345,25 +345,17 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
                 }
             }
             binding.assessmentCard.tvgad7Assessment.id -> {
-                MentalHealthAssessmentDialog(assessmentType = DefinedParams.GAD7).show(
+                MentalHealthAssessmentDialog.newInstance(assessmentType = DefinedParams.GAD7).show(
                     childFragmentManager,
                     MentalHealthAssessmentDialog.TAG
                 )
             }
             binding.btnEditPregnancy.id -> {
                 viewModel.allowDismiss = false
-                PregnantDetailsDialogFragment(pregnancyListener).show(
+                PregnantDetailsDialogFragment.newInstance().show(
                     childFragmentManager,
                     PregnantDetailsDialogFragment.TAG
                 )
-            }
-        }
-    }
-
-    private val pregnancyListener = object : PregnancySubmitListener {
-        override fun onSubmit(gestationalAge: String?) {
-            gestationalAge?.let { age ->
-                renderPregnancyDetails(age = age)
             }
         }
     }
@@ -378,5 +370,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
 
     fun changeMHCardVisibility(value: Boolean) {
         binding.assessmentCard.cardMH.visibility = if (value) View.VISIBLE else View.GONE
+    }
+
+    override fun onSubmit(gestationalAge: String?) {
+        gestationalAge?.let { age ->
+            renderPregnancyDetails(age = age)
+        }
     }
 }

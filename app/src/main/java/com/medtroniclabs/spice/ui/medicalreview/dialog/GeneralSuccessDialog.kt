@@ -11,9 +11,14 @@ import com.medtroniclabs.spice.databinding.DialogueReviewMedicationSuccessBindin
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 
-class GeneralSuccessDialog(private val callback: (isPositiveResult: Boolean) -> Unit) :
+class GeneralSuccessDialog() :
     DialogFragment(), View.OnClickListener {
 
+    private var callback: ((isPositiveResult: Boolean) -> Unit)? = null
+
+    constructor(callback: (isPositiveResult: Boolean) -> Unit) : this() {
+        this.callback = callback
+    }
     companion object {
         const val TAG = "PrescriptionSuccessDialogue"
 
@@ -90,7 +95,7 @@ class GeneralSuccessDialog(private val callback: (isPositiveResult: Boolean) -> 
             R.id.ivClose,
             R.id.btnDone -> {
                 dismiss()
-                callback.invoke(true)
+                callback?.invoke(true)
                 if (requireArguments().getBoolean(NAV_HOME_PAGE) && requireActivity() is BaseActivity) {
                     (requireActivity() as BaseActivity).startAsNewActivity(
                         Intent(

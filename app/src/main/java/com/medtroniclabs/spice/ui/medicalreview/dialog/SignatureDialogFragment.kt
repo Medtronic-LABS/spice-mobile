@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
+import android.content.Context
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -8,17 +9,28 @@ import com.medtroniclabs.spice.custom.signature.view.SignatureView
 import com.medtroniclabs.spice.databinding.FragmentDialogSignatureBinding
 import com.medtroniclabs.spice.ui.medicalreview.SignatureListener
 
-class SignatureDialogFragment(private val signatureListener: SignatureListener) : DialogFragment(),
+class SignatureDialogFragment : DialogFragment(),
     View.OnClickListener {
 
+    private var signatureListener: SignatureListener? = null
     private lateinit var binding: FragmentDialogSignatureBinding
 
     private var isSigned:Boolean = false
 
     companion object {
         const val TAG = "SignatureDialogFragment"
-        fun newInstance(signatureListener: SignatureListener): SignatureDialogFragment {
-            return SignatureDialogFragment(signatureListener)
+        fun newInstance(): SignatureDialogFragment {
+            return SignatureDialogFragment()
+        }
+    }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        try {
+            if (context is SignatureListener)
+                signatureListener = context
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -66,7 +78,7 @@ class SignatureDialogFragment(private val signatureListener: SignatureListener) 
             binding.clTitleCard.ivClose.id -> dismiss()
             binding.btnConfirm.id -> {
                 if (isSigned()) {
-                    signatureListener.applySignature(binding.signatureView.getSignatureBitmap())
+                    signatureListener?.applySignature(binding.signatureView.getSignatureBitmap())
                     dismiss()
                 }
             }

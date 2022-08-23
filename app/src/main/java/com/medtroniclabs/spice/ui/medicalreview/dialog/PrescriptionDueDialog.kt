@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,12 +11,23 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogPrescriptionDueBinding
 
-class PrescriptionDueDialog(val listener: PrescriptionDueListener): DialogFragment(), View.OnClickListener {
-
+class PrescriptionDueDialog : DialogFragment(), View.OnClickListener {
+    private var listener: PrescriptionDueListener? = null
     companion object {
         const val TAG = "PrescriptionDueDialog"
-        fun newInstance(listener: PrescriptionDueListener): PrescriptionDueDialog {
-            return PrescriptionDueDialog(listener)
+        fun newInstance(): PrescriptionDueDialog {
+            val fragment =  PrescriptionDueDialog()
+            return fragment
+        }
+    }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        try {
+            if (context is PrescriptionDueListener)
+                listener = context
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -35,8 +47,13 @@ class PrescriptionDueDialog(val listener: PrescriptionDueListener): DialogFragme
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
+        readArguments()
         binding.btnYes.safeClickListener(this)
         binding.btnNo.safeClickListener(this)
+    }
+
+    private fun readArguments() {
+        arguments ?.let { }
     }
 
     /**
@@ -50,7 +67,7 @@ class PrescriptionDueDialog(val listener: PrescriptionDueListener): DialogFragme
             }
             R.id.btnYes -> {
                 dismiss()
-                listener.submitMedicalReview()
+                listener?.submitMedicalReview()
             }
         }
     }

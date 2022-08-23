@@ -19,8 +19,9 @@ import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
-class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.OnClickListener {
+class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
 
+    private var isSummary: Boolean = false
     private lateinit var binding: FragmentConfirmDiagnosisBinding
     private lateinit var tagListCustomView: TagListCustomView
     private var patientDetails: PatientDetailsModel? = null
@@ -29,8 +30,13 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
 
     companion object {
         const val TAG = "ConfirmDiagnosis"
+        const val IS_SUMMARY = "IS_SUMMARY"
         fun newInstance(isSummary: Boolean): ConfirmDiagnosisDialog {
-            return ConfirmDiagnosisDialog(isSummary)
+            val fragment = ConfirmDiagnosisDialog()
+            fragment.arguments = Bundle().apply {
+                putBoolean(IS_SUMMARY, isSummary)
+            }
+            return fragment
         }
     }
 
@@ -60,6 +66,7 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         viewModel.patientDetailsResponse.value?.data?.let { details ->
             val list = arrayListOf((getString(R.string.pregnancy_diabetes_text)).uppercase())
             if (!SecuredPreference.isPHQ4Enabled()) {
@@ -74,6 +81,12 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
         setListeners()
         initializeTagView()
         attachObserver()
+    }
+
+    private fun readArguments() {
+        arguments?.let {
+            isSummary = it.getBoolean(IS_SUMMARY, false)
+        }
     }
 
     override fun onStart() {

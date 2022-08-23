@@ -10,17 +10,23 @@ import com.medtroniclabs.spice.data.model.PatientPrescription
 import com.medtroniclabs.spice.databinding.FragmentDialogMedicalHistoryBinding
 import com.medtroniclabs.spice.ui.medicalreview.MedicationHistoryAdapter
 
-class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<PatientPrescription>) :
+class MedicationHistoryDialogFragment() :
     DialogFragment(),
     View.OnClickListener {
 
     private lateinit var binding: FragmentDialogMedicalHistoryBinding
     private lateinit var medicationHistoryAdapter: MedicationHistoryAdapter
+    private lateinit var prescriptionLists: ArrayList<PatientPrescription>
 
     companion object {
         const val TAG = "SignatureDialogFragment"
+        const val KEY_LIST = "KEY_LIST"
         fun newInstance(prescriptionLists: ArrayList<PatientPrescription>): MedicationHistoryDialogFragment {
-            return MedicationHistoryDialogFragment(prescriptionLists)
+            val fragment = MedicationHistoryDialogFragment()
+            fragment.arguments = Bundle().apply {
+                putParcelableArrayList(KEY_LIST, prescriptionLists)
+            }
+            return fragment
         }
     }
 
@@ -37,8 +43,16 @@ class MedicationHistoryDialogFragment(private val prescriptionLists: ArrayList<P
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         initializeView()
         setListeners()
+    }
+
+    private fun readArguments() {
+        arguments?.let { args ->
+            if (args.containsKey(KEY_LIST))
+                prescriptionLists = args.getParcelableArrayList(KEY_LIST) ?: ArrayList()
+        }
     }
 
     override fun onStart() {

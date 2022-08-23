@@ -18,8 +18,24 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragment(), View.OnClickListener {
+class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
 
+    companion object {
+        const val TAG = "LabTestConfirmationDialog"
+        const val KEY_MODEL = "KEY_MODEL"
+
+        @JvmStatic
+        fun newInstance(model: LabTestModel): LabTestConfirmationDialog {
+            val fragment = LabTestConfirmationDialog()
+            fragment.arguments = Bundle().apply {
+                putSerializable(KEY_MODEL, model)
+            }
+            return fragment
+        }
+    }
+
+
+    private lateinit var model: LabTestModel
     private lateinit var binding: FragmentLabTestConfirmationDialogBinding
     private val viewModel: LabTestViewModel by activityViewModels()
 
@@ -28,7 +44,6 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let { }
     }
 
     override fun onCreateView(
@@ -52,8 +67,16 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         initializeViews()
         setListeners()
+    }
+
+    private fun readArguments() {
+        arguments?.let { args ->
+            if(args.containsKey(KEY_MODEL))
+                model = args.getSerializable(KEY_MODEL) as LabTestModel
+        }
     }
 
     private fun setListeners() {
@@ -66,14 +89,6 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
 
     }
 
-    companion object {
-        const val TAG = "LabTestConfirmationDialog"
-
-        @JvmStatic
-        fun newInstance() {
-
-        }
-    }
 
     override fun onClick(mView: View?) {
 

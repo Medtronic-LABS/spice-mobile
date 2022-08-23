@@ -1,7 +1,10 @@
 package com.medtroniclabs.spice.data.model
 
+import android.os.Parcelable
+import kotlinx.android.parcel.Parcelize
 import java.util.*
 
+@Parcelize
 data class PrescriptionModel(
     var _id: String? = null,
     var is_deleted: Boolean? = null,
@@ -24,7 +27,7 @@ data class PrescriptionModel(
     var instruction_note: String? = null,
     var discontinued_on: String? = null,
     var dosage_form_name: String? = null,
-) {
+) : Parcelable {
     var datetime :Long ?= null
     init {
         datetime = Calendar.getInstance().timeInMillis

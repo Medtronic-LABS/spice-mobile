@@ -10,16 +10,20 @@ import com.medtroniclabs.spice.data.model.PrescriptionModel
 import com.medtroniclabs.spice.databinding.DialogInstructionExpansionBinding
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PrescriptionCopyViewModel
 
-class InstructionExpansionDialog(val model: PrescriptionModel) : DialogFragment(),
-    View.OnClickListener {
+class InstructionExpansionDialog : DialogFragment(), View.OnClickListener {
 
+    private var model: PrescriptionModel? = null
     private val prescriptionViewModel: PrescriptionCopyViewModel by activityViewModels()
-
 
     companion object {
         const val TAG = "InstructionExpansionDialog"
+        const val KEY_MODEL = "KEY_MODEL"
         fun newInstance(model: PrescriptionModel): InstructionExpansionDialog {
-            return InstructionExpansionDialog(model)
+            val fragment = InstructionExpansionDialog()
+            fragment.arguments = Bundle().apply {
+                putParcelable(KEY_MODEL, model)
+            }
+            return fragment
         }
     }
 
@@ -54,21 +58,29 @@ class InstructionExpansionDialog(val model: PrescriptionModel) : DialogFragment(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         initView()
+    }
+
+    private fun readArguments() {
+        arguments?.let { args ->
+            if(args.containsKey(KEY_MODEL))
+                model = args.getParcelable(KEY_MODEL)
+        }
     }
 
     private fun initView() {
         binding.btnDone.safeClickListener(this)
         binding.ivClose.safeClickListener(this)
-        binding.etInstruction.setText(model.instruction_entered)
+        binding.etInstruction.setText(model?.instruction_entered ?: "")
     }
 
     override fun onClick(view: View) {
         when (view.id) {
             binding.btnDone.id -> {
                 val instructionText = binding.etInstruction.text
-                model.instruction_entered = instructionText.toString()
-                model.isInstructionUpdated = true
+                model?.instruction_entered = instructionText.toString()
+                model?.isInstructionUpdated = true
                 prescriptionViewModel.reloadInstruction.value = true
                 dismiss()
             }

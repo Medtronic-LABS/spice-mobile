@@ -161,7 +161,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        AddLabTestResultDialog(viewModel.editModel!!) { status ->
+                        AddLabTestResultDialog.newInstance(viewModel.editModel!!) { status ->
                             if(status) {
                                 viewModel.getLabTestList()
                                 GeneralSuccessDialog.newInstance(this, getString(R.string.lab_test), getString(
@@ -416,7 +416,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val dialog = supportFragmentManager.findFragmentByTag(LabTestConfirmationDialog.TAG)
 
         if (dialog?.isVisible != true)
-            LabTestConfirmationDialog(model).show(
+            LabTestConfirmationDialog.newInstance(model).show(
                 supportFragmentManager,
                 LabTestConfirmationDialog.TAG
             )

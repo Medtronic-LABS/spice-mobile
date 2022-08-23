@@ -1,10 +1,13 @@
 package com.medtroniclabs.spice.data.model
 
+import android.os.Parcelable
+import kotlinx.android.parcel.Parcelize
+
 data class PatientPrescriptionHistoryResponse(
     val patient_prescription: ArrayList<PatientPrescription>,
     val prescription_history_dates: ArrayList<VisitDateModel>
 )
-
+@Parcelize
 data class PatientPrescription(
     val medication_name: String?,
     val dosage: String?,
@@ -16,4 +19,4 @@ data class PatientPrescription(
     val form: String?,
     val days_prescribed: Int?,
     val instruction: String?,
-)
+) : Parcelable

@@ -8,26 +8,33 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.PrescriptionRefillHistoryResponse
 import com.medtroniclabs.spice.databinding.FragmentDialogPrescriptionHistoryBinding
 
-class PrescriptionHistoryDialogFragment (private val prescriptionLists: ArrayList<PrescriptionRefillHistoryResponse>) :
+class PrescriptionHistoryDialogFragment :
     DialogFragment(),
-    View.OnClickListener{
+    View.OnClickListener {
 
-        private lateinit var binding: FragmentDialogPrescriptionHistoryBinding
-        private lateinit var prescriptionHistoryAdapter : PrescriptionHistoryAdapter
+    private lateinit var binding: FragmentDialogPrescriptionHistoryBinding
+    private lateinit var prescriptionHistoryAdapter: PrescriptionHistoryAdapter
+    private lateinit var prescriptionLists: ArrayList<PrescriptionRefillHistoryResponse>
 
-        companion object{
-            const val TAG = "PrescriptionSignatureDialogFragment"
-            fun newInstance(prescriptionLists: ArrayList<PrescriptionRefillHistoryResponse>): PrescriptionHistoryDialogFragment {
-                return PrescriptionHistoryDialogFragment(prescriptionLists)
+    companion object {
+        const val TAG = "PrescriptionSignatureDialogFragment"
+        const val PRESCRIPTION_LIST = "PRESCRIPTION_LIST"
+        fun newInstance(prescriptionLists: ArrayList<PrescriptionRefillHistoryResponse>): PrescriptionHistoryDialogFragment {
+            val args = Bundle().apply {
+                putParcelableArrayList(PRESCRIPTION_LIST, prescriptionLists)
+            }
+            return PrescriptionHistoryDialogFragment().apply {
+                arguments = args
             }
         }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        binding = FragmentDialogPrescriptionHistoryBinding.inflate(inflater,container,false)
+        binding = FragmentDialogPrescriptionHistoryBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
@@ -35,8 +42,15 @@ class PrescriptionHistoryDialogFragment (private val prescriptionLists: ArrayLis
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         initializeView()
         setListeners()
+    }
+
+    private fun readArguments() {
+        arguments?.getParcelableArrayList<PrescriptionRefillHistoryResponse>(PRESCRIPTION_LIST)?.let {
+            prescriptionLists = it
+        }
     }
 
     private fun setListeners() {
@@ -47,8 +61,7 @@ class PrescriptionHistoryDialogFragment (private val prescriptionLists: ArrayLis
     private fun initializeView() {
         isCancelable = false
 
-        if(prescriptionLists.size > 0)
-        {
+        if (prescriptionLists.size > 0) {
             prescriptionHistoryAdapter = PrescriptionHistoryAdapter(prescriptionLists)
             binding.rvMedicationHistory.layoutManager = LinearLayoutManager(requireContext())
             binding.rvMedicationHistory.adapter = prescriptionHistoryAdapter

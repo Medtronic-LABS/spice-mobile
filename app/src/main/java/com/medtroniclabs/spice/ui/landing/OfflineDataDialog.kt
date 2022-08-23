@@ -8,14 +8,16 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogOfflineDataBinding
 
-class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : DialogFragment(),
-    View.OnClickListener {
+class OfflineDataDialog() : DialogFragment(), View.OnClickListener {
 
+    constructor(callback: (startUpload: Boolean) -> Unit) : this() {
+        this.callback = callback
+    }
+
+    private var callback: ((startUpload: Boolean) -> Unit)? = null
     private val viewModel: LandingViewModel by activityViewModels()
-
     companion object {
         const val TAG = "OfflineDataDialog"
-
         fun newInstance(callback: (startUpload: Boolean) -> Unit): OfflineDataDialog {
             return OfflineDataDialog(callback)
         }
@@ -90,11 +92,11 @@ class OfflineDataDialog(private val callback: (startUpload: Boolean) -> Unit) : 
         when (view.id) {
             binding.labelHeader.ivClose.id, binding.btnCancel.id, binding.btnOkay.id -> {
                 dismiss()
-                callback.invoke(false)
+                callback?.invoke(false)
             }
             R.id.btnUpload -> {
                 dismiss()
-                callback.invoke(true)
+                callback?.invoke(true)
             }
         }
     }

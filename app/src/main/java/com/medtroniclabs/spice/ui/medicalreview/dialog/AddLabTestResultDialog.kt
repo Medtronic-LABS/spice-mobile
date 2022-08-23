@@ -25,21 +25,40 @@ import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LabTestResultsAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
 
-class AddLabTestResultDialog(
-    private val labTestModel: LabTestModel,
-    private val isFromTechnicianLogin: Boolean = false,
-    private val callback: (isPositiveResult: Boolean) -> Unit,
-) : DialogFragment(),
+class AddLabTestResultDialog() : DialogFragment(),
     View.OnClickListener {
 
+    constructor(
+        callback: (isPositiveResult: Boolean) -> Unit
+    ) : this() {
+        this.callback = callback
+    }
+
+    companion object {
+        const val TAG = "AddLabTestResultDialog"
+        const val KEY_MODEL = "KEY_MODEL"
+        const val KEY_IS_TECHNICIAN = "KEY_IS_TECHNICIAN"
+        fun newInstance(
+            labTestModel: LabTestModel,
+            isFromTechnicianLogin: Boolean = false,
+            callback: (isPositiveResult: Boolean) -> Unit
+        ): AddLabTestResultDialog {
+            val fragment = AddLabTestResultDialog(callback)
+            fragment.arguments = Bundle().apply {
+                putBoolean(KEY_IS_TECHNICIAN, isFromTechnicianLogin)
+                putSerializable(KEY_MODEL, labTestModel)
+            }
+            return fragment
+        }
+    }
+    private var isFromTechnicianLogin: Boolean = false
+    private var callback: ((isPositiveResult: Boolean) -> Unit)? = null
+    private lateinit var labTestModel: LabTestModel
     private lateinit var binding: AddLabTestResultBinding
     private lateinit var resultsAdapter: LabTestResultsAdapter
     private val viewModel: LabTestViewModel by activityViewModels()
     private var datePickerDialog: DatePickerDialog? = null
 
-    companion object {
-        const val TAG = "AddLabTestResultDialog"
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -61,10 +80,20 @@ class AddLabTestResultDialog(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         initializeViews()
         setListeners()
         setAdapterViews()
         attachObservers()
+    }
+
+    private fun readArguments() {
+        arguments?.let { args ->
+            if (args.containsKey(KEY_IS_TECHNICIAN))
+                isFromTechnicianLogin = args.getBoolean(KEY_IS_TECHNICIAN)
+            if (args.containsKey(KEY_MODEL))
+                labTestModel = args.getSerializable(KEY_MODEL) as LabTestModel
+        }
     }
 
     private fun attachObservers() {
@@ -81,7 +110,7 @@ class AddLabTestResultDialog(
                 ResourceState.SUCCESS -> {
                     viewModel.createResultResponse.setError()
                     dismiss()
-                    callback.invoke(true)
+                    callback?.invoke(true)
                 }
             }
         }
@@ -132,7 +161,7 @@ class AddLabTestResultDialog(
 
             binding.btnCancel.id, binding.titleCard.ivClose.id -> {
                 dismiss()
-                callback.invoke(false)
+                callback?.invoke(false)
             }
 
             binding.tvTestedOn.id -> showDatePickerDialog()

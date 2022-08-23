@@ -1,5 +1,7 @@
 package com.medtroniclabs.spice.data.model
 
+import java.io.Serializable
+
 data class LabTestModel(
     var testName: String? = null,
     var referred_by: Any? = null,
@@ -17,4 +19,4 @@ data class LabTestModel(
     var patient_visit_id: String? = null,
     var resultDetails: ArrayList<Map<String, Any>>? = null,
     var referDateDisplay : String? =null
-)
+) : Serializable

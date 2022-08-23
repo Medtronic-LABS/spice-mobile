@@ -287,8 +287,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         if (connectivityManager.isNetworkAvailable()) {
             chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
                 ArrayList(list),
-                SecuredPreference.getSelectedSiteEntity(),
-                listener = this
+                SecuredPreference.getSelectedSiteEntity()
             )
             chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
         } else {

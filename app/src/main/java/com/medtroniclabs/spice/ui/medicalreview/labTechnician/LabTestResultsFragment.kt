@@ -72,7 +72,7 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        AddLabTestResultDialog(viewModel.editModel!!, true) { status ->
+                        AddLabTestResultDialog.newInstance(viewModel.editModel!!, true) { status ->
                             if(status) {
                                 viewModel.getLabTestList(true)
                                 GeneralSuccessDialog.newInstance(requireContext(), getString(R.string.lab_test), getString(

@@ -46,7 +46,7 @@ import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewM
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
 
-class InitialEncounterFragment : Fragment(), View.OnClickListener {
+class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubmitListener {
 
     lateinit var binding: FragmentInitialEncounterBinding
 
@@ -1267,7 +1267,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             }
             binding.btnEditPregnancy.id -> {
                 patientViewModel.allowDismiss = false
-                PregnantDetailsDialogFragment(pregnancyListener).show(
+                PregnantDetailsDialogFragment.newInstance().show(
                     childFragmentManager,
                     PregnantDetailsDialogFragment.TAG
                 )
@@ -1276,18 +1276,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
     }
 
     private fun showMentalHealthAssessmentDialog(assessmentType: String, isViewOnly: Boolean) {
-        MentalHealthAssessmentDialog(assessmentType = assessmentType, isViewOnly).show(
+        MentalHealthAssessmentDialog.newInstance(assessmentType = assessmentType, isViewOnly).show(
             childFragmentManager,
             MentalHealthAssessmentDialog.TAG
         )
-    }
-
-    private val pregnancyListener = object : PregnancySubmitListener {
-        override fun onSubmit(gestationalAge: String?) {
-            gestationalAge?.let { age ->
-                patientViewModel.pregnancyDetails.postValue(age)
-            }
-        }
     }
 
     /**
@@ -1329,6 +1321,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener {
             return
         }
         getDeepChildOffset(mainParent, parentGroup.parent, parentGroup, accumulatedOffset)
+    }
+
+    override fun onSubmit(gestationalAge: String?) {
+        gestationalAge?.let { age ->
+            patientViewModel.pregnancyDetails.postValue(age)
+        }
     }
 
 }

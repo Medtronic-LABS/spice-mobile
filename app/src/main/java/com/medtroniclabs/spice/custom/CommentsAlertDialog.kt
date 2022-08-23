@@ -9,10 +9,15 @@ import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.CommentsAlertDialogBinding
 
-class CommentsAlertDialog(
-    private val callback: (isPositiveResult: Boolean, comments: String?) -> Unit,
-    private val isNegativeButtonNeed: Boolean
-) : DialogFragment(), View.OnClickListener {
+class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
+
+    var callback: ((isPositiveResult: Boolean, comments: String?) -> Unit)? = null
+
+    constructor(callback: (isPositiveResult: Boolean, comments: String?) -> Unit) : this() {
+        this.callback = callback
+    }
+
+    var isNegativeButtonNeed: Boolean = false
 
     companion object {
 
@@ -23,6 +28,7 @@ class CommentsAlertDialog(
         private const val KEY_OKAY_BUTTON = "KEY_OKAY_BUTTON"
         private const val KEY_CANCEL_BUTTON = "KEY_CANCEL_BUTTON"
         private const val KEY_SHOW_COMMENT = "KEY_SHOW_COMMENT"
+        private const val IS_NEGATIVE_BUTTON_NEEDED = "IS_NEGATIVE_BUTTON_NEEDED"
 
         fun newInstance(
             context: Context,
@@ -41,7 +47,8 @@ class CommentsAlertDialog(
             args.putString(KEY_OKAY_BUTTON, okayButton)
             args.putString(KEY_CANCEL_BUTTON, cancelButton)
             args.putBoolean(KEY_SHOW_COMMENT, showComment)
-            val fragment = CommentsAlertDialog(callback, isNegativeButtonNeed)
+            args.putBoolean(IS_NEGATIVE_BUTTON_NEEDED, isNegativeButtonNeed)
+            val fragment = CommentsAlertDialog(callback)
             fragment.arguments = args
             return fragment
         }
@@ -69,8 +76,15 @@ class CommentsAlertDialog(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = true
+        readArguments()
         setupView()
         setupClickListeners()
+    }
+
+    private fun readArguments() {
+        arguments?.getBoolean(IS_NEGATIVE_BUTTON_NEEDED)?.let {
+            isNegativeButtonNeed = it
+        }
     }
 
     private fun setupView() {
@@ -106,21 +120,21 @@ class CommentsAlertDialog(
                 {
                     if (!binding.etComments.text?.toString().isNullOrEmpty()) {
                         binding.tvErrorMessage.visibility = View.GONE
-                        callback.invoke(true, binding.etComments.text.toString())
+                        callback?.invoke(true, binding.etComments.text.toString())
                         dismiss()
                     } else
                         binding.tvErrorMessage.visibility = View.VISIBLE
                 }
                 else
                 {
-                    callback.invoke(true, binding.etComments.text.toString())
+                    callback?.invoke(true, binding.etComments.text.toString())
                     dismiss()
                 }
 
             }
             binding.btnCancel.id -> {
                 dismiss()
-                callback.invoke(false, null)
+                callback?.invoke(false, null)
             }
         }
     }

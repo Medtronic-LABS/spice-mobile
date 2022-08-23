@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
+import android.content.Context
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -22,10 +23,11 @@ import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
 
-class PregnantDetailsDialogFragment(private val pregnancySubmitListener: PregnancySubmitListener) :
+class PregnantDetailsDialogFragment :
     DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentPregnantDetailsDialogBinding
+    private var pregnancySubmitListener: PregnancySubmitListener? = null
     private val viewModel: PatientDetailViewModel by activityViewModels()
     private var resultHashMap = HashMap<String, Any>()
     private var patientDetails: PatientDetailsModel? = null
@@ -35,6 +37,20 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     companion object {
         const val TAG = "PregnantDetails"
+        fun newInstance(): PregnantDetailsDialogFragment {
+            val fragment = PregnantDetailsDialogFragment()
+            return fragment
+        }
+    }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        try {
+            if (context is PregnancySubmitListener)
+                pregnancySubmitListener = context
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,10 +78,16 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        readArguments()
         initViews()
         attachListeners()
         setListeners()
         apiCalls()
+    }
+
+    private fun readArguments() {
+
+
     }
 
     private fun initViews() {
@@ -179,7 +201,7 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
                     hideLoading()
                     resourceState.data?.let { response ->
                         if (viewModel.allowDismiss) {
-                            pregnancySubmitListener.onSubmit(gestationalAge)
+                            pregnancySubmitListener?.onSubmit(gestationalAge)
                             dismiss()
                         }
                     }
@@ -414,7 +436,8 @@ class PregnantDetailsDialogFragment(private val pregnancySubmitListener: Pregnan
             binding.etTemperature.text?.let {
                 if (it.isNotEmpty()) {
                     resultHashMap[DefinedParams.Temperature] = it.toString()
-                    resultHashMap[DefinedParams.Unit_Measurement] = SecuredPreference.getUnitMeasurementType()
+                    resultHashMap[DefinedParams.Unit_Measurement] =
+                        SecuredPreference.getUnitMeasurementType()
                 }
             }
             binding.etNoOfFetuses.text?.let {
