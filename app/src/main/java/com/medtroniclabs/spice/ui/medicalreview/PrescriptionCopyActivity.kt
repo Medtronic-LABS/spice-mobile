@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
@@ -822,11 +823,15 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
             }
             R.id.btnPrescribe -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_presc_prescribe)
                 createOrUpdatePrescription()
             }
             R.id.tvDiscontinuedMedication -> {
                 if (binding.llDiscontinuedMedication.visibility == View.GONE)
+                {
+                    logFirebaseEvent(FirebaseEventConstants.mr_presc_discontinued_medication)
                     prescriptionViewModel.getDiscountinuedPrescriptionList(true)
+                }
                 else {
                     binding.tvDiscontinuedMedication.text =
                         getString(R.string.view_discontinued_medication)
@@ -834,9 +839,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
             }
             R.id.btnBack -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_presc_back_to_mr)
                 finish()
             }
             R.id.btnRenewAll -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_presc_renew_all)
                 changeAllToEditMode()
             }
         }

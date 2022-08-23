@@ -8,6 +8,7 @@ import androidx.fragment.app.activityViewModels
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
@@ -238,6 +239,8 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             binding.labelHeader.ivClose.id -> dismiss()
             binding.cancelButton.id -> dismiss()
             binding.submitButton.id -> {
+                if (activity is BaseActivity)
+                    (activity as BaseActivity).logFirebaseEvent(FirebaseEventConstants.mr_treatment_plan_submit)
                 saveTreatmentPlanInputs()
             }
         }

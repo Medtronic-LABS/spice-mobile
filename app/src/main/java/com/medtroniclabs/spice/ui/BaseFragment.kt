@@ -2,17 +2,12 @@ package com.medtroniclabs.spice.ui
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 
 @AndroidEntryPoint
 open class BaseFragment : Fragment() {
-
-    @Inject
-    lateinit var firebaseAnalytics: FirebaseAnalytics
 
     fun showLoading() {
         (requireActivity() as BaseActivity).showLoading()

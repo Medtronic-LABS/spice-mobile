@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
@@ -285,6 +286,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
             R.id.btnMedicationPrescribed -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_summary_prescribe)
                 val intent = Intent(context, PrescriptionCopyActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
                 intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)

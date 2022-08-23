@@ -8,6 +8,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
@@ -300,6 +301,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 addPatientLabTest()
             }
             binding.bottomSheet.btnNext -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_investigation_submit)
                 referLabTest()
             }
 

@@ -206,12 +206,14 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.ivPrescription.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_prescription)
                 val intent = Intent(this, PrescriptionCopyActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, patientViewModel.patientId)
                 intent.putExtra(IntentConstants.IntentVisitId, patientViewModel.patientVisitId)
                 startActivity(intent)
             }
             binding.ivInvestigation.id, binding.tvInvestigation.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_investigation)
                 startActivity(
                     Intent(
                         this,
@@ -223,6 +225,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 )
             }
             R.id.ivTreatmentPlan -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_treatment_plan)
                 if (connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else

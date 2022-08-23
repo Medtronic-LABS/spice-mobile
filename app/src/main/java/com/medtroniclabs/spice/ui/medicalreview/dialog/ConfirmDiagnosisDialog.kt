@@ -6,6 +6,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -105,6 +106,19 @@ class ConfirmDiagnosisDialog(val isSummary: Boolean) : DialogFragment(), View.On
                 dismiss()
             }
             R.id.btnConfirm -> {
+                if (activity is BaseActivity)
+                {
+                    with(activity as BaseActivity) {
+                        if (isSummary)
+                            logFirebaseEvent(FirebaseEventConstants.mr_summary_diagnosis_confirm)
+                        else {
+                            if (patientDetails?.confirm_diagnosis.isNullOrEmpty())
+                                logFirebaseEvent(FirebaseEventConstants.mr_confirm_diagnosis_confirm)
+                            else
+                                logFirebaseEvent(FirebaseEventConstants.mr_edit_diagnosis_confirm)
+                        }
+                    }
+                }
                 saveDiagnosis()
             }
         }

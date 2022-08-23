@@ -324,6 +324,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener {
             binding.assessmentCard.tvDiagnosisConfirm.id -> {
                 if(binding.assessmentCard.tvDiagnosisConfirm.text.toString() == getString(R.string.edit_diagnosis))
                     logFirebaseEvent(FirebaseEventConstants.mr_edit_diagnosis)
+                else
+                    logFirebaseEvent(FirebaseEventConstants.mr_confirm_diagnosis)
                 ConfirmDiagnosisDialog.newInstance(false)
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }

@@ -148,6 +148,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 }
             }
             binding.ivInvestigation.id, binding.tvInvestigation.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_investigation)
                 startActivity(
                     Intent(
                         this,
@@ -160,12 +161,14 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             }
 
             binding.ivPrescription.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_prescription)
                 val intent = Intent(this, PrescriptionCopyActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, viewModel.patientId)
                 intent.putExtra(IntentConstants.IntentVisitId, viewModel.patientVisitId)
                 startActivity(intent)
             }
             R.id.ivTreatmentPlan -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_footer_treatment_plan)
                 if(connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
