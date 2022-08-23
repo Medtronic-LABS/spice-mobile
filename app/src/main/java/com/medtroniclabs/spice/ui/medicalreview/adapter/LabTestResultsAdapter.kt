@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.internal.LinkedTreeMap
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.capitalizeFirstChar
 import com.medtroniclabs.spice.appextensions.markMandatory
@@ -19,7 +20,6 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     RecyclerView.Adapter<LabTestResultsAdapter.ActivitiesViewHolder>() {
 
     private val resultsList: ArrayList<HashMap<String, Any>> = ArrayList()
-    private val unitList: ArrayList<Map<String, Any>> = ArrayList()
 
     class ActivitiesViewHolder(val binding: LabTestResultItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -27,11 +27,9 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     }
 
     fun setData(
-        inputList: ArrayList<HashMap<String, Any>>,
-        unitList: ArrayList<HashMap<String, Any>>
+        inputList: ArrayList<HashMap<String, Any>>
     ) {
         resultsList.addAll(inputList)
-        this.unitList.addAll(unitList)
         notifyItemRangeChanged(0, resultsList.size)
     }
 
@@ -60,7 +58,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         holder.binding.tvUnitLbl.text = holder.context.getString(R.string.unit_text)
         holder.binding.tvUnitLbl.markMandatory()
         val adapter = CustomSpinnerAdapter(holder.context)
-        adapter.setData(unitList)
+        adapter.setData(getUnitsMap(resultsList[position]))
         holder.binding.etUnit.adapter = adapter
 
         if (data.containsKey(DefinedParams.Result_Value))
@@ -93,8 +91,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         }
 
         if (data.containsKey(DefinedParams.Unit)) {
-            val selectedIndex =
-                unitList.indexOfFirst { it[DefinedParams.NAME] == data[DefinedParams.Unit] }
+            val selectedIndex = getIndex(resultsList[position], data[DefinedParams.Unit])
             if (selectedIndex >= 0)
                 holder.binding.etUnit.setSelection(selectedIndex)
             else
@@ -139,6 +136,47 @@ class LabTestResultsAdapter(private val labTestName: String?) :
 
             }
         }
+    }
+
+    private fun getIndex(currentItem: HashMap<String, Any>, unitValue: Any?): Int {
+        if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
+            val list = currentItem[DefinedParams.Lab_Result_Range] as ArrayList<*>
+            if (list.isNotEmpty()) {
+                list.forEachIndexed { index, rangeList ->
+                    val range = rangeList as LinkedTreeMap<*, *>
+                    if (range.containsKey(DefinedParams.Unit)) {
+                        val spinnerVal = range[DefinedParams.Unit] as String
+                        val chosenVal = if (unitValue is String) unitValue else ""
+                        if (spinnerVal == chosenVal)
+                            return index
+                    }
+                }
+            }
+        }
+        return 0
+    }
+
+    private fun getUnitsMap(currentItem: HashMap<String, Any>): ArrayList<Map<String, Any>> {
+        val unitList = ArrayList<Map<String, Any>>()
+        val hashMap = HashMap<String, Any>()
+        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
+        hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
+        unitList.add(hashMap)
+        if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
+            val list = currentItem[DefinedParams.Lab_Result_Range] as ArrayList<*>
+            if (list.isNotEmpty()) {
+                list.forEach { rangeList ->
+                    val range = rangeList as LinkedTreeMap<*, *>
+                    if (range.containsKey(DefinedParams.Unit)) {
+                        val map = HashMap<String, Any>()
+                        map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
+                        map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
+                        unitList.add(map)
+                    }
+                }
+            }
+        }
+        return unitList
     }
 
     override fun getItemCount(): Int {

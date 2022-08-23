@@ -110,27 +110,10 @@ class AddLabTestResultDialog(
 
     private fun initializeViews() {
         resultsAdapter = LabTestResultsAdapter(labTestModel.labtest_name)
-        labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it, getUnitsMap()) }
+        labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it) }
         binding.titleCard.titleView.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
     }
-
-    private fun getUnitsMap(): ArrayList<HashMap<String, Any>> {
-        val unitList = ArrayList<HashMap<String, Any>>()
-        val hashMap = HashMap<String, Any>()
-        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
-        hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
-        unitList.add(hashMap)
-        viewModel.labTestUnitList.forEach { entity ->
-            val hashMap = HashMap<String, Any>()
-            hashMap[DefinedParams.ID] = entity._id
-            hashMap[DefinedParams.NAME] = entity.unit
-            unitList.add(hashMap)
-        }
-
-        return unitList
-    }
-
 
     override fun onStart() {
         super.onStart()

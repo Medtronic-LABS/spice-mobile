@@ -209,6 +209,7 @@ object DefinedParams {
     const val Labtest_Id = "labtest_id"
     const val Display_Order = "display_order"
     const val Lab_Test = "lab_test"
+    const val Lab_Result_Range = "labtest_result_range"
 
     // CVD Risks
     const val very_low_risk_limit = 5
