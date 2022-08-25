@@ -140,15 +140,16 @@ class LabTestResultsAdapter(private val labTestName: String?) :
 
     private fun getIndex(currentItem: HashMap<String, Any>, unitValue: Any?): Int {
         if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
-            val list = currentItem[DefinedParams.Lab_Result_Range] as ArrayList<*>
-            if (list.isNotEmpty()) {
-                list.forEachIndexed { index, rangeList ->
-                    val range = rangeList as LinkedTreeMap<*, *>
-                    if (range.containsKey(DefinedParams.Unit)) {
-                        val spinnerVal = range[DefinedParams.Unit] as String
-                        val chosenVal = if (unitValue is String) unitValue else ""
-                        if (spinnerVal == chosenVal)
-                            return index
+            val list = currentItem[DefinedParams.Lab_Result_Range]
+            if (list is ArrayList<*>) {
+                list.forEachIndexed { index, range ->
+                    if (range is LinkedTreeMap<*, *>) {
+                        if (range.containsKey(DefinedParams.Unit)) {
+                            val spinnerVal = range[DefinedParams.Unit] as String
+                            val chosenVal = if (unitValue is String) unitValue else ""
+                            if (spinnerVal == chosenVal)
+                                return index + 1
+                        }
                     }
                 }
             }
@@ -163,15 +164,16 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
         unitList.add(hashMap)
         if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
-            val list = currentItem[DefinedParams.Lab_Result_Range] as ArrayList<*>
-            if (list.isNotEmpty()) {
-                list.forEach { rangeList ->
-                    val range = rangeList as LinkedTreeMap<*, *>
-                    if (range.containsKey(DefinedParams.Unit)) {
-                        val map = HashMap<String, Any>()
-                        map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
-                        map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
-                        unitList.add(map)
+            val list = currentItem[DefinedParams.Lab_Result_Range]
+            if (list is ArrayList<*>) {
+                list.forEach { range ->
+                    if (range is LinkedTreeMap<*, *>) {
+                        if (range.containsKey(DefinedParams.Unit)) {
+                            val map = HashMap<String, Any>()
+                            map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
+                            map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
+                            unitList.add(map)
+                        }
                     }
                 }
             }

@@ -7,6 +7,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.internal.LinkedTreeMap
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.postError
@@ -183,7 +184,52 @@ class AddLabTestResultDialog() : DialogFragment(),
 
         if (isValid) {
             val request = HashMap<String, Any>()
-            request[DefinedParams.Patient_LabTest_Results] = resultsAdapter.getResultsList()
+            val labResults = resultsAdapter.getResultsList()
+            labResults.forEach { resultMap ->
+                //Entered Value
+                val result = resultMap[DefinedParams.Result_Value]
+                var enteredValue: Double? = null
+                if (result is String) {
+                    enteredValue = result.toDoubleOrNull()
+                }
+
+                //Comparing the selected unit test range with the entered value
+                val selectedUnit = resultMap[DefinedParams.Unit]
+                val rangesList = resultMap[DefinedParams.Lab_Result_Range]
+                if (rangesList is ArrayList<*>) {
+                    rangesList.forEach range@{ range ->
+                        if (range is LinkedTreeMap<*, *>) {
+                            val unit = range[DefinedParams.Unit]
+                            if (unit is String && selectedUnit is String && unit == selectedUnit) {
+                                val min = range[DefinedParams.Minimum_Value]
+                                val max = range[DefinedParams.Maximum_Value]
+                                if (min is Double && max is Double) {
+                                    enteredValue?.let { value ->
+                                        if (value >= min && value <= max) { //Normal Range
+                                            resultMap[DefinedParams.Is_Abnormal] = false
+                                            resultMap[DefinedParams.Result_Status] = DefinedParams.Result_Negative
+                                        } else { //Abnormal Range
+                                            resultMap[DefinedParams.Is_Abnormal] = true
+                                            resultMap[DefinedParams.Result_Status] = DefinedParams.Result_Positive
+                                        }
+                                    } ?: kotlin.run {
+                                        resultMap[DefinedParams.Is_Abnormal] = false
+                                        resultMap[DefinedParams.Result_Status] = DefinedParams.Result_Negative
+                                    }
+                                    val displayName = range[DefinedParams.Display_Name]
+                                    if (displayName is String)
+                                        resultMap[DefinedParams.Display_Name] = displayName
+                                }
+                                return@range
+                            }
+                        }
+                    }
+                }
+
+                //Removing the Lab Result Ranges list(As we have calculated the value for the is_abnormal key)
+                resultMap.remove(DefinedParams.Lab_Result_Range)
+            }
+            request[DefinedParams.Patient_LabTest_Results] = labResults
             request[DefinedParams.Patient_LabTest_Id] = labTestModel._id ?: ""
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                 request[DefinedParams.TenantId] = it

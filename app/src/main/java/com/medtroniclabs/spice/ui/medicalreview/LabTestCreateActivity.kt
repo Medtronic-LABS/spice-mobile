@@ -137,9 +137,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     resourceState.data?.let { data ->
                         val comment =
                             if (data.containsKey(DefinedParams.Comment)) data[DefinedParams.Comment] as String? else ""
-                        if (data.containsKey(DefinedParams.Patient_Labtest_Results)) {
+                        if (data.containsKey(DefinedParams.Patient_LabTest_Results)) {
                             val resultsData =
-                                data[DefinedParams.Patient_Labtest_Results] as List<Map<String, Any>>
+                                data[DefinedParams.Patient_LabTest_Results] as List<Map<String, Any>>
                             labTestCreateAdapter.showResultDetails(resultsData, comment)
                         }
                     }

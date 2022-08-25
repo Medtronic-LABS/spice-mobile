@@ -210,6 +210,8 @@ object DefinedParams {
     const val Display_Order = "display_order"
     const val Lab_Test = "lab_test"
     const val Lab_Result_Range = "labtest_result_range"
+    const val Minimum_Value = "minimum_value"
+    const val Maximum_Value = "maximum_value"
 
     // CVD Risks
     const val very_low_risk_limit = 5
@@ -260,7 +262,11 @@ object DefinedParams {
     const val Patient_LabTest_Id = "patient_labtest_id"
     const val Tested_On = "tested_on"
     const val Comment = "comment"
-    const val Patient_Labtest_Results = "patient_labtest_results"
+    const val Display_Name = "display_name"
+    const val Result_Status = "result_status"
+    const val Is_Abnormal = "is_abnormal"
+    const val Result_Positive = "result_positive"
+    const val Result_Negative = "result_negative"
     const val LABTEST = "LABTEST"
     const val role_name = "role_name"
     const val is_latest_required = "is_latest_required"
