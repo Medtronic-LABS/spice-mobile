@@ -45,6 +45,8 @@ class LabTestCreateAdapter(
                 )
             }
 
+            binding.ivDot.visibility = if (item.is_abnormal == true) View.VISIBLE else View.GONE
+
             item.referred_date?.let {
                 binding.tvRefOn.text = DateUtils.convertDateTimeToDate(
                     it,

@@ -1,8 +1,10 @@
 package com.medtroniclabs.spice.ui.medicalreview.adapter
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
@@ -22,6 +24,7 @@ class ResultsAdapter(private var dataList: ArrayList<Map<String, Any>>) : Recycl
         )
     }
     class ViewHolder(val binding: SummaryLayoutBinding) : RecyclerView.ViewHolder(binding.root) {
+        val context: Context = binding.root.context
 
         fun bind(position: Int, item: Map<String, Any>) {
 
@@ -36,8 +39,23 @@ class ResultsAdapter(private var dataList: ArrayList<Map<String, Any>>) : Recycl
             if(item.containsKey(DefinedParams.Unit)) {
                 strBuilder.append(item[DefinedParams.Unit] as String? ?: "")
             }
-            binding.tvRowSeparator.text = ":"
             binding.tvValue.text = strBuilder.toString()
+
+            if (item.containsKey(DefinedParams.Is_Abnormal)) {
+                val isAbnormal = item[DefinedParams.Is_Abnormal]
+                binding.tvValue.setTextColor(
+                    if (isAbnormal is Boolean && isAbnormal) context.getColor(R.color.a_red_error) else context.getColor(
+                        R.color.black
+                    )
+                )
+            }
+
+            if (item.containsKey(DefinedParams.Display_Name)) {
+                val displayName = item[DefinedParams.Display_Name]
+                if (displayName is String) {
+                    binding.tvUnit.text = displayName.ifBlank { "" }
+                }
+            }
         }
     }
 
