@@ -9,6 +9,7 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.MedicalReviewHistoryPatinetFragmentBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.medicalreview.InvestigationFragment
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewHistoryFragment
 import com.medtroniclabs.spice.ui.medicalreview.PrescriptionFragment
@@ -48,8 +49,12 @@ class PatientMedicalReviewHistory : Fragment() {
             bgBundle
 
         )
+        val origin = if (arguments?.containsKey(DefinedParams.Origin) == true) arguments?.getString(
+            DefinedParams.Origin
+        ) else null
         replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id, bundle = Bundle().apply {
             putBoolean(IntentConstants.isMedicalReviewSummary, true)
+            putString(DefinedParams.Origin, origin)
         })
         replaceFragmentInId<PrescriptionFragment>(binding.patientPrescriptionHistory.id)
         replaceFragmentInId<InvestigationFragment>(binding.patientInvestigationHistory.id)

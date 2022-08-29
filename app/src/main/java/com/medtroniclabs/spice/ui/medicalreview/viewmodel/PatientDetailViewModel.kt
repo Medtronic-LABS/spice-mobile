@@ -33,6 +33,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
     var patientId: String? = null
     var patientVisitId: String? = null
+    var origin: String? = null
     var patientPregnancyId: String? = null
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
     var selectedLabTest: LabTestSearchResponse? = null

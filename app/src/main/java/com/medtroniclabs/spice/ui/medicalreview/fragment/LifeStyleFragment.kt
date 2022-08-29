@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
@@ -163,10 +164,13 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     }
                 }
             }
-            binding.tvDietNutrition.id -> showPopup(
-                binding.tvDietNutrition,
-                LifeStyleConstants.DIET_NUTRITION
-            )
+            binding.tvDietNutrition.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_lifestyle_diet_nutrition)
+                showPopup(
+                    binding.tvDietNutrition,
+                    LifeStyleConstants.DIET_NUTRITION
+                )
+            }
             binding.tvSmoking.id -> showPopup(binding.tvSmoking, LifeStyleConstants.SMOKING)
             binding.tvAlcohol.id -> showPopup(binding.tvAlcohol, LifeStyleConstants.ALCOHOL)
         }

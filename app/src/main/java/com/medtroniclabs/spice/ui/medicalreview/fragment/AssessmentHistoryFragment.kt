@@ -10,6 +10,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
@@ -310,6 +311,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     pos: Int,
                     itemId: Long
                 ) {
+                    logFirebaseEvent(FirebaseEventConstants.mp_bg_graph_drop_down)
                     val selectedItem = adapter.getData(position = pos)
                     if (selectedItem != null && selectedItem.containsKey(DefinedParams.ID)) {
                         viewModel.selectedBGDropDown.value = selectedItem[DefinedParams.ID] as Int

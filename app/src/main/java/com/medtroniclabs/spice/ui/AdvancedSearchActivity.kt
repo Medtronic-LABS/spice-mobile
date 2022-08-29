@@ -198,17 +198,20 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
                 intent.putExtra(IntentConstants.ShowContinuousMedicalReview, true)
+                intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
                 startActivity(intent)
             } else {
                 val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
                 startActivity(intent)
             }
         } else {
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+            intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
             startActivity(intent)
         }
     }
@@ -319,7 +322,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnSearch -> {
                 hideKeyboard(v)
-                logFirebaseEvent(FirebaseEventConstants.mr_search)
+                logFirebaseEvent(
+                    if (assessmentViewModel.isMyPatientMedicalReview)
+                        FirebaseEventConstants.mp_search else FirebaseEventConstants.mr_search
+                )
                 if (connectivityManager.isNetworkAvailable()) {
                     if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                         binding.btnCancel.performClick()
@@ -333,7 +339,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnAdvancedSearch -> {
                 hideKeyboard(v)
-                logFirebaseEvent(FirebaseEventConstants.mr_advanced_search)
+                logFirebaseEvent(
+                    if (assessmentViewModel.isMyPatientMedicalReview)
+                        FirebaseEventConstants.mp_advanced_search else FirebaseEventConstants.mr_advanced_search
+                )
                 if (connectivityManager.isNetworkAvailable()) {
                     saveInputs()
                     searchPatient()

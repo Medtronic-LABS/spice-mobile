@@ -352,7 +352,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             }
             binding.btnEditPregnancy.id -> {
                 viewModel.allowDismiss = false
-                PregnantDetailsDialogFragment.newInstance().show(
+                PregnantDetailsDialogFragment.newInstance(this).show(
                     childFragmentManager,
                     PregnantDetailsDialogFragment.TAG
                 )

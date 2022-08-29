@@ -123,7 +123,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         medicalReviewBaseViewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 3) {
                 if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
-                    PrescriptionDueDialog.newInstance()
+                    PrescriptionDueDialog.newInstance(this)
                         .show(childFragmentManager, PrescriptionDueDialog.TAG)
                 } else {
                     uploadSignature()
@@ -282,6 +282,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     override fun onClick(view: View) {
         when (view.id) {
             R.id.btnConfirmDiagnosis -> {
+                logFirebaseEvent(FirebaseEventConstants.mr_summary_diagnosis_confirm)
                 ConfirmDiagnosisDialog.newInstance(true)
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }

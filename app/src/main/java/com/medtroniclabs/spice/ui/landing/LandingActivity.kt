@@ -15,6 +15,7 @@ import com.google.android.material.navigation.NavigationView
 import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants
@@ -240,6 +241,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 }.show(supportFragmentManager, OfflineDataDialog.TAG)
             }
             R.id.changeFacility -> {
+                logFirebaseEvent(FirebaseEventConstants.change_facility_menu)
                 viewModel.siteListLiveData.value?.data?.let {
                     showSiteDialogue(it)
                 }
@@ -287,7 +289,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         if (connectivityManager.isNetworkAvailable()) {
             chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance(
                 ArrayList(list),
-                SecuredPreference.getSelectedSiteEntity()
+                SecuredPreference.getSelectedSiteEntity(), this
             )
             chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
         } else {

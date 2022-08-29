@@ -19,6 +19,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository
 ) : ViewModel() {
 
+    var origin: String? = null
     var isFromCMR: Boolean = false
     var isMedicalReviewSummary = false
     val patientLabTestHistoryResponse =

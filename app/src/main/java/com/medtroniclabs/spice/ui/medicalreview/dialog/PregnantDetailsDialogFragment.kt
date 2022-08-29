@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
-import android.content.Context
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -23,8 +22,12 @@ import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
 
-class PregnantDetailsDialogFragment :
+class PregnantDetailsDialogFragment() :
     DialogFragment(), View.OnClickListener {
+
+    constructor(pregnancySubmitListener: PregnancySubmitListener) : this() {
+        this.pregnancySubmitListener = pregnancySubmitListener
+    }
 
     private lateinit var binding: FragmentPregnantDetailsDialogBinding
     private var pregnancySubmitListener: PregnancySubmitListener? = null
@@ -37,19 +40,9 @@ class PregnantDetailsDialogFragment :
 
     companion object {
         const val TAG = "PregnantDetails"
-        fun newInstance(): PregnantDetailsDialogFragment {
-            val fragment = PregnantDetailsDialogFragment()
+        fun newInstance(pregnancySubmitListener: PregnancySubmitListener): PregnantDetailsDialogFragment {
+            val fragment = PregnantDetailsDialogFragment(pregnancySubmitListener)
             return fragment
-        }
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        try {
-            if (context is PregnancySubmitListener)
-                pregnancySubmitListener = context
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 

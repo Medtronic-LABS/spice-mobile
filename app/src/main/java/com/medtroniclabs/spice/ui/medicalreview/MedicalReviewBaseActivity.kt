@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityMedicalReviewBaseBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.UIConstants
@@ -55,7 +56,15 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun backNavigation(isBack: Boolean) {
-        logFirebaseEvent(if (isBack) FirebaseEventConstants.mr_back_button else FirebaseEventConstants.mr_home_button)
+
+        val event = if (isBack) {
+            if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+                FirebaseEventConstants.mp_back_button
+            else
+                FirebaseEventConstants.mr_back_button
+        } else
+            FirebaseEventConstants.mr_home_button
+        logFirebaseEvent(event)
         showOnBackPressedAlert(isBack)
     }
 
@@ -132,6 +141,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     private fun initView() {
         viewModel.ShowContinuousMedicalReview =
             intent.getBooleanExtra(IntentConstants.ShowContinuousMedicalReview, false)
+        viewModel.origin = intent.getStringExtra(DefinedParams.Origin)
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
         patientViewModel.patientId = patientId
         val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
@@ -157,6 +167,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
             val bundle = Bundle().apply {
                 putBoolean(IntentConstants.isFromCMR, true)
+                putString(DefinedParams.Origin, viewModel.origin)
             }
             replaceFragmentInId<MedicalReviewHistoryFragment>(
                 binding.patientMedicalHistoryFragment.id,

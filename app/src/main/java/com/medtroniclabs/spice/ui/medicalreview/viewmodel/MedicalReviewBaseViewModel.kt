@@ -32,6 +32,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
+    var origin: String? = null
     val comorbidityListResponse = MutableLiveData<List<ComorbidityEntity>>()
     val complicationListResponse = MutableLiveData<List<ComplicationEntity>>()
     val lifeStyleListResponse = MutableLiveData<List<LifestyleEntity>>()

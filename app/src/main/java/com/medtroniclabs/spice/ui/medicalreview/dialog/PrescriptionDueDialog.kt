@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
-import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,26 +10,19 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogPrescriptionDueBinding
 
-class PrescriptionDueDialog : DialogFragment(), View.OnClickListener {
+class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
+
+    constructor(listener: PrescriptionDueListener) : this() {
+        this.listener = listener
+    }
     private var listener: PrescriptionDueListener? = null
     companion object {
         const val TAG = "PrescriptionDueDialog"
-        fun newInstance(): PrescriptionDueDialog {
-            val fragment =  PrescriptionDueDialog()
+        fun newInstance(listener: PrescriptionDueListener): PrescriptionDueDialog {
+            val fragment =  PrescriptionDueDialog(listener)
             return fragment
         }
     }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        try {
-            if (context is PrescriptionDueListener)
-                listener = context
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
     private lateinit var binding: DialogPrescriptionDueBinding
 
     override fun onCreateView(

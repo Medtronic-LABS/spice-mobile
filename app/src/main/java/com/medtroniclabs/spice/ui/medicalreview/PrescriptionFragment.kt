@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -216,6 +217,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
     }
 
     override fun onDateSelected(_id: String) {
+        logFirebaseEvent(FirebaseEventConstants.mp_prescription_date_picker)
         SecuredPreference.getSelectedSiteEntity()?.let { site ->
             patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
                 val request = PatientHistoryRequest(
@@ -238,9 +240,11 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                 listPopupWindow?.showAsDropDown(binding.llPresActions.ivReload)
             }
             binding.llPresActions.ivPrevious.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_prescription_left)
                 getPreviousItemToCurrent()
             }
             binding.llPresActions.ivNext.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_prescription_right)
                 getNextItemToCurrent()
             }
             binding.ivRefresh.id -> {

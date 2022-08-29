@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.UIConstants
@@ -35,7 +36,10 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         super.onCreate(savedInstanceState)
         binding = ActivityContinuousMedicalReviewBaseBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, isHomeVisible = true, callback = {
-            logFirebaseEvent(FirebaseEventConstants.mr_back_button)
+            logFirebaseEvent(
+                if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+                    FirebaseEventConstants.mp_back_button else FirebaseEventConstants.mr_back_button
+            )
             onBackPressed()
         }, callbackHome = {
             onHomeClicked()
@@ -92,6 +96,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
 
     private fun initializeView() {
         val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
+        viewModel.origin = intent.getStringExtra(DefinedParams.Origin)
         viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         viewModel.patientId = patientId
         patientId?.let {
@@ -107,7 +112,9 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             bundle = bundle,
             tag = PatientInfoFragment.TAG
         )
-        replaceFragmentInId<PatientMedicalReviewHistory>(binding.patientHistoryFragment.id)
+        replaceFragmentInId<PatientMedicalReviewHistory>(binding.patientHistoryFragment.id, bundle = Bundle().apply {
+            putString(DefinedParams.Origin, viewModel.origin)
+        })
 
         binding.refreshLayout.setOnRefreshListener {
             swipeRefresh()
@@ -139,6 +146,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     override fun onClick(view: View?) {
         when (view?.id) {
             R.id.btnMedicalReview -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_start_medical_review)
                 viewModel.patientDetailsResponse.value?.data?.let {
                     val intent = Intent(this, MedicalReviewBaseActivity::class.java)
                     intent.putExtra(IntentConstants.IntentPatientID, it._id)

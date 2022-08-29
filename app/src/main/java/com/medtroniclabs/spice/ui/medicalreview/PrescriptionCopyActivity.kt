@@ -953,7 +953,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     }
                 }
                 if (errorList.size <= 0) {
-                    SignatureDialogFragment.newInstance()
+                    SignatureDialogFragment.newInstance(this)
                         .show(supportFragmentManager, SignatureDialogFragment.TAG)
                 }
             } else {

@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.boarding
 
-import android.content.Context
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -15,35 +14,30 @@ import com.medtroniclabs.spice.ui.boarding.adapter.SiteAdapter
 import com.medtroniclabs.spice.ui.boarding.listener.SiteSelectionListener
 import com.medtroniclabs.spice.ui.customviews.DividerNCDItemDecoration
 
-class ChooseSiteDialogueFragment : DialogFragment(),
+class ChooseSiteDialogueFragment() : DialogFragment(),
     View.OnClickListener {
 
     private var siteSelected: SiteEntity? = null
     var listener: SiteSelectionListener? = null
     lateinit var binding: FragmentChooseSiteBinding
 
+    constructor(listener: SiteSelectionListener) : this() {
+        this.listener = listener
+    }
+
     companion object {
         const val TAG = "ChooseSiteDialog"
         fun newInstance(
             siteList: ArrayList<SiteEntity>,
-            siteSelected: SiteEntity? = null
+            siteSelected: SiteEntity? = null,
+            listener: SiteSelectionListener
         ): ChooseSiteDialogueFragment {
             val args = Bundle()
             args.putSerializable(IntentSiteList, siteList)
             args.putSerializable(IntentSelectedSite, siteSelected)
-            val fragment = ChooseSiteDialogueFragment()
+            val fragment = ChooseSiteDialogueFragment(listener)
             fragment.arguments = args
             return fragment
-        }
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        try {
-            if (context is SiteSelectionListener)
-                listener = context
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 

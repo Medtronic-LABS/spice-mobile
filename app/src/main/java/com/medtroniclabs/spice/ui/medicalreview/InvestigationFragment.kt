@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.DateUtils.DATE_FORMAT_ddMMMyyyy
@@ -192,9 +193,11 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                 listPopupWindow?.showAsDropDown(binding.llActions.ivReload)
             }
             R.id.ivPrevious -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_investigation_left)
                 getPreviousItemToCurrent()
             }
             R.id.ivNext -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_investigation_right)
                 getNextItemToCurrent()
             }
             R.id.ivRefresh -> {
@@ -283,6 +286,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     }
 
     override fun onDateSelected(_id: String) {
+        logFirebaseEvent(FirebaseEventConstants.mp_investigation_date_picker)
         SecuredPreference.getSelectedSiteEntity()?.let { site ->
             patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
                 val request = PatientHistoryRequest(

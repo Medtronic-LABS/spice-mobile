@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
-import android.content.Context
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -9,8 +8,12 @@ import com.medtroniclabs.spice.custom.signature.view.SignatureView
 import com.medtroniclabs.spice.databinding.FragmentDialogSignatureBinding
 import com.medtroniclabs.spice.ui.medicalreview.SignatureListener
 
-class SignatureDialogFragment : DialogFragment(),
+class SignatureDialogFragment() : DialogFragment(),
     View.OnClickListener {
+
+    constructor(signatureListener: SignatureListener) : this(){
+        this.signatureListener = signatureListener
+    }
 
     private var signatureListener: SignatureListener? = null
     private lateinit var binding: FragmentDialogSignatureBinding
@@ -19,18 +22,8 @@ class SignatureDialogFragment : DialogFragment(),
 
     companion object {
         const val TAG = "SignatureDialogFragment"
-        fun newInstance(): SignatureDialogFragment {
-            return SignatureDialogFragment()
-        }
-    }
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        try {
-            if (context is SignatureListener)
-                signatureListener = context
-        } catch (e: Exception) {
-            e.printStackTrace()
+        fun newInstance(signatureListener: SignatureListener): SignatureDialogFragment {
+            return SignatureDialogFragment(signatureListener)
         }
     }
 
