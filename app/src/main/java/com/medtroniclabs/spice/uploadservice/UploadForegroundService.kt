@@ -220,7 +220,7 @@ class UploadForegroundService : Service() {
                         ) {
                             isChanged = true
                             subMap[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY] =
-                                DefinedParams.Unit_Measurement_Metric_Type
+                                DefinedParams.mmoll
                         }
                         if (isChanged) {
                             it[DefinedParams.glucose_log] = subMap
