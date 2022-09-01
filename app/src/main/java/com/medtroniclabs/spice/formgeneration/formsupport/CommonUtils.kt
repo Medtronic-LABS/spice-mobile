@@ -3,6 +3,8 @@ package com.medtroniclabs.spice.formgeneration.formsupport
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -677,4 +679,37 @@ object CommonUtils {
             }
     }
 
+    fun diagnosisEnableDisable(
+        diagnosisMap: HashMap<String, MutableList<String>>,
+        chipGroup: ChipGroup,
+        selectedChip: String,
+        keys: List<String>? = null
+    ) {
+        var groupKey: String? = null
+        diagnosisMap.forEach { (key, value) ->
+            val filteredValue = value.find { it == selectedChip }
+            if (filteredValue != null) {
+                groupKey = key
+                return@forEach
+            }
+        }
+
+        val diagnosisValues = groupKey?.let { diagnosisMap[it] }
+        keys?.let {
+            if (groupKey in keys && !(diagnosisValues.isNullOrEmpty())) {
+                for (j in 0 until chipGroup.childCount - 1) {
+                    for (i in diagnosisValues.indices) {
+                        val chip = chipGroup.getChildAt(j) as Chip
+                        if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip) {
+                            if(chip.isChecked)
+                            {
+                                chip.isChecked = false
+                                break
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
