@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
+import com.medtroniclabs.spice.databinding.LayoutResultsAdapterBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
 class ResultsAdapter(private var dataList: ArrayList<Map<String, Any>>) : RecyclerView.Adapter<ResultsAdapter.ViewHolder>() {
@@ -16,14 +16,14 @@ class ResultsAdapter(private var dataList: ArrayList<Map<String, Any>>) : Recycl
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         return ViewHolder(
-            SummaryLayoutBinding.inflate(
+            LayoutResultsAdapterBinding.inflate(
                 LayoutInflater.from(parent.context),
                 parent,
                 false
             )
         )
     }
-    class ViewHolder(val binding: SummaryLayoutBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ViewHolder(val binding: LayoutResultsAdapterBinding) : RecyclerView.ViewHolder(binding.root) {
         val context: Context = binding.root.context
 
         fun bind(position: Int, item: Map<String, Any>) {
