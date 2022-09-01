@@ -130,7 +130,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        (activity as BaseActivity).showErrorDialogue(it, false) { ok ->
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),it, false) { ok ->
                             if (ok) {
                                 (activity as BaseActivity).startAsNewActivity(
                                     Intent(
@@ -153,7 +153,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        (activity as BaseActivity).showErrorDialogue(it, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),it, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {

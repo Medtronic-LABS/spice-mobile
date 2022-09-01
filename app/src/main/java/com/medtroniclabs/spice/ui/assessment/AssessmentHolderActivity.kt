@@ -39,7 +39,7 @@ class AssessmentHolderActivity : BaseActivity() {
     private fun onHomeIconCheckClicked() {
         val assessmentFragment = supportFragmentManager.findFragmentByTag(AssessmentFragment.TAG)
         if (assessmentFragment != null) {
-            showErrorDialogue(getString(R.string.exit_reason), true) {
+            showErrorDialogue(getString(R.string.alert),getString(R.string.exit_reason), true) {
                 if (it) {
                     startAsNewActivity(Intent(this, LandingActivity::class.java))
                 }

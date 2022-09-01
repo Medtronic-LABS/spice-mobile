@@ -152,10 +152,10 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                             }
                         }
                     } else {
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.reason_error),false,{})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),getString(R.string.reason_error),false,{})
                     }
                 } else {
-                    (activity as BaseActivity).showErrorDialogue(getString(R.string.fill_prescription),false,{})
+                    (activity as BaseActivity).showErrorDialogue(getString(R.string.error),getString(R.string.fill_prescription),false,{})
                 }
             }
             R.id.btnCancel -> {

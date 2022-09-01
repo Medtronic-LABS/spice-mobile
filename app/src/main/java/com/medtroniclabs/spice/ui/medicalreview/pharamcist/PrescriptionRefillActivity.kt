@@ -62,7 +62,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        showErrorDialogue(it, false, {})
+                        showErrorDialogue(getString(R.string.error),it, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -114,7 +114,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -238,7 +238,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         }
                     }
                 } else {
-                    showErrorDialogue(getString(R.string.days_are_required),false,{})
+                    showErrorDialogue(getString(R.string.error),getString(R.string.days_are_required),false,{})
                 }
             }
         }

@@ -52,7 +52,7 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
             }
@@ -66,7 +66,7 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {

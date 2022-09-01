@@ -18,8 +18,15 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
     private var listener: PrescriptionDueListener? = null
     companion object {
         const val TAG = "PrescriptionDueDialog"
-        fun newInstance(listener: PrescriptionDueListener): PrescriptionDueDialog {
+        private const val KEY_MESSAGE = "KEY_MESSAGE"
+        fun newInstance(
+            message: String,
+            listener: PrescriptionDueListener
+        ): PrescriptionDueDialog {
+            val args = Bundle()
+            args.putString(KEY_MESSAGE, message)
             val fragment =  PrescriptionDueDialog(listener)
+            fragment.arguments = args
             return fragment
         }
     }
@@ -40,8 +47,14 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
         readArguments()
+        setupView()
+        binding.labelHeader.ivClose.safeClickListener(this)
         binding.btnYes.safeClickListener(this)
         binding.btnNo.safeClickListener(this)
+    }
+
+    private fun setupView() {
+        binding.tvContent.text = requireArguments().getString(KEY_MESSAGE)
     }
 
     private fun readArguments() {
@@ -54,6 +67,9 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
      */
     override fun onClick(view: View) {
         when (view.id) {
+            binding.labelHeader.ivClose.id -> {
+                dismiss()
+            }
             R.id.btnNo -> {
                 dismiss()
             }

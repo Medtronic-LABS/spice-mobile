@@ -103,7 +103,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -334,7 +334,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     searchPatient()
                     clearAdvancedSearch()
                 } else {
-                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
                 }
             }
             binding.btnAdvancedSearch -> {
@@ -348,7 +348,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     searchPatient()
                     clearIdSearch()
                 } else {
-                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
                 }
             }
             binding.btnEnrol -> {

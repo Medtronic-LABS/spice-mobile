@@ -59,6 +59,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         when {
             viewModel.newReferralData.value != null -> viewModel.newReferralData.value?.let {
                 showErrorDialogue(
+                    getString(R.string.alert),
                     getString(R.string.exit_reason_message),
                     isNegativeButtonNeed = true
                 ) {
@@ -85,7 +86,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                     hideLoading()
                     viewModel.getLifeStyleList()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {

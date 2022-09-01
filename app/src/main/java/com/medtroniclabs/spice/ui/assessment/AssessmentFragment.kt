@@ -263,6 +263,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     fetchDataFromNationalId()
                 } else {
                     (activity as BaseActivity).showErrorDialogue(
+                        getString(R.string.error),
                         getString(R.string.no_internet_error),
                         false,
                         {})
@@ -509,7 +510,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceData?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -1071,6 +1072,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                                 viewModel.createPatientAssessment(rootJson)
                             } else {
                                 (activity as BaseActivity).showErrorDialogue(
+                                    getString(R.string.error),
                                     getString(R.string.no_internet_error),
                                     false,
                                     {})

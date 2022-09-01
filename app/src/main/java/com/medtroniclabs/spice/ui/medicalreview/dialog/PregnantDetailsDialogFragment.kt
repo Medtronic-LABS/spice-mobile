@@ -186,6 +186,7 @@ class PregnantDetailsDialogFragment() :
                 ResourceState.ERROR -> {
                     hideLoading()
                     (activity as BaseActivity).showErrorDialogue(
+                        getString(R.string.error),
                         if (resourceState.message.isNullOrBlank()) getString(R.string.error) else resourceState.message,
                         false,
                         {})

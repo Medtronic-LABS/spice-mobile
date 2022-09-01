@@ -106,7 +106,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -127,7 +127,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -240,7 +240,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 if (connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
-                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
             }
             binding.ivLifestyle.id -> {
                 logFirebaseEvent(FirebaseEventConstants.mr_footer_lifestyle)
@@ -310,11 +310,13 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
         if (!viewModel.ShowContinuousMedicalReview && (firstReviewFragment != null)) {
             showErrorDialogue(
+                getString(R.string.alert),
                 getString(R.string.medical_review_exit_message),
                 isNegativeButtonNeed = false
             ) {}
         } else if (firstReviewFragment != null) {
             showErrorDialogue(
+                getString(R.string.alert),
                 getString(R.string.exit_reason),
                 isNegativeButtonNeed = true
             ) {

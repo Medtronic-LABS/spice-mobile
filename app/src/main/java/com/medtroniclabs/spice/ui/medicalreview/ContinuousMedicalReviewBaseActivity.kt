@@ -180,7 +180,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 if(connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
-                    showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
             }
 
             binding.ivLifestyle.id -> {

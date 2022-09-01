@@ -2656,7 +2656,7 @@ class FormGenerator(
                     ignoreCase = true
                 )
             ) {
-                (context as BaseActivity).showErrorDialogue(message = it) {
+                (context as BaseActivity).showErrorDialogue(getString(R.string.error),message = it) {
                     if (it) {
                         (context as BaseActivity).startAsNewActivity(
                             Intent(

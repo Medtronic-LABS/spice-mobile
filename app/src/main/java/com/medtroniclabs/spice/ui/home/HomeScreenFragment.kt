@@ -96,6 +96,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             }
             else -> {
                 (activity as BaseActivity).showErrorDialogue(
+                    getString(R.string.error),
                     getString(R.string.no_internet_error),
                     false
                 ) {}

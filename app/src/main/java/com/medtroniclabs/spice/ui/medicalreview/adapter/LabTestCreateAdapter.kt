@@ -179,6 +179,7 @@ class LabTestCreateAdapter(
                         }
                     } else {
                         context.showErrorDialogue(
+                            context.getString(R.string.error),
                             UIConstants.noInternetMessage,
                             false
                         ) {}

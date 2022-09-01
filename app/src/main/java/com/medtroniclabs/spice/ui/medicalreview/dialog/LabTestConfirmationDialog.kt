@@ -110,7 +110,7 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
                     viewModel.reviewLabTestResult(request)
                     dismiss()
                 } else {
-                    (activity as BaseActivity).showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    (activity as BaseActivity).showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
                 }
             }
         }

@@ -290,12 +290,13 @@ open class BaseActivity : AppCompatActivity() {
 
 
     fun showErrorDialogue(
+        title: String = getString(R.string.error),
         message: String,
         isNegativeButtonNeed: Boolean = false,
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
         val generalErrorDialog =
-            GeneralErrorDialog.newInstance(getString(R.string.error), message, callback, this, isNegativeButtonNeed)
+            GeneralErrorDialog.newInstance(title, message, callback, this, isNegativeButtonNeed)
         val errorFragment = supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG)
         if (errorFragment == null)
             generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
@@ -320,7 +321,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun onHomeIconClicked() {
-        showErrorDialogue(getString(R.string.exit_reason), true) {
+        showErrorDialogue(getString(R.string.alert),getString(R.string.exit_reason), true) {
             if (it) {
                 startAsNewActivity(Intent(this, LandingActivity::class.java))
             }
@@ -373,7 +374,7 @@ open class BaseActivity : AppCompatActivity() {
         override fun onReceive(context: Context, intent: Intent) {
             val sessionExpired = intent.getBooleanExtra(IntentConstants.NCD_SESSION, false)
             if (sessionExpired) {
-                showErrorDialogue(getString(R.string.session_expired), false) { status ->
+                showErrorDialogue(getString(R.string.error),getString(R.string.session_expired), false) { status ->
                     if (status) {
                         SecuredPreference.clear()
                         val i = Intent(context, LoginActivity::class.java)
@@ -406,7 +407,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     private fun showDeviceError() {
-        showErrorDialogue("We are not supporting for Emulator and Rooted Devices.", callback = {
+        showErrorDialogue(getString(R.string.error),"We are not supporting for Emulator and Rooted Devices.", callback = {
             finish()
             exitProcess(0)
         })

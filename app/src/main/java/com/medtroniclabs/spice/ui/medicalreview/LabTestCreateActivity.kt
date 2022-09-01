@@ -83,7 +83,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -111,7 +111,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        showErrorDialogue(it, false, {})
+                        showErrorDialogue(getString(R.string.error),it, false, {})
                         viewModel.isToRefer.value = true
                     }
                 }
@@ -155,7 +155,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -325,7 +325,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             viewModel.isToRefer.value = false
             viewModel.referLabTest(labTests)
         } else
-            showErrorDialogue(getString(R.string.no_lab_test_to_refer),false,{})
+            showErrorDialogue(getString(R.string.alert),getString(R.string.no_lab_test_to_refer),false,{})
     }
 
     private fun addPatientLabTest() {

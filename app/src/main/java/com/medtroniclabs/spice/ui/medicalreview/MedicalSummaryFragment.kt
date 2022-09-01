@@ -122,8 +122,23 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         }
         medicalReviewBaseViewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 3) {
-                if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
-                    PrescriptionDueDialog.newInstance(this)
+                if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE && binding.summaryDetails.btnConfirmDiagnosis.visibility == View.VISIBLE) {
+                    PrescriptionDueDialog.newInstance(
+                        getString(R.string.no_confirm_diagnosis_prescribed_medication_warning),
+                        this
+                    )
+                        .show(childFragmentManager, PrescriptionDueDialog.TAG)
+                } else if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
+                    PrescriptionDueDialog.newInstance(
+                        getString(R.string.no_new_medicines_prescribed_warning),
+                        this
+                    )
+                        .show(childFragmentManager, PrescriptionDueDialog.TAG)
+                } else if (binding.summaryDetails.btnConfirmDiagnosis.visibility == View.VISIBLE) {
+                    PrescriptionDueDialog.newInstance(
+                        getString(R.string.no_confirm_diagnosis_warning),
+                        this
+                    )
                         .show(childFragmentManager, PrescriptionDueDialog.TAG)
                 } else {
                     uploadSignature()
@@ -298,7 +313,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 if(connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(childFragmentManager, TreatmentPlanDialog.TAG)
                 else
-                    (context as BaseActivity).showErrorDialogue(UIConstants.noInternetMessage, false, {})
+                    (context as BaseActivity).showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
             }
         }
     }

@@ -190,7 +190,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
                         viewModel.confirmDiagnosisRequest.postError(null)
                     }
                 }
@@ -226,7 +226,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
     private fun validateInputs(): Boolean {
         var isValidInput = true
         if (viewModel.confirmDiagnosisRequestData.confirm_diagnosis == null || (viewModel.confirmDiagnosisRequestData.confirm_diagnosis != null && viewModel.confirmDiagnosisRequestData.confirm_diagnosis!!.size <= 0)) {
-            (activity as BaseActivity).showErrorDialogue(requireContext().getString(R.string.default_user_input_error),false,{})
+            (activity as BaseActivity).showErrorDialogue(getString(R.string.error),requireContext().getString(R.string.default_user_input_error),false,{})
             isValidInput = false
 
         }

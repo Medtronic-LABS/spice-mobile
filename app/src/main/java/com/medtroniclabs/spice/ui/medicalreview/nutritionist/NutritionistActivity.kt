@@ -215,7 +215,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
             )
             viewModel.updatePatientLifestyle(request)
         } else {
-            showErrorDialogue(getString(R.string.default_user_input_error), false) {}
+            showErrorDialogue(getString(R.string.error),getString(R.string.default_user_input_error), false) {}
         }
     }
 

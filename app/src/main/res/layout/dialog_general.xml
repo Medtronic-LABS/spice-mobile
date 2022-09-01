@@ -44,14 +44,14 @@
             android:id="@+id/tvErrorMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/_24sdp"
+            android:layout_marginLeft="@dimen/_22sdp"
             android:layout_marginTop="@dimen/_17sdp"
             android:layout_marginRight="@dimen/_24sdp"
             android:fontFamily="@font/inter_medium"
             android:gravity="start"
             android:text="@string/label"
             android:textColor="@color/navy_blue"
-            android:textSize="@dimen/_14ssp"
+            android:textSize="@dimen/_16ssp"
             app:layout_constraintTop_toBottomOf="@id/titleCard"
             app:layout_constraintStart_toStartOf="parent"/>
 

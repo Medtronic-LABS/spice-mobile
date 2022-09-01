@@ -133,7 +133,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     }
 
     private fun showSiteError() {
-        showErrorDialogue(getString(R.string.no_sites_associated)) {
+        showErrorDialogue(getString(R.string.alert),getString(R.string.no_sites_associated)) {
             finish()
         }
     }

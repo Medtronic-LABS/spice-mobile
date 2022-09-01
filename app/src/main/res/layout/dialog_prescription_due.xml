@@ -38,21 +38,23 @@
                         android:layout_height="wrap_content"
                         android:background="@color/card_background">
 
-                        <TextView
-                            android:id="@+id/tvTitle"
-                            style="@style/Form_Header_Style"
-                            android:layout_width="@dimen/_0dp"
-                            android:gravity="start"
-                            android:paddingHorizontal="@dimen/_21sdp"
-                            android:paddingVertical="@dimen/_16sdp"
-                            android:text="@string/prescription_due"
-                            android:textSize="@dimen/_16ssp"
-                            app:layout_constraintEnd_toEndOf="parent"
+                        <com.medtroniclabs.spice.custom.DialogTitleFrameLayout
+                            android:id="@+id/labelHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            app:dialogTitle="@string/alert"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"/>
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
+                    <View
+                        android:id="@+id/titleDivider"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/_1sdp"
+                        android:background="@color/edittext_stroke"
+                        app:layout_constraintTop_toBottomOf="@+id/contentCard" />
 
                 </LinearLayout>
 
@@ -64,12 +66,13 @@
                     app:layout_constraintTop_toBottomOf="@id/titleCard">
 
                     <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/tvContent"
                         style="@style/TextStyle_Regular_16"
                         android:gravity="start"
                         android:text="@string/no_new_medicines_prescribed_warning"
                         android:textColor="@color/navy_blue"
                         android:layout_marginTop="@dimen/_16sdp"
-                        android:layout_marginBottom="@dimen/_100sdp"
+                        android:layout_marginBottom="@dimen/_50sdp"
                         android:layout_marginHorizontal="@dimen/_24sdp"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintBottom_toBottomOf="parent"

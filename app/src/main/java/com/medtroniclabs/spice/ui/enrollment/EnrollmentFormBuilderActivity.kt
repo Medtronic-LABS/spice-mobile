@@ -66,7 +66,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
     }
 
     fun showOnBackPressedAlert(fragment: Fragment? = null) {
-        showErrorDialogue(getString(R.string.exit_reason), isNegativeButtonNeed = true) {
+        showErrorDialogue(getString(R.string.alert),getString(R.string.exit_reason), isNegativeButtonNeed = true) {
             if (it)
                 startAsNewActivity(
                     Intent(
