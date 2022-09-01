@@ -157,7 +157,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                         if (binding.etOthers.visibility == View.VISIBLE) {
                             binding.etOthers.text?.let {
                                 if (it.isNotEmpty()) {
-                                    viewModel.siteDetail.category_display_type = it.toString()
+                                    viewModel.siteDetail.category_display_type = it.trim().toString()
                                 }
                             }
                         }

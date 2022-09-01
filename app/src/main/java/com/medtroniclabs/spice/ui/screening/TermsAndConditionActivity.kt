@@ -58,7 +58,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
             if (patientInitial.isNullOrEmpty()) {
                 viewModel.patientInitial.value = null
             } else {
-                viewModel.patientInitial.value = patientInitial.toString()
+                viewModel.patientInitial.value = patientInitial.trim().toString()
             }
         }
         viewModel.consentDoneLiveDate.observe(this) { resourceState ->
