@@ -110,7 +110,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     private fun resetDefaults() {
         binding.clLifeStyleHistory.visibility = View.GONE
         binding.tvViewHistory.text = getString(R.string.view_history)
-        binding.btnDone.visibility = View.GONE
+        binding.btnDone.isEnabled = false
     }
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
@@ -250,6 +250,6 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
                 return@forEach
             }
         }
-        binding.btnDone.visibility = if (isValid) View.VISIBLE else View.GONE
+        binding.btnDone.isEnabled = isValid
     }
 }
