@@ -150,6 +150,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
         binding.btnDone.safeClickListener(this)
         binding.tvViewHistory.safeClickListener(this)
+        binding.btnAddLifestyle.safeClickListener(this)
 
         getPatientDetails()
 
@@ -178,6 +179,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
         when (view?.id) {
             R.id.btnDone -> updateLifestyles()
             R.id.tvViewHistory -> showLifeStyleHistory()
+            R.id.btnAddLifestyle -> createNewLifestyle()
         }
     }
 
@@ -251,5 +253,10 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
             }
         }
         binding.btnDone.isEnabled = isValid
+    }
+
+    private fun createNewLifestyle() {
+        CreateLifestyleDialogFragment.newInstance()
+            .show(supportFragmentManager, CreateLifestyleDialogFragment.TAG)
     }
 }
