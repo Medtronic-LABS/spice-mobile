@@ -316,7 +316,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (otherComorbidity.isNullOrEmpty()) {
                 addOrUpdateOtherComorbidity(null)
             } else {
-                addOrUpdateOtherComorbidity(otherComorbidity.toString())
+                if (otherComorbidity.trim().isEmpty()){
+                    addOrUpdateOtherComorbidity(null)
+                }else{
+                    addOrUpdateOtherComorbidity(otherComorbidity.trim().toString())
+                }
             }
         }
 
@@ -332,7 +336,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (otherComplication.isNullOrEmpty()) {
                 addOrUpdateOtherComplication(null)
             } else {
-                addOrUpdateOtherComplication(otherComplication.toString())
+                if (otherComplication.trim().isEmpty()){
+                    addOrUpdateOtherComplication(null)
+                }else{
+                    addOrUpdateOtherComplication(otherComplication.trim().toString())
+                }
             }
         }
 
@@ -348,7 +356,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (otherCurrentMedication.isNullOrEmpty()) {
                 addOrUpdateOtherCurrentMedication(null)
             } else {
-                addOrUpdateOtherCurrentMedication(otherCurrentMedication.toString())
+                if (otherCurrentMedication.trim().isEmpty()){
+                    addOrUpdateOtherCurrentMedication(null)
+                }else{
+                    addOrUpdateOtherCurrentMedication(otherCurrentMedication.trim().toString())
+                }
             }
         }
 

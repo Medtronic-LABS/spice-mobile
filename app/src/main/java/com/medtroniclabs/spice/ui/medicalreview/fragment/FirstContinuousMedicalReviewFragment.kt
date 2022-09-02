@@ -203,7 +203,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             if (chiefComplaints.isNullOrEmpty()) {
                 viewModel.continuousMedicalRequest.complaint_comments = null
             } else {
-                viewModel.continuousMedicalRequest.complaint_comments = chiefComplaints.toString()
+                if (chiefComplaints.trim().isEmpty()){
+                    viewModel.continuousMedicalRequest.complaint_comments = null
+                }else{
+                    viewModel.continuousMedicalRequest.complaint_comments = chiefComplaints.trim().toString()
+                }
             }
         }
 
@@ -211,7 +215,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             if (clinicalNotes.isNullOrEmpty()) {
                 viewModel.continuousMedicalRequest.clinical_note = null
             } else {
-                viewModel.continuousMedicalRequest.clinical_note = clinicalNotes.toString()
+                if (clinicalNotes.trim().isEmpty()){
+                    viewModel.continuousMedicalRequest.clinical_note = null
+                }else{
+                    viewModel.continuousMedicalRequest.clinical_note = clinicalNotes.trim().toString()
+                }
             }
         }
 
@@ -219,8 +227,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             if (physicalExamination.isNullOrEmpty()) {
                 viewModel.continuousMedicalRequest.physical_exam_comments = null
             } else {
-                viewModel.continuousMedicalRequest.physical_exam_comments =
-                    physicalExamination.toString()
+                if (physicalExamination.trim().isEmpty()){
+                    viewModel.continuousMedicalRequest.physical_exam_comments = null
+                }else {
+                    viewModel.continuousMedicalRequest.physical_exam_comments = physicalExamination.trim().toString()
+                }
             }
         }
     }
