@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentConfirmDiagnosisBinding
+import com.medtroniclabs.spice.db.tables.DiagnosisEntity
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -161,12 +162,13 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         }
 
         medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { list ->
+            val diagnosisMap:HashMap<String, MutableList<String>>? = diagnosisGrouping(list)
             val diagnosisList = list.map { it.diagnosis }
             var selectedDiagnosis: ArrayList<String>? = null
             patientDetails?.confirm_diagnosis?.let {
                     selectedDiagnosis = it
             }
-            tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis)
+            tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis, diagnosisMap)
             enableConfirm()
         }
 
@@ -202,6 +204,11 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                 viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
             }
         }
+    }
+
+    private fun diagnosisGrouping(list: List<DiagnosisEntity>?): HashMap<String, MutableList<String>>? {
+        var diagnosisTypeAndValues = HashMap<String, MutableList<String>>()
+        return list?.groupByTo(diagnosisTypeAndValues, {it.type.toString() }, { it.diagnosis })
     }
 
     private fun saveDiagnosis() {

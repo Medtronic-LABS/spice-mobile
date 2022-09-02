@@ -16,6 +16,9 @@ import com.medtroniclabs.spice.common.MedicalReviewConstant.otherTypeText
 import com.medtroniclabs.spice.databinding.CustomLayoutTagviewComponentBinding
 import com.medtroniclabs.spice.databinding.OtherChipLayoutBinding
 import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Diabetes
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.diagnosisEnableDisable
 
 
 class TagListCustomView(
@@ -26,7 +29,8 @@ class TagListCustomView(
 
     fun addChipItemList(
         chipItemList: List<Any>,
-        selectedChipItemList: List<Any>? = null
+        selectedChipItemList: List<Any>? = null,
+        diagnosisMap: HashMap<String, MutableList<String>>? = null
     ) {
         chipGroup.removeAllViews()
         chipItemList.forEach { data ->
@@ -59,6 +63,14 @@ class TagListCustomView(
                     chip.setOnCheckedChangeListener { btn, isChecked ->
                         callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
                         if (isChecked) {
+                            diagnosisMap?.let {
+                                diagnosisEnableDisable(
+                                    diagnosisMap,
+                                    chipGroup,
+                                    chip.text.toString(),
+                                    arrayListOf(Diabetes, Hypertension)
+                                )
+                            }
                             chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
                             chip.chipStrokeWidth = 0f
                         } else {

@@ -326,5 +326,6 @@ object DefinedParams {
     const val TagPrivacyPolicy = "privacy"
     const val TagHomeScreen = "home_screen"
 
-
+    const val Diabetes = "Diabetes"
+    const val Hypertension = "Hypertension"
 }
