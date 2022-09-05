@@ -254,6 +254,9 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.operating_unit?.let { operating_unit ->
                                 SecuredPreference.putString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name,operating_unit)
                             }
+                            responseBody?.nutrition_lifestyle?.let { nutritionList ->
+                                onBoardingRepo.saveNutritionLifeStyle(nutritionList)
+                            }
                             metaDataComplete.postSuccess()
                         } else {
                             metaDataComplete.postError()
@@ -361,9 +364,6 @@ class ResourceLoadingViewModel @Inject constructor(
                                             )
                                         }
                                     }
-                                }
-                                medicalReviewStaticData.nutrition_lifestyle?.let { list ->
-                                    onBoardingRepo.saveNutritionLifeStyle(list)
                                 }
                                 medicalReviewStaticDataResponse.postSuccess(response.body())
                             } ?: kotlin.run {

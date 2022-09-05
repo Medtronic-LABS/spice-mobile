@@ -24,5 +24,6 @@ data class MetaDataResponse(
     var reason: ArrayList<ShortageReasonEntity>,
     var units: ArrayList<UnitMetricEntity>,
     var operating_unit: String,
-    var account: String
+    var account: String,
+    val nutrition_lifestyle: ArrayList<NutritionLifeStyle>? = null
 )
