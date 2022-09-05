@@ -16,5 +16,6 @@ data class LifeStyleManagement(
     var patient_track_id: String? = null,
     var lifestyle: List<Any>? = null,
     var is_expanded: Boolean = false,
-    var message: String? = null
+    var message: String? = null,
+    var is_nutritionist: Boolean = false,
 )

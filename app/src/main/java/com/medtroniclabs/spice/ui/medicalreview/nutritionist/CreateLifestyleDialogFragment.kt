@@ -2,20 +2,29 @@ package com.medtroniclabs.spice.ui.medicalreview.nutritionist
 
 import android.os.Bundle
 import android.view.*
+import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.FragmentCreateLifestyleDialogBinding
+import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
+import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
 class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
 
     private val viewModel: LifeStyleViewModel by activityViewModels()
+    private val nutritionistViewModel: NutritionistViewModel by activityViewModels()
     private lateinit var binding: FragmentCreateLifestyleDialogBinding
     private lateinit var tagListCustomView: TagListCustomView
 
@@ -67,7 +76,9 @@ class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
 
     private fun initViews() {
         binding.tvOtherNotesLbl.markMandatory()
-        tagListCustomView = TagListCustomView(requireContext(), binding.chipGroup)
+        tagListCustomView = TagListCustomView(requireContext(), binding.chipGroup) {
+            binding.btnConfirm.isEnabled = tagListCustomView.getSelectedTags().isNotEmpty()
+        }
 
         viewModel.getLifeStyleList()
 
@@ -96,6 +107,17 @@ class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
     }
 
     private fun attachObserver() {
+        viewModel.createLifestyleResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    dismiss()
+                    viewModel.createLifestyleResponse.value = Resource(ResourceState.ERROR)
+                }
+            }
+        }
         viewModel.lifestyleList.observe(this) { list ->
             list?.let {
                 tagListCustomView.addChipItemList(list)
@@ -105,13 +127,43 @@ class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
 
     private fun createLifestyle() {
         if (validateInputs()) {
-            //api call for create lifestyle
+            val requestModel = LifeStyleManagement()
+            if (!binding.etLifestyleAssessment.text.isNullOrBlank())
+                requestModel.lifestyle_assessment = binding.etLifestyleAssessment.text.toString()
+            if (!binding.etOtherNotes.text.isNullOrBlank())
+                requestModel.other_note = binding.etOtherNotes.text.toString()
+            requestModel.is_nutritionist = true
+            requestModel.lifestyle = tagListCustomView.getSelectedTags()
+                .map { mod -> (mod as NutritionLifeStyle)._id }
+                .toList()
+            requestModel.referred_for = tagListCustomView.getSelectedTags()
+                .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
+                .joinToString(separator = ", ")
+            requestModel.patient_visit_id = nutritionistViewModel.patient_visit_id
+            requestModel.patient_track_id = nutritionistViewModel.patient_track_id
+            SecuredPreference.getUserDetails().let { user ->
+                requestModel.referred_by = user._id
+                requestModel.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
+                requestModel.referred_date =
+                    DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+            }
+            viewModel.createPatientLifestyle(requestModel)
         }
     }
 
     private fun validateInputs(): Boolean {
         var isValidInput = true
-        //input validations
+        if (binding.etLifestyleAssessment.text.isNullOrBlank()) {
+            isValidInput = false
+            binding.tvLifestyleAssessmentError.visibility = View.VISIBLE
+        } else
+            binding.tvLifestyleAssessmentError.visibility = View.GONE
+
+        if (binding.etOtherNotes.text.isNullOrBlank()) {
+            isValidInput = false
+            binding.tvOtherNotesError.visibility = View.VISIBLE
+        } else
+            binding.tvOtherNotesError.visibility = View.GONE
         return isValidInput
     }
 

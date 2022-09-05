@@ -86,6 +86,18 @@
                     android:textColor="@color/black"
                     app:layout_constraintTop_toBottomOf="@id/tvLifestyleAssessmentLbl" />
 
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvLifestyleAssessmentError"
+                    style="@style/TextStyle_Error_16"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:text="@string/required"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/etLifestyleAssessment" />
+
                 <TextView
                     android:id="@+id/tvOtherNotesLbl"
                     android:layout_width="wrap_content"
@@ -96,7 +108,7 @@
                     android:text="@string/other_notes"
                     android:textColor="@color/charcoal_grey"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/etLifestyleAssessment" />
+                    app:layout_constraintTop_toBottomOf="@+id/tvLifestyleAssessmentError" />
 
                 <androidx.appcompat.widget.AppCompatEditText
                     android:id="@+id/etOtherNotes"
@@ -114,19 +126,33 @@
                     android:textColor="@color/black"
                     app:layout_constraintTop_toBottomOf="@id/tvOtherNotesLbl" />
 
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/tvOtherNotesError"
+                    style="@style/TextStyle_Error_16"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="@dimen/_15sdp"
+                    android:layout_marginTop="@dimen/_5sdp"
+                    android:text="@string/required"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/etOtherNotes" />
+
                 <View
                     android:id="@+id/dividerOne"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_1sdp"
                     android:layout_marginTop="@dimen/_72sdp"
                     android:background="@color/edittext_stroke"
-                    app:layout_constraintTop_toBottomOf="@+id/etOtherNotes" />
+                    app:layout_constraintTop_toBottomOf="@+id/tvOtherNotesError" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnConfirm"
                     style="@style/Button_Style"
                     android:layout_marginVertical="@dimen/_8sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
+                    android:background="@drawable/button_selector_cobalt"
+                    android:enabled="false"
                     android:paddingHorizontal="@dimen/_18sdp"
                     android:paddingVertical="@dimen/_12sdp"
                     android:text="@string/confirm"
