@@ -5,16 +5,13 @@
 
     <permission
         android:name="${applicationId}.permission.INTERNAL_ACTIVITY"
-        android:protectionLevel="signature" />
-
-    <!-- Required for foreground services on P+. -->
+        android:protectionLevel="signature" /> <!-- Required for foreground services on P+. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
 
     <application
         android:name="com.medtroniclabs.spice.SpiceBaseApplication"
@@ -28,6 +25,9 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="@bool/clearText">
         <activity
+            android:name=".PatientEditActivity"
+            android:exported="false" />
+        <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.nutritionist.NutritionistActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -38,31 +38,34 @@
             android:name=".ui.medicalreview.LifestyleBaseActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
+            android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape"
-            android:windowSoftInputMode="adjustPan"
+            android:windowSoftInputMode="adjustPan" />
+
+        <activity
+            android:name="com.medtroniclabs.spice.ui.patientedit.PatientEditActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
         <activity
             android:name="com.medtroniclabs.spice.ui.AdvancedSearchActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.PrescriptionCopyActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.pharamcist.PrescriptionRefillActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
-            android:windowSoftInputMode="adjustPan"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustPan"
             tools:ignore="LockedOrientationActivity" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.labTechnician.LabTestListActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -70,7 +73,6 @@
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.ContinuousMedicalReviewBaseActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -78,19 +80,16 @@
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.TestActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.assessment.AssessmentHolderActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.TreatmentPlanActivity"
             android:exported="false"
@@ -108,7 +107,6 @@
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="portrait"
             tools:ignore="LockedOrientationActivity" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.LabTestCreateActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -123,42 +121,35 @@
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.AssessmentReadingActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.NutritionReferralActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.screening.ScreeningAccountSiteChangeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.screening.StatsActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.screening.TermsAndConditionActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.screening.ScreeningSummaryActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.formgeneration.formsupport.TimerActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
@@ -169,7 +160,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.BaseActivity"
             android:exported="false"
@@ -179,48 +169,42 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.formgeneration.formsupport.SpinnerSelectionActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.enrollment.EnrollmentFormBuilderActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.screening.ScreeningFormBuilderActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:windowSoftInputMode="adjustResize" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.landing.LandingActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.boarding.LoginActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
         <activity
             android:name="com.medtroniclabs.spice.ui.SplashScreen"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>

@@ -512,8 +512,6 @@
     <string name="treatment_plan_success_message">Treatment plan submitted successfully</string>
     <string name="results_added_successfully">Results added successfully</string>
     <string name="others">Other</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="lab_test_deleted_successfully">Lab test deleted successfully</string>
     <string name="mark_as_reviewed">Mark as Reviewed</string>
     <string name="test_review_confirmation">Test Review Confirmation</string>
@@ -591,6 +589,7 @@
     <string name="view_history">View History</string>
     <string name="hide_history">Hide History</string>
     <string name="need_glucose_entry">Please enter the valid value to add a new reading.</string>
+    <string name="patient_edit">Patient Edit</string>
     <string name="no_confirm_diagnosis_warning">Are you sure want to continue submitting the report without diagnoses for the patient?</string>
     <string name="no_confirm_diagnosis_prescribed_medication_warning">Are you sure want to continue submitting the report without diagnoses and prescribing medicine for the patient?</string>
     <string name="success">Success</string>

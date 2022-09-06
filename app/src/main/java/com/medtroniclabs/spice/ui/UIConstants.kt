@@ -10,5 +10,6 @@ object UIConstants {
     const val myPatientsUniqueID = "my patients"
     const val investigation = "investigation"
     const val lifestyle = "lifestyle"
+    const val PatientDetail = "patient detail"
     const val noInternetMessage = "No Internet connection available"
 }

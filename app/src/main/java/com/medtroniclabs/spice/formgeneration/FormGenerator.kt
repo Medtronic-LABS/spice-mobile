@@ -154,6 +154,48 @@ class FormGenerator(
         }
     }
 
+
+    fun populateEditableViews(
+        serverData: List<FormLayout>,
+        mentalHealthEditList: ArrayList<Map<String, Any>>? = null
+    ) {
+        this.serverData = serverData
+        this.mentalHealthEditList = mentalHealthEditList?.let {
+            ArrayList(mentalHealthEditList)
+        }
+        parentLayout.removeAllViews()
+        addEditableCards(serverData)
+        serverData.filter { it.viewType != VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }.forEach { serverViewModel ->
+            when (serverViewModel.viewType) {
+                VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
+                VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
+                VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
+                VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
+                VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
+                VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
+                VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
+                VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
+                VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
+                VIEW_TYPE_TIME -> createTimeView(serverViewModel)
+                VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
+                VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+                VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
+                VIEW_TYPE_HEIGHT -> createHeightView(serverViewModel)
+            }
+        }
+    }
+
+    private fun addEditableCards(serverData: List<FormLayout>) {
+       serverData.forEach { data ->
+           if (data.isEditable){
+               val list = serverData.filter { it.id == data.family }
+               if (list.isNotEmpty()){
+                   createCardViewFamily(list[0])
+               }
+           }
+       }
+    }
+
     private fun createInstructionView(serverViewModel: FormLayout) {
         serverViewModel.apply {
             if (!instructions.isNullOrEmpty()) {
@@ -175,23 +217,6 @@ class FormGenerator(
         }
     }
 
-
-    fun initialPopulateView(serverData: List<FormLayout>) {
-        this.serverData = serverData
-        parentLayout.removeAllViews()
-        serverData.forEachIndexed { index, serverViewModel ->
-            when (serverViewModel.viewType) {
-                VIEW_TYPE_FORM_CARD_FAMILY -> createCardViewFamily(serverViewModel)
-                else -> {
-                    if (serverViewModel.isNeedAction && serverViewModel.viewType == VIEW_TYPE_FORM_EDITTEXT) {
-                        createEditText(serverViewModel)
-                        selectedIndex = index
-                        return
-                    }
-                }
-            }
-        }
-    }
 
     private fun loadOtherData() {
         if (selectedIndex != null) {
@@ -2072,7 +2097,7 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.llFamilyRoot.tag = id
             binding.cardTitle.text = title
-            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+            if (parentLayout.findViewWithTag<LinearLayout>(id) == null){
                 parentLayout.addView(binding.root)
             }
             /*binding.ivExpand.safeClickListener {

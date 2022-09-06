@@ -26,6 +26,7 @@ import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.home.adapter.ActivitiesAdapter
 import com.medtroniclabs.spice.ui.landing.LandingViewModel
 import com.medtroniclabs.spice.ui.medicalreview.SearchPatientPortraitActivity
+import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -160,6 +161,10 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 intent.putExtra(DefinedParams.Origin, DefinedParams.LifeStyle)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                startActivity(intent)
+            }
+            UIConstants.PatientDetail -> {
+                val intent = Intent(requireContext(), PatientEditActivity::class.java)
                 startActivity(intent)
             }
         }
