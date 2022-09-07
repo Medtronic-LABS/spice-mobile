@@ -2,10 +2,8 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.graphics.Point
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.ViewParent
+import android.view.*
+import android.widget.EditText
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
@@ -52,6 +50,18 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             (requireActivity() as MedicalReviewBaseActivity).changeButtonTextToFinishMedicalReview(
                 getString(R.string.next), getString(R.string.finish_review)
             )
+        }
+    }
+
+    private fun EditText.touchObserver() {
+        setOnTouchListener { view, event ->
+            view.parent.requestDisallowInterceptTouchEvent(true)
+            if ((event.action and MotionEvent.ACTION_MASK) == MotionEvent.ACTION_SCROLL) {
+                view.parent.requestDisallowInterceptTouchEvent(false)
+            } else {
+                performClick()
+            }
+            return@setOnTouchListener false
         }
     }
 
@@ -171,6 +181,9 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                 setSelectedPhysicalExamination()
             }
         binding.tvClinicalNotesTitle.markMandatory()
+        binding.etChiefComplaintsComments.touchObserver()
+        binding.etClinicalNotes.touchObserver()
+        binding.etPhysicalExaminationComments.touchObserver()
     }
 
     private fun setSelectedPhysicalExamination() {

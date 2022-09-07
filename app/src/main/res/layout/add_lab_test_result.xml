@@ -126,13 +126,14 @@
 
                     <androidx.appcompat.widget.AppCompatEditText
                         android:id="@+id/etComment"
-                        style="@style/Form_Label_Style"
+                        style="@style/Form_Input_Style"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_10sdp"
                         android:layout_marginBottom="@dimen/_10sdp"
                         android:background="@null"
                         android:minHeight="@dimen/_80sdp"
+                        android:maxHeight="@dimen/_80sdp"
                         android:paddingHorizontal="@dimen/_12sdp"
                         android:paddingVertical="@dimen/_10sdp"
                         app:layout_constraintBottom_toBottomOf="parent"
