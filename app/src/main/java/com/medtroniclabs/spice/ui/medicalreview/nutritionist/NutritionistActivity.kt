@@ -110,7 +110,6 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     private fun resetDefaults() {
         binding.clLifeStyleHistory.visibility = View.GONE
         binding.tvViewHistory.text = getString(R.string.view_history)
-        binding.btnDone.isEnabled = false
     }
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
@@ -256,7 +255,9 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     }
 
     private fun createNewLifestyle() {
-        CreateLifestyleDialogFragment.newInstance()
-            .show(supportFragmentManager, CreateLifestyleDialogFragment.TAG)
+        CreateLifestyleDialogFragment.newInstance { isPositiveResult ->
+            if (isPositiveResult)
+                resetDefaults()
+        }.show(supportFragmentManager, CreateLifestyleDialogFragment.TAG)
     }
 }

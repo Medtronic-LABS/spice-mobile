@@ -21,7 +21,7 @@ import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
-class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
+class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) -> Unit) : DialogFragment(), View.OnClickListener {
 
     private val viewModel: LifeStyleViewModel by activityViewModels()
     private val nutritionistViewModel: NutritionistViewModel by activityViewModels()
@@ -30,8 +30,8 @@ class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
 
     companion object {
         const val TAG = "CreateLifestyleDialogFragment"
-        fun newInstance(): CreateLifestyleDialogFragment {
-            return CreateLifestyleDialogFragment()
+        fun newInstance(callback: (isPositiveResult: Boolean) -> Unit): CreateLifestyleDialogFragment {
+            return CreateLifestyleDialogFragment(callback)
         }
     }
 
@@ -89,10 +89,7 @@ class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            binding.labelHeader.ivClose.id -> {
-                dismiss()
-            }
-            R.id.btnCancel -> {
+            binding.labelHeader.ivClose.id, R.id.btnCancel -> {
                 dismiss()
             }
             R.id.btnConfirm -> {
@@ -113,6 +110,7 @@ class CreateLifestyleDialogFragment() : DialogFragment(), View.OnClickListener {
                 ResourceState.ERROR -> hideLoading()
                 ResourceState.SUCCESS -> {
                     hideLoading()
+                    callback.invoke(true)
                     dismiss()
                     viewModel.createLifestyleResponse.value = Resource(ResourceState.ERROR)
                 }
