@@ -34,6 +34,7 @@ import com.medtroniclabs.spice.ui.medicalreview.PatientSelectionListener
 import com.medtroniclabs.spice.ui.medicalreview.adapter.PatientsListAdapter
 import com.medtroniclabs.spice.ui.medicalreview.nutritionist.NutritionistActivity
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.PrescriptionRefillActivity
+import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
 import com.medtroniclabs.spice.ui.screening.TermsAndConditionActivity
 import kotlinx.coroutines.flow.collectLatest
@@ -165,6 +166,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             DefinedParams.Refill, DefinedParams.LifeStyle, UIConstants.investigation -> {
                 createPatientVisit(item.is_initial_review, item._id)
+            }
+            DefinedParams.PatientEdit -> {
+                val intent = Intent(this, PatientEditActivity::class.java)
+                intent.putExtra(DefinedParams.Patient_Id, item._id)
+                startActivity(intent)
             }
         }
     }

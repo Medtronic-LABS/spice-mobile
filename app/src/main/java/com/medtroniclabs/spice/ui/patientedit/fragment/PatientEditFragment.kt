@@ -1,0 +1,134 @@
+package com.medtroniclabs.spice.ui.patientedit.fragment
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.databinding.FragmentHistoryGraphBinding
+import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
+import com.medtroniclabs.spice.formgeneration.FormGenerator
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
+import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import timber.log.Timber
+
+@AndroidEntryPoint
+class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListener {
+
+    lateinit var binding: FragmentPatientEditBinding
+
+    private val viewModel: PatientEditViewModel by activityViewModels()
+
+    private lateinit var formGenerator: FormGenerator
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = FragmentPatientEditBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initializeFormBuilder()
+        attachObserver()
+        setListener()
+    }
+
+    private fun setListener() {
+        binding.actionButton.setOnClickListener(this)
+    }
+
+    private fun initializeFormBuilder() {
+        formGenerator = FormGenerator(
+            requireContext(),
+            binding.llForm,
+            resultLauncher,
+            this,
+            binding.scrollView
+        )
+        viewModel.fetchWorkFlow(DefinedParams.Enrolment)
+    }
+
+    private fun attachObserver() {
+        viewModel.formResponseLiveData.observe(requireActivity()) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val formList = resourceState.data?.formLayout
+                    formList?.let {
+                        formGenerator.populateEditableViews(it)
+                    }
+                }
+            }
+        }
+    }
+
+
+    private var resultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data: Intent? = result.data
+                data?.let { resultIntent ->
+                    formGenerator.onSpinnerActivityResult(resultIntent)
+                }
+            }
+        }
+
+    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
+      Timber.d("=======> $resultHashMap")
+    }
+
+    override fun fieldAction(id: String, value: Any) {
+
+    }
+
+    override fun onBPInstructionClicked(
+        title: String,
+        informationList: ArrayList<String>,
+        description: String?
+    ) {
+
+    }
+
+    override fun onRenderingComplete() {
+
+    }
+
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+
+    }
+
+    override fun onFormError() {
+
+    }
+
+    override fun onJsonMismatchError() {
+
+    }
+
+    override fun onClick(view: View) {
+        when (view.id) {
+            binding.actionButton.id -> {
+                formGenerator.formSubmitAction(view)
+            }
+        }
+    }
+}

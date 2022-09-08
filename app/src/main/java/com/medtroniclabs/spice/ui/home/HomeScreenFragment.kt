@@ -164,7 +164,10 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.PatientDetail -> {
-                val intent = Intent(requireContext(), PatientEditActivity::class.java)
+                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
+                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                 startActivity(intent)
             }
         }

@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
+import com.google.gson.Gson
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.*
@@ -38,6 +39,7 @@ import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_SELECTED_IT
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.account.workflow.AccountWorkflow
 import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
 import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.data.ui.MentalHealthOption
@@ -73,12 +75,14 @@ import com.medtroniclabs.spice.formgeneration.formsupport.adapter.MentalHealthAd
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.ConditionalModel
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
+import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.ConditionModelConfig
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import java.util.*
+import kotlin.collections.ArrayList
 import kotlin.math.roundToInt
 
 
@@ -159,41 +163,41 @@ class FormGenerator(
         serverData: List<FormLayout>,
         mentalHealthEditList: ArrayList<Map<String, Any>>? = null
     ) {
-        this.serverData = serverData
+        this.serverData = serverData.filter { it.viewType != VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
         this.mentalHealthEditList = mentalHealthEditList?.let {
             ArrayList(mentalHealthEditList)
         }
         parentLayout.removeAllViews()
         addEditableCards(serverData)
-        serverData.filter { it.viewType != VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }.forEach { serverViewModel ->
-            when (serverViewModel.viewType) {
-                VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
-                VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
-                VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
-                VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
-                VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
-                VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
-                VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
-                VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
-                VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
-                VIEW_TYPE_TIME -> createTimeView(serverViewModel)
-                VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
-                VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
-                VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
-                VIEW_TYPE_HEIGHT -> createHeightView(serverViewModel)
+        this.serverData?.forEach { serverViewModel ->
+                when (serverViewModel.viewType) {
+                    VIEW_TYPE_FORM_EDITTEXT -> createEditText(serverViewModel)
+                    VIEW_TYPE_FORM_RADIOGROUP -> createRadioGroup(serverViewModel)
+                    VIEW_TYPE_FORM_DATEPICKER -> createDatePicker(serverViewModel)
+                    VIEW_TYPE_FORM_SPINNER -> createCustomSpinner(serverViewModel)
+                    VIEW_TYPE_FORM_BP -> createBPView(serverViewModel)
+                    VIEW_TYPE_FORM_TEXTLABEL -> createTextLabel(serverViewModel)
+                    VIEW_TYPE_FORM_AGE -> createAgeView(serverViewModel)
+                    VIEW_TYPE_FORM_CHEKBOX -> createCheckBoxView(serverViewModel)
+                    VIEW_TYPE_FORM_TAG -> createTagView(serverViewModel)
+                    VIEW_TYPE_TIME -> createTimeView(serverViewModel)
+                    VIEW_TYPE_METAL_HEALTH -> createMentalHealthView(serverViewModel)
+                    VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
+                    VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
+                    VIEW_TYPE_HEIGHT -> createHeightView(serverViewModel)
+                }
             }
-        }
     }
 
     private fun addEditableCards(serverData: List<FormLayout>) {
-       serverData.forEach { data ->
-           if (data.isEditable){
-               val list = serverData.filter { it.id == data.family }
-               if (list.isNotEmpty()){
-                   createCardViewFamily(list[0])
-               }
-           }
-       }
+        serverData.forEach { data ->
+            if (data.isEditable) {
+                val list = serverData.filter { it.id == data.family }
+                if (list.isNotEmpty()) {
+                    createCardViewFamily(list[0])
+                }
+            }
+        }
     }
 
     private fun createInstructionView(serverViewModel: FormLayout) {
@@ -670,17 +674,7 @@ class FormGenerator(
             binding.actionButton.safeClickListener {
                 when (action) {
                     ACTION_FORM_SUBMISSION -> {
-                        if (validateInputs()) {
-                            hideKeyboard(binding.actionButton)
-                            listener.onFormSubmit(resultHashMap, serverData = serverData)
-                        } else {
-                            focusNeeded?.let { focusNeeded ->
-                                scrollView?.let { scrollView ->
-                                    scrollToView(scrollView, focusNeeded)
-                                }
-                            }
-                            listener.onFormError()
-                        }
+                        formSubmitAction(binding.actionButton)
                     }
                 }
             }
@@ -691,6 +685,20 @@ class FormGenerator(
             setViewEnableDisable(isEnabled, binding.root)
         }
         listener.onRenderingComplete()
+    }
+
+    fun formSubmitAction(view: View) {
+        if (validateInputs()) {
+            hideKeyboard(view)
+            listener.onFormSubmit(resultHashMap, serverData = serverData)
+        } else {
+            focusNeeded?.let { focusNeeded ->
+                scrollView?.let { scrollView ->
+                    scrollToView(scrollView, focusNeeded)
+                }
+            }
+            listener.onFormError()
+        }
     }
 
     private fun validateInputs(): Boolean {
@@ -783,7 +791,8 @@ class FormGenerator(
                                     } else {
                                         isValid = false
                                         if (focusNeeded == null) {
-                                            focusNeeded = showValidationMessageBasedOnId(DefinedParams.BloodGlucoseID)
+                                            focusNeeded =
+                                                showValidationMessageBasedOnId(DefinedParams.BloodGlucoseID)
                                         } else {
                                             showValidationMessageBasedOnId(DefinedParams.BloodGlucoseID)
                                         }
@@ -1249,7 +1258,7 @@ class FormGenerator(
             binding.tvErrorMessage.tag = id + errorSuffix
             binding.tvHeight.tag = id + titleSuffix
             binding.tvHeight.text = title
-            if (isMandatory){
+            if (isMandatory) {
                 binding.tvHeight.markMandatory()
             }
             binding.etFeet.addTextChangedListener {
@@ -1277,9 +1286,9 @@ class FormGenerator(
     private fun removeHeightInformation(key: String, id: String) {
         if (resultHashMap.containsKey(id)) {
             val map = resultHashMap[id]
-            if (map is HashMap<*,*>) {
+            if (map is HashMap<*, *>) {
                 map.remove(key)
-                if (map.isEmpty()){
+                if (map.isEmpty()) {
                     resultHashMap.remove(id)
                 }
             }
@@ -2097,7 +2106,7 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.llFamilyRoot.tag = id
             binding.cardTitle.text = title
-            if (parentLayout.findViewWithTag<LinearLayout>(id) == null){
+            if (parentLayout.findViewWithTag<LinearLayout>(id) == null) {
                 parentLayout.addView(binding.root)
             }
             /*binding.ivExpand.safeClickListener {
@@ -2681,7 +2690,10 @@ class FormGenerator(
                     ignoreCase = true
                 )
             ) {
-                (context as BaseActivity).showErrorDialogue(getString(R.string.error),message = it) {
+                (context as BaseActivity).showErrorDialogue(
+                    getString(R.string.error),
+                    message = it
+                ) {
                     if (it) {
                         (context as BaseActivity).startAsNewActivity(
                             Intent(
@@ -2900,4 +2912,13 @@ class FormGenerator(
             }
         }
     }
+
+    fun combineAccountWorkflows(list: ArrayList<AccountWorkflow>,type:String) {
+       val workFlowList =  list.filter { it.type.contains(type) }
+       workFlowList.forEach { accountWorkflow ->
+           val formModel = Gson().fromJson(accountWorkflow.form_input, FormResponseRootModel::class.java)
+
+       }
+    }
+
 }

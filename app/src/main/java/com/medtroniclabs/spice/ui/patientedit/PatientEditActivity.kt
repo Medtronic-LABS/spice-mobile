@@ -6,6 +6,9 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
+import androidx.fragment.app.replace
 import androidx.lifecycle.Observer
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
@@ -18,16 +21,16 @@ import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.assessment.AssessmentFragment
+import com.medtroniclabs.spice.ui.patientedit.fragment.PatientEditFragment
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class PatientEditActivity : BaseActivity(), FormEventListener {
+class PatientEditActivity : BaseActivity() {
 
     private lateinit var binding: ActivityPatientEditBinding
-
-    private lateinit var formGenerator: FormGenerator
 
     private val viewModel: PatientEditViewModel by viewModels()
 
@@ -43,78 +46,32 @@ class PatientEditActivity : BaseActivity(), FormEventListener {
                 onHomeIconClicked()
             }
         )
-        initializeFormBuilder()
-        attachObserver()
+        loadFragment(1)
     }
 
-    private fun initializeFormBuilder() {
-        formGenerator = FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
-        viewModel.fetchWorkFlow(DefinedParams.Enrolment)
-    }
-
-    private fun attachObserver() {
-        viewModel.formResponseLiveData.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    val formList = resourceState.data?.formLayout
-                    formList?.let {
-                        formGenerator.populateEditableViews(it)
-                    }
-                }
+    private fun loadFragment(fragment: Int) {
+        when (fragment) {
+            1 -> {
+                replaceFragmentInId<PatientEditFragment>(
+                    binding.fragmentContainerAssessment.id,
+                    tag = AssessmentFragment.TAG
+                )
             }
         }
     }
 
-    private var resultLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val data: Intent? = result.data
-                data?.let { resultIntent ->
-                    formGenerator.onSpinnerActivityResult(resultIntent)
-                }
-            }
-        }
-
-    override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
-
-    }
-
-    override fun fieldAction(id: String, value: Any) {
-
-    }
-
-    override fun onBPInstructionClicked(
-        title: String,
-        informationList: ArrayList<String>,
-        description: String?
+    private inline fun <reified fragment : Fragment> replaceFragmentInId(
+        id: Int? = null,
+        bundle: Bundle? = null,
+        tag: String? = null
     ) {
-        GeneralInfoDialog.newInstance(
-            title,
-            description,
-            informationList
-        ).show(supportFragmentManager, GeneralInfoDialog.TAG)
-    }
-
-    override fun onRenderingComplete() {
-
-    }
-
-    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-
-    }
-
-    override fun onFormError() {
-
-    }
-
-    override fun onJsonMismatchError() {
-
+        supportFragmentManager.commit {
+            setReorderingAllowed(true)
+            replace<fragment>(
+                id ?: binding.fragmentContainerAssessment.id,
+                args = bundle,
+                tag = tag
+            )
+        }
     }
 }
