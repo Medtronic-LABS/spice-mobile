@@ -201,25 +201,26 @@ class AddLabTestResultDialog() : DialogFragment(),
                         if (range is LinkedTreeMap<*, *>) {
                             val unit = range[DefinedParams.Unit]
                             if (unit is String && selectedUnit is String && unit == selectedUnit) {
-                                val min = range[DefinedParams.Minimum_Value]
+                                val min = range[DefinedParams.Minimum_Value] ?: 0.0
                                 val max = range[DefinedParams.Maximum_Value]
-                                if (min is Double && max is Double) {
-                                    enteredValue?.let { value ->
-                                        if (value >= min && value <= max) { //Normal Range
-                                            resultMap[DefinedParams.Is_Abnormal] = false
-                                            resultMap[DefinedParams.Result_Status] = DefinedParams.Result_Negative
-                                        } else { //Abnormal Range
-                                            resultMap[DefinedParams.Is_Abnormal] = true
-                                            resultMap[DefinedParams.Result_Status] = DefinedParams.Result_Positive
+                                max?.let { maximumRange ->
+                                    if (min is Double && maximumRange is Double) {
+                                        enteredValue?.let { value ->
+                                            val isNormal = value >= min && value <= maximumRange
+                                            resultMap[DefinedParams.Is_Abnormal] = !isNormal
+                                            resultMap[DefinedParams.Result_Status] =
+                                                if (isNormal) DefinedParams.Result_Negative else DefinedParams.Result_Positive
                                         }
-                                    } ?: kotlin.run {
-                                        resultMap[DefinedParams.Is_Abnormal] = false
-                                        resultMap[DefinedParams.Result_Status] = DefinedParams.Result_Negative
                                     }
-                                    val displayName = range[DefinedParams.Display_Name]
-                                    if (displayName is String)
-                                        resultMap[DefinedParams.Display_Name] = displayName
                                 }
+                                if (!resultMap.containsKey(DefinedParams.Is_Abnormal)) {
+                                    resultMap[DefinedParams.Is_Abnormal] = false
+                                    resultMap[DefinedParams.Result_Status] =
+                                        DefinedParams.Result_Negative
+                                }
+                                val displayName = range[DefinedParams.Display_Name]
+                                if (displayName is String)
+                                    resultMap[DefinedParams.Display_Name] = displayName
                                 return@range
                             }
                         }
