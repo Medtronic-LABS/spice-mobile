@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.util.Base64
@@ -16,6 +17,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
@@ -76,7 +78,7 @@ open class BaseActivity : AppCompatActivity() {
 
     private var downX: Int = 0
 
-    private lateinit var appUpdateManager : AppUpdateManager
+    private lateinit var appUpdateManager: AppUpdateManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,15 +96,22 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     private fun checkInAppUpdate() {
-        if(connectivityManager.isNetworkAvailable()) {
+        if (connectivityManager.isNetworkAvailable()) {
             appUpdateManager = AppUpdateManagerFactory.create(this)
 
             val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
             appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
-                if(appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && appUpdateInfo.isUpdateTypeAllowed(
-                        AppUpdateType.IMMEDIATE)) {
-                    appUpdateManager.startUpdateFlowForResult(appUpdateInfo, AppUpdateType.IMMEDIATE, this, IntentConstants.APP_UPDATE_REQUEST_CODE)
+                if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && appUpdateInfo.isUpdateTypeAllowed(
+                        AppUpdateType.IMMEDIATE
+                    )
+                ) {
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        AppUpdateType.IMMEDIATE,
+                        this,
+                        IntentConstants.APP_UPDATE_REQUEST_CODE
+                    )
                 }
             }
         }
@@ -132,7 +141,9 @@ open class BaseActivity : AppCompatActivity() {
         isHomeVisible: Boolean = false,
         isBackVisible: Boolean = true,
         callback: (() -> Unit?)? = null,
-        callbackHome: (() -> Unit?)? = null
+        callbackHome: (() -> Unit?)? = null,
+        homeIcon: Drawable? = null,
+        callbackMore: ((view:View) -> Unit?)? = null,
     ) {
         if (isToolbarVisible) {
             binding.toolbar.visibility = View.VISIBLE
@@ -161,11 +172,20 @@ open class BaseActivity : AppCompatActivity() {
             else
                 onBackPressed()
         }
+        if (homeIcon != null) {
+            binding.ivHome.setImageDrawable(homeIcon)
+        }else {
+           binding.ivHome.setImageDrawable(ContextCompat.getDrawable(this,R.drawable.ic_home_img))
+        }
         binding.ivHome.safeClickListener {
-            if (callbackHome == null) {
-                redirectToHome()
-            } else {
-                callbackHome.invoke()
+            if (homeIcon == null){
+                if (callbackHome == null) {
+                    redirectToHome()
+                } else {
+                    callbackHome.invoke()
+                }
+            } else{
+                callbackMore?.invoke(binding.ivHome)
             }
         }
     }
@@ -321,7 +341,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun onHomeIconClicked() {
-        showErrorDialogue(getString(R.string.alert),getString(R.string.exit_reason), true) {
+        showErrorDialogue(getString(R.string.alert), getString(R.string.exit_reason), true) {
             if (it) {
                 startAsNewActivity(Intent(this, LandingActivity::class.java))
             }
@@ -338,8 +358,13 @@ open class BaseActivity : AppCompatActivity() {
         )
         if (this::appUpdateManager.isInitialized) {
             appUpdateManager.appUpdateInfo.addOnSuccessListener { appUpdateInfo ->
-                if(appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
-                    appUpdateManager.startUpdateFlowForResult(appUpdateInfo, AppUpdateType.IMMEDIATE, this, IntentConstants.APP_UPDATE_REQUEST_CODE)
+                if (appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
+                    appUpdateManager.startUpdateFlowForResult(
+                        appUpdateInfo,
+                        AppUpdateType.IMMEDIATE,
+                        this,
+                        IntentConstants.APP_UPDATE_REQUEST_CODE
+                    )
                 }
             }
         }
@@ -351,8 +376,8 @@ open class BaseActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if(requestCode == IntentConstants.APP_UPDATE_REQUEST_CODE) {
-            if(resultCode == RESULT_CANCELED) {
+        if (requestCode == IntentConstants.APP_UPDATE_REQUEST_CODE) {
+            if (resultCode == RESULT_CANCELED) {
                 finishAffinity()
                 exitProcess(0)
             }
@@ -374,7 +399,11 @@ open class BaseActivity : AppCompatActivity() {
         override fun onReceive(context: Context, intent: Intent) {
             val sessionExpired = intent.getBooleanExtra(IntentConstants.NCD_SESSION, false)
             if (sessionExpired) {
-                showErrorDialogue(getString(R.string.error),getString(R.string.session_expired), false) { status ->
+                showErrorDialogue(
+                    getString(R.string.error),
+                    getString(R.string.session_expired),
+                    false
+                ) { status ->
                     if (status) {
                         SecuredPreference.clear()
                         val i = Intent(context, LoginActivity::class.java)
@@ -407,10 +436,13 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     private fun showDeviceError() {
-        showErrorDialogue(getString(R.string.error),"We are not supporting for Emulator and Rooted Devices.", callback = {
-            finish()
-            exitProcess(0)
-        })
+        showErrorDialogue(
+            getString(R.string.error),
+            "We are not supporting for Emulator and Rooted Devices.",
+            callback = {
+                finish()
+                exitProcess(0)
+            })
     }
 
     private fun isRootedDevice(isRootedDevice: ((isRooted: Boolean) -> Unit)) {

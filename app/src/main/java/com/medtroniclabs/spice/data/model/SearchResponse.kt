@@ -27,5 +27,6 @@ data class SearchResponse(
     val is_initial_review: Boolean = false,
     val patient_status: String? = null,
     val is_red_risk_patient: Boolean = false,
-    val screening_id: String? = null
+    val screening_id: String? = null,
+    val patient_id:String
 )

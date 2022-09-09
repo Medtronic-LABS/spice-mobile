@@ -4,6 +4,7 @@ import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.ScreeningEntity
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.data.screening.SiteDetails
+import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import javax.inject.Inject
 
 class ScreeningRepository @Inject constructor(
@@ -53,5 +54,9 @@ class ScreeningRepository @Inject constructor(
 
     suspend fun getScreeningRecordById(id: Long): ScreeningEntity =
         roomHelper.getScreeningRecordById(id)
+
+
+    suspend fun getPatientBasicDetail(request: PatientBasicRequest) =
+        apiHelper.getPatientBasicDetail(request)
 
 }

@@ -6,6 +6,7 @@ import com.medtroniclabs.spice.data.assesssment.BPLogModel
 import com.medtroniclabs.spice.data.assesssment.SearchRequest
 import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -224,5 +225,8 @@ interface ApiService {
 
     @POST("/patient-lifestyle/update-view-status")
     suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<ResponseDataModel>
+
+    @POST("/patient/basic-details")
+    suspend fun getPatientBasicDetailEdit(@Body request:PatientBasicRequest):Response<HashMap<String,Any>>
 
 }

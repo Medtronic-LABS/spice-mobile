@@ -6,6 +6,7 @@ import com.medtroniclabs.spice.data.assesssment.BPLogModel
 import com.medtroniclabs.spice.data.assesssment.SearchRequest
 import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -90,4 +91,5 @@ interface ApiHelper {
     suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<HashMap<String, Any>>
     suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>>
     suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<ResponseDataModel>
+    suspend fun getPatientBasicDetail(request:PatientBasicRequest): Response<HashMap<String,Any>>
 }

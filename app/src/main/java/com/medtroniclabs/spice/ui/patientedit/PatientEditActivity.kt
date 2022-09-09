@@ -1,31 +1,26 @@
 package com.medtroniclabs.spice.ui.patientedit
 
-import android.app.Activity
-import android.content.Intent
-import androidx.appcompat.app.AppCompatActivity
+import android.R.attr.button
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
+import android.view.MenuItem
+import android.view.View
+import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
-import androidx.lifecycle.Observer
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.databinding.ActivityPatientEditBinding
-import com.medtroniclabs.spice.databinding.ActivityScreeningFormBuilderBinding
-import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
-import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
-import com.medtroniclabs.spice.formgeneration.model.FormLayout
-import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.assessment.AssessmentFragment
 import com.medtroniclabs.spice.ui.patientedit.fragment.PatientEditFragment
+import com.medtroniclabs.spice.ui.patientedit.fragment.PatientViewFragment
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
-import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
+
 
 @AndroidEntryPoint
 class PatientEditActivity : BaseActivity() {
@@ -42,16 +37,51 @@ class PatientEditActivity : BaseActivity() {
             true,
             getString(R.string.patient_edit),
             isHomeVisible = true,
-            callbackHome = {
-                onHomeIconClicked()
+            homeIcon = ContextCompat.getDrawable(this,R.drawable.ic_more_vertical),
+            callbackMore = {
+                onMoreIconClicked(it)
             }
         )
-        loadFragment(1)
+        initializeView()
+        loadFragment()
     }
 
-    private fun loadFragment(fragment: Int) {
-        when (fragment) {
+    private fun onMoreIconClicked(view: View) {
+        val popupMenu = PopupMenu(this@PatientEditActivity, view)
+        popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
+        popupMenu.setOnMenuItemClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
+            PopupMenu.OnMenuItemClickListener {
+            override fun onMenuItemClick(menuItem: MenuItem): Boolean {
+                onPatientEditMenuItemClick(menuItem.itemId)
+                return true
+            }
+        })
+        popupMenu.show()
+    }
+
+    private fun onPatientEditMenuItemClick(itemId: Int) {
+     when(itemId) {
+         R.id.patient_edit -> {
+             viewModel.currentFragment = 2
+             loadFragment()
+         }
+     }
+    }
+
+    private fun initializeView() {
+        viewModel.patientID = intent.getStringExtra(DefinedParams.Patient_Id)
+    }
+
+    private fun loadFragment() {
+        when (viewModel.currentFragment) {
             1 -> {
+                replaceFragmentInId<PatientViewFragment>(
+                    binding.fragmentContainerAssessment.id,
+                    tag = AssessmentFragment.TAG
+                )
+            }
+
+            2 -> {
                 replaceFragmentInId<PatientEditFragment>(
                     binding.fragmentContainerAssessment.id,
                     tag = AssessmentFragment.TAG
@@ -74,4 +104,14 @@ class PatientEditActivity : BaseActivity() {
             )
         }
     }
+
+    override fun onBackPressed() {
+        if (viewModel.currentFragment == 2){
+            viewModel.currentFragment = 1
+            loadFragment()
+        }else{
+            super.onBackPressed()
+        }
+    }
+
 }

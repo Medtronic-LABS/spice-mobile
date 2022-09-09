@@ -6,6 +6,7 @@ import com.medtroniclabs.spice.data.assesssment.BPLogModel
 import com.medtroniclabs.spice.data.assesssment.SearchRequest
 import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -286,5 +287,9 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<ResponseDataModel> {
         return apiService.clearBadgeNotification(request)
+    }
+
+    override suspend fun getPatientBasicDetail(request: PatientBasicRequest): Response<HashMap<String, Any>> {
+        return apiService.getPatientBasicDetailEdit(request)
     }
 }

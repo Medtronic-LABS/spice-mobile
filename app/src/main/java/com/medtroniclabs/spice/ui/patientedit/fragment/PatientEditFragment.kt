@@ -7,9 +7,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.fragment.app.activityViewModels
-import com.medtroniclabs.spice.databinding.FragmentHistoryGraphBinding
+import androidx.lifecycle.Observer
 import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -62,7 +61,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
     }
 
     private fun attachObserver() {
-        viewModel.formResponseLiveData.observe(requireActivity()) { resourceState ->
+        viewModel.formResponseLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -75,7 +74,27 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.populateEditableViews(it)
+                        viewModel.patientID?.let {
+                            viewModel.getPatientBasicDetail(it)
+                        }
                     }
+                }
+            }
+        }
+        viewModel.patientDetailMap.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    formGenerator.onValidationCompleted(
+                        screeningDetails = resourceState.data,
+                        isAssessmentRequired = false
+                    )
                 }
             }
         }
@@ -93,7 +112,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
         }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
-      Timber.d("=======> $resultHashMap")
+        
     }
 
     override fun fieldAction(id: String, value: Any) {
