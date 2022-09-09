@@ -2913,12 +2913,19 @@ class FormGenerator(
         }
     }
 
-    fun combineAccountWorkflows(list: ArrayList<AccountWorkflow>,type:String) {
-       val workFlowList =  list.filter { it.type.contains(type) }
-       workFlowList.forEach { accountWorkflow ->
-           val formModel = Gson().fromJson(accountWorkflow.form_input, FormResponseRootModel::class.java)
+    fun combineAccountWorkflows(list: ArrayList<Pair<String, String>>, type:String): ArrayList<FormLayout> {
+        val serverCombinedData: ArrayList<FormLayout> = ArrayList()
+        val screeningList = list.filter { it.first == type }
+        screeningList.forEach {
+            val formModel = Gson().fromJson(it.second, FormResponseRootModel::class.java)
+            serverCombinedData.addAll(formModel.formLayout)
+        }
+        /*val workflowList = list.filter { it.first != type }
+        workflowList.forEach {
 
-       }
+        }*/
+        populateViews(serverCombinedData)
+        return serverCombinedData
     }
 
 }

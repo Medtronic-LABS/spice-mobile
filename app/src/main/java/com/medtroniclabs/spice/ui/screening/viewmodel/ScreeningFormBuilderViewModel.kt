@@ -34,6 +34,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
+    var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String,String>>>>()
     var screeningLiveDate = MutableLiveData<Resource<Boolean>>()
     var screeningSaveResponse = MutableLiveData<Resource<Long>>()
     var screeningEntity = MutableLiveData<Resource<ScreeningEntity>>()
@@ -58,6 +59,21 @@ class ScreeningFormBuilderViewModel @Inject constructor(
         }
     }
 
+    fun fetchWorkFlow(formTypeOne: String,formTypeTwo: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                formResponseListLiveData.postLoading()
+                val formResponseList = screeningRepository.getFormBasedOnType(formTypeOne,formTypeTwo, SecuredPreference.getUserId())
+                val list = ArrayList<Pair<String,String>>()
+                formResponseList.forEach {
+                    list.add(Pair(it.formType,it.formString))
+                }
+                formResponseListLiveData.postSuccess(list)
+            } catch (e: Exception) {
+                formResponseListLiveData.postError(e.message)
+            }
+        }
+    }
 
     fun savePatientScreeningInformation(
         screeningEntityRawString: String,

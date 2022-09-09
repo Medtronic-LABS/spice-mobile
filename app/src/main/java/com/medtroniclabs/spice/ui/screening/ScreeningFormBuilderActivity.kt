@@ -104,7 +104,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     private fun initializeFormGenerator() {
         formGenerator =
             FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
-        viewModel.fetchWorkFlow(DefinedParams.Screening)
+        viewModel.fetchWorkFlow(DefinedParams.Screening,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
         attachObservers()
     }
@@ -112,7 +112,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     private var screeningJSON: List<FormLayout>? = null
 
     private fun attachObservers() {
-        viewModel.formResponseLiveData.observe(this) { resourceState ->
+        viewModel.formResponseListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                     showLoading()
@@ -122,10 +122,8 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val formList = resourceState.data?.formLayout
-                    formList?.let {
-                        screeningJSON = formList
-                        formGenerator.populateViews(it)
+                    resourceState.data?.let {
+                       screeningJSON = formGenerator.combineAccountWorkflows(it,DefinedParams.Screening)
                     }
                 }
             }

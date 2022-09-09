@@ -46,6 +46,14 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getFormBasedOnType(formType, userId)
     }
 
+    override suspend fun getFormEntity(
+        formTypeOne: String,
+        formTypeTwo: String,
+        userId: String
+    ): List<FormEntity> {
+        return metaDataDAO.getFormBasedOnType(formTypeOne,formTypeTwo,userId)
+    }
+
     override suspend fun getConsentEntity(formType: String, userId: String): ConsentEntity {
         return metaDataDAO.getConsentHTMLRawString(formType, userId)
     }

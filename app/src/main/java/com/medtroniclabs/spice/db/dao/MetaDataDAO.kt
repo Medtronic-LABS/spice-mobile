@@ -16,6 +16,13 @@ interface MetaDataDAO {
     @Query("SELECT * FROM FormEntity where formType=:formType AND userId=:userId")
     suspend fun getFormBasedOnType(formType: String, userId: String): FormEntity
 
+    @Query("SELECT * FROM FormEntity where formType=:formTypeOne OR formType=:formTypeTwo AND userId=:userId")
+    suspend fun getFormBasedOnType(
+        formTypeOne: String,
+        formTypeTwo: String,
+        userId: String
+    ): List<FormEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertConsentFormHTMLRaw(consentEntity: ConsentEntity)
 
@@ -193,7 +200,10 @@ interface MetaDataDAO {
     suspend fun deleteDiagnosis()
 
     @Query("SELECT * FROM diagnosis where (UPPER(gender) IN (:gender) OR UPPER(diagnosis) = 'OTHER') AND (UPPER(type) NOT IN (:type))")
-    suspend fun getDiagnosis(gender: ArrayList<String>, type: ArrayList<String>): List<DiagnosisEntity>
+    suspend fun getDiagnosis(
+        gender: ArrayList<String>,
+        type: ArrayList<String>
+    ): List<DiagnosisEntity>
 
     @Query("DELETE FROM MentalHealthEntity")
     suspend fun deleteMHList()
