@@ -1806,7 +1806,7 @@ class FormGenerator(
                         resultHashMap.remove(id)
                         setConditionalVisibility(serverViewModel, null)
                     }
-                    editTable.isNullOrEmpty() -> {
+                    editTable.isNullOrBlank() -> {
                         resultHashMap.remove(id)
                         setConditionalVisibility(serverViewModel, null)
                         if (id.equals(DefinedParams.National_Id, true))
