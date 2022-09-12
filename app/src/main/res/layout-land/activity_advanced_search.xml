@@ -225,14 +225,29 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_10sdp"
         android:padding="@dimen/_5sdp"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_18ssp"
         android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/view"
-        tools:text="20 Patients Found" />
+        app:layout_constraintTop_toTopOf="@id/llSortFilter"
+        tools:text="Patients Found" />
+
+    <include
+        android:id="@+id/llSortFilter"
+        layout="@layout/sort_filter_layout"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/view"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_height="wrap_content"/>
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/filterBarrier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="llSortFilter,tvPatientCount" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPatientsList"
@@ -240,7 +255,8 @@
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvPatientCount" />
+        android:layout_marginTop="@dimen/_5sdp"
+        app:layout_constraintTop_toBottomOf="@+id/filterBarrier" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"

@@ -81,7 +81,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             patientListViewModel.last_review_date = null
         }
         patientListViewModel.origin = intent.getStringExtra(DefinedParams.Origin) ?: ""
-        patientListViewModel.isSiteBasedSearch = intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
+        patientListViewModel.isSiteBasedSearch =
+            intent.getBooleanExtra(DefinedParams.Site_Based_Search, true)
         val fromAssessment = intent.getBooleanExtra(DefinedParams.fromAssessment, false)
         if (fromAssessment) {
             patientListViewModel.operating_unit =
@@ -92,9 +93,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     private fun setObserver() {
         patientListViewModel.totalPatientCount.observe(this) {
             updatePatientsCount(it)
+            resetSortFilter((it.toIntOrNull() ?: 0) > 0)
         }
         patientListViewModel.advancedPatientsCount.observe(this) {
             updatePatientsCount(it)
+            resetSortFilter((it.toIntOrNull() ?: 0) > 0)
         }
         patientListViewModel.patientVisitResponse.observe(this) { resourceState ->
             when (resourceState.state) {
@@ -104,7 +107,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error),message, false, {})
+                        showErrorDialogue(getString(R.string.error), message, false, {})
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -170,7 +173,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             DefinedParams.PatientEdit -> {
                 val intent = Intent(this, PatientEditActivity::class.java)
                 intent.putExtra(DefinedParams.Patient_Id, item.patient_id)
-                intent.putExtra(DefinedParams.patient_track_id,item._id)
+                intent.putExtra(DefinedParams.patient_track_id, item._id)
                 startActivity(intent)
             }
         }
@@ -341,7 +344,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     searchPatient()
                     clearAdvancedSearch()
                 } else {
-                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(
+                        getString(R.string.error),
+                        UIConstants.noInternetMessage,
+                        false,
+                        {})
                 }
             }
             binding.btnAdvancedSearch -> {
@@ -355,7 +362,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     searchPatient()
                     clearIdSearch()
                 } else {
-                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(
+                        getString(R.string.error),
+                        UIConstants.noInternetMessage,
+                        false,
+                        {})
                 }
             }
             binding.btnEnrol -> {
@@ -449,6 +460,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         clearIdSearch()
         clearAdvancedSearch()
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
+        binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
+        resetSortFilter(false)
         binding.tvPatientCount.visibility = View.GONE
         patientListViewModel.isMyPatients =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
@@ -458,5 +471,14 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == DefinedParams.LifeStyle) {
             fetchPatientsList()
         }
+    }
+
+    private fun resetSortFilter(isVisible: Boolean) {
+        if (patientListViewModel.origin == DefinedParams.Patients
+            && SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER
+        )
+            binding.llSortFilter.root.visibility = if (isVisible) View.VISIBLE else View.GONE
+        else
+            binding.llSortFilter.root.visibility = View.GONE
     }
 }

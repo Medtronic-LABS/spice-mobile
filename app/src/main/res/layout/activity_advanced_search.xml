@@ -13,7 +13,8 @@
         android:background="@color/search_background"
         android:paddingHorizontal="@dimen/_15sdp"
         android:paddingTop="@dimen/_15sdp"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        tools:layout_editor_absoluteX="0dp">
 
         <LinearLayout
             android:id="@+id/llFocus"
@@ -222,17 +223,34 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/tvPatientCount"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_10sdp"
         android:padding="@dimen/_5sdp"
         android:textColor="@color/navy_blue"
         android:textSize="@dimen/_18ssp"
         android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/llSortFilter"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/view"
-        tools:text="20 Patients Found" />
+        app:layout_constraintTop_toTopOf="@id/llSortFilter"
+        tools:text="Patients Found" />
+
+    <include
+        android:id="@+id/llSortFilter"
+        layout="@layout/sort_filter_layout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/view" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/filterBarrier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="llSortFilter,tvPatientCount" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvPatientsList"
@@ -240,50 +258,50 @@
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvPatientCount" />
+        app:layout_constraintTop_toBottomOf="@id/filterBarrier" />
 
-   <androidx.constraintlayout.widget.ConstraintLayout
-       android:layout_width="match_parent"
-       android:layout_height="wrap_content"
-       app:layout_constraintTop_toBottomOf="@+id/view"
-       app:layout_constraintBottom_toBottomOf="parent">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/view">
 
-       <androidx.appcompat.widget.AppCompatTextView
-           android:id="@+id/tvNoPatientsFound"
-           android:layout_width="wrap_content"
-           android:layout_height="wrap_content"
-           android:gravity="center"
-           android:paddingHorizontal="@dimen/_15sdp"
-           android:text="@string/screening_after_search"
-           android:textColor="@color/medium_risk_color"
-           android:textSize="@dimen/_16ssp"
-           android:visibility="gone"
-           app:layout_constraintTop_toTopOf="parent"
-           app:layout_constraintEnd_toEndOf="parent"
-           app:layout_constraintStart_toStartOf="parent" />
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/tvNoPatientsFound"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_15sdp"
+            android:text="@string/screening_after_search"
+            android:textColor="@color/medium_risk_color"
+            android:textSize="@dimen/_16ssp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-       <androidx.appcompat.widget.AppCompatButton
-           android:id="@+id/btnScreening"
-           style="@style/Button_Style"
-           android:paddingHorizontal="@dimen/_22sdp"
-           android:layout_marginTop="@dimen/_20sdp"
-           android:text="@string/start_screening"
-           android:visibility="gone"
-           app:layout_constraintTop_toBottomOf="@+id/tvNoPatientsFound"
-           app:layout_constraintEnd_toEndOf="@id/tvNoPatientsFound"
-           app:layout_constraintStart_toStartOf="@id/tvNoPatientsFound" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnScreening"
+            style="@style/Button_Style"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:paddingHorizontal="@dimen/_22sdp"
+            android:text="@string/start_screening"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/tvNoPatientsFound"
+            app:layout_constraintStart_toStartOf="@id/tvNoPatientsFound"
+            app:layout_constraintTop_toBottomOf="@+id/tvNoPatientsFound" />
 
-       <androidx.appcompat.widget.AppCompatButton
-           android:id="@+id/btnEnrol"
-           style="@style/Button_Style"
-           android:paddingHorizontal="@dimen/_22sdp"
-           android:layout_marginTop="@dimen/_20sdp"
-           android:text="@string/enroll"
-           android:visibility="gone"
-           app:layout_constraintTop_toBottomOf="@+id/tvNoPatientsFound"
-           app:layout_constraintEnd_toEndOf="@id/tvNoPatientsFound"
-           app:layout_constraintStart_toStartOf="@id/tvNoPatientsFound" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnEnrol"
+            style="@style/Button_Style"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:paddingHorizontal="@dimen/_22sdp"
+            android:text="@string/enroll"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/tvNoPatientsFound"
+            app:layout_constraintStart_toStartOf="@id/tvNoPatientsFound"
+            app:layout_constraintTop_toBottomOf="@+id/tvNoPatientsFound" />
 
-   </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
