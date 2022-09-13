@@ -110,14 +110,14 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
         lifeStyleBinding: LayoutQuantityDifferenceBinding,
         model: FillPrescriptionListResponse
     ) {
-        if (model.reason.isNullOrEmpty() || (!model.reason.equals(MedicalReviewConstant.Other_Reason))) {
+        if (model.reason.isNullOrBlank() || (!model.reason.equals(MedicalReviewConstant.Other_Reason))) {
             lifeStyleBinding.clOtherHolder.visibility = View.GONE
             lifeStyleBinding.etOther.setText("")
         } else {
             lifeStyleBinding.clOtherHolder.visibility = View.VISIBLE
         }
         lifeStyleBinding.etOther.addTextChangedListener {
-            if (it.isNullOrEmpty()) {
+            if (it.isNullOrBlank()) {
                 model.other_reason_detail = null
             } else {
                 model.other_reason_detail = it.toString()

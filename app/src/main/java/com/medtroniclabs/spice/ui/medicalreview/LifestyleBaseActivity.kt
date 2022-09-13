@@ -270,7 +270,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
         viewModel.newReferralData.value?.let { lifeStyleRequest ->
             val notes = binding.etClinicalNotes.text
-            if ((!notes.isNullOrEmpty()) && notes.trim().isNotEmpty()){
+            if (!notes.isNullOrBlank()){
                 lifeStyleRequest.clinician_note= notes.toString().trim()
             }
             viewModel.createPatientLifestyle(lifeStyleRequest)

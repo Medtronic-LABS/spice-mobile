@@ -246,7 +246,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
         binding.tvChildTitle.markMandatory()
         binding.etChildUserInput.addTextChangedListener { childAnswer ->
-            if (childAnswer.isNullOrEmpty()) {
+            if (childAnswer.isNullOrBlank()) {
                 answerModel.comments = null
             } else {
                 answerModel.comments = childAnswer.toString()
@@ -313,10 +313,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
 
         binding.etOtherComorbidity.addTextChangedListener { otherComorbidity ->
-            if (otherComorbidity.isNullOrEmpty()) {
+            if (otherComorbidity.isNullOrBlank()) {
                 addOrUpdateOtherComorbidity(null)
             } else {
-                if (otherComorbidity.trim().isEmpty()){
+                if (otherComorbidity.isBlank()){
                     addOrUpdateOtherComorbidity(null)
                 }else{
                     addOrUpdateOtherComorbidity(otherComorbidity.trim().toString())
@@ -333,10 +333,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
 
         binding.etOtherComplications.addTextChangedListener { otherComplication ->
-            if (otherComplication.isNullOrEmpty()) {
+            if (otherComplication.isNullOrBlank()) {
                 addOrUpdateOtherComplication(null)
             } else {
-                if (otherComplication.trim().isEmpty()){
+                if (otherComplication.isBlank()){
                     addOrUpdateOtherComplication(null)
                 }else{
                     addOrUpdateOtherComplication(otherComplication.trim().toString())
@@ -353,10 +353,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
 
         binding.etOtherCurrentMedication.addTextChangedListener { otherCurrentMedication ->
-            if (otherCurrentMedication.isNullOrEmpty()) {
+            if (otherCurrentMedication.isNullOrBlank()) {
                 addOrUpdateOtherCurrentMedication(null)
             } else {
-                if (otherCurrentMedication.trim().isEmpty()){
+                if (otherCurrentMedication.isBlank()){
                     addOrUpdateOtherCurrentMedication(null)
                 }else{
                     addOrUpdateOtherCurrentMedication(otherCurrentMedication.trim().toString())
@@ -661,7 +661,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     InitialCurrentMedicationDetails()
                 currentMedication = viewModel.initialEncounterRequest.current_medication_details
             }
-            if (commentCurrentMedicaiton.isNullOrEmpty()) {
+            if (commentCurrentMedicaiton.isNullOrBlank()) {
                 currentMedication?.adhering_med_comment = null
             } else {
                 currentMedication?.adhering_med_comment = commentCurrentMedicaiton.toString()
@@ -675,7 +675,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     InitialCurrentMedicationDetails()
                 currentMedication = viewModel.initialEncounterRequest.current_medication_details
             }
-            if (commentAllergies.isNullOrEmpty()) {
+            if (commentAllergies.isNullOrBlank()) {
                 currentMedication?.allergies_comment = null
             } else {
                 currentMedication?.allergies_comment = commentAllergies.toString()
@@ -713,7 +713,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun addTextChangeListener() {
         binding.etUserInputDiabetes.addTextChangedListener { editable ->
-            if (editable.isNullOrEmpty()) {
+            if (editable.isNullOrBlank()) {
                 addOrUpdateYearOfDiagnosis(null, 1)
             } else {
                 addOrUpdateYearOfDiagnosis(editable.toString(), 1)
@@ -721,7 +721,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
 
         binding.etUserInputHTN.addTextChangedListener { editable ->
-            if (editable.isNullOrEmpty()) {
+            if (editable.isNullOrBlank()) {
                 addOrUpdateYearOfDiagnosis(null, 2)
             } else {
                 addOrUpdateYearOfDiagnosis(editable.toString(), 2)
@@ -1248,13 +1248,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             binding.tvPHQ9Score.visibility = View.GONE
             binding.tvGAD7Score.visibility = View.GONE
             val phq9Score = CommonUtils.getMentalHealthScoreWithRisk(data, DefinedParams.PHQ9)
-            if (phq9Score != getString(R.string.hypen_symbol)) {
+            if (phq9Score != getString(R.string.separator_hyphen)) {
                 binding.tvPHQ9Score.visibility = View.VISIBLE
                 binding.tvPHQ9Score.text = "- $phq9Score"
                 binding.btnStartPHQ9Assessment.text = getString(R.string.view_detail)
             }
             val gad7Score = CommonUtils.getMentalHealthScoreWithRisk(data, DefinedParams.GAD7)
-            if (gad7Score != getString(R.string.hypen_symbol)) {
+            if (gad7Score != getString(R.string.separator_hyphen)) {
                 binding.tvGAD7Score.visibility = View.VISIBLE
                 binding.tvGAD7Score.text = "- $gad7Score"
                 binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)

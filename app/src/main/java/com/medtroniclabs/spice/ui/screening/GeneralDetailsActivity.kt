@@ -156,7 +156,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                         binding.btnNext.isEnabled = false
                         if (binding.etOthers.visibility == View.VISIBLE) {
                             binding.etOthers.text?.let {
-                                if (it.isNotEmpty()) {
+                                if (it.isNotBlank()) {
                                     viewModel.siteDetail.category_display_type = it.trim().toString()
                                 }
                             }

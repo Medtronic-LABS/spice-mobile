@@ -27,13 +27,13 @@ class PrescriptionHistoryAdapter(
         fun bind(position: Int, item: PrescriptionRefillHistoryResponse) {
             binding.apply {
                 with(item) {
-                    tvMedicationName.text = if(medication_name.isNullOrEmpty()) context.getString(R.string.separator_hyphen) else medication_name
-                    tvDosage.text = if(dosage_unit_value.isNullOrEmpty()) context.getString(R.string.separator_hyphen) else dosage_unit_value
-                    tvUnit.text = if(dosage_unit_name.isNullOrEmpty()) context.getString(R.string.separator_hyphen) else dosage_unit_name
-                    tvForm.text = if(dosage_form_name.isNullOrEmpty()) context.getString(R.string.separator_hyphen) else dosage_form_name
-                    tvFrequency.text = if(dosage_frequency_name.isNullOrEmpty()) context.getString(R.string.separator_hyphen) else dosage_frequency_name
-                    tvPrescribedDays.text = if (prescribed_days?.toString().isNullOrEmpty()) context.getString(R.string.separator_hyphen) else prescribed_days.toString()
-                    tvFilledDays.text = if (prescription_filled_days?.toString().isNullOrEmpty()) context.getString(R.string.separator_hyphen) else prescription_filled_days.toString()
+                    tvMedicationName.text = if(medication_name.isNullOrBlank()) context.getString(R.string.separator_hyphen) else medication_name
+                    tvDosage.text = if(dosage_unit_value.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosage_unit_value
+                    tvUnit.text = if(dosage_unit_name.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosage_unit_name
+                    tvForm.text = if(dosage_form_name.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosage_form_name
+                    tvFrequency.text = if(dosage_frequency_name.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosage_frequency_name
+                    tvPrescribedDays.text = if (prescribed_days?.toString().isNullOrBlank()) context.getString(R.string.separator_hyphen) else prescribed_days.toString()
+                    tvFilledDays.text = if (prescription_filled_days?.toString().isNullOrBlank()) context.getString(R.string.separator_hyphen) else prescription_filled_days.toString()
                 }
             }
         }

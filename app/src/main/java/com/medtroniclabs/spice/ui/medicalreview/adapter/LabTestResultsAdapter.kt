@@ -49,7 +49,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         holder.setIsRecyclable(false)
         val data = resultsList[position]
         val resultName = data[DefinedParams.NAME] as String? ?: ""
-        if (resultName.isEmpty() || resultName.equals("Other", ignoreCase = true)) {
+        if (resultName.isBlank() || resultName.equals("Other", ignoreCase = true)) {
             data[DefinedParams.NAME] = labTestName ?: ""
         }
         holder.binding.tvTitleLbl.text = data[DefinedParams.NAME] as String? ?: ""
@@ -189,7 +189,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         var isValid = true
         resultsList.forEachIndexed { index, hashMap ->
             if (hashMap.containsKey(DefinedParams.Result_Value)) {
-                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrEmpty()) {
+                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrBlank()) {
                     hashMap[DefinedParams.Is_Result_Value_Valid] = false
                     isValid = false
                 } else {
@@ -201,7 +201,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             }
 
             if (hashMap.containsKey(DefinedParams.Unit)) {
-                if ((hashMap[DefinedParams.Unit] as String?).isNullOrEmpty()) {
+                if ((hashMap[DefinedParams.Unit] as String?).isNullOrBlank()) {
                     hashMap[DefinedParams.Is_Unit_Valid] = false
                     isValid = false
                 } else {

@@ -434,13 +434,13 @@ class FormGenerator(
 
     private fun storeTimeValue(key: String, value: String?, id: String) {
         if (resultHashMap.containsKey(id)) {
-            if (!value.isNullOrEmpty()) {
+            if (!value.isNullOrBlank()) {
                 (resultHashMap[id] as HashMap<String, String>)[key] = value
             } else {
                 (resultHashMap[id] as HashMap<String, String>).remove(key)
             }
         } else {
-            if (!value.isNullOrEmpty()) {
+            if (!value.isNullOrBlank()) {
                 val map = HashMap<String, String>()
                 map[key] = value
                 resultHashMap[id] = map
@@ -554,7 +554,7 @@ class FormGenerator(
                 model.diastolic = diastolicReadingOne?.toDoubleOrNull()
                 model.pulse = pulseReadingOne?.toDoubleOrNull()
             }
-            if (!systolicReadingOne.isNullOrEmpty() && !diastolicReadingOne.isNullOrEmpty()) {
+            if (!systolicReadingOne.isNullOrBlank() && !diastolicReadingOne.isNullOrBlank()) {
                 binding.tvSnoReadingTwo.isEnabled = true
                 binding.etSystolicTwo.isEnabled = true
                 binding.etDiastolicTwo.isEnabled = true
@@ -571,7 +571,7 @@ class FormGenerator(
                 model.diastolic = diastolicReading?.toDoubleOrNull()
                 model.pulse = pulseReading?.toDoubleOrNull()
             }
-            if (!systolicReading.isNullOrEmpty() && !diastolicReading.isNullOrEmpty()) {
+            if (!systolicReading.isNullOrBlank() && !diastolicReading.isNullOrBlank()) {
                 binding.tvSnoReadingThree.isEnabled = true
                 binding.etSystolicThree.isEnabled = true
                 binding.etDiastolicThree.isEnabled = true
@@ -597,7 +597,7 @@ class FormGenerator(
         definedParam: String,
         buttonNextInterval: AppCompatButton
     ) {
-        if (editable.isNullOrEmpty()) {
+        if (editable.isNullOrBlank()) {
             if (map.containsKey(definedParam)) {
                 map.remove(definedParam)
             }
@@ -618,7 +618,7 @@ class FormGenerator(
             binding.tvTitle.tag = id + titleSuffix
             binding.ivAdd.safeClickListener {
                 val userInput = binding.etUserInput.text
-                if (userInput.isNullOrEmpty()) {
+                if (userInput.isNullOrBlank()) {
                     return@safeClickListener
                 } else {
                     if (resultHashMap.containsKey(id)) {
@@ -1151,7 +1151,7 @@ class FormGenerator(
                     view.text = message
                 } else {
                     view.text =
-                        if (errorMessage.isNullOrEmpty()) getString(R.string.default_user_input_error) else errorMessage
+                        if (errorMessage.isNullOrBlank()) getString(R.string.default_user_input_error) else errorMessage
                 }
                 return getViewByTag(serverViewModel.id + titleSuffix)
             }
@@ -1265,14 +1265,14 @@ class FormGenerator(
                 binding.tvHeight.markMandatory()
             }
             binding.etFeet.addTextChangedListener {
-                if (it.isNullOrEmpty()) {
+                if (it.isNullOrBlank()) {
                     removeHeightInformation(DefinedParams.Feet, id)
                 } else {
                     saveHeightInformation(it.toString(), DefinedParams.Feet, id)
                 }
             }
             binding.etInches.addTextChangedListener {
-                if (it.isNullOrEmpty()) {
+                if (it.isNullOrBlank()) {
                     removeHeightInformation(DefinedParams.Inches, id)
                 } else {
                     saveHeightInformation(it.toString(), DefinedParams.Inches, id)
@@ -1338,7 +1338,7 @@ class FormGenerator(
                     removeDOB(id)
                 }
                 isDOBNeedToChange = true
-                if (age.isNullOrEmpty()) {
+                if (age.isNullOrBlank()) {
                     removeMapValue(id)
                     setConditionalVisibility(serverViewModel, null)
                 } else {
@@ -1581,7 +1581,7 @@ class FormGenerator(
             }
 
             binding.etUserInput.addTextChangedListener { editable ->
-                if (editable.isNullOrEmpty()) {
+                if (editable.isNullOrBlank()) {
                     resultHashMap.remove(id)
                     setConditionalVisibility(serverViewModel, null)
                 } else {
@@ -1869,7 +1869,7 @@ class FormGenerator(
         var nationalId = ""
         var errorVisibility = View.GONE
         getViewByTag(DefinedParams.First_Name)?.let { editText ->
-            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+            if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
                 val input = editText.text!!.trim().replace("\\s".toRegex(), "")
                 nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
                     input.substring(0, AppConstants.National_Id_Char_Length)
@@ -1889,7 +1889,7 @@ class FormGenerator(
         }
 
         getViewByTag(DefinedParams.Last_Name)?.let { editText ->
-            if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+            if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
                 errorVisibility = View.GONE
                 if (nationalId.isNotEmpty()) {
                     val input = editText.text!!.trim().replace("\\s".toRegex(), "")
@@ -1919,7 +1919,7 @@ class FormGenerator(
 
         try {
             getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
-                if (editText is AppCompatEditText && !editText.text.isNullOrEmpty()) {
+                if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
                     errorVisibility = View.GONE
                     if (nationalId.isNotEmpty()) {
                         val input = editText.text!!.trim().replace("\\s".toRegex(), "")
@@ -1997,7 +1997,7 @@ class FormGenerator(
         conditionalModel.apply {
             val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
             targetedView ?: return@apply
-            if (!eq.isNullOrEmpty()) {
+            if (!eq.isNullOrBlank()) {
                 if (eq == actualValue) {
                     if (config == ConditionModelConfig.VISIBILITY)
                         setViewVisibility(visibility, targetedView, true)

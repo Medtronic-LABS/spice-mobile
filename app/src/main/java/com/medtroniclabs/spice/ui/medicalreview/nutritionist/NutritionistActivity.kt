@@ -195,7 +195,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     private fun updateLifestyles() {
         val lifeStyleList = ArrayList<Lifestyle>()
         viewModel.patientLifestyleList.value?.data?.forEach {
-            if (!it.lifestyle_assessment.isNullOrEmpty()) {
+            if (!it.lifestyle_assessment.isNullOrBlank()) {
                 lifeStyleList.add(
                     Lifestyle(
                         _id = it._id,

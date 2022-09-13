@@ -263,10 +263,10 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
         override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
 
-            binding.llSearch.btnAdd.isEnabled = !text.isNullOrEmpty()
+            binding.llSearch.btnAdd.isEnabled = !text.isNullOrBlank()
             if (canSearch) {
                 text?.toString()?.let {
-                    if (it.isNotEmpty() && it.length > 1) {
+                    if (it.isNotBlank() && it.length > 1) {
                         viewModel.searchLabTest(it)
                     }
                 }
@@ -316,7 +316,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
             if (it.referred_date == null) {
-                if (it.labtest_id.isNullOrEmpty())
+                if (it.labtest_id.isNullOrBlank())
                     it.labtest_id = DefinedParams.Other
                 labTests.add(it)
             }
@@ -332,7 +332,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         binding.llSearch.btnAdd.isEnabled = false
 
         binding.llSearch.etSearch.text?.toString()?.let {
-            if (it.isNotEmpty()) {
+            if (it.isNotBlank()) {
                 showRecyclerView()
                 binding.llSearch.etSearch.setText("")
                 val model = LabTestModel()

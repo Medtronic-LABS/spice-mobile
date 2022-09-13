@@ -172,7 +172,7 @@ class AddLabTestResultDialog() : DialogFragment(),
     private fun validateInputs() {
         var isValid = true
 
-        if (binding.tvTestedOn.text.isNullOrEmpty()) {
+        if (binding.tvTestedOn.text.isNullOrBlank()) {
             isValid = false
             binding.tvTestedOnError.visibility = View.VISIBLE
         } else
@@ -254,7 +254,7 @@ class AddLabTestResultDialog() : DialogFragment(),
     private fun showDatePickerDialog() {
         var yearMonthDate: Triple<Int?, Int?, Int?>? = null
 
-        if (!binding.tvTestedOn.text.isNullOrEmpty())
+        if (!binding.tvTestedOn.text.isNullOrBlank())
             yearMonthDate = DateUtils.getYearMonthAndDate(binding.tvTestedOn.text.toString())
 
         if (datePickerDialog == null) {

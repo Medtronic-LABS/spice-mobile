@@ -55,7 +55,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
 
     private fun attachObserver() {
         binding.etUserInitial.addTextChangedListener { patientInitial ->
-            if (patientInitial.isNullOrEmpty()) {
+            if (patientInitial.isNullOrBlank()) {
                 viewModel.patientInitial.value = null
             } else {
                 viewModel.patientInitial.value = patientInitial.trim().toString()
@@ -80,7 +80,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
 
         viewModel.patientInitial.observe(this) { initial ->
             if (viewModel.enrollmentConsent) {
-                binding.btnAccept.isEnabled = (initial != null && initial.isNotEmpty())
+                binding.btnAccept.isEnabled = !initial.isNullOrBlank()
             }
         }
     }

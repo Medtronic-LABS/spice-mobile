@@ -192,13 +192,13 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     private fun validateLoginInputs() {
         val userName = binding.userName.text
         val password = binding.password.text
-        if (userName.isNullOrEmpty()) {
+        if (userName.isNullOrBlank()) {
             binding.tvUserEmailError.visibility = View.VISIBLE
             binding.tvUserEmailError.text = getString(R.string.email_cannot_be_empty)
         } else if (!Validator.isEmailValid(userName.toString())) {
             binding.tvUserEmailError.visibility = View.VISIBLE
             binding.tvUserEmailError.text = getString(R.string.email_invalid)
-        } else if (password.isNullOrEmpty()) {
+        } else if (password.isNullOrBlank()) {
             binding.tvUserEmailError.visibility = View.GONE
             binding.tvUserPasswordError.visibility = View.VISIBLE
             binding.tvUserPasswordError.text = getString(R.string.password_cannot_be_empty)

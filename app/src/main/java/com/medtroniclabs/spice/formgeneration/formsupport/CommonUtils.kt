@@ -660,7 +660,7 @@ object CommonUtils {
     }
 
     fun getGlucoseUnit(glucoseUnit: String?, withoutBracket: Boolean): String {
-        return if (glucoseUnit.isNullOrEmpty()) {
+        return if (glucoseUnit.isNullOrBlank()) {
             ""
         } else if (withoutBracket) {
             "$glucoseUnit"

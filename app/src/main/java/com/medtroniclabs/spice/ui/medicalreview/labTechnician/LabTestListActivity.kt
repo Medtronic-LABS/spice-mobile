@@ -62,7 +62,7 @@ class LabTestListActivity: BaseActivity() {
             binding.tvProgramId.text = it.program_id ?: "-"
             binding.tvNationalId.text = it.national_id ?: "-"
 
-            binding.tvDiagnoses.text = getString(R.string.hypen_symbol)
+            binding.tvDiagnoses.text = getString(R.string.separator_hyphen)
             val diagnosisList =
                 if (it.is_confirm_diagnosis) it.confirm_diagnosis else it.provisional_diagnosis
             diagnosisList?.let { list ->

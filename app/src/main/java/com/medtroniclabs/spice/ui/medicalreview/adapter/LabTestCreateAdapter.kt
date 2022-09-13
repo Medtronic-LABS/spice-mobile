@@ -93,10 +93,10 @@ class LabTestCreateAdapter(
 
             binding.ivDelete.visibility = View.GONE
             binding.ivDropDown.visibility =
-                if (item.result_date.isNullOrEmpty()) View.GONE else View.VISIBLE
+                if (item.result_date.isNullOrBlank()) View.GONE else View.VISIBLE
 
             binding.ivEdit.visibility =
-                if (item.referred_date != null && item.result_date.isNullOrEmpty()) View.VISIBLE else View.GONE
+                if (item.result_date.isNullOrBlank()) View.GONE else View.VISIBLE
 
             binding.ivRemove.visibility =
                 if (item.is_reviewed == true || item.result_date != null) View.GONE else View.VISIBLE
@@ -111,7 +111,7 @@ class LabTestCreateAdapter(
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
 
                 override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                    item.result_comments = if (text.isNullOrEmpty()) "" else text.toString()
+                    item.result_comments = if (text.isNullOrBlank()) "" else text.toString()
                 }
 
                 override fun afterTextChanged(p0: Editable?) {}
@@ -134,7 +134,7 @@ class LabTestCreateAdapter(
                         binding.commentLayout.root.visibility = View.VISIBLE
                         binding.commentLayout.tvKey.text = context.getString(R.string.test_comments)
                         binding.commentLayout.tvValue.text =
-                            if (item.result_comments.isNullOrEmpty()) "-" else item.result_comments
+                            if (item.result_comments.isNullOrBlank()) "-" else item.result_comments
                     } else {
                         binding.reviewGrp.visibility = View.VISIBLE
                         binding.commentLayout.root.visibility = View.GONE

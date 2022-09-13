@@ -37,7 +37,7 @@ object DateUtils {
     fun getDateStringInFormat(input: String?): String {
         try {
             input?.let {
-                if (it.isNotEmpty()) {
+                if (it.isNotBlank()) {
                     val inputFormat = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
                     val date = inputFormat.parse(it)
                     date?.let {
@@ -62,12 +62,12 @@ object DateUtils {
     fun convertDateTimeToDate(inputText: String?, inputFormat: String, outputFormat: String) : String {
         try {
             inputText?.let {
-                if (it.isNotEmpty()) {
+                if (it.isNotBlank()) {
                     var userTimeZone: TimeZone? = null
                     if(inputFormat == DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
                     {
                         var timeZoneInput = SecuredPreference.getTimeZoneId()
-                        if(timeZoneInput.isNullOrEmpty())
+                        if(timeZoneInput.isNullOrBlank())
                         {
                             timeZoneInput = "GMT${if(it.contains("+")) it.substring(it.indexOf("+"))
                             else it.substring(it.indexOf("-"))}"
@@ -96,7 +96,7 @@ object DateUtils {
         try {
             val timeZoneInput = SecuredPreference.getTimeZoneId()
             inputText?.let {
-                if (it.isNotEmpty() && timeZoneInput != null) {
+                if (it.isNotBlank() && timeZoneInput != null) {
                     val userTimeZone = TimeZone.getTimeZone(timeZoneInput)
                     val sdfInput = SimpleDateFormat(inputFormat, Locale.ENGLISH)
                     if (userTimeZone != null) {

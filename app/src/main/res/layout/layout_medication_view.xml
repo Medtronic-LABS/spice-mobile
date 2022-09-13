@@ -118,7 +118,7 @@
             android:layout_gravity="center"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="@string/hypen_symbol"
+            android:text="@string/separator_hyphen"
             android:textColor="@color/cobalt_blue"
             android:textSize="@dimen/_14ssp"
             tools:text="-" />

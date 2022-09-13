@@ -79,7 +79,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun updateRedRiskDetails(riskLevel: String?, riskMessage: String?) {
         binding.clRedRisk.visibility =
-            if (riskMessage.isNullOrEmpty() || riskLevel.isNullOrEmpty()) View.GONE else View.VISIBLE
+            if (riskMessage.isNullOrBlank() || riskLevel.isNullOrBlank()) View.GONE else View.VISIBLE
         binding.tvRedRiskStatus.text = riskMessage ?: ""
         riskLevel?.let {
             when (it) {
@@ -257,12 +257,12 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
             resultString.append(medicalComplianceResponse.name)
             if (list.size > 1 && index == 0) {
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
             }
             if (medicalComplianceResponse.other_compliance != null) {
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(medicalComplianceResponse.other_compliance)
             }
@@ -280,7 +280,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
             resultString.append(symptomResponse.name)
             if (symptomResponse.other_symptom != null) {
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(symptomResponse.other_symptom)
             } else if (symptomResponse.name.startsWith(
@@ -289,7 +289,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 ) && symptomResponse.type != null
             ) {
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(getString(R.string.hypen_symbol))
+                resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(symptomResponse.type)
             }

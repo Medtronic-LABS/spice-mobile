@@ -138,7 +138,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             )
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
-            binding.llSymptoms.tvValue.text = if (symptoms.isNotEmpty()) symptoms else "-"
+            binding.llSymptoms.tvValue.text = if (symptoms.isNotBlank()) symptoms else "-"
         }
     }
 
@@ -193,7 +193,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 if (glucose_value != null) "$glucose_value ${getGlucoseUnit(glucose_unit, false)}" else "-"
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
-            binding.llSymptoms.tvValue.text = if (symptoms.isNotEmpty()) symptoms else "-"
+            binding.llSymptoms.tvValue.text = if (symptoms.isNotBlank()) symptoms else "-"
         }
     }
 
@@ -266,15 +266,15 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             binding.llValue.tvKey.text = getString(R.string.blood_glucose_value)
         }
         binding.llValue.tvRowSeparator.text = getString(R.string.separator_colon)
-        binding.llValue.tvValue.text = getString(R.string.hypen_symbol)
+        binding.llValue.tvValue.text = getString(R.string.separator_hyphen)
 
         binding.llLastAssessment.tvKey.text = getString(R.string.last_assessment_date)
         binding.llLastAssessment.tvRowSeparator.text = getString(R.string.separator_colon)
-        binding.llLastAssessment.tvValue.text = getString(R.string.hypen_symbol)
+        binding.llLastAssessment.tvValue.text = getString(R.string.separator_hyphen)
 
         binding.llSymptoms.tvKey.text = getString(R.string.symptoms)
         binding.llSymptoms.tvRowSeparator.text = getString(R.string.separator_colon)
-        binding.llSymptoms.tvValue.text = getString(R.string.hypen_symbol)
+        binding.llSymptoms.tvValue.text = getString(R.string.separator_hyphen)
 
         binding.ivGraphNext.safeClickListener(this)
         binding.ivGraphPrevious.safeClickListener(this)

@@ -294,7 +294,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             binding.ivNationalIDConfirm.isEnabled = true
             //formGenerator.hideFormSubmitButton(btnSubmit)
             binding.tvNationalIdErrorMessage.visibility = View.GONE
-            if (nationalID.isNullOrEmpty()) {
+            if (nationalID.isNullOrBlank()) {
                 viewModel.nationalId.value = null
             } else {
                 viewModel.nationalId.value = nationalID.toString()
@@ -679,7 +679,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun handleConfirmAction(nationalID: String?) {
-        binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrEmpty()
+        binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrBlank()
         binding.llPatientInfo.visibility = View.GONE
         binding.llPatientEdit.visibility = View.GONE
         //formGenerator.hideFormSubmitButton(btnSubmit)
@@ -950,7 +950,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     } else {
                         if (binding.symptomCard.otherComplianceReason.visibility == View.VISIBLE) {
                             val reason = binding.symptomCard.otherComplianceReason.text
-                            if (reason.isNullOrEmpty()) {
+                            if (reason.isNullOrBlank()) {
                                 isValidData = false
                                 showErrorMessage(
                                     getString(R.string.default_user_input_error),
@@ -1101,7 +1101,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                         hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
                         val otherDiabetesText =
                             binding.symptomCard.otherDiabetesSymptom.etUserInput.text
-                        if (otherDiabetesText.isNullOrEmpty()) {
+                        if (otherDiabetesText.isNullOrBlank()) {
                             isValidData = false
                             showErrorMessage(
                                 getString(R.string.default_user_input_error),
@@ -1121,7 +1121,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                         hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
                         val otherHyperTensionText =
                             binding.symptomCard.otherHypertensionSymptom.etUserInput.text
-                        if (otherHyperTensionText.isNullOrEmpty()) {
+                        if (otherHyperTensionText.isNullOrBlank()) {
                             isValidData = false
                             showErrorMessage(
                                 getString(R.string.default_user_input_error),

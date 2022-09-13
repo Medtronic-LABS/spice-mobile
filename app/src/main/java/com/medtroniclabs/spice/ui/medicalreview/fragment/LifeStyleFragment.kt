@@ -112,7 +112,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     private fun loadLifeStyleData(it: ArrayList<PatientLifeStyle>) {
         it.forEachIndexed { _, lifeStyle ->
             val answer: String =
-                if (lifeStyle.lifestyle_answer.isNullOrEmpty()) getString(R.string.separator_hyphen) else lifeStyle.lifestyle_answer
+                if (lifeStyle.lifestyle_answer.isNullOrBlank()) getString(R.string.separator_hyphen) else lifeStyle.lifestyle_answer
                     ?: ""
 
             binding.apply {
@@ -203,7 +203,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     val tvPatientLifestyleDesc =
                         layout.findViewById<TextView>(R.id.tvPatientLifestyleDesc)
                     tvPatientLifeStyleTitle.text =
-                        getTitleText(type) ?: getString(R.string.hypen_symbol)
+                        getTitleText(type) ?: getString(R.string.separator_hyphen)
                     tvPatientLifestyleDesc.text = it.comments
                     val size = Size(
                         popupWindow?.contentView?.measuredWidth!!,
@@ -211,7 +211,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     )
                     val location = IntArray(2)
                     popUpView.getLocationOnScreen(location)
-                    if (!it.comments.isNullOrEmpty()) {
+                    if (!it.comments.isNullOrBlank()) {
                         popupWindow?.showAtLocation(
                             popUpView,
                             Gravity.TOP or Gravity.START,

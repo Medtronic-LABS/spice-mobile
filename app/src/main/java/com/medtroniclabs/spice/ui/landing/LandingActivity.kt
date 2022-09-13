@@ -185,7 +185,8 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             siteEntity.apply {
                 binding.appBarMain.tvTitle.text = name
                 binding.appBarMain.tvRole.visibility = View.VISIBLE
-                binding.appBarMain.tvRole.text = roleName ?: getString(R.string.label)
+                binding.appBarMain.tvRole.text =
+                    if (roleName.isNullOrBlank()) getString(R.string.separator_hyphen) else roleName
                 role?.let { role ->
                     fetchUserMenuList(role)
                 }

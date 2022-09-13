@@ -198,7 +198,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         }
 
         binding.etCommentDiagnosis.addTextChangedListener {
-            if (it.isNullOrEmpty()) {
+            if (it.isNullOrBlank()) {
                 viewModel.confirmDiagnosisRequestData.diagnosis_comments = null
             } else {
                 viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()

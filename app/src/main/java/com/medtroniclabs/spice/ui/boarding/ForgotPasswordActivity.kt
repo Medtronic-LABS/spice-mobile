@@ -121,7 +121,7 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
      */
     private fun validateForgotPasswordInputs() {
         val userName = binding.emailID.text
-        if (userName.isNullOrEmpty()) {
+        if (userName.isNullOrBlank()) {
             binding.tvUserEmailError.visibility = View.VISIBLE
             binding.tvUserEmailError.text = getString(R.string.email_cannot_be_empty)
         } else if (!Validator.isEmailValid(userName.toString())) {

@@ -29,10 +29,10 @@ class FormResultViewer(
     private fun createSummaryLayout(title: String, any: Any?) {
         val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
         binding.tvKey.text = title
-        if (any is String) {
+        if (any is String && any.isNotBlank()) {
             binding.tvValue.text = any
         } else {
-            binding.tvValue.text = getString(R.string.hypen_symbol)
+            binding.tvValue.text = getString(R.string.separator_hyphen)
         }
         addFamilyView(binding.root)
     }

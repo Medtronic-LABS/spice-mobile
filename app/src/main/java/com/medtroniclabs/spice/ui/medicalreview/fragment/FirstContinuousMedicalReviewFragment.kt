@@ -213,10 +213,10 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         viewModel.getComplaints()
 
         binding.etChiefComplaintsComments.addTextChangedListener { chiefComplaints ->
-            if (chiefComplaints.isNullOrEmpty()) {
+            if (chiefComplaints.isNullOrBlank()) {
                 viewModel.continuousMedicalRequest.complaint_comments = null
             } else {
-                if (chiefComplaints.trim().isEmpty()){
+                if (chiefComplaints.isBlank()){
                     viewModel.continuousMedicalRequest.complaint_comments = null
                 }else{
                     viewModel.continuousMedicalRequest.complaint_comments = chiefComplaints.trim().toString()
@@ -225,10 +225,10 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         }
 
         binding.etClinicalNotes.addTextChangedListener { clinicalNotes ->
-            if (clinicalNotes.isNullOrEmpty()) {
+            if (clinicalNotes.isNullOrBlank()) {
                 viewModel.continuousMedicalRequest.clinical_note = null
             } else {
-                if (clinicalNotes.trim().isEmpty()){
+                if (clinicalNotes.isBlank()){
                     viewModel.continuousMedicalRequest.clinical_note = null
                 }else{
                     viewModel.continuousMedicalRequest.clinical_note = clinicalNotes.trim().toString()
@@ -237,10 +237,10 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         }
 
         binding.etPhysicalExaminationComments.addTextChangedListener { physicalExamination ->
-            if (physicalExamination.isNullOrEmpty()) {
+            if (physicalExamination.isNullOrBlank()) {
                 viewModel.continuousMedicalRequest.physical_exam_comments = null
             } else {
-                if (physicalExamination.trim().isEmpty()){
+                if (physicalExamination.isBlank()){
                     viewModel.continuousMedicalRequest.physical_exam_comments = null
                 }else {
                     viewModel.continuousMedicalRequest.physical_exam_comments = physicalExamination.trim().toString()

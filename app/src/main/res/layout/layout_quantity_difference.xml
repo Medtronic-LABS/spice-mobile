@@ -24,7 +24,7 @@
             android:fontFamily="@font/inter_regular"
             android:gravity="start"
             android:paddingHorizontal="@dimen/_8sdp"
-            android:text="@string/hypen_symbol"
+            android:text="@string/separator_hyphen"
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp" />
 
@@ -38,7 +38,7 @@
             android:fontFamily="@font/inter_regular"
             android:gravity="center"
             android:paddingHorizontal="@dimen/_8sdp"
-            android:text="@string/hypen_symbol"
+            android:text="@string/separator_hyphen"
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp" />
 
@@ -52,7 +52,7 @@
             android:fontFamily="@font/inter_regular"
             android:gravity="center"
             android:paddingHorizontal="@dimen/_8sdp"
-            android:text="@string/hypen_symbol"
+            android:text="@string/separator_hyphen"
             android:textColor="@color/black"
             android:textSize="@dimen/_16ssp" />
 

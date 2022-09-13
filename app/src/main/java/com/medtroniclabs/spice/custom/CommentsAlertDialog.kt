@@ -118,7 +118,7 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
             binding.btnOkay.id -> {
                 if(binding.commentsGroup.visibility == View.VISIBLE)
                 {
-                    if (!binding.etComments.text?.toString().isNullOrEmpty()) {
+                    if (!binding.etComments.text?.toString().isNullOrBlank()) {
                         binding.tvErrorMessage.visibility = View.GONE
                         callback?.invoke(true, binding.etComments.text.toString())
                         dismiss()

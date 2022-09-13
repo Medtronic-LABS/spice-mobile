@@ -152,7 +152,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     name.append(" $lastName")
                 }
                 binding.tvPrescriberName.text =
-                    if (name.isEmpty()) getString(R.string.hypen_symbol) else name
+                    name.ifBlank { getString(R.string.separator_hyphen) }
                 prescriberDetails.phone_number?.let { prescriberNumber ->
                     binding.tvPrescriberNumber.text = prescriberNumber
                 }

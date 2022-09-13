@@ -40,7 +40,7 @@ class BulletPointPrescriptionAdapter(
         val prescriptionDetail = StringBuffer()
         if (model is PatientPrescription) {
             prescriptionDetail.append(model.medication_name)
-            prescriptionDetail.append(holder.context.getString(R.string.hypen_symbol_space))
+            prescriptionDetail.append(holder.context.getString(R.string.separator_hyphen_space))
             with(model) {
                 if (form != null && form.isNotEmpty()) {
                     prescriptionDetail.append(form)
@@ -67,7 +67,7 @@ class BulletPointPrescriptionAdapter(
             }
         } else if (model is SummaryPrescription) {
             prescriptionDetail.append(model.medication_name)
-            prescriptionDetail.append(holder.context.getString(R.string.hypen_symbol_space))
+            prescriptionDetail.append(holder.context.getString(R.string.separator_hyphen_space))
             with(model) {
                 if (dosage_form_name.isNotEmpty()) {
                     prescriptionDetail.append(dosage_form_name)

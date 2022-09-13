@@ -184,9 +184,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         renderPrescriptionsDetails(response.prescriptions)
         renderLabTestDetails(response.investigations)
 
-        if(response.medical_review_frequency.isNullOrEmpty()){
+        if(response.medical_review_frequency.isNullOrBlank()){
             binding.summaryDetails.btnTreatmentPlan.visibility = View.VISIBLE
-            binding.summaryDetails.tvNextMedicalReviewDesc.text = getString(R.string.hypen_symbol)
+            binding.summaryDetails.tvNextMedicalReviewDesc.text = getString(R.string.separator_hyphen)
         }
         else {
             binding.summaryDetails.btnTreatmentPlan.visibility = View.INVISIBLE
@@ -211,7 +211,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             getListAsText(medicalReview.complaints, medicalReview.complaint_comments)
 
         binding.summaryDetails.tvClinicalNotesDescription.text =
-            requireContext().getString(R.string.hypen_symbol)
+            requireContext().getString(R.string.separator_hyphen)
         medicalReview.clinical_note?.let {
             if (it.isNotEmpty()) {
                 binding.summaryDetails.tvClinicalNotesDescription.text = it
@@ -220,7 +220,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
         binding.summaryDetails.tvPhysicalDescription.text =
             getListAsText(medicalReview.physical_exams, medicalReview.physical_exam_comments)
-        binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.hypen_symbol)
+        binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.separator_hyphen)
         medicalReview.reviewed_at?.let {
             if (it.isNotEmpty()) {
                 binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
@@ -267,7 +267,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                     }
                 }
             } else {
-                resultStringBuilder.append(getString(R.string.hypen_symbol))
+                resultStringBuilder.append(getString(R.string.separator_hyphen))
             }
             comments?.let { cmt ->
                 resultStringBuilder.append(" [${cmt}]")

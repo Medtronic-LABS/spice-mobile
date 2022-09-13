@@ -37,7 +37,7 @@
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
-                android:text="@string/hypen_symbol"
+                android:text="@string/separator_hyphen"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvDiagnosisLbl" />
@@ -91,7 +91,7 @@
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
-                android:text="@string/hypen_symbol"
+                android:text="@string/separator_hyphen"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvMHLbl" />
@@ -154,7 +154,7 @@
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
-                android:text="@string/hypen_symbol"
+                android:text="@string/separator_hyphen"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvBPLbl" />
@@ -207,7 +207,7 @@
                 style="@style/TextStyle_Bold_18"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:gravity="center"
-                android:text="@string/hypen_symbol"
+                android:text="@string/separator_hyphen"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tvBGLbl" />

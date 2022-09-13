@@ -58,7 +58,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
     override fun onResume() {
         super.onResume()
 
-        if (!binding.etPatientSearch.text.isNullOrEmpty())
+        if (!binding.etPatientSearch.text.isNullOrBlank())
             assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(), true)
     }
 
@@ -148,7 +148,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
 
     private fun searchPatientResp(resourceData: Resource<PatientDetailsModel>?) {
         resourceData?.data?.let { searchResponse ->
-            if (searchResponse.message.isNullOrEmpty()) {
+            if (searchResponse.message.isNullOrBlank()) {
                 with(binding.includePatientItem) {
                     searchResponse.first_name?.let { fName ->
                         val text =
@@ -196,7 +196,7 @@ open class SearchPatientActivity : BaseActivity(), View.OnClickListener, Patient
         when (v?.id) {
             R.id.btnSearch -> {
                 hideKeyboard(v)
-                if (!binding.etPatientSearch.text.isNullOrEmpty())
+                if (!binding.etPatientSearch.text.isNullOrBlank())
                     assessmentViewModel.searchPatient(binding.etPatientSearch.text.toString(), true)
                 else {
                     if (assessmentViewModel.isMyPatientMedicalReview) {

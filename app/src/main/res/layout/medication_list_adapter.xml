@@ -268,7 +268,7 @@
                 style="@style/MR_Field_Style"
                 android:layout_width="@dimen/_0dp"
                 android:gravity="center"
-                android:text="@string/hypen_symbol"
+                android:text="@string/separator_hyphen"
                 android:textColor="@color/cobalt_blue"
                 android:textSize="@dimen/_14ssp"
                 app:layout_constraintBottom_toBottomOf="parent"

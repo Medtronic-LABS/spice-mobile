@@ -227,11 +227,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
             }
             val phq9Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
-            if (phq9Text.isNotEmpty() && phq9Text != getString(R.string.hypen_symbol)) {
+            if (phq9Text.isNotEmpty() && phq9Text != getString(R.string.separator_hyphen)) {
                 assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
             }
             val gad7Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
-            if (gad7Text.isNotEmpty() && gad7Text != getString(R.string.hypen_symbol)) {
+            if (gad7Text.isNotEmpty() && gad7Text != getString(R.string.separator_hyphen)) {
                 var gad7 = getString(R.string.gad7_score, "- $gad7Text")
                 assessmentDetails = if (assessmentDetails == getString(R.string.separator_hyphen)) {
                     gad7
@@ -261,7 +261,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 && patientDetails.gender == DefinedParams.Female
             ) {
                 binding.pregnancyGroup.visibility = View.VISIBLE
-                binding.tvPregnancyId.text = getString(R.string.hypen_symbol)
+                binding.tvPregnancyId.text = getString(R.string.separator_hyphen)
                 binding.btnEditPregnancy.safeClickListener(this)
                 binding.btnEditPregnancy.visibility = View.VISIBLE
                 binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG

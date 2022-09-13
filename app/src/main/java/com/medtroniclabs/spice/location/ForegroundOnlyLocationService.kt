@@ -192,7 +192,7 @@ class ForegroundOnlyLocationService : Service() {
     */
     private fun generateNotification(location: Location?): Notification {
         var  notificationText = getString(com.medtroniclabs.spice.R.string.ncd_access_location)
-        if (location?.toText().isNullOrEmpty()){
+        if (location?.toText().isNullOrBlank()){
             notificationText = getString(com.medtroniclabs.spice.R.string.no_location_text)
         }
         val titleText = getString(com.medtroniclabs.spice.R.string.app_name)

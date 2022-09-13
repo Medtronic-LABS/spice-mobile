@@ -187,14 +187,14 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 binding.tvNotes.text = getClinicalNotes(medical_reviews)
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
-                if (!reviewed_at.isNullOrEmpty()) {
+                if (!reviewed_at.isNullOrBlank()) {
                     binding.tvDate.text = DateUtils.convertDateTimeToDate(
                         reviewed_at,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMMyyyy
                     )
                 } else {
-                    if (!medical_reviews.isNullOrEmpty() && !medical_reviews[0].reviewed_at.isNullOrEmpty()) {
+                    if (!medical_reviews.isNullOrEmpty() && !medical_reviews[0].reviewed_at.isNullOrBlank()) {
                         binding.tvDate.text = DateUtils.convertDateTimeToDate(
                             medical_reviews[0].reviewed_at,
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -247,7 +247,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 }
             }
         }
-        return resultStringBuilder.toString().ifEmpty { getString(R.string.hypen_symbol) }
+        return resultStringBuilder.toString().ifEmpty { getString(R.string.separator_hyphen) }
     }
 
     private fun renderPrescriptionDetails(summaryResponse: SummaryResponse) {
@@ -284,7 +284,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     }
 
                     resultStringBuilder.toString().ifEmpty {
-                        resultStringBuilder.append(getString(R.string.hypen_symbol))
+                        resultStringBuilder.append(getString(R.string.separator_hyphen))
                     }
                     list.physical_exam_comments?.let { comments ->
                         resultStringBuilder.append(" [${comments}]")
@@ -299,7 +299,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 }
             }
         }
-        return resultStringBuilder.toString().ifEmpty { getString(R.string.hypen_symbol) }
+        return resultStringBuilder.toString().ifEmpty { getString(R.string.separator_hyphen) }
     }
 
     private fun getComplaints(patientMedicalReview: ArrayList<MedicalReview>): String {
@@ -318,7 +318,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     }
 
                     resultStringBuilder.toString().ifEmpty {
-                        resultStringBuilder.append(getString(R.string.hypen_symbol))
+                        resultStringBuilder.append(getString(R.string.separator_hyphen))
                     }
 
                     list.complaint_comments?.let { comments ->
@@ -334,7 +334,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 }
             }
         }
-        return resultStringBuilder.toString().ifEmpty { getString(R.string.hypen_symbol) }
+        return resultStringBuilder.toString().ifEmpty { getString(R.string.separator_hyphen) }
     }
 
     private fun getMedicalReviewHistory(data: PatientDetailsModel?) {

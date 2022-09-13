@@ -33,7 +33,7 @@ class PatientSearchDataSource(
         val pageIndex = params.key ?: PAGE_INDEX
         return try {
             val response : PatientListRespModel
-            if (searchPatientId.isEmpty()) {
+            if (searchPatientId.isBlank()) {
                 response = if (!isSiteBasedSearch)
                     apiHelper.advancedSearchCountry(
                         PatientListReqModel(

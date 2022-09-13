@@ -75,7 +75,6 @@
     <string name="more_than_half_day">More than\nhalf the days</string>
     <string name="nearly_every_day">Nearly\nEveryDay</string>
     <!--    // General Details related strings-->
-    <string name="label">-</string>
     <string name="screening_catagory">Screening Category</string>
     <string name="clinic">Facility</string>
     <string name="camp">Camp</string>
@@ -327,7 +326,6 @@
     <string name="other_diabetes_symptom">Other Diabetes Symptoms</string>
     <string name="other_hint">Type other reason for not taking medication</string>
     <string name="comma_symbol">,&#160;</string>
-    <string name="hypen_symbol">-</string>
     <string name="medical_adherence">Medication Adherence</string>
     <string name="frequency">Frequency</string>
     <string name="date_of_review">Date of Review</string>
@@ -490,7 +488,7 @@
     <string name="facility_error">Please select a facility.</string>
     <string name="reset_medication">Reset medication</string>
     <string name="no_new_medicines_prescribed">No new medicines prescribed</string>
-    <string name="hypen_symbol_space">&#160;-&#160;</string>
+    <string name="separator_hyphen_space">&#160;-&#160;</string>
     <string name="forward_slash">&#160;/&#160;</string>
     <string name="opd_triage">Triage</string>
     <string name="don_t_have_id_generate_id">Don\'t have ID? Generate ID</string>

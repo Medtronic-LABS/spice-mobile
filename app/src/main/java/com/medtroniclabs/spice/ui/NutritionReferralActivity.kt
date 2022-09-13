@@ -77,9 +77,9 @@ class NutritionReferralActivity : BaseActivity(), View.OnClickListener {
                             System.currentTimeMillis(),
                             "dd MMM, yyyy"
                         ),
-                        getString(R.string.label),
+                        getString(R.string.separator_hyphen),
                         getString(R.string.not_yet_done),
-                        getString(R.string.label)
+                        getString(R.string.separator_hyphen)
                     )
                 )
                 binding.btnRefer?.isEnabled = false

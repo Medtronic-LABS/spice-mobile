@@ -92,7 +92,7 @@ class MedicationAdapter(
         }
 
         fun bind(position: Int, item: PrescriptionModel) {
-            val isNew = item.prescribed_since.isNullOrEmpty()
+            val isNew = item.prescribed_since.isNullOrBlank()
 
             //Important mapping
             binding.clHeader.tag = item
