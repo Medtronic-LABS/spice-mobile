@@ -92,4 +92,5 @@ interface ApiHelper {
     suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>>
     suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<ResponseDataModel>
     suspend fun getPatientBasicDetail(request:PatientBasicRequest): Response<HashMap<String,Any>>
+    suspend fun updatePatient(request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

@@ -59,4 +59,6 @@ class ScreeningRepository @Inject constructor(
     suspend fun getPatientBasicDetail(request: PatientBasicRequest) =
         apiHelper.getPatientBasicDetail(request)
 
+    suspend fun updatePatient(request: HashMap<String, Any>) = apiHelper.updatePatient(request)
+
 }

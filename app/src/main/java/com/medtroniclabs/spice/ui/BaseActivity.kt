@@ -438,7 +438,7 @@ open class BaseActivity : AppCompatActivity() {
     private fun showDeviceError() {
         showErrorDialogue(
             getString(R.string.error),
-            "We are not supporting for Emulator and Rooted Devices.",
+            getString(R.string.emulator_not_supported),
             callback = {
                 finish()
                 exitProcess(0)
@@ -613,7 +613,7 @@ open class BaseActivity : AppCompatActivity() {
         return super.dispatchTouchEvent(event)
     }
 
-    private fun redirectToHome() {
+    fun redirectToHome() {
         startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 

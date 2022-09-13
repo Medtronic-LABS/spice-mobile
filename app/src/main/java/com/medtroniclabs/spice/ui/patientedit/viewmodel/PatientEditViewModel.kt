@@ -20,19 +20,21 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PatientEditViewModel @Inject constructor(
-    private val screeningRepository: ScreeningRepository) : ViewModel() {
+    private val screeningRepository: ScreeningRepository
+) : ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
-    var patientDetailMap = MutableLiveData<Resource<HashMap<String,Any>>>()
-    var patientID:String ?= null
+    var patientDetailMap = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var patientID: String? = null
     var currentFragment = 1
+    var updatePatientMap = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var patient_tracker_id:String? = null
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 formResponseLiveData.postLoading()
-                val response =
-                    screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
+                val response = screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
                 val formModel = Gson().fromJson(response.formString, FormResponseRootModel::class.java)
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
@@ -46,10 +48,31 @@ class PatientEditViewModel @Inject constructor(
             try {
                 patientDetailMap.postLoading()
                 val response = screeningRepository.getPatientBasicDetail(PatientBasicRequest(id))
-                patientDetailMap.postSuccess(response.body())
-            }catch (e: Exception){
+                if (response.isSuccessful){
+                    patientDetailMap.postSuccess(response.body())
+                }else {
+                    patientDetailMap.postError()
+                }
+            } catch (e: Exception) {
                 patientDetailMap.postError()
             }
         }
     }
+
+    fun updatePatientDetail(request: HashMap<String, Any>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                updatePatientMap.postLoading()
+                val response = screeningRepository.updatePatient(request)
+                if (response.isSuccessful){
+                    updatePatientMap.postSuccess(response.body())
+                }else {
+                    updatePatientMap.postError()
+                }
+            } catch (e: Exception) {
+                updatePatientMap.postError()
+            }
+        }
+    }
+
 }

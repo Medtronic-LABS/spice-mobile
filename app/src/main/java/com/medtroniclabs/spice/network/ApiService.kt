@@ -229,4 +229,7 @@ interface ApiService {
     @POST("/patient/basic-details")
     suspend fun getPatientBasicDetailEdit(@Body request:PatientBasicRequest):Response<HashMap<String,Any>>
 
+    @POST("/patient/update")
+    suspend fun updatePatient(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
 }

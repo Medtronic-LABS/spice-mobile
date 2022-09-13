@@ -593,4 +593,5 @@
     <string name="no_confirm_diagnosis_warning">Are you sure want to continue submitting the report without diagnoses for the patient?</string>
     <string name="no_confirm_diagnosis_prescribed_medication_warning">Are you sure want to continue submitting the report without diagnoses and prescribing medicine for the patient?</string>
     <string name="success">Success</string>
+    <string name="emulator_not_supported">We are not supporting for Emulator and Rooted Devices.</string>
 </resources>

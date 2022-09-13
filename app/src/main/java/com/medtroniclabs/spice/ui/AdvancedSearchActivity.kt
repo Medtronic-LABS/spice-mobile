@@ -170,6 +170,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             DefinedParams.PatientEdit -> {
                 val intent = Intent(this, PatientEditActivity::class.java)
                 intent.putExtra(DefinedParams.Patient_Id, item.patient_id)
+                intent.putExtra(DefinedParams.patient_track_id,item._id)
                 startActivity(intent)
             }
         }

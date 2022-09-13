@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -98,6 +99,21 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                 }
             }
         }
+
+        viewModel.updatePatientMap.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    (activity as BaseActivity).redirectToHome()
+                }
+            }
+        }
     }
 
 
@@ -112,7 +128,15 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
         }
 
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
-        
+        viewModel.patient_tracker_id?.let { patientTrackerId ->
+            val map = HashMap<String,Any>()
+            map.putAll(resultHashMap)
+            viewModel.patientID?.let { patientId ->
+                map[DefinedParams.Primary_Id] = patientId
+            }
+            map[DefinedParams.patient_track_id] = patientTrackerId
+            viewModel.updatePatientDetail(map)
+        }
     }
 
     override fun fieldAction(id: String, value: Any) {
