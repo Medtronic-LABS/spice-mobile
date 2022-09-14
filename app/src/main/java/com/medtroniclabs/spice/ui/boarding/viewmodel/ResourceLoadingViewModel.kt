@@ -257,6 +257,15 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.nutrition_lifestyle?.let { nutritionList ->
                                 onBoardingRepo.saveNutritionLifeStyle(nutritionList)
                             }
+                            responseBody?.customized_workflows?.let { customized_workflows ->
+                               val moduleString = Gson().toJson(customized_workflows)
+                                onBoardingRepo.saveFormEntity(
+                                    FormEntity(
+                                    formType = DefinedParams.Workflow,
+                                    formString = moduleString,
+                                    userId = SecuredPreference.getUserId()
+                                ))
+                            }
                             metaDataComplete.postSuccess()
                         } else {
                             metaDataComplete.postError()

@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.formgeneration
 
+import android.R.attr.data
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.graphics.Point
 import android.text.*
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -29,6 +31,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.*
@@ -40,6 +43,7 @@ import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.account.workflow.AccountWorkflow
+import com.medtroniclabs.spice.data.model.FormResponse
 import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
 import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.data.ui.MentalHealthOption
@@ -82,7 +86,6 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import java.util.*
-import kotlin.collections.ArrayList
 import kotlin.math.roundToInt
 
 
@@ -2916,14 +2919,23 @@ class FormGenerator(
     fun combineAccountWorkflows(list: ArrayList<Pair<String, String>>, type:String): ArrayList<FormLayout> {
         val serverCombinedData: ArrayList<FormLayout> = ArrayList()
         val screeningList = list.filter { it.first == type }
+        val gson = Gson()
         screeningList.forEach {
-            val formModel = Gson().fromJson(it.second, FormResponseRootModel::class.java)
+            val formModel = gson.fromJson(it.second, FormResponseRootModel::class.java)
             serverCombinedData.addAll(formModel.formLayout)
         }
-        /*val workflowList = list.filter { it.first != type }
+        val buttonLayout = serverCombinedData.removeLast()
+        val workflowList = list.filter { it.first != type }
+        val itemType = object : TypeToken<List<AccountWorkflow>>() {}.type
         workflowList.forEach {
-
-        }*/
+           val itemList = gson.fromJson<List<AccountWorkflow>>(it.second, itemType)
+           val filteredList =  itemList.filter { it.view_screens.contains(type) }
+           filteredList.forEach {
+           val rootModel = gson.fromJson(it.form_input,FormResponseRootModel::class.java)
+           serverCombinedData.addAll(rootModel.formLayout)
+           }
+        }
+        serverCombinedData.add(buttonLayout)
         populateViews(serverCombinedData)
         return serverCombinedData
     }

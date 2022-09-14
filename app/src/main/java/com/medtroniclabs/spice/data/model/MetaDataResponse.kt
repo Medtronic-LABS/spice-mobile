@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.data.model
 
+import com.medtroniclabs.spice.data.account.workflow.AccountWorkflow
 import com.medtroniclabs.spice.db.tables.*
 
 data class MetaDataResponse(
@@ -25,5 +26,6 @@ data class MetaDataResponse(
     var units: ArrayList<UnitMetricEntity>,
     var operating_unit: String,
     var account: String,
-    val nutrition_lifestyle: ArrayList<NutritionLifeStyle>? = null
+    val nutrition_lifestyle: ArrayList<NutritionLifeStyle>? = null,
+    val customized_workflows: ArrayList<AccountWorkflow>? = null
 )
