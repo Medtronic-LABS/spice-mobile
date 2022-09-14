@@ -16,8 +16,10 @@ class FormResultGenerator {
         resultMap: HashMap<String, *>,
         requestFrom: String? = null
     ): Pair<String?, HashMap<String, Any>> {
-
+        val customWorkflowList = HashMap<String, String>()
         serverData.forEach { serverViewModel ->
+            if (serverViewModel?.isCustomWorkflow == true)
+                customWorkflowList[serverViewModel.id] = serverViewModel.custom_workflow_id ?: ""
             when (serverViewModel?.viewType) {
                 ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
                 else -> {
@@ -33,6 +35,21 @@ class FormResultGenerator {
 
         for (key in resultMap.keys) {
             groupResults(serverData, key, resultMap[key])
+        }
+
+        if (customWorkflowList.size > 0) {
+            val list = ArrayList<Any>()
+            customWorkflowList.entries.forEach { entryMap ->
+                if (groupedResultMap.containsKey(entryMap.key)) {
+                    groupedResultMap.remove(entryMap.key)?.let {
+                        val map = HashMap<String, Any>()
+                        map[DefinedParams.Primary_Id] = entryMap.value
+                        map[entryMap.key] = it
+                        list.add(map)
+                    }
+                }
+            }
+            groupedResultMap[DefinedParams.Customized_Workflows] = list
         }
 
         return Pair(StringConverter.convertGivenMapToString(groupedResultMap), groupedResultMap)
@@ -109,7 +126,7 @@ class FormResultGenerator {
         fun findGroupId(serverData: List<FormLayout?>, id: String): String? {
             val baseId = when (id) {
                 DefinedParams.BMI -> DefinedParams.Height
-                DefinedParams.Glucose_Value, DefinedParams.Glucose_Type, DefinedParams.Glucose_Date_Time,DefinedParams.glucose_log_id -> DefinedParams.BloodGlucoseID
+                DefinedParams.Glucose_Value, DefinedParams.Glucose_Type, DefinedParams.Glucose_Date_Time, DefinedParams.glucose_log_id -> DefinedParams.BloodGlucoseID
                 DefinedParams.PHQ4_Result, DefinedParams.PHQ4_Score, DefinedParams.PHQ4_Risk_Level -> DefinedParams.PHQ4_Mental_Health
                 DefinedParams.PHQ9_Result, DefinedParams.PHQ9_Score, DefinedParams.PHQ9_Risk_Level -> DefinedParams.PHQ9_Mental_Health
                 DefinedParams.Avg_Blood_pressure, DefinedParams.Avg_Pulse, DefinedParams.Avg_Systolic, DefinedParams.Avg_Diastolic, DefinedParams.bp_log_id -> DefinedParams.BPLog_Details

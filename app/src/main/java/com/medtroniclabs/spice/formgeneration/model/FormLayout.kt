@@ -37,5 +37,7 @@ data class FormLayout(
     var localDataCache: String? = null,
     var dependentID: String? = null,
     var unitMeasurement: String? = null,
-    var isEditable:Boolean = false
+    var isEditable:Boolean = false,
+    var isCustomWorkflow: Boolean = false,
+    var custom_workflow_id: String? = null,
 ) : BaseViewParams

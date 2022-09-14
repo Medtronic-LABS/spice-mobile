@@ -330,4 +330,5 @@ object DefinedParams {
 
     const val Diabetes = "Diabetes"
     const val Hypertension = "Hypertension"
+    const val Customized_Workflows = "customized_workflows"
 }

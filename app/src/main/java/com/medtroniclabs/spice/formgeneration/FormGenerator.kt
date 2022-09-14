@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.formgeneration
 
-import android.R.attr.data
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -9,7 +8,6 @@ import android.graphics.Point
 import android.text.*
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -43,7 +41,6 @@ import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.account.workflow.AccountWorkflow
-import com.medtroniclabs.spice.data.model.FormResponse
 import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
 import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.data.ui.MentalHealthOption
@@ -2927,16 +2924,22 @@ class FormGenerator(
         val buttonLayout = serverCombinedData.removeLast()
         val workflowList = list.filter { it.first != type }
         val itemType = object : TypeToken<List<AccountWorkflow>>() {}.type
-        workflowList.forEach {
-           val itemList = gson.fromJson<List<AccountWorkflow>>(it.second, itemType)
-           val filteredList =  itemList.filter { it.view_screens.contains(type) }
-           filteredList.forEach {
-           val rootModel = gson.fromJson(it.form_input,FormResponseRootModel::class.java)
-           serverCombinedData.addAll(rootModel.formLayout)
-           }
+        workflowList.forEach { pair ->
+            val itemList = gson.fromJson<List<AccountWorkflow>>(pair.second, itemType)
+            val filteredList = itemList.filter { it.view_screens.contains(type) }
+            filteredList.forEach { listItem ->
+                val rootModel =
+                    gson.fromJson(listItem.form_input, FormResponseRootModel::class.java)
+                rootModel.formLayout.filter { it.viewType == VIEW_TYPE_FORM_CARD_FAMILY }
+                    .forEach { cardItem ->
+                        cardItem.custom_workflow_id = listItem._id
+                    }
+                serverCombinedData.addAll(rootModel.formLayout)
+            }
         }
         serverCombinedData.add(buttonLayout)
         populateViews(serverCombinedData)
+
         return serverCombinedData
     }
 
