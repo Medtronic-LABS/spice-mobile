@@ -84,10 +84,10 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
                 }
             }
 
-            when (filter.risk_level?.lowercase()) {
-                DefinedParams.Red_Risk_High.lowercase() -> binding.highCVDChip.isChecked = true
-                DefinedParams.Moderate.lowercase() -> binding.mediumCVDChip.isChecked = true
-                DefinedParams.Red_Risk_Low.lowercase() -> binding.lowCVDChip.isChecked = true
+            when (filter.cvd_risk_level?.lowercase()) {
+                FilterEnum.HIGH.title.lowercase() -> binding.highCVDChip.isChecked = true
+                FilterEnum.MEDIUM.title.lowercase() -> binding.mediumCVDChip.isChecked = true
+                FilterEnum.LOW.title.lowercase() -> binding.lowCVDChip.isChecked = true
             }
 
             filter.assessment_date?.lowercase().let { assessment_date ->
@@ -226,10 +226,10 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
             else
                 null
 
-            risk_level = if (binding.highCVDChip.isChecked)
+            cvd_risk_level = if (binding.highCVDChip.isChecked)
                 FilterEnum.HIGH.title
             else if (binding.mediumCVDChip.isChecked)
-                FilterEnum.MODERATE.title
+                FilterEnum.MEDIUM.title
             else if (binding.lowCVDChip.isChecked)
                 FilterEnum.LOW.title
             else

@@ -23,6 +23,7 @@ class Builder internal constructor(val context: Context) {
     var progress = 0f
     var progressValueFloat = false
     var seekSmoothly = false
+    var isAboveUpperLimit = false
     var r2l = false
     var userSeekable = true
     var onlyThumbDraggable = false
@@ -30,7 +31,7 @@ class Builder internal constructor(val context: Context) {
 
     //indicator
     var showIndicatorType: Int = IndicatorType.ROUNDED_RECTANGLE
-    var indicatorColor = Color.parseColor("#FF4081")
+    var indicatorColor = Color.parseColor("#2514BE")
     var indicatorTextColor = Color.parseColor("#FFFFFF")
     var indicatorTextSize = 0
     var indicatorContentView: View? = null
@@ -40,22 +41,22 @@ class Builder internal constructor(val context: Context) {
     var trackBackgroundSize = 0
     var trackBackgroundColor = Color.parseColor("#D7D7D7")
     var trackProgressSize = 0
-    var trackProgressColor = Color.parseColor("#FF4081")
+    var trackProgressColor = Color.parseColor("#2514BE")
     var trackRoundedCorners = false
 
     //thumbText
-    var thumbTextColor = Color.parseColor("#FF4081")
+    var thumbTextColor = Color.parseColor("#2514BE")
     var showThumbText = false
 
     //thumb
     var thumbSize = 0
-    var thumbColor = Color.parseColor("#FF4081")
+    var thumbColor = Color.parseColor("#2514BE")
     var thumbColorStateList: ColorStateList? = null
     var thumbDrawable: Drawable? = null
 
     //tickTexts
     var showTickText = false
-    var tickTextsColor = Color.parseColor("#FF4081")
+    var tickTextsColor = Color.parseColor("#2514BE")
     var tickTextsSize = 0
     var tickTextsCustomArray: Array<CharSequence>? = null
     var tickTextsTypeFace = Typeface.DEFAULT
@@ -64,7 +65,7 @@ class Builder internal constructor(val context: Context) {
     //tickMarks
     var tickCount = 0
     var showTickMarksType: Int = TickMarkType.NONE
-    var tickMarksColor = Color.parseColor("#FF4081")
+    var tickMarksColor = Color.parseColor("#2514BE")
     var tickMarksSize = 0
     var tickMarksDrawable: Drawable? = null
     var tickMarksEndsHide = false

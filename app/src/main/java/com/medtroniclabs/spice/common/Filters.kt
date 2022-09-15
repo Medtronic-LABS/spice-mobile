@@ -27,7 +27,7 @@ object Filters {
     fun countFilter() : Int {
         var count = 0
         getFilters()?.let { filter ->
-            if (filter.risk_level != null)
+            if (filter.cvd_risk_level != null)
                 count++
             if (filter.is_red_risk_patient == true)
                 count++

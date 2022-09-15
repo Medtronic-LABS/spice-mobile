@@ -37,7 +37,7 @@ object DefinedParams {
     const val Patients = "patientsID"
     const val LifeStyle = "lifeStyle"
     const val PatientEdit = "patientEdit"
-    const val Workflow = "Workflow"
+    const val Workflow = "workflow"
 
     // Risk Calculation factors
     const val Height = "height"

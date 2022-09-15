@@ -13,16 +13,14 @@ import com.google.android.flexbox.JustifyContent
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentHomeScreenBinding
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.AdvancedSearchActivity
-import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.BaseFragment
-import com.medtroniclabs.spice.ui.UIConstants
+import com.medtroniclabs.spice.ui.*
 import com.medtroniclabs.spice.ui.home.adapter.ActivitiesAdapter
 import com.medtroniclabs.spice.ui.landing.LandingViewModel
 import com.medtroniclabs.spice.ui.medicalreview.SearchPatientPortraitActivity
@@ -139,14 +137,22 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
-                logFirebaseEvent(FirebaseEventConstants.mp_menu)
-                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
-                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
-                intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
-                startActivity(intent)
+                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO) {
+                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                    intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
+                    intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                    intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                    startActivity(intent)
+                } else {
+                    logFirebaseEvent(FirebaseEventConstants.mp_menu)
+                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                    intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                    intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                    intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
+                    intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
+                    intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
+                    startActivity(intent)
+                }
             }
             UIConstants.investigation -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
@@ -159,13 +165,6 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.lifestyle -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.LifeStyle)
-                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
-                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                startActivity(intent)
-            }
-            UIConstants.PatientDetail -> {
-                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
                 intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                 startActivity(intent)

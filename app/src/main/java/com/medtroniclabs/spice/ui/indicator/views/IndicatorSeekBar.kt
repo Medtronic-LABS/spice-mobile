@@ -73,6 +73,8 @@ class IndicatorSeekBar : View {
             = false
     private var mSeekSmoothly //seek continuously
             = false
+    private var mIsAboveUpperLimit //append character at the end
+            = false
     private var mProgressArr = floatArrayOf()//save the progress which at tickMark position.
     private var mR2L //right to left,compat local problem.
             = false
@@ -250,6 +252,8 @@ class IndicatorSeekBar : View {
         )
         mSeekSmoothly =
             ta.getBoolean(R.styleable.IndicatorSeekBar_isb_seek_smoothly, builder.seekSmoothly)
+        mIsAboveUpperLimit =
+            ta.getBoolean(R.styleable.IndicatorSeekBar_isb_is_above_upper_limit, builder.isAboveUpperLimit)
         mR2L = ta.getBoolean(R.styleable.IndicatorSeekBar_isb_r2l, builder.r2l)
         //track
         mBackgroundTrackSize = ta.getDimensionPixelSize(
@@ -774,7 +778,7 @@ class IndicatorSeekBar : View {
                 )
             } else if (i == mTickTextsArr!!.size - 1) {
                 canvas.drawText(
-                    mTickTextsArr!![index]!!,
+                    mTickTextsArr!![index]!! + if(mIsAboveUpperLimit) "+" else "",
                     mTextCenterX[i] - mTickTextsWidth[index] / 2.0f,
                     mTickTextY,
                     mTextPaint!!
@@ -1653,6 +1657,7 @@ class IndicatorSeekBar : View {
         mIsFloatProgress = builder.progressValueFloat
         mTicksCount = builder.tickCount
         mSeekSmoothly = builder.seekSmoothly
+        mIsAboveUpperLimit = builder.isAboveUpperLimit
         mR2L = builder.r2l
         mUserSeekable = builder.userSeekable
         mClearPadding = builder.clearPadding
@@ -1812,6 +1817,14 @@ class IndicatorSeekBar : View {
             invalidate()
             updateStayIndicator()
         }
+
+    @set:Synchronized
+    var isAboveUpperLimit: Boolean
+        get() = mIsAboveUpperLimit
+        set(isAboveUpperLimit) {
+            mIsAboveUpperLimit = isAboveUpperLimit
+        }
+
     /**
      * the listener to listen the seeking params changing.
      *

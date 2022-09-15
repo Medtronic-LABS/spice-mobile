@@ -31,6 +31,8 @@ class FormResultViewer(
         binding.tvKey.text = title
         if (any is String && any.isNotBlank()) {
             binding.tvValue.text = any
+        } else if (any is Boolean) {
+            binding.tvValue.text = if(any) context.getString(R.string.yes) else context.getString(R.string.no)
         } else {
             binding.tvValue.text = getString(R.string.separator_hyphen)
         }

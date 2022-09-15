@@ -35,7 +35,7 @@ class PatientEditActivity : BaseActivity() {
         setMainContentView(
             binding.root,
             true,
-            getString(R.string.patient_edit),
+            getString(R.string.patient_detail),
             isHomeVisible = true,
             homeIcon = ContextCompat.getDrawable(this,R.drawable.ic_more_vertical),
             callbackMore = {

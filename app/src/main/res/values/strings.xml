@@ -587,7 +587,7 @@
     <string name="view_history">View History</string>
     <string name="hide_history">Hide History</string>
     <string name="need_glucose_entry">Please enter the valid value to add a new reading.</string>
-    <string name="patient_edit">Patient Edit</string>
+    <string name="edit">Edit</string>
     <string name="no_confirm_diagnosis_warning">Are you sure want to continue submitting the report without diagnoses for the patient?</string>
     <string name="no_confirm_diagnosis_prescribed_medication_warning">Are you sure want to continue submitting the report without diagnoses and prescribing medicine for the patient?</string>
     <string name="success">Success</string>

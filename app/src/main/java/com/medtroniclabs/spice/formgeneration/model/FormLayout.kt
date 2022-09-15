@@ -40,4 +40,8 @@ data class FormLayout(
     var isEditable:Boolean = false,
     var isCustomWorkflow: Boolean = false,
     var custom_workflow_id: String? = null,
+    var startValue: Double? = null,
+    var endValue: Double? = null,
+    var interval: Int? = null,
+    var isAboveUpperLimit: Boolean = false
 ) : BaseViewParams

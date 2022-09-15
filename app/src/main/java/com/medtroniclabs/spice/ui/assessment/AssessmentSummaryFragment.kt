@@ -260,11 +260,11 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
             }
-            if (medicalComplianceResponse.other_compliance != null) {
+            if (!medicalComplianceResponse.other_compliance.isNullOrBlank()) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(medicalComplianceResponse.other_compliance)
+                resultString.append(medicalComplianceResponse.other_compliance.trim())
             }
             if (index > 0 && index < list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
@@ -278,20 +278,20 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         val resultString = StringBuilder()
         list.forEachIndexed { index, symptomResponse ->
             resultString.append(symptomResponse.name)
-            if (symptomResponse.other_symptom != null) {
+            if (!symptomResponse.other_symptom.isNullOrBlank()) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(symptomResponse.other_symptom)
+                resultString.append(symptomResponse.other_symptom.trim())
             } else if (symptomResponse.name.startsWith(
                     "No Symptom",
                     true
-                ) && symptomResponse.type != null
+                ) && !symptomResponse.type.isNullOrBlank()
             ) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(symptomResponse.type)
+                resultString.append(symptomResponse.type.trim())
             }
             if (index != list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))

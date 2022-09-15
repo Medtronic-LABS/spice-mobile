@@ -68,6 +68,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TY
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_HEIGHT
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_INSTRUCTION
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_METAL_HEALTH
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_SCALE_INDICATOR
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.SpinnerSelectionActivity
@@ -79,7 +80,10 @@ import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.ConditionModelConfig
+import com.medtroniclabs.spice.ui.indicator.interfaces.OnSeekChangeListener
+import com.medtroniclabs.spice.ui.indicator.views.SeekParams
 import com.medtroniclabs.spice.ui.landing.LandingActivity
+import com.medtroniclabs.spice.ui.views.IndicatorSeekBar
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
 import java.util.*
@@ -154,6 +158,7 @@ class FormGenerator(
                 VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
                 VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
                 VIEW_TYPE_HEIGHT -> createHeightView(serverViewModel)
+                VIEW_TYPE_SCALE_INDICATOR -> createScaleIndicatorView(serverViewModel)
             }
         }
     }
@@ -185,6 +190,7 @@ class FormGenerator(
                     VIEW_TYPE_FORM_BUTTON -> createFormSubmitButton(serverViewModel)
                     VIEW_TYPE_INSTRUCTION -> createInstructionView(serverViewModel)
                     VIEW_TYPE_HEIGHT -> createHeightView(serverViewModel)
+                    VIEW_TYPE_SCALE_INDICATOR -> createScaleIndicatorView(serverViewModel)
                 }
             }
     }
@@ -1275,6 +1281,56 @@ class FormGenerator(
                     saveHeightInformation(it.toString(), DefinedParams.Inches, id)
                 }
             }
+            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
+                parentLayout.addView(binding.root)
+            }
+            setViewVisibility(visibility, binding.root)
+            setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun createScaleIndicatorView(serverViewModel: FormLayout) {
+        serverViewModel.apply {
+            val binding = ScaleIndicatorLayoutBinding.inflate(LayoutInflater.from(context))
+            binding.root.tag = id + rootSuffix
+            binding.indicatorSeekBar.tag = id
+            binding.tvIsb.text = title
+            binding.tvErrorMessage.tag = id + errorSuffix
+
+            if (isMandatory) {
+                binding.tvIsb.markMandatory()
+            }
+
+            val start: Float = (serverViewModel.startValue ?: 0).toFloat()
+            val end: Float = (serverViewModel.endValue ?: 0).toFloat()
+            val interval: Float = (serverViewModel.interval ?: 0).toFloat()
+
+            binding.indicatorSeekBar.apply {
+                if (start >= 0 && end > 0 && interval > 0) {
+                    val dots = ((end - start).div(interval) + 1).roundToInt()
+                    if (dots <= 50) {
+                        min = start
+                        max = end
+                        tickCount = dots
+                    }
+                    isAboveUpperLimit = serverViewModel.isAboveUpperLimit
+                }
+            }
+
+            binding.indicatorSeekBar.onSeekChangeListener = object : OnSeekChangeListener {
+                override fun onSeeking(seekParams: SeekParams?) {
+                    val progress = seekParams?.progress?.toDouble() ?: 0.0
+                    resultHashMap[id] = progress
+                    if (progress.toFloat() == start) {
+                        resultHashMap.remove(id)
+                    }
+                }
+
+                override fun onStartTrackingTouch(seekBar: IndicatorSeekBar?) {}
+
+                override fun onStopTrackingTouch(seekBar: IndicatorSeekBar?) {}
+            }
+
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
@@ -2929,7 +2985,7 @@ class FormGenerator(
         val itemType = object : TypeToken<List<AccountWorkflow>>() {}.type
         workflowList.forEach { pair ->
             val itemList = gson.fromJson<List<AccountWorkflow>>(pair.second, itemType)
-            val filteredList = itemList.filter { it.view_screens.contains(type) }
+            val filteredList = itemList.filter { it.view_screens.contains(type.replaceFirstChar(Char::titlecase)) }
             filteredList.forEach { listItem ->
                 val rootModel =
                     gson.fromJson(listItem.form_input, FormResponseRootModel::class.java)
