@@ -594,4 +594,9 @@
     <string name="emulator_not_supported">We are not supporting for Emulator and Rooted Devices.</string>
     <string name="sort">Sort</string>
     <string name="filter">Filter%1$s</string>
+    <string name="latest_assessment_on_that_day_in_that_respective_facility">Latest Assessment-On that day in that respective facility</string>
+    <string name="medical_review_due_date">Medical Review Due Date</string>
+    <string name="high_bp_to_low_bg">High BP to Low BG</string>
+    <string name="high_bg_to_low_bg">High BG to Low BG</string>
+    <string name="assessment_due_date">Assessment Due Date</string>
 </resources>
