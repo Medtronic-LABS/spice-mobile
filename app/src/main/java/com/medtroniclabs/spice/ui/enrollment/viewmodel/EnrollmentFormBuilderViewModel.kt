@@ -41,6 +41,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     @Inject
     lateinit var connectivityManager: ConnectivityManager
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
+    var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String,String>>>>()
     var screeningDetailsLiveData = MutableLiveData<Resource<SearchResponse>>()
     var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
     var groupedEnrollmentHashMap = HashMap<String, Any>()
@@ -66,6 +67,22 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
+            }
+        }
+    }
+
+    fun fetchWorkFlow(formTypeOne: String,formTypeTwo: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                formResponseListLiveData.postLoading()
+                val formResponseList = screeningRepository.getFormBasedOnType(formTypeOne,formTypeTwo, SecuredPreference.getUserId())
+                val list = ArrayList<Pair<String,String>>()
+                formResponseList.forEach {
+                    list.add(Pair(it.formType,it.formString))
+                }
+                formResponseListLiveData.postSuccess(list)
+            } catch (e: Exception) {
+                formResponseListLiveData.postError(e.message)
             }
         }
     }

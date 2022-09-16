@@ -52,6 +52,8 @@ class AssessmentViewModel @Inject constructor(
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
     var selectedMedication = MutableLiveData<MedicalComplianceEntity?>()
     var isMyPatientMedicalReview = false
+    var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String,String>>>>()
+
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -64,6 +66,22 @@ class AssessmentViewModel @Inject constructor(
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)
+            }
+        }
+    }
+
+    fun fetchWorkFlow(formTypeOne: String,formTypeTwo: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                formResponseListLiveData.postLoading()
+                val formResponseList = screeningRepository.getFormBasedOnType(formTypeOne,formTypeTwo, SecuredPreference.getUserId())
+                val list = ArrayList<Pair<String,String>>()
+                formResponseList.forEach {
+                    list.add(Pair(it.formType,it.formString))
+                }
+                formResponseListLiveData.postSuccess(list)
+            } catch (e: Exception) {
+                formResponseListLiveData.postError(e.message)
             }
         }
     }

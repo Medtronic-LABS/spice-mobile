@@ -42,7 +42,6 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateP
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
-import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -370,7 +369,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 this,
                 binding.scrollView
             )
-        viewModel.fetchWorkFlow(DefinedParams.Assessment)
+        viewModel.fetchWorkFlow(DefinedParams.Assessment,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
     }
 
@@ -533,6 +532,20 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         }
 
+        viewModel.formResponseListLiveData.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                }
+            }
+        }
+
 
         viewModel.medicationChildComplianceResponse.observe(viewLifecycleOwner) { list ->
             if (list.isNotEmpty()) {
@@ -629,11 +642,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
     }
 
-    private fun loadFormDataToScreen(data: FormResponseRootModel?, visibility: Int) {
+    private fun loadFormDataToScreen(data: ArrayList<Pair<String, String>>?, visibility: Int) {
         binding.llForm.visibility = visibility
-        val formList = data?.formLayout
+        val formList = data
         formList?.let {
-            formGenerator.populateViews(it)
+            formGenerator.combineAccountWorkflows(it,DefinedParams.Assessment)
         }
     }
 
@@ -711,12 +724,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     ) {
         data?.message?.let {
             hidePatientInfoCard()
-            loadFormDataToScreen(viewModel.formResponseLiveData.value?.data, View.VISIBLE)
+            loadFormDataToScreen(viewModel.formResponseListLiveData.value?.data, View.VISIBLE)
             //formGenerator.showFormSubmitButton(btnSubmit)
             displayNationalIdError(it)
         } ?: kotlin.run {
             data?.let {
-                loadFormDataToScreen(viewModel.formResponseLiveData.value?.data, View.VISIBLE)
+                loadFormDataToScreen(viewModel.formResponseListLiveData.value?.data, View.VISIBLE)
                 //formGenerator.showFormSubmitButton(btnSubmit)
                 showPatientInfoCard(data)
             }

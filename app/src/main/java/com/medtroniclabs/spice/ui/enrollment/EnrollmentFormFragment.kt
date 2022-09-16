@@ -67,7 +67,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 this,
                 binding.scrollView
             )
-        viewModel.fetchWorkFlow(DefinedParams.Enrolment)
+        viewModel.fetchWorkFlow(DefinedParams.Enrolment,DefinedParams.Workflow)
         attachObservers()
     }
 
@@ -85,6 +85,39 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         formGenerator.populateViews(it)
+                        if (viewModel.isFromDirectEnrollment) {
+                            viewModel.assessment_required = true
+                            viewModel.patient_track_id = null
+                            formGenerator.changeButtonTitle(viewModel.assessment_required)
+                        } else {
+                            patientDetailsViewModel.patientId?.let { patientId ->
+                                if (patientId.isNotEmpty()) {
+                                    viewModel.screeningId?.let { screeningID ->
+                                        val request = ScreeningDetail(patientId, screeningID, true)
+                                        patientDetailsViewModel.getScreeningDetails(
+                                            request
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        viewModel.formResponseListLiveData.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    val formList = resourceState.data
+                    formList?.let {
+                        formGenerator.combineAccountWorkflows(it,DefinedParams.Enrolment)
                         if (viewModel.isFromDirectEnrollment) {
                             viewModel.assessment_required = true
                             viewModel.patient_track_id = null
