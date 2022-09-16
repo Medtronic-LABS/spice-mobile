@@ -9,14 +9,13 @@ private const val PAGE_INDEX = 0
 const val LIST_LIMIT = 10
 
 class PatientSearchDataSource(
-    private val isMyPatients: Boolean,
-    private val isFromEnrollment: Boolean,
     private val isSiteBasedSearch: Boolean,
     private val apiHelper: ApiHelper,
     private val searchPatientId: String,
     private val model: AdvancedSearchModel,
     private val advancedSearchListener: AdvancedSearchListener,
-    private val operating_unit: String?
+    private val operating_unit: String?,
+    private val filters: FilterModel? = null
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -39,13 +38,12 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
-                            is_from_enrollment = isFromEnrollment,
-                            is_mypatients = isMyPatients,
-                            model.tenant_id,
-                            model.first_name,
-                            model.last_name,
-                            model.phone_number,
-                            operating_unit = operating_unit
+                            tenant_id = model.tenant_id,
+                            first_name = model.first_name,
+                            last_name = model.last_name,
+                            phone_number = model.phone_number,
+                            operating_unit = operating_unit,
+                            filter = filters
                         )
                     )
                 else
@@ -53,13 +51,11 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
-                            is_from_enrollment = isFromEnrollment,
-                            is_mypatients = isMyPatients,
-                            model.tenant_id,
-                            model.first_name,
-                            model.last_name,
-                            model.phone_number
-//                            model.sort
+                            tenant_id = model.tenant_id,
+                            first_name = model.first_name,
+                            last_name = model.last_name,
+                            phone_number = model.phone_number,
+                            filter = filters
                         )
                     )
             } else {
@@ -69,9 +65,8 @@ class PatientSearchDataSource(
                         LIST_LIMIT,
                         searchPatientId,
                         isSiteBasedSearch,
-                        is_from_enrollment = isFromEnrollment,
-                        is_mypatients = isMyPatients,
-                        operating_unit
+                        operating_unit = operating_unit,
+                        filter = filters
                     )
                 )
             }

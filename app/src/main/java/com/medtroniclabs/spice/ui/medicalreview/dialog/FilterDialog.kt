@@ -7,15 +7,22 @@ import android.view.*
 import android.widget.CompoundButton
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
 import com.google.android.material.chip.Chip
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.common.FilterEnum
+import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.databinding.FilterDialogBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.ui.enrollment.viewmodel.PatientListViewModel
 
 class FilterDialog : DialogFragment(), View.OnClickListener,
     CompoundButton.OnCheckedChangeListener {
 
+    val patientListViewModel: PatientListViewModel by activityViewModels()
     private lateinit var binding: FilterDialogBinding
+    var filters = Filters.getFilters()
 
     companion object {
         const val TAG = "FilterDialog"
@@ -50,6 +57,43 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
         super.onViewCreated(view, savedInstanceState)
         initializeViews()
         setListeners()
+        prefillFilters()
+    }
+
+    private fun prefillFilters() {
+        filters?.let { filter ->
+            if (filter.is_red_risk_patient == true)
+                binding.redRiskChip.isChecked = true
+
+            filter.medical_review_date?.lowercase()?.let { medical_review_date ->
+                when (medical_review_date) {
+                    FilterEnum.TODAY.title.lowercase() -> binding.todayChip.isChecked = true
+                    FilterEnum.TOMORROW.title.lowercase() -> binding.tomorrowChip.isChecked = true
+                }
+            }
+
+            filter.patient_status?.lowercase()?.let { patient_status ->
+                when (patient_status) {
+                    FilterEnum.ENROLLED.toString().lowercase() -> binding.enrolledChip.isChecked = true
+                    FilterEnum.NOT_ENROLLED.toString().lowercase() -> binding.notEnrolledChip.isChecked =
+                        true
+                }
+            }
+
+            when (filter.risk_level?.lowercase()) {
+                DefinedParams.Red_Risk_High.lowercase() -> binding.highCVDChip.isChecked = true
+                DefinedParams.Moderate.lowercase() -> binding.mediumCVDChip.isChecked = true
+                DefinedParams.Red_Risk_Low.lowercase() -> binding.lowCVDChip.isChecked = true
+            }
+
+            filter.assessment_date?.lowercase().let { assessment_date ->
+                when (assessment_date) {
+                    FilterEnum.TODAY.title.lowercase() -> binding.assessmentTodayChip.isChecked = true
+                    FilterEnum.TOMORROW.title.lowercase() -> binding.assessmentTomorrowChip.isChecked =
+                        true
+                }
+            }
+        }
     }
 
     private fun setListeners() {
@@ -127,7 +171,8 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.btnApply.id -> {
-
+                patientListViewModel.filterData.value = true
+                dismiss()
             }
             binding.btnReset.id -> {
                 resetAllViews()
@@ -139,7 +184,7 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
     }
 
     private fun resetAllViews() {
-
+        Filters.resetFilter()
         binding.todayChip.isChecked = false
         binding.tomorrowChip.isChecked = false
         binding.redRiskChip.isChecked = false
@@ -154,40 +199,106 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
 
     override fun onCheckedChanged(button: CompoundButton?, isChecked: Boolean) {
         when (button?.id) {
-            binding.todayChip.id ->
+            binding.todayChip.id -> {
                 changeCheckedStatus(binding.todayChip, binding.tomorrowChip, isChecked)
-            binding.redRiskChip.id ->
+
+                filters?.apply {
+                    if (isChecked)
+                        medical_review_date = FilterEnum.TODAY.title
+                    else if (!binding.tomorrowChip.isChecked)
+                        medical_review_date = null
+                }
+            }
+            binding.redRiskChip.id -> {
                 changeView(binding.redRiskChip, isChecked)
-            binding.tomorrowChip.id ->
+                filters?.apply {
+                    is_red_risk_patient = isChecked
+                }
+            }
+            binding.tomorrowChip.id -> {
                 changeCheckedStatus(binding.tomorrowChip, binding.todayChip, isChecked)
-            binding.enrolledChip.id ->
+                filters?.apply {
+                    if (isChecked)
+                        medical_review_date = FilterEnum.TOMORROW.title
+                    else if (!binding.todayChip.isChecked)
+                        medical_review_date = null
+                }
+            }
+            binding.enrolledChip.id -> {
                 changeCheckedStatus(binding.enrolledChip, binding.notEnrolledChip, isChecked)
-            binding.notEnrolledChip.id ->
+                filters?.apply {
+                    if (isChecked)
+                        patient_status = FilterEnum.ENROLLED.toString()
+                    else if (!binding.notEnrolledChip.isChecked)
+                        patient_status = null
+                }
+            }
+            binding.notEnrolledChip.id -> {
                 changeCheckedStatus(binding.notEnrolledChip, binding.enrolledChip, isChecked)
+                filters?.apply {
+                    if (isChecked)
+                        patient_status = FilterEnum.NOT_ENROLLED.toString()
+                    else if (!binding.notEnrolledChip.isChecked)
+                        patient_status = null
+                }
+            }
             binding.highCVDChip.id -> {
                 changeCheckedStatus(binding.highCVDChip, binding.lowCVDChip, isChecked)
                 changeCheckedStatus(binding.highCVDChip, binding.mediumCVDChip, isChecked)
+                filters?.apply {
+                    if (isChecked)
+                        risk_level = FilterEnum.HIGH.title
+                    else if (!binding.lowCVDChip.isChecked && !binding.mediumCVDChip.isChecked)
+                        risk_level = null
+                }
             }
             binding.mediumCVDChip.id -> {
                 changeCheckedStatus(binding.mediumCVDChip, binding.lowCVDChip, isChecked)
                 changeCheckedStatus(binding.mediumCVDChip, binding.highCVDChip, isChecked)
+                filters?.apply {
+                    if (isChecked)
+                        risk_level = FilterEnum.MODERATE.title
+                    else if (!binding.lowCVDChip.isChecked && !binding.highCVDChip.isChecked)
+                        risk_level = null
+                }
             }
             binding.lowCVDChip.id -> {
                 changeCheckedStatus(binding.lowCVDChip, binding.mediumCVDChip, isChecked)
                 changeCheckedStatus(binding.lowCVDChip, binding.highCVDChip, isChecked)
+                filters?.apply {
+                    if (isChecked)
+                        risk_level = FilterEnum.LOW.title
+                    else if (!binding.highCVDChip.isChecked && !binding.mediumCVDChip.isChecked)
+                        risk_level = null
+                }
             }
-            binding.assessmentTodayChip.id ->
+            binding.assessmentTodayChip.id -> {
                 changeCheckedStatus(
                     binding.assessmentTodayChip,
                     binding.assessmentTomorrowChip,
                     isChecked
                 )
-            binding.assessmentTomorrowChip.id ->
+                filters?.apply {
+                    if (isChecked)
+                        assessment_date = FilterEnum.TODAY.title
+                    else if (!binding.assessmentTomorrowChip.isChecked)
+                        assessment_date = null
+                }
+            }
+            binding.assessmentTomorrowChip.id -> {
                 changeCheckedStatus(
                     binding.assessmentTomorrowChip,
                     binding.assessmentTodayChip,
                     isChecked
                 )
+
+                filters?.apply {
+                    if (isChecked)
+                        assessment_date = FilterEnum.TOMORROW.title
+                    else if (!binding.assessmentTodayChip.isChecked)
+                        assessment_date = null
+                }
+            }
 
             binding.btnReset.id -> resetAllViews()
         }

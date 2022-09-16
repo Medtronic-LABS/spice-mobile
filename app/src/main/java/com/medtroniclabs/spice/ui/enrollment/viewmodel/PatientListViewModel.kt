@@ -8,11 +8,14 @@ import androidx.paging.PagingConfig
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.common.FilterEnum
+import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.enrollment.LIST_LIMIT
 import com.medtroniclabs.spice.data.enrollment.PatientListDataSource
 import com.medtroniclabs.spice.data.model.AdvancedSearchModel
+import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
 import com.medtroniclabs.spice.data.model.PatientDetails
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -42,6 +45,7 @@ class PatientListViewModel @Inject constructor(
     var totalPatientCount = MutableLiveData<String>()
     var advancedPatientsCount = MutableLiveData<String>()
     val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
+    val filterData = MutableLiveData<Boolean>()
 
     var searchPatientId = ""
     var menuInfo: String = ""
@@ -57,7 +61,7 @@ class PatientListViewModel @Inject constructor(
     var isMyPatients = false
     var isFromEnrollment = false
     var isRedRiskPatient: Int? = null
-    var operating_unit:String? = null
+    var operating_unit: String? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -66,14 +70,22 @@ class PatientListViewModel @Inject constructor(
         PatientListDataSource(
             apiHelper,
             this,
-            isMyPatients,
-            isFromEnrollment,
             isRedRiskPatient,
             last_review_date,
             cvd_risk_score,
-            operating_unit
+            operating_unit,
+            filters = getFilters()
         )
     }).flow
+
+    private fun getFilters(): FilterModel? {
+        return if (isFromEnrollment)
+            FilterModel(patient_status = FilterEnum.NOT_ENROLLED.toString())
+        else if (isMyPatients)
+            Filters.getFilters()
+        else
+            FilterModel(screening_referral = isMyPatients)
+    }
 
     override fun patientsCount(count: String) {
         totalPatientCount.postValue(count)
@@ -91,16 +103,16 @@ class PatientListViewModel @Inject constructor(
         }
         sortListObject.add(Pair(IntentConstants.CVDRISKSCORE, cvd_risk_score))
         PatientSearchDataSource(
-            isMyPatients,
-            isFromEnrollment,
             isSiteBasedSearch,
             apiHelper, searchPatientId, AdvancedSearchModel(
                 SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",
                 firstName,
                 lastName,
                 mobileNumber,
-                sort = CommonUtils.getSortHashmap(sortListObject)), this,
-            operating_unit
+                sort = CommonUtils.getSortHashmap(sortListObject)
+            ), this,
+            operating_unit,
+            filters = getFilters()
         )
     }).flow
 

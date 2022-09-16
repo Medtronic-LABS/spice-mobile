@@ -92,13 +92,17 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun setObserver() {
+        patientListViewModel.filterData.observe(this) {
+            if(it)
+                fetchPatientsList()
+        }
         patientListViewModel.totalPatientCount.observe(this) {
             updatePatientsCount(it)
-            resetSortFilter((it.toIntOrNull() ?: 0) > 0)
+            resetSortFilter(true)
         }
         patientListViewModel.advancedPatientsCount.observe(this) {
             updatePatientsCount(it)
-            resetSortFilter((it.toIntOrNull() ?: 0) > 0)
+            resetSortFilter(true)
         }
         patientListViewModel.patientVisitResponse.observe(this) { resourceState ->
             when (resourceState.state) {
