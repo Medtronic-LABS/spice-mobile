@@ -32,6 +32,7 @@ import com.medtroniclabs.spice.ui.medicalreview.ContinuousMedicalReviewBaseActiv
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PatientSelectionListener
 import com.medtroniclabs.spice.ui.medicalreview.adapter.PatientsListAdapter
+import com.medtroniclabs.spice.ui.medicalreview.dialog.FilterDialog
 import com.medtroniclabs.spice.ui.medicalreview.nutritionist.NutritionistActivity
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.PrescriptionRefillActivity
 import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
@@ -259,6 +260,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         binding.btnCancel.safeClickListener(this)
         binding.btnSearch.safeClickListener(this)
         binding.btnAdvancedSearch.safeClickListener(this)
+        binding.llSortFilter.btnFilter.safeClickListener(this)
+        binding.llSortFilter.btnSort.safeClickListener(this)
 
         binding.etPatientSearch.addTextChangedListener(searchListener)
         binding.etFirstName.addTextChangedListener(advancedSearchListener)
@@ -380,6 +383,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 intent.putExtra(IntentConstants.IntentScreening, true)
                 startActivity(intent)
             }
+            binding.llSortFilter.btnFilter -> {
+                FilterDialog.newInstance().show(supportFragmentManager, FilterDialog.TAG)
+            }
+            binding.llSortFilter.btnSort -> {}
         }
     }
 
@@ -433,7 +440,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
 
         override fun afterTextChanged(s: Editable?) {
-            binding.btnSearch.isEnabled = s?.count() ?: 0 > 0
+            binding.btnSearch.isEnabled = (s?.count() ?: 0) > 0
         }
     }
 

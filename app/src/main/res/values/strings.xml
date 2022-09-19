@@ -599,4 +599,15 @@
     <string name="high_bp_to_low_bg">High BP to Low BG</string>
     <string name="high_bg_to_low_bg">High BG to Low BG</string>
     <string name="assessment_due_date">Assessment Due Date</string>
+    <string name="medical_review_date">Medical Review Date</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="risk">Risk</string>
+    <string name="enrolled">Enrolled</string>
+    <string name="not_enrolled">Not Enrolled</string>
+    <string name="high">High</string>
+    <string name="medium">Medium</string>
+    <string name="low">Low</string>
+    <string name="filter_by_colon">Filter By:</string>
+    <string name="apply">Apply</string>
+    <string name="reset">Reset</string>
 </resources>
