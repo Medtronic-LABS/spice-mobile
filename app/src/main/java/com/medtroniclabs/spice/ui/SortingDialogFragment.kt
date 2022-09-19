@@ -1,18 +1,20 @@
 package com.medtroniclabs.spice.ui
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.*
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
+import android.widget.RadioButton
 import androidx.fragment.app.DialogFragment
-import com.medtroniclabs.spice.R
+import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.common.FilterEnum
+import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.databinding.FragmentSortingDialogBinding
+import com.medtroniclabs.spice.ui.enrollment.viewmodel.PatientListViewModel
 
-class SortingDialogFragment() : DialogFragment(), View.OnClickListener {
+class SortingDialogFragment : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentSortingDialogBinding
+    private val patientListViewModel: PatientListViewModel by activityViewModels()
 
     companion object {
         const val TAG = "SortingDialog"
@@ -25,8 +27,9 @@ class SortingDialogFragment() : DialogFragment(), View.OnClickListener {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentSortingDialogBinding.inflate(inflater, container, false)
+        isCancelable = false
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
         return binding.root
@@ -38,11 +41,26 @@ class SortingDialogFragment() : DialogFragment(), View.OnClickListener {
     }
 
     private fun setListeners() {
-        binding.rgSortCondition.setOnCheckedChangeListener { _, isChecked ->
+        binding.rgSortCondition.setOnCheckedChangeListener { _, checkedId ->
             binding.btnReset.isEnabled = true
+            val radioButton =
+                if (checkedId > 0) binding.rgSortCondition.findViewById<RadioButton>(checkedId) else null
+            if (radioButton != null && radioButton.isChecked) {
+                val map = Filters.sort ?: HashMap()
+                map.clear()
+                when (checkedId) {
+                    binding.rbRedRisk.id -> map[FilterEnum.IS_RED_RISK_PATIENT.title] = 1
+                    binding.rbLatestAssesment.id -> map[FilterEnum.LAST_ASSESSMENT_DATE.title] = 1
+                    binding.rbMedReview.id -> map[FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title] = 1
+                    binding.rbBP.id -> map[FilterEnum.AVG_SYSTOLIC.title] = 1
+                    binding.rbBG.id -> map[FilterEnum.GLUCOSE_VALUE.title] = 1
+                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] =
+                        1
+                }
 
-            when (isChecked) {
-
+                Filters.sort = map
+                patientListViewModel.filterData.value = true
+                dismiss()
             }
         }
         binding.btnReset.safeClickListener(this)
@@ -58,15 +76,14 @@ class SortingDialogFragment() : DialogFragment(), View.OnClickListener {
     }
 
     override fun onClick(view: View) {
-        when (view.id)
-        {
+        when (view.id) {
             binding.labelHeader.ivClose.id -> {
+
+                patientListViewModel.filterData.value = true
                 dismiss()
             }
 
-            R.id.btnReset -> {
-                binding.rgSortCondition.clearCheck()
-                binding.btnReset.isEnabled = false
+            binding.btnReset.id -> {
             }
         }
     }

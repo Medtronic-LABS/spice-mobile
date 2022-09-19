@@ -390,7 +390,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             binding.llSortFilter.btnFilter -> {
                 FilterDialog.newInstance().show(supportFragmentManager, FilterDialog.TAG)
             }
-            binding.llSortFilter.btnSort -> {}
+            binding.llSortFilter.btnSort -> {
+                SortingDialogFragment.newInstance()
+                    .show(supportFragmentManager, SortingDialogFragment.TAG)
+            }
         }
     }
 

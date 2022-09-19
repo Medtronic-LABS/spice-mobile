@@ -5,5 +5,6 @@ data class SearchPatientModel(
     var limit: Int, val search_id: String,
     val is_search_user_org_patient: Boolean = false,
     val operating_unit: String?,
-    var filter: FilterModel? = null
+    var filter: FilterModel? = null,
+    var sort: HashMap<String, Any>? = null
 )

@@ -171,8 +171,14 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                     LifeStyleConstants.DIET_NUTRITION
                 )
             }
-            binding.tvSmoking.id -> showPopup(binding.tvSmoking, LifeStyleConstants.SMOKING)
-            binding.tvAlcohol.id -> showPopup(binding.tvAlcohol, LifeStyleConstants.ALCOHOL)
+            binding.tvSmoking.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_lifestyle_smoking)
+                showPopup(binding.tvSmoking, LifeStyleConstants.SMOKING)
+            }
+            binding.tvAlcohol.id -> {
+                logFirebaseEvent(FirebaseEventConstants.mp_lifestyle_alcohol)
+                showPopup(binding.tvAlcohol, LifeStyleConstants.ALCOHOL)
+            }
         }
     }
 

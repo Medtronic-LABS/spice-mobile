@@ -10,7 +10,7 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.FilterEnum
 import com.medtroniclabs.spice.common.Filters
-import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.IntentConstants.IntentNextMedicalReviewDate
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.enrollment.LIST_LIMIT
 import com.medtroniclabs.spice.data.enrollment.PatientListDataSource
@@ -19,7 +19,6 @@ import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
 import com.medtroniclabs.spice.data.model.PatientDetails
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
@@ -70,13 +69,21 @@ class PatientListViewModel @Inject constructor(
         PatientListDataSource(
             apiHelper,
             this,
-            isRedRiskPatient,
-            last_review_date,
-            cvd_risk_score,
             operating_unit,
-            filters = getFilters()
+            filters = getFilters(),
+            sort = getSortBy()
         )
     }).flow
+
+    private fun getSortBy(): HashMap<String, Any> {
+        val sortListObject = Filters.sort ?: HashMap()
+        if (isMyPatients && sortListObject.isEmpty()) {
+            last_review_date?.let {
+                sortListObject.put(IntentNextMedicalReviewDate, it)
+            }
+        }
+        return sortListObject
+    }
 
     private fun getFilters(): FilterModel? {
         return if (isFromEnrollment)
@@ -92,27 +99,20 @@ class PatientListViewModel @Inject constructor(
     }
 
     val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        val sortListObject = ArrayList<Pair<String, Any>>()
-        if (isMyPatients) {
-            isRedRiskPatient?.let {
-                sortListObject.add(Pair(IntentConstants.ISREDRISKPATIENT, it))
-            }
-            last_review_date?.let {
-                sortListObject.add(Pair(IntentConstants.IntentNextMedicalReviewDate, it))
-            }
-        }
-        sortListObject.add(Pair(IntentConstants.CVDRISKSCORE, cvd_risk_score))
         PatientSearchDataSource(
             isSiteBasedSearch,
-            apiHelper, searchPatientId, AdvancedSearchModel(
+            apiHelper,
+            searchPatientId,
+            AdvancedSearchModel(
                 SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",
                 firstName,
                 lastName,
-                mobileNumber,
-                sort = CommonUtils.getSortHashmap(sortListObject)
-            ), this,
+                mobileNumber
+            ),
+            this,
             operating_unit,
-            filters = getFilters()
+            filters = getFilters(),
+            sort = getSortBy()
         )
     }).flow
 

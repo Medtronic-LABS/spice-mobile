@@ -15,7 +15,8 @@ class PatientSearchDataSource(
     private val model: AdvancedSearchModel,
     private val advancedSearchListener: AdvancedSearchListener,
     private val operating_unit: String?,
-    private val filters: FilterModel? = null
+    private val filters: FilterModel? = null,
+    private val sort: HashMap<String, Any>? = null
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -43,7 +44,8 @@ class PatientSearchDataSource(
                             last_name = model.last_name,
                             phone_number = model.phone_number,
                             operating_unit = operating_unit,
-                            filter = filters
+                            filter = filters,
+                            sort = sort
                         )
                     )
                 else
@@ -55,7 +57,8 @@ class PatientSearchDataSource(
                             first_name = model.first_name,
                             last_name = model.last_name,
                             phone_number = model.phone_number,
-                            filter = filters
+                            filter = filters,
+                            sort = sort
                         )
                     )
             } else {
@@ -66,7 +69,8 @@ class PatientSearchDataSource(
                         searchPatientId,
                         isSiteBasedSearch,
                         operating_unit = operating_unit,
-                        filter = filters
+                        filter = filters,
+                        sort = sort
                     )
                 )
             }

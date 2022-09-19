@@ -14,11 +14,9 @@ const val LIST_LIMIT = 10
 class PatientListDataSource(
     private val apiHelper: ApiHelper,
     private val getPatientsCount: GetPatientsCount,
-    private val is_red_risk_patient: Int?,
-    private val last_review_date: Int?,
-    private val cvd_risk_score: Int,
     private val operating_unit: String?,
-    private val filters: FilterModel? = null
+    private val filters: FilterModel? = null,
+    private val sort: HashMap<String, Any>? = null
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -39,7 +37,8 @@ class PatientListDataSource(
                     loadedCount,
                     LIST_LIMIT,
                     operating_unit = operating_unit,
-                    filter = filters
+                    filter = filters,
+                    sort = sort
                 )
             )
             if (loadedCount == 0)
