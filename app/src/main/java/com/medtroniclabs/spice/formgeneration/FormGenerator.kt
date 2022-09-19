@@ -2504,7 +2504,7 @@ class FormGenerator(
 
 
     private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
-        val df = CommonUtils.getDecimalFormat("###.#")
+        val df = CommonUtils.getDecimalFormat("###.##")
         screeningDetails?.keys?.forEach { key ->
             if (key is String) {
                 getViewByTag(key)?.let { view ->
@@ -2871,7 +2871,7 @@ class FormGenerator(
     }
 
     fun showHeightWeight(height: Double?, weight: Double?) {
-        val df = CommonUtils.getDecimalFormat("###.#")
+        val df = CommonUtils.getDecimalFormat("###.##")
         if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type) {
             height?.let { heightValue ->
                 val feet: Int = heightValue.roundToInt() / 12

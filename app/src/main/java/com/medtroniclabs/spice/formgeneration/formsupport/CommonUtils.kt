@@ -669,6 +669,14 @@ object CommonUtils {
         }
     }
 
+    fun getFormattedValue(value: String?): String {
+        return value?.toDoubleOrNull()?.let { dValue ->
+            getDecimalFormat("###.##").format(dValue)
+        } ?: kotlin.run {
+            ""
+        }
+    }
+
     fun updateAccountAndOperatingUnit(map: HashMap<String, Any>) {
         SecuredPreference.getString(SecuredPreference.EnvironmentKey.ACCOUNT.name)?.let { account ->
             map[DefinedParams.account] = account

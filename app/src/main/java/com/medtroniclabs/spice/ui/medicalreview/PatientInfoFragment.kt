@@ -196,7 +196,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
 
         binding.assessmentCard.tvBGValue.text = "-"
         response.glucose_value?.let {
-            val df = CommonUtils.getDecimalFormat("###.#")
+            val df = CommonUtils.getDecimalFormat("###.##")
             binding.assessmentCard.tvBGValue.text =
                 "${df.format(it)} ${getGlucoseUnit(response.glucose_unit, false)}"
         }

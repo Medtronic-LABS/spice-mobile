@@ -96,7 +96,7 @@ class LabTestCreateAdapter(
                 if (item.result_date.isNullOrBlank()) View.GONE else View.VISIBLE
 
             binding.ivEdit.visibility =
-                if (item.result_date.isNullOrBlank()) View.GONE else View.VISIBLE
+                if (item.referred_date != null && item.result_date.isNullOrEmpty()) View.VISIBLE else View.GONE
 
             binding.ivRemove.visibility =
                 if (item.is_reviewed == true || item.result_date != null) View.GONE else View.VISIBLE

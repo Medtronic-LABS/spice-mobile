@@ -22,6 +22,8 @@ import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.FormSummaryReporter
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getDecimalFormat
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getFormattedValue
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -255,13 +257,13 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
-                        "$glucoseValue ${getGlucoseUnit(unit_type, true)}"
+                        "${getDecimalFormat("###.##").format(glucoseValue)} ${getGlucoseUnit(unit_type, true)}"
                     )
                 } else if (type == DefinedParams.FBS) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
-                        "$glucoseValue ${getGlucoseUnit(unit_type, true)}"
+                        "${getDecimalFormat("###.##").format(glucoseValue)} ${getGlucoseUnit(unit_type, true)}"
                     )
                 }
             }

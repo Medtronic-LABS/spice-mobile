@@ -185,7 +185,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     layout.addView(
                         inflateChildView(
                             getString(R.string.bg_with_type, glucoseType.uppercase()),
-                            "$glucose_value ${
+                            "${CommonUtils.getDecimalFormat("###.##").format(glucose_value)} ${
                                 CommonUtils.getGlucoseUnit(
                                     glucose_unit,
                                     true

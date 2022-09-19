@@ -400,7 +400,7 @@ open class BaseActivity : AppCompatActivity() {
             val sessionExpired = intent.getBooleanExtra(IntentConstants.NCD_SESSION, false)
             if (sessionExpired) {
                 showErrorDialogue(
-                    getString(R.string.error),
+                    getString(R.string.alert),
                     getString(R.string.session_expired),
                     false
                 ) { status ->
