@@ -1,8 +1,8 @@
 package com.medtroniclabs.spice.common
 
 enum class FilterEnum(val title: String) {
-    TODAY("Today"),
-    TOMORROW("Tomorrow"),
+    TODAY("TODAY"),
+    TOMORROW("TOMORROW"),
     RED_RISK("Red Risk"),
     ENROLLED("ENROLLED"),
     NOT_ENROLLED("NOT_ENROLLED"),
@@ -15,4 +15,5 @@ enum class FilterEnum(val title: String) {
     IS_RED_RISK_PATIENT("is_red_risk_patient"),
     AVG_SYSTOLIC("avg_systolic"),
     GLUCOSE_VALUE("glucose_value"),
+    CVD_RISK_SCORE("cvd_risk_score"),
 }

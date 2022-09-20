@@ -592,11 +592,11 @@
     <string name="no_confirm_diagnosis_prescribed_medication_warning">Are you sure want to continue submitting the report without diagnoses and prescribing medicine for the patient?</string>
     <string name="success">Success</string>
     <string name="emulator_not_supported">We are not supporting for Emulator and Rooted Devices.</string>
-    <string name="sort">Sort</string>
+    <string name="sort">Sort%1$s</string>
     <string name="filter">Filter%1$s</string>
-    <string name="latest_assessment_on_that_day_in_that_respective_facility">Latest Assessment-On that day in that respective facility</string>
+    <string name="latest_assessment_on_that_day_in_that_respective_facility">Latest Assessment</string>
     <string name="medical_review_due_date">Medical Review Due Date</string>
-    <string name="high_bp_to_low_bg">High BP to Low BG</string>
+    <string name="high_bp_to_low_bg">High BP to Low BP</string>
     <string name="high_bg_to_low_bg">High BG to Low BG</string>
     <string name="assessment_due_date">Assessment Due Date</string>
     <string name="medical_review_date">Medical Review Date</string>

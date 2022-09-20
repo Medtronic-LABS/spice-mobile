@@ -44,8 +44,7 @@ class PatientSearchDataSource(
                             last_name = model.last_name,
                             phone_number = model.phone_number,
                             operating_unit = operating_unit,
-                            filter = filters,
-                            sort = sort
+                            filter = filters
                         )
                     )
                 else
@@ -57,8 +56,7 @@ class PatientSearchDataSource(
                             first_name = model.first_name,
                             last_name = model.last_name,
                             phone_number = model.phone_number,
-                            filter = filters,
-                            sort = sort
+                            filter = filters
                         )
                     )
             } else {
@@ -69,8 +67,7 @@ class PatientSearchDataSource(
                         searchPatientId,
                         isSiteBasedSearch,
                         operating_unit = operating_unit,
-                        filter = filters,
-                        sort = sort
+                        filter = filters
                     )
                 )
             }

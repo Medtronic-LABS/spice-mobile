@@ -14,4 +14,30 @@ object Filters {
     fun resetFilter() {
         filter = null
     }
+
+    fun reset() {
+        resetFilter()
+        sort = null
+    }
+
+    fun countSort() : Int {
+        return sort?.size ?: 0
+    }
+
+    fun countFilter() : Int {
+        var count = 0
+        getFilters()?.let { filter ->
+            if (filter.risk_level != null)
+                count++
+            if (filter.is_red_risk_patient == true)
+                count++
+            if (filter.medical_review_date != null)
+                count++
+            if (filter.patient_status != null)
+                count++
+            if (filter.assessment_date != null)
+                count++
+        }
+        return count
+    }
 }

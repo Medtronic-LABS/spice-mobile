@@ -69,12 +69,12 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                 val map = Filters.sort ?: HashMap()
                 map.clear()
                 when (checkedId) {
-                    binding.rbRedRisk.id -> map[FilterEnum.IS_RED_RISK_PATIENT.title] = 1
-                    binding.rbLatestAssesment.id -> map[FilterEnum.LAST_ASSESSMENT_DATE.title] = 1
-                    binding.rbMedReview.id -> map[FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title] = 1
-                    binding.rbBP.id -> map[FilterEnum.AVG_SYSTOLIC.title] = 1
-                    binding.rbBG.id -> map[FilterEnum.GLUCOSE_VALUE.title] = 1
-                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] = 1
+                    binding.rbRedRisk.id -> map[FilterEnum.IS_RED_RISK_PATIENT.title] = -1
+                    binding.rbLatestAssesment.id -> map[FilterEnum.LAST_ASSESSMENT_DATE.title] = -1
+                    binding.rbMedReview.id -> map[FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title] = -1
+                    binding.rbBP.id -> map[FilterEnum.AVG_SYSTOLIC.title] = -1
+                    binding.rbBG.id -> map[FilterEnum.GLUCOSE_VALUE.title] = -1
+                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] = -1
                 }
 
                 if (!isPrefilled) {

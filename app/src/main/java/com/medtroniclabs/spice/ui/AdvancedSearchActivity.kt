@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
@@ -60,6 +61,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             isBackVisible = true,
             isHomeVisible = true
         )
+        Filters.reset()
         getIntentValues()
         initView()
         setListeners()
@@ -92,9 +94,22 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun setObserver() {
-        patientListViewModel.filterData.observe(this) {
-            if(it)
+        patientListViewModel.filterData.observe(this) { filterData ->
+            if (filterData)
                 fetchPatientsList()
+            if (Filters.countSort() > 0)
+                binding.llSortFilter.btnSort.text =
+                    getString(R.string.sort, " (${Filters.countSort()})")
+            else
+                binding.llSortFilter.btnSort.text = getString(R.string.sort, "")
+
+
+            if (Filters.countFilter() > 0)
+                binding.llSortFilter.btnFilter.text =
+                    getString(R.string.filter, " (${Filters.countFilter()})")
+            else
+                binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
+
         }
         patientListViewModel.totalPatientCount.observe(this) {
             updatePatientsCount(it)
@@ -208,6 +223,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
         } else if (details.isInitialReview) {
+            Filters.reset()
             if (patientListViewModel.origin == DefinedParams.MedicalReview) {
                 val intent = Intent(this, MedicalReviewBaseActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
@@ -223,6 +239,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 startActivity(intent)
             }
         } else {
+            Filters.reset()
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
@@ -383,6 +400,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 startActivity(intent)
             }
             binding.btnScreening -> {
+                Filters.reset()
                 val intent = Intent(this, GeneralDetailsActivity::class.java)
                 intent.putExtra(IntentConstants.IntentScreening, true)
                 startActivity(intent)
@@ -475,6 +493,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         clearAdvancedSearch()
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
         binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
+        binding.llSortFilter.btnSort.text = getString(R.string.sort,"")
         resetSortFilter(false)
         binding.tvPatientCount.visibility = View.GONE
         patientListViewModel.isMyPatients =
@@ -494,5 +513,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             binding.llSortFilter.root.visibility = if (isVisible) View.VISIBLE else View.GONE
         else
             binding.llSortFilter.root.visibility = View.GONE
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Filters.reset()
     }
 }

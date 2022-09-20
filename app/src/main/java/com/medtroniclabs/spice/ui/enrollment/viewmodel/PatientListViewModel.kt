@@ -10,7 +10,6 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.FilterEnum
 import com.medtroniclabs.spice.common.Filters
-import com.medtroniclabs.spice.common.IntentConstants.IntentNextMedicalReviewDate
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.enrollment.LIST_LIMIT
 import com.medtroniclabs.spice.data.enrollment.PatientListDataSource
@@ -80,20 +79,25 @@ class PatientListViewModel @Inject constructor(
         val sortListObject = Filters.sort ?: HashMap()
         //Only for default sort
         if (isMyPatients && sortListObject.isEmpty()) {
-            last_review_date?.let {
-                sortListObject.put(IntentNextMedicalReviewDate, it)
+            isRedRiskPatient?.let {
+                sortListObject.put(FilterEnum.IS_RED_RISK_PATIENT.title, it)
             }
+            last_review_date?.let {
+                sortListObject.put(FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title, it)
+            }
+            sortListObject[FilterEnum.CVD_RISK_SCORE.title] = cvd_risk_score
         }
+
         return sortListObject
     }
 
     private fun getFilters(): FilterModel? {
         return if (isFromEnrollment)
             FilterModel(patient_status = FilterEnum.NOT_ENROLLED.toString())
-        else if (isMyPatients)
-            Filters.getFilters()
         else
-            FilterModel(screening_referral = isMyPatients)
+            Filters.getFilters()?.apply {
+                screening_referral = isMyPatients
+            }
     }
 
     override fun patientsCount(count: String) {
