@@ -140,7 +140,12 @@ class AddLabTestResultDialog() : DialogFragment(),
 
     private fun initializeViews() {
         resultsAdapter = LabTestResultsAdapter(labTestModel.labtest_name)
-        labTestModel.patient_labtest_results?.let { resultsAdapter.setData(it) }
+        labTestModel.patient_labtest_results?.let {
+            resultsAdapter.setData(
+                it,
+                if (labTestModel.is_other_lab_test == true) viewModel.labTestUnitList else null
+            )
+        }
         binding.titleCard.titleView.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
     }

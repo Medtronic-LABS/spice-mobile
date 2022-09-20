@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.appextensions.capitalizeFirstChar
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant
+import com.medtroniclabs.spice.data.model.UnitMetricEntity
 import com.medtroniclabs.spice.databinding.LabTestResultItemBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
@@ -20,6 +21,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     RecyclerView.Adapter<LabTestResultsAdapter.ActivitiesViewHolder>() {
 
     private val resultsList: ArrayList<HashMap<String, Any>> = ArrayList()
+    private val defaultUnitList: ArrayList<UnitMetricEntity> = ArrayList()
 
     class ActivitiesViewHolder(val binding: LabTestResultItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -27,9 +29,12 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     }
 
     fun setData(
-        inputList: ArrayList<HashMap<String, Any>>
+        inputList: ArrayList<HashMap<String, Any>>,
+        unitList: ArrayList<UnitMetricEntity>?
     ) {
         resultsList.addAll(inputList)
+        if (unitList != null)
+            defaultUnitList.addAll(unitList)
         notifyItemRangeChanged(0, resultsList.size)
     }
 
@@ -163,16 +168,25 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
         hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
         unitList.add(hashMap)
-        if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
-            val list = currentItem[DefinedParams.Lab_Result_Range]
-            if (list is ArrayList<*>) {
-                list.forEach { range ->
-                    if (range is LinkedTreeMap<*, *>) {
-                        if (range.containsKey(DefinedParams.Unit)) {
-                            val map = HashMap<String, Any>()
-                            map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
-                            map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
-                            unitList.add(map)
+        if (defaultUnitList.isNotEmpty()) {
+            defaultUnitList.forEach { unit ->
+                val unitMap = HashMap<String, Any>()
+                unitMap[DefinedParams.ID] = unit._id
+                unitMap[DefinedParams.NAME] = unit.unit
+                unitList.add(unitMap)
+            }
+        } else {
+            if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
+                val list = currentItem[DefinedParams.Lab_Result_Range]
+                if (list is ArrayList<*>) {
+                    list.forEach { range ->
+                        if (range is LinkedTreeMap<*, *>) {
+                            if (range.containsKey(DefinedParams.Unit)) {
+                                val map = HashMap<String, Any>()
+                                map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
+                                map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
+                                unitList.add(map)
+                            }
                         }
                     }
                 }
