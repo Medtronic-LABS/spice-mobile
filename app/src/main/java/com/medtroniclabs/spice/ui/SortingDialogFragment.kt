@@ -16,6 +16,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentSortingDialogBinding
     private val patientListViewModel: PatientListViewModel by activityViewModels()
     private var isPrefilled: Boolean = false
+    private var isReset: Boolean = false
 
     companion object {
         const val TAG = "SortingDialog"
@@ -64,6 +65,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
             val radioButton =
                 if (checkedId > 0) binding.rgSortCondition.findViewById<RadioButton>(checkedId) else null
             if (radioButton != null && radioButton.isChecked) {
+                isReset = false
                 val map = Filters.sort ?: HashMap()
                 map.clear()
                 when (checkedId) {
@@ -98,12 +100,16 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.labelHeader.ivClose.id -> {
-
-                patientListViewModel.filterData.value = true
+                if (isReset)
+                    patientListViewModel.filterData.value = true
                 dismiss()
             }
 
             binding.btnReset.id -> {
+                Filters.sort = null
+                binding.rgSortCondition.clearCheck()
+                binding.btnReset.isEnabled = false
+                isReset = true
             }
         }
     }
