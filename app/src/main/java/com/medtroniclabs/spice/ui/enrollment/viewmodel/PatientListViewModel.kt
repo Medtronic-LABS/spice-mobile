@@ -40,6 +40,7 @@ class PatientListViewModel @Inject constructor(
     GetPatientsCount,
     AdvancedSearchListener {
 
+    val filterReset = MutableLiveData(false)
     var spanCount: Int = DefinedParams.span_count_1
     var totalPatientCount = MutableLiveData<String>()
     var advancedPatientsCount = MutableLiveData<String>()

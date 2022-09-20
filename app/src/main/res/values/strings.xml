@@ -607,7 +607,8 @@
     <string name="high">High</string>
     <string name="medium">Medium</string>
     <string name="low">Low</string>
-    <string name="filter_by_colon">Filter By:</string>
+    <string name="filter_by_colon">Filter By</string>
     <string name="apply">Apply</string>
     <string name="reset">Reset</string>
+    <string name="sort_by">Sort By</string>
 </resources>

@@ -35,7 +35,7 @@
         <View
             android:id="@+id/divider1"
             android:layout_width="match_parent"
-            android:layout_height="1dp"
+            android:layout_height="0.5dp"
             android:background="@color/divider"
             app:layout_constraintTop_toBottomOf="@id/clTitleCard" />
 
@@ -56,7 +56,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="@id/tvMedicalReviewDate"
-            app:layout_constraintTop_toBottomOf="@id/tvMedicalReviewDate">
+            app:layout_constraintTop_toBottomOf="@id/tvMedicalReviewDate"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/todayChip"
@@ -89,7 +90,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="@id/tvMedicalReviewDate"
-            app:layout_constraintTop_toBottomOf="@id/tvRisk">
+            app:layout_constraintTop_toBottomOf="@id/tvRisk"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/redRiskChip"
@@ -115,7 +117,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="@id/tvMedicalReviewDate"
-            app:layout_constraintTop_toBottomOf="@id/tvEnrollment">
+            app:layout_constraintTop_toBottomOf="@id/tvEnrollment"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/enrolledChip"
@@ -148,7 +151,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="@id/tvMedicalReviewDate"
-            app:layout_constraintTop_toBottomOf="@id/tvCVD">
+            app:layout_constraintTop_toBottomOf="@id/tvCVD"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/highCVDChip"
@@ -188,7 +192,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="@id/tvMedicalReviewDate"
-            app:layout_constraintTop_toBottomOf="@id/tvAssessmentDate">
+            app:layout_constraintTop_toBottomOf="@id/tvAssessmentDate"
+            app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/assessmentTodayChip"
@@ -209,7 +214,7 @@
         <View
             android:id="@+id/viewDivider"
             android:layout_width="match_parent"
-            android:layout_height="1dp"
+            android:layout_height="0.5dp"
             android:layout_marginTop="@dimen/_15sdp"
             android:background="@color/divider"
             app:layout_constraintTop_toBottomOf="@id/assessmentChipGroup" />
@@ -220,8 +225,10 @@
             android:layout_width="@dimen/_0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/_15sdp"
+            android:background="@drawable/btn_reset_selector"
             android:minWidth="@dimen/_100sdp"
             android:text="@string/reset"
+            android:textColor="@color/reset_btn_selector"
             app:layout_constraintEnd_toStartOf="@+id/btnApply"
             app:layout_constraintTop_toTopOf="@id/btnApply" />
 
