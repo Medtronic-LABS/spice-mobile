@@ -77,6 +77,7 @@ class PatientListViewModel @Inject constructor(
 
     private fun getSortBy(): HashMap<String, Any> {
         val sortListObject = Filters.sort ?: HashMap()
+        //Only for default sort
         if (isMyPatients && sortListObject.isEmpty()) {
             last_review_date?.let {
                 sortListObject.put(IntentNextMedicalReviewDate, it)

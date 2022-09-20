@@ -15,6 +15,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentSortingDialogBinding
     private val patientListViewModel: PatientListViewModel by activityViewModels()
+    private var isPrefilled: Boolean = false
 
     companion object {
         const val TAG = "SortingDialog"
@@ -38,6 +39,23 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setListeners()
+        prefillValues()
+    }
+
+    private fun prefillValues() {
+        Filters.sort?.forEach {
+            isPrefilled = true
+            when (it.key) {
+                FilterEnum.IS_RED_RISK_PATIENT.title -> binding.rbRedRisk.isChecked = true
+                FilterEnum.LAST_ASSESSMENT_DATE.title -> binding.rbLatestAssesment.isChecked = true
+                FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title -> binding.rbMedReview.isChecked = true
+                FilterEnum.AVG_SYSTOLIC.title -> binding.rbBP.isChecked = true
+                FilterEnum.GLUCOSE_VALUE.title -> binding.rbBG.isChecked = true
+                FilterEnum.NEXT_BP_ASSESSMENT_DATE.title -> binding.rbAssessmentDueDate.isChecked =
+                    true
+            }
+            return@forEach
+        }
     }
 
     private fun setListeners() {
@@ -54,13 +72,15 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                     binding.rbMedReview.id -> map[FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title] = 1
                     binding.rbBP.id -> map[FilterEnum.AVG_SYSTOLIC.title] = 1
                     binding.rbBG.id -> map[FilterEnum.GLUCOSE_VALUE.title] = 1
-                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] =
-                        1
+                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] = 1
                 }
 
-                Filters.sort = map
-                patientListViewModel.filterData.value = true
-                dismiss()
+                if (!isPrefilled) {
+                    Filters.sort = map
+                    patientListViewModel.filterData.value = true
+                    dismiss()
+                } else
+                    isPrefilled = false
             }
         }
         binding.btnReset.safeClickListener(this)
