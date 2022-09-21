@@ -709,8 +709,7 @@ object CommonUtils {
                     for (i in diagnosisValues.indices) {
                         val chip = chipGroup.getChildAt(j) as Chip
                         if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip) {
-                            if(chip.isChecked)
-                            {
+                            if (chip.isChecked) {
                                 chip.isChecked = false
                                 break
                             }
