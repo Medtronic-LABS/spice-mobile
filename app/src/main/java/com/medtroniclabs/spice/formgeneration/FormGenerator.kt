@@ -2529,6 +2529,9 @@ class FormGenerator(
                                 ) {
                                     radioBtn.isChecked = true
                                     return@forEach
+                                } else if (radioBtn.text.toString().equals(DefinedParams.No,true)&&!value){
+                                    radioBtn.isChecked = true
+                                    return@forEach
                                 }
                             }
                         }
