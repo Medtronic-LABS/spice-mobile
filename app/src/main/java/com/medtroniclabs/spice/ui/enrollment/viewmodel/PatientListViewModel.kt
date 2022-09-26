@@ -55,7 +55,6 @@ class PatientListViewModel @Inject constructor(
     var last_review_date: Int? = null
 
     var origin = ""
-    var isPatientsListFetched = false
     var isSiteBasedSearch = true
     var isMyPatients = false
     var isFromEnrollment = false

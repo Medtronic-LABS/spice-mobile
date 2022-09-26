@@ -249,14 +249,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun fetchPatientsList() {
-        if (patientListViewModel.isPatientsListFetched) {
-            patientsListAdapter.refresh()
-        } else {
-            lifecycleScope.launch {
-                patientListViewModel.patients.collectLatest { pagedData ->
-                    patientListViewModel.isPatientsListFetched = true
-                    patientsListAdapter.submitData(pagedData)
-                }
+        patientsListAdapter.submitData(lifecycle, PagingData.empty())
+        lifecycleScope.launch {
+            patientListViewModel.patients.collectLatest { pagedData ->
+                patientsListAdapter.submitData(pagedData)
             }
         }
     }
@@ -491,7 +487,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         super.onResume()
         clearIdSearch()
         clearAdvancedSearch()
-        patientsListAdapter.submitData(lifecycle, PagingData.empty())
         binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
         binding.llSortFilter.btnSort.text = getString(R.string.sort,"")
         resetSortFilter(false)
@@ -500,7 +495,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
         patientListViewModel.isFromEnrollment =
             intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
-        patientListViewModel.isPatientsListFetched = false
         if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == DefinedParams.LifeStyle) {
             fetchPatientsList()
         }
