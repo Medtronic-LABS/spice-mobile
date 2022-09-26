@@ -158,6 +158,8 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                         patientDetails = it
                     }
                 }
+                ResourceState.ERROR -> {}
+                ResourceState.LOADING -> {}
             }
         }
 

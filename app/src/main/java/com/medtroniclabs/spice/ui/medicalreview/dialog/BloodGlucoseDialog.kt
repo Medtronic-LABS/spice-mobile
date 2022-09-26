@@ -102,6 +102,8 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
                         patientDetails = it
                     }
                 }
+                ResourceState.ERROR -> {}
+                ResourceState.LOADING -> {}
             }
         }
 

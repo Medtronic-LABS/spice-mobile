@@ -189,6 +189,7 @@ class AddLabTestResultDialog() : DialogFragment(),
 
         if (isValid) {
             val request = HashMap<String, Any>()
+            request[DefinedParams.Is_Other_Labtest] = labTestModel.is_other_lab_test == true
             val labResults = resultsAdapter.getResultsList()
             labResults.forEach { resultMap ->
                 //Entered Value

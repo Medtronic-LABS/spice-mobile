@@ -73,6 +73,8 @@ class BPDialog : DialogFragment(), View.OnClickListener {
                         patientDetails = it
                     }
                 }
+                ResourceState.ERROR -> {}
+                ResourceState.LOADING -> {}
             }
         }
 
