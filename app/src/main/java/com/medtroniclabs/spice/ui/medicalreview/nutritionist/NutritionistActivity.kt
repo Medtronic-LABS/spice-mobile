@@ -256,8 +256,15 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
     private fun createNewLifestyle() {
         CreateLifestyleDialogFragment.newInstance { isPositiveResult ->
-            if (isPositiveResult)
+            if (isPositiveResult) {
                 resetDefaults()
+                GeneralSuccessDialog.newInstance(
+                    this,
+                    getString(R.string.life_style),
+                    getString(R.string.life_style_created_successfully),
+                    needHomeNav = false
+                ).show(supportFragmentManager, GeneralSuccessDialog.TAG)
+            }
         }.show(supportFragmentManager, CreateLifestyleDialogFragment.TAG)
     }
 }

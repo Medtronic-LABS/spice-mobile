@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -17,6 +18,7 @@ import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -110,7 +112,15 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    (activity as BaseActivity).redirectToHome()
+                    GeneralSuccessDialog.newInstance(
+                        requireContext(),
+                        getString(R.string.patient_detail),
+                        getString(R.string.patient_detail_updated_successfully),
+                        needHomeNav = false,
+                        callback = {
+                            if (it)
+                                (activity as BaseActivity).redirectToHome()
+                        }).show(childFragmentManager, GeneralSuccessDialog.TAG)
                 }
             }
         }
