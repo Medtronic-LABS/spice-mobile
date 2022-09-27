@@ -104,6 +104,7 @@ class PatientEditActivity : BaseActivity() {
                 tag = tag
             )
         }
+        hideHomeButton(viewModel.currentFragment == 2)
     }
 
     override fun onBackPressed() {

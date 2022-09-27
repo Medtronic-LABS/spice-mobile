@@ -25,7 +25,7 @@ class AssessmentMarkerView(
 
     override fun refreshContent(e: Entry?, highlight: Highlight?) {
         e?.let {
-            val decimalFormat = CommonUtils.getDecimalFormat("###.#")
+            val decimalFormat = CommonUtils.getDecimalFormat("###.##")
             val systolicValue = systolicXYValues?.filter { e.x == it.x }
             val unitSuffix = getUnitSuffix(unitValue?.filter { e.x == it.first.toFloat() })
             if (systolicValue != null && systolicValue.isNotEmpty()) {

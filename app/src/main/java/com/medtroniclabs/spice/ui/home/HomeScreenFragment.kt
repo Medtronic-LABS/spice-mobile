@@ -29,6 +29,8 @@ import com.medtroniclabs.spice.ui.medicalreview.SearchPatientPortraitActivity
 import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.ui.RoleConstant
 
 
 @AndroidEntryPoint
@@ -138,13 +140,13 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
-//                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO) {
-//                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-//                    intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
-//                    intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
-//                    intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-//                    startActivity(intent)
-//                } else {
+                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO) {
+                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                    intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
+                    intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
+                    intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                    startActivity(intent)
+                } else {
                     logFirebaseEvent(FirebaseEventConstants.mp_menu)
                     val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                     intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
@@ -153,7 +155,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                     intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
                     intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
                     startActivity(intent)
-//                }
+                }
             }
             UIConstants.investigation -> {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
