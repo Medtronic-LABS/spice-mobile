@@ -49,6 +49,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     var medicalReViewRequest: MedicalReviewBaseRequest? = null
     val postSignatureSuccessResponse = MutableLiveData<Resource<Map<String, Any>>>()
     val badgeCountResponse = MutableLiveData<Resource<BadgeResponseModel>>()
+    val medicalReviewEditModel: MedicalReviewEditModel = MedicalReviewEditModel()
     var patientTrackId = ""
 
     fun getComorbidityList() {

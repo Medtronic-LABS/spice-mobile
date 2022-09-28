@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.graphics.Point
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,8 +11,7 @@ import android.widget.AdapterView
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.*
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -39,6 +39,7 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
+import com.medtroniclabs.spice.ui.medicalreview.PatientInfoFragment
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFragment
@@ -128,15 +129,26 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 1) {
                 if (validateValues()) {
-                    if(viewModel.initialEncounterRequest.patient_track_id.isNullOrBlank()) {
-                        (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message), getString(R.string.refresh), false) {
+                    if (viewModel.initialEncounterRequest.patient_track_id.isNullOrBlank()) {
+                        (context as BaseActivity).showAlertWith(
+                            getString(R.string.pull_down_refresh_message),
+                            getString(R.string.refresh),
+                            false
+                        ) {
                             if (activity is MedicalReviewBaseActivity) {
                                 (activity as MedicalReviewBaseActivity).swipeRefresh(true)
                             }
                         }
                     } else {
-                        viewModel.createFirstMedicalReview(viewModel.initialEncounterRequest)
+                        viewModel.medicalReviewEditModel.initialRequest =
+                            viewModel.initialEncounterRequest
+                        (activity as MedicalReviewBaseActivity).replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
+                            R.id.fragmentContainer,
+                            backStack = FirstContinuousMedicalReviewFragment.TAG
+                        )
                     }
+                } else {
+                    viewModel.validateValues.value = 0
                 }
             }
         }
@@ -177,6 +189,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun loadLifeStyle(list: List<LifeStyleUIModel>?) {
+        binding.llLifeStyleParentHolder.removeAllViews()
         list?.forEach { style ->
             val lifeStyleBinding = LayoutLifeStyleBinding.inflate(LayoutInflater.from(context))
             lifeStyleBinding.tvTitle.text = style.lifestyle
@@ -316,9 +329,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (otherComorbidity.isNullOrBlank()) {
                 addOrUpdateOtherComorbidity(null)
             } else {
-                if (otherComorbidity.isBlank()){
+                if (otherComorbidity.isBlank()) {
                     addOrUpdateOtherComorbidity(null)
-                }else{
+                } else {
                     addOrUpdateOtherComorbidity(otherComorbidity.trim().toString())
                 }
             }
@@ -336,9 +349,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (otherComplication.isNullOrBlank()) {
                 addOrUpdateOtherComplication(null)
             } else {
-                if (otherComplication.isBlank()){
+                if (otherComplication.isBlank()) {
                     addOrUpdateOtherComplication(null)
-                }else{
+                } else {
                     addOrUpdateOtherComplication(otherComplication.trim().toString())
                 }
             }
@@ -356,9 +369,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (otherCurrentMedication.isNullOrBlank()) {
                 addOrUpdateOtherCurrentMedication(null)
             } else {
-                if (otherCurrentMedication.isBlank()){
+                if (otherCurrentMedication.isBlank()) {
                     addOrUpdateOtherCurrentMedication(null)
-                }else{
+                } else {
                     addOrUpdateOtherCurrentMedication(otherCurrentMedication.trim().toString())
                 }
             }
@@ -443,10 +456,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
 
             }
-        if(binding.etDiabetesTypeUserInput.visibility == View.VISIBLE)
-        {
+        if (binding.etDiabetesTypeUserInput.visibility == View.VISIBLE) {
             viewModel.initialEncounterRequest.diagnosis?.diabetes_diagnosis?.let { diagnosisType ->
-                val index = dropDownList.indexOfFirst { (it[DefinedParams.id] as String?) == diagnosisType }
+                val index =
+                    dropDownList.indexOfFirst { (it[DefinedParams.id] as String?) == diagnosisType }
                 binding.etDiabetesTypeUserInput.setSelection(index)
             }
         }
@@ -1143,7 +1156,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             if (errorView == null) {
                 errorView = binding.tvLifeStyleTitle
             }
-            showErrorMessage(getString(R.string.validation_message_lifestyle), binding.tvErrorLifeStyle)
+            showErrorMessage(
+                getString(R.string.validation_message_lifestyle),
+                binding.tvErrorLifeStyle
+            )
         } else {
             val unAnsweredList = resultLifeStyleList.filter { it.lifestyle_answer == null }
             if (unAnsweredList.isNotEmpty()) {
@@ -1267,15 +1283,17 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.btnStartPHQ9Assessment.id -> {
-                val isViewOnly = binding.btnStartPHQ9Assessment.text == getString(R.string.view_detail)
+                val isViewOnly =
+                    binding.btnStartPHQ9Assessment.text == getString(R.string.view_detail)
                 showMentalHealthAssessmentDialog(DefinedParams.PHQ9, isViewOnly)
             }
             binding.btnStartGAD7Assessment.id -> {
-                val isViewOnly = binding.btnStartGAD7Assessment.text == getString(R.string.view_detail)
+                val isViewOnly =
+                    binding.btnStartGAD7Assessment.text == getString(R.string.view_detail)
                 showMentalHealthAssessmentDialog(DefinedParams.GAD7, isViewOnly)
             }
             binding.btnStartPhq4Assessment.id -> {
-                showMentalHealthAssessmentDialog(DefinedParams.PHQ4,  false)
+                showMentalHealthAssessmentDialog(DefinedParams.PHQ4, false)
             }
             binding.btnEditPregnancy.id -> {
                 patientViewModel.allowDismiss = false
@@ -1341,4 +1359,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
+    companion object {
+        const val TAG = "InitialEncounterFragment"
+    }
 }

@@ -80,7 +80,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 2) {
-                if (viewModel.continuousMedicalRequest.clinical_note != null) {
+                if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
                     binding.tvClinicalNoteErrorMessage.visibility = View.GONE
                     if(viewModel.continuousMedicalRequest.patient_track_id.isNullOrBlank()) {
                         (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message),  getString(R.string.refresh),false) {
@@ -89,9 +89,12 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                             }
                         }
                     } else {
-                        viewModel.createContinuousMedicalReview(viewModel.continuousMedicalRequest)
+                        viewModel.medicalReviewEditModel?.continuousMedicalRequest =
+                            viewModel.continuousMedicalRequest
+                        (activity as MedicalReviewBaseActivity).showMedicalSummaryFragment()
                     }
                 } else {
+                    viewModel.validateValues.value = 1
                     binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
                     binding.tvClinicalNoteErrorMessage.text =
                         getString(R.string.please_check_your_inputs)

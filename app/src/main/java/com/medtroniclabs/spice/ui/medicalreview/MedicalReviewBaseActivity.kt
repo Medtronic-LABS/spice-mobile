@@ -7,6 +7,7 @@ import android.widget.ScrollView
 import androidx.activity.viewModels
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.add
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
@@ -98,44 +99,6 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         }
-        viewModel.createFirstMedicalReviewResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error),message, false, {})
-                    }
-                }
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
-                        binding.fragmentContainer.id,
-                        tag = FirstContinuousMedicalReviewFragment.TAG
-                    )
-                }
-            }
-        }
-
-        viewModel.continuousMedicalReviewResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error),message, false, {})
-                    }
-                }
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    showMedicalSummaryFragment()
-                }
-            }
-        }
     }
 
     private fun initView() {
@@ -161,9 +124,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         replaceFragmentInId<PatientInfoFragment>(
             binding.patientDetailFragment.id,
             bundle = bundle,
-            tag = PatientInfoFragment.TAG
+            tag = PatientInfoFragment.TAG,
+            isAdd = true
         )
         if (viewModel.ShowContinuousMedicalReview) {
+            viewModel.validateValues.value = 1
             binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
             val bundle = Bundle().apply {
                 putBoolean(IntentConstants.isFromCMR, true)
@@ -175,11 +140,14 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             )
             replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
                 binding.fragmentContainer.id,
-                tag = FirstContinuousMedicalReviewFragment.TAG
+                tag = FirstContinuousMedicalReviewFragment.TAG,
             )
         } else {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
-            replaceFragmentInId<InitialEncounterFragment>(binding.fragmentContainer.id)
+            replaceFragmentInId<InitialEncounterFragment>(
+                binding.fragmentContainer.id,
+                isAdd = true
+            )
         }
 
         binding.refreshLayout.setOnRefreshListener {
@@ -189,7 +157,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     fun swipeRefresh(onlyPatientDetails: Boolean) {
         patientViewModel.getPatientDetails(false)
-        if(!onlyPatientDetails)
+        if (!onlyPatientDetails)
             fetchBadgeCount()
         binding.refreshLayout.isRefreshing = false
     }
@@ -240,7 +208,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 if (connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
-                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
+                    showErrorDialogue(
+                        getString(R.string.error),
+                        UIConstants.noInternetMessage,
+                        false,
+                        {})
             }
             binding.ivLifestyle.id -> {
                 logFirebaseEvent(FirebaseEventConstants.mr_footer_lifestyle)
@@ -256,25 +228,46 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             }
 
             R.id.btnNext -> {
-                if (binding.btnNext.tag.equals(getString(R.string.next))) {
-                    viewModel.validateValues.value = 1
-                } else if (binding.btnNext.tag.equals(getString(R.string.finish_review))) {
-                    viewModel.validateValues.value = 2
-                } else {
-                    viewModel.validateValues.value = 3
+                when (viewModel.validateValues.value) {
+                    0, null -> {
+                        viewModel.validateValues.value = 1
+                    }
+                    1 -> {
+                        viewModel.validateValues.value = 2
+                    }
+                    else -> {
+                        viewModel.validateValues.value = 3
+                    }
                 }
             }
         }
     }
 
-    private inline fun <reified fragment : Fragment> replaceFragmentInId(
+    inline fun <reified fragment : Fragment> replaceFragmentInId(
         id: Int? = null,
         bundle: Bundle? = null,
-        tag: String? = null
+        tag: String? = null,
+        backStack: String? = null,
+        isAdd: Boolean? = false
     ) {
         supportFragmentManager.commit {
             setReorderingAllowed(true)
-            replace<fragment>(id ?: binding.patientDetailFragment.id, args = bundle, tag = tag)
+            if (isAdd == true)
+                add<fragment>(id ?: binding.patientDetailFragment.id, args = bundle, tag = tag)
+            else {
+                if (backStack == null)
+                    replace<fragment>(
+                        id ?: binding.patientDetailFragment.id,
+                        args = bundle,
+                        tag = tag
+                    )
+                else
+                    replace<fragment>(
+                        id ?: binding.patientDetailFragment.id,
+                        args = bundle,
+                        tag = tag
+                    ).addToBackStack(backStack)
+            }
         }
         binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
     }
@@ -289,13 +282,13 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         fetchBadgeCount()
     }
 
-    private fun showMedicalSummaryFragment() {
+    fun showMedicalSummaryFragment() {
         if (viewModel.ShowContinuousMedicalReview) {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
         }
         replaceFragmentInId<MedicalSummaryFragment>(
             binding.fragmentContainer.id,
-            tag = MedicalSummaryFragment.TAG
+            backStack = MedicalSummaryFragment.TAG
         )
         val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
         fragment?.let {
@@ -307,6 +300,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         val summaryFragment = supportFragmentManager.findFragmentByTag(MedicalSummaryFragment.TAG)
         val firstReviewFragment =
             supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
+        val patientInfoFragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
+        patientInfoFragment?.let {
+            (it as PatientInfoFragment).showAssessmentCard()
+        }
 
         if (!viewModel.ShowContinuousMedicalReview && (firstReviewFragment != null)) {
             showErrorDialogue(
@@ -319,16 +316,33 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 getString(R.string.alert),
                 getString(R.string.exit_reason),
                 isNegativeButtonNeed = true
-            ) {
-                if (isBack) {
-                    super.onBackPressed()
-                } else {
-                    startAsNewActivity(Intent(this, LandingActivity::class.java))
+            ) { isPossitive ->
+                if (isPossitive) {
+                    if (isBack) {
+                        if (viewModel.ShowContinuousMedicalReview) {
+                            binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+                            val fragment =
+                                supportFragmentManager.findFragmentById(binding.fragmentContainer.id)
+                            if (fragment is MedicalSummaryFragment) {
+                                supportFragmentManager.popBackStack()
+                                viewModel.validateValues.value =
+                                    viewModel.validateValues.value?.minus(1)
+                            } else
+                                super.onBackPressed()
+                        }
+                    } else {
+                        startAsNewActivity(Intent(this, LandingActivity::class.java))
+                    }
                 }
             }
         } else {
             if (isBack) {
-                super.onBackPressed()
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                    viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
+                } else {
+                    super.onBackPressed();
+                }
             } else {
                 startAsNewActivity(Intent(this, LandingActivity::class.java))
             }
