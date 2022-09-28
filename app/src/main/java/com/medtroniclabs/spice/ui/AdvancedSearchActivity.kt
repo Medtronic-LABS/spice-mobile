@@ -510,7 +510,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         if (patientListViewModel.origin == DefinedParams.Patients
             && SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER
         )
-            binding.llSortFilter.root.visibility = if (isVisible) View.VISIBLE else View.GONE
+            binding.llSortFilter.root.visibility = if (isVisible) View.GONE else View.GONE
         else
             binding.llSortFilter.root.visibility = View.GONE
     }

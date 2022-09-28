@@ -200,14 +200,14 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
                     }
                     data.glucose_log?.apply {
-                        glucose_value?.apply {
+                        glucose_value?.let { gluoseValue ->
                             addView(
                                 inflateChildView(
                                     getString(
                                         R.string.bg_with_type,
                                         glucose_type?.uppercase() ?: "-"
                                     ),
-                                    "${CommonUtils.getFormattedValue("###.##").format(this)} ${
+                                    "${CommonUtils.getDecimalFormat("###.##").format(gluoseValue)} ${
                                         CommonUtils.getGlucoseUnit(
                                             data.glucose_log.glucose_unit,
                                             true
