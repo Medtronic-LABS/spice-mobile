@@ -78,6 +78,8 @@ class LifeStyleCustomView : LinearLayout {
                     }
                     callback?.invoke(lifeStyleUI, answerModel)
                 }
+                if (answerModel.isSelected)
+                    callback?.invoke(lifeStyleUI, answerModel)
                 addView(textView)
             }
         }

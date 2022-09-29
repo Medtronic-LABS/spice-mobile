@@ -24,6 +24,7 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.diagnosisE
 class TagListCustomView(
     val context: Context,
     private val chipGroup: ChipGroup,
+    val otherCallBack: ((name: String, isChecked: Boolean) -> Unit)? = null,
     val callBack: ((isEmpty: Boolean) -> Unit)? = null
 ) {
 
@@ -61,7 +62,10 @@ class TagListCustomView(
                     )
 
                     chip.setOnCheckedChangeListener { btn, isChecked ->
-                        callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
+                        if (otherCallBack != null)
+                            otherCallBack.invoke(chipText, isChecked)
+                        else
+                            callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
                         if (isChecked) {
                             diagnosisMap?.let {
                                 diagnosisEnableDisable(
@@ -128,7 +132,10 @@ class TagListCustomView(
                                 )
                             )
                         }
-                        callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
+                        if (otherCallBack != null)
+                            otherCallBack.invoke(chipText, binding.tagView.tag != null)
+                        else
+                            callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
                     }
 
                     chipGroup.addView(binding.root)
