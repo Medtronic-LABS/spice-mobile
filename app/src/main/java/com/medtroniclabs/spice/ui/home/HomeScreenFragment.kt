@@ -27,7 +27,6 @@ import com.medtroniclabs.spice.ui.medicalreview.SearchPatientPortraitActivity
 import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.ui.RoleConstant
 
 

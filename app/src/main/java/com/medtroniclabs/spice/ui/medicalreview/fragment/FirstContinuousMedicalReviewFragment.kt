@@ -67,14 +67,20 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
     private fun attachObserver() {
         viewModel.physicalExaminationResponse.observe(viewLifecycleOwner) { list ->
-            list?.let {
-                physicalExaminationTagListCustomView.addChipItemList(it)
+            list?.let { examinations ->
+                physicalExaminationTagListCustomView.addChipItemList(
+                    examinations,
+                    viewModel.continuousMedicalRequest.physical_exams
+                )
             }
         }
 
         viewModel.chiefCompliants.observe(viewLifecycleOwner) { list ->
-            list?.let {
-                chiefComplaintsTagListCustomView.addChipItemList(it)
+            list?.let { complaints ->
+                chiefComplaintsTagListCustomView.addChipItemList(
+                    complaints,
+                    viewModel.continuousMedicalRequest.complaints
+                )
             }
         }
 
@@ -194,7 +200,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         val list: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is PhysicalExaminationEntity) {
-                list.add(it._id)
+                list.add(it.name)
             }
         }
         viewModel.continuousMedicalRequest.physical_exams = list
@@ -205,7 +211,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         val list: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is ComplaintsEntity) {
-                list.add(it._id)
+                list.add(it.name)
             }
         }
         viewModel.continuousMedicalRequest.complaints = list
@@ -214,6 +220,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
     private fun getDataList() {
         viewModel.getPhysicalExaminationEntity()
         viewModel.getComplaints()
+        prefillComments()
 
         binding.etChiefComplaintsComments.addTextChangedListener { chiefComplaints ->
             if (chiefComplaints.isNullOrBlank()) {
@@ -249,6 +256,18 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                     viewModel.continuousMedicalRequest.physical_exam_comments = physicalExamination.trim().toString()
                 }
             }
+        }
+    }
+
+    private fun prefillComments() {
+        viewModel.continuousMedicalRequest.complaint_comments?.let { complaints ->
+            binding.etChiefComplaintsComments.setText(complaints)
+        }
+        viewModel.continuousMedicalRequest.clinical_note?.let { note ->
+            binding.etClinicalNotes.setText(note)
+        }
+        viewModel.continuousMedicalRequest.physical_exam_comments?.let { physicalExam ->
+            binding.etPhysicalExaminationComments.setText(physicalExam)
         }
     }
 
