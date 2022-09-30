@@ -95,22 +95,15 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     private fun setObserver() {
         patientListViewModel.filterData.observe(this) { filterData ->
-            if (filterData)
-                fetchPatientsList()
-            if (Filters.countSort() > 0)
-                binding.llSortFilter.btnSort.text =
-                    getString(R.string.sort, " (${Filters.countSort()})")
-            else
-                binding.llSortFilter.btnSort.text = getString(R.string.sort, "")
-
-
-            if (Filters.countFilter() > 0)
-                binding.llSortFilter.btnFilter.text =
-                    getString(R.string.filter, " (${Filters.countFilter()})")
-            else
-                binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
-
+            if (filterData){
+                if (binding.btnSearch.isEnabled || binding.btnAdvancedSearch.isEnabled)
+                    searchPatient()
+                else
+                    fetchPatientsList()
+            }
+            setSortFilterCount()
         }
+
         patientListViewModel.totalPatientCount.observe(this) {
             updatePatientsCount(it)
             resetSortFilter(true)
@@ -138,6 +131,21 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 }
             }
         }
+    }
+
+    private fun setSortFilterCount() {
+        if (Filters.countSort() > 0)
+            binding.llSortFilter.btnSort.text =
+                getString(R.string.sort, " (${Filters.countSort()})")
+        else
+            binding.llSortFilter.btnSort.text = getString(R.string.sort, "")
+
+
+        if (Filters.countFilter() > 0)
+            binding.llSortFilter.btnFilter.text =
+                getString(R.string.filter, " (${Filters.countFilter()})")
+        else
+            binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
     }
 
     private fun updatePatientsCount(count: String) {
@@ -223,7 +231,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
             startActivity(intent)
         } else if (details.isInitialReview) {
-            Filters.reset()
             if (patientListViewModel.origin == DefinedParams.MedicalReview) {
                 val intent = Intent(this, MedicalReviewBaseActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
@@ -239,7 +246,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 startActivity(intent)
             }
         } else {
-            Filters.reset()
             val intent = Intent(this, MedicalReviewBaseActivity::class.java)
             intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
             intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
@@ -396,7 +402,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 startActivity(intent)
             }
             binding.btnScreening -> {
-                Filters.reset()
                 val intent = Intent(this, GeneralDetailsActivity::class.java)
                 intent.putExtra(IntentConstants.IntentScreening, true)
                 startActivity(intent)
@@ -487,9 +492,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         super.onResume()
         clearIdSearch()
         clearAdvancedSearch()
-        binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
-        binding.llSortFilter.btnSort.text = getString(R.string.sort,"")
-        resetSortFilter(false)
+        setSortFilterCount()
         binding.tvPatientCount.visibility = View.GONE
         patientListViewModel.isMyPatients =
             intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
