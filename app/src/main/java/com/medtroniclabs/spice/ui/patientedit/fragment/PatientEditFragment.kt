@@ -184,4 +184,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
             }
         }
     }
+    companion object {
+        const val TAG = "PatientEditFragment"
+    }
 }

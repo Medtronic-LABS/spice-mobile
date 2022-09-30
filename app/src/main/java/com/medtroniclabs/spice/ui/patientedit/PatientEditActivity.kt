@@ -78,14 +78,14 @@ class PatientEditActivity : BaseActivity() {
             1 -> {
                 replaceFragmentInId<PatientViewFragment>(
                     binding.fragmentContainerAssessment.id,
-                    tag = AssessmentFragment.TAG
+                    tag = PatientViewFragment.TAG
                 )
             }
 
             2 -> {
                 replaceFragmentInId<PatientEditFragment>(
                     binding.fragmentContainerAssessment.id,
-                    tag = AssessmentFragment.TAG
+                    tag = PatientEditFragment.TAG
                 )
             }
         }

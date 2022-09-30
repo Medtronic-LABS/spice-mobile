@@ -82,4 +82,8 @@ class PatientViewFragment: BaseFragment() {
         formResultViewer = FormResultViewer(requireContext(),binding.llForm)
         viewModel.fetchWorkFlow(DefinedParams.Enrolment)
     }
+
+    companion object {
+        const val TAG = "PatientViewFragment"
+    }
 }

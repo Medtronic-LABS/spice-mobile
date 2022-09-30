@@ -132,6 +132,8 @@ class FormGenerator(
 
     private var selectedIndex: Int? = null
 
+    private var EDITSCREEN: Boolean? = null
+
     fun populateViews(
         serverData: List<FormLayout>,
         mentalHealthEditList: ArrayList<Map<String, Any>>? = null
@@ -172,6 +174,7 @@ class FormGenerator(
         this.mentalHealthEditList = mentalHealthEditList?.let {
             ArrayList(mentalHealthEditList)
         }
+        EDITSCREEN = true
         parentLayout.removeAllViews()
         addEditableCards(serverData)
         this.serverData?.forEach { serverViewModel ->
@@ -718,6 +721,9 @@ class FormGenerator(
                 ) {
                     isValid = false
                     requestFocusView(serverViewModel)
+                } else if (isMandatory&&resultHashMap.containsKey(id)&&resultHashMap[id] is String && (resultHashMap[id] as String).isEmpty()) {
+                    isValid = false
+                    requestFocusView(serverViewModel)
                 } else {
                     when (serverViewModel.viewType) {
                         VIEW_TYPE_FORM_BP -> {
@@ -921,144 +927,148 @@ class FormGenerator(
                                 if (resultHashMap.containsKey(id)) {
                                     val df = CommonUtils.getDecimalFormat("###.#")
                                     val actualValue = resultHashMap[id]
-                                    if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
-                                        && actualValue != null && actualValue is String
-                                        && actualValue.length < minLength!!
-                                    ) {
-                                        isValid = false
-                                        requestFocusView(
-                                            serverViewModel,
-                                            getString(
-                                                R.string.min_char_length_validation,
-                                                minLength!!.toString()
+                                    if (EDITSCREEN == true &&actualValue is String && actualValue.isEmpty()&&!isMandatory){
+                                        hideValidationField(serverViewModel)
+                                    } else {
+                                        if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
+                                            && actualValue != null && actualValue is String
+                                            && actualValue.length < minLength!!
+                                        ) {
+                                            isValid = false
+                                            requestFocusView(
+                                                serverViewModel,
+                                                getString(
+                                                    R.string.min_char_length_validation,
+                                                    minLength!!.toString()
+                                                )
                                             )
-                                        )
-                                    } else if (maxValue != null || minValue != null) {
-                                        if (maxValue != null && minValue != null) {
-                                            if (actualValue is String) {
-                                                actualValue.toDoubleOrNull()?.let { value ->
-                                                    if (value < minValue!! || value > maxValue!!) {
-                                                        isValid = false
-                                                        requestFocusView(
-                                                            serverViewModel,
-                                                            getString(
-                                                                R.string.general_min_max_validation,
-                                                                df.format(minValue!!),
-                                                                df.format(maxValue!!)
+                                        } else if (maxValue != null || minValue != null) {
+                                            if (maxValue != null && minValue != null) {
+                                                if (actualValue is String) {
+                                                    actualValue.toDoubleOrNull()?.let { value ->
+                                                        if (value < minValue!! || value > maxValue!!) {
+                                                            isValid = false
+                                                            requestFocusView(
+                                                                serverViewModel,
+                                                                getString(
+                                                                    R.string.general_min_max_validation,
+                                                                    df.format(minValue!!),
+                                                                    df.format(maxValue!!)
+                                                                )
                                                             )
-                                                        )
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
+                                                        } else {
+                                                            hideValidationField(serverViewModel)
+                                                        }
                                                     }
-                                                }
-                                            } else if (actualValue is Number) {
-                                                actualValue.toDouble().let { value ->
-                                                    if (value < minValue!! || value > maxValue!!) {
-                                                        isValid = false
-                                                        requestFocusView(
-                                                            serverViewModel,
-                                                            getString(
-                                                                R.string.general_min_max_validation,
-                                                                df.format(minValue!!),
-                                                                df.format(maxValue!!)
+                                                } else if (actualValue is Number) {
+                                                    actualValue.toDouble().let { value ->
+                                                        if (value < minValue!! || value > maxValue!!) {
+                                                            isValid = false
+                                                            requestFocusView(
+                                                                serverViewModel,
+                                                                getString(
+                                                                    R.string.general_min_max_validation,
+                                                                    df.format(minValue!!),
+                                                                    df.format(maxValue!!)
+                                                                )
                                                             )
-                                                        )
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
+                                                        } else {
+                                                            hideValidationField(serverViewModel)
+                                                        }
                                                     }
+                                                } else {
+                                                    hideValidationField(serverViewModel)
                                                 }
-                                            } else {
-                                                hideValidationField(serverViewModel)
+                                            } else if (minValue != null) {
+                                                if (actualValue is String) {
+                                                    actualValue.toDoubleOrNull()?.let { value ->
+                                                        if (value < minValue!!) {
+                                                            isValid = false
+                                                            requestFocusView(
+                                                                serverViewModel,
+                                                                getString(
+                                                                    R.string.general_min_validation,
+                                                                    df.format(minValue!!)
+                                                                )
+                                                            )
+                                                        } else {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                    }
+                                                } else if (actualValue is Number) {
+                                                    actualValue.toDouble().let { value ->
+                                                        if (value < minValue!!) {
+                                                            isValid = false
+                                                            requestFocusView(
+                                                                serverViewModel,
+                                                                getString(
+                                                                    R.string.general_min_validation,
+                                                                    df.format(minValue!!)
+                                                                )
+                                                            )
+                                                        } else {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                    }
+                                                } else {
+                                                    hideValidationField(serverViewModel)
+                                                }
+                                            } else if (maxValue != null) {
+                                                if (actualValue is String) {
+                                                    actualValue.toDoubleOrNull()?.let { value ->
+                                                        if (value > maxValue!!.toDouble()) {
+                                                            isValid = false
+                                                            requestFocusView(
+                                                                serverViewModel,
+                                                                getString(
+                                                                    R.string.general_max_validation,
+                                                                    df.format(maxValue!!)
+                                                                )
+                                                            )
+                                                        } else {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                    }
+                                                } else if (actualValue is Number) {
+                                                    actualValue.toDouble().let { value ->
+                                                        if (value > maxValue!!.toDouble()) {
+                                                            isValid = false
+                                                            requestFocusView(
+                                                                serverViewModel,
+                                                                getString(
+                                                                    R.string.general_max_validation,
+                                                                    df.format(maxValue!!)
+                                                                )
+                                                            )
+                                                        } else {
+                                                            hideValidationField(serverViewModel)
+                                                        }
+                                                    }
+                                                } else {
+                                                    hideValidationField(serverViewModel)
+                                                }
                                             }
-                                        } else if (minValue != null) {
-                                            if (actualValue is String) {
-                                                actualValue.toDoubleOrNull()?.let { value ->
-                                                    if (value < minValue!!) {
-                                                        isValid = false
-                                                        requestFocusView(
-                                                            serverViewModel,
-                                                            getString(
-                                                                R.string.general_min_validation,
-                                                                df.format(minValue!!)
-                                                            )
-                                                        )
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
-                                                    }
-                                                }
-                                            } else if (actualValue is Number) {
-                                                actualValue.toDouble().let { value ->
-                                                    if (value < minValue!!) {
-                                                        isValid = false
-                                                        requestFocusView(
-                                                            serverViewModel,
-                                                            getString(
-                                                                R.string.general_min_validation,
-                                                                df.format(minValue!!)
-                                                            )
-                                                        )
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
-                                                    }
+                                        } else if (contentLength != null) {
+                                            if (actualValue is Number) {
+                                                val actualValueString = df.format(actualValue)
+                                                if (contentLength == actualValueString.length) {
+                                                    hideValidationField(serverViewModel)
+                                                } else {
+                                                    isValid = false
+                                                    requestFocusView(serverViewModel)
                                                 }
                                             } else {
-                                                hideValidationField(serverViewModel)
-                                            }
-                                        } else if (maxValue != null) {
-                                            if (actualValue is String) {
-                                                actualValue.toDoubleOrNull()?.let { value ->
-                                                    if (value > maxValue!!.toDouble()) {
-                                                        isValid = false
-                                                        requestFocusView(
-                                                            serverViewModel,
-                                                            getString(
-                                                                R.string.general_max_validation,
-                                                                df.format(maxValue!!)
-                                                            )
-                                                        )
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
-                                                    }
+                                                val actualValueString = actualValue.toString()
+                                                if (contentLength == actualValueString.length) {
+                                                    hideValidationField(serverViewModel)
+                                                } else {
+                                                    isValid = false
+                                                    requestFocusView(serverViewModel)
                                                 }
-                                            } else if (actualValue is Number) {
-                                                actualValue.toDouble().let { value ->
-                                                    if (value > maxValue!!.toDouble()) {
-                                                        isValid = false
-                                                        requestFocusView(
-                                                            serverViewModel,
-                                                            getString(
-                                                                R.string.general_max_validation,
-                                                                df.format(maxValue!!)
-                                                            )
-                                                        )
-                                                    } else {
-                                                        hideValidationField(serverViewModel)
-                                                    }
-                                                }
-                                            } else {
-                                                hideValidationField(serverViewModel)
-                                            }
-                                        }
-                                    } else if (contentLength != null) {
-                                        if (actualValue is Number) {
-                                            val actualValueString = df.format(actualValue)
-                                            if (contentLength == actualValueString.length) {
-                                                hideValidationField(serverViewModel)
-                                            } else {
-                                                isValid = false
-                                                requestFocusView(serverViewModel)
                                             }
                                         } else {
-                                            val actualValueString = actualValue.toString()
-                                            if (contentLength == actualValueString.length) {
-                                                hideValidationField(serverViewModel)
-                                            } else {
-                                                isValid = false
-                                                requestFocusView(serverViewModel)
-                                            }
+                                            hideValidationField(serverViewModel)
                                         }
-                                    } else {
-                                        hideValidationField(serverViewModel)
                                     }
                                 } else {
                                     hideValidationField(serverViewModel)
@@ -1512,9 +1522,17 @@ class FormGenerator(
                             val selectedId = it[DefinedParams.id]
                             if ((selectedId is String && selectedId == "-1")) {
                                 if (resultHashMap.containsKey(id)) {
-                                    resultHashMap.remove(id)
+                                    if (EDITSCREEN == true){
+                                       resultHashMap[id] = ""
+                                    } else {
+                                        resultHashMap.remove(id)
+                                    }
                                     if (dependentID != null) {
                                         resetDependantSpinnerView(dependentID!!)
+                                    }
+                                } else {
+                                    if (EDITSCREEN == true){
+                                        resultHashMap[id] = ""
                                     }
                                 }
                             } else {
@@ -1863,7 +1881,20 @@ class FormGenerator(
                         setConditionalVisibility(serverViewModel, null)
                     }
                     editTable.isNullOrBlank() -> {
-                        resultHashMap.remove(id)
+                        if (EDITSCREEN == true){
+                            if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
+                                    DefinedParams.Weight,
+                                    ignoreCase = true
+                                ) || (inputType != null && (inputType == InputType.TYPE_CLASS_NUMBER ||
+                                        inputType == InputType.TYPE_NUMBER_FLAG_DECIMAL))
+                            ) {
+                                resultHashMap.remove(id)
+                            } else {
+                                resultHashMap[id] = ""
+                            }
+                        } else {
+                            resultHashMap.remove(id)
+                        }
                         setConditionalVisibility(serverViewModel, null)
                         if (id.equals(DefinedParams.National_Id, true))
                             binding.ivConfirm.isEnabled = true
