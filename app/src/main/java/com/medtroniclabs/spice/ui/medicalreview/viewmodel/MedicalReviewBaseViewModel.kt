@@ -51,6 +51,8 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     val postSignatureSuccessResponse = MutableLiveData<Resource<Map<String, Any>>>()
     val badgeCountResponse = MutableLiveData<Resource<BadgeResponseModel>>()
     val medicalReviewEditModel : MedicalReviewEditModel = MedicalReviewEditModel()
+    var complaintsList: ArrayList<String> = ArrayList()
+    var physicalExamsList: ArrayList<String> = ArrayList()
     var patientTrackId = ""
 
     fun getComorbidityList() {
@@ -121,7 +123,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         }
     }
 
-    fun createContinuousMedicalReview(request: CreateContinuousMedicalRequest) {
+    fun createContinuousMedicalReview(request: MedicalReviewEditModel) {
         if (connectivityManager.isNetworkAvailable()) {
             continuousMedicalReviewResponse.postLoading()
             viewModelScope.launch(Dispatchers.IO) {

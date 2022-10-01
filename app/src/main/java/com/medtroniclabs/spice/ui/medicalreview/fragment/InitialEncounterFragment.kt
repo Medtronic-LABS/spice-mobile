@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.graphics.Point
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,7 +38,6 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
-import com.medtroniclabs.spice.ui.medicalreview.PatientInfoFragment
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
 import com.medtroniclabs.spice.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFragment
@@ -133,7 +131,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 1) {
                 if (validateValues()) {
-                    if (viewModel.initialEncounterRequest.patient_track_id.isNullOrBlank()) {
+                    if (viewModel.medicalReviewEditModel.patient_track_id.isNullOrBlank()) {
                         (context as BaseActivity).showAlertWith(
                             getString(R.string.pull_down_refresh_message),
                             getString(R.string.refresh),
@@ -147,7 +145,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         updateCommorbiditiesList()
                         updateCurrentMedicationsList()
                         updateComplications()
-                        viewModel.medicalReviewEditModel.initialRequest =
+                        viewModel.medicalReviewEditModel.initial_medical_review =
                             viewModel.initialEncounterRequest
                         (activity as MedicalReviewBaseActivity).replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
                             R.id.fragmentContainer,
@@ -247,7 +245,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             lifeStyleBinding.tvTitle.text = style.lifestyle
             lifeStyleBinding.tvTitle.markMandatory()
             val selectedItem =
-                viewModel.medicalReviewEditModel.initialRequest?.lifestyle?.find { it.lifestyle_id == style._id }
+                viewModel.medicalReviewEditModel.initial_medical_review?.lifestyle?.find { it.lifestyle_id == style._id }
             selectedItem?.let { style.lifestyle_answer.find { it.name == selectedItem.lifestyle_answer } }
                 ?.apply {
                     isSelected = true
@@ -503,9 +501,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 requireContext(),
                 binding.currentMedicationTags, otherCallBack = {
                     selectedName, isChecked ->
-                     if(viewModel.initialEncounterRequest.current_medication_details?.medications == null) {
-                         viewModel.initialEncounterRequest.current_medication_details?.medications =
-                             ArrayList()
+                    var currentMedicationObject = viewModel.initialEncounterRequest.current_medication_details
+                    if (currentMedicationObject == null) {
+                             viewModel.initialEncounterRequest.current_medication_details =
+                                 InitialCurrentMedicationDetails()
+                             currentMedicationObject = viewModel.initialEncounterRequest.current_medication_details
+                             currentMedicationObject?.medications = ArrayList()
                      }
                     var item = viewModel.initialEncounterRequest.current_medication_details?.medications?.find { it.name == selectedName }
 
@@ -514,14 +515,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                             it.medication_name.lowercase() == selectedName.lowercase()
                         }?.let {
                             medications ->
-                            item= CurrentMedicationRequest(
-                                medications._id,
+                            item = CurrentMedicationRequest(
+                                currentmedication_id = medications._id,
                                 name = medications.medication_name
                             )
-                            viewModel.initialEncounterRequest.current_medication_details?.medications?.add(
-                                item!!
-                            )
+                            currentMedicationObject?.medications?.add(item!!)
                         }
+
                     }else if(!isChecked && item != null) {
                         viewModel.initialEncounterRequest.current_medication_details?.medications?.remove(item)
                     }
@@ -1383,7 +1383,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun loadPatientInformation(data: PatientDetailsModel?) {
         data?.apply {
-            viewModel.initialEncounterRequest.patient_track_id = _id
+            viewModel.medicalReviewEditModel.patient_track_id = _id
             if (SecuredPreference.isPregnancyWorkFlowEnabled() && gender == DefinedParams.Female) {
                 binding.cardPregnancyHolder.visibility = View.VISIBLE
                 binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)

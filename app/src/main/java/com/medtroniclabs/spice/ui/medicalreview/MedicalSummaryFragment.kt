@@ -104,6 +104,22 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             }
         }
 
+        medicalReviewBaseViewModel.continuousMedicalReviewResponse.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    ReviewStatusDialog.newInstance()
+                        .show(childFragmentManager, ReviewStatusDialog.TAG)
+                }
+            }
+        }
+
         viewModel.medicalReviewSummaryResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -181,6 +197,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             val model = response.medical_reviews[response.medical_reviews.size - 1]
             renderMedicalReviewDetails(model)
         }
+        renderFirstContinuousDetails()
         renderPrescriptionsDetails(response.prescriptions)
         renderLabTestDetails(response.investigations)
 
@@ -192,6 +209,35 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             binding.summaryDetails.btnTreatmentPlan.visibility = View.INVISIBLE
             binding.summaryDetails.tvNextMedicalReviewDesc.text = response.medical_review_frequency
         }
+    }
+
+    private fun renderFirstContinuousDetails(){
+        binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
+            DateUtils.getTodayDate_DDMMYYYY(),
+            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+            DateUtils.DATE_FORMAT_ddMMMyyyy
+        )
+
+        binding.summaryDetails.tvChiefComplaintsDescription.text =
+            getListAsText(
+                medicalReviewBaseViewModel.complaintsList,
+                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.complaint_comments
+            )
+
+        binding.summaryDetails.tvClinicalNotesDescription.text =
+            requireContext().getString(R.string.separator_hyphen)
+        medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.clinical_note?.let {
+            if (it.isNotEmpty()) {
+                binding.summaryDetails.tvClinicalNotesDescription.text = it
+            }
+        }
+
+        binding.summaryDetails.tvPhysicalDescription.text =
+            getListAsText(
+                medicalReviewBaseViewModel.physicalExamsList,
+                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.physical_exam_comments
+            )
+
     }
 
     private fun renderLabTestDetails(investigations: ArrayList<LabTestHistory>) {
@@ -206,30 +252,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {
-
-        binding.summaryDetails.tvChiefComplaintsDescription.text =
-            getListAsText(medicalReview.complaints, medicalReview.complaint_comments)
-
-        binding.summaryDetails.tvClinicalNotesDescription.text =
-            requireContext().getString(R.string.separator_hyphen)
-        medicalReview.clinical_note?.let {
-            if (it.isNotEmpty()) {
-                binding.summaryDetails.tvClinicalNotesDescription.text = it
-            }
-        }
-
-        binding.summaryDetails.tvPhysicalDescription.text =
-            getListAsText(medicalReview.physical_exams, medicalReview.physical_exam_comments)
-        binding.tvDateOfReviewDescription.text = requireContext().getString(R.string.separator_hyphen)
-        medicalReview.reviewed_at?.let {
-            if (it.isNotEmpty()) {
-                binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
-                    it,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
-                )
-            }
-        }
         medicalReviewBaseViewModel.medicalReViewRequest?.let { request ->
             request.medical_review_id = medicalReview._id
         }
@@ -277,8 +299,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun uploadSignature() {
-        ReviewStatusDialog.newInstance()
-            .show(childFragmentManager, ReviewStatusDialog.TAG)
+        medicalReviewBaseViewModel.createContinuousMedicalReview(medicalReviewBaseViewModel.medicalReviewEditModel)
     }
 
     /**

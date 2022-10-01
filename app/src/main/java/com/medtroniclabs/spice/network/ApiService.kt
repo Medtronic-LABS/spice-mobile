@@ -76,8 +76,7 @@ interface ApiService {
     suspend fun createFirstMedicalReview(@Body request: initialEncounterRequest): Response<initialEncounterResponse>
 
     @POST("/medical-review/create")
-    suspend fun createContinuousMedicalReview(@Body request: CreateContinuousMedicalRequest): Response<initialEncounterResponse>
-
+    suspend fun createContinuousMedicalReview(@Body request: MedicalReviewEditModel): Response<initialEncounterResponse>
 
     @POST("/patient-glucoselog/list")
     suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>

@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.data.model
 
 data class initialEncounterRequest(
     var diagnosis: InitialDiagnosis? = null,
-    var patient_track_id: String? = null,
     var comorbidities: ArrayList<InitialComorbidities>? = null,
     var complications: ArrayList<InitialComplications>? = null,
     var is_pregnant: Boolean? = null,

@@ -70,7 +70,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             list?.let { examinations ->
                 physicalExaminationTagListCustomView.addChipItemList(
                     examinations,
-                    viewModel.continuousMedicalRequest.physical_exams
+                    viewModel.physicalExamsList
                 )
             }
         }
@@ -79,7 +79,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             list?.let { complaints ->
                 chiefComplaintsTagListCustomView.addChipItemList(
                     complaints,
-                    viewModel.continuousMedicalRequest.complaints
+                    viewModel.complaintsList
                 )
             }
         }
@@ -88,14 +88,14 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             if (statusCode == 2) {
                 if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
                     binding.tvClinicalNoteErrorMessage.visibility = View.GONE
-                    if(viewModel.continuousMedicalRequest.patient_track_id.isNullOrBlank()) {
+                    if(viewModel.medicalReviewEditModel.patient_track_id.isNullOrBlank()) {
                         (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message),  getString(R.string.refresh),false) {
                             if (activity is MedicalReviewBaseActivity) {
                                 (activity as MedicalReviewBaseActivity).swipeRefresh(true)
                             }
                         }
                     } else {
-                        viewModel.medicalReviewEditModel?.continuousMedicalRequest =
+                        viewModel.medicalReviewEditModel?.continuous_medical_review =
                             viewModel.continuousMedicalRequest
                         (activity as MedicalReviewBaseActivity).showMedicalSummaryFragment()
                     }
@@ -170,12 +170,12 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
     private fun loadPatientInformation(data: PatientDetailsModel?) {
         data?.apply {
-            viewModel.continuousMedicalRequest.patient_track_id = _id
+            viewModel.medicalReviewEditModel.patient_track_id = _id
             SecuredPreference.getSelectedSiteEntity()?.apply {
-                viewModel.continuousMedicalRequest.tenant_id = tenantId
+                viewModel.medicalReviewEditModel.tenant_id = tenantId
             }
             patientViewModel.patientVisitId?.let {
-                viewModel.continuousMedicalRequest.patient_visit_id = it
+                viewModel.medicalReviewEditModel.patient_visit_id = it
             }
         }
     }
@@ -198,22 +198,28 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
     private fun setSelectedPhysicalExamination() {
         val selectedTag = physicalExaminationTagListCustomView.getSelectedTags()
         val list: ArrayList<String> = ArrayList()
+        val selecedExams: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is PhysicalExaminationEntity) {
-                list.add(it.name)
+                list.add(it._id)
+                selecedExams.add(it.name)
             }
         }
+        viewModel.physicalExamsList = selecedExams
         viewModel.continuousMedicalRequest.physical_exams = list
     }
 
     private fun setSelectedComplaint() {
         val selectedTag = chiefComplaintsTagListCustomView.getSelectedTags()
         val list: ArrayList<String> = ArrayList()
+        val selecedName: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is ComplaintsEntity) {
-                list.add(it.name)
+                list.add(it._id)
+                selecedName.add(it.name)
             }
         }
+        viewModel.complaintsList = selecedName
         viewModel.continuousMedicalRequest.complaints = list
     }
 

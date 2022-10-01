@@ -297,13 +297,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun showOnBackPressedAlert(isBack: Boolean) {
-        val summaryFragment = supportFragmentManager.findFragmentByTag(MedicalSummaryFragment.TAG)
         val firstReviewFragment =
             supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
         val patientInfoFragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
-        patientInfoFragment?.let {
-            (it as PatientInfoFragment).showAssessmentCard()
-        }
+        val fragment =
+            supportFragmentManager.findFragmentById(binding.fragmentContainer.id)
 
         if (!viewModel.ShowContinuousMedicalReview && (firstReviewFragment != null)) {
             showErrorDialogue(
@@ -311,28 +309,24 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 getString(R.string.medical_review_exit_message),
                 isNegativeButtonNeed = false
             ) {}
-        } else if (firstReviewFragment != null) {
+        } else if (viewModel.ShowContinuousMedicalReview && fragment is FirstContinuousMedicalReviewFragment) {
             showErrorDialogue(
                 getString(R.string.alert),
                 getString(R.string.exit_reason),
                 isNegativeButtonNeed = true
             ) { isPossitive ->
                 if (isPossitive) {
-                    if (isBack) {
-                        if (viewModel.ShowContinuousMedicalReview) {
-                            binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
-                            val fragment =
-                                supportFragmentManager.findFragmentById(binding.fragmentContainer.id)
-                            if (fragment is MedicalSummaryFragment) {
-                                supportFragmentManager.popBackStack()
-                                viewModel.validateValues.value =
-                                    viewModel.validateValues.value?.minus(1)
-                            } else
-                                super.onBackPressed()
-                        }
-                    } else {
-                        startAsNewActivity(Intent(this, LandingActivity::class.java))
-                    }
+                    onBackPressPopStack(isBack, patientInfoFragment)
+                }
+            }
+        } else if (fragment is InitialEncounterFragment) {
+            showErrorDialogue(
+                getString(R.string.alert),
+                getString(R.string.exit_reason),
+                isNegativeButtonNeed = true
+            ) { isPossitive ->
+                if (isPossitive) {
+                    onBackPressPopStack(isBack, patientInfoFragment)
                 }
             }
         } else {
@@ -340,10 +334,49 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 if (supportFragmentManager.backStackEntryCount > 0) {
                     supportFragmentManager.popBackStack()
                     viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
+                    binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
+                    patientInfoFragment?.let {
+                        (it as PatientInfoFragment).showAssessmentCard()
+                    }
+                    if (viewModel.ShowContinuousMedicalReview) {
+                        binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+                    }
                 } else {
                     super.onBackPressed();
                 }
+            }else {
+                navigateToHome()
+            }
+        }
+    }
+
+    private fun onBackPressPopStack(isBack: Boolean, patientInfoFragment: Fragment?) {
+        if (isBack) {
+            if (supportFragmentManager.backStackEntryCount > 0) {
+                supportFragmentManager.popBackStack()
+                viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
+                binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
+                patientInfoFragment?.let {
+                    (it as PatientInfoFragment).showAssessmentCard()
+                }
+                if (viewModel.ShowContinuousMedicalReview) {
+                    binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+                }
             } else {
+                super.onBackPressed();
+            }
+        }else {
+            startAsNewActivity(Intent(this, LandingActivity::class.java))
+        }
+    }
+
+    private fun navigateToHome() {
+        showErrorDialogue(
+            getString(R.string.alert),
+            getString(R.string.exit_reason),
+            isNegativeButtonNeed = true
+        ) { isPossitive ->
+            if (isPossitive) {
                 startAsNewActivity(Intent(this, LandingActivity::class.java))
             }
         }

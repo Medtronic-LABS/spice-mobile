@@ -121,7 +121,7 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun createFirstMedicalReview(request: initialEncounterRequest) =
         apiHelper.createFirstMedicalReview(request)
 
-    suspend fun createContinuousMedicalReview(request: CreateContinuousMedicalRequest) =
+    suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel) =
         apiHelper.createContinuousMedicalReview(request)
 
     suspend fun getCurrentMedicationList(type: String) = roomHelper.getCurrentMedicationList(type)
