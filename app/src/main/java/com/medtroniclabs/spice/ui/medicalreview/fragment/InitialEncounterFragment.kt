@@ -1018,8 +1018,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         } else {
             binding.llDiabetesYearDiagnosisHolder.visibility = View.GONE
             binding.etUserInputDiabetes.setText("")
-            binding.etDiabetesControlledUserInput.setSelection(0)
-            binding.etDiabetesTypeUserInput.setSelection(0)
+            binding.etDiabetesControlledUserInput.setSelection(0, true)
+            binding.etDiabetesTypeUserInput.setSelection(0, true)
             hideDiabetesMedicationList()
         }
     }

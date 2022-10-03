@@ -237,6 +237,7 @@
 
     <include
         android:id="@+id/llSortFilter"
+        android:visibility="gone"
         layout="@layout/sort_filter_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
