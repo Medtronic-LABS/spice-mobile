@@ -37,7 +37,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         binding = ActivityContinuousMedicalReviewBaseBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, isHomeVisible = true, callback = {
             logFirebaseEvent(
-                if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+                if (viewModel.origin == DefinedParams.Patients)
                     FirebaseEventConstants.mp_back_button else FirebaseEventConstants.mr_back_button
             )
             onBackPressed()

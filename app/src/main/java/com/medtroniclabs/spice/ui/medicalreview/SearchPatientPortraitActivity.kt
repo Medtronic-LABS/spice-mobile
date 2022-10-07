@@ -12,7 +12,6 @@ import com.medtroniclabs.spice.ui.medicalreview.pharamcist.PrescriptionRefillAct
 class SearchPatientPortraitActivity : AdvancedSearchActivity() {
 
     override fun initView() {
-        assessmentViewModel.isMyPatientMedicalReview = true
         patientListViewModel.spanCount = DefinedParams.span_count_2
     }
 

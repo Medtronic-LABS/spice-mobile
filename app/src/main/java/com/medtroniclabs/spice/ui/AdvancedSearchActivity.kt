@@ -264,9 +264,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     open fun initView() {
-        assessmentViewModel.isMyPatientMedicalReview =
-            intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
-
         val tabletSize =
             resources.getBoolean(R.bool.isLargeTablet) || resources.getBoolean(R.bool.isTablet)
         if (tabletSize) {
@@ -358,10 +355,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnSearch -> {
                 hideKeyboard(v)
-                logFirebaseEvent(
-                    if (assessmentViewModel.isMyPatientMedicalReview)
-                        FirebaseEventConstants.mp_search else FirebaseEventConstants.mr_search
-                )
+                if (patientListViewModel.origin == DefinedParams.Patients)
+                    logFirebaseEvent(FirebaseEventConstants.mp_search)
+                else if (patientListViewModel.origin == DefinedParams.MedicalReview)
+                    logFirebaseEvent(FirebaseEventConstants.mr_search)
                 if (connectivityManager.isNetworkAvailable()) {
                     if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                         binding.btnCancel.performClick()
@@ -379,10 +376,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnAdvancedSearch -> {
                 hideKeyboard(v)
-                logFirebaseEvent(
-                    if (assessmentViewModel.isMyPatientMedicalReview)
-                        FirebaseEventConstants.mp_advanced_search else FirebaseEventConstants.mr_advanced_search
-                )
+                if (patientListViewModel.origin == DefinedParams.Patients)
+                    logFirebaseEvent(FirebaseEventConstants.mp_search)
+                else if (patientListViewModel.origin == DefinedParams.MedicalReview)
+                    logFirebaseEvent(FirebaseEventConstants.mr_search)
                 if (connectivityManager.isNetworkAvailable()) {
                     saveInputs()
                     searchPatient()
@@ -494,11 +491,9 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         clearAdvancedSearch()
         setSortFilterCount()
         binding.tvPatientCount.visibility = View.GONE
-        patientListViewModel.isMyPatients =
-            intent.getBooleanExtra(DefinedParams.IS_MY_PATIENT, false)
         patientListViewModel.isFromEnrollment =
             intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
-        if (assessmentViewModel.isMyPatientMedicalReview || patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == DefinedParams.LifeStyle) {
+        if (patientListViewModel.isPatientListRequired()) {
             fetchPatientsList()
         }
     }

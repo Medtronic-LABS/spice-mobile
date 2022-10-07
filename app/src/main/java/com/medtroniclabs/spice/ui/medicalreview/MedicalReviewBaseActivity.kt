@@ -59,7 +59,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     private fun backNavigation(isBack: Boolean) {
 
         val event = if (isBack) {
-            if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+            if (viewModel.origin == DefinedParams.Patients)
                 FirebaseEventConstants.mp_back_button
             else
                 FirebaseEventConstants.mr_back_button

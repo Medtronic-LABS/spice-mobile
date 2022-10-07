@@ -239,7 +239,6 @@ object DefinedParams {
 
     const val MaximumAge = 130
     const val MinimumAge = 1
-    const val IS_MY_PATIENT = "is_my_patient"
 
     const val SIGN_SUFFIX = "_signature"
     const val SIGN_DIR = "sign"

@@ -371,14 +371,14 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
             }
             binding.ivNext -> {
                 logFirebaseEvent(
-                    if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+                    if (viewModel.origin == DefinedParams.Patients)
                         FirebaseEventConstants.mp_medical_history_right else FirebaseEventConstants.mr_medical_history_right
                 )
                 getNextItemToCurrent()
             }
             binding.ivPrevious -> {
                 logFirebaseEvent(
-                    if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+                    if (viewModel.origin == DefinedParams.Patients)
                         FirebaseEventConstants.mp_medical_history_left else FirebaseEventConstants.mr_medical_history_left
                 )
                 getPreviousItemToCurrent()
@@ -437,7 +437,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     override fun onDateSelected(_id: String) {
         logFirebaseEvent(
-            if (viewModel.origin == DefinedParams.IS_MY_PATIENT)
+            if (viewModel.origin == DefinedParams.Patients)
                 FirebaseEventConstants.mp_medical_history_date_picker else FirebaseEventConstants.mr_medical_history_date_picker
         )
         SecuredPreference.getSelectedSiteEntity()?.let { site ->

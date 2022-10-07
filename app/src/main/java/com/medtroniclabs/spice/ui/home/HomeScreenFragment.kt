@@ -133,20 +133,17 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.Refill)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
                 if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO) {
                     val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                     intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
-                    intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                     intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                     startActivity(intent)
                 } else {
                     logFirebaseEvent(FirebaseEventConstants.mp_menu)
                     val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                    intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                     intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                     intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
                     intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
@@ -158,14 +155,12 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                 intent.putExtra(IntentConstants.homeMenuID, UIConstants.investigation)
-                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(DefinedParams.Origin, UIConstants.investigation)
                 startActivity(intent)
             }
             UIConstants.lifestyle -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                 intent.putExtra(DefinedParams.Origin, DefinedParams.LifeStyle)
-                intent.putExtra(DefinedParams.IS_MY_PATIENT, true)
                 intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
                 startActivity(intent)
             }

@@ -51,7 +51,6 @@ class AssessmentViewModel @Inject constructor(
     var complianceMap: ArrayList<HashMap<String, Any>>? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
     var selectedMedication = MutableLiveData<MedicalComplianceEntity?>()
-    var isMyPatientMedicalReview = false
     var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String,String>>>>()
 
 

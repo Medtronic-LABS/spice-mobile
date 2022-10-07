@@ -56,7 +56,6 @@ class PatientListViewModel @Inject constructor(
 
     var origin = ""
     var isSiteBasedSearch = true
-    var isMyPatients = false
     var isFromEnrollment = false
     var isRedRiskPatient: Int? = null
     var operating_unit: String? = null
@@ -77,14 +76,14 @@ class PatientListViewModel @Inject constructor(
     private fun getSortBy(): HashMap<String, Any> {
         val sortListObject = Filters.sort ?: HashMap()
         //Only for default sort
-        if (isMyPatients && sortListObject.isEmpty()) {
-            isRedRiskPatient?.let {
-                sortListObject.put(FilterEnum.IS_RED_RISK_PATIENT.title, it)
+        if (sortListObject.isEmpty()) {
+            if (origin == DefinedParams.Patients) {
+                isRedRiskPatient?.let {
+                    sortListObject.put(FilterEnum.IS_RED_RISK_PATIENT.title, it)
+                }
+            } else {
+                sortListObject[FilterEnum.CVD_RISK_SCORE.title] = cvd_risk_score
             }
-            last_review_date?.let {
-                sortListObject.put(FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title, it)
-            }
-            sortListObject[FilterEnum.CVD_RISK_SCORE.title] = cvd_risk_score
         }
 
         return sortListObject
@@ -95,7 +94,7 @@ class PatientListViewModel @Inject constructor(
             FilterModel(patient_status = FilterEnum.NOT_ENROLLED.toString())
         else
             Filters.getFilters()?.apply {
-                screening_referral = isMyPatients
+                screening_referral = isPatientListRequired()
             }
         if(origin == DefinedParams.PatientEdit)
             model?.patient_status = FilterEnum.ENROLLED.title
@@ -159,5 +158,12 @@ class PatientListViewModel @Inject constructor(
 
     override fun advancedPatientsCount(count: String) {
         advancedPatientsCount.postValue(count)
+    }
+
+    fun isPatientListRequired(): Boolean {
+        return when (origin) {
+            DefinedParams.Patients, DefinedParams.PatientEdit, DefinedParams.Refill, UIConstants.investigation, DefinedParams.LifeStyle -> true
+            else -> false
+        }
     }
 }
