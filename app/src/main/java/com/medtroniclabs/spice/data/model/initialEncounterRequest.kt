@@ -50,5 +50,6 @@ data class InitialCurrentMedicationDetails(
 data class CurrentMedicationRequest(
     val currentmedication_id: String,
     var other_complication: String? = null,
-    var name: String
+    var name: String,
+    var type: String
 )

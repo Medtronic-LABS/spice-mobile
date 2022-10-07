@@ -226,7 +226,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         return lifeStyleUIAnswer
     }
 
-    private fun  loadCurrentMedicationList(list: List<Any>) {
+    private fun loadCurrentMedicationList(list: List<Any>) {
         binding.etOtherCurrentMedication.visibility = View.GONE
         var selectedMedicines: List<String>? = null
         viewModel.initialEncounterRequest.current_medication_details?.medications?.let { medications ->
@@ -380,7 +380,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         var selectedComplications: List<String>? = null
         viewModel.initialEncounterRequest.complications?.let { complications ->
             selectedComplications = complications.map { it.name }.toList()
-            complications.find { it.name.startsWith(otherTypeText, true) }?.let{
+            complications.find { it.name.startsWith(otherTypeText, true) }?.let {
                 binding.etOtherComplications.setText(it.other_complication)
             }
         }
@@ -413,7 +413,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     if (viewModel.initialEncounterRequest.comorbidities == null) {
                         viewModel.initialEncounterRequest.comorbidities = ArrayList()
                     }
-                    var item = viewModel.initialEncounterRequest.comorbidities?.find { it.name == selectedName }
+                    var item =
+                        viewModel.initialEncounterRequest.comorbidities?.find { it.name == selectedName }
 
                     if (isChecked && item == null) {
                         viewModel.comorbidityListResponse.value?.find { it.comorbidity.lowercase() == selectedName.lowercase() }
@@ -499,34 +500,40 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         currentMedicationTagListCustomView =
             TagListCustomView(
                 requireContext(),
-                binding.currentMedicationTags, otherCallBack = {
-                    selectedName, isChecked ->
-                    var currentMedicationObject = viewModel.initialEncounterRequest.current_medication_details
+                binding.currentMedicationTags, otherCallBack = { selectedName, isChecked ->
+                    var currentMedicationObject =
+                        viewModel.initialEncounterRequest.current_medication_details
                     if (currentMedicationObject == null) {
-                             viewModel.initialEncounterRequest.current_medication_details =
-                                 InitialCurrentMedicationDetails()
-                             currentMedicationObject = viewModel.initialEncounterRequest.current_medication_details
-                             currentMedicationObject?.medications = ArrayList()
-                     }
-                    var item = viewModel.initialEncounterRequest.current_medication_details?.medications?.find { it.name == selectedName }
+                        viewModel.initialEncounterRequest.current_medication_details =
+                            InitialCurrentMedicationDetails()
+                        currentMedicationObject =
+                            viewModel.initialEncounterRequest.current_medication_details
+                    }
+                    if (currentMedicationObject?.medications == null) {
+                        currentMedicationObject?.medications = ArrayList()
+                    }
+                    var item =
+                        viewModel.initialEncounterRequest.current_medication_details?.medications?.find { it.name == selectedName }
 
-                    if(isChecked && item == null){
+                    if (isChecked && item == null) {
                         viewModel.currentMedicationResponse.value?.find {
                             it.medication_name.lowercase() == selectedName.lowercase()
-                        }?.let {
-                            medications ->
+                        }?.let { medications ->
                             item = CurrentMedicationRequest(
                                 currentmedication_id = medications._id,
-                                name = medications.medication_name
+                                name = medications.medication_name,
+                                type = medications.type
                             )
                             currentMedicationObject?.medications?.add(item!!)
                         }
 
-                    }else if(!isChecked && item != null) {
-                        viewModel.initialEncounterRequest.current_medication_details?.medications?.remove(item)
+                    } else if (!isChecked && item != null) {
+                        viewModel.initialEncounterRequest.current_medication_details?.medications?.remove(
+                            item
+                        )
                     }
 
-                    if(selectedName.startsWith(otherTypeText, ignoreCase = true)) {
+                    if (selectedName.startsWith(otherTypeText, ignoreCase = true)) {
                         if (isChecked) {
                             binding.etOtherCurrentMedication.visibility = View.VISIBLE
                         } else {
@@ -719,61 +726,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
-    private fun setSelectedCurrentMedication() {
-        val selectedTag = currentMedicationTagListCustomView.getSelectedTags()
-        val list: ArrayList<CurrentMedicationRequest> = ArrayList()
-        selectedTag.forEach {
-            if (it is CurrentMedicationEntity) {
-                list.add(CurrentMedicationRequest(it._id, name = it.medication_name))
-            }
-        }
-        var currentMedicationObject = viewModel.initialEncounterRequest.current_medication_details
-        if (currentMedicationObject == null) {
-            viewModel.initialEncounterRequest.current_medication_details =
-                InitialCurrentMedicationDetails()
-            currentMedicationObject = viewModel.initialEncounterRequest.current_medication_details
-        }
-        currentMedicationObject?.medications = list
-        val otherModel = selectedTag.filter {
-            it is CurrentMedicationEntity && it.medication_name.startsWith(
-                otherTypeText,
-                true
-            )
-        }
-        if (otherModel.isNotEmpty()) {
-            binding.etOtherCurrentMedication.visibility = View.VISIBLE
-        } else {
-            binding.etOtherCurrentMedication.visibility = View.GONE
-            binding.etOtherCurrentMedication.setText("")
-        }
-    }
-
-    private fun setSelectedComplication() {
-        val selectedTag = complicationTagListCustomView.getSelectedTags()
-        val list: ArrayList<InitialComplications> = ArrayList()
-        selectedTag.forEach {
-            if (it is ComplicationEntity) {
-                list.add(InitialComplications(it._id, name = it.complication))
-            }
-        }
-        viewModel.initialEncounterRequest.complications = list
-
-        val otherModel = selectedTag.filter {
-            it is ComplicationEntity && it.complication.startsWith(
-                otherTypeText,
-                true
-            )
-        }
-        if (otherModel.isNotEmpty()) {
-            binding.etOtherComplicationsHolder.visibility = View.VISIBLE
-            binding.tvComplicationLbl.visibility = View.VISIBLE
-        } else {
-            binding.etOtherComplicationsHolder.visibility = View.GONE
-            binding.tvComplicationLbl.visibility = View.GONE
-            binding.etOtherComplications.setText("")
-        }
-    }
-
     private fun addOrUpdateOtherComplication(otherComplication: String?) {
         val complicationList = viewModel.initialEncounterRequest.complications
         if (!complicationList.isNullOrEmpty()) {
@@ -783,21 +735,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
         }
     }
-
-    private fun setSelectedComorbidity(selectedTag: List<Any>) {
-        var list: ArrayList<InitialComorbidities>? = viewModel.initialEncounterRequest.comorbidities
-        if (list == null)
-            list = ArrayList()
-
-        selectedTag.forEach { chip ->
-            if (chip is ComorbidityEntity) {
-                val item = list.find { it.comorbidity_id == chip._id }
-                if (item == null)
-                    list.add(InitialComorbidities(chip._id, name = chip.comorbidity))
-            }
-        }
-    }
-
 
     private fun addOrUpdateOtherComorbidity(otherComorbidity: String?) {
         val comorbidityList = viewModel.initialEncounterRequest.comorbidities
@@ -993,10 +930,27 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun hideHyperTensionMedication() {
+        removeMedicationList(DefinedParams.Compliance_Type_Hypertension)
         if (binding.rgDiabetes.checkedRadioButtonId == R.id.rbDiabetesKnownPatient) {
             viewModel.getCurrentMedicationList(DefinedParams.Compliance_Type_Diabetes)
         } else {
             binding.cardCurrentMedicationDetailsHolder.visibility = View.GONE
+            clearCurrentMedications()
+        }
+    }
+
+    private fun clearCurrentMedications() {
+        binding.rgCurrentMedications.clearCheck()
+        binding.rgAllergiesToDrugs.clearCheck()
+        binding.etCommentCurrentMedication.text?.clear()
+        binding.etCommentCurrentMedication.visibility = View.GONE
+        binding.etCommentAllergies.text?.clear()
+        binding.etCommentAllergies.visibility = View.GONE
+        viewModel.initialEncounterRequest.current_medication_details?.apply {
+            is_adhering_current_med = null
+            is_drug_allergies = null
+            adhering_med_comment = null
+            allergies_comment = null
         }
     }
 
@@ -1025,10 +979,38 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun hideDiabetesMedicationList() {
+        removeMedicationList(DefinedParams.Compliance_Type_Diabetes)
         if (binding.rgHypertension.checkedRadioButtonId == R.id.rbHypertensionKnownPatient) {
             viewModel.getCurrentMedicationList(DefinedParams.Compliance_Type_Hypertension)
         } else {
             binding.cardCurrentMedicationDetailsHolder.visibility = View.GONE
+            clearCurrentMedications()
+        }
+    }
+
+    private fun removeMedicationList(type: String) {
+        val removeList =
+            viewModel.initialEncounterRequest.current_medication_details?.medications?.filter { it.type == type }
+        removeList?.let {
+            viewModel.initialEncounterRequest.current_medication_details?.medications?.removeAll(
+                removeList
+            )
+        }
+
+        if ((viewModel.initialEncounterRequest.diagnosis?.diabetes_patient_type != DefinedParams.KNOWN) &&
+            (viewModel.initialEncounterRequest.diagnosis?.htn_patient_type != DefinedParams.KNOWN)
+        ) {
+            viewModel.initialEncounterRequest.current_medication_details?.medications?.find {
+                it.type.equals(
+                    "Other",
+                    ignoreCase = true
+                )
+            }?.let { otherMedication ->
+                viewModel.initialEncounterRequest.current_medication_details?.medications?.remove(
+                    otherMedication
+                )
+                binding.etOtherCurrentMedication.setText("")
+            }
         }
     }
 
@@ -1050,8 +1032,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             diagnosis = viewModel.initialEncounterRequest.diagnosis
         }
         diagnosis?.is_diabetes_diagnosis = status
-        showHideDiabetesYearOfDiagnoses(DiabetesType)
         diagnosis?.diabetes_patient_type = DiabetesType
+        showHideDiabetesYearOfDiagnoses(DiabetesType)
     }
 
     private fun showErrorMessage(message: String, view: TextView) {
@@ -1163,7 +1145,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
         if (binding.cardCurrentMedicationDetailsHolder.visibility == View.VISIBLE) {
 
-            if (initialEncounterRequest.current_medication_details == null) {
+            if (initialEncounterRequest.current_medication_details == null ) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvAllergiesToDrugsTitle
@@ -1222,7 +1204,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     hideErrorMessage(binding.tvErrorAllergiesToDrugs)
                 }
                 val currentMedicationList = currentMedicationDetails.medications
-                if (currentMedicationList != null) {
+                if (!(currentMedicationList.isNullOrEmpty())) {
                     val selectedOtherMedication =
                         currentMedicationList.filter { it.name.startsWith(otherTypeText, true) }
                     if (selectedOtherMedication.isNotEmpty()) {
