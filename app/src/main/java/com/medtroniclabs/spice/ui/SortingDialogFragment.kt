@@ -74,7 +74,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                     binding.rbMedReview.id -> map[FilterEnum.NEXT_MEDICAL_REVIEW_DATE.title] = 1
                     binding.rbBP.id -> map[FilterEnum.AVG_SYSTOLIC.title] = -1
                     binding.rbBG.id -> map[FilterEnum.GLUCOSE_VALUE.title] = -1
-                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] = -1
+                    binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] = 1
                 }
 
                 if (!isPrefilled) {
