@@ -3018,13 +3018,15 @@ class FormGenerator(
             val itemList = gson.fromJson<List<AccountWorkflow>>(pair.second, itemType)
             val filteredList = itemList.filter { it.view_screens.contains(type.replaceFirstChar(Char::titlecase)) }
             filteredList.forEach { listItem ->
-                val rootModel =
-                    gson.fromJson(listItem.form_input, FormResponseRootModel::class.java)
-                rootModel.formLayout.filter { it.viewType == VIEW_TYPE_FORM_CARD_FAMILY }
-                    .forEach { cardItem ->
-                        cardItem.custom_workflow_id = listItem._id
-                    }
-                serverCombinedData.addAll(rootModel.formLayout)
+                if (listItem.form_input.isNotBlank()) {
+                    val rootModel =
+                        gson.fromJson(listItem.form_input, FormResponseRootModel::class.java)
+                    rootModel.formLayout.filter { it.viewType == VIEW_TYPE_FORM_CARD_FAMILY }
+                        .forEach { cardItem ->
+                            cardItem.custom_workflow_id = listItem._id
+                        }
+                    serverCombinedData.addAll(rootModel.formLayout)
+                }
             }
         }
         serverCombinedData.add(buttonLayout)
