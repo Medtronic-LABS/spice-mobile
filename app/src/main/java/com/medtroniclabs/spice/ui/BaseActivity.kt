@@ -15,17 +15,27 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.safetynet.SafetyNet
+import com.google.android.gms.tasks.Task
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.google.android.play.core.integrity.IntegrityManagerFactory
+import com.google.android.play.core.integrity.IntegrityTokenRequest
+import com.google.android.play.core.integrity.IntegrityTokenResponse
+import com.google.api.client.http.javanet.NetHttpTransport
+import com.google.api.client.json.jackson2.JacksonFactory
+import com.google.api.services.playintegrity.v1.PlayIntegrity
+import com.google.api.services.playintegrity.v1.PlayIntegrityRequestInitializer
+import com.google.api.services.playintegrity.v1.model.DecodeIntegrityTokenRequest
+import com.google.api.services.playintegrity.v1.model.TokenPayloadExternal
+import com.google.auth.http.HttpCredentialsAdapter
+import com.google.auth.oauth2.GoogleCredentials
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
@@ -42,8 +52,9 @@ import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
-import org.json.JSONException
-import org.json.JSONObject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -51,9 +62,9 @@ import java.io.UnsupportedEncodingException
 import java.security.InvalidAlgorithmParameterException
 import java.security.InvalidKeyException
 import java.security.NoSuchAlgorithmException
-import java.security.SecureRandom
 import java.security.spec.InvalidKeySpecException
 import java.security.spec.InvalidParameterSpecException
+import java.util.*
 import javax.crypto.*
 import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
@@ -447,46 +458,58 @@ open class BaseActivity : AppCompatActivity() {
 
     private fun isRootedDevice(isRootedDevice: ((isRooted: Boolean) -> Unit)) {
         try {
-            SafetyNet.getClient(this).attest(
-                generateOnce(),
-                decryptMsg(BuildConfig.SAFETYNET_KEY, generateKey("Metr0NicL@bsEn2y"))
-            )
-                .addOnSuccessListener { response ->
-                    val jwsResponse: String = decodeJws(response.jwsResult)
-                    try {
-                        val attestationResponse = JSONObject(jwsResponse)
-                        val ctsProfileMatch = attestationResponse.getBoolean("ctsProfileMatch")
-                        val basicIntegrity = attestationResponse.getBoolean("basicIntegrity")
-                        isRootedDevice.invoke(!ctsProfileMatch || !basicIntegrity)
-                    } catch (e: JSONException) {
-                        isRootedDevice.invoke(false)
-                    }
-                }
-                .addOnFailureListener {
-                    isRootedDevice.invoke(false)
-                }
+            val integrityManager = IntegrityManagerFactory.create(applicationContext)
+            val integrityTokenResponse: Task<IntegrityTokenResponse> =
+                integrityManager.requestIntegrityToken(
+                    IntegrityTokenRequest.builder()
+                        .setNonce(UUID.randomUUID().toString())
+                        .setCloudProjectNumber(BuildConfig.PLAY_INTEGRITY.toLong())
+                        .build()
+                )
+
+            integrityTokenResponse.addOnSuccessListener { response ->
+                validateToken(response.token(), isRootedDevice)
+            }
         } catch (e: Exception) {
             isRootedDevice.invoke(false)
         }
     }
 
-    private fun decodeJws(jwsResult: String?): String {
-        if (jwsResult == null) {
-            return ""
-        }
-        val jwtParts = jwsResult.split(".")
-        return if (jwtParts.size == 3) {
-            String(Base64.decode(jwtParts[1], Base64.DEFAULT))
-        } else {
-            ""
+    private fun validateToken(token: String, isRootedDevice: ((isRooted: Boolean) -> Unit)) {
+        try {
+            val decodeIntegrityTokenRequest = DecodeIntegrityTokenRequest()
+            decodeIntegrityTokenRequest.integrityToken = token
+
+            val googleCredentials = GoogleCredentials.fromStream(assets.open("SPICE.json"))
+            val httpRequestInitializer = HttpCredentialsAdapter(googleCredentials)
+
+            val playIntegrity =
+                PlayIntegrity.Builder(NetHttpTransport(), JacksonFactory(), httpRequestInitializer)
+                    .setApplicationName(getString(R.string.app_name))
+                    .setGoogleClientRequestInitializer(PlayIntegrityRequestInitializer()).build()
+
+            CoroutineScope(Dispatchers.IO).launch {
+                val decodeIntegrityTokenResponse = playIntegrity.v1()
+                    .decodeIntegrityToken(BuildConfig.APPLICATION_ID, decodeIntegrityTokenRequest)
+                    .execute()
+
+                checkPlayIntegrity(
+                    decodeIntegrityTokenResponse.tokenPayloadExternal,
+                    isRootedDevice
+                )
+            }
+        } catch (_: Exception) {
         }
     }
 
-
-    private fun generateOnce(): ByteArray {
-        val nonce = ByteArray(16)
-        SecureRandom().nextBytes(nonce)
-        return nonce
+    private fun checkPlayIntegrity(
+        tokenPayloadExternal: TokenPayloadExternal?,
+        isRootedDevice: ((isRooted: Boolean) -> Unit)
+    ) {
+        println(tokenPayloadExternal.toString())
+        val list = tokenPayloadExternal?.deviceIntegrity?.deviceRecognitionVerdict
+        if (list.isNullOrEmpty())
+            isRootedDevice.invoke(true)
     }
 
     private fun isDeviceRooted(): Boolean {

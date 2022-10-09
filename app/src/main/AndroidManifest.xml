@@ -25,9 +25,6 @@
         android:theme="@style/Theme.NCDMergerandroid"
         android:usesCleartextTraffic="@bool/clearText">
         <activity
-            android:name=".PatientEditActivity"
-            android:exported="false" />
-        <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.nutritionist.NutritionistActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -92,11 +89,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="com.medtroniclabs.spice.ui.medicalreview.TreatmentPlanActivity"
-            android:exported="false"
-            android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
-            android:screenOrientation="sensorLandscape" />
-        <activity
-            android:name="com.medtroniclabs.spice.ui.medicalreview.SearchPatientActivity"
             android:exported="false"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
             android:screenOrientation="sensorLandscape" />

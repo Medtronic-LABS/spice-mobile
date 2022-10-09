@@ -61,6 +61,10 @@ android {
         checkReleaseBuilds false
     }
 
+    packagingOptions {
+        exclude 'META-INF/DEPENDENCIES'
+    }
+
     flavorDimensions "version"
     productFlavors {
         development {
@@ -69,7 +73,7 @@ android {
             ext {
                 server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
-                safetyNet = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
         }
@@ -79,7 +83,7 @@ android {
             ext {
                 server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
                 salt = [debug: "", release: ""]
-                safetyNet = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
         }
@@ -88,7 +92,7 @@ android {
             ext {
                 server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
                 salt = [debug: "", release: ""]
-                safetyNet = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.release
         }
@@ -99,7 +103,7 @@ android {
         println "Setting up server URL ${flavor.ext.server[variant.buildType.name]} for variant [${variant.name}]"
         variant.buildConfigField "String", "SERVER_URL", "\"${flavor.ext.server[variant.buildType.name]}\""
         variant.buildConfigField "String", "SALT", "\"${flavor.ext.salt[variant.buildType.name]}\""
-        variant.buildConfigField "String", "SAFETYNET_KEY", "\"${flavor.ext.safetyNet[variant.buildType.name]}\""
+        variant.buildConfigField "String", "PLAY_INTEGRITY", "\"${flavor.ext.playIntegrity[variant.buildType.name]}\""
         variant.outputs.each{
                 output->
                     def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')
@@ -181,7 +185,10 @@ dependencies {
 
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
 
-    implementation 'com.google.android.gms:play-services-safetynet:18.0.1'
+    implementation 'com.google.android.play:integrity:1.0.2'
+    implementation 'com.google.apis:google-api-services-playintegrity:v1-rev20220928-2.0.0'
+    implementation 'com.google.auth:google-auth-library-oauth2-http:1.11.0'
+    implementation 'com.google.api-client:google-api-client-jackson2:1.20.0'
 
     //in-app update
     implementation 'com.google.android.play:app-update:2.0.0'
