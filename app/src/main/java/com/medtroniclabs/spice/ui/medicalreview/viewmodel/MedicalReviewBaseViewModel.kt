@@ -53,6 +53,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     val medicalReviewEditModel : MedicalReviewEditModel = MedicalReviewEditModel()
     var complaintsList: ArrayList<String> = ArrayList()
     var physicalExamsList: ArrayList<String> = ArrayList()
+    var validateFlg = MutableLiveData<Int>()
     var patientTrackId = ""
 
     fun getComorbidityList() {

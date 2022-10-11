@@ -145,15 +145,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         updateCommorbiditiesList()
                         updateCurrentMedicationsList()
                         updateComplications()
+                        viewModel.validateFlg.value = 0
                         viewModel.medicalReviewEditModel.initial_medical_review =
                             viewModel.initialEncounterRequest
-                        (activity as MedicalReviewBaseActivity).replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
-                            R.id.fragmentContainer,
-                            backStack = FirstContinuousMedicalReviewFragment.TAG
-                        )
+                        (activity as MedicalReviewBaseActivity).showHideContainer()
                     }
                 } else {
-                    viewModel.validateValues.value = 0
+                    viewModel.validateFlg.value = 1
                 }
             }
         }

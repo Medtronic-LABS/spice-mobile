@@ -109,6 +109,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         patientViewModel.patientId = patientId
         val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         patientViewModel.patientVisitId = visitId
+        viewModel.validateFlg.value = 0
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.firstContinuousContainer, FirstContinuousMedicalReviewFragment())
+            .commit()
         patientId?.let {
             viewModel.patientTrackId = it
         }
@@ -138,10 +142,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 binding.patientMedicalHistoryFragment.id,
                 bundle = bundle
             )
-            replaceFragmentInId<FirstContinuousMedicalReviewFragment>(
-                binding.fragmentContainer.id,
-                tag = FirstContinuousMedicalReviewFragment.TAG,
-            )
+            showHideContainer()
         } else {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
             replaceFragmentInId<InitialEncounterFragment>(
@@ -228,7 +229,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             }
 
             R.id.btnNext -> {
-                when (viewModel.validateValues.value) {
+                when (viewModel.validateFlg.value?.let {
+                    viewModel.validateValues.value?.minus(
+                        it
+                    )
+                }) {
                     0, null -> {
                         viewModel.validateValues.value = 1
                     }
@@ -238,6 +243,35 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     else -> {
                         viewModel.validateValues.value = 3
                     }
+                }
+            }
+        }
+    }
+
+    fun showHideContainer()
+    {
+        when(viewModel.validateValues.value)
+        {
+            /**
+             * If validation success, hiding initial and making firstContinuous container visible
+             */
+             1 -> {
+                binding.fragmentContainer.visibility = View.GONE
+                binding.firstContinuousContainer.visibility = View.VISIBLE
+            }
+            /**
+             * If validation success, replacing first continuous with medical summary
+             */
+            2 -> {
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.firstContinuousContainer, MedicalSummaryFragment())
+                    .commit()
+                if (viewModel.ShowContinuousMedicalReview) {
+                    binding.patientMedicalHistoryFragment.visibility = View.GONE
+                }
+                val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
+                fragment?.let {
+                    (it as PatientInfoFragment).hideAssessmentCard()
                 }
             }
         }
@@ -287,7 +321,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             binding.patientMedicalHistoryFragment.visibility = View.GONE
         }
         replaceFragmentInId<MedicalSummaryFragment>(
-            binding.fragmentContainer.id,
+            binding.firstContinuousContainer.id,
             backStack = MedicalSummaryFragment.TAG
         )
         val fragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
@@ -300,8 +334,6 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         val firstReviewFragment =
             supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
         val patientInfoFragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
-        val fragment =
-            supportFragmentManager.findFragmentById(binding.fragmentContainer.id)
 
         if (!viewModel.ShowContinuousMedicalReview && (firstReviewFragment != null)) {
             showErrorDialogue(
@@ -309,40 +341,59 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 getString(R.string.medical_review_exit_message),
                 isNegativeButtonNeed = false
             ) {}
-        } else if (viewModel.ShowContinuousMedicalReview && fragment is FirstContinuousMedicalReviewFragment) {
-            showErrorDialogue(
-                getString(R.string.alert),
-                getString(R.string.exit_reason),
-                isNegativeButtonNeed = true
-            ) { isPossitive ->
-                if (isPossitive) {
-                    onBackPressPopStack(isBack, patientInfoFragment)
-                }
-            }
-        } else if (fragment is InitialEncounterFragment) {
-            showErrorDialogue(
-                getString(R.string.alert),
-                getString(R.string.exit_reason),
-                isNegativeButtonNeed = true
-            ) { isPossitive ->
-                if (isPossitive) {
-                    onBackPressPopStack(isBack, patientInfoFragment)
-                }
-            }
-        } else {
+        } else if (viewModel.ShowContinuousMedicalReview && viewModel.validateValues.value==1) {
+            showAlertOnBackPress(isBack)
+        }
+        else {
             if (isBack) {
-                if (supportFragmentManager.backStackEntryCount > 0) {
-                    supportFragmentManager.popBackStack()
-                    viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
-                    binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
-                    patientInfoFragment?.let {
-                        (it as PatientInfoFragment).showAssessmentCard()
+                when (viewModel.validateFlg.value?.let {
+                    viewModel.validateValues.value?.minus(
+                        it
+                    )
+                })
+                {
+                    /**
+                     * Call happens when we click back on medical summary,
+                     * so that
+                     *   1.replacing medical summary with first continuous fragment
+                     *   2.making patientMedicalHistoryFragment visible
+                     *   3.reducing validateValues 2 to 1, because of it is firstContinuous
+                     */
+                    2 -> {
+                        patientInfoFragment?.let {
+                            (it as PatientInfoFragment).showAssessmentCard()
+                        }
+                        if (viewModel.ShowContinuousMedicalReview) {
+                            binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+                        }
+                        supportFragmentManager.beginTransaction()
+                            .replace(R.id.firstContinuousContainer, FirstContinuousMedicalReviewFragment())
+                            .commit()
+                        viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
                     }
-                    if (viewModel.ShowContinuousMedicalReview) {
-                        binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
+                    /**
+                     * Call happens when we click back on first continuous,
+                     * so that
+                     *   1.hiding firstContinuousContainer and making initial fragmentContainer visible
+                     *   2.reducing validateValues 1 to 0, because of it is initial
+                     */
+                    1 -> {
+                        binding.firstContinuousContainer.visibility = View.GONE
+                        binding.fragmentContainer.visibility = View.VISIBLE
+                        viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
                     }
-                } else {
-                    super.onBackPressed();
+                    /**
+                     * Call happens when we click back on initial,
+                     * so that
+                     *   1.if isBack is true, onBackPressed() happens else stays there
+                     *   2.if isBack is false, navigate to Landing activity
+                     */
+                    0,null -> {
+                        if(isBack)
+                        {
+                            showAlertOnBackPress(isBack)
+                        }
+                    }
                 }
             }else {
                 navigateToHome()
@@ -350,21 +401,21 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    private fun onBackPressPopStack(isBack: Boolean, patientInfoFragment: Fragment?) {
-        if (isBack) {
-            if (supportFragmentManager.backStackEntryCount > 0) {
-                supportFragmentManager.popBackStack()
-                viewModel.validateValues.value = viewModel.validateValues.value?.minus(1)
-                binding.nestedScrollViewID.fullScroll(ScrollView.FOCUS_UP)
-                patientInfoFragment?.let {
-                    (it as PatientInfoFragment).showAssessmentCard()
-                }
-                if (viewModel.ShowContinuousMedicalReview) {
-                    binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
-                }
-            } else {
-                super.onBackPressed();
+    private fun showAlertOnBackPress(isBack: Boolean) {
+        showErrorDialogue(
+            getString(R.string.alert),
+            getString(R.string.exit_reason),
+            isNegativeButtonNeed = true
+        ) { isPossitive ->
+            if (isPossitive) {
+                onBackPressPopStack(isBack)
             }
+        }
+    }
+
+    private fun onBackPressPopStack(isBack: Boolean) {
+        if (isBack) {
+                super.onBackPressed()
         }else {
             startAsNewActivity(Intent(this, LandingActivity::class.java))
         }

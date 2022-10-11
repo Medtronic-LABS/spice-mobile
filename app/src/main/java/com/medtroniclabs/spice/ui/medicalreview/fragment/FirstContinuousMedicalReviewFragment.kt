@@ -95,12 +95,13 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                             }
                         }
                     } else {
+                        viewModel.validateFlg.value = 0
                         viewModel.medicalReviewEditModel?.continuous_medical_review =
                             viewModel.continuousMedicalRequest
-                        (activity as MedicalReviewBaseActivity).showMedicalSummaryFragment()
+                        (activity as MedicalReviewBaseActivity).showHideContainer()
                     }
                 } else {
-                    viewModel.validateValues.value = 1
+                    viewModel.validateFlg.value = 1
                     binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
                     binding.tvClinicalNoteErrorMessage.text =
                         getString(R.string.please_check_your_inputs)
@@ -111,7 +112,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                     }
                 }
             }
-        }
+         }
         patientViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
