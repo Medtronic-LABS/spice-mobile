@@ -201,9 +201,9 @@ class FormGenerator(
     private fun addEditableCards(serverData: List<FormLayout>) {
         serverData.forEach { data ->
             if (data.isEditable) {
-                val list = serverData.filter { it.id == data.family }
-                if (list.isNotEmpty()) {
-                    createCardViewFamily(list[0])
+                val list = serverData.find { it.id == data.family }
+                if (list != null) {
+                    createCardViewFamily(list)
                 }
             }
         }

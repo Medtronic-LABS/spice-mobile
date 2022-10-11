@@ -187,6 +187,11 @@ object DateUtils {
         return SimpleDateFormat(inputFormat, Locale.ENGLISH).format(calendar.time)
     }
 
+    fun getCurrentDateTimeInUserTimeZone(inputFormat: String): String {
+        val calendar = Calendar.getInstance()
+        return parseDateWithTimeZone(inputFormat).format(calendar.time)
+    }
+
     fun parseDateWithTimeZone(inputFormat : String): SimpleDateFormat {
         val sdf = SimpleDateFormat(inputFormat, Locale.ENGLISH)
         SecuredPreference.getTimeZoneId()?.let {

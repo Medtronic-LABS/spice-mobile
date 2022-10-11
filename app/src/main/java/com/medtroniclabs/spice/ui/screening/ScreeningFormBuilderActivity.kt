@@ -16,6 +16,8 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.material.snackbar.Snackbar
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
@@ -178,6 +180,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             resultHashMap[DefinedParams.Longitude] = 0.0.toString()
         }
         foregroundOnlyLocationService?.unsubscribeToLocationUpdates()
+        resultHashMap[DefinedParams.Screening_Date_Time] = DateUtils.getCurrentDateTimeInUserTimeZone(DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
         processValuesAndProceed(resultHashMap, unitGenericType)
         hideLoading()
     }

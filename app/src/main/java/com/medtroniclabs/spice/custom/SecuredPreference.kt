@@ -479,10 +479,12 @@ object SecuredPreference {
     }
 
     fun getTimeZoneId(): String? {
-        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
-        val type: Type = object : TypeToken<LoginResponse>() {}.type
-        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
-        return usersResponse.timezone?.zone
+        getString(EnvironmentKey.USER_RESPONSE.name)?.let { userResponseString ->
+            val type: Type = object : TypeToken<LoginResponse>() {}.type
+            val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
+            return usersResponse.timezone?.offset
+        }
+        return null
     }
 
     fun getUnitMeasurementType(): String {
