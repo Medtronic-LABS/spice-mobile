@@ -500,7 +500,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     private fun resetSortFilter(isVisible: Boolean) {
         if (patientListViewModel.origin == DefinedParams.Patients
-            && SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER
+            && (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PHYSICIAN_PRESCRIBER)
         )
             binding.llSortFilter.root.visibility = if (isVisible) View.VISIBLE else View.GONE
         else

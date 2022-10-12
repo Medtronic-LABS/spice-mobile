@@ -335,6 +335,15 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             supportFragmentManager.findFragmentByTag(FirstContinuousMedicalReviewFragment.TAG)
         val patientInfoFragment = supportFragmentManager.findFragmentByTag(PatientInfoFragment.TAG)
 
+        if ((viewModel.validateFlg.value ?: 0) > 0) {
+            viewModel.validateValues.value = viewModel.validateFlg.value?.let {
+                viewModel.validateValues.value?.minus(
+                    it
+                )
+            }
+            viewModel.validateFlg.value = 0
+        }
+
         if (!viewModel.ShowContinuousMedicalReview && (firstReviewFragment != null)) {
             showErrorDialogue(
                 getString(R.string.alert),
@@ -346,11 +355,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
         else {
             if (isBack) {
-                when (viewModel.validateFlg.value?.let {
-                    viewModel.validateValues.value?.minus(
-                        it
-                    )
-                })
+                when (viewModel.validateValues.value)
                 {
                     /**
                      * Call happens when we click back on medical summary,
