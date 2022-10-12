@@ -10,6 +10,7 @@ data class SummaryResponse(
     var medical_review_dates: ArrayList<VisitDateModel>? = null,
     var reviewed_at: String?=null,
     var medical_review_frequency: String? = null,
+    var refreshPatientDetails: Boolean = false
 )
 
 data class Patient(

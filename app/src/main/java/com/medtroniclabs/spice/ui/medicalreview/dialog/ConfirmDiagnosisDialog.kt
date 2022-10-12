@@ -182,7 +182,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                     dismiss()
                     if (isSummary) {
                         medicalReviewBaseViewModel.medicalReViewRequest?.let {
-                            viewModel.getPatientMedicalReviewSummary(it)
+                            viewModel.getPatientMedicalReviewSummary(it, true)
                         }
                     } else {
                         viewModel.getPatientDetails(false)

@@ -59,11 +59,11 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     val refreshMedicalReview = MutableLiveData<Resource<Boolean>>()
     val treatmentPlanData = MutableLiveData<Resource<HashMap<String, Any>>>()
     var treatmentPlanResultMap = HashMap<String, Any>()
-    val screeningDetailResponse = MutableLiveData<Resource<HashMap<String,Any>>>()
+    val screeningDetailResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var totalBGCount: Int = 0
     var totalBPCount: Int = 0
     var selectedBGDropDown = MutableLiveData<Int>()
-    var screening_id:String ?= null
+    var screening_id: String? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -71,7 +71,8 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     fun getPatientDetails(
         is_assessment_data_required: Boolean,
         is_prescriber_required: Boolean = false,
-        is_lifestyle_required: Boolean = false
+        is_lifestyle_required: Boolean = false,
+        showLoader: Boolean = true
     ) {
         patientId?.let {
             val request =
@@ -83,7 +84,8 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 )
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(Dispatchers.IO) {
-                    patientDetailsResponse.postLoading()
+                    if (showLoader)
+                        patientDetailsResponse.postLoading()
                     try {
                         val response = medicalReviewRepo.getPatientDetails(request)
                         if (response.isSuccessful) {
@@ -91,15 +93,17 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                                 screening_id = it?.screening_id
                                 patientDetailsResponse.postSuccess(data = it)
                             }
-                        } else
+                        } else if (showLoader)
                             patientDetailsResponse.postError()
                     } catch (e: Exception) {
-                        patientDetailsResponse.postError()
+                        if (showLoader)
+                            patientDetailsResponse.postError()
                     }
                 }
-            } else {
+            } else if (showLoader) {
                 patientDetailsResponse.setError(UIConstants.noInternetMessage)
             }
+            ""
         }
     }
 
@@ -192,11 +196,10 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             viewModelScope.launch(Dispatchers.IO) {
                 mentalHealthCreateResponse.postLoading()
                 try {
-                    val response: Response<HashMap<String, Any>>
-                    if (isUpdate)
-                        response = medicalReviewRepo.updateMentalHealth(request)
+                    val response: Response<HashMap<String, Any>> = if (isUpdate)
+                        medicalReviewRepo.updateMentalHealth(request)
                     else
-                        response = medicalReviewRepo.createMentalHealth(request)
+                        medicalReviewRepo.createMentalHealth(request)
                     if (response.isSuccessful) {
                         isMentalHealthUpdated.postValue(true)
                         mentalHealthCreateResponse.postSuccess(response.body())
@@ -349,14 +352,19 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         }
     }
 
-    fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) {
+    fun getPatientMedicalReviewSummary(
+        request: MedicalReviewBaseRequest,
+        refreshPatientDetails: Boolean = false
+    ) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     medicalReviewSummaryResponse.postLoading()
                     val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
                     if (response.isSuccessful) {
-                        medicalReviewSummaryResponse.postSuccess(response.body())
+                        val res = response.body()
+                        res?.refreshPatientDetails = refreshPatientDetails
+                        medicalReviewSummaryResponse.postSuccess(res)
                     } else {
                         medicalReviewSummaryResponse.postError()
                     }

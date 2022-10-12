@@ -84,7 +84,12 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 viewModel.patientVisitId?.let { visitID ->
                     medicalReviewBaseViewModel.medicalReViewRequest =
-                        MedicalReviewBaseRequest(patientId, siteEntity.tenantId, visitID, is_detailed_summary_required = true)
+                        MedicalReviewBaseRequest(
+                            patientId,
+                            siteEntity.tenantId,
+                            visitID,
+                            is_detailed_summary_required = true
+                        )
                     medicalReviewBaseViewModel.medicalReViewRequest?.let {
                         viewModel.getPatientMedicalReviewSummary(it)
                     }
@@ -132,6 +137,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                     hideLoading()
                     resourceState.data?.let {
                         loadData(it)
+                        if (it.refreshPatientDetails)
+                            viewModel.getPatientDetails(false, showLoader = false)
+                        it.refreshPatientDetails = false
                     }
                 }
             }
@@ -201,17 +209,17 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         renderPrescriptionsDetails(response.prescriptions)
         renderLabTestDetails(response.investigations)
 
-        if(response.medical_review_frequency.isNullOrBlank()){
+        if (response.medical_review_frequency.isNullOrBlank()) {
             binding.summaryDetails.btnTreatmentPlan.visibility = View.VISIBLE
-            binding.summaryDetails.tvNextMedicalReviewDesc.text = getString(R.string.separator_hyphen)
-        }
-        else {
+            binding.summaryDetails.tvNextMedicalReviewDesc.text =
+                getString(R.string.separator_hyphen)
+        } else {
             binding.summaryDetails.btnTreatmentPlan.visibility = View.INVISIBLE
             binding.summaryDetails.tvNextMedicalReviewDesc.text = response.medical_review_frequency
         }
     }
 
-    private fun renderFirstContinuousDetails(){
+    private fun renderFirstContinuousDetails() {
         binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
             DateUtils.getTodayDate_DDMMYYYY(),
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -266,7 +274,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             binding.summaryDetails.tvMedicationPrescribed.visibility = View.GONE
             binding.summaryDetails.rvPrescription.visibility = View.VISIBLE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.INVISIBLE
-            binding.summaryDetails.rvPrescription.adapter = BulletPointPrescriptionAdapter(prescriptions)
+            binding.summaryDetails.rvPrescription.adapter =
+                BulletPointPrescriptionAdapter(prescriptions)
         }
     }
 
@@ -331,10 +340,14 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 resultLauncher.launch(intent)
             }
             R.id.btnTreatmentPlan -> {
-                if(connectivityManager.isNetworkAvailable())
+                if (connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(childFragmentManager, TreatmentPlanDialog.TAG)
                 else
-                    (context as BaseActivity).showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
+                    (context as BaseActivity).showErrorDialogue(
+                        getString(R.string.error),
+                        UIConstants.noInternetMessage,
+                        false,
+                        {})
             }
         }
     }
