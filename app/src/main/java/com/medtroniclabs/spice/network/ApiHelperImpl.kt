@@ -296,4 +296,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun updatePatient(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.updatePatient(request)
     }
+
+    override suspend fun labTechnicianPatients(patientsListReqModel: PatientListReqModel): PatientListRespModel {
+        return apiService.labTechnicianPatients(patientsListReqModel)
+    }
 }

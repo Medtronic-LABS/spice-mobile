@@ -231,4 +231,6 @@ interface ApiService {
     @POST("/patient/update")
     suspend fun updatePatient(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("/patient-labtest/referred/list")
+    suspend fun labTechnicianPatients(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
 }
