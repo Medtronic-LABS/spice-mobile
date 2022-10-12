@@ -26,7 +26,6 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.textSizeSsp
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
-import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -1072,24 +1071,22 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
                 try {
                     val result = serverData?.let {
-                        FormResultGenerator().groupValuesAsMap(
+                        FormResultGenerator().groupValues(
                             context = requireContext(),
                             serverData = it,
                             map
                         )
                     }
-                    result?.let { groupedMap ->
-                        StringConverter.convertGivenMapToString(groupedMap)?.let {
-                            if (connectivityManager.isNetworkAvailable()) {
-                                val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
-                                viewModel.createPatientAssessment(rootJson)
-                            } else {
-                                (activity as BaseActivity).showErrorDialogue(
-                                    getString(R.string.error),
-                                    getString(R.string.no_internet_error),
-                                    false,
-                                    {})
-                            }
+                    result?.first?.let { groupedMap ->
+                        if (connectivityManager.isNetworkAvailable()) {
+                            val rootJson: JsonObject = JsonParser().parse(groupedMap).asJsonObject
+                            viewModel.createPatientAssessment(rootJson)
+                        } else {
+                            (activity as BaseActivity).showErrorDialogue(
+                                getString(R.string.error),
+                                getString(R.string.no_internet_error),
+                                false,
+                                {})
                         }
                     }
                 } catch (e: Exception) {
