@@ -2,12 +2,10 @@ package com.medtroniclabs.spice.data.enrollment
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.data.model.PatientListReqModel
 import com.medtroniclabs.spice.data.model.SearchResponse
 import com.medtroniclabs.spice.network.ApiHelper
-import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 
 private const val PAGE_INDEX = 0
@@ -34,17 +32,15 @@ class PatientListDataSource(
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SearchResponse> {
         val pageIndex = params.key ?: PAGE_INDEX
         return try {
-            val reqModel = PatientListReqModel(
-                loadedCount,
-                LIST_LIMIT,
-                operating_unit = operating_unit,
-                filter = filters,
-                sort = sort
+            val response = apiHelper.patientsList(
+                PatientListReqModel(
+                    loadedCount,
+                    LIST_LIMIT,
+                    operating_unit = operating_unit,
+                    filter = filters,
+                    sort = sort
+                )
             )
-            val response =
-                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN) apiHelper.labTechnicianPatients(
-                    reqModel
-                ) else apiHelper.patientsList(reqModel)
             if (loadedCount == 0)
                 getPatientsCount.patientsCount(response.total.toString())
             loadedCount += response.data.size
