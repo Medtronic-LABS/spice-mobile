@@ -19,6 +19,5 @@ data class LabTestModel(
     var patient_visit_id: String? = null,
     var resultDetails: ArrayList<Map<String, Any>>? = null,
     var referDateDisplay : String? =null,
-    var is_abnormal: Boolean? = false,
-    var is_other_lab_test: Boolean? = false
+    var is_abnormal: Boolean? = false
 ) : Serializable

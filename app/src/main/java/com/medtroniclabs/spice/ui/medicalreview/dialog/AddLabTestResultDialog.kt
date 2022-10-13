@@ -141,10 +141,7 @@ class AddLabTestResultDialog() : DialogFragment(),
     private fun initializeViews() {
         resultsAdapter = LabTestResultsAdapter(labTestModel.labtest_name)
         labTestModel.patient_labtest_results?.let {
-            resultsAdapter.setData(
-                it,
-                if (labTestModel.is_other_lab_test == true) viewModel.labTestUnitList else null
-            )
+            resultsAdapter.setData(it, viewModel.labTestUnitList)
         }
         binding.titleCard.titleView.text = labTestModel.labtest_name ?: "-"
         binding.tvTestedOnLbl.markMandatory()
@@ -189,8 +186,8 @@ class AddLabTestResultDialog() : DialogFragment(),
 
         if (isValid) {
             val request = HashMap<String, Any>()
-            request[DefinedParams.Is_Other_Labtest] = labTestModel.is_other_lab_test == true
             val labResults = resultsAdapter.getResultsList()
+            var isEmptyRanges = true
             labResults.forEach { resultMap ->
                 //Entered Value
                 val result = resultMap[DefinedParams.Result_Value]
@@ -203,6 +200,7 @@ class AddLabTestResultDialog() : DialogFragment(),
                 val selectedUnit = resultMap[DefinedParams.Unit]
                 val rangesList = resultMap[DefinedParams.Lab_Result_Range]
                 if (rangesList is ArrayList<*>) {
+                    isEmptyRanges = rangesList.isEmpty()
                     rangesList.forEach range@{ range ->
                         if (range is LinkedTreeMap<*, *>) {
                             val unit = range[DefinedParams.Unit]
@@ -232,6 +230,7 @@ class AddLabTestResultDialog() : DialogFragment(),
                         }
                     }
                 }
+                request[DefinedParams.Is_Empty_Ranges] = isEmptyRanges
 
                 //Removing the Lab Result Ranges list(As we have calculated the value for the is_abnormal key)
                 resultMap.remove(DefinedParams.Lab_Result_Range)
@@ -244,7 +243,8 @@ class AddLabTestResultDialog() : DialogFragment(),
             request[DefinedParams.Tested_On] = DateUtils.convertDateTimeToDate(
                 binding.tvTestedOn.text.toString(),
                 DateUtils.DATE_FORMAT_ddMMMyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                inUserTimeZone = true
             )
             request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
             SecuredPreference.getSelectedSiteEntity()?.let {

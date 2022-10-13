@@ -144,6 +144,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     }
 
     private fun getIndex(currentItem: HashMap<String, Any>, unitValue: Any?): Int {
+        var selectedIndex = -1
         if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
             val list = currentItem[DefinedParams.Lab_Result_Range]
             if (list is ArrayList<*>) {
@@ -153,45 +154,56 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                             val spinnerVal = range[DefinedParams.Unit] as String
                             val chosenVal = if (unitValue is String) unitValue else ""
                             if (spinnerVal == chosenVal)
-                                return index + 1
+                                selectedIndex = index
+                            return@forEachIndexed
                         }
                     }
                 }
             }
         }
-        return 0
+        if (selectedIndex == -1 && defaultUnitList.isNotEmpty()) {
+            selectedIndex = defaultUnitList.indexOfFirst {
+                it.unit == if (unitValue is String) unitValue else ""
+            }
+        }
+
+        //+1 is included because we have added '--Select--' at the 0th index
+        return if (selectedIndex != -1) selectedIndex + 1 else 0
     }
 
     private fun getUnitsMap(currentItem: HashMap<String, Any>): ArrayList<Map<String, Any>> {
         val unitList = ArrayList<Map<String, Any>>()
-        val hashMap = HashMap<String, Any>()
-        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
-        hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
-        unitList.add(hashMap)
-        if (defaultUnitList.isNotEmpty()) {
+
+        if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
+            val list = currentItem[DefinedParams.Lab_Result_Range]
+            if (list is ArrayList<*>) {
+                list.forEach { range ->
+                    if (range is LinkedTreeMap<*, *>) {
+                        if (range.containsKey(DefinedParams.Unit)) {
+                            val map = HashMap<String, Any>()
+                            map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
+                            map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
+                            unitList.add(map)
+                        }
+                    }
+                }
+            }
+        }
+
+        if (unitList.isEmpty() && defaultUnitList.isNotEmpty()) {
             defaultUnitList.forEach { unit ->
                 val unitMap = HashMap<String, Any>()
                 unitMap[DefinedParams.ID] = unit._id
                 unitMap[DefinedParams.NAME] = unit.unit
                 unitList.add(unitMap)
             }
-        } else {
-            if (currentItem.containsKey(DefinedParams.Lab_Result_Range)) {
-                val list = currentItem[DefinedParams.Lab_Result_Range]
-                if (list is ArrayList<*>) {
-                    list.forEach { range ->
-                        if (range is LinkedTreeMap<*, *>) {
-                            if (range.containsKey(DefinedParams.Unit)) {
-                                val map = HashMap<String, Any>()
-                                map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
-                                map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
-                                unitList.add(map)
-                            }
-                        }
-                    }
-                }
-            }
         }
+
+        val hashMap = HashMap<String, Any>()
+        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
+        hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
+        unitList.add(0, hashMap)
+
         return unitList
     }
 

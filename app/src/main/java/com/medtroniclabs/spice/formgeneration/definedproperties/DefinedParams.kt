@@ -212,7 +212,7 @@ object DefinedParams {
     const val Display_Order = "display_order"
     const val Lab_Test = "lab_test"
     const val Lab_Result_Range = "labtest_result_range"
-    const val Is_Other_Labtest = "is_other_lab_test"
+    const val Is_Empty_Ranges = "is_empty_ranges"
     const val Minimum_Value = "minimum_value"
     const val Maximum_Value = "maximum_value"
 

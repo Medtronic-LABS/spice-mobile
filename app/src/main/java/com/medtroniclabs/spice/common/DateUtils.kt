@@ -59,18 +59,25 @@ object DateUtils {
 
     fun getDatePatternDDMMYY() = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
 
-    fun convertDateTimeToDate(inputText: String?, inputFormat: String, outputFormat: String) : String {
+    fun convertDateTimeToDate(
+        inputText: String?,
+        inputFormat: String,
+        outputFormat: String,
+        inUserTimeZone: Boolean? = false) : String {
         try {
             inputText?.let {
                 if (it.isNotBlank()) {
                     var userTimeZone: TimeZone? = null
-                    if(inputFormat == DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
-                    {
+                    val isTimeZoneFormat = inputFormat == DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                    if (isTimeZoneFormat || inUserTimeZone == true) {
                         var timeZoneInput = SecuredPreference.getTimeZoneId()
-                        if(timeZoneInput.isNullOrBlank())
-                        {
-                            timeZoneInput = "GMT${if(it.contains("+")) it.substring(it.indexOf("+"))
-                            else it.substring(it.indexOf("-"))}"
+                        if (timeZoneInput.isNullOrBlank() && isTimeZoneFormat) {
+                            timeZoneInput = "GMT${
+                                if (it.contains("+")) it.substring(it.indexOf("+"))
+                                else it.substring(it.indexOf("-"))
+                            }"
+                        } else if (!timeZoneInput.isNullOrBlank()) {
+                            timeZoneInput = "GMT$timeZoneInput"
                         }
                         userTimeZone = TimeZone.getTimeZone(timeZoneInput)
                     }
