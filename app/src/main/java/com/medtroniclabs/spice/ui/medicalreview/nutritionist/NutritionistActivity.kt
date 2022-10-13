@@ -265,7 +265,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
                     this,
                     getString(R.string.life_style),
                     getString(R.string.life_style_created_successfully),
-                    needHomeNav = false
+                    needHomeNav = viewModel.patientLifestyleList.value?.data?.isEmpty() == true
                 ).show(supportFragmentManager, GeneralSuccessDialog.TAG)
             }
         }.show(supportFragmentManager, CreateLifestyleDialogFragment.TAG)

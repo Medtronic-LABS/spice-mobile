@@ -26,7 +26,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="@font/inter_regular"
         android:gravity="center"
-        android:text="@string/separator_hyphen"
+        android:text="@string/separator_colon"
         android:textColor="@color/charcoal_grey"
         android:textSize="@dimen/_14ssp"
         app:layout_constraintEnd_toStartOf="@+id/tvValue"

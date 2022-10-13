@@ -163,9 +163,11 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 binding.tvEmptyInformation.visibility = View.GONE
                 if (updateDate) {
                     medical_review_dates?.let { reviewDates ->
-                        viewModel.SelectedPatientMedicalReviewId =
-                            reviewDates[reviewDates.size - 1]._id
-                        loadDatesMenu(reviewDates)
+                        if (reviewDates.isNotEmpty()) {
+                            viewModel.SelectedPatientMedicalReviewId =
+                                reviewDates[reviewDates.size - 1]._id
+                            loadDatesMenu(reviewDates)
+                        }
                     }
                 } else {
                     val view =

@@ -69,3 +69,7 @@
 -keep public class com.robertlevonyan.chip.** { public *;}
 
 -keepclassmembers class com.medtroniclabs.spice.db.tables.** {*;}
+
+-keep class com.google.gson.reflect.TypeToken
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep public class * implements java.lang.reflect.Type
