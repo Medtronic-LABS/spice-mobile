@@ -9,4 +9,5 @@ object RoleConstant {
     val PHARMACIST = "PHARMACIST"
     val PROVIDER = "PROVIDER"
     val PHYSICIAN_PRESCRIBER = "PHYSICIAN_PRESCRIBER"
+    val NURSE = "NURSE"
 }

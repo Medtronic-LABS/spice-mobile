@@ -136,7 +136,9 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
-                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO) {
+                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO ||
+                    SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE
+                ) {
                     val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
                     intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
                     intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
