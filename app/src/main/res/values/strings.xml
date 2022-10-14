@@ -613,4 +613,5 @@
     <string name="sort_by">Sort By</string>
     <string name="patient_detail_updated_successfully">Patient detail updated successfully</string>
     <string name="life_style_created_successfully">Lifestyle Created Successfully.</string>
+    <string name="patient_edit_admin_message">Some configuration missing. Please contact admin.</string>
 </resources>

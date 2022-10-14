@@ -5,11 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.FragmentPatientViewBinding
 import com.medtroniclabs.spice.formgeneration.FormResultViewer
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 
 class PatientViewFragment: BaseFragment() {
@@ -68,9 +72,20 @@ class PatientViewFragment: BaseFragment() {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    viewModel.formResponseLiveData.value?.data?.let {
+                    viewModel.formResponseLiveData.value?.data?.let { formResponseModel ->
                         resourceState.data?.let { map ->
-                            formResultViewer.populateResultViews(it.formLayout,map)
+                            val data = formResponseModel.formLayout.filter { it.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
+                            if (data.isNotEmpty()){
+                                formResultViewer.populateResultViews(formResponseModel.formLayout,map)
+                            }else {
+                                  if (activity is BaseActivity) {
+                                      (activity as BaseActivity ).showAlertWith(getString(R.string.patient_edit_admin_message), positiveButtonName = getString(R.string.ok), callback = {
+                                          if (activity is PatientEditActivity){
+                                              (activity as PatientEditActivity).finish()
+                                          }
+                                      })
+                                  }
+                            }
                         }
                     }
                 }

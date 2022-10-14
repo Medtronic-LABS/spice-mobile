@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -75,10 +76,12 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     val formList = resourceState.data?.formLayout
-                    formList?.let {
-                        formGenerator.populateEditableViews(it)
-                        viewModel.patientID?.let {
-                            viewModel.getPatientBasicDetail(it)
+                    formList?.let { list ->
+                        val data = list.filter { it.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
+                        binding.actionButton.isEnabled = data.isNotEmpty()
+                        formGenerator.populateEditableViews(list)
+                        viewModel.patientID?.let { detail ->
+                            viewModel.getPatientBasicDetail(detail)
                         }
                     }
                 }
