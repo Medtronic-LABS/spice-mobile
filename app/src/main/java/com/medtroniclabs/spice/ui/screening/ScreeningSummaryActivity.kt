@@ -199,7 +199,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         val index =
                             list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == site_id }
                         if (index >= 0) {
-                            binding.etSiteChange.setSelection(index)
+                            binding.etSiteChange.setSelection(index, true)
                         }
                     }
                 }

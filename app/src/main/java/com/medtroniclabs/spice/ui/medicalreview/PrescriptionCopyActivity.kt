@@ -308,10 +308,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     medicationEditBinding.spinnerForm.setSelection(
                         spinnerFormAdapter.getIndexOfItemByName(
                             it
-                        )
+                        ), true
                     )
             } ?: kotlin.run {
-                medicationEditBinding.spinnerForm.setSelection(0)
+                medicationEditBinding.spinnerForm.setSelection(0, true)
             }
         } else {
             medicationEditBinding.tvForm.visibility = View.VISIBLE
@@ -352,9 +352,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             }
         model.dosage_unit_name_entered?.let {
             if (it != getString(R.string.please_select) && dosageAdapter.getIndexOfItemByName(it) != -1)
-                medicationEditBinding.tvUnit.setSelection(dosageAdapter.getIndexOfItemByName(it))
+                medicationEditBinding.tvUnit.setSelection(dosageAdapter.getIndexOfItemByName(it), true)
         } ?: kotlin.run {
-            medicationEditBinding.tvUnit.setSelection(0)
+            medicationEditBinding.tvUnit.setSelection(0, true)
         }
         val adapter = CustomSpinnerAdapter(this)
         adapter.setData(getFrequencyList())
@@ -389,12 +389,12 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
         model.dosage_frequency_name_entered?.let {
             if (it != getString(R.string.please_select) && adapter.getIndexOfItemByName(it) != -1) {
-                medicationEditBinding.spinnerFrequency.setSelection(adapter.getIndexOfItemByName(it))
+                medicationEditBinding.spinnerFrequency.setSelection(adapter.getIndexOfItemByName(it), true)
             } else {
-                medicationEditBinding.spinnerFrequency.setSelection(0)
+                medicationEditBinding.spinnerFrequency.setSelection(0, true)
             }
         } ?: kotlin.run {
-            medicationEditBinding.spinnerFrequency.setSelection(0)
+            medicationEditBinding.spinnerFrequency.setSelection(0, true)
         }
         if (model.isEdit) {
             medicationEditBinding.ivResetMedication.visibility = View.VISIBLE

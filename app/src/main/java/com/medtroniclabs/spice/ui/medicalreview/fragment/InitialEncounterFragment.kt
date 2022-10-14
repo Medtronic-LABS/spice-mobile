@@ -636,7 +636,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             viewModel.initialEncounterRequest.diagnosis?.diabetes_diagnosis?.let { diagnosisType ->
                 val index =
                     dropDownList.indexOfFirst { (it[DefinedParams.id] as String?) == diagnosisType }
-                binding.etDiabetesTypeUserInput.setSelection(index)
+                binding.etDiabetesTypeUserInput.setSelection(index, true)
             }
         }
     }
@@ -704,7 +704,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         if (diabetesDiagnosis == "Pre-Diabetic" || diabetesDiagnosis == "-1" || diabetesDiagnosis == null) {
             binding.tvDiabetesTypeTitle.visibility = View.GONE
             binding.etDiabetesTypeUserInput.visibility = View.GONE
-            binding.etDiabetesTypeUserInput.setSelection(0)
+            binding.etDiabetesTypeUserInput.setSelection(0, true)
         } else {
             binding.tvDiabetesTypeTitle.visibility = View.VISIBLE
             binding.etDiabetesTypeUserInput.visibility = View.VISIBLE

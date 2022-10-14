@@ -98,11 +98,11 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         if (data.containsKey(DefinedParams.Unit)) {
             val selectedIndex = getIndex(resultsList[position], data[DefinedParams.Unit])
             if (selectedIndex >= 0)
-                holder.binding.etUnit.setSelection(selectedIndex)
+                holder.binding.etUnit.setSelection(selectedIndex, true)
             else
-                holder.binding.etUnit.setSelection(0)
+                holder.binding.etUnit.setSelection(0, true)
         } else {
-            holder.binding.etUnit.setSelection(0)
+            holder.binding.etUnit.setSelection(0, true)
         }
 
         holder.binding.etValue.addTextChangedListener { editable ->

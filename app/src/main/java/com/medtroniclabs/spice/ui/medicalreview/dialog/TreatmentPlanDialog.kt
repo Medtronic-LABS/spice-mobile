@@ -220,7 +220,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 val selectedMap = dropDownList[selectedMapIndex]
                 selectedMap.let {
                     if (selectedMap.isNotEmpty()) {
-                        spinnerBinding.etUserInput.setSelection(selectedMapIndex)
+                        spinnerBinding.etUserInput.setSelection(selectedMapIndex, true)
                     }
                 }
             }

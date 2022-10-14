@@ -1566,7 +1566,7 @@ class FormGenerator(
                     val selectedMap = dropDownList[selectedMapIndex]
                     selectedMap.let { _ ->
                         if (selectedMap.isNotEmpty()) {
-                            binding.etUserInput.setSelection(selectedMapIndex)
+                            binding.etUserInput.setSelection(selectedMapIndex, true)
                             resultHashMap[id] = value
                         }
                     }
@@ -2426,7 +2426,7 @@ class FormGenerator(
 
     private fun resetSpinner(spinnerView: View) {
         if (spinnerView is Spinner) {
-            spinnerView.setSelection(0)
+            spinnerView.setSelection(0, true)
         }
     }
 
@@ -2627,7 +2627,7 @@ class FormGenerator(
                         if (adapter != null && adapter is CustomSpinnerAdapter && value is String) {
                             val selectedIndex = adapter.getIndexOfItem(value)
                             if (selectedIndex != -1) {
-                                view.setSelection(selectedIndex)
+                                view.setSelection(selectedIndex, true)
                             }
                         }
                     }
@@ -2875,7 +2875,7 @@ class FormGenerator(
                                 val selectedIndex =
                                     (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
                                 if (selectedIndex != -1) {
-                                    view.setSelection(selectedIndex)
+                                    view.setSelection(selectedIndex, true)
                                     view.isEnabled = false
                                 }
                             }
@@ -2898,7 +2898,7 @@ class FormGenerator(
                     )
                 )
                 (view.adapter as CustomSpinnerAdapter).setData(dropDownList)
-                view.setSelection(0)
+                view.setSelection(0, true)
             }
         }
     }
