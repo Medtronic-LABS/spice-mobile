@@ -6,11 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.DialogPrescriptionDueBinding
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 
 class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
+
+    private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
 
     constructor(listener: PrescriptionDueListener) : this() {
         this.listener = listener
@@ -68,9 +72,11 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.labelHeader.ivClose.id -> {
+                viewModel.validateValues.value = 2
                 dismiss()
             }
             R.id.btnNo -> {
+                viewModel.validateValues.value = 2
                 dismiss()
             }
             R.id.btnYes -> {

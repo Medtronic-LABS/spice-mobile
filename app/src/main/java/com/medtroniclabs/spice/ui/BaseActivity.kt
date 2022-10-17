@@ -434,11 +434,11 @@ open class BaseActivity : AppCompatActivity() {
                 if (GoogleApiAvailability.getInstance()
                         .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
                 ) {
-                    isRootedDevice { isRooted ->
-                        if (isRooted) {
-                            showDeviceError()
-                        }
-                    }
+//                    isRootedDevice { isRooted ->
+//                        if (isRooted) {
+//                            showDeviceError()
+//                        }
+//                    }
                 } else {
                     showDeviceError()
                 }
