@@ -117,7 +117,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                     hideLoading()
                     GeneralSuccessDialog.newInstance(
                         requireContext(),
-                        getString(R.string.patient_detail),
+                        getString(R.string.patient_details),
                         getString(R.string.patient_detail_updated_successfully),
                         needHomeNav = false,
                         callback = {

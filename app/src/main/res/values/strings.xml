@@ -334,7 +334,7 @@
     <string name="clinical_notes">Clinical Notes</string>
     <string name="physical_examinations">Physical Examinations</string>
     <string name="medical_review_history">Medical Review History</string>
-    <string name="patient_detail">Patient Detail</string>
+    <string name="patient_details">Patient Details</string>
     <string name="diagnoses">Diagnoses</string>
     <string name="next_medical_review">Next Medical Review</string>
     <string name="clinician_name">Clinician Name</string>
@@ -452,7 +452,7 @@
     <string name="time_of_diagnosis">Time of Diagnosis</string>
     <string name="summary">Summary</string>
     <string name="review_completed">Review Completed</string>
-    <string name="review_success">The review has been \nSuccessfully submitted</string>
+    <string name="review_success">The review has been \nsuccessfully submitted</string>
     <string name="bp_value">Blood Pressure Value</string>
     <string name="blood_glucose_value">Blood Glucose Value</string>
     <string name="last_assessment_date">Last Assessment Date</string>
@@ -495,7 +495,7 @@
     <string name="alcohol_comments">Alcohol Comments</string>
     <string name="smoking_comments">"Smoking Comments "</string>
     <string name="pending_enrollment">Pending Enrollment</string>
-    <string name="prescription_saved_successfully">Prescription Saved Successfully.</string>
+    <string name="prescription_saved_successfully">Prescription saved successfully.</string>
     <string name="no_new_medicines_prescribed_warning">Are you sure you want to continue submitting the report without prescribing medicine for the patient?</string>
     <string name="prescription_due">Prescription Due</string>
     <string name="sign_error">Please Sign</string>
@@ -539,7 +539,7 @@
     <string name="no_lab_test_to_refer">No Lab test to refer</string>
     <string name="gestational_age_weeks">Gestational Age: %1$s</string>
     <string name="lab_test">LabTest</string>
-    <string name="lab_test_saved_successfully">LabTest Saved Successfully.</string>
+    <string name="lab_test_saved_successfully">LabTest saved successfully.</string>
     <string name="rbs">RBS</string>
     <string name="fbs">FBS</string>
     <string name="previous">previous</string>
@@ -566,7 +566,7 @@
     <string name="no_screened_patients">No screened patients to upload.</string>
     <string name="screened_patient">1 screened patient is waiting to upload.</string>
     <string name="screened_patients">%1$s screened patients are waiting to upload.</string>
-    <string name="life_style_saved_successfully">Lifestyle Saved Successfully.</string>
+    <string name="life_style_saved_successfully">Lifestyle saved successfully.</string>
     <string name="life_style">Lifestyle</string>
     <string name="start_screening">Start Screening</string>
     <string name="clinical_notes_with_separator">Clinical Notes:</string>
@@ -580,7 +580,7 @@
     <string name="feet">Feet</string>
     <string name="inches">Inches</string>
     <string name="height">Height</string>
-    <string name="check_form_attribute">The form displayed is incompatitable with region unit type. Please contact admin.</string>
+    <string name="check_form_attribute">The form displayed is incompatible with region unit type. Please contact Administrator.</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="refresh">Refresh</string>
     <string name="pull_down_refresh_message">Oops! Some data is missing, please refresh and continue.</string>
@@ -611,7 +611,7 @@
     <string name="apply">Apply</string>
     <string name="reset">Reset</string>
     <string name="sort_by">Sort By</string>
-    <string name="patient_detail_updated_successfully">Patient detail updated successfully</string>
-    <string name="life_style_created_successfully">Lifestyle Created Successfully.</string>
-    <string name="patient_edit_admin_message">Some configuration missing. Please contact admin.</string>
+    <string name="patient_detail_updated_successfully">Patient details updated successfully</string>
+    <string name="life_style_created_successfully">Lifestyle created successfully.</string>
+    <string name="patient_edit_admin_message">Some configurations are missing in region customization. Please contact Administrator.</string>
 </resources>

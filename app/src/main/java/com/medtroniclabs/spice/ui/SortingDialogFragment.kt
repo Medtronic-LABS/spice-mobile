@@ -86,6 +86,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
             }
         }
         binding.btnReset.safeClickListener(this)
+        binding.btnDone.safeClickListener(this)
         binding.labelHeader.ivClose.safeClickListener(this)
     }
 
@@ -99,7 +100,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View) {
         when (view.id) {
-            binding.labelHeader.ivClose.id -> {
+            binding.labelHeader.ivClose.id, binding.btnDone.id -> {
                 if (isReset)
                     patientListViewModel.filterData.value = true
                 dismiss()
@@ -109,6 +110,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                 Filters.sort = null
                 binding.rgSortCondition.clearCheck()
                 binding.btnReset.isEnabled = false
+                binding.btnDone.isEnabled = true
                 isReset = true
             }
         }

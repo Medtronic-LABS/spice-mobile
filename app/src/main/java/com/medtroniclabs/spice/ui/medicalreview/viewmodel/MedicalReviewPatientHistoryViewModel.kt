@@ -111,12 +111,15 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
 
     fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest, canUpdateDate: Boolean = true) {
         viewModelScope.launch(Dispatchers.IO) {
+            val datesList = reviewHistoryList.value?.data?.patient_review_dates
             reviewHistoryList.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
                 if (response.isSuccessful) {
                     if (response.body() != null)
                         response.body()?.let {
+                            if(!canUpdateDate)
+                                it.patient_review_dates = datesList ?: ArrayList()
                             it.canUpdateDate = canUpdateDate
                             reviewHistoryList.postSuccess(it)
                         }

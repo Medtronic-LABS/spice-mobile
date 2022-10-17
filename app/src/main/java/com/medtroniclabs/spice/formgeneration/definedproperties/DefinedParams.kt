@@ -332,4 +332,8 @@ object DefinedParams {
     const val Hypertension = "Hypertension"
     const val Customized_Workflows = "customized_workflows"
     const val Screening_Date_Time = "screening_date_time"
+
+    const val insurance_type = "insurance_type"
+    const val other_insurance = "other_insurance"
+    const val OtherValue = "Other"
 }

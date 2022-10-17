@@ -173,7 +173,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     val view =
                         listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
                     if (view != null && view.adapter is DateListAdapter) {
-                        viewModel.patientMedicalHistoryListResponse.value?.data?.let {
+                        getMedicalReviewHistoryModifiedResponse()?.let {
                             it.medical_review_dates?.let { reviewDates ->
                                 view.adapter = DateListAdapter(
                                     reviewDates,
@@ -461,7 +461,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     private fun getPreviousItemToCurrent() {
         val selectedIndex = checkForPreviousItem()
-        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+        getMedicalReviewHistoryModifiedResponse()?.apply {
             medical_review_dates?.let { reviewDates ->
                 if (selectedIndex != -1) {
                     SecuredPreference.getSelectedSiteEntity()?.let { site ->
@@ -486,7 +486,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     private fun checkForPreviousItem(): Int {
         var selectedIndex = -1
-        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+        getMedicalReviewHistoryModifiedResponse()?.apply {
             medical_review_dates?.let { reviewDates ->
                 reviewDates.forEachIndexed { index, dateModel ->
                     if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
@@ -500,7 +500,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     private fun checkNextItem(): Int {
         var selectedIndex = -1
-        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+        getMedicalReviewHistoryModifiedResponse()?.apply {
             medical_review_dates?.let { reviewDates ->
                 reviewDates.forEachIndexed { index, dateModel ->
                     if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
@@ -516,7 +516,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     private fun getNextItemToCurrent() {
         val selectedIndex = checkNextItem()
-        viewModel.patientMedicalHistoryListResponse.value?.data?.apply {
+        getMedicalReviewHistoryModifiedResponse()?.apply {
             if (selectedIndex != -1) {
                 SecuredPreference.getSelectedSiteEntity()?.let { site ->
                     medical_review_dates?.let { reviewDates ->
@@ -547,5 +547,26 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     private fun apiCalls() {
         patientViewModel.getPatientDetails(false)
+    }
+
+    fun getMedicalReviewHistoryModifiedResponse(): SummaryResponse? {
+        var response: SummaryResponse? = null
+        if (viewModel.isMedicalReviewSummary) {
+            viewModel.reviewHistoryList.value?.data?.let {
+                val request = SummaryResponse(
+                    medical_reviews = it.patientMedicalReview,
+                    medical_review_dates = it.patient_review_dates,
+                    patient_details = null,
+                    reviewer_details = null,
+                    prescriptions = ArrayList(),
+                    investigations = ArrayList()
+                )
+                response = request
+            }
+        } else {
+            response = viewModel.patientMedicalHistoryListResponse.value?.data
+        }
+
+        return response
     }
 }
