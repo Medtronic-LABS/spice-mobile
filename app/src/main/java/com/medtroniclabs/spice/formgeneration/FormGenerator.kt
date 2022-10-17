@@ -2152,11 +2152,7 @@ class FormGenerator(
                 VIEW_TYPE_TIME -> {
                     if (!view.isEnabled) {
                         getViewByTag(R.id.radioGrpDate)?.let {
-                            if (enabled != null && enabled) {
-                                resetRadioGroup(it, model)
-                            } else {
-                                resetRadioGroup(it, model)
-                            }
+                            resetRadioGroup(it, model)
                         }
                     }
                 }
@@ -2399,11 +2395,7 @@ class FormGenerator(
             resetRadioGroup(it, model)
         }
         getViewByTag(R.id.radioGrpDate)?.let {
-            if (enabled != null && enabled) {
-                resetRadioGroup(it, model)
-            } else {
-                resetRadioGroup(it, model)
-            }
+            resetRadioGroup(it, model)
         }
     }
 

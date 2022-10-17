@@ -284,10 +284,6 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                             }
                         }
                     }
-
-                    resultStringBuilder.toString().ifEmpty {
-                        resultStringBuilder.append(getString(R.string.separator_hyphen))
-                    }
                     list.physical_exam_comments?.let { comments ->
                         resultStringBuilder.append(" [${comments}]")
                     }
@@ -317,10 +313,6 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }
-                    }
-
-                    resultStringBuilder.toString().ifEmpty {
-                        resultStringBuilder.append(getString(R.string.separator_hyphen))
                     }
 
                     list.complaint_comments?.let { comments ->
