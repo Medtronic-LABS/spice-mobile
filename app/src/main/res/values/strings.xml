@@ -614,4 +614,5 @@
     <string name="patient_detail_updated_successfully">Patient details updated successfully</string>
     <string name="life_style_created_successfully">Lifestyle created successfully.</string>
     <string name="patient_edit_admin_message">Some configurations are missing in region customization. Please contact Administrator.</string>
+    <string name="encryption_scheme">AES/ECB/PKCS5Padding</string>
 </resources>

@@ -563,7 +563,7 @@ open class BaseActivity : AppCompatActivity() {
         UnsupportedEncodingException::class
     )
     open fun encryptMsg(message: String, secret: SecretKey): String {
-        val cipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
+        val cipher = Cipher.getInstance(getString(R.string.encryption_scheme))
         cipher.init(Cipher.ENCRYPT_MODE, secret)
         val cipherText: ByteArray = cipher.doFinal(message.toByteArray(charset("UTF-8")))
         return Base64.encodeToString(cipherText, Base64.NO_WRAP)
@@ -580,7 +580,7 @@ open class BaseActivity : AppCompatActivity() {
         UnsupportedEncodingException::class
     )
     open fun decryptMsg(cipherText: String, secret: SecretKey): String {
-        val cipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
+        val cipher = Cipher.getInstance(getString(R.string.encryption_scheme))
         cipher.init(Cipher.DECRYPT_MODE, secret)
         val decode =
             Base64.decode(cipherText, Base64.NO_WRAP)
