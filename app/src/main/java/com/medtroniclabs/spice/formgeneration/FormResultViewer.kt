@@ -10,6 +10,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.CardLayoutBinding
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.model.ConditionalModel
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 
 class FormResultViewer(
@@ -22,25 +23,13 @@ class FormResultViewer(
         createCardViewFamily()
         serverData.forEach {
             if (it.isEditable && resultMap.containsKey(it.id)) {
-                createSummaryLayout(it.title, resultMap[it.id],it.id)
+                createSummaryLayout(it.title, resultMap[it.id],it.id,it)
             }
         }
-        val view = parentLayout.findViewWithTag<ConstraintLayout>(DefinedParams.other_insurance)
-        if (resultMap.containsKey(DefinedParams.insurance_type)){
-            val value = resultMap[DefinedParams.insurance_type]
-            if (value is String) {
-                view?.let {
-                    if (value.equals(DefinedParams.OtherValue,true)){
-                        it.visibility = View.VISIBLE
-                    }else{
-                        it.visibility = View.GONE
-                    }
-                }
-            }
-        }
+        setConditionalElementsVisible(serverData,resultMap)
     }
 
-    private fun createSummaryLayout(title: String, any: Any?, id: String) {
+    private fun createSummaryLayout(title: String, any: Any?, id: String, formLayout: FormLayout) {
         val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
         binding.tvKey.text = title
         if (any is String && any.isNotBlank()) {
@@ -52,6 +41,7 @@ class FormResultViewer(
         }
         binding.root.tag = id
         addFamilyView(binding.root)
+        setViewVisibility(visibility = formLayout.visibility,binding.root)
     }
 
     private fun addFamilyView(root: View) {
@@ -69,6 +59,60 @@ class FormResultViewer(
         binding.cardTitle.text = context.getString(R.string.patient_details)
         binding.llFamilyRoot.tag = context.getString(R.string.patient_details)
         parentLayout.addView(binding.root)
+    }
+
+    private fun setViewVisibility(visibility: String?, root: View) {
+        when (visibility) {
+            DefinedParams.VISIBLE -> {
+                root.visibility = View.VISIBLE
+            }
+            DefinedParams.INVISIBLE -> {
+                root.visibility = View.INVISIBLE
+            }
+            DefinedParams.GONE -> {
+                root.visibility = View.GONE
+            }
+            else -> {
+                root.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun setConditionalElementsVisible(
+        serverData: List<FormLayout>,
+        resultMap: HashMap<String, Any>
+    ) {
+       val filterData = serverData.filter { it.isEditable && it.condition !=null && it.condition!!.isNotEmpty() }
+       filterData.forEach { formLayout ->
+           val actualValue = resultMap[formLayout.id]
+           formLayout.condition?.forEach { conditionalModel ->
+               if (actualValue is String) {
+                   checkCondition(conditionalModel,actualValue)
+               }else if (actualValue is Boolean){
+                   if (actualValue){
+                       checkCondition(conditionalModel,DefinedParams.Yes)
+                   }else {
+                       checkCondition(conditionalModel,DefinedParams.No)
+                   }
+               }
+           }
+       }
+    }
+
+    private fun checkCondition(model: ConditionalModel, actualValue: String?) {
+        model.apply {
+            targetId?: return
+            val targetView = parentLayout.findViewWithTag<ConstraintLayout>(targetId)
+            targetView?.let { view ->
+                if (!eq.isNullOrBlank()) {
+                    if (eq!= null && eq!!.equals(actualValue,true)) {
+                        view.visibility = View.VISIBLE
+                    } else {
+                        view.visibility = View.GONE
+                    }
+                }
+            }
+        }
     }
 
 }
