@@ -44,39 +44,47 @@ object AppModule {
     @Singleton
     @Provides
     fun provideOkHttpClient(@ApplicationContext context: Context) = if (BuildConfig.DEBUG) {
-            val loggingInterceptor = HttpLoggingInterceptor()
-            loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
-            OkHttpClient.Builder()
-                .addInterceptor(loggingInterceptor)
-                .addInterceptor(Interceptor { chain ->
-                    var request: Request = chain.request()
-                    request = request.newBuilder()
-                        .header(
-                            "Authorization",
-                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
-                                ?: ""
-                        ).build()
-                    val response = chain.proceed(request)
-                    if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
-                        redirectLogin(context)
-                    }
-                    response
-                })
-                .connectTimeout(60, TimeUnit.SECONDS)
-                .writeTimeout(120, TimeUnit.SECONDS)
-                .readTimeout(60, TimeUnit.SECONDS)
-                .build()
+        val loggingInterceptor = HttpLoggingInterceptor()
+        loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
+        OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .addInterceptor(Interceptor { chain ->
+                var request: Request = chain.request()
+                val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                request = request.newBuilder()
+                    .header(
+                        "Authorization",
+                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
+                            ?: ""
+                    ).header(
+                        "app_version",
+                        pInfo.versionName
+                    ).build()
+                val response = chain.proceed(request)
+                if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
+                    redirectLogin(context)
+                }
+                response
+            })
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
     } else {
         OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
             var request: Request = chain.request()
+            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
             request = request.newBuilder()
                 .header(
                     "Authorization",
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
                         ?: ""
+                ).header(
+                    "app_version",
+                    pInfo.versionName
                 ).build()
             val response = chain.proceed(request)
-            if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)&&!response.isSuccessful && response.code == 401) {
+            if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
                 redirectLogin(context)
             }
             response
