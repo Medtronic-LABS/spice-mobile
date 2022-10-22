@@ -144,7 +144,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
                 StringConverter.convertGivenMapToString(map)?.let {
                     if (connectivityManager.isNetworkAvailable()) {
-                        val rootJson: JsonObject = StringConverter.getJsonObject(Gson().toJson(it))
+                        val rootJson: JsonObject = StringConverter.getJsonObject(it)
                         viewModel.createNewBPLogForPatient(rootJson)
                     } else {
                         showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false, {})
@@ -164,7 +164,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     StringConverter.convertGivenMapToString(map)?.let {
                         if (connectivityManager.isNetworkAvailable()) {
                             val rootJson: JsonObject =
-                                StringConverter.getJsonObject(Gson().toJson(it))
+                                StringConverter.getJsonObject(it)
                             viewModel.createNewBloodGlucoseForPatient(rootJson)
                         } else {
                             showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false, {})

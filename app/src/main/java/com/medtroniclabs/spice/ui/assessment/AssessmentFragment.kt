@@ -1083,7 +1083,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     }
                     result?.first?.let { groupedMap ->
                         if (connectivityManager.isNetworkAvailable()) {
-                            val rootJson: JsonObject = StringConverter.getJsonObject(Gson().toJson(groupedMap))
+                            val rootJson: JsonObject = StringConverter.getJsonObject(groupedMap)
                             viewModel.createPatientAssessment(rootJson)
                         } else {
                             (activity as BaseActivity).showErrorDialogue(

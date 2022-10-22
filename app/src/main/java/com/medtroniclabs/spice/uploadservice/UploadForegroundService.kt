@@ -227,7 +227,7 @@ class UploadForegroundService : Service() {
                     }
                 }
 
-                return StringConverter.getJsonObject(Gson().toJson(map))
+                return StringConverter.getJsonObject(Gson().toJson(it))
             }
         }
 

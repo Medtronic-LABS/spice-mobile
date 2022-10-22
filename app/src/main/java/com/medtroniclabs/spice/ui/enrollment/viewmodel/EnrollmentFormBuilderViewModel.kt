@@ -125,7 +125,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     }
 
     fun enrollPatient(context: Context, request: String) {
-        val rootJson: JsonObject? = StringConverter.getJsonObject(Gson().toJson(request))
+        val rootJson: JsonObject? = StringConverter.getJsonObject(request)
 
         rootJson?.let {
             viewModelScope.launch(dispatcherIO) {

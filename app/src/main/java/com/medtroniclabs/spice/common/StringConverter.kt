@@ -95,6 +95,6 @@ object StringConverter {
     }
 
     fun getJsonObject(inputJson: String): JsonObject {
-        return Gson().fromJson(Gson().toJson(inputJson), JsonObject::class.java)
+        return Gson().fromJson(inputJson, JsonObject::class.java)
     }
 }

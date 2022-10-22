@@ -13,4 +13,8 @@ object AppConstants {
 
     const val National_Id_Char_Length = 4
     const val National_Id_Phone_Length = 5
+
+    const val DecryptionKey = "REMOVED"
+    const val VerificationKey =
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEeKeugqQ6CChjbmeAflr4v+UQwr+VIP33U4MFi8UB9d+XaCzSh85zRAY921lJhbySbJlN2w0DwOaycIT0cuBDlw=="
 }

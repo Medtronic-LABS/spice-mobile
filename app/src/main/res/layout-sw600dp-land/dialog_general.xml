@@ -49,7 +49,6 @@
             android:layout_marginRight="@dimen/_24sdp"
             android:fontFamily="@font/inter_medium"
             android:gravity="start"
-            android:text="@string/label"
             android:textColor="@color/navy_blue"
             android:textSize="@dimen/_16ssp"
             app:layout_constraintTop_toBottomOf="@id/titleCard"

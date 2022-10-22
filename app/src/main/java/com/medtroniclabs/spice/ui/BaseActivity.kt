@@ -26,21 +26,15 @@ import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.google.android.play.core.integrity.IntegrityManagerFactory
+import com.google.android.play.core.integrity.IntegrityServiceException
 import com.google.android.play.core.integrity.IntegrityTokenRequest
 import com.google.android.play.core.integrity.IntegrityTokenResponse
-import com.google.api.client.http.javanet.NetHttpTransport
-import com.google.api.client.json.jackson2.JacksonFactory
-import com.google.api.services.playintegrity.v1.PlayIntegrity
-import com.google.api.services.playintegrity.v1.PlayIntegrityRequestInitializer
-import com.google.api.services.playintegrity.v1.model.DecodeIntegrityTokenRequest
-import com.google.api.services.playintegrity.v1.model.TokenPayloadExternal
-import com.google.auth.http.HttpCredentialsAdapter
-import com.google.auth.oauth2.GoogleCredentials
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.common.AppConstants
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.CommentsAlertDialog
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
@@ -52,22 +46,20 @@ import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import java.io.BufferedReader
-import java.io.File
-import java.io.InputStreamReader
-import java.io.UnsupportedEncodingException
-import java.security.InvalidAlgorithmParameterException
-import java.security.InvalidKeyException
-import java.security.NoSuchAlgorithmException
+import org.jose4j.jwe.JsonWebEncryption
+import org.jose4j.jws.JsonWebSignature
+import org.jose4j.jwx.JsonWebStructure
+import org.json.JSONObject
+import java.io.*
+import java.security.*
 import java.security.spec.InvalidKeySpecException
 import java.security.spec.InvalidParameterSpecException
+import java.security.spec.X509EncodedKeySpec
 import java.util.*
 import javax.crypto.*
 import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
+import kotlin.collections.HashMap
 import kotlin.system.exitProcess
 
 
@@ -425,18 +417,18 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun checkDeviceDetails() {
-        if (BuildConfig.FLAVOR != DefinedParams.Build_Type_Development) {
+        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
             if (CommonUtils.isEmulator() || isDeviceRooted()) {
                 showDeviceError()
             } else {
                 if (GoogleApiAvailability.getInstance()
                         .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
                 ) {
-//                    isRootedDevice { isRooted ->
-//                        if (isRooted) {
-//                            showDeviceError()
-//                        }
-//                    }
+                    isRootedDevice { isRooted ->
+                        if (isRooted) {
+                            showDeviceError()
+                        }
+                    }
                 } else {
                     showDeviceError()
                 }
@@ -468,47 +460,67 @@ open class BaseActivity : AppCompatActivity() {
             integrityTokenResponse.addOnSuccessListener { response ->
                 validateToken(response.token(), isRootedDevice)
             }
-        } catch (e: Exception) {
-            isRootedDevice.invoke(false)
-        }
-    }
-
-    private fun validateToken(token: String, isRootedDevice: ((isRooted: Boolean) -> Unit)) {
-        try {
-            val decodeIntegrityTokenRequest = DecodeIntegrityTokenRequest()
-            decodeIntegrityTokenRequest.integrityToken = token
-
-            val googleCredentials = GoogleCredentials.fromStream(assets.open("SPICE.json"))
-            val httpRequestInitializer = HttpCredentialsAdapter(googleCredentials)
-
-            val playIntegrity =
-                PlayIntegrity.Builder(NetHttpTransport(), JacksonFactory(), httpRequestInitializer)
-                    .setApplicationName(getString(R.string.app_name))
-                    .setGoogleClientRequestInitializer(PlayIntegrityRequestInitializer()).build()
-
-            CoroutineScope(Dispatchers.IO).launch {
-                val decodeIntegrityTokenResponse = playIntegrity.v1()
-                    .decodeIntegrityToken(BuildConfig.APPLICATION_ID, decodeIntegrityTokenRequest)
-                    .execute()
-
-                checkPlayIntegrity(
-                    decodeIntegrityTokenResponse.tokenPayloadExternal,
-                    isRootedDevice
-                )
+            integrityTokenResponse.addOnFailureListener { response ->
+                println(response.message.toString())
+                if (response is IntegrityServiceException && response.statusCode == -4)
+                    isRootedDevice.invoke(true)
             }
         } catch (_: Exception) {
             //Exception - Catch block
         }
     }
 
-    private fun checkPlayIntegrity(
-        tokenPayloadExternal: TokenPayloadExternal?,
+    private fun validateToken(
+        integrityToken: String,
         isRootedDevice: ((isRooted: Boolean) -> Unit)
     ) {
-        println(tokenPayloadExternal.toString())
-        val list = tokenPayloadExternal?.deviceIntegrity?.deviceRecognitionVerdict
-        if (list.isNullOrEmpty())
-            isRootedDevice.invoke(true)
+        try {
+            val decryptionKeyBytes: ByteArray =
+                Base64.decode(AppConstants.DecryptionKey, Base64.DEFAULT)
+            val decryptionKey: SecretKey = SecretKeySpec(
+                decryptionKeyBytes,
+                0,
+                decryptionKeyBytes.size,
+                "AES"
+            )
+
+            val verificationKey: PublicKey = KeyFactory.getInstance("EC")
+                .generatePublic(
+                    X509EncodedKeySpec(
+                        Base64.decode(
+                            AppConstants.VerificationKey,
+                            Base64.DEFAULT
+                        )
+                    )
+                )
+
+            val jwe: JsonWebEncryption =
+                JsonWebStructure.fromCompactSerialization(integrityToken) as JsonWebEncryption
+            jwe.key = decryptionKey
+
+            val jws: JsonWebSignature =
+                JsonWebStructure.fromCompactSerialization(jwe.payload) as JsonWebSignature
+            jws.key = verificationKey
+
+            val payload: String = jws.payload
+
+            checkPlayIntegrity(payload, isRootedDevice)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun checkPlayIntegrity(
+        tokenPayloadExternal: String,
+        isRootedDevice: ((isRooted: Boolean) -> Unit)
+    ) {
+        try {
+            println(tokenPayloadExternal)
+            val requestDetails = JSONObject(tokenPayloadExternal).getJSONObject("deviceIntegrity")
+            if (requestDetails.length() == 0)
+                isRootedDevice.invoke(true)
+        } catch (_: Exception) {
+        }
     }
 
     private fun isDeviceRooted(): Boolean {
