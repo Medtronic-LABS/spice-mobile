@@ -72,7 +72,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun addChildViews(data: AssessmentPatientResponse) {
         binding.llRoot.removeAllViews()
-        updateRedRiskDetails(data.risk_level, data.risk_message)
+        updateRedRiskDetails(data.riskLevel, data.riskMessage)
         addCardView(getString(R.string.bio_data), 1, data)
         addCardView(getString(R.string.result), 2, data)
     }
@@ -119,11 +119,11 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         when (cardCode) {
             1 -> {
                 llFamilyRoot.apply {
-                    data.patient_details?.apply {
+                    data.patientDetails?.apply {
                         addView(
                             inflateChildView(
                                 getString(R.string.name),
-                                "$first_name $last_name"
+                                "$firstName $lastName"
                             )
                         )
                         addView(
@@ -138,7 +138,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 df.format(age)
                             )
                         )
-                        program_id?.let { program_id ->
+                        programId?.let { program_id ->
                             addView(
                                 inflateChildView(
                                     getString(R.string.program_id),
@@ -149,7 +149,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.national_id),
-                                national_id
+                                nationalId
                             )
                         )
                     }
@@ -158,7 +158,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
             2 -> {
                 llFamilyRoot.apply {
-                    data.confirm_diagnosis?.let {
+                    data.confirmDiagnosis?.let {
                         if (it.size > 0) {
                             val diagnosisString = it.joinToString(separator = ", ")
                             addView(
@@ -169,14 +169,14 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             )
                         }
                     }
-                    data.bp_log?.apply {
+                    data.bpLog?.apply {
                         addView(
                             inflateChildView(
                                 getString(R.string.cvd_risk_level),
-                                "${df.format(cvd_risk_score)}% - $cvd_risk_level",
+                                "${df.format(cvdRiskScore)}% - $cvdRiskLevel",
                                 applyBoldStyle = true,
                                 textColor = CommonUtils.cvdRiskColorCode(
-                                    cvd_risk_score,
+                                    cvdRiskScore,
                                     requireContext()
                                 )
                             )
@@ -186,8 +186,8 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 getString(R.string.average_bp_text),
                                 getString(
                                     R.string.average_mmhg_string,
-                                    df.format(avg_systolic),
-                                    df.format(avg_diastolic)
+                                    df.format(avgSystolic),
+                                    df.format(avgDiastolic)
                                 )
                             )
                         )
@@ -199,17 +199,17 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         )
 
                     }
-                    data.glucose_log?.apply {
-                        glucose_value?.let { gluoseValue ->
+                    data.glucoseLog?.apply {
+                        glucoseValue?.let { gluoseValue ->
                             addView(
                                 inflateChildView(
                                     getString(
                                         R.string.bg_with_type,
-                                        glucose_type?.uppercase() ?: "-"
+                                        glucoseType?.uppercase() ?: "-"
                                     ),
                                     "${CommonUtils.getDecimalFormat("###.##").format(gluoseValue)} ${
                                         CommonUtils.getGlucoseUnit(
-                                            data.glucose_log.glucose_unit,
+                                            data.glucoseLog.glucoseUnit,
                                             true
                                         )
                                     }"
@@ -222,7 +222,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             addView(
                                 inflateChildView(
                                     getString(R.string.phq4_score),
-                                    "${df.format(phq4_score)} - $phq4_risk_level"
+                                    "${df.format(phq4Score)} - $phq4RiskLevel"
                                 )
                             )
                         }
@@ -237,7 +237,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         )
                     }
 
-                    data.medical_compliances?.apply {
+                    data.medicalCompliances?.apply {
                         addView(
                             inflateChildView(
                                 getString(R.string.medical_adherence),
@@ -260,11 +260,11 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
             }
-            if (!medicalComplianceResponse.other_compliance.isNullOrBlank()) {
+            if (!medicalComplianceResponse.otherCompliance.isNullOrBlank()) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(medicalComplianceResponse.other_compliance.trim())
+                resultString.append(medicalComplianceResponse.otherCompliance.trim())
             }
             if (index > 0 && index < list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
@@ -278,11 +278,11 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         val resultString = StringBuilder()
         list.forEachIndexed { index, symptomResponse ->
             resultString.append(symptomResponse.name)
-            if (!symptomResponse.other_symptom.isNullOrBlank()) {
+            if (!symptomResponse.otherSymptom.isNullOrBlank()) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(symptomResponse.other_symptom.trim())
+                resultString.append(symptomResponse.otherSymptom.trim())
             } else if (symptomResponse.name.startsWith(
                     "No Symptom",
                     true

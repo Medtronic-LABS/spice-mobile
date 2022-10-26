@@ -1,18 +1,27 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class FillPrescriptionUpdateRequest(
-    val patient_track_id: String,
-    val tenant_id: String,
-    val patient_visit_id: String,
+    @SerializedName("patient_track_id")
+    val patientTrackId: String,
+    @SerializedName("tenant_id")
+    val tenantId: String,
+    @SerializedName("patient_visit_id")
+    val patientVisitId: String,
     val fillprescriptions: ArrayList<FillPrescription>
 )
 
 data class FillPrescription(
     val _id: String,
     val prescription: String,
-    var prescription_filled_days: Int = 0,
+    @SerializedName("prescription_filled_days")
+    var prescriptionFilledDays: Int = 0,
     var reason: String? = null,
-    var other_reason_detail: String? = null,
-    var instruction_note: String = "",
-    var instruction_updated: Boolean = false
+    @SerializedName("other_reason_detail")
+    var otherReasonDetail: String? = null,
+    @SerializedName("instruction_note")
+    var instructionNote: String = "",
+    @SerializedName("instruction_updated")
+    var instructionUpdated: Boolean = false
 )

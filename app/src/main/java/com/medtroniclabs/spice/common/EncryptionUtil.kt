@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.common
 
+import timber.log.Timber
 import java.math.BigInteger
 import java.nio.charset.StandardCharsets
 import java.security.InvalidKeyException
@@ -25,6 +26,7 @@ object EncryptionUtil {
             try {
                 mac.init(secretKeySpec)
             } catch (e: InvalidKeyException) {
+               Timber.d(e)
             }
             val bytes = mac.doFinal(passwordToHash.toByteArray(StandardCharsets.UTF_8))
             val hash = BigInteger(1, bytes)
@@ -34,8 +36,8 @@ object EncryptionUtil {
             }
             return result
         } catch (e: NoSuchAlgorithmException) {
+            return ""
         }
-        return ""
     }
 
 }

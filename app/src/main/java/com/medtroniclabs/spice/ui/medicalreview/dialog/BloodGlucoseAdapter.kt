@@ -41,23 +41,23 @@ class BloodGlucoseAdapter(
         } else {
             val model = bloodGlucoseList[position]
             holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(
-                model.created_at,
+                model.createdAt,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
             holder.binding.tvRandomBloodSugar.text = "-"
             holder.binding.tvFastingBloodSugar.text = "-"
             holder.binding.tvHbA1c.text = "-"
-            model.glucose_type?.let { glucoseType ->
+            model.glucoseType?.let { glucoseType ->
                 if (glucoseType == DefinedParams.RBS) {
                     holder.binding.tvRandomBloodSugar.text =
-                        "${getFormattedValue(model.glucose_value)} ${getGlucoseUnit(model.glucose_unit, false)}"
+                        "${getFormattedValue(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
                 } else {
                     holder.binding.tvFastingBloodSugar.text =
-                        "${getFormattedValue(model.glucose_value)} ${getGlucoseUnit(model.glucose_unit, false)}"
+                        "${getFormattedValue(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
                 }
             }
             model.hba1c?.let {
-                holder.binding.tvHbA1c.text = "${getFormattedValue(it)} ${getGlucoseUnit(model.hba1c_unit, false)}"
+                holder.binding.tvHbA1c.text = "${getFormattedValue(it)} ${getGlucoseUnit(model.hba1cUnit, false)}"
             }
         }
     }

@@ -48,6 +48,7 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
+            return ""
         }
         return ""
     }
@@ -94,6 +95,7 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
+            return ""
         }
         return ""
 
@@ -119,6 +121,7 @@ object DateUtils {
                 }
             }
         } catch (e: Exception) {
+            return ""
         }
         return ""
 
@@ -133,7 +136,7 @@ object DateUtils {
                 return Triple(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DATE))
             }
         }catch (exception:Exception){
-
+            return Triple(null, null, null)
         }
         return Triple(null, null, null)
     }
@@ -162,9 +165,8 @@ object DateUtils {
         } catch (ex: Exception) {
             ex.printStackTrace()
         } finally {
-
+            if (year > 0) year.toString() else "0"
         }
-
         return if (year > 0) year.toString() else "0"
     }
 

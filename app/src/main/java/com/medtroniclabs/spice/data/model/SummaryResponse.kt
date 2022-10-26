@@ -1,48 +1,75 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class SummaryResponse(
-    var patient_details: Patient?,
-    var reviewer_details: ReviewerDetails?,
-    var is_signed: Boolean = false,
-    var medical_reviews: ArrayList<MedicalReview>,
+    @SerializedName("patient_details")
+    var patientDetails: Patient?,
+    @SerializedName("reviewer_details")
+    var reviewerDetails: ReviewerDetails?,
+    @SerializedName("is_signed")
+    var isSigned: Boolean = false,
+    @SerializedName("medical_reviews")
+    var medicalReviews: ArrayList<MedicalReview>,
     var prescriptions: ArrayList<SummaryPrescription>,
     var investigations: ArrayList<LabTestHistory>,
-    var medical_review_dates: ArrayList<VisitDateModel>? = null,
-    var reviewed_at: String?=null,
-    var medical_review_frequency: String? = null,
+    @SerializedName("medical_review_dates")
+    var medicalReviewDates: ArrayList<VisitDateModel>? = null,
+    @SerializedName("reviewed_at")
+    var reviewedAt: String?=null,
+    @SerializedName("medical_review_frequency")
+    var medicalReviewFrequency: String? = null,
     var refreshPatientDetails: Boolean = false
 )
 
 data class Patient(
-    var is_confirm_diagnosis: Boolean = false,
-    var provisional_diagnosis: ArrayList<String>? = null,
-    var confirm_diagnosis: ArrayList<String>? = null
+    @SerializedName("is_confirm_diagnosis")
+    var isConfirmDiagnosis: Boolean = false,
+    @SerializedName("provisional_diagnosis")
+    var provisionalDiagnosis: ArrayList<String>? = null,
+    @SerializedName("confirm_diagnosis")
+    var confirmDiagnosis: ArrayList<String>? = null
 )
 
 data class ReviewerDetails(
-    var first_name: String,
-    var last_name: String,
+    @SerializedName("first_name")
+    var firstName: String,
+    @SerializedName("last_name")
+    var lastName: String,
     var username: String? = null
 )
 
 data class MedicalReview(
     var _id: String,
-    var patient_visit_id: String,
+    @SerializedName("patient_visit_id")
+    var patientVisitId: String,
     var complaints: ArrayList<String>? = null,
-    var physical_exams: ArrayList<String>? = null,
-    var clinical_note: String? = null,
-    var reviewed_at: String? = null,
-    var complaint_comments: String? = null,
-    var physical_exam_comments: String? = null
+    @SerializedName("physical_exams")
+    var physicalExams: ArrayList<String>? = null,
+    @SerializedName("clinical_note")
+    var clinicalNote: String? = null,
+    @SerializedName("reviewed_at")
+    var reviewedAt: String? = null,
+    @SerializedName("complaint_comments")
+    var complaintComments: String? = null,
+    @SerializedName("physical_exam_comments")
+    var physicalExamComments: String? = null
 )
 
 data class SummaryPrescription(
     var _id: String,
-    var medication_name: String,
-    var dosage_unit_value: String,
-    var dosage_unit_name: String,
-    var dosage_frequency_name: String,
-    var prescribed_days: Int,
-    var instruction_note: String,
-    var dosage_form_name: String
+    @SerializedName("medication_name")
+    var medicationName: String,
+    @SerializedName("dosage_unit_value")
+    var dosageUnitValue: String,
+    @SerializedName("dosage_unit_name")
+    var dosageUnitName: String,
+    @SerializedName("dosage_frequency_name")
+    var dosageFrequencyName: String,
+    @SerializedName("prescribed_days")
+    var prescribedDays: Int,
+    @SerializedName("instruction_note")
+    var instructionNote: String,
+    @SerializedName("dosage_form_name")
+    var dosageFormName: String
 )

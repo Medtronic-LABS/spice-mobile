@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.nutritionist
 
 import android.os.Bundle
 import android.view.*
-import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
@@ -18,7 +17,6 @@ import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
-import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
 class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) -> Unit) : DialogFragment(), View.OnClickListener {
@@ -127,22 +125,22 @@ class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) ->
         if (validateInputs()) {
             val requestModel = LifeStyleManagement()
             if (!binding.etLifestyleAssessment.text.isNullOrBlank())
-                requestModel.lifestyle_assessment = binding.etLifestyleAssessment.text.toString()
+                requestModel.lifestyleAssessment = binding.etLifestyleAssessment.text.toString()
             if (!binding.etOtherNotes.text.isNullOrBlank())
-                requestModel.other_note = binding.etOtherNotes.text.toString()
-            requestModel.is_nutritionist = true
+                requestModel.otherNote = binding.etOtherNotes.text.toString()
+            requestModel.isNutritionist = true
             requestModel.lifestyle = tagListCustomView.getSelectedTags()
                 .map { mod -> (mod as NutritionLifeStyle)._id }
                 .toList()
-            requestModel.referred_for = tagListCustomView.getSelectedTags()
+            requestModel.referredFor = tagListCustomView.getSelectedTags()
                 .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
                 .joinToString(separator = ", ")
-            requestModel.patient_visit_id = nutritionistViewModel.patient_visit_id
-            requestModel.patient_track_id = nutritionistViewModel.patient_track_id
+            requestModel.patientVisitId = nutritionistViewModel.patient_visit_id
+            requestModel.patientTrackId = nutritionistViewModel.patient_track_id
             SecuredPreference.getUserDetails().let { user ->
-                requestModel.referred_by = user._id
-                requestModel.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
-                requestModel.referred_date =
+                requestModel.referredBy = user._id
+                requestModel.referredByDisplay = (user.first_name ?: "") + (user.last_name ?: "")
+                requestModel.referredDate =
                     DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
             }
             viewModel.createPatientLifestyle(requestModel)

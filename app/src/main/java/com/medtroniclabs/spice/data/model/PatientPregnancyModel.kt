@@ -1,7 +1,12 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class PatientPregnancyModel(
-    var patient_track_id: String?,
-    var tenant_id: String?,
-    var patient_pregnancy_id: String? = null
+    @SerializedName("patient_track_id")
+    var patientTrackId: String?,
+    @SerializedName("tenant_id")
+    var tenantId: String?,
+    @SerializedName("patient_pregnancy_id")
+    var patientPregnancyId: String? = null
 )

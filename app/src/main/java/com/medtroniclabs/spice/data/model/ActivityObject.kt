@@ -1,6 +1,9 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class ActivityObject(
-    val role_name: String,
+    @SerializedName("role_name")
+    val roleName: String,
     val menus: Map<String, String>
 )

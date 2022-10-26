@@ -1,3 +1,9 @@
 package com.medtroniclabs.spice.data.model
 
-data class FormResponse(val input_form: String, val consent_form: String)
+import com.google.gson.annotations.SerializedName
+
+data class FormResponse (
+    @SerializedName("input_form")
+    val inputForm: String,
+    @SerializedName("consent_form")
+    val consentForm: String )

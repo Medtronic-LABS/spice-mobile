@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.data.model.WorkflowModel
 import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import timber.log.Timber
 import java.lang.reflect.Type
 
 
@@ -21,7 +22,7 @@ object SecuredPreference {
 
     private var mPrefs: SharedPreferences? = null
 
-    private fun initPrefs(context: Context, prefsName: String, mode: Int) {
+    private fun initPrefs(context: Context, prefsName: String) {
         val keyGenParameterSpec = MasterKeys.AES256_GCM_SPEC
         val mainKeyAlias = MasterKeys.getOrCreate(keyGenParameterSpec)
         mPrefs = EncryptedSharedPreferences.create(
@@ -349,10 +350,8 @@ object SecuredPreference {
     class Builder {
         fun build(
             mKey: String,
-            context: Context,
-            mMode: Int = ContextWrapper.MODE_PRIVATE
-        ) {
-            initPrefs(context, mKey + DEFAULT_SUFFIX, mMode)
+            context: Context) {
+            initPrefs(context, mKey + DEFAULT_SUFFIX)
         }
     }
 
@@ -361,6 +360,7 @@ object SecuredPreference {
             val type: Type = object : TypeToken<Map<String, Any>>() {}.type
             putString(EnvironmentKey.CURRENT_PATIENT_SCREENING.name, Gson().toJson(map, type))
         } catch (e: Exception) {
+            Timber.d(e)
         }
     }
 
@@ -372,6 +372,7 @@ object SecuredPreference {
                 return Gson().fromJson(it, type)
             } ?: return null
         } catch (e: Exception) {
+            Timber.d(e)
         }
         return null
     }

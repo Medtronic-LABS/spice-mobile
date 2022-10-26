@@ -1,15 +1,22 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 data class BloodGlucose(
     val _id: String? = null,
-    val glucose_value: String? = null,
-    val glucose_type: String? = null,
-    val glucose_date_time: String? = null,
-    val created_at: String? = null,
+    @SerializedName("glucose_value")
+    val glucoseValue: String? = null,
+    @SerializedName("glucose_type")
+    val glucoseType: String? = null,
+    @SerializedName("glucose_date_time")
+    val glucoseDateTime: String? = null,
+    @SerializedName("created_at")
+    val createdAt: String? = null,
     val hba1c: String? = null,
-    val hba1c_unit:String? = null,
+    @SerializedName("hba1c_unit")
+    val hba1cUnit:String? = null,
     val symptoms: ArrayList<String>? = null,
-    val glucose_unit:String ?= null
+    @SerializedName("glucose_unit")
+    val glucoseUnit:String ?= null
 ): Serializable

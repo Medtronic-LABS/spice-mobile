@@ -14,7 +14,7 @@ const val LIST_LIMIT = 10
 class PatientListDataSource(
     private val apiHelper: ApiHelper,
     private val getPatientsCount: GetPatientsCount,
-    private val operating_unit: String?,
+    private val operatingUnit: String?,
     private val filters: FilterModel? = null,
     private val sort: HashMap<String, Any>? = null
 ) :
@@ -36,7 +36,7 @@ class PatientListDataSource(
                 PatientListReqModel(
                     loadedCount,
                     LIST_LIMIT,
-                    operating_unit = operating_unit,
+                    operatingUnit = operatingUnit,
                     filter = filters,
                     sort = sort
                 )

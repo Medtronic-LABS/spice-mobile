@@ -74,17 +74,17 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        val prescriptionCount: Int = it.prescription_daysCompletedCount ?: 0
+                        val prescriptionCount: Int = it.prescriptionDayscompletedcount ?: 0
                         binding.ivPBatchCount.text = prescriptionCount.toString()
                         binding.ivPBatchCount.visibility =
                             if (prescriptionCount > 0) View.VISIBLE else View.INVISIBLE
 
-                        val investigationCount: Int = it.nonReviewed_TestCount ?: 0
+                        val investigationCount: Int = it.nonreviewedTestcount ?: 0
                         binding.ivIBatchCount.text = investigationCount.toString()
                         binding.ivIBatchCount.visibility =
                             if (investigationCount > 0) View.VISIBLE else View.INVISIBLE
 
-                        val nutritionCount: Int = it.nutrition_lifestyle_reviewed_count ?: 0
+                        val nutritionCount: Int = it.nutritionLifestyleReviewedCount ?: 0
                         binding.ivLSBadgeCount.text = nutritionCount.toString()
                         binding.ivLSBadgeCount.visibility =
                             if (nutritionCount > 0) View.VISIBLE else View.INVISIBLE

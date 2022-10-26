@@ -315,9 +315,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val adapterList = ArrayList(labTestCreateAdapter.getData())
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
-            if (it.referred_date == null) {
-                if (it.labtest_id.isNullOrBlank())
-                    it.labtest_id = DefinedParams.Other
+            if (it.referredDate == null) {
+                if (it.labtestId.isNullOrBlank())
+                    it.labtestId = DefinedParams.Other
                 labTests.add(it)
             }
         }
@@ -336,20 +336,20 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 showRecyclerView()
                 binding.llSearch.etSearch.setText("")
                 val model = LabTestModel()
-                model.is_reviewed = false
+                model.isReviewed = false
                 SecuredPreference.getUserDetails().let { user ->
-                    model.referred_by = user._id
-                    model.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
+                    model.referredBy = user._id
+                    model.referredByDisplay = (user.first_name ?: "") + (user.last_name ?: "")
                 }
 
                 model.referDateDisplay =
                     DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
 
                 if (viewModel.selectedLabTest != null) {
-                    model.labtest_name = viewModel.selectedLabTest?.name
-                    model.labtest_id = viewModel.selectedLabTest?._id
+                    model.labtestName = viewModel.selectedLabTest?.name
+                    model.labtestId = viewModel.selectedLabTest?._id
                 } else {
-                    model.labtest_name = it
+                    model.labtestName = it
                 }
                 viewModel.isToRefer.value = true
                 viewModel.labTestLists.add(model)
@@ -370,9 +370,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     }
 
     private fun onEditClicked(model: LabTestModel?) {
-        if (model?.labtest_id != null) {
+        if (model?.labtestId != null) {
             viewModel.editModel = model
-            viewModel.getLabTestResults(model.labtest_id ?: "", model.labtest_name)
+            viewModel.getLabTestResults(model.labtestId ?: "", model.labtestName)
         }
     }
 
@@ -401,7 +401,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             viewModel.removeLabTest(request, model)
         } else {
             val index =
-                viewModel.labTestLists.indexOfFirst { it.labtest_name == model.labtest_name }
+                viewModel.labTestLists.indexOfFirst { it.labtestName == model.labtestName }
             if (index >= 0)
                 viewModel.labTestLists.removeAt(index)
             enableOrDisableSubmit()

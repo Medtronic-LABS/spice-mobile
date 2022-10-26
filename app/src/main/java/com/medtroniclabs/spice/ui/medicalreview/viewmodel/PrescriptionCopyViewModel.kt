@@ -57,9 +57,9 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
             try {
                 val response = medicalReviewRepo.getPrescriptionList(
                     PatientPrescriptionModel(
-                        patient_track_id = patient_track_id,
-                        tenant_id = tenant_id,
-                        is_deleted = isDiscontinuedMedicationList
+                        patientTrackId = patient_track_id,
+                        tenantId = tenant_id,
+                        isDeleted = isDiscontinuedMedicationList
                     )
                 )
                 if (response.isSuccessful) {
@@ -81,9 +81,9 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
             try {
                 val response = medicalReviewRepo.getPrescriptionList(
                     PatientPrescriptionModel(
-                        patient_track_id = patient_track_id,
-                        tenant_id = tenant_id,
-                        is_deleted = isDiscontinuedMedicationList
+                        patientTrackId = patient_track_id,
+                        tenantId = tenant_id,
+                        isDeleted = isDiscontinuedMedicationList
                     )
                 )
                 if (response.isSuccessful) {
@@ -105,9 +105,9 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
                     val response = medicalReviewRepo.removePrescription(
                         PatientPrescriptionModel(
                             _id = prescriptionId,
-                            patient_visit_id = patient_visit_id,
-                            tenant_id = tenant_id,
-                            discontinued_reason = discontinuedReason
+                            patientVisitId = patient_visit_id,
+                            tenantId = tenant_id,
+                            discontinuedReason = discontinuedReason
                         )
                     )
                     if (response.isSuccessful) {
@@ -135,7 +135,7 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     filePath.mkdirs()
-                    val signature = "${request.patient_visit_id}${DefinedParams.SIGN_SUFFIX}.jpeg"
+                    val signature = "${request.patientVisitId}${DefinedParams.SIGN_SUFFIX}.jpeg"
                     val file = File(filePath, signature)
                     if (file.exists()) file.delete()
                     try {

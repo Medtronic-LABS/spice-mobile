@@ -117,7 +117,7 @@ object DefinedParams {
 
     const val Latitude = "latitude"
     const val Longitude = "longitude"
-    const val PasswordDB = "%42#94$5K"
+    const val DBKEY = "%42#94$5K"
     const val Site = "site"
     const val Site_Id = "site_id"
     const val First_Name = "first_name"

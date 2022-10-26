@@ -30,7 +30,7 @@ class BulletPointsAdapter(
         val model = list[position]
         val pos = position + 1
         holder.binding.tvBullet.text = "$pos."
-        holder.binding.tvTitle.text = model.labtest_name
+        holder.binding.tvTitle.text = model.labtestName
     }
 
     override fun getItemCount(): Int {

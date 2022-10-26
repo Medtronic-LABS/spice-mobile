@@ -1,3 +1,8 @@
 package com.medtroniclabs.spice.data.model
 
-data class ScreeningRequestModel(val national_id: String?)
+import com.google.gson.annotations.SerializedName
+
+data class ScreeningRequestModel(
+    @SerializedName("national_id")
+    val nationalId: String?
+    )

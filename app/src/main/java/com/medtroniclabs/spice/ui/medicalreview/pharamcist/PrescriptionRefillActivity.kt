@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.medicalreview.pharamcist
 
-import android.graphics.Paint
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.style.UnderlineSpan
@@ -166,9 +165,9 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         binding.tvLastRefillDate.safeClickListener {
                             viewModel.getPrescriptionRefillHistory(
                                 PatientPrescriptionModel(
-                                    patient_track_id = viewModel.patient_track_id,
-                                    tenant_id = viewModel.tenant_id,
-                                    last_refill_visit_id = viewModel.last_refill_visit_id
+                                    patientTrackId = viewModel.patient_track_id,
+                                    tenantId = viewModel.tenant_id,
+                                    lastRefillVisitId = viewModel.last_refill_visit_id
                                 )
                             )
                         }

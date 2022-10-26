@@ -1,10 +1,16 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class SearchPatientModel(
     var skip: Int,
-    var limit: Int, val search_id: String,
-    val is_search_user_org_patient: Boolean = false,
-    val operating_unit: String?,
+    var limit: Int,
+    @SerializedName("search_id")
+    val searchId: String,
+    @SerializedName("is_search_user_org_patient")
+    val isSearchUserOrgPatient: Boolean = false,
+    @SerializedName("operating_unit")
+    val operatingUnit: String?,
     var filter: FilterModel? = null,
     var sort: HashMap<String, Any>? = null
 )

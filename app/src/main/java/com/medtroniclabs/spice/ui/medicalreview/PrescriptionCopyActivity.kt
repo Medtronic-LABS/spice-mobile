@@ -210,7 +210,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.patient_prescription?.let {
+                    resourceState.data?.patientPrescription?.let {
                         MedicationHistoryDialogFragment.newInstance(it)
                             .show(supportFragmentManager, MedicationHistoryDialogFragment.TAG)
                     }
@@ -991,9 +991,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private fun updatePrescriptions(signatureBitmap: Bitmap) {
         signatureBitmap.let { signature ->
             val request = PatientPrescriptionModel(
-                patient_track_id = prescriptionViewModel.patient_track_id,
-                patient_visit_id = prescriptionViewModel.patient_visit_id,
-                tenant_id = prescriptionViewModel.tenant_id,
+                patientTrackId = prescriptionViewModel.patient_track_id,
+                patientVisitId = prescriptionViewModel.patient_visit_id,
+                tenantId = prescriptionViewModel.tenant_id,
                 prescription = prescriptionViewModel.savePrescriptionList
             )
             prescriptionViewModel.createOrUpdatePrescription(

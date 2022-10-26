@@ -1,9 +1,15 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class AdvancedSearchModel(
-    var tenant_id: String,
-    var first_name: String,
-    var last_name: String,
-    var phone_number: String,
+    @SerializedName("tenant_id")
+    var tenantId: String,
+    @SerializedName("first_name")
+    var firstName: String,
+    @SerializedName("last_name")
+    var lastName: String,
+    @SerializedName("phone_number")
+    var phoneNumber: String,
     var sort: LinkedHashMap<String, Any>? = null
 )

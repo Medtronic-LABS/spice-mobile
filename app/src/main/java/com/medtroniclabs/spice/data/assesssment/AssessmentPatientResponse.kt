@@ -1,53 +1,78 @@
 package com.medtroniclabs.spice.data.assesssment
 
+import com.google.gson.annotations.SerializedName
+
 data class AssessmentPatientResponse(
-    val patient_details: PatientDetails?,
-    val glucose_log: GlucoseLogModel?,
-    val bp_log: BPLogModel?,
+    @SerializedName("patient_details")
+    val patientDetails: PatientDetails?,
+    @SerializedName("glucose_log")
+    val glucoseLog: GlucoseLogModel?,
+    @SerializedName("bp_log")
+    val bpLog: BPLogModel?,
     val phq4: PHQ4Model?,
-    val confirm_diagnosis: ArrayList<String>? = null,
+    @SerializedName("confirm_diagnosis")
+    val confirmDiagnosis: ArrayList<String>? = null,
     val symptoms: ArrayList<SymptomResponse>? = null,
-    val medical_compliances: ArrayList<MedicalComplianceResponse>? = null,
-    val risk_level: String?,
-    val risk_message: String?
+    @SerializedName("medical_compliances")
+    val medicalCompliances: ArrayList<MedicalComplianceResponse>? = null,
+    @SerializedName("risk_level")
+    val riskLevel: String?,
+    @SerializedName("risk_message")
+    val riskMessage: String?
 )
 
 data class GlucoseLogModel(
-    val glucose_value: Double?,
-    val glucose_type: String?,
-    val glucose_unit: String? = null
+    @SerializedName("glucose_value")
+    val glucoseValue: Double?,
+    @SerializedName("glucose_type")
+    val glucoseType: String?,
+    @SerializedName("glucose_unit")
+    val glucoseUnit: String? = null
 )
 
 data class BPLogModel(
-    val avg_systolic: Double,
-    val avg_diastolic: Double,
+    @SerializedName("avg_systolic")
+    val avgSystolic: Double,
+    @SerializedName("avg_diastolic")
+    val avgDiastolic: Double,
     val bmi: Double,
-    val cvd_risk_score: Double,
-    val cvd_risk_level: String
+    @SerializedName("cvd_risk_score")
+    val cvdRiskScore: Double,
+    @SerializedName("cvd_risk_level")
+    val cvdRiskLevel: String
 )
 
 data class PatientDetails(
-    val first_name: String,
-    val last_name: String,
+    @SerializedName("first_name")
+    val firstName: String,
+    @SerializedName("last_name")
+    val lastName: String,
     val age: Double,
     val gender: String,
-    val program_id: Double?,
-    val national_id: String,
-    val site_name: String
+    @SerializedName("program_id")
+    val programId: Double?,
+    @SerializedName("national_id")
+    val nationalId: String,
+    @SerializedName("site_name")
+    val siteName: String
 )
 
 data class PHQ4Model(
-    val phq4_score: Double,
-    val phq4_risk_level: String
+    @SerializedName("phq4_score")
+    val phq4Score: Double,
+    @SerializedName("phq4_risk_level")
+    val phq4RiskLevel: String
 )
 
 data class SymptomResponse(
-    val other_symptom: String? = null,
+    @SerializedName("other_symptom")
+    val otherSymptom: String? = null,
     val name: String,
     val type: String? = null
 )
 
 data class MedicalComplianceResponse(
     val name: String,
-    val other_compliance: String? = null
+    @SerializedName("other_compliance")
+    val otherCompliance: String? = null
 )

@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 data class BPLogListResponse(
@@ -7,8 +8,10 @@ data class BPLogListResponse(
     var limit: Int,
     var total: Int,
     var data: ArrayList<BPResponse>?,
-    var lastest_bplog: BPResponse?,
-    var bp_threshold: BPThreshold? = null
+    @SerializedName("lastest_bplog")
+    var lastestBplog: BPResponse?,
+    @SerializedName("bp_threshold")
+    var bpThreshold: BPThreshold? = null
 ): Serializable
 
 data class BPThreshold(

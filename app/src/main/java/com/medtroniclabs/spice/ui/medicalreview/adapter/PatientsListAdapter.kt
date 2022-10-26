@@ -39,8 +39,8 @@ class PatientsListAdapter(
     inner class PatientsListViewHolder(val binding: ListItemPatientsBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SearchResponse) = with(binding) {
-            item.first_name?.let { fName ->
-                val text = StringConverter.appendTexts(firstText = fName, item.last_name)
+            item.firstName?.let { fName ->
+                val text = StringConverter.appendTexts(firstText = fName, item.lastName)
                 tvCardPatientName.text = StringConverter.appendTexts(
                     firstText = text,
                     "${item.age?.toInt()}",
@@ -48,9 +48,9 @@ class PatientsListAdapter(
                     separator = "-"
                 )
             }
-            tvCardNationalID.text = item.national_id
-            tvCardPatientID.text = item.program_id ?: "-"
-            clPatientRoot.background = if (item.is_red_risk_patient) ContextCompat.getDrawable(
+            tvCardNationalID.text = item.nationalId
+            tvCardPatientID.text = item.programId ?: "-"
+            clPatientRoot.background = if (item.isRedRiskPatient) ContextCompat.getDrawable(
                 clPatientRoot.context,
                 R.drawable.bg_red_risk
             ) else null

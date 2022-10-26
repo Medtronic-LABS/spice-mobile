@@ -81,13 +81,13 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                                 resultMap[DefinedParams.NAME] = labtestName ?: ""
                                 resultMap[DefinedParams.Display_Order] = 1
                                 resultList.add(resultMap)
-                                editModel?.patient_labtest_results = resultList
+                                editModel?.patientLabtestResults = resultList
                                 labTestResultResponse.postSuccess(resultList)
                             }
                             else
                             {
                                 list.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
-                                editModel?.patient_labtest_results = list
+                                editModel?.patientLabtestResults = list
                                 labTestResultResponse.postSuccess(list)
                             }
                         }

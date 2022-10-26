@@ -166,10 +166,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     override fun onSelectedPatient(item: SearchResponse) {
         when (patientListViewModel.origin) {
             DefinedParams.Enrolment -> {
-                if (item.patient_status.equals(DefinedParams.ENROLLED, true)) {
-                    val programId = item.program_id ?: ""
+                if (item.patientStatus.equals(DefinedParams.ENROLLED, true)) {
+                    val programId = item.programId ?: ""
                     val errorMsg: String = if (programId.isNotEmpty())
-                        getString(R.string.patient_already_enrolled_with_program_id) + item.program_id
+                        getString(R.string.patient_already_enrolled_with_program_id) + item.programId
                     else
                         getString(R.string.patient_already_enrolled)
                     val builder = AlertDialog.Builder(this)
@@ -183,7 +183,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     val intent = Intent(this, TermsAndConditionActivity::class.java)
                     intent.putExtra(IntentConstants.IntentEnrollment, true)
                     intent.putExtra(DefinedParams.Patient_Id, item._id)
-                    intent.putExtra(DefinedParams.Screening_Id, item.screening_id)
+                    intent.putExtra(DefinedParams.Screening_Id, item.screeningId)
                     startActivity(intent)
                 }
             }
@@ -193,14 +193,14 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 startActivity(intent)
             }
             DefinedParams.MedicalReview, DefinedParams.Patients -> {
-                createPatientVisit(item.is_initial_review, item._id)
+                createPatientVisit(item.isInitialReview, item._id)
             }
             DefinedParams.Refill, DefinedParams.LifeStyle, UIConstants.investigation -> {
-                createPatientVisit(item.is_initial_review, item._id)
+                createPatientVisit(item.isInitialReview, item._id)
             }
             DefinedParams.PatientEdit -> {
                 val intent = Intent(this, PatientEditActivity::class.java)
-                intent.putExtra(DefinedParams.Patient_Id, item.patient_id)
+                intent.putExtra(DefinedParams.Patient_Id, item.patientId)
                 intent.putExtra(DefinedParams.patient_track_id, item._id)
                 startActivity(intent)
             }

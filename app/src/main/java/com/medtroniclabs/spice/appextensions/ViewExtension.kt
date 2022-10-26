@@ -66,6 +66,9 @@ fun TextView.disableCopyPaste() {
             return false
         }
 
+        /**
+         * this method is default override
+         */
         override fun onDestroyActionMode(p0: android.view.ActionMode?) {
         }
     }

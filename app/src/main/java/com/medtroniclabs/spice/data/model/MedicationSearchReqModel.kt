@@ -1,5 +1,8 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class MedicationSearchReqModel(
-    val medication_name: String
+    @SerializedName("medication_name")
+    val medicationName: String
 )

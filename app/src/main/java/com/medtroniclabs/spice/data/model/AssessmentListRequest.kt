@@ -1,9 +1,14 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class AssessmentListRequest(
-    val patient_track_id: String,
-    val tenant_id: String? = null,
-    val is_latest_required: Boolean,
+    @SerializedName("patient_track_id")
+    val patientTrackId: String,
+    @SerializedName("tenant_id")
+    val tenantId: String? = null,
+    @SerializedName("is_latest_required")
+    val isLatestRequired: Boolean,
     var limit: Int? = null,
     var sort: SortRequestObject? = null,
     var skip: Int = 0

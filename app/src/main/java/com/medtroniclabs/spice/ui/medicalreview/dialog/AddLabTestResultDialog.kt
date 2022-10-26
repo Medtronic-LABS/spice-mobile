@@ -14,7 +14,6 @@ import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
-import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LabTestModel
@@ -139,11 +138,11 @@ class AddLabTestResultDialog() : DialogFragment(),
     }
 
     private fun initializeViews() {
-        resultsAdapter = LabTestResultsAdapter(labTestModel.labtest_name)
-        labTestModel.patient_labtest_results?.let {
+        resultsAdapter = LabTestResultsAdapter(labTestModel.labtestName)
+        labTestModel.patientLabtestResults?.let {
             resultsAdapter.setData(it, viewModel.labTestUnitList)
         }
-        binding.titleCard.titleView.text = labTestModel.labtest_name ?: "-"
+        binding.titleCard.titleView.text = labTestModel.labtestName ?: "-"
         binding.tvTestedOnLbl.markMandatory()
     }
 

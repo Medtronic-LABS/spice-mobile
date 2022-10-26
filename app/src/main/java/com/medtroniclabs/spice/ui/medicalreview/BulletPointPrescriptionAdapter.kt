@@ -39,7 +39,7 @@ class BulletPointPrescriptionAdapter(
     private fun getDisplayStringFrom(model: Any, holder: BulletPointViewHolder): StringBuffer {
         val prescriptionDetail = StringBuffer()
         if (model is PatientPrescription) {
-            prescriptionDetail.append(model.medication_name)
+            prescriptionDetail.append(model.medicationName)
             prescriptionDetail.append(holder.context.getString(R.string.separator_hyphen_space))
             with(model) {
                 if (form != null && form.isNotEmpty()) {
@@ -55,9 +55,9 @@ class BulletPointPrescriptionAdapter(
                     prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
                     prescriptionDetail.append(frequency)
                 }
-                if (days_prescribed != null && days_prescribed.toString().isNotEmpty()) {
+                if (daysPrescribed != null && daysPrescribed.toString().isNotEmpty()) {
                     prescriptionDetail.append(holder.context.getString(R.string.forward_slash))
-                    val days = "$days_prescribed days"
+                    val days = "$daysPrescribed days"
                     prescriptionDetail.append(days)
                 }
                 if (instruction != null && instruction.isNotEmpty()) {
@@ -66,31 +66,31 @@ class BulletPointPrescriptionAdapter(
                 }
             }
         } else if (model is SummaryPrescription) {
-            prescriptionDetail.append(model.medication_name)
+            prescriptionDetail.append(model.medicationName)
             prescriptionDetail.append(holder.context.getString(R.string.separator_hyphen_space))
             with(model) {
-                if (dosage_form_name.isNotEmpty()) {
-                    prescriptionDetail.append(dosage_form_name)
+                if (dosageFormName.isNotEmpty()) {
+                    prescriptionDetail.append(dosageFormName)
                 }
-                if (dosage_unit_value.isNotEmpty() && dosage_unit_name.isNotEmpty()) {
+                if (dosageUnitValue.isNotEmpty() && dosageUnitName.isNotEmpty()) {
 
                     prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
-                    val dosagePrescribed = "$dosage_unit_value $dosage_unit_name"
+                    val dosagePrescribed = "$dosageUnitValue $dosageUnitName"
                     prescriptionDetail.append(dosagePrescribed)
                 }
-                if (dosage_frequency_name.isNotEmpty()) {
+                if (dosageFrequencyName.isNotEmpty()) {
 
                     prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
-                    prescriptionDetail.append(dosage_frequency_name)
+                    prescriptionDetail.append(dosageFrequencyName)
                 }
-                if (prescribed_days.toString().isNotEmpty()) {
-                    val days = "$prescribed_days days"
+                if (prescribedDays.toString().isNotEmpty()) {
+                    val days = "$prescribedDays days"
                     prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
                     prescriptionDetail.append(days)
                 }
-                if (instruction_note.isNotEmpty()) {
+                if (instructionNote.isNotEmpty()) {
                     prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
-                    prescriptionDetail.append(instruction_note)
+                    prescriptionDetail.append(instructionNote)
                 }
             }
         }

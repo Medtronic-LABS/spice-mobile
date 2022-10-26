@@ -120,29 +120,29 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
         updateDate: Boolean
     ) {
         data?.let { prescription ->
-            if (prescription.patient_prescription.isNotEmpty()) {
+            if (prescription.patientPrescription.isNotEmpty()) {
                 binding.tvEmptyInformation.visibility = View.GONE
                 binding.cardPrescriptionHistory.visibility = View.VISIBLE
                 binding.rvPrescription.adapter =
-                    BulletPointPrescriptionAdapter(prescription.patient_prescription)
+                    BulletPointPrescriptionAdapter(prescription.patientPrescription)
                 binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                    prescription.patient_prescription[0].prescribed_at,
+                    prescription.patientPrescription[0].prescribedAt,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
                 viewModel.SelectedPatientPrescription =
-                    prescription.patient_prescription[0].patient_visit_id
+                    prescription.patientPrescription[0].patientVisitId
                 binding.llPresActions.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.llPresActions.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {
-                    loadDatesMenu(prescription.prescription_history_dates)
+                    loadDatesMenu(prescription.prescriptionHistoryDates)
                 } else {
                     val view =
                         listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
                     if (view != null && view.adapter is DateListAdapter) {
                         viewModel.patientPrescriptionHistoryResponse.value?.data?.let {
                             view.adapter = DateListAdapter(
-                                it.prescription_history_dates,
+                                it.prescriptionHistoryDates,
                                 viewModel.SelectedPatientPrescription,
                                 this@PrescriptionFragment
                             )
@@ -193,7 +193,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
     private fun checkForPreviousItem(): Int {
         var selectedIndex = -1
         viewModel.patientPrescriptionHistoryResponse.value?.data?.apply {
-            prescription_history_dates.forEachIndexed { index, labTestDateModel ->
+            prescriptionHistoryDates.forEachIndexed { index, labTestDateModel ->
                 if (labTestDateModel._id == viewModel.SelectedPatientPrescription) {
                     selectedIndex = index - 1
                 }
@@ -205,9 +205,9 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
     private fun checkNextItem(): Int {
         var selectedIndex = -1
         viewModel.patientPrescriptionHistoryResponse.value?.data?.apply {
-            prescription_history_dates.forEachIndexed { index, labTestDateModel ->
+            prescriptionHistoryDates.forEachIndexed { index, labTestDateModel ->
                 if (labTestDateModel._id == viewModel.SelectedPatientPrescription) {
-                    if (index + 1 < prescription_history_dates.size) {
+                    if (index + 1 < prescriptionHistoryDates.size) {
                         selectedIndex = index + 1
                     }
                 }
@@ -278,7 +278,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = prescription_history_dates[selectedIndex]._id
+                            patient_visit_id = prescriptionHistoryDates[selectedIndex]._id
                         )
                         viewModel.getPatientPrescriptionHistoryById(request)
                     }
@@ -297,7 +297,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = prescription_history_dates[selectedIndex]._id
+                            patient_visit_id = prescriptionHistoryDates[selectedIndex]._id
                         )
                         viewModel.getPatientPrescriptionHistoryById(request)
                     }

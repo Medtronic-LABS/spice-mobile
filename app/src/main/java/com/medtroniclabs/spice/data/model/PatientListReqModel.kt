@@ -1,13 +1,20 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class PatientListReqModel(
     var skip: Int,
     var limit: Int,
-    var tenant_id: String? = null,
-    var first_name: String? = null,
-    var last_name: String? = null,
-    var phone_number: String? = null,
+    @SerializedName("tenant_id")
+    var tenantId: String? = null,
+    @SerializedName("first_name")
+    var firstName: String? = null,
+    @SerializedName("last_name")
+    var lastName: String? = null,
+    @SerializedName("phone_number")
+    var phoneNumber: String? = null,
     var sort: HashMap<String, Any>? = null,
-    var operating_unit: String? = null,
+    @SerializedName("operating_unit")
+    var operatingUnit: String? = null,
     var filter: FilterModel? = null,
 )

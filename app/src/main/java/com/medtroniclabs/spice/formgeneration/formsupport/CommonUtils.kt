@@ -276,14 +276,14 @@ object CommonUtils {
         }
 
         val resultModel = list.filter {
-            it.is_smoker == smoker && it.gender.equals(gender, true) && isAgeInLimit(
+            it.isSmoker == smoker && it.gender.equals(gender, true) && isAgeInLimit(
                 age,
                 it.age
             )
         }
 
         if (resultModel.isNotEmpty()) {
-            return getRiskBasedOnParams(resultModel[0].risk_factors, bmiValue, systolicAverage)
+            return getRiskBasedOnParams(resultModel[0].riskFactors, bmiValue, systolicAverage)
         }
         return null
     }
@@ -302,10 +302,10 @@ object CommonUtils {
                 )
             ) {
                 val resultMap = HashMap<String, Any>()
-                resultMap[DefinedParams.CVD_Risk_Score] = riskFactorModel.risk_score
+                resultMap[DefinedParams.CVD_Risk_Score] = riskFactorModel.riskScore
                 resultMap[DefinedParams.CVD_Risk_Score_Display] =
-                    "${riskFactorModel.risk_score}% - ${riskFactorModel.risk_level}"
-                resultMap[DefinedParams.CVD_Risk_Level] = riskFactorModel.risk_level
+                    "${riskFactorModel.riskScore}% - ${riskFactorModel.riskLevel}"
+                resultMap[DefinedParams.CVD_Risk_Level] = riskFactorModel.riskLevel
                 return resultMap
             }
         }

@@ -39,11 +39,11 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
-                            tenant_id = model.tenant_id,
-                            first_name = model.first_name,
-                            last_name = model.last_name,
-                            phone_number = model.phone_number,
-                            operating_unit = operating_unit,
+                            tenantId = model.tenantId,
+                            firstName = model.firstName,
+                            lastName = model.lastName,
+                            phoneNumber = model.phoneNumber,
+                            operatingUnit = operating_unit,
                             filter = filters,
                             sort = sort
                         )
@@ -53,10 +53,10 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
-                            tenant_id = model.tenant_id,
-                            first_name = model.first_name,
-                            last_name = model.last_name,
-                            phone_number = model.phone_number,
+                            tenantId = model.tenantId,
+                            firstName = model.firstName,
+                            lastName = model.lastName,
+                            phoneNumber = model.phoneNumber,
                             filter = filters,
                             sort = sort
                         )
@@ -68,7 +68,7 @@ class PatientSearchDataSource(
                         LIST_LIMIT,
                         searchPatientId,
                         isSiteBasedSearch,
-                        operating_unit = operating_unit,
+                        operatingUnit = operating_unit,
                         filter = filters,
                         sort = sort
                     )

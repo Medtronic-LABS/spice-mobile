@@ -36,13 +36,13 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
 
             //Referred Date
             binding.tvReferredDate.text = DateUtils.convertDateTimeToDate(
-                model.referred_date,
+                model.referredDate,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
 
             //Ordered By
-            val referredBy = model.referred_by as Map<*, *>
+            val referredBy = model.referredBy as Map<*, *>
             var firstName = ""
             var lastName = ""
             if (referredBy[DefinedParams.FirstName] is String) {
@@ -55,35 +55,35 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
 
             //Clinical Notes
             binding.tvClinicalNotes.text =
-                if (model.clinician_note.isNullOrBlank())
+                if (model.clinicianNote.isNullOrBlank())
                     context.getString(R.string.separator_hyphen)
                 else
-                    model.clinician_note
+                    model.clinicianNote
 
             //Lifestyle Assessment
-            binding.etLifestyleAssessment.setText(model.lifestyle_assessment ?: "")
+            binding.etLifestyleAssessment.setText(model.lifestyleAssessment ?: "")
 
             binding.etLifestyleAssessment.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable != null) {
-                        it.lifestyle_assessment = editable.toString().trim()
+                        it.lifestyleAssessment = editable.toString().trim()
                     }
                 }
                 listener.checkValidation()
             }
 
             //Other Notes
-            binding.etOtherNotes.setText(model.other_note ?: "")
+            binding.etOtherNotes.setText(model.otherNote ?: "")
 
             binding.etOtherNotes.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable != null) {
-                        it.other_note = editable.toString().trim()
+                        it.otherNote = editable.toString().trim()
                     }
                 }
             }
 
-            if (model.is_expanded) {
+            if (model.isExpanded) {
                 binding.clBody.visibility = View.VISIBLE
                 binding.ivArrow.rotation = 180f
             } else {
@@ -97,7 +97,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
                 R.id.clRoot -> {
                     list.forEachIndexed { index, element ->
                         if (index == layoutPosition)
-                            element.is_expanded = !element.is_expanded
+                            element.isExpanded = !element.isExpanded
                     }
                     notifyItemChanged(layoutPosition)
                 }

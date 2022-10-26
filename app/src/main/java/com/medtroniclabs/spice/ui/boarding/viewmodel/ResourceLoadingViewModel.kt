@@ -53,12 +53,12 @@ class ResourceLoadingViewModel @Inject constructor(
                             val responseBody = response.body()
                             onBoardingRepo.deleteConsentEntity()
                             onBoardingRepo.deleteFormEntity()
-                            responseBody?.dosage_frequency?.let { frequency ->
+                            responseBody?.dosageFrequency?.let { frequency ->
                                 onBoardingRepo.deleteFrequency()
                                 onBoardingRepo.saveFrequency(frequency)
                             }
                             responseBody?.screening?.let { screening ->
-                                screening.consent_form.let { consentHTMLRawString ->
+                                screening.consentForm.let { consentHTMLRawString ->
                                     val consentEntity = ConsentEntity(
                                         formType = DefinedParams.Screening,
                                         consentHtmlRaw = consentHTMLRawString,
@@ -66,7 +66,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                     )
                                     onBoardingRepo.saveConsentEntity(consentEntity)
                                 }
-                                screening.input_form.let { screeningForm ->
+                                screening.inputForm.let { screeningForm ->
                                     onBoardingRepo.saveFormEntity(
                                         FormEntity(
                                             formType = DefinedParams.Screening,
@@ -80,14 +80,14 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.saveConsentEntity(
                                     ConsentEntity(
                                         formType = DefinedParams.Enrolment,
-                                        consentHtmlRaw = enrollment.consent_form,
+                                        consentHtmlRaw = enrollment.consentForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
                                         formType = DefinedParams.Enrolment,
-                                        formString = enrollment.input_form,
+                                        formString = enrollment.inputForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
@@ -96,21 +96,21 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.saveConsentEntity(
                                     ConsentEntity(
                                         formType = DefinedParams.Assessment,
-                                        consentHtmlRaw = assessment.consent_form,
+                                        consentHtmlRaw = assessment.consentForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
                                         formType = DefinedParams.Assessment,
-                                        formString = assessment.input_form,
+                                        formString = assessment.inputForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
                             }
                             onBoardingRepo.deleteRiskFactor()
-                            responseBody?.cvd_risk_algorithm?.let { cvdRiskAlgorithm ->
-                                cvdRiskAlgorithm.non_lab?.let {
+                            responseBody?.cvdRiskAlgorithm?.let { cvdRiskAlgorithm ->
+                                cvdRiskAlgorithm.nonLab?.let {
                                     val baseType: Type =
                                         object :
                                             TypeToken<ArrayList<RiskClassificationModel>>() {}.type
@@ -128,7 +128,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             }
                             onBoardingRepo.deleteSiteCache()
                             val accountSiteList = ArrayList<SiteEntity>()
-                            responseBody?.operating_sites?.forEach { accountSiteResponse ->
+                            responseBody?.operatingSites?.forEach { accountSiteResponse ->
                                 accountSiteResponse.name?.let {
                                     accountSiteList.add(
                                         SiteEntity(
@@ -154,7 +154,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                             roleName = siteResponse.role_display_name,
                                             userId = SecuredPreference.getUserId(),
                                             tenantId = siteResponse.tenant_id,
-                                            isDefault = siteResponse._id == responseBody.default_site._id
+                                            isDefault = siteResponse._id == responseBody.defaultSite._id
                                         )
                                     )
                                 }
@@ -170,7 +170,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                             MenuEntity(
                                                 id = 0,
                                                 name = menuTitle,
-                                                role = menuObject.role_name,
+                                                role = menuObject.roleName,
                                                 userId = SecuredPreference.getUserId(),
                                                 menuId = key
                                             )
@@ -187,7 +187,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.deleteCountyList()
                                 onBoardingRepo.saveCountyList(it)
                             }
-                            responseBody?.sub_counties?.let {
+                            responseBody?.subCounties?.let {
                                 onBoardingRepo.deleteSubCountyList()
                                 onBoardingRepo.saveSubCountyList(it)
                             }
@@ -195,11 +195,11 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.deleteSymptoms()
                                 onBoardingRepo.saveSymptoms(it)
                             }
-                            responseBody?.medical_compliances?.let {
+                            responseBody?.medicalCompliances?.let {
                                 onBoardingRepo.deleteMedicalCompliance()
                                 onBoardingRepo.saveMedicalCompliance(it)
                             }
-                            responseBody?.mental_health?.let {
+                            responseBody?.mentalHealth?.let {
                                 val mentalHealthList = ArrayList<MentalHealthEntity>()
                                 it.forEach { listItem ->
                                     mentalHealthList.add(
@@ -235,7 +235,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.units?.let {
                                 onBoardingRepo.saveUnitList(it)
                             }
-                            SecuredPreference.saveClinicalWorkflow(responseBody?.clinical_workflow)
+                            SecuredPreference.saveClinicalWorkflow(responseBody?.clinicalWorkflow)
                             responseBody?.countries?.let { countriesList ->
                                 if (countriesList.size > 0) {
                                     var measurementType = DefinedParams.Unit_Measurement_Metric_Type
@@ -251,13 +251,13 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.account?.let { account ->
                                 SecuredPreference.putString(SecuredPreference.EnvironmentKey.ACCOUNT.name,account)
                             }
-                            responseBody?.operating_unit?.let { operating_unit ->
+                            responseBody?.operatingUnit?.let { operating_unit ->
                                 SecuredPreference.putString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name,operating_unit)
                             }
-                            responseBody?.nutrition_lifestyle?.let { nutritionList ->
+                            responseBody?.nutritionLifestyle?.let { nutritionList ->
                                 onBoardingRepo.saveNutritionLifeStyle(nutritionList)
                             }
-                            responseBody?.customized_workflows?.let { customized_workflows ->
+                            responseBody?.customizedWorkflows?.let { customized_workflows ->
                                val moduleString = Gson().toJson(customized_workflows)
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
@@ -301,7 +301,7 @@ class ResourceLoadingViewModel @Inject constructor(
             try {
                 val response = onBoardingRepo.getLabRiskFactor()
                 if (response.isSuccessful) {
-                    val body = response.body()?.non_lab
+                    val body = response.body()?.nonLab
                     if (body != null) {
                         val baseType: Type =
                             object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type

@@ -33,14 +33,14 @@ class LifeStyleManagementAdapter(
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
             binding.tvRefferedFor.text =
-                item.referred_for
+                item.referredFor
                     ?: item.lifestyle?.mapNotNull { if (it is Map<*, *>) it[DefinedParams.NAME] as String else null }
                         ?.joinToString(separator = ", ") ?: "-"
             binding.tvRefDate.text = "-"
             binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
-            binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessed_date))
+            binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessedDate))
 
-            item.referred_date?.let {
+            item.referredDate?.let {
                 binding.tvRefDate.text = DateUtils.convertDateTimeToDate(
                     it,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -48,7 +48,7 @@ class LifeStyleManagementAdapter(
                 )
             }
 
-            item.assessed_date?.let {
+            item.assessedDate?.let {
                 binding.tvAssessedDate.text = DateUtils.convertDateTimeToDate(
                     it,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -58,22 +58,22 @@ class LifeStyleManagementAdapter(
             binding.tvRefBy.text = "-"
 
             var text = ""
-            if (item.referred_by != null && item.referred_by is Map<*, *>) {
-                (item.referred_by as Map<*, *>).let { map ->
+            if (item.referredBy != null && item.referredBy is Map<*, *>) {
+                (item.referredBy as Map<*, *>).let { map ->
                     if (map.containsKey(DefinedParams.First_Name))
                         text = map[DefinedParams.First_Name] as String
                     if (map.containsKey(DefinedParams.Last_Name))
                         text = "$text ${map[DefinedParams.Last_Name] as String}"
                 }
             } else {
-                text = item.referred_by_display ?: ""
+                text = item.referredByDisplay ?: ""
             }
             binding.tvRefBy.text = text
 
-            binding.tvRefBy.setTextColor(getTextColor(context, item.referred_by))
+            binding.tvRefBy.setTextColor(getTextColor(context, item.referredBy))
 
             binding.tvAssessedBy.text = context.getString(R.string.not_available)
-            item.assessed_by?.let { map ->
+            item.assessedBy?.let { map ->
                 var text = ""
                 if (map.containsKey(DefinedParams.First_Name))
                     text = map[DefinedParams.First_Name] as String
@@ -82,19 +82,19 @@ class LifeStyleManagementAdapter(
 
                 binding.tvAssessedBy.text = text
             }
-            binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessed_by))
+            binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessedBy))
 
             binding.ivDropDown.visibility = if (item._id != null) View.VISIBLE else View.INVISIBLE
             binding.ivRemove.visibility =
                 if (item._id == null) View.VISIBLE else View.GONE
 
             binding.ivDelete.visibility =
-                if (item._id != null && item.assessed_date == null) View.VISIBLE else View.GONE
+                if (item._id != null && item.assessedDate == null) View.VISIBLE else View.GONE
 
             binding.clinicianNotesLayout.root.visibility = View.VISIBLE
             binding.clinicianNotesLayout.tvKey.text = context.getString(R.string.clinician_notes)
             binding.clinicianNotesLayout.tvValue.text =
-                if (item.clinician_note.isNullOrBlank()) "-" else item.clinician_note
+                if (item.clinicianNote.isNullOrBlank()) "-" else item.clinicianNote
 
             binding.ivDropDown.rotation = 0f
 
@@ -108,7 +108,7 @@ class LifeStyleManagementAdapter(
                 binding.resultsLayout.visibility = View.VISIBLE
                 rotateArrow180f(binding.ivDropDown)
                 selectedItem = ""
-                if (item.assessed_date != null) {
+                if (item.assessedDate != null) {
                     updateResultLayout(context, binding, View.VISIBLE, item)
                 } else {
                     updateResultLayout(context, binding, View.GONE, item)
@@ -192,11 +192,11 @@ class LifeStyleManagementAdapter(
             binding.assessmentNotesLayout.tvKey.text =
                 context.getString(R.string.lifestyle_assessment_label)
             binding.assessmentNotesLayout.tvValue.text =
-                if (item.lifestyle_assessment.isNullOrBlank()) "-" else item.lifestyle_assessment
+                if (item.lifestyleAssessment.isNullOrBlank()) "-" else item.lifestyleAssessment
 
             binding.otherNotesLayout.tvKey.text = context.getString(R.string.other_notes)
             binding.otherNotesLayout.tvValue.text =
-                if (item.other_note.isNullOrBlank()) "-" else item.other_note
+                if (item.otherNote.isNullOrBlank()) "-" else item.otherNote
         }
     }
 

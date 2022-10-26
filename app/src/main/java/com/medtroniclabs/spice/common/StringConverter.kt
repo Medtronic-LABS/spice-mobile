@@ -7,7 +7,6 @@ import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
-import java.text.DecimalFormat
 import java.util.*
 
 

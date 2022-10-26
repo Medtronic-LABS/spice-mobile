@@ -91,13 +91,13 @@ class PatientListViewModel @Inject constructor(
 
     private fun getFilters(): FilterModel? {
         val model = if (isFromEnrollment)
-            FilterModel(patient_status = FilterEnum.NOT_ENROLLED.toString())
+            FilterModel(patientStatus = FilterEnum.NOT_ENROLLED.toString())
         else
             Filters.getFilters()?.apply {
-                screening_referral = isPatientListRequired()
+                screeningReferral = isPatientListRequired()
             }
         if(origin == DefinedParams.PatientEdit)
-            model?.patient_status = FilterEnum.ENROLLED.title
+            model?.patientStatus = FilterEnum.ENROLLED.title
 
         return model
     }

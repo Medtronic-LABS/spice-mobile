@@ -187,35 +187,35 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun loadData(response: SummaryResponse) {
-        response.patient_details?.let { patient ->
-            if (patient.is_confirm_diagnosis) {
+        response.patientDetails?.let { patient ->
+            if (patient.isConfirmDiagnosis) {
                 binding.summaryDetails.tvDiagnosisDescription.text =
-                    getListAsText(patient.confirm_diagnosis)
+                    getListAsText(patient.confirmDiagnosis)
                 binding.summaryDetails.btnConfirmDiagnosis.visibility = View.INVISIBLE
             } else {
                 binding.summaryDetails.btnConfirmDiagnosis.visibility = View.VISIBLE
                 binding.summaryDetails.tvDiagnosisDescription.text =
-                    getListAsText(patient.provisional_diagnosis)
+                    getListAsText(patient.provisionalDiagnosis)
             }
         }
-        response.reviewer_details?.let {
-            binding.tvClinicianNameDescription.text = "${it.first_name} ${it.last_name}"
+        response.reviewerDetails?.let {
+            binding.tvClinicianNameDescription.text = "${it.firstName} ${it.lastName}"
         }
-        if (response.medical_reviews.size > 0) {
-            val model = response.medical_reviews[response.medical_reviews.size - 1]
+        if (response.medicalReviews.size > 0) {
+            val model = response.medicalReviews[response.medicalReviews.size - 1]
             renderMedicalReviewDetails(model)
         }
         renderFirstContinuousDetails()
         renderPrescriptionsDetails(response.prescriptions)
         renderLabTestDetails(response.investigations)
 
-        if (response.medical_review_frequency.isNullOrBlank()) {
+        if (response.medicalReviewFrequency.isNullOrBlank()) {
             binding.summaryDetails.btnTreatmentPlan.visibility = View.VISIBLE
             binding.summaryDetails.tvNextMedicalReviewDesc.text =
                 getString(R.string.separator_hyphen)
         } else {
             binding.summaryDetails.btnTreatmentPlan.visibility = View.INVISIBLE
-            binding.summaryDetails.tvNextMedicalReviewDesc.text = response.medical_review_frequency
+            binding.summaryDetails.tvNextMedicalReviewDesc.text = response.medicalReviewFrequency
         }
     }
 

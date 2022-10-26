@@ -135,10 +135,10 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     binding.ivRefresh.visibility = View.GONE
                     resourceState.data?.let {
                         val request = SummaryResponse(
-                            medical_reviews = it.patientMedicalReview,
-                            medical_review_dates = it.patient_review_dates,
-                            patient_details = null,
-                            reviewer_details = null,
+                            medicalReviews = it.patientMedicalReview,
+                            medicalReviewDates = it.patientReviewDates,
+                            patientDetails = null,
+                            reviewerDetails = null,
                             prescriptions = ArrayList(),
                             investigations = ArrayList()
                         )
@@ -156,13 +156,13 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     private fun loadReviewData(data: SummaryResponse?, updateDate: Boolean) {
         data?.apply {
-            if (medical_reviews.isNullOrEmpty() && prescriptions.isNullOrEmpty() && investigations.isNullOrEmpty()) {
+            if (medicalReviews.isNullOrEmpty() && prescriptions.isNullOrEmpty() && investigations.isNullOrEmpty()) {
                 binding.tvEmptyInformation.visibility = View.VISIBLE
                 binding.cardMedicalReviewHistory.visibility = View.GONE
             } else {
                 binding.tvEmptyInformation.visibility = View.GONE
                 if (updateDate) {
-                    medical_review_dates?.let { reviewDates ->
+                    medicalReviewDates?.let { reviewDates ->
                         if (reviewDates.isNotEmpty()) {
                             viewModel.SelectedPatientMedicalReviewId =
                                 reviewDates[reviewDates.size - 1]._id
@@ -174,7 +174,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                         listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
                     if (view != null && view.adapter is DateListAdapter) {
                         getMedicalReviewHistoryModifiedResponse()?.let {
-                            it.medical_review_dates?.let { reviewDates ->
+                            it.medicalReviewDates?.let { reviewDates ->
                                 view.adapter = DateListAdapter(
                                     reviewDates,
                                     viewModel.SelectedPatientMedicalReviewId,
@@ -184,21 +184,21 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                         }
                     }
                 }
-                binding.tvComplaints.text = getComplaints(medical_reviews)
-                binding.tvExaminations.text = getExaminations(medical_reviews)
-                binding.tvNotes.text = getClinicalNotes(medical_reviews)
+                binding.tvComplaints.text = getComplaints(medicalReviews)
+                binding.tvExaminations.text = getExaminations(medicalReviews)
+                binding.tvNotes.text = getClinicalNotes(medicalReviews)
                 binding.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.ivNext.isEnabled = checkNextItem() != -1
-                if (!reviewed_at.isNullOrBlank()) {
+                if (!reviewedAt.isNullOrBlank()) {
                     binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                        reviewed_at,
+                        reviewedAt,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMMyyyy
                     )
                 } else {
-                    if (!medical_reviews.isNullOrEmpty() && !medical_reviews[0].reviewed_at.isNullOrBlank()) {
+                    if (!medicalReviews.isNullOrEmpty() && !medicalReviews[0].reviewedAt.isNullOrBlank()) {
                         binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                            medical_reviews[0].reviewed_at,
+                            medicalReviews[0].reviewedAt,
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                             DateUtils.DATE_FORMAT_ddMMMyyyy
                         )
@@ -235,12 +235,12 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         val resultStringBuilder = StringBuilder()
         if (patientMedicalReview.isNotEmpty()) {
             patientMedicalReview.forEachIndexed { count, list ->
-                list.clinical_note?.let { clinical_note ->
+                list.clinicalNote?.let { clinical_note ->
                     if (clinical_note.isNotEmpty()) {
                         resultStringBuilder.append(clinical_note)
                     }
                     if (count != patientMedicalReview.size - 1) {
-                        patientMedicalReview.get(count + 1).clinical_note?.let {
+                        patientMedicalReview.get(count + 1).clinicalNote?.let {
                             if (it.isNotEmpty()) {
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
@@ -274,7 +274,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         val resultStringBuilder = StringBuilder()
         if (patientMedicalReview.isNotEmpty()) {
             patientMedicalReview.forEachIndexed { count, list ->
-                list.physical_exams?.let { physical_exams ->
+                list.physicalExams?.let { physical_exams ->
                     var localExams = physical_exams
                     if (localExams.isNotEmpty()) {
                         localExams.forEachIndexed { index, generalModel ->
@@ -284,11 +284,11 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                             }
                         }
                     }
-                    list.physical_exam_comments?.let { comments ->
+                    list.physicalExamComments?.let { comments ->
                         resultStringBuilder.append(" [${comments}]")
                     }
                     if (count != patientMedicalReview.size - 1) {
-                        patientMedicalReview.get(count + 1).physical_exams?.let {
+                        patientMedicalReview.get(count + 1).physicalExams?.let {
                             if (it.isNotEmpty()) {
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
@@ -315,7 +315,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                         }
                     }
 
-                    list.complaint_comments?.let { comments ->
+                    list.complaintComments?.let { comments ->
                         resultStringBuilder.append(" [${comments}]")
                     }
                     if (count != patientMedicalReview.size - 1) {
@@ -454,7 +454,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
     private fun getPreviousItemToCurrent() {
         val selectedIndex = checkForPreviousItem()
         getMedicalReviewHistoryModifiedResponse()?.apply {
-            medical_review_dates?.let { reviewDates ->
+            medicalReviewDates?.let { reviewDates ->
                 if (selectedIndex != -1) {
                     SecuredPreference.getSelectedSiteEntity()?.let { site ->
                         patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
@@ -479,7 +479,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
     private fun checkForPreviousItem(): Int {
         var selectedIndex = -1
         getMedicalReviewHistoryModifiedResponse()?.apply {
-            medical_review_dates?.let { reviewDates ->
+            medicalReviewDates?.let { reviewDates ->
                 reviewDates.forEachIndexed { index, dateModel ->
                     if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
                         selectedIndex = index - 1
@@ -493,7 +493,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
     private fun checkNextItem(): Int {
         var selectedIndex = -1
         getMedicalReviewHistoryModifiedResponse()?.apply {
-            medical_review_dates?.let { reviewDates ->
+            medicalReviewDates?.let { reviewDates ->
                 reviewDates.forEachIndexed { index, dateModel ->
                     if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
                         if (index + 1 < reviewDates.size) {
@@ -511,7 +511,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         getMedicalReviewHistoryModifiedResponse()?.apply {
             if (selectedIndex != -1) {
                 SecuredPreference.getSelectedSiteEntity()?.let { site ->
-                    medical_review_dates?.let { reviewDates ->
+                    medicalReviewDates?.let { reviewDates ->
                         patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->
                             viewModel.SelectedPatientMedicalReviewId =
                                 reviewDates[selectedIndex]._id
@@ -546,10 +546,10 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         if (viewModel.isMedicalReviewSummary) {
             viewModel.reviewHistoryList.value?.data?.let {
                 val request = SummaryResponse(
-                    medical_reviews = it.patientMedicalReview,
-                    medical_review_dates = it.patient_review_dates,
-                    patient_details = null,
-                    reviewer_details = null,
+                    medicalReviews = it.patientMedicalReview,
+                    medicalReviewDates = it.patientReviewDates,
+                    patientDetails = null,
+                    reviewerDetails = null,
                     prescriptions = ArrayList(),
                     investigations = ArrayList()
                 )

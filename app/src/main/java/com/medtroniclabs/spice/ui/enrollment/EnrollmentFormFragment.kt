@@ -258,7 +258,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     override fun fieldAction(id: String, value: Any) {
         if (id.equals(DefinedParams.National_Id, ignoreCase = true)) {
-            val model = ScreeningRequestModel(national_id = (value as String))
+            val model = ScreeningRequestModel(nationalId = (value as String))
             viewModel.getScreeningDetails(requireContext(), model)
         }
     }

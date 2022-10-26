@@ -169,10 +169,10 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
     private fun getLifestyleList() {
         val request = PatientLifestyleModel(
-            patient_track_id = viewModel.patient_track_id,
-            tenant_id = viewModel.tenant_id,
-            is_nutritionist = true,
-            is_nutrition_history_required = false
+            patientTrackId = viewModel.patient_track_id,
+            tenantId = viewModel.tenant_id,
+            isNutritionist = true,
+            isNutritionHistoryRequired = false
         )
         viewModel.getPatientLifestyleList(request)
     }
@@ -198,12 +198,12 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     private fun updateLifestyles() {
         val lifeStyleList = ArrayList<Lifestyle>()
         viewModel.patientLifestyleList.value?.data?.forEach {
-            if (!it.lifestyle_assessment.isNullOrBlank()) {
+            if (!it.lifestyleAssessment.isNullOrBlank()) {
                 lifeStyleList.add(
                     Lifestyle(
                         _id = it._id,
-                        lifestyle_assessment = it.lifestyle_assessment,
-                        other_note = it.other_note
+                        lifestyleAssessment = it.lifestyleAssessment,
+                        otherNote = it.otherNote
                     )
                 )
             }
@@ -211,8 +211,8 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
         if (lifeStyleList.isNotEmpty()) {
             val request = PatientLifestyleModel(
-                patient_track_id = viewModel.patient_track_id,
-                patient_visit_id = viewModel.patient_visit_id,
+                patientTrackId = viewModel.patient_track_id,
+                patientVisitId = viewModel.patient_visit_id,
                 lifestyle = lifeStyleList
             )
             viewModel.updatePatientLifestyle(request)
@@ -223,10 +223,10 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
     private fun getHistoryLifestyleList() {
         val request = PatientLifestyleModel(
-            patient_track_id = viewModel.patient_track_id,
-            tenant_id = viewModel.tenant_id,
-            is_nutritionist = true,
-            is_nutrition_history_required = true
+            patientTrackId = viewModel.patient_track_id,
+            tenantId = viewModel.tenant_id,
+            isNutritionist = true,
+            isNutritionHistoryRequired = true
         )
         viewModel.getHistoryLifestyleList(request)
     }
@@ -249,7 +249,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     override fun checkValidation() {
         var isValid = false
         viewModel.patientLifestyleList.value?.data?.forEach {
-            if (!it.lifestyle_assessment.isNullOrBlank()) {
+            if (!it.lifestyleAssessment.isNullOrBlank()) {
                 isValid = true
                 return@forEach
             }

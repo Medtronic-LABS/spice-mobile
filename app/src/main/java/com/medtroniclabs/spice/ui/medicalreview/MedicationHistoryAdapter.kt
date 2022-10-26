@@ -26,7 +26,7 @@ class MedicationHistoryAdapter(
         fun bind(position: Int, item: PatientPrescription) {
             binding.apply {
                 with(item) {
-                    prescribed_at.let { prescribed_at ->
+                    prescribedAt.let { prescribed_at ->
                         tvPrescribedDate.text = DateUtils.convertDateTimeToDate(
                             getTime(prescribed_at),
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmss,
@@ -37,7 +37,7 @@ class MedicationHistoryAdapter(
                     tvUnit.text = getDosageUnit(unit ?: "")
                     tvForm.text = form
                     tvFrequency.text = frequency
-                    tvPrescribedDays.text = days_prescribed.toString()
+                    tvPrescribedDays.text = daysPrescribed.toString()
                     tvInformation.text = instruction
                 }
             }

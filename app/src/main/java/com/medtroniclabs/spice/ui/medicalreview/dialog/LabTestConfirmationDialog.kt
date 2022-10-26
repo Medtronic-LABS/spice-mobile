@@ -101,7 +101,7 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
             binding.btnConfirm.id -> {
                 if (connectivityManager.isNetworkAvailable()) {
                     val request = HashMap<String, Any>()
-                    request[DefinedParams.Comment] = model.result_comments ?: ""
+                    request[DefinedParams.Comment] = model.resultComments ?: ""
                     SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                         request[DefinedParams.TenantId] = it
                     }

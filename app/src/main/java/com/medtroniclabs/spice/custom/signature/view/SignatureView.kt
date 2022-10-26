@@ -498,9 +498,7 @@ class SignatureView(context: Context, attrs: AttributeSet?) : View(context, attr
         fun onSigned()
         fun onClear()
     }
-    private fun getPoints(): List<TimedPoint?>? {
-        return mPoints
-    }
+
     companion object {
         private const val DOUBLE_CLICK_DELAY_MS = 200
     }

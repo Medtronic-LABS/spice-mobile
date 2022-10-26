@@ -1,9 +1,14 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class ScreeningDetail(
-    val patient_track_id: String,
-    val screening_id: String,
-    val is_assessment_data_required: Boolean
+    @SerializedName("patient_track_id")
+    val patientTrackId: String,
+    @SerializedName("screening_id")
+    val screeningId: String,
+    @SerializedName("is_assessment_data_required")
+    val isAssessmentDataRequired: Boolean
 )
 
 

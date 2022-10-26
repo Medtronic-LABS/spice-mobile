@@ -146,9 +146,9 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
             }
 
             responseModel.bp_log?.apply {
-                cvd_risk_score?.let { score ->
+                cvdRiskScore?.let { score ->
                     var cvdRisk = score.toString()
-                    cvd_risk_level.let { level ->
+                    cvdRiskLevel.let { level ->
                         cvdRisk = "$cvdRisk% - $level"
                     }
                     layout.addView(
@@ -169,8 +169,8 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         getString(R.string.average_bp_text),
                         getString(
                             R.string.average_mmhg_string,
-                            decimalFormat.format(avg_systolic),
-                            decimalFormat.format(avg_diastolic)
+                            decimalFormat.format(avgSystolic),
+                            decimalFormat.format(avgDiastolic)
                         )
                     )
                 )
@@ -178,16 +178,16 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
             responseModel.glucose_log?.apply {
                 var glucoseType = ""
-                glucose_type?.let { type ->
+                this.glucoseType?.let { type ->
                     glucoseType = type
                 }
-                glucose_value?.let {
+                glucoseValue?.let {
                     layout.addView(
                         inflateChildView(
                             getString(R.string.bg_with_type, glucoseType.uppercase()),
-                            "${CommonUtils.getDecimalFormat("###.##").format(glucose_value)} ${
+                            "${CommonUtils.getDecimalFormat("###.##").format(glucoseValue)} ${
                                 CommonUtils.getGlucoseUnit(
-                                    glucose_unit,
+                                    glucoseUnit,
                                     true
                                 )
                             }"

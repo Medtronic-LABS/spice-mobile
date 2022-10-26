@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.db.tables
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -9,5 +10,6 @@ data class ProgramEntity(
     val _id: String,
     val name: String,
     val site: String,
-    val tenant_id: String
+    @ColumnInfo(name="tenant_id")
+    val tenantId: String
 )

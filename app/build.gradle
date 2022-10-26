@@ -5,6 +5,7 @@ plugins {
     id 'dagger.hilt.android.plugin'
     id 'com.google.firebase.crashlytics'
     id 'kotlin-parcelize'
+    id "org.sonarqube" version "3.4.0.2513"
 }
 
 android {
@@ -72,6 +73,7 @@ android {
             applicationIdSuffix ".dev"
             ext {
                 server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
             }
@@ -82,6 +84,7 @@ android {
             applicationIdSuffix ".training"
             ext {
                 server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
             }
@@ -91,6 +94,7 @@ android {
             dimension "version"
             ext {
                 server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
             }
@@ -102,6 +106,7 @@ android {
         def flavor = variant.productFlavors[0]
         println "Setting up server URL ${flavor.ext.server[variant.buildType.name]} for variant [${variant.name}]"
         variant.buildConfigField "String", "SERVER_URL", "\"${flavor.ext.server[variant.buildType.name]}\""
+        variant.buildConfigField "String", "ADMIN_URL", "\"${flavor.ext.admin[variant.buildType.name]}\""
         variant.buildConfigField "String", "SALT", "\"${flavor.ext.salt[variant.buildType.name]}\""
         variant.buildConfigField "String", "PLAY_INTEGRITY", "\"${flavor.ext.playIntegrity[variant.buildType.name]}\""
         variant.outputs.each{

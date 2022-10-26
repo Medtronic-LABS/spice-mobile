@@ -14,7 +14,6 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.FilterEnum
 import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.databinding.FilterDialogBinding
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.PatientListViewModel
 
 class FilterDialog : DialogFragment(), View.OnClickListener,
@@ -64,17 +63,17 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
 
     private fun prefillFilters() {
         filters?.let { filter ->
-            if (filter.is_red_risk_patient == true)
+            if (filter.isRedRiskPatient == true)
                 binding.redRiskChip.isChecked = true
 
-            filter.medical_review_date?.lowercase()?.let { medical_review_date ->
+            filter.medicalReviewDate?.lowercase()?.let { medical_review_date ->
                 when (medical_review_date) {
                     FilterEnum.TODAY.title.lowercase() -> binding.todayChip.isChecked = true
                     FilterEnum.TOMORROW.title.lowercase() -> binding.tomorrowChip.isChecked = true
                 }
             }
 
-            filter.patient_status?.lowercase()?.let { patient_status ->
+            filter.patientStatus?.lowercase()?.let { patient_status ->
                 when (patient_status) {
                     FilterEnum.ENROLLED.toString().lowercase() -> binding.enrolledChip.isChecked =
                         true
@@ -84,13 +83,13 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
                 }
             }
 
-            when (filter.cvd_risk_level?.lowercase()) {
+            when (filter.cvdRiskLevel?.lowercase()) {
                 FilterEnum.HIGH.title.lowercase() -> binding.highCVDChip.isChecked = true
                 FilterEnum.MEDIUM.title.lowercase() -> binding.mediumCVDChip.isChecked = true
                 FilterEnum.LOW.title.lowercase() -> binding.lowCVDChip.isChecked = true
             }
 
-            filter.assessment_date?.lowercase().let { assessment_date ->
+            filter.assessmentDate?.lowercase().let { assessment_date ->
                 when (assessment_date) {
                     FilterEnum.TODAY.title.lowercase() -> binding.assessmentTodayChip.isChecked =
                         true
@@ -211,22 +210,22 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
 
         Filters.getFilters()?.apply {
             if (binding.todayChip.isChecked)
-                medical_review_date = FilterEnum.TODAY.title
+                medicalReviewDate = FilterEnum.TODAY.title
             else if (binding.tomorrowChip.isChecked)
-                medical_review_date = FilterEnum.TOMORROW.title
+                medicalReviewDate = FilterEnum.TOMORROW.title
             else if (!binding.todayChip.isChecked)
-                medical_review_date = null
+                medicalReviewDate = null
 
-            is_red_risk_patient = binding.redRiskChip.isChecked
+            isRedRiskPatient = binding.redRiskChip.isChecked
 
-            patient_status = if (binding.enrolledChip.isChecked)
+            patientStatus = if (binding.enrolledChip.isChecked)
                 FilterEnum.ENROLLED.toString()
             else if (binding.notEnrolledChip.isChecked)
                 FilterEnum.NOT_ENROLLED.toString()
             else
                 null
 
-            cvd_risk_level = if (binding.highCVDChip.isChecked)
+            cvdRiskLevel = if (binding.highCVDChip.isChecked)
                 FilterEnum.HIGH.title
             else if (binding.mediumCVDChip.isChecked)
                 FilterEnum.MEDIUM.title
@@ -235,7 +234,7 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
             else
                 null
 
-            assessment_date = if (binding.assessmentTodayChip.isChecked)
+            assessmentDate = if (binding.assessmentTodayChip.isChecked)
                 FilterEnum.TODAY.title
             else if (binding.assessmentTomorrowChip.isChecked)
                 FilterEnum.TOMORROW.title

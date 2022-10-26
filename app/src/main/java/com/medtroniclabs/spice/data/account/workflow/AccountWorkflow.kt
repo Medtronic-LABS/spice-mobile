@@ -1,7 +1,11 @@
 package com.medtroniclabs.spice.data.account.workflow
 
+import com.google.gson.annotations.SerializedName
+
 data class AccountWorkflow(
-    val view_screens: ArrayList<String>,
-    val form_input: String,
+    @SerializedName("view_screens")
+    val viewScreens: ArrayList<String>,
+    @SerializedName("form_input")
+    val formInput: String,
     val _id: String
 )

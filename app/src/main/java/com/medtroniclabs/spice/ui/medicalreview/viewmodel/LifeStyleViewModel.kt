@@ -72,9 +72,9 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val request = PatientLifestyleModel(
-                    patient_track_id = patientTrackId,
-                    tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId,
-                    is_nutritionist = false
+                    patientTrackId = patientTrackId,
+                    tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
+                    isNutritionist = false
                 )
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
@@ -93,8 +93,8 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val request = PatientLifestyleModel(
-                    patient_track_id = patientTrackId,
-                    patient_visit_id = patientVisitId,
+                    patientTrackId = patientTrackId,
+                    patientVisitId = patientVisitId,
                     _id = _id
                 )
                 removeLifestyleResponse.postLoading()
@@ -116,8 +116,8 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val request = PatientLifestyleModel(
-                    patient_track_id = patientTrackId,
-                    patient_visit_id = patientVisitId
+                    patientTrackId = patientTrackId,
+                    patientVisitId = patientVisitId
                 )
                 clearBadgeNotificationResponse.postLoading()
                 val response = medicalReviewRepo.clearBadgeNotification(request)

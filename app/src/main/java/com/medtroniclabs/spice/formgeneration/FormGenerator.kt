@@ -3008,11 +3008,11 @@ class FormGenerator(
         val itemType = object : TypeToken<List<AccountWorkflow>>() {}.type
         workflowList.forEach { pair ->
             val itemList = gson.fromJson<List<AccountWorkflow>>(pair.second, itemType)
-            val filteredList = itemList.filter { it.view_screens.contains(type.replaceFirstChar(Char::titlecase)) }
+            val filteredList = itemList.filter { it.viewScreens.contains(type.replaceFirstChar(Char::titlecase)) }
             filteredList.forEach { listItem ->
-                if (listItem.form_input.isNotBlank()) {
+                if (listItem.formInput.isNotBlank()) {
                     val rootModel =
-                        gson.fromJson(listItem.form_input, FormResponseRootModel::class.java)
+                        gson.fromJson(listItem.formInput, FormResponseRootModel::class.java)
                     rootModel.formLayout.filter { it.viewType == VIEW_TYPE_FORM_CARD_FAMILY }
                         .forEach { cardItem ->
                             cardItem.custom_workflow_id = listItem._id

@@ -1,9 +1,13 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 
 data class RiskClassificationModel(
     var age:String,
-    var is_smoker:Boolean,
+    @SerializedName("is_smoker")
+    var isSmoker:Boolean,
     var gender:String,
-    var risk_factors:ArrayList<RiskFactorModel>
+    @SerializedName("risk_factors")
+    var riskFactors:ArrayList<RiskFactorModel>
 )

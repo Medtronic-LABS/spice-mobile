@@ -1,9 +1,13 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class RiskFactorModel(
     var bmi: String,
     var color: String? = null,
     var sbp: String,
-    var risk_level: String,
-    var risk_score: Int
+    @SerializedName("risk_level")
+    var riskLevel: String,
+    @SerializedName("risk_score")
+    var riskScore: Int
 )

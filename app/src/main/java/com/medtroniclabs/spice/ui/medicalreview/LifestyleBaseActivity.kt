@@ -228,18 +228,18 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         model.lifestyle = tagListCustomView.getSelectedTags()
             .map { mod -> (mod as NutritionLifeStyle)._id }
             .toList()
-        model.referred_for = tagListCustomView.getSelectedTags()
+        model.referredFor = tagListCustomView.getSelectedTags()
             .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
             .joinToString(separator = ", ")
-        model.patient_visit_id = viewModel.patientVisitId
-        model.patient_track_id = viewModel.patientTrackId
-        if (model.referred_by == null || model.referred_by_display == null) {
+        model.patientVisitId = viewModel.patientVisitId
+        model.patientTrackId = viewModel.patientTrackId
+        if (model.referredBy == null || model.referredByDisplay == null) {
             SecuredPreference.getUserDetails().let { user ->
-                model.referred_by = user._id
-                model.referred_by_display = (user.first_name ?: "") + (user.last_name ?: "")
+                model.referredBy = user._id
+                model.referredByDisplay = (user.first_name ?: "") + (user.last_name ?: "")
             }
         }
-        model.referred_date = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+        model.referredDate = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
         viewModel.newReferralData.value = model
     }
 
@@ -271,7 +271,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         viewModel.newReferralData.value?.let { lifeStyleRequest ->
             val notes = binding.etClinicalNotes.text
             if (!notes.isNullOrBlank()){
-                lifeStyleRequest.clinician_note= notes.toString().trim()
+                lifeStyleRequest.clinicianNote= notes.toString().trim()
             }
             viewModel.createPatientLifestyle(lifeStyleRequest)
         }

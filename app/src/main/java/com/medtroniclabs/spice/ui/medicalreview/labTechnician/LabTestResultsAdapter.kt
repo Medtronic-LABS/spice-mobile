@@ -30,14 +30,14 @@ class LabTestResultsAdapter(
 
     override fun onBindViewHolder(holder: LabTestResultsViewHolder, position: Int) {
         val model = list[position]
-        holder.binding.tvTestName.text = model.labtest_name
-        val referredBy = model.referred_by as? LinkedTreeMap<String, String>
+        holder.binding.tvTestName.text = model.labtestName
+        val referredBy = model.referredBy as? LinkedTreeMap<String, String>
         referredBy?.let { referred_by ->
             holder.binding.tvReferredBy.text =
                 "${referredBy[DefinedParams.First_Name]} ${referredBy[DefinedParams.Last_Name]}"
         }
         holder.binding.tvReferredDate.text = DateUtils.convertDateTimeToDate(
-            model.referred_date,
+            model.referredDate,
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )

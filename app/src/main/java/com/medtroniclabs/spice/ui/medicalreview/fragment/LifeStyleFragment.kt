@@ -112,11 +112,11 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     private fun loadLifeStyleData(it: ArrayList<PatientLifeStyle>) {
         it.forEachIndexed { _, lifeStyle ->
             val answer: String =
-                if (lifeStyle.lifestyle_answer.isNullOrBlank()) getString(R.string.separator_hyphen) else lifeStyle.lifestyle_answer
+                if (lifeStyle.lifestyleAnswer.isNullOrBlank()) getString(R.string.separator_hyphen) else lifeStyle.lifestyleAnswer
                     ?: ""
 
             binding.apply {
-                when (lifeStyle.lifestyle_type) {
+                when (lifeStyle.lifestyleType) {
                     LifeStyleConstants.SMOKING -> {
                         val s = getString(R.string.lifestyle_smoking).replace(
                             getString(R.string.separator_hyphen),
@@ -185,7 +185,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
     private fun showPopup(popUpView: View, type: String) {
         viewModel.patientLifeStyleResponse.value?.data?.let { list ->
             if (list.isNotEmpty()) {
-                list.firstOrNull { it.lifestyle_type == type }?.let {
+                list.firstOrNull { it.lifestyleType == type }?.let {
                     val inflater =
                         requireContext().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
                     val layout =

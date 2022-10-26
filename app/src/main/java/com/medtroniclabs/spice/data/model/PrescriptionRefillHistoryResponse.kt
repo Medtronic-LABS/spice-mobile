@@ -1,24 +1,39 @@
 package com.medtroniclabs.spice.data.model
 
 import android.os.Parcelable
+import com.google.gson.annotations.SerializedName
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class PrescriptionRefillHistoryResponse (
     val _id: String?,
-    val medication_name: String?,
-    val dosage_unit_name: String?,
-    val dosage_unit_value: String?,
-    val dosage_form_name: String?,
-    val dosage_frequency_name: String?,
-    val instruction_note: String?,
-    val end_date: String?,
-    val prescribed_days: Int?,
-    val remaining_prescription_days: Int?,
-    val prescription_filled_days: Int?,
-    val tenant_id: String?,
+    @SerializedName("medication_name")
+    val medicationName: String?,
+    @SerializedName("dosage_unit_name")
+    val dosageUnitName: String?,
+    @SerializedName("dosage_unit_value")
+    val dosageUnitValue: String?,
+    @SerializedName("dosage_form_name")
+    val dosageFormName: String?,
+    @SerializedName("dosage_frequency_name")
+    val dosageFrequencyName: String?,
+    @SerializedName("instruction_note")
+    val instructionNote: String?,
+    @SerializedName("end_date")
+    val endDate: String?,
+    @SerializedName("prescribed_days")
+    val prescribedDays: Int?,
+    @SerializedName("remaining_prescription_days")
+    val remainingPrescriptionDays: Int?,
+    @SerializedName("prescription_filled_days")
+    val prescriptionFilledDays: Int?,
+    @SerializedName("tenant_id")
+    val tenantId: String?,
     val prescription: String?,
-    val created_at: String,
-    val classification_name: String?,
-    val brand_name: String?,
+    @SerializedName("created_at")
+    val createdAt: String,
+    @SerializedName("classification_name")
+    val classificationName: String?,
+    @SerializedName("brand_name")
+    val brandName: String?,
 ) : Parcelable

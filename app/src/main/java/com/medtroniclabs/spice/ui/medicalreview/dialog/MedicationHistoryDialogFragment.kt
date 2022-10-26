@@ -72,7 +72,7 @@ class MedicationHistoryDialogFragment() :
             binding.rvMedicationHistory.adapter = medicationHistoryAdapter
             binding.tvNoRecord.visibility = View.GONE
             binding.rvMedicationHistory.visibility = View.VISIBLE
-            val titleCard = getString(R.string.medication_history) + " - " + prescriptionLists[0].medication_name
+            val titleCard = getString(R.string.medication_history) + " - " + prescriptionLists[0].medicationName
             binding.clTitleCard.titleView.text = titleCard
         } else {
             binding.tvNoRecord.visibility = View.VISIBLE

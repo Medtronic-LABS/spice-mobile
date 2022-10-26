@@ -123,22 +123,22 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                 binding.tvEmptyInformation.visibility = View.GONE
                 binding.rvInvestigation.adapter = BulletPointsAdapter(patientLabTest)
                 binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                    patientLabTest[0].referred_date,
+                    patientLabTest[0].referredDate,
                     DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DATE_FORMAT_ddMMMyyyy
                 )
-                viewModel.SelectedPatientId = patientLabTest[0].patient_visit_id
+                viewModel.SelectedPatientId = patientLabTest[0].patientVisitId
                 binding.llActions.ivPrevious.isEnabled = checkForPreviousItem() != -1
                 binding.llActions.ivNext.isEnabled = checkNextItem() != -1
                 if (updateDate) {
-                    loadDatesMenu(patient_labtest_dates)
+                    loadDatesMenu(patientLabtestDates)
                 } else {
                     val view =
                         listPopupWindow?.contentView?.findViewById<RecyclerView>(R.id.rvDateList)
                     if (view != null && view.adapter is DateListAdapter) {
                         viewModel.patientLabTestHistoryResponse.value?.data?.let {
                             view.adapter = DateListAdapter(
-                                it.patient_labtest_dates,
+                                it.patientLabtestDates,
                                 viewModel.SelectedPatientId,
                                 this@InvestigationFragment
                             )
@@ -231,7 +231,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = patient_labtest_dates[selectedIndex]._id
+                            patient_visit_id = patientLabtestDates[selectedIndex]._id
                         )
                         viewModel.getPatientLabTestHistoryById(request)
                     }
@@ -250,7 +250,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = patient_labtest_dates[selectedIndex]._id
+                            patient_visit_id = patientLabtestDates[selectedIndex]._id
                         )
                         viewModel.getPatientLabTestHistoryById(request)
                     }
@@ -262,7 +262,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     private fun checkForPreviousItem(): Int {
         var selectedIndex = -1
         viewModel.patientLabTestHistoryResponse.value?.data?.apply {
-            patient_labtest_dates.forEachIndexed { index, labTestDateModel ->
+            patientLabtestDates.forEachIndexed { index, labTestDateModel ->
                 if (labTestDateModel._id == viewModel.SelectedPatientId) {
                     selectedIndex = index - 1
                 }
@@ -274,9 +274,9 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     private fun checkNextItem(): Int {
         var selectedIndex = -1
         viewModel.patientLabTestHistoryResponse.value?.data?.apply {
-            patient_labtest_dates.forEachIndexed { index, labTestDateModel ->
+            patientLabtestDates.forEachIndexed { index, labTestDateModel ->
                 if (labTestDateModel._id == viewModel.SelectedPatientId) {
-                    if (index + 1 < patient_labtest_dates.size) {
+                    if (index + 1 < patientLabtestDates.size) {
                         selectedIndex = index + 1
                     }
                 }

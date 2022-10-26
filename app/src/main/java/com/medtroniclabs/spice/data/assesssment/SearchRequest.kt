@@ -1,3 +1,7 @@
 package com.medtroniclabs.spice.data.assesssment
 
-data class SearchRequest(val searchId: String, val is_search_user_org_patient: Boolean = false)
+import com.google.gson.annotations.SerializedName
+
+data class SearchRequest(val searchId: String,
+                         @SerializedName("is_search_user_org_patient")
+                         val isSearchUserOrgPatient: Boolean = false)

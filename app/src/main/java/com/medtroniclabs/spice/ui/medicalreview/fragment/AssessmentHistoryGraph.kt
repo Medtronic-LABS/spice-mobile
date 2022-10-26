@@ -214,7 +214,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         var lineSetTwoTitle = ""
         var lineSetOne = 0f
         var lineSetTwo = 0f
-        bpDetails?.bp_threshold?.let {
+        bpDetails?.bpThreshold?.let {
             lineSetOneTitle = "(Dia ${it.diastolic})"
             lineSetTwoTitle = "(Sys ${it.systolic})"
             lineSetOne = it.diastolic.toFloat()
@@ -238,8 +238,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             )
         }
 
-        bgDetails?.glucose_thresholds?.let { thresholdList ->
-            bgDetails.data?.find { it.glucose_unit == DefinedParams.mmoll }?.let {
+        bgDetails?.glucoseThresholds?.let { thresholdList ->
+            bgDetails.data?.find { it.glucoseUnit == DefinedParams.mmoll }?.let {
                 thresholdList.find { it.unit == DefinedParams.mmoll }?.let { res ->
                     lineSetOneTitle = "(FBS: ${res.fbs}(${DefinedParams.mmoll}))"
                     lineSetTwoTitle = "(RBS: ${res.rbs}(${DefinedParams.mmoll}))"
@@ -265,7 +265,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                     )
                 }
             }
-            bgDetails.data?.find { it.glucose_unit == mgdl }?.let {
+            bgDetails.data?.find { it.glucoseUnit == mgdl }?.let {
                 thresholdList.find { it.unit == mgdl }?.let { res ->
                     lineSetOneTitle = "(FBS: ${res.fbs}($mgdl))"
                     lineSetTwoTitle = "(RBS: ${res.rbs}($mgdl))"
@@ -332,7 +332,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         var upperLimit = 40f
         graphDetails?.let { graph ->
             (graph as? BloodGlucoseListResponse)?.let { data ->
-                data.data?.filter { it.glucose_unit == mgdl }?.let {
+                data.data?.filter { it.glucoseUnit == mgdl }?.let {
                     if (it.isNotEmpty())
                         upperLimit = 600f
                 }
@@ -355,17 +355,17 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 systolicXYValues?.add(
                     Entry(
                         (index + 1).toFloat(),
-                        bpResponse.avg_systolic.toFloat()
+                        bpResponse.avgSystolic.toFloat()
                     )
                 )
                 diastolicXYValues?.add(
                     Entry(
                         (index + 1).toFloat(),
-                        bpResponse.avg_diastolic.toFloat()
+                        bpResponse.avgDiastolic.toFloat()
                     )
                 )
                 val date = DateUtils.convertDateTimeToDate(
-                    bpResponse.created_at,
+                    bpResponse.createdAt,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
                 )
                 dateList?.add(Triple(index + 1, date, true))
@@ -373,9 +373,9 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         }
         bgDetails?.data?.let { list ->
             list.forEachIndexed { index, bgResponse ->
-                bgResponse.glucose_value?.let { glucose_value ->
+                bgResponse.glucoseValue?.let { glucose_value ->
                     var isfbs = false
-                    if (bgResponse.glucose_type == DefinedParams.RBS) {
+                    if (bgResponse.glucoseType == DefinedParams.RBS) {
                         systolicXYValues?.add(Entry((index + 1).toFloat(), glucose_value.toFloat()))
                     } else {
                         isfbs = true
@@ -387,12 +387,12 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                         )
                     }
                     val date = DateUtils.convertDateTimeToDate(
-                        bgResponse.created_at,
+                        bgResponse.createdAt,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy_GRAPH
                     )
                     dateList?.add(Triple(index + 1, date, isfbs))
-                    unitValue?.add(Pair(index + 1, bgResponse.glucose_unit))
+                    unitValue?.add(Pair(index + 1, bgResponse.glucoseUnit))
                 }
             }
         }
@@ -405,11 +405,11 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     ) {
         var dataSetOneTitle = ""
         var dataSetTwoTitle = ""
-        bpDetails?.bp_threshold?.let {
+        bpDetails?.bpThreshold?.let {
             dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
             dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
         }
-        bgDetails?.glucose_thresholds?.get(0)?.let {
+        bgDetails?.glucoseThresholds?.get(0)?.let {
             dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
             dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
         }

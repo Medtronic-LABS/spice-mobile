@@ -1,6 +1,10 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class PatientLifeStyleRequest(
-    var patient_track_id: String?,
-    var tenant_id: String?
+    @SerializedName("patient_track_id")
+    var patientTrackId: String?,
+    @SerializedName("tenant_id")
+    var tenantId: String?
 )

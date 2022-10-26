@@ -89,11 +89,7 @@ class PrivacyPolicyFragment : BaseFragment() {
     }
 
     private fun getBaseURL(): String {
-        return when (BuildConfig.FLAVOR) {
-            Build_Type_Production -> "https://spiceadmin.medtroniclabs.org/"
-            Build_Type_Training -> "https://ncd-training.labsplatform.com/"
-            else -> "http://3.111.106.69/"
-        }
+        return BuildConfig.ADMIN_URL
     }
 
     private fun loadURL(url: String) {

@@ -1,3 +1,8 @@
 package com.medtroniclabs.spice.data.model
 
-data class OptionsModel(var is_roles_required: Boolean = true)
+import com.google.gson.annotations.SerializedName
+
+data class OptionsModel(
+    @SerializedName("is_roles_required")
+    var isRolesRequired: Boolean = true
+)

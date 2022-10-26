@@ -118,7 +118,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     viewModel.totalBPCount < (it.total / DefinedParams.PageLimit)
 
             }
-            renderLatestBPLogDetails(it.lastest_bplog)
+            renderLatestBPLogDetails(it.lastestBplog)
             renderBPLogsToGraph(it)
         }
     }
@@ -126,15 +126,15 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         latestBPLog?.apply {
             binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                created_at,
+                createdAt,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
             val df = CommonUtils.getDecimalFormat("###.#")
             binding.llValue.tvValue.text = getString(
                 R.string.average_mmhg_string,
-                df.format(avg_systolic),
-                df.format(avg_diastolic)
+                df.format(avgSystolic),
+                df.format(avgDiastolic)
             )
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
@@ -152,7 +152,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 }
                 var dataSetOneTitle = ""
                 var dataSetTwoTitle = ""
-                log.bp_threshold?.let {
+                log.bpThreshold?.let {
                     dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
                     dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
                 }
@@ -174,23 +174,23 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 binding.ivGraphPrevious.isEnabled =
                     viewModel.totalBGCount < (it.total / DefinedParams.PageLimit)
             }
-            renderLatestBGLogDetails(data.latest_glucoselog)
+            renderLatestBGLogDetails(data.latestGlucoselog)
             renderBGLogsToGraph(it)
         }
     }
 
     private fun renderLatestBGLogDetails(latestGlucoseLog: BloodGlucose?) {
         latestGlucoseLog?.apply {
-            if (created_at != null) {
+            if (createdAt != null) {
                 binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                    created_at,
+                    createdAt,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
             }
 
             binding.llValue.tvValue.text =
-                if (glucose_value != null) "$glucose_value ${getGlucoseUnit(glucose_unit, false)}" else "-"
+                if (glucoseValue != null) "$glucoseValue ${getGlucoseUnit(glucoseUnit, false)}" else "-"
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
             binding.llSymptoms.tvValue.text = if (symptoms.isNotBlank()) symptoms else "-"
@@ -199,7 +199,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun renderBGLogsToGraph(log: BloodGlucoseListResponse) {
         log.data?.let { bpLogs ->
-            val filteredValue = bpLogs.filter { it.glucose_type != null }
+            val filteredValue = bpLogs.filter { it.glucoseType != null }
             if (filteredValue.isNotEmpty()) {
                 hideNoRecordView()
                 val bundle = Bundle().apply {

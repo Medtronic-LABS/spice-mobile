@@ -33,7 +33,7 @@ class LabTestCreateAdapter(
 
         fun bind(position: Int, item: LabTestModel) {
 
-            binding.tvTestName.text = item.labtest_name ?: "-"
+            binding.tvTestName.text = item.labtestName ?: "-"
             binding.tvRefOn.text = "-"
             binding.tvTestedOn.text = "-"
 
@@ -45,9 +45,9 @@ class LabTestCreateAdapter(
                 )
             }
 
-            binding.ivDot.visibility = if (item.is_abnormal == true) View.VISIBLE else View.GONE
+            binding.ivDot.visibility = if (item.isAbnormal == true) View.VISIBLE else View.GONE
 
-            item.referred_date?.let {
+            item.referredDate?.let {
                 binding.tvRefOn.text = DateUtils.convertDateTimeToDate(
                     it,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -55,7 +55,7 @@ class LabTestCreateAdapter(
                 )
             }
 
-            item.result_date?.let {
+            item.resultDate?.let {
                 binding.tvTestedOn.text = DateUtils.convertDateTimeToDate(
                     it,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -65,22 +65,22 @@ class LabTestCreateAdapter(
             binding.tvRefBy.text = "-"
 
             var text = ""
-            if(item.referred_by != null && item.referred_by is Map<*, *>) {
-                (item.referred_by as Map<*, *>).let { map ->
+            if(item.referredBy != null && item.referredBy is Map<*, *>) {
+                (item.referredBy as Map<*, *>).let { map ->
                     if (map.containsKey(DefinedParams.First_Name))
                         text = map[DefinedParams.First_Name] as String
                     if (map.containsKey(DefinedParams.Last_Name))
                         text = "$text ${map[DefinedParams.Last_Name] as String}"
                 }
             } else {
-                text = item.referred_by_display ?: ""
+                text = item.referredByDisplay ?: ""
             }
             binding.tvRefBy.text = text
 
-            binding.tvRefBy.setTextColor(getTextColor(context, item.referred_by))
+            binding.tvRefBy.setTextColor(getTextColor(context, item.referredBy))
 
             binding.tvValue.text = context.getString(R.string.not_available)
-            item.result_update_by?.let { map ->
+            item.resultUpdateBy?.let { map ->
                 var text = ""
                 if (map.containsKey(DefinedParams.First_Name))
                     text = map[DefinedParams.First_Name] as String
@@ -89,17 +89,17 @@ class LabTestCreateAdapter(
 
                 binding.tvValue.text = text
             }
-            binding.tvValue.setTextColor(getTextColor(context, item.result_update_by))
+            binding.tvValue.setTextColor(getTextColor(context, item.resultUpdateBy))
 
             binding.ivDelete.visibility = View.GONE
             binding.ivDropDown.visibility =
-                if (item.result_date.isNullOrBlank()) View.GONE else View.VISIBLE
+                if (item.resultDate.isNullOrBlank()) View.GONE else View.VISIBLE
 
             binding.ivEdit.visibility =
-                if (item.referred_date != null && item.result_date.isNullOrEmpty()) View.VISIBLE else View.GONE
+                if (item.referredDate != null && item.resultDate.isNullOrEmpty()) View.VISIBLE else View.GONE
 
             binding.ivRemove.visibility =
-                if (item.is_reviewed == true || item.result_date != null) View.GONE else View.VISIBLE
+                if (item.isReviewed == true || item.resultDate != null) View.GONE else View.VISIBLE
 
             binding.ivEdit.safeClickListener(this)
             binding.ivDropDown.safeClickListener(this)
@@ -111,7 +111,7 @@ class LabTestCreateAdapter(
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
 
                 override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                    item.result_comments = if (text.isNullOrBlank()) "" else text.toString()
+                    item.resultComments = if (text.isNullOrBlank()) "" else text.toString()
                 }
 
                 override fun afterTextChanged(p0: Editable?) {}
@@ -129,12 +129,12 @@ class LabTestCreateAdapter(
                         GridLayoutManager(context, 1, RecyclerView.VERTICAL, false)
                     binding.resultsGrid.adapter = resultAdapter
 
-                    if (item.is_reviewed == true) {
+                    if (item.isReviewed == true) {
                         binding.reviewGrp.visibility = View.GONE
                         binding.commentLayout.root.visibility = View.VISIBLE
                         binding.commentLayout.tvKey.text = context.getString(R.string.test_comments)
                         binding.commentLayout.tvValue.text =
-                            if (item.result_comments.isNullOrBlank()) "-" else item.result_comments
+                            if (item.resultComments.isNullOrBlank()) "-" else item.resultComments
                     } else {
                         binding.reviewGrp.visibility = View.VISIBLE
                         binding.commentLayout.root.visibility = View.GONE
@@ -277,14 +277,14 @@ class LabTestCreateAdapter(
     fun showResultDetails(resultsData: List<Map<String, Any>>, comment: String?) {
         adapterList.find { it._id == selectedItem }?.let { model ->
             model.resultDetails = ArrayList(resultsData)
-            model.result_comments = comment
+            model.resultComments = comment
         }
         notifyItemRangeChanged(0, adapterList.size)
     }
 
     fun updateReviewCommentsView() {
         adapterList.find { it._id == selectedItem }?.let { model ->
-            model.is_reviewed = true
+            model.isReviewed = true
             notifyItemRangeChanged(0, adapterList.size)
         }
     }

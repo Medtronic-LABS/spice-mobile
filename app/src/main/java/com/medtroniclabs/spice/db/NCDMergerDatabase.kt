@@ -83,7 +83,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
         }
 
         private fun addEncryption(): SupportFactory {
-            val password = DefinedParams.PasswordDB.toCharArray()
+            val password = DefinedParams.DBKEY.toCharArray()
             val passphrase: ByteArray = SQLiteDatabase.getBytes(password)
             return SupportFactory(passphrase)
         }
