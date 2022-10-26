@@ -339,7 +339,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 model.isReviewed = false
                 SecuredPreference.getUserDetails().let { user ->
                     model.referredBy = user._id
-                    model.referredByDisplay = (user.first_name ?: "") + (user.last_name ?: "")
+                    model.referredByDisplay = (user.firstName ?: "") + (user.lastName ?: "")
                 }
 
                 model.referDateDisplay =

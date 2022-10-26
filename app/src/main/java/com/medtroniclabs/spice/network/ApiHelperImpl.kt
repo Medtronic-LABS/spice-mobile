@@ -82,7 +82,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getMedicalReviewStaticData()
     }
 
-    override suspend fun createFirstMedicalReview(request: initialEncounterRequest): Response<InitialEncounterResponse> {
+    override suspend fun createFirstMedicalReview(request: InitialEncounterRequest): Response<InitialEncounterResponse> {
         return apiService.createFirstMedicalReview(request)
     }
 

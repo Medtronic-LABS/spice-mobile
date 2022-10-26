@@ -66,12 +66,12 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
 
     private fun loadMedicationDifferenceDate() {
         binding.rvDifferenceList.removeAllViews()
-        val list = viewModel.patientRefillMedicationList.value?.data?.filter { it.remaining_prescription_days != it.prescription_filled_days }
+        val list = viewModel.patientRefillMedicationList.value?.data?.filter { it.remainingPrescriptionDays != it.prescriptionFilledDays }
         list?.forEach { model ->
             val lifeStyleBinding = LayoutQuantityDifferenceBinding.inflate(layoutInflater)
-            lifeStyleBinding.tvMedicationName.text = model.medication_name
-            lifeStyleBinding.tvPrescribedDays.text = "${model.remaining_prescription_days}"
-            lifeStyleBinding.tvfilledDays.text = "${model.prescription_filled_days ?: 0}"
+            lifeStyleBinding.tvMedicationName.text = model.medicationName
+            lifeStyleBinding.tvPrescribedDays.text = "${model.remainingPrescriptionDays}"
+            lifeStyleBinding.tvfilledDays.text = "${model.prescriptionFilledDays ?: 0}"
             val adapter = CustomSpinnerAdapter(requireContext())
             adapter.setData(getDropDownList())
             lifeStyleBinding.etReasonSpinner.adapter = adapter
@@ -132,7 +132,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
             }
             R.id.btnDone -> {
                 val filterList =
-                    viewModel.patientRefillMedicationList.value?.data?.filter { it.remaining_prescription_days != it.prescription_filled_days }
+                    viewModel.patientRefillMedicationList.value?.data?.filter { it.remainingPrescriptionDays != it.prescriptionFilledDays }
                 if (filterList != null && filterList.isNotEmpty()) {
                     val listWithoutReason = filterList.filter {
                         it.reason != null && it.reason.equals(MedicalReviewConstant.DefaultIDLabel)

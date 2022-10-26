@@ -758,26 +758,26 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llPatientEdit.visibility = View.GONE
 
         binding.nationalId.tvKey.text = getString(R.string.national_id_medical_review)
-        screeningDetailsModel.national_id?.let {
+        screeningDetailsModel.nationalId?.let {
             binding.nationalId.tvValue.text = it
             viewModel.bioDataMap!![DefinedParams.National_Id] = it
         }
 
         binding.patientName.tvKey.text = getString(R.string.name)
         var name = ""
-        screeningDetailsModel.first_name?.let {
+        screeningDetailsModel.firstName?.let {
             name = it
             viewModel.bioDataMap!![DefinedParams.First_Name] = it
         }
 
-        screeningDetailsModel.last_name?.let {
+        screeningDetailsModel.lastName?.let {
             name = "$name $it"
             viewModel.bioDataMap!![DefinedParams.Last_Name] = it
         }
 
         binding.patientName.tvValue.text = name
 
-        screeningDetailsModel.national_id?.let {
+        screeningDetailsModel.nationalId?.let {
             viewModel.bioDataMap!![DefinedParams.National_Id] = it
         }
 
@@ -793,7 +793,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             date = df.format(age)
             viewModel.bioDataMap!![DefinedParams.Age] = age
         }
-        screeningDetailsModel.is_regular_smoker?.let {
+        screeningDetailsModel.isRegularSmoker?.let {
             viewModel.bioDataMap!![DefinedParams.is_regular_smoker] = it
         }
         screeningDetailsModel._id.let {
@@ -1055,7 +1055,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         viewModel.patientIdDetails.value?.data?.let { searchResponse ->
-            isConfirmDiagnosis = searchResponse.is_confirm_diagnosis
+            isConfirmDiagnosis = searchResponse.isConfirmDiagnosis
         }
         calculateProvisionalDiagnosis(
             map, isConfirmDiagnosis,

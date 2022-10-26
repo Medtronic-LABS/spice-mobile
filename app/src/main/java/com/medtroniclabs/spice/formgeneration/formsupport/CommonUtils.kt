@@ -583,8 +583,8 @@ object CommonUtils {
         var details = "-"
         when (type) {
             DefinedParams.PHQ9 -> {
-                response.phq9_score?.toString()?.let {
-                    response.phq9_risk_level?.let { risk ->
+                response.phq9Score?.toString()?.let {
+                    response.phq9RiskLevel?.let { risk ->
                         details = "$it, $risk"
                     } ?: kotlin.run {
                         details = "$it"
@@ -592,8 +592,8 @@ object CommonUtils {
                 }
             }
             DefinedParams.GAD7 -> {
-                response.gad7_score?.let {
-                    response.gad7_risk_level?.let { risk ->
+                response.gad7Score?.let {
+                    response.gad7RiskLevel?.let { risk ->
                         details = "$it, $risk"
                     } ?: kotlin.run {
                         details = "$it"
@@ -601,8 +601,8 @@ object CommonUtils {
                 }
             }
             else -> {
-                response.phq4_score?.let {
-                    response.phq4_risk_level?.let { risk ->
+                response.phq4Score?.let {
+                    response.phq4RiskLevel?.let { risk ->
                         details = "$it, $risk"
                     } ?: kotlin.run {
                         details = "$it"

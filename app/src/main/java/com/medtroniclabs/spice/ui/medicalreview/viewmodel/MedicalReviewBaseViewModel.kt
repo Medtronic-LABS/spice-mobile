@@ -43,7 +43,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     val validateValues = MutableLiveData<Int>()
     val createFirstMedicalReviewResponse = MutableLiveData<Resource<InitialEncounterResponse>>()
     val continuousMedicalReviewResponse = MutableLiveData<Resource<InitialEncounterResponse>>()
-    val initialEncounterRequest = initialEncounterRequest()
+    val initialEncounterRequest = InitialEncounterRequest()
     val continuousMedicalRequest = CreateContinuousMedicalRequest()
     val diagnosisListResponse = MutableLiveData<List<DiagnosisEntity>>()
     var ShowContinuousMedicalReview: Boolean = false
@@ -98,7 +98,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         }
     }
 
-    fun createFirstMedicalReview(request: initialEncounterRequest) {
+    fun createFirstMedicalReview(request: InitialEncounterRequest) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(Dispatchers.IO) {
                 createFirstMedicalReviewResponse.postLoading()
@@ -153,7 +153,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
             viewModelScope.launch(Dispatchers.IO) {
                 postSignatureSuccessResponse.postLoading()
                 filePath.mkdirs()
-                val signature = "${request.patient_visit_id}$SIGN_SUFFIX.jpeg"
+                val signature = "${request.patientVisitId}$SIGN_SUFFIX.jpeg"
                 val file = File(filePath, signature)
                 if (file.exists()) file.delete()
                 try {

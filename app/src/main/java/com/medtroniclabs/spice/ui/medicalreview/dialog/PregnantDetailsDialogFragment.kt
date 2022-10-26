@@ -221,10 +221,10 @@ class PregnantDetailsDialogFragment() :
                 it.temperature?.let { temperature ->
                     etTemperature.setText(temperature.toString())
                 }
-                it.pregnancy_fetuses_number?.let { pregnancy_fetuses_number ->
+                it.pregnancyFetusesNumber?.let { pregnancy_fetuses_number ->
                     etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
                 }
-                it.last_menstrual_period_date?.let { last_menstrual_period_date ->
+                it.lastMenstrualPeriodDate?.let { last_menstrual_period_date ->
                     lastMenstrualDate =
                         DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
                             .parse(last_menstrual_period_date)
@@ -234,7 +234,7 @@ class PregnantDetailsDialogFragment() :
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
                 }
-                it.estimated_delivery_date?.let { estimated_delivery_date ->
+                it.estimatedDeliveryDate?.let { estimated_delivery_date ->
                     estimatedDeliveryDate =
                         DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
                             .parse(estimated_delivery_date)
@@ -268,12 +268,12 @@ class PregnantDetailsDialogFragment() :
                         }
                     }
                 }
-                it.is_on_treatment?.let { is_on_treatment ->
+                it.isOnTreatment?.let { is_on_treatment ->
                     val isUnderTreatment = is_on_treatment
                     rbYes.isChecked = isUnderTreatment
                     rbNo.isChecked = !isUnderTreatment
                 }
-                it.diagnosis_time?.let { diagnosis_time ->
+                it.diagnosisTime?.let { diagnosis_time ->
                     etTimeOfDiagnosis.text = DateUtils.parseTextInUserTimeZone(
                         diagnosis_time,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,

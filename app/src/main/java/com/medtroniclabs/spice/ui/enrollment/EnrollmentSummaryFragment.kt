@@ -127,12 +127,12 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         llFamilyRoot.let { layout ->
 
             val diagnosisList =
-                if (responseModel.is_confirm_diagnosis == true) responseModel.confirm_diagnosis else responseModel.provisional_diagnosis
+                if (responseModel.isConfirmDiagnosis == true) responseModel.confirmDiagnosis else responseModel.provisionalDiagnosis
 
             diagnosisList?.let {
                 if (it.size > 0) {
                     var diagnosisText = it.joinToString(separator = ", ")
-                    if (responseModel.is_confirm_diagnosis == false)
+                    if (responseModel.isConfirmDiagnosis == false)
                         diagnosisText =
                             "$diagnosisText ${requireContext().getString(R.string.provisional_text)}"
                     layout.addView(inflateChildView(getString(R.string.diagnosis), diagnosisText))
@@ -145,7 +145,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     )
             }
 
-            responseModel.bp_log?.apply {
+            responseModel.bpLog?.apply {
                 cvdRiskScore?.let { score ->
                     var cvdRisk = score.toString()
                     cvdRiskLevel.let { level ->
@@ -176,7 +176,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 )
             }
 
-            responseModel.glucose_log?.apply {
+            responseModel.glucoseLog?.apply {
                 var glucoseType = ""
                 this.glucoseType?.let { type ->
                     glucoseType = type
@@ -196,7 +196,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
             }
 
-            responseModel.bp_log?.apply {
+            responseModel.bpLog?.apply {
                 bmi?.let {
                     layout.addView(inflateChildView(getString(R.string.bmi), it.toString()))
                 }
@@ -205,11 +205,11 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
             if (SecuredPreference.isPHQ4Enabled()) {
                 responseModel.phq4?.apply {
                     var phq4Text = ""
-                    phq4_score?.let {
+                    phq4Score?.let {
                         phq4Text = "$it"
                     }
 
-                    phq4_risk_level?.let {
+                    phq4RiskLevel?.let {
                         phq4Text = "$phq4Text - $it"
                     }
 
@@ -239,9 +239,9 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 var name = ""
-                first_name?.let { name = it }
-                middle_name?.let { name = "$name $it" }
-                last_name?.let { name = "$name $it" }
+                firstName?.let { name = it }
+                middleName?.let { name = "$name $it" }
+                lastName?.let { name = "$name $it" }
                 layout.addView(inflateChildView(getString(R.string.name), name))
 
                 gender?.let {
@@ -257,15 +257,15 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     layout.addView(inflateChildView(getString(R.string.age), it.toString()))
                 }
 
-                program_id?.let {
+                programId?.let {
                     layout.addView(inflateChildView(getString(R.string.program_id), it.toString()))
                 }
 
-                national_id?.let {
+                nationalId?.let {
                     layout.addView(inflateChildView(getString(R.string.national_id), it))
                 }
 
-                phone_number?.let { phnNo ->
+                phoneNumber?.let { phnNo ->
                     val countryCode = SecuredPreference.getCountryCode() ?: ""
                     layout.addView(
                         inflateChildView(
@@ -275,7 +275,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     )
                 }
 
-                site_name?.let {
+                siteName?.let {
                     layout.addView(inflateChildView(getString(R.string.facility_name), it))
                 }
             }
@@ -287,9 +287,9 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         responseModel: PatientCreateResponse
     ) {
         llFamilyRoot.let { layout ->
-            responseModel.treatment_plan?.let { treatmentPlans ->
+            responseModel.treatmentPlan?.let { treatmentPlans ->
                 treatmentPlans.forEach { treatmentPlanResponse ->
-                    treatmentPlanResponse.label_name?.let { frequencyType ->
+                    treatmentPlanResponse.labelName?.let { frequencyType ->
                         val frequencyValue = treatmentPlanResponse.value ?: "-"
                         layout.addView(
                             inflateChildView(

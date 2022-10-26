@@ -88,7 +88,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                             patientId,
                             siteEntity.tenantId,
                             visitID,
-                            is_detailed_summary_required = true
+                            isDetailedSummaryRequired = true
                         )
                     medicalReviewBaseViewModel.medicalReViewRequest?.let {
                         viewModel.getPatientMedicalReviewSummary(it)
@@ -229,12 +229,12 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.tvChiefComplaintsDescription.text =
             getListAsText(
                 medicalReviewBaseViewModel.complaintsList,
-                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.complaintComments
+                medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.complaintComments
             )
 
         binding.summaryDetails.tvClinicalNotesDescription.text =
             requireContext().getString(R.string.separator_hyphen)
-        medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.clinicalNote?.let {
+        medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.clinicalNote?.let {
             if (it.isNotEmpty()) {
                 binding.summaryDetails.tvClinicalNotesDescription.text = it
             }
@@ -243,7 +243,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.tvPhysicalDescription.text =
             getListAsText(
                 medicalReviewBaseViewModel.physicalExamsList,
-                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.physicalExamComments
+                medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.physicalExamComments
             )
 
     }
@@ -261,7 +261,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
     private fun renderMedicalReviewDetails(medicalReview: MedicalReview) {
         medicalReviewBaseViewModel.medicalReViewRequest?.let { request ->
-            request.medical_review_id = medicalReview._id
+            request.medicalReviewId = medicalReview._id
         }
     }
 

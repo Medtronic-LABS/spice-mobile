@@ -129,10 +129,10 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
         data?.let {
-            binding.tvProgramId.text = it.program_id ?: "-"
-            binding.tvNationalId.text = it.national_id ?: "-"
-            data.first_name?.let {
-                val text = StringConverter.appendTexts(firstText = it, data.last_name)
+            binding.tvProgramId.text = it.programId ?: "-"
+            binding.tvNationalId.text = it.nationalId ?: "-"
+            data.firstName?.let {
+                val text = StringConverter.appendTexts(firstText = it, data.lastName)
                 setTitle(
                     StringConverter.appendTexts(
                         firstText = text,
@@ -142,20 +142,20 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     )
                 )
             }
-            data.prescriber_details?.let { prescriberDetails ->
+            data.prescriberDetails?.let { prescriberDetails ->
                 val name = StringBuffer("")
-                prescriberDetails.first_name?.let { firstName ->
+                prescriberDetails.firstName?.let { firstName ->
                     name.append(firstName)
                 }
-                prescriberDetails.last_name?.let { lastName ->
+                prescriberDetails.lastName?.let { lastName ->
                     name.append(" $lastName")
                 }
                 binding.tvPrescriberName.text =
                     name.ifBlank { getString(R.string.separator_hyphen) }
-                prescriberDetails.phone_number?.let { prescriberNumber ->
+                prescriberDetails.phoneNumber?.let { prescriberNumber ->
                     binding.tvPrescriberNumber.text = prescriberNumber
                 }
-                prescriberDetails.last_refil_date?.let { lastRefillDate ->
+                prescriberDetails.lastRefilDate?.let { lastRefillDate ->
                     DateUtils.convertDateTimeToDate(lastRefillDate, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy).let { formattedDate ->
                         val spannableString = SpannableString(formattedDate)
                         spannableString.setSpan(UnderlineSpan(), 0, formattedDate.length, 0)
@@ -173,7 +173,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         }
                     }
                 }
-                prescriberDetails.last_refill_visit_id?.let { lastRefillID ->
+                prescriberDetails.lastRefillVisitId?.let { lastRefillID ->
                     viewModel.last_refill_visit_id = lastRefillID
                 }
             }
@@ -216,13 +216,13 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     private fun validateCountDifference() {
         viewModel.patientRefillMedicationList.value?.data?.let { list ->
             val differedQuantityList =
-                list.filter { it.remaining_prescription_days != it.prescription_filled_days }
+                list.filter { it.remainingPrescriptionDays != it.prescriptionFilledDays }
             if (differedQuantityList.isNotEmpty()) {
                 QuantityDifferenceDialogue.newInstance()
                     .show(supportFragmentManager, QuantityDifferenceDialogue.TAG)
             } else {
                 val filledValues =
-                    list.filter { it.prescription_filled_days != null && it.prescription_filled_days != 0 }
+                    list.filter { it.prescriptionFilledDays != null && it.prescriptionFilledDays != 0 }
                 if (filledValues.isNotEmpty()) {
                     viewModel.patient_visit_id?.let { patient_visit_id ->
                         viewModel.patient_track_id?.let { patientId ->

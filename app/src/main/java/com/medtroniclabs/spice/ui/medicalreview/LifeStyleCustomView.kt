@@ -7,7 +7,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.appextensions.dp
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.LifeStyleAnswerUIModel
 import com.medtroniclabs.spice.data.model.LifeStyleUIModel
@@ -55,7 +54,7 @@ class LifeStyleCustomView : LinearLayout {
         callback: ((model: LifeStyleUIModel, answerModel: LifeStyleAnswerUIModel) -> Unit?)?
     ) {
         removeAllViews()
-        answerList = lifeStyleUI.lifestyle_answer
+        answerList = lifeStyleUI.lifestyleAnswer
         answerList?.apply {
             forEachIndexed { index, answerModel ->
                 val textView = TextView(viewContext, null, 0, R.style.Form_MH_Style_with_padding)
@@ -67,7 +66,7 @@ class LifeStyleCustomView : LinearLayout {
                 textView.isSelected = answerModel.isSelected
                 textView.layoutParams = param
                 textView.text = answerModel.name
-                getBackgroundDrawable(index, lifeStyleUI.lifestyle_answer)?.let {
+                getBackgroundDrawable(index, lifeStyleUI.lifestyleAnswer)?.let {
                     textView.background = it
                 }
                 textView.safeClickListener {

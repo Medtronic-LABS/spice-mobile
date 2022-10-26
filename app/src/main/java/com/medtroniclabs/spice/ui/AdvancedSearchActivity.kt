@@ -208,12 +208,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun createPatientVisit(isInitialReview: Boolean, id: String?) {
-        id?.let { patient_track_id ->
+        id?.let { patientTrackId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
-                    MedicalReviewBaseRequest(patient_track_id, siteEntity.tenantId),
+                    MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId),
                     isInitialReview,
-                    patient_track_id
+                    patientTrackId
                 )
             }
         }

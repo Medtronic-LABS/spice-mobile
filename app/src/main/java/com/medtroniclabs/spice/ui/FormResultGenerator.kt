@@ -19,7 +19,7 @@ class FormResultGenerator {
         val customWorkflowList = HashMap<String, String>()
         serverData.forEach { serverViewModel ->
             if (serverViewModel?.isCustomWorkflow == true)
-                customWorkflowList[serverViewModel.id] = serverViewModel.custom_workflow_id ?: ""
+                customWorkflowList[serverViewModel.id] = serverViewModel.customWorkflowId ?: ""
             when (serverViewModel?.viewType) {
                 ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(serverViewModel.id)
                 else -> {

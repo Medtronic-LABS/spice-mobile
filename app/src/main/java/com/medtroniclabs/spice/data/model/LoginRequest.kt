@@ -1,9 +1,12 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class LoginRequest(
     var username: String,
     var password: String,
     var options: OptionsModel,
-    var device_info: DeviceInfo
+    @SerializedName("device_info")
+    var deviceInfo: DeviceInfo
 )
 

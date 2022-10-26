@@ -347,26 +347,26 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.deleteComorbidity()
                                 onBoardingRepo.saveComorbidity(medicalReviewStaticData.comorbidity)
                                 onBoardingRepo.deleteCurrentMedication()
-                                onBoardingRepo.saveCurrentMedication(medicalReviewStaticData.current_medication)
+                                onBoardingRepo.saveCurrentMedication(medicalReviewStaticData.currentMedication)
                                 onBoardingRepo.deleteComplication()
                                 onBoardingRepo.saveComplication(medicalReviewStaticData.complication)
                                 onBoardingRepo.deletePhysicalExamination()
-                                onBoardingRepo.savePhysicalExamination(medicalReviewStaticData.physical_examination)
+                                onBoardingRepo.savePhysicalExamination(medicalReviewStaticData.physicalExamination)
                                 onBoardingRepo.deleteCompliants()
                                 onBoardingRepo.saveCompliants(medicalReviewStaticData.complaints)
                                 onBoardingRepo.deleteLifeStyle()
                                 onBoardingRepo.saveLifeStyle(medicalReviewStaticData.lifestyle)
                                 onBoardingRepo.deleteTreatmentPlanData()
-                                medicalReviewStaticData.treatment_plan_form_data?.let { list ->
+                                medicalReviewStaticData.treatmentPlanFormData?.let { list ->
                                     list.forms?.forEach { model ->
                                         if (list.options != null) {
-                                            list.frequency_key = model.frequency_key
-                                            list.label_name = model.label_name
+                                            list.frequencyKey = model.frequencyKey
+                                            list.labelName = model.labelName
                                             val gson = Gson()
                                             val jsonString = gson.toJson(list)
                                             onBoardingRepo.saveTreatmentPlan(
                                                 TreatmentPlanEntity(
-                                                    frequencyKey = model.frequency_key!!,
+                                                    frequencyKey = model.frequencyKey!!,
                                                     value = jsonString,
                                                     userId = SecuredPreference.getUserId()
                                                 )

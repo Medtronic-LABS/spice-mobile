@@ -1,3 +1,5 @@
 package com.medtroniclabs.spice.data.model
 
-data class SwitchOrganizationRequest(val tenant_id: String)
+import com.google.gson.annotations.SerializedName
+
+data class SwitchOrganizationRequest(@SerializedName("tenant_id") val tenantId: String)

@@ -88,7 +88,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             if (statusCode == 2) {
                 if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
                     binding.tvClinicalNoteErrorMessage.visibility = View.GONE
-                    if(viewModel.medicalReviewEditModel.patient_track_id.isNullOrBlank()) {
+                    if(viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
                         (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message),  getString(R.string.refresh),false) {
                             if (activity is MedicalReviewBaseActivity) {
                                 (activity as MedicalReviewBaseActivity).swipeRefresh(true)
@@ -96,7 +96,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                         }
                     } else {
                         viewModel.validateFlg.value = 0
-                        viewModel.medicalReviewEditModel?.continuous_medical_review =
+                        viewModel.medicalReviewEditModel?.continuousMedicalReview =
                             viewModel.continuousMedicalRequest
                         (activity as MedicalReviewBaseActivity).showHideContainer()
                     }
@@ -171,12 +171,12 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
     private fun loadPatientInformation(data: PatientDetailsModel?) {
         data?.apply {
-            viewModel.medicalReviewEditModel.patient_track_id = _id
+            viewModel.medicalReviewEditModel.patientTrackId = _id
             SecuredPreference.getSelectedSiteEntity()?.apply {
-                viewModel.medicalReviewEditModel.tenant_id = tenantId
+                viewModel.medicalReviewEditModel.tenantId = tenantId
             }
             patientViewModel.patientVisitId?.let {
-                viewModel.medicalReviewEditModel.patient_visit_id = it
+                viewModel.medicalReviewEditModel.patientVisitId = it
             }
         }
     }

@@ -1,19 +1,31 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class PregnancyCreateRequest(
     var _id: String?,
-    var patient_pregnancy_id: String?,
-    var patient_track_id: String?,
-    var tenant_id: String?,
+    @SerializedName("patient_pregnancy_id")
+    var patientPregnancyId: String?,
+    @SerializedName("patient_track_id")
+    var patientTrackId: String?,
+    @SerializedName("tenant_id")
+    var tenantId: String?,
     var gravida: Int? = null,
     var parity: Int? = null,
     var temperature: Double? = null,
-    var last_menstrual_period_date: String? = null,
-    var estimated_delivery_date: String? = null,
-    var pregnancy_fetuses_number: Int? = null,
+    @SerializedName("last_menstrual_period_date")
+    var lastMenstrualPeriodDate: String? = null,
+    @SerializedName("estimated_delivery_date")
+    var estimatedDeliveryDate: String? = null,
+    @SerializedName("pregnancy_fetuses_number")
+    var pregnancyFetusesNumber: Int? = null,
     var diagnosis: ArrayList<String>? = null,
-    var is_on_treatment: Boolean? = null,
-    var diagnosis_time: String? = null,
-    var gestational_age: Int? = null,
-    var unit_measurement: String? = null,
+    @SerializedName("is_on_treatment")
+    var isOnTreatment: Boolean? = null,
+    @SerializedName("diagnosis_time")
+    var diagnosisTime: String? = null,
+    @SerializedName("gestational_age")
+    var gestationalAge: Int? = null,
+    @SerializedName("unit_measurement")
+    var unitMeasurement: String? = null,
 )

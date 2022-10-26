@@ -138,11 +138,11 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 df.format(age)
                             )
                         )
-                        programId?.let { program_id ->
+                        programId?.let { programID ->
                             addView(
                                 inflateChildView(
                                     getString(R.string.program_id),
-                                    df.format(program_id)
+                                    df.format(programID)
                                 )
                             )
                         }

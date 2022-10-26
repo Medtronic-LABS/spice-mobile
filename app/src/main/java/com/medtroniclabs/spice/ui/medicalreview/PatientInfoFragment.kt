@@ -72,10 +72,10 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         binding.gad7Group.visibility = View.GONE
         if (SecuredPreference.isPHQ4Enabled()) {
             patientDetails?.let { details ->
-                if (details.is_gad7) {
+                if (details.isGad7) {
                     binding.gad7Group.visibility = View.VISIBLE
                 }
-                if (details.is_phq9) {
+                if (details.isPhq9) {
                     binding.phqGroup.visibility = View.VISIBLE
                 }
             }
@@ -122,8 +122,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         }
         patientDetails = response
         viewModel.patientTrackId = response._id
-        response.first_name?.let {
-            val text = StringConverter.appendTexts(firstText = it, response.last_name)
+        response.firstName?.let {
+            val text = StringConverter.appendTexts(firstText = it, response.lastName)
             setTitle(
                 StringConverter.appendTexts(
                     firstText = text,
@@ -134,7 +134,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             )
         }
 
-        binding.tvEnrollDate.text = response.enrollment_at?.let {
+        binding.tvEnrollDate.text = response.enrollmentAt?.let {
             DateUtils.convertDateTimeToDate(
                 it,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -142,9 +142,9 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             )
         } ?: getString(R.string.pending_enrollment)
 
-        binding.tvProgramId.text = response.program_id ?: "-"
-        binding.tvNationalId.text = response.national_id ?: "-"
-        response.phone_number?.let {
+        binding.tvProgramId.text = response.programId ?: "-"
+        binding.tvNationalId.text = response.nationalId ?: "-"
+        response.phoneNumber?.let {
             var number = ""
             SecuredPreference.getCountryCode()?.let { code ->
                 number = "+${code} "
@@ -155,10 +155,10 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             binding.tvContact.text = "-"
         }
         binding.tvCVD.text = "-"
-        response.cvd_risk_score?.let {
+        response.cvdRiskScore?.let {
             binding.tvCVD.text = StringConverter.appendTexts(
                 "${it}%",
-                response.cvd_risk_level, separator = "-"
+                response.cvdRiskLevel, separator = "-"
             )
 
             val textColor = CommonUtils.cvdRiskColorCode(it.toDouble(), requireContext())
@@ -172,12 +172,12 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
 
         var text: String? = null
 
-        if (response.confirm_diagnosis?.size ?: 0 > 0) {
-            text = response.confirm_diagnosis?.joinToString(separator = ", ")
-        } else if (response.provisional_diagnosis?.size ?: 0 > 0) {
-            text = response.provisional_diagnosis?.joinToString(separator = ", ")
+        if (response.confirmDiagnosis?.size ?: 0 > 0) {
+            text = response.confirmDiagnosis?.joinToString(separator = ", ")
+        } else if (response.provisionalDiagnosis?.size ?: 0 > 0) {
+            text = response.provisionalDiagnosis?.joinToString(separator = ", ")
         }
-        if (response.is_confirm_diagnosis) {
+        if (response.isConfirmDiagnosis) {
             binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.edit_diagnosis)
             binding.assessmentCard.tvDiagnosis.text = text ?: "-"
         } else {
@@ -187,22 +187,22 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         }
 
         binding.assessmentCard.tvBPValue.text = "-"
-        response.avg_systolic?.toInt()?.let { systolic ->
-            response.avg_diastolic?.toInt()?.let { diastolic ->
+        response.avgSystolic?.toInt()?.let { systolic ->
+            response.avgDiastolic?.toInt()?.let { diastolic ->
                 binding.assessmentCard.tvBPValue.text =
                     getString(R.string.average_mmhg, systolic, diastolic)
             }
         }
 
         binding.assessmentCard.tvBGValue.text = "-"
-        response.glucose_value?.let {
+        response.glucoseValue?.let {
             val df = CommonUtils.getDecimalFormat("###.##")
             binding.assessmentCard.tvBGValue.text =
-                "${df.format(it)} ${getGlucoseUnit(response.glucose_unit, false)}"
+                "${df.format(it)} ${getGlucoseUnit(response.glucoseUnit, false)}"
         }
 
-        if (response.is_pregnant) {
-            renderPregnancyDetails(response.pregnancy_details)
+        if (response.isPregnant) {
+            renderPregnancyDetails(response.pregnancyDetails)
         }
 
         if (viewModel.showMentalHealthCard) {
@@ -211,18 +211,18 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             binding.assessmentCard.tvgad7Assessment.visibility = View.GONE
             binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
             binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_assessment)
-            if (response.is_phq9 && response.is_gad7) {
+            if (response.isPhq9 && response.isGad7) {
                 binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
                 binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
                 binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
                 binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_gad7)
                 binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_phq9)
-            } else if (response.is_phq9) {
+            } else if (response.isPhq9) {
                 binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
                 binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
-            } else if (response.is_gad7) {
+            } else if (response.isGad7) {
                 binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
-            } else if (response.phq4_score == null) {
+            } else if (response.phq4Score == null) {
                 binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
                 binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
             }
@@ -267,7 +267,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
                 pregnancyDetails?.let { pregnancy ->
                     var menstrualDate: Date? = null
-                    pregnancy.last_menstrual_period_date?.let {
+                    pregnancy.lastMenstrualPeriodDate?.let {
                         menstrualDate = SimpleDateFormat(
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                             Locale.ENGLISH
@@ -275,7 +275,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                             .parse(it)
                     }
                     var deliveryDate: Date? = null
-                    pregnancy.estimated_delivery_date?.let {
+                    pregnancy.estimatedDeliveryDate?.let {
                         deliveryDate = SimpleDateFormat(
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                             Locale.ENGLISH

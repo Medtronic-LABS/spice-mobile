@@ -31,7 +31,7 @@ class DateListAdapter(
     override fun onBindViewHolder(holder: DateViewHolder, position: Int) {
         val model = list[position]
         holder.binding.tvDate.text = DateUtils.convertDateTimeToDate(
-            model.visit_date,
+            model.visitDate,
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )

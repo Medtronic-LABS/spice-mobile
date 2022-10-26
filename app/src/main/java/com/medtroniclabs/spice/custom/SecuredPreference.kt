@@ -431,11 +431,11 @@ object SecuredPreference {
     }
 
     fun getUserName(): String {
-        return getUserDetails().first_name.toString()
+        return getUserDetails().firstName.toString()
     }
 
     fun getCountryCode(): String? {
-        return getUserDetails().country_code
+        return getUserDetails().countryCode
     }
 
     fun getCountryID(): String? {
@@ -443,7 +443,7 @@ object SecuredPreference {
     }
 
     fun getDeviceID(): String? {
-        return getUserDetails().device_info_id
+        return getUserDetails().deviceInfoId
     }
 
     fun isPHQ4Enabled(): Boolean {

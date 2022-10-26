@@ -1,5 +1,7 @@
 package com.medtroniclabs.spice.formgeneration.model
 
+import com.google.gson.annotations.SerializedName
+
 data class FormLayout(
     override val viewType: String,
     override val id: String,
@@ -39,7 +41,8 @@ data class FormLayout(
     var unitMeasurement: String? = null,
     var isEditable:Boolean = false,
     var isCustomWorkflow: Boolean = false,
-    var custom_workflow_id: String? = null,
+    @SerializedName("custom_workflow_id")
+    var customWorkflowId: String? = null,
     var startValue: Double? = null,
     var endValue: Double? = null,
     var interval: Int? = null,

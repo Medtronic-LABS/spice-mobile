@@ -139,7 +139,7 @@ class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) ->
             requestModel.patientTrackId = nutritionistViewModel.patient_track_id
             SecuredPreference.getUserDetails().let { user ->
                 requestModel.referredBy = user._id
-                requestModel.referredByDisplay = (user.first_name ?: "") + (user.last_name ?: "")
+                requestModel.referredByDisplay = (user.firstName ?: "") + (user.lastName ?: "")
                 requestModel.referredDate =
                     DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
             }

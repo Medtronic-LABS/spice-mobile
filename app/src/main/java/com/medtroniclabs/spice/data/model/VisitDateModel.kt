@@ -1,3 +1,9 @@
 package com.medtroniclabs.spice.data.model
 
-data class VisitDateModel(val visit_date: String, val _id: String)
+import com.google.gson.annotations.SerializedName
+
+data class VisitDateModel(
+    @SerializedName("visit_date")
+    val visitDate: String,
+    val _id: String
+    )

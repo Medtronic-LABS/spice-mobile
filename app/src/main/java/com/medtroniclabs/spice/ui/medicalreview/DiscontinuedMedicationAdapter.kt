@@ -33,26 +33,26 @@ class DiscontinuedMedicationAdapter(
             binding.apply {
                 binding.tvDaysPrescribed.paintFlags = Paint.UNDERLINE_TEXT_FLAG
                 with(item) {
-                    tvDMMedicationName.text = medication_name
-                    tvDMDosage.text = dosage_unit_value
-                    tvDMUnit.text = getDosageUnit(dosage_unit_name ?: "")
-                    tvDMForm.text = dosage_form_name
-                    tvDMFrequency.text = dosage_frequency_name
-                    prescribed_since?.let { prescribedSince ->
+                    tvDMMedicationName.text = medicationName
+                    tvDMDosage.text = dosageUnitValue
+                    tvDMUnit.text = getDosageUnit(dosageUnitName ?: "")
+                    tvDMForm.text = dosageFormName
+                    tvDMFrequency.text = dosageFrequencyName
+                    prescribedSince?.let { prescribedSince ->
                         tvStartedFrom.text = DateUtils.convertDateTimeToDate(
                             getTime(prescribedSince),
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmss,
                             DateUtils.DATE_FORMAT_ddMMMyyyy
                         )
                     }
-                    discontinued_on?.let { discontinuedOn ->
+                    discontinuedOn?.let { discontinuedOn ->
                         tvDiscontinuedOn.text = DateUtils.convertDateTimeToDate(
                             getTime(discontinuedOn),
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmss,
                             DateUtils.DATE_FORMAT_ddMMMyyyy
                         )
                     }
-                    tvDaysPrescribed.text = prescribed_days.toString()
+                    tvDaysPrescribed.text = prescribedDays.toString()
                 }
 
                 tvDaysPrescribed.safeClickListener(this@ViewHolder)

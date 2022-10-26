@@ -92,25 +92,25 @@ class MedicationAdapter(
         }
 
         fun bind(position: Int, item: PrescriptionModel) {
-            val isNew = item.prescribed_since.isNullOrBlank()
+            val isNew = item.prescribedSince.isNullOrBlank()
 
             //Important mapping
             binding.clHeader.tag = item
 
             binding.apply {
                 with(item) {
-                    tvMedicationName.text = medication_name
+                    tvMedicationName.text = medicationName
 
-                    val dosage: String = dosage_unit_value ?: ""
+                    val dosage: String = dosageUnitValue ?: ""
                     tvDosage.text = dosage
                     etDosage.setText(dosage)
                     etDosage.tag = dosage
 
-                    tvUnit.text = getDosageUnit(dosage_unit_name ?: "")
+                    tvUnit.text = getDosageUnit(dosageUnitName ?: "")
 
-                    tvForm.text = dosage_form_name
+                    tvForm.text = dosageFormName
 
-                    val frequency: String = dosage_frequency_name ?: ""
+                    val frequency: String = dosageFrequencyName ?: ""
                     tvFrequency.text = frequency
                     val c = spinnerFrequency.context
                     val frequencyAdapter = arrayListOf("ASA", "BPH", "CXR", "DKA")
@@ -118,8 +118,8 @@ class MedicationAdapter(
                         ArrayAdapter(c, R.layout.layout_spinner, frequencyAdapter)
                     spinnerFrequency.tag = frequency
 
-                    val prescribedDays: String = prescribed_days?.toString() ?: ""
-                    val remainingDays = prescription_remaning_days ?: 0
+                    val prescribedDays: String = prescribedDays?.toString() ?: ""
+                    val remainingDays = prescriptionRemaningDays ?: 0
                     val daysLeft = if (remainingDays > 1) " Days Left" else " Day Left"
                     val completed = "Completed"
                     val resultedString: String
@@ -146,12 +146,12 @@ class MedicationAdapter(
                     etPrescribedDays.setText(prescribedDays)
                     etPrescribedDays.tag = prescribedDays
 
-                    val information: String = instruction_note ?: ""
+                    val information: String = instructionNote ?: ""
                     tvInformation.text = information
                     etInstruction.setText(information)
                     etInstruction.tag = information
 
-                    prescribed_since?.let { prescribedSince ->
+                    prescribedSince?.let { prescribedSince ->
                         tvPrescribedSince.text = DateUtils.convertDateTimeToDate(
                             getTime(prescribedSince),
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmss,

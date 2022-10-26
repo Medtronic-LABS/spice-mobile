@@ -1,8 +1,12 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class WorkflowModel(
-    val bp_log: Boolean? = null,
-    val glucose_log: Boolean? = null,
+    @SerializedName("bp_log")
+    val bpLog: Boolean? = null,
+    @SerializedName("glucose_log")
+    val glucoseLog: Boolean? = null,
     val phq4: Boolean? = null,
     val pregnancy: Boolean? = null
 )

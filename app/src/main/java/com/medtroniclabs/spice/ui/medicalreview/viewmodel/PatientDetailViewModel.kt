@@ -78,9 +78,9 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             val request =
                 PatientDetailsModel(
                     it,
-                    is_assessment_data_required = is_assessment_data_required,
-                    is_prescriber_required = is_prescriber_required,
-                    is_lifestyle_required = is_lifestyle_required
+                    isAssessmentDataRequired = is_assessment_data_required,
+                    isPrescriberRequired = is_prescriber_required,
+                    isLifestyleRequired = is_lifestyle_required
                 )
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(Dispatchers.IO) {
@@ -90,7 +90,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                         val response = medicalReviewRepo.getPatientDetails(request)
                         if (response.isSuccessful) {
                             response.body().let {
-                                screening_id = it?.screening_id
+                                screening_id = it?.screeningId
                                 patientDetailsResponse.postSuccess(data = it)
                             }
                         } else if (showLoader)

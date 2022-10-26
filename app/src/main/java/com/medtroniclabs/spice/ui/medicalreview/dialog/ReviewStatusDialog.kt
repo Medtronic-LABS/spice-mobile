@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
-import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.DialogReviewStatusBinding
@@ -66,7 +65,7 @@ class ReviewStatusDialog : DialogFragment(), View.OnClickListener {
         viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             if (resourceState.state == ResourceState.SUCCESS) {
                 resourceState.data?.let { patientDetails ->
-                    patientDetails.enrollment_at?.let {
+                    patientDetails.enrollmentAt?.let {
                         binding.btnEnroll.visibility = View.GONE
                     }
                 }

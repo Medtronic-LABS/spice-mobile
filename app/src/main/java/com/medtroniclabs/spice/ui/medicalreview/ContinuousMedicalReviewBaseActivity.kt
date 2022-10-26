@@ -59,7 +59,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.LOADING -> showLoading()
                 ResourceState.ERROR -> hideLoading()
                 ResourceState.SUCCESS -> {
-                    setRedRiskPatient(resourceState.data?.is_red_risk_patient)
+                    setRedRiskPatient(resourceState.data?.isRedRiskPatient)
                 }
             }
         }

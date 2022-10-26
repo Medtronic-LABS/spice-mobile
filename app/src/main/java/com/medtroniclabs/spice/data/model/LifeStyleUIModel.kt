@@ -1,17 +1,23 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class LifeStyleUIModel(
     val _id: String,
-    val display_order: Int,
+    @SerializedName("display_order")
+    val displayOrder: Int,
     val lifestyle: String,
-    val lifestyle_answer: ArrayList<LifeStyleAnswerUIModel>,
-    val lifestyle_type: String
+    @SerializedName("lifestyle_answer")
+    val lifestyleAnswer: ArrayList<LifeStyleAnswerUIModel>,
+    @SerializedName("lifestyle_type")
+    val lifestyleType: String
 )
 
 
 data class LifeStyleAnswerUIModel(
     val name: String,
     var isSelected: Boolean = false,
-    val is_answer_dependent: Boolean,
+    @SerializedName("is_answer_dependent")
+    val isAnswerDependent: Boolean,
     var comments: String? = null
 )

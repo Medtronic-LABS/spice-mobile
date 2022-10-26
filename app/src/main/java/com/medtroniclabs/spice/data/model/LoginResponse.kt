@@ -1,16 +1,24 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class LoginResponse(
     val email: String?,
-    val first_name: String?,
+    @SerializedName("first_name")
+    val firstName: String?,
     val username: String?,
-    val last_name: String?,
-    val is_active: Boolean,
-    val is_blocked: Boolean,
+    @SerializedName("last_name")
+    val lastName: String?,
+    @SerializedName("is_active")
+    val isActive: Boolean,
+    @SerializedName("is_blocked")
+    val isBlocked: Boolean,
     val token: String,
     val _id: String,
-    val country_code: String?,
-    val device_info_id: String,
+    @SerializedName("country_code")
+    val countryCode: String?,
+    @SerializedName("device_info_id")
+    val deviceInfoId: String,
     val country: String?,
     var timezone: TimeZoneModel? = null
 )

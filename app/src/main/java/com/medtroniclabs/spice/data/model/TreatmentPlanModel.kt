@@ -1,13 +1,19 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class TreatmentPlanModel(
     val forms: ArrayList<FormsData>? = null,
-    var label_name: String? = null,
-    var frequency_key: String? = null,
+    @SerializedName("label_name")
+    var labelName: String? = null,
+    @SerializedName("frequency_key")
+    var frequencyKey: String? = null,
     val options: ArrayList<String>? = null,
 )
 
 data class FormsData(
-    val label_name: String? = null,
-    val frequency_key: String? = null
+    @SerializedName("label_name")
+    val labelName: String? = null,
+    @SerializedName("frequency_key")
+    val frequencyKey: String? = null
 )

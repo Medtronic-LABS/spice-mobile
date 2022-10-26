@@ -117,21 +117,21 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
         data?.let { it ->
-            binding.tvProgramId.text = it.program_id ?: "-"
-            binding.tvNationalId.text = it.national_id ?: "-"
-            binding.tvPatientRisk.text = it.cvd_risk_level ?: "-"
+            binding.tvProgramId.text = it.programId ?: "-"
+            binding.tvNationalId.text = it.nationalId ?: "-"
+            binding.tvPatientRisk.text = it.cvdRiskLevel ?: "-"
             it.bmi?.let { bmi ->
                 binding.tvBMI.text = String.format(Locale.US, "%.2f", bmi)
             }
             it.lifestyle?.let {
-                binding.tvSmokingStatus.text = it.smoking_status ?: "-"
-                binding.tvAlcoholStatus.text = it.alcohol_status ?: "-"
+                binding.tvSmokingStatus.text = it.smokingStatus ?: "-"
+                binding.tvAlcoholStatus.text = it.alcoholStatus ?: "-"
                 binding.tvDietNutrition.text = it.nutrition ?: "-"
-                binding.tvPhysicalActivity.text = it.physical_activity ?: "-"
+                binding.tvPhysicalActivity.text = it.physicalActivity ?: "-"
             }
 
-            it.first_name?.let { firstName ->
-                val text = StringConverter.appendTexts(firstText = firstName, data.last_name)
+            it.firstName?.let { firstName ->
+                val text = StringConverter.appendTexts(firstText = firstName, data.lastName)
                 setTitle(
                     StringConverter.appendTexts(
                         firstText = text,

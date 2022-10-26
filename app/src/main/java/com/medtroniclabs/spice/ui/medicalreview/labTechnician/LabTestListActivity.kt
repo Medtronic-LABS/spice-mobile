@@ -59,31 +59,31 @@ class LabTestListActivity: BaseActivity() {
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
         data?.let {
-            binding.tvProgramId.text = it.program_id ?: "-"
-            binding.tvNationalId.text = it.national_id ?: "-"
+            binding.tvProgramId.text = it.programId ?: "-"
+            binding.tvNationalId.text = it.nationalId ?: "-"
 
             binding.tvDiagnoses.text = getString(R.string.separator_hyphen)
             val diagnosisList =
-                if (it.is_confirm_diagnosis) it.confirm_diagnosis else it.provisional_diagnosis
+                if (it.isConfirmDiagnosis) it.confirmDiagnosis else it.provisionalDiagnosis
             diagnosisList?.let { list ->
                 if (list.size > 0) {
                     var diagnosisText = list.joinToString(separator = ", ")
-                    if (!it.is_confirm_diagnosis)
+                    if (!it.isConfirmDiagnosis)
                         diagnosisText =
                             "$diagnosisText ${getString(R.string.provisional_text)}"
                     binding.tvDiagnoses.text = diagnosisText
                 }
             }
-            it.cvd_risk_score?.let { score ->
+            it.cvdRiskScore?.let { score ->
                 binding.tvCVD.text = StringConverter.appendTexts(
                     "${score}%",
-                    it.cvd_risk_level, separator = "-"
+                    it.cvdRiskLevel, separator = "-"
                 )
                 val textColor = CommonUtils.cvdRiskColorCode(score.toDouble(), this)
                 binding.tvCVD.setTextColor(textColor)
             }
-            data.first_name?.let { firstName ->
-                val text = StringConverter.appendTexts(firstText = firstName, data.last_name)
+            data.firstName?.let { firstName ->
+                val text = StringConverter.appendTexts(firstText = firstName, data.lastName)
                 setTitle(
                     StringConverter.appendTexts(
                         firstText = text,

@@ -260,7 +260,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private fun loadPrescriptionData(data: ArrayList<PrescriptionModel>) {
         binding.llMedicationList.removeAllViews()
         data.forEachIndexed { index, model ->
-            if (model.prescribed_since.isNullOrBlank() || model.isEdit) {
+            if (model.prescribedSince.isNullOrBlank() || model.isEdit) {
                 if (index == data.size - 1) {
                     loadMedicationEdit(model, true, index)
                 } else {
@@ -279,7 +279,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private fun loadMedicationEdit(model: PrescriptionModel, dividerStatus: Boolean, index: Int) {
         val medicationEditBinding = LayoutMedicationEditBinding.inflate(layoutInflater)
         medicationEditBinding.tvMedicationName.text =
-            if (model.medication_name.isNullOrBlank()) getString(R.string.separator_hyphen) else model.medication_name
+            if (model.medicationName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.medicationName
         medicationEditBinding.etDosage.setText(model.enteredDosageUnitValue ?: "")
         if (model.dosage_form_name_entered.isNullOrBlank() || model.medication == "other") {
             medicationEditBinding.tvForm.visibility = View.GONE
@@ -325,7 +325,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         }
 
         medicationEditBinding.tvMedicineErrorMessage.tag =
-            "${model.datetime}${model.medication_name}"
+            "${model.datetime}${model.medicationName}"
 
         if (dividerStatus) {
             medicationEditBinding.divider.visibility = View.GONE
@@ -431,14 +431,14 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationEditBinding.ivResetMedication.safeClickListener {
             model.isEdit = false
             model.isEdited = false
-            model.filledPrescriptionDays = model.prescribed_days
-            model.enteredDosageUnitValue = model.dosage_unit_value
-            model.dosage_form_name_entered = model.dosage_form_name
-            model.dosage_frequency_name_entered = model.dosage_frequency_name
-            model.dosage_frequency_entered = model.dosage_frequency
-            model.dosage_unit_selected = model.dosage_unit
-            model.dosage_unit_name_entered = model.dosage_unit_name
-            model.instruction_entered = model.instruction_note
+            model.filledPrescriptionDays = model.prescribedDays
+            model.enteredDosageUnitValue = model.dosageUnitValue
+            model.dosage_form_name_entered = model.dosageFormName
+            model.dosage_frequency_name_entered = model.dosageFrequencyName
+            model.dosage_frequency_entered = model.dosageFrequency
+            model.dosage_unit_selected = model.dosageUnit
+            model.dosage_unit_name_entered = model.dosageUnitName
+            model.instruction_entered = model.instructionNote
             loadPrescriptionListData()
         }
         medicationEditBinding.etInstruction.safeClickListener {
@@ -529,21 +529,21 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private fun loadMedicationView(model: PrescriptionModel, dividerStatus: Boolean, index: Int) {
         val medicationBinding = LayoutMedicationViewBinding.inflate(layoutInflater)
         medicationBinding.tvMedicationName.text =
-            if (model.medication_name.isNullOrBlank()) getString(R.string.separator_hyphen) else model.medication_name
+            if (model.medicationName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.medicationName
         medicationBinding.tvDosage.text =
-            if (model.dosage_unit_value.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosage_unit_value
+            if (model.dosageUnitValue.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosageUnitValue
         medicationBinding.tvUnit.text =
-            if (model.dosage_unit_name.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosage_unit_name
+            if (model.dosageUnitName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosageUnitName
         medicationBinding.tvForm.text =
-            if (model.dosage_form_name.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosage_form_name
+            if (model.dosageFormName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosageFormName
         medicationBinding.tvFrequency.text =
-            if (model.dosage_frequency_name.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosage_frequency_name
+            if (model.dosageFrequencyName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.dosageFrequencyName
 
         var prescribedDays = ""
-        model.prescribed_days?.let {
+        model.prescribedDays?.let {
             prescribedDays += it.toString()
         }
-        val remainingDays = model.prescription_remaning_days ?: 0
+        val remainingDays = model.prescriptionRemaningDays ?: 0
         val daysLeft = if (remainingDays > 1) " Days Left" else " Day Left"
         val completed = "Completed"
         val resultedString: String
@@ -574,10 +574,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         medicationBinding.tvPrescribedDays.text = resultedString
 
         medicationBinding.tvInformation.text =
-            model.instruction_note ?: ""
+            model.instructionNote ?: ""
 
         var strPrescribedSince = getString(R.string.separator_hyphen)
-        model.prescribed_since?.let { prescribedSince ->
+        model.prescribedSince?.let { prescribedSince ->
             strPrescribedSince = DateUtils.convertDateTimeToDate(
                 prescribedSince,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -600,7 +600,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             model.isEdited = true
             model.filledPrescriptionDays = null
             model.enteredDosageUnitValue = null
-            model.dosage_form_name_entered = model.dosage_form_name
+            model.dosage_form_name_entered = model.dosageFormName
             model.dosage_unit_name_entered = null
             model.instruction_entered = null
             model.dosage_unit_selected = null
@@ -655,11 +655,11 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         val searchResults = ArrayList<Pair<String, String>>()
         if (searchResultList.isNotEmpty()) {
             searchResultList.forEach {
-                val search = "${it.medication_name}, ${it.brand_name}, ${it.dosage_form_name}"
+                val search = "${it.medicationName}, ${it.brandName}, ${it.dosageFormName}"
                 if (isValidSuggestion(search)) searchResults.add(
                     Pair(
                         search,
-                        it.classification_name ?: ""
+                        it.classificationName ?: ""
                     )
                 )
             }
@@ -721,9 +721,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private fun getSearchString(): String {
         var str = ""
         viewModel.selectedMedication?.let {
-            val medicationName = it.medication_name ?: ""
-            val brandName = it.brand_name ?: ""
-            val dosageName = it.dosage_form_name ?: ""
+            val medicationName = it.medicationName ?: ""
+            val brandName = it.brandName ?: ""
+            val dosageName = it.dosageFormName ?: ""
             str = "$medicationName, $brandName, $dosageName"
         }
         return str
@@ -739,43 +739,43 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     if (prescriptionViewModel.prescriptionUIModel == null) {
                         prescriptionViewModel.prescriptionUIModel = ArrayList()
                         val model = PrescriptionModel(
-                            is_deleted = false,
+                            isDeleted = false,
                             medication = it._id,
-                            dosage_frequency = it.dosage_frequency,
-                            prescribed_days = it.prescribed_days,
-                            medication_name = it.medication_name,
-                            dosage_unit_value = it.dosage_unit_value,
-                            dosage_unit_name = it.dosage_unit_name,
-                            dosage_frequency_name = it.dosage_frequency_name,
-                            instruction_note = it.instruction_note,
-                            dosage_form_name = it.dosage_form_name,
-                            dosage_form = it.dosage_form,
-                            classification_name = it.classification_name,
-                            brand_name = it.brand_name,
+                            dosageFrequency = it.dosageFrequency,
+                            prescribedDays = it.prescribedDays,
+                            medicationName = it.medicationName,
+                            dosageUnitValue = it.dosageUnitValue,
+                            dosageUnitName = it.dosageUnitName,
+                            dosageFrequencyName = it.dosageFrequencyName,
+                            instructionNote = it.instructionNote,
+                            dosageFormName = it.dosageFormName,
+                            dosageForm = it.dosageForm,
+                            classificationName = it.classificationName,
+                            brandName = it.brandName,
 
                             )
-                        model.dosage_form_name_entered = it.dosage_form_name
+                        model.dosage_form_name_entered = it.dosageFormName
                         prescriptionViewModel.prescriptionUIModel!!.add(
                             model
                         )
                         viewModel.selectedMedication = null
                     } else {
                         val model = PrescriptionModel(
-                            is_deleted = false,
+                            isDeleted = false,
                             medication = it._id,
-                            dosage_frequency = it.dosage_frequency,
-                            prescribed_days = it.prescribed_days,
-                            medication_name = it.medication_name,
-                            dosage_unit_value = it.dosage_unit_value,
-                            dosage_unit_name = it.dosage_unit_name,
-                            dosage_frequency_name = it.dosage_frequency_name,
-                            instruction_note = it.instruction_note,
-                            dosage_form_name = it.dosage_form_name,
-                            dosage_form = it.dosage_form,
-                            classification_name = it.classification_name,
-                            brand_name = it.brand_name
+                            dosageFrequency = it.dosageFrequency,
+                            prescribedDays = it.prescribedDays,
+                            medicationName = it.medicationName,
+                            dosageUnitValue = it.dosageUnitValue,
+                            dosageUnitName = it.dosageUnitName,
+                            dosageFrequencyName = it.dosageFrequencyName,
+                            instructionNote = it.instructionNote,
+                            dosageFormName = it.dosageFormName,
+                            dosageForm = it.dosageForm,
+                            classificationName = it.classificationName,
+                            brandName = it.brandName
                         )
-                        model.dosage_form_name_entered = it.dosage_form_name
+                        model.dosage_form_name_entered = it.dosageFormName
                         prescriptionViewModel.prescriptionUIModel!!.add(
                             model
                         )
@@ -788,33 +788,33 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                             prescriptionViewModel.prescriptionUIModel = ArrayList()
                             prescriptionViewModel.prescriptionUIModel!!.add(
                                 PrescriptionModel(
-                                    is_deleted = false,
+                                    isDeleted = false,
                                     medication = "other",
-                                    dosage_frequency = null,
-                                    prescribed_days = null,
-                                    medication_name = prescription.toString(),
-                                    dosage_unit_value = null,
-                                    dosage_unit_name = null,
-                                    dosage_frequency_name = null,
-                                    instruction_note = null,
-                                    dosage_form_name = null,
-                                    dosage_form = null
+                                    dosageFrequency = null,
+                                    prescribedDays = null,
+                                    medicationName = prescription.toString(),
+                                    dosageUnitValue = null,
+                                    dosageUnitName = null,
+                                    dosageFrequencyName = null,
+                                    instructionNote = null,
+                                    dosageFormName = null,
+                                    dosageForm = null
                                 )
                             )
                         } else {
                             prescriptionViewModel.prescriptionUIModel!!.add(
                                 PrescriptionModel(
-                                    is_deleted = false,
+                                    isDeleted = false,
                                     medication = "other",
-                                    dosage_frequency = null,
-                                    prescribed_days = null,
-                                    medication_name = prescription.toString(),
-                                    dosage_unit_value = null,
-                                    dosage_unit_name = null,
-                                    dosage_frequency_name = null,
-                                    instruction_note = null,
-                                    dosage_form_name = null,
-                                    dosage_form = null
+                                    dosageFrequency = null,
+                                    prescribedDays = null,
+                                    medicationName = prescription.toString(),
+                                    dosageUnitValue = null,
+                                    dosageUnitName = null,
+                                    dosageFrequencyName = null,
+                                    instructionNote = null,
+                                    dosageFormName = null,
+                                    dosageForm = null
                                 )
                             )
                         }
@@ -857,7 +857,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 it.isEdited = true
                 it.filledPrescriptionDays = null
                 it.enteredDosageUnitValue = null
-                it.dosage_form_name_entered = it.dosage_form_name
+                it.dosage_form_name_entered = it.dosageFormName
                 it.dosage_frequency_entered = null
                 it.dosage_frequency_name_entered = null
                 it.dosage_unit_name_entered = null
@@ -870,7 +870,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
 
     private fun createOrUpdatePrescription() {
         val list =
-            prescriptionViewModel.prescriptionUIModel?.filter { it.isEdited || it.prescribed_since.isNullOrBlank() }
+            prescriptionViewModel.prescriptionUIModel?.filter { it.isEdited || it.prescribedSince.isNullOrBlank() }
         list?.let { _ ->
             if (list.isNotEmpty()) {
                 var errorList = ArrayList<String>()
@@ -918,32 +918,32 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         invalidList.clear()
                         showHideMedicineErrorMessage(
                             it.datetime,
-                            it.medication_name,
+                            it.medicationName,
                             ArrayList(),
                             View.GONE
                         )
                         val finalModel = PrescriptionModel(
                             _id = it._id,
                             medication = it.medication,
-                            medication_name = it.medication_name,
-                            dosage_unit_name = it.dosage_unit_name_entered,
-                            dosage_unit_value = it.enteredDosageUnitValue,
-                            dosage_form_name = it.dosage_form_name_entered,
-                            dosage_frequency_name = it.dosage_frequency_name_entered,
-                            dosage_frequency = it.dosage_frequency_entered,
-                            prescribed_days = it.filledPrescriptionDays,
-                            instruction_note = it.instruction_entered,
-                            is_deleted = false,
-                            dosage_unit = it.dosage_unit_selected,
-                            classification_name = it.classification_name,
-                            brand_name = it.brand_name
+                            medicationName = it.medicationName,
+                            dosageUnitName = it.dosage_unit_name_entered,
+                            dosageUnitValue = it.enteredDosageUnitValue,
+                            dosageFormName = it.dosage_form_name_entered,
+                            dosageFrequencyName = it.dosage_frequency_name_entered,
+                            dosageFrequency = it.dosage_frequency_entered,
+                            prescribedDays = it.filledPrescriptionDays,
+                            instructionNote = it.instruction_entered,
+                            isDeleted = false,
+                            dosageUnit = it.dosage_unit_selected,
+                            classificationName = it.classificationName,
+                            brandName = it.brandName
                         )
                         prescriptionViewModel.savePrescriptionList?.add(finalModel)
                     } else {
                         if (prescriptionViewModel.prescriptionUIModel != null && prescriptionViewModel.prescriptionUIModel!!.isNotEmpty()) {
                             showHideMedicineErrorMessage(
                                 it.datetime,
-                                it.medication_name,
+                                it.medicationName,
                                 invalidList,
                                 View.VISIBLE
                             )

@@ -76,7 +76,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
             val genderList = arrayListOf((details.gender!!).uppercase(), getString(R.string.both))
             medicalReviewBaseViewModel.getConfirmDiagnosisList(genderList, list)
             binding.etCommentDiagnosis.setText(
-                details.diagnosis_comments ?: ""
+                details.diagnosisComments ?: ""
             )
         }
         setListeners()
@@ -126,7 +126,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                         if (isSummary)
                             logFirebaseEvent(FirebaseEventConstants.mr_summary_diagnosis_confirm)
                         else {
-                            if (patientDetails?.confirm_diagnosis.isNullOrEmpty())
+                            if (patientDetails?.confirmDiagnosis.isNullOrEmpty())
                                 logFirebaseEvent(FirebaseEventConstants.mr_confirm_diagnosis_confirm)
                             else
                                 logFirebaseEvent(FirebaseEventConstants.mr_edit_diagnosis_confirm)
@@ -167,7 +167,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
             val diagnosisMap:HashMap<String, MutableList<String>>? = diagnosisGrouping(list)
             val diagnosisList = list.map { it.diagnosis }
             var selectedDiagnosis: ArrayList<String>? = null
-            patientDetails?.confirm_diagnosis?.let {
+            patientDetails?.confirmDiagnosis?.let {
                     selectedDiagnosis = it
             }
             tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis, diagnosisMap)
@@ -218,7 +218,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
             patientDetails?.let { patientDetails ->
                 viewModel.confirmDiagnosisRequestData.patientTrackId = patientDetails._id
                 SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-                    viewModel.confirmDiagnosisRequestData.tenantId = patientDetails.tenant_id
+                    viewModel.confirmDiagnosisRequestData.tenantId = patientDetails.tenantId
                     viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
                 }
             }

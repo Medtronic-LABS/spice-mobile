@@ -121,7 +121,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 CommonUtils.processHeightMap(map, unitGenericType)
                 CommonUtils.calculateBMI(map, unitGenericType)
                 CommonUtils.calculateAverageBloodPressure(this, map)
-                patientDetails.is_regular_smoker?.let {
+                patientDetails.isRegularSmoker?.let {
                     map[DefinedParams.Is_Regular_Smoker] = it
                 }
                 // For CVD risk calculation.

@@ -3015,7 +3015,7 @@ class FormGenerator(
                         gson.fromJson(listItem.formInput, FormResponseRootModel::class.java)
                     rootModel.formLayout.filter { it.viewType == VIEW_TYPE_FORM_CARD_FAMILY }
                         .forEach { cardItem ->
-                            cardItem.custom_workflow_id = listItem._id
+                            cardItem.customWorkflowId = listItem._id
                         }
                     serverCombinedData.addAll(rootModel.formLayout)
                 }

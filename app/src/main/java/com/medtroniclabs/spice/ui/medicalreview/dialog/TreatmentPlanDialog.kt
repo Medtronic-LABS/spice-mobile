@@ -147,14 +147,14 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
         spinnerBinding.etUserInput.tag = id
         spinnerBinding.tvTitle.tag = id + titleSuffix
         spinnerBinding.tvErrorMessage.tag = id + errorSuffix
-        spinnerBinding.tvTitle.text = treatmentPlanModel.label_name ?: ""
-        if (treatmentPlanModel.label_name.equals(
+        spinnerBinding.tvTitle.text = treatmentPlanModel.labelName ?: ""
+        if (treatmentPlanModel.labelName.equals(
                 getString(R.string.bp_check_frequency),
                 true
-            ) || treatmentPlanModel.label_name.equals(
+            ) || treatmentPlanModel.labelName.equals(
                 getString(R.string.medical_review_frequency),
                 true
-            ) || treatmentPlanModel.label_name.equals(getString(R.string.bg_check_frequency), true)
+            ) || treatmentPlanModel.labelName.equals(getString(R.string.bg_check_frequency), true)
         ) {
             spinnerBinding.tvTitle.markMandatory()
         }

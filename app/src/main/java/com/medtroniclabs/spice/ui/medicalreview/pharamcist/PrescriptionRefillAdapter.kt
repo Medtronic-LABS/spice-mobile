@@ -21,31 +21,31 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
     inner class PrescriptionRefillViewHolder(val binding: LayoutPrescriptionRefillAdapterBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(pos: Int, model: FillPrescriptionListResponse) {
-            binding.tvMedicationName.text = model.medication_name
+            binding.tvMedicationName.text = model.medicationName
             binding.tvDosage.text =
-                getDosageValue(model.dosage_unit_value, model.dosage_unit_name)
-            binding.tvFrequency.text = model.dosage_frequency_name
-            binding.tvMedicationPrescribedDays.text = "${model.remaining_prescription_days}"
+                getDosageValue(model.dosageUnitValue, model.dosageUnitName)
+            binding.tvFrequency.text = model.dosageFrequencyName
+            binding.tvMedicationPrescribedDays.text = "${model.remainingPrescriptionDays}"
             binding.ivFormType.setImageDrawable(
                 getFormDosage(
-                    model.dosage_form_name,
+                    model.dosageFormName,
                     binding.root.context
                 )
             )
             binding.ivDosageFrom.setImageDrawable(
                 getFormDosage(
-                    model.dosage_form_name,
+                    model.dosageFormName,
                     binding.root.context
                 )
             )
-            binding.tvDaysFilled.setText("${model.prescription_filled_days ?: ""}")
+            binding.tvDaysFilled.setText("${model.prescriptionFilledDays ?: ""}")
 
             binding.tvDaysFilled.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable.isNullOrBlank()) {
-                        it.prescription_filled_days = null
+                        it.prescriptionFilledDays = null
                     } else {
-                        it.prescription_filled_days = editable.toString().toIntOrNull()
+                        it.prescriptionFilledDays = editable.toString().toIntOrNull()
                     }
                 }
             }
@@ -93,10 +93,10 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
             )
 
             binding.tvDosageForm.text =
-                model.dosage_form_name.ifBlank { "-" }
+                model.dosageFormName.ifBlank { "-" }
             binding.tvBrand.text = model.brand_name
             binding.tvClassification.text = model.classification_name
-            binding.etInstruction.setText(model.instruction_modified ?: model.instruction_note)
+            binding.etInstruction.setText(model.instruction_modified ?: model.instructionNote)
             binding.etInstruction.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable.isNullOrBlank()) {
@@ -104,7 +104,7 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
                     } else {
                         it.instruction_modified = editable.toString()
                     }
-                    it.instruction_updated = !model.instruction_note.equals(it.instruction_modified, false)
+                    it.instruction_updated = !model.instructionNote.equals(it.instruction_modified, false)
                 }
             }
         }

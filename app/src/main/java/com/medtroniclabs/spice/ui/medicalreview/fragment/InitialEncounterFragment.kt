@@ -131,7 +131,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 1) {
                 if (validateValues()) {
-                    if (viewModel.medicalReviewEditModel.patient_track_id.isNullOrBlank()) {
+                    if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
                         (context as BaseActivity).showAlertWith(
                             getString(R.string.pull_down_refresh_message),
                             getString(R.string.refresh),
@@ -145,7 +145,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         updateCommorbiditiesList()
                         updateCurrentMedicationsList()
                         updateComplications()
-                        viewModel.medicalReviewEditModel.initial_medical_review =
+                        viewModel.medicalReviewEditModel.initialMedicalReview =
                             viewModel.initialEncounterRequest
                         (activity as MedicalReviewBaseActivity).showHideContainer()
                     }
@@ -160,7 +160,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         val selectedList = comorbidityTagListCustomView.getSelectedTags()
         val updatedList = ArrayList<InitialComorbidities>()
         viewModel.initialEncounterRequest.comorbidities?.forEach { commorbidity ->
-            selectedList.find { it is ComorbidityEntity && it._id == commorbidity.comorbidity_id }
+            selectedList.find { it is ComorbidityEntity && it._id == commorbidity.comorbidityId }
                 ?.let {
                     updatedList.add(commorbidity)
                 }
@@ -173,7 +173,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         val updateList = ArrayList<InitialComplications>()
         viewModel.initialEncounterRequest.complications?.forEach { complications ->
             selectedList.find {
-                it is ComplicationEntity && it._id == complications.complication_id
+                it is ComplicationEntity && it._id == complications.complicationId
             }
                 ?.let {
                     updateList.add(complications)
@@ -185,13 +185,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun updateCurrentMedicationsList() {
         val selectedList = currentMedicationTagListCustomView.getSelectedTags()
         val updateList = ArrayList<CurrentMedicationRequest>()
-        viewModel.initialEncounterRequest.current_medication_details?.medications?.forEach { currentMedication ->
-            selectedList.find { it is CurrentMedicationEntity && it._id == currentMedication.currentmedication_id }
+        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.forEach { currentMedication ->
+            selectedList.find { it is CurrentMedicationEntity && it._id == currentMedication.currentmedicationId }
                 ?.let {
                     updateList.add(currentMedication)
                 }
         }
-        viewModel.initialEncounterRequest.current_medication_details?.medications = updateList
+        viewModel.initialEncounterRequest.currentMedicationDetails?.medications = updateList
     }
 
     private fun getLifeStyleUIModel(list: List<LifestyleEntity>?): List<LifeStyleUIModel> {
@@ -216,7 +216,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             lifeStyleUIAnswer.add(
                 LifeStyleAnswerUIModel(
                     name = it.name,
-                    is_answer_dependent = it.is_answer_dependent
+                    isAnswerDependent = it.is_answer_dependent
                 )
             )
         }
@@ -226,10 +226,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun loadCurrentMedicationList(list: List<Any>) {
         binding.etOtherCurrentMedication.visibility = View.GONE
         var selectedMedicines: List<String>? = null
-        viewModel.initialEncounterRequest.current_medication_details?.medications?.let { medications ->
+        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.let { medications ->
             selectedMedicines = medications.map { it.name }.toList()
             medications.find { it.name.startsWith(otherTypeText, true) }?.let {
-                binding.etOtherCurrentMedication.setText(it.other_complication)
+                binding.etOtherCurrentMedication.setText(it.otherComplication)
             }
         }
         currentMedicationTagListCustomView.addChipItemList(list, selectedMedicines)
@@ -242,8 +242,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             lifeStyleBinding.tvTitle.text = style.lifestyle
             lifeStyleBinding.tvTitle.markMandatory()
             val selectedItem =
-                viewModel.medicalReviewEditModel.initial_medical_review?.lifestyle?.find { it.lifestyle_id == style._id }
-            selectedItem?.let { style.lifestyle_answer.find { it.name == selectedItem.lifestyle_answer } }
+                viewModel.medicalReviewEditModel.initialMedicalReview?.lifestyle?.find { it.lifestyleId == style._id }
+            selectedItem?.let { style.lifestyleAnswer.find { it.name == selectedItem.lifestyleAnswer } }
                 ?.apply {
                     isSelected = true
                     comments = selectedItem.comments
@@ -262,7 +262,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         list: List<LifeStyleUIModel>,
         answerModel: LifeStyleAnswerUIModel
     ) {
-        if (answerModel.is_answer_dependent) {
+        if (answerModel.isAnswerDependent) {
             lifeStyleBinding.llDependentHolder.visibility = View.VISIBLE
             lifeStyleBinding.llDependentHolder.removeAllViews()
             lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel, list))
@@ -277,7 +277,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         list: List<LifeStyleUIModel>
     ): View {
         val binding = ChildViewLifeStyleBinding.inflate(LayoutInflater.from(context))
-        when (model.lifestyle_type) {
+        when (model.lifestyleType) {
             DefinedParams.LIFE_STYLE_SMOKE -> {
                 when (answerModel.name) {
                     Yes_Currently -> {
@@ -329,12 +329,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         answerModel: LifeStyleAnswerUIModel
     ) {
         val model =
-            viewModel.initialEncounterRequest.lifestyle?.find { it.lifestyle_id == questionModel._id }
+            viewModel.initialEncounterRequest.lifestyle?.find { it.lifestyleId == questionModel._id }
         if (model == null) {
             val listItem = InitialLifeStyle(
                 answerModel.name,
                 questionModel._id,
-                is_answer_dependent = answerModel.is_answer_dependent,
+                isAnswerDependent = answerModel.isAnswerDependent,
                 comments = answerModel.comments
             )
             viewModel.initialEncounterRequest.lifestyle?.add(listItem)
@@ -346,18 +346,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun getSelectedLifeStyleList(list: List<LifeStyleUIModel>): ArrayList<InitialLifeStyle> {
         val resultList = ArrayList<InitialLifeStyle>()
         list.forEach { model ->
-            val selectedModel = model.lifestyle_answer.filter { it.isSelected }
+            val selectedModel = model.lifestyleAnswer.filter { it.isSelected }
             if (selectedModel.isNotEmpty()) {
                 resultList.add(
                     InitialLifeStyle(
                         selectedModel[0].name,
                         model._id,
-                        is_answer_dependent = selectedModel[0].is_answer_dependent,
+                        isAnswerDependent = selectedModel[0].isAnswerDependent,
                         comments = selectedModel[0].comments
                     )
                 )
             } else {
-                resultList.add(InitialLifeStyle(lifestyle_id = model._id))
+                resultList.add(InitialLifeStyle(lifestyleId = model._id))
             }
         }
         return resultList
@@ -378,7 +378,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         viewModel.initialEncounterRequest.complications?.let { complications ->
             selectedComplications = complications.map { it.name }.toList()
             complications.find { it.name.startsWith(otherTypeText, true) }?.let {
-                binding.etOtherComplications.setText(it.other_complication)
+                binding.etOtherComplications.setText(it.otherComplication)
             }
         }
         complicationTagListCustomView.addChipItemList(list, selectedComplications)
@@ -389,7 +389,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         viewModel.initialEncounterRequest.comorbidities?.let { comorbidities ->
             selectedcomorbidities = comorbidities.map { it.name }.toList()
             comorbidities.find { it.name.startsWith(otherTypeText, true) }?.let {
-                binding.etOtherComorbidity.setText(it.other_comorbidity)
+                binding.etOtherComorbidity.setText(it.otherComorbidity)
             }
         }
         comorbidityTagListCustomView.addChipItemList(list, selectedcomorbidities)
@@ -499,25 +499,25 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 requireContext(),
                 binding.currentMedicationTags, otherCallBack = { selectedName, isChecked ->
                     var currentMedicationObject =
-                        viewModel.initialEncounterRequest.current_medication_details
+                        viewModel.initialEncounterRequest.currentMedicationDetails
                     if (currentMedicationObject == null) {
-                        viewModel.initialEncounterRequest.current_medication_details =
+                        viewModel.initialEncounterRequest.currentMedicationDetails =
                             InitialCurrentMedicationDetails()
                         currentMedicationObject =
-                            viewModel.initialEncounterRequest.current_medication_details
+                            viewModel.initialEncounterRequest.currentMedicationDetails
                     }
                     if (currentMedicationObject?.medications == null) {
                         currentMedicationObject?.medications = ArrayList()
                     }
                     var item =
-                        viewModel.initialEncounterRequest.current_medication_details?.medications?.find { it.name == selectedName }
+                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.find { it.name == selectedName }
 
                     if (isChecked && item == null) {
                         viewModel.currentMedicationResponse.value?.find {
                             it.medication_name.lowercase() == selectedName.lowercase()
                         }?.let { medications ->
                             item = CurrentMedicationRequest(
-                                currentmedication_id = medications._id,
+                                currentmedicationId = medications._id,
                                 name = medications.medication_name,
                                 type = medications.type
                             )
@@ -525,7 +525,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         }
 
                     } else if (!isChecked && item != null) {
-                        viewModel.initialEncounterRequest.current_medication_details?.medications?.remove(
+                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.remove(
                             item
                         )
                     }
@@ -621,9 +621,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         }
                         val selectedId = it[DefinedParams.id] as String?
                         if (selectedId != "-1") {
-                            diagnosis?.diabetes_diagnosis = selectedId
+                            diagnosis?.diabetesDiagnosis = selectedId
                         } else {
-                            diagnosis?.diabetes_diagnosis = null
+                            diagnosis?.diabetesDiagnosis = null
                         }
                     }
                 }
@@ -632,8 +632,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
 
             }
-        if (binding.etDiabetesTypeUserInput.visibility == View.VISIBLE || viewModel.initialEncounterRequest.diagnosis?.diabetes_diagnosis != null) {
-            viewModel.initialEncounterRequest.diagnosis?.diabetes_diagnosis?.let { diagnosisType ->
+        if (binding.etDiabetesTypeUserInput.visibility == View.VISIBLE || viewModel.initialEncounterRequest.diagnosis?.diabetesDiagnosis != null) {
+            viewModel.initialEncounterRequest.diagnosis?.diabetesDiagnosis?.let { diagnosisType ->
                 val index =
                     dropDownList.indexOfFirst { (it[DefinedParams.id] as String?) == diagnosisType }
                 binding.etDiabetesTypeUserInput.setSelection(index, true)
@@ -687,11 +687,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     selectedItem?.let {
                         val selectedId = it[DefinedParams.id] as String?
                         if (selectedId != "-1") {
-                            diagnosis?.diabetes_diag_controlled_type = selectedId
+                            diagnosis?.diabetesDiagControlledType = selectedId
                         } else {
-                            diagnosis?.diabetes_diag_controlled_type = null
+                            diagnosis?.diabetesDiagControlledType = null
                         }
-                        showOrHideDiabetesType(diagnosis?.diabetes_diag_controlled_type)
+                        showOrHideDiabetesType(diagnosis?.diabetesDiagControlledType)
                     }
                 }
 
@@ -714,11 +714,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun addOrUpdateOtherCurrentMedication(otherCurrentMedication: String?) {
         val medication =
-            viewModel.initialEncounterRequest.current_medication_details?.medications
+            viewModel.initialEncounterRequest.currentMedicationDetails?.medications
         if (!medication.isNullOrEmpty()) {
             val otherModel = medication.find { it.name.startsWith(otherTypeText, true) }
             otherModel?.let {
-                it.other_complication = otherCurrentMedication
+                it.otherComplication = otherCurrentMedication
             }
         }
     }
@@ -728,7 +728,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         if (!complicationList.isNullOrEmpty()) {
             val otherModel = complicationList.find { it.name.startsWith(otherTypeText, true) }
             otherModel?.let {
-                it.other_complication = otherComplication
+                it.otherComplication = otherComplication
             }
         }
     }
@@ -738,7 +738,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         if (!comorbidityList.isNullOrEmpty()) {
             val otherModel = comorbidityList.find { it.name.startsWith(otherTypeText, true) }
             otherModel?.let {
-                it.other_comorbidity = otherComorbidity
+                it.otherComorbidity = otherComorbidity
             }
         }
     }
@@ -767,30 +767,30 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
 
         binding.etCommentCurrentMedication.addTextChangedListener { commentCurrentMedicaiton ->
-            var currentMedication = viewModel.initialEncounterRequest.current_medication_details
+            var currentMedication = viewModel.initialEncounterRequest.currentMedicationDetails
             if (currentMedication == null) {
-                viewModel.initialEncounterRequest.current_medication_details =
+                viewModel.initialEncounterRequest.currentMedicationDetails =
                     InitialCurrentMedicationDetails()
-                currentMedication = viewModel.initialEncounterRequest.current_medication_details
+                currentMedication = viewModel.initialEncounterRequest.currentMedicationDetails
             }
             if (commentCurrentMedicaiton.isNullOrBlank()) {
-                currentMedication?.adhering_med_comment = null
+                currentMedication?.adheringMedComment = null
             } else {
-                currentMedication?.adhering_med_comment = commentCurrentMedicaiton.toString()
+                currentMedication?.adheringMedComment = commentCurrentMedicaiton.toString()
             }
         }
 
         binding.etCommentAllergies.addTextChangedListener { commentAllergies ->
-            var currentMedication = viewModel.initialEncounterRequest.current_medication_details
+            var currentMedication = viewModel.initialEncounterRequest.currentMedicationDetails
             if (currentMedication == null) {
-                viewModel.initialEncounterRequest.current_medication_details =
+                viewModel.initialEncounterRequest.currentMedicationDetails =
                     InitialCurrentMedicationDetails()
-                currentMedication = viewModel.initialEncounterRequest.current_medication_details
+                currentMedication = viewModel.initialEncounterRequest.currentMedicationDetails
             }
             if (commentAllergies.isNullOrBlank()) {
-                currentMedication?.allergies_comment = null
+                currentMedication?.allergiesComment = null
             } else {
-                currentMedication?.allergies_comment = commentAllergies.toString()
+                currentMedication?.allergiesComment = commentAllergies.toString()
             }
 
         }
@@ -798,14 +798,14 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun addOrUpdateCurrentMedicationInformation(status: Boolean, type: Int) {
-        var currentMedication = viewModel.initialEncounterRequest.current_medication_details
+        var currentMedication = viewModel.initialEncounterRequest.currentMedicationDetails
         if (currentMedication == null) {
-            viewModel.initialEncounterRequest.current_medication_details =
+            viewModel.initialEncounterRequest.currentMedicationDetails =
                 InitialCurrentMedicationDetails()
-            currentMedication = viewModel.initialEncounterRequest.current_medication_details
+            currentMedication = viewModel.initialEncounterRequest.currentMedicationDetails
         }
         if (type == 1) {
-            currentMedication?.is_adhering_current_med = status
+            currentMedication?.isAdheringCurrentMed = status
             if (status) {
                 binding.etCommentCurrentMedication.visibility = View.VISIBLE
             } else {
@@ -813,7 +813,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 binding.etCommentCurrentMedication.setText("")
             }
         } else {
-            currentMedication?.is_drug_allergies = status
+            currentMedication?.isDrugAllergies = status
             if (status) {
                 binding.etCommentAllergies.visibility = View.VISIBLE
             } else {
@@ -853,7 +853,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun addOrUpdatePregnancyDetail(status: Boolean) {
-        viewModel.initialEncounterRequest.is_pregnant = status
+        viewModel.initialEncounterRequest.isPregnant = status
         binding.btnEditPregnancy.visibility = View.GONE
         if (status) {
             binding.btnEditPregnancy.visibility = View.VISIBLE
@@ -867,9 +867,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             diagnosis = viewModel.initialEncounterRequest.diagnosis
         }
         if (value == 2) {
-            diagnosis?.htn_year_of_diagnosis = text
+            diagnosis?.htnYearOfDiagnosis = text
         } else {
-            diagnosis?.diabetes_year_of_diagnosis = text
+            diagnosis?.diabetesYearOfDiagnosis = text
         }
     }
 
@@ -910,8 +910,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             viewModel.initialEncounterRequest.diagnosis = InitialDiagnosis()
             diagnosis = viewModel.initialEncounterRequest.diagnosis
         }
-        diagnosis?.is_htn_diagnosis = status
-        diagnosis?.htn_patient_type = DiabetesType
+        diagnosis?.isHtnDiagnosis = status
+        diagnosis?.htnPatientType = DiabetesType
         showHideHyperTensionYearOfDiagnosis(DiabetesType)
     }
 
@@ -943,11 +943,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         binding.etCommentCurrentMedication.visibility = View.GONE
         binding.etCommentAllergies.text?.clear()
         binding.etCommentAllergies.visibility = View.GONE
-        viewModel.initialEncounterRequest.current_medication_details?.apply {
-            is_adhering_current_med = null
-            is_drug_allergies = null
-            adhering_med_comment = null
-            allergies_comment = null
+        viewModel.initialEncounterRequest.currentMedicationDetails?.apply {
+            isAdheringCurrentMed = null
+            isDrugAllergies = null
+            adheringMedComment = null
+            allergiesComment = null
         }
     }
 
@@ -987,23 +987,23 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun removeMedicationList(type: String) {
         val removeList =
-            viewModel.initialEncounterRequest.current_medication_details?.medications?.filter { it.type == type }
+            viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.filter { it.type == type }
         removeList?.let {
-            viewModel.initialEncounterRequest.current_medication_details?.medications?.removeAll(
+            viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.removeAll(
                 removeList
             )
         }
 
-        if ((viewModel.initialEncounterRequest.diagnosis?.diabetes_patient_type != DefinedParams.KNOWN) &&
-            (viewModel.initialEncounterRequest.diagnosis?.htn_patient_type != DefinedParams.KNOWN)
+        if ((viewModel.initialEncounterRequest.diagnosis?.diabetesPatientType != DefinedParams.KNOWN) &&
+            (viewModel.initialEncounterRequest.diagnosis?.htnPatientType != DefinedParams.KNOWN)
         ) {
-            viewModel.initialEncounterRequest.current_medication_details?.medications?.find {
+            viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.find {
                 it.type.equals(
                     "Other",
                     ignoreCase = true
                 )
             }?.let { otherMedication ->
-                viewModel.initialEncounterRequest.current_medication_details?.medications?.remove(
+                viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.remove(
                     otherMedication
                 )
                 binding.etOtherCurrentMedication.setText("")
@@ -1028,8 +1028,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             viewModel.initialEncounterRequest.diagnosis = InitialDiagnosis()
             diagnosis = viewModel.initialEncounterRequest.diagnosis
         }
-        diagnosis?.is_diabetes_diagnosis = status
-        diagnosis?.diabetes_patient_type = DiabetesType
+        diagnosis?.isDiabetesDiagnosis = status
+        diagnosis?.diabetesPatientType = DiabetesType
         showHideDiabetesYearOfDiagnoses(DiabetesType)
     }
 
@@ -1061,7 +1061,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             )
         } else {
             val diagnosis = initialEncounterRequest.diagnosis!!
-            if (diagnosis.is_diabetes_diagnosis == null) {
+            if (diagnosis.isDiabetesDiagnosis == null) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvDiabetesTypeTitle
@@ -1070,8 +1070,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            } else if (diagnosis.diabetes_patient_type == DefinedParams.KNOWN && (diagnosis.diabetes_diag_controlled_type == null ||
-                        diagnosis.diabetes_year_of_diagnosis == null)
+            } else if (diagnosis.diabetesPatientType == DefinedParams.KNOWN && (diagnosis.diabetesDiagControlledType == null ||
+                        diagnosis.diabetesYearOfDiagnosis == null)
             ) {
                 isValid = false
                 if (errorView == null) {
@@ -1081,7 +1081,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            } else if (diagnosis.diabetes_year_of_diagnosis != null && !isYearInLimit(diagnosis.diabetes_year_of_diagnosis)) {
+            } else if (diagnosis.diabetesYearOfDiagnosis != null && !isYearInLimit(diagnosis.diabetesYearOfDiagnosis)) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvDiabetesTypeTitle
@@ -1091,9 +1091,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     binding.tvDiabetesErrorMessage
                 )
             } else {
-                if (diagnosis.diabetes_diag_controlled_type != null &&
-                    diagnosis.diabetes_diag_controlled_type != DiabetesPreDiabetic
-                    && diagnosis.diabetes_diagnosis == null
+                if (diagnosis.diabetesDiagControlledType != null &&
+                    diagnosis.diabetesDiagControlledType != DiabetesPreDiabetic
+                    && diagnosis.diabetesDiagnosis == null
                 ) {
                     isValid = false
                     if (errorView == null) {
@@ -1109,7 +1109,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
             }
 
-            if (diagnosis.is_htn_diagnosis == null) {
+            if (diagnosis.isHtnDiagnosis == null) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvYearOfHTNDiagnosisTitle
@@ -1118,7 +1118,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     getString(R.string.default_user_input_error),
                     binding.tvHypertensionErrorMessage
                 )
-            } else if (diagnosis.htn_patient_type == DefinedParams.KNOWN && (diagnosis.htn_year_of_diagnosis == null)) {
+            } else if (diagnosis.htnPatientType == DefinedParams.KNOWN && (diagnosis.htnYearOfDiagnosis == null)) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvYearOfHTNDiagnosisTitle
@@ -1127,7 +1127,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     getString(R.string.default_user_input_error),
                     binding.tvHypertensionErrorMessage
                 )
-            } else if (diagnosis.htn_year_of_diagnosis != null && !isYearInLimit(diagnosis.htn_year_of_diagnosis)) {
+            } else if (diagnosis.htnYearOfDiagnosis != null && !isYearInLimit(diagnosis.htnYearOfDiagnosis)) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvYearOfHTNDiagnosisTitle
@@ -1142,7 +1142,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
         if (binding.cardCurrentMedicationDetailsHolder.visibility == View.VISIBLE) {
 
-            if (initialEncounterRequest.current_medication_details == null ) {
+            if (initialEncounterRequest.currentMedicationDetails == null ) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvAllergiesToDrugsTitle
@@ -1156,8 +1156,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     binding.tvErrorCurrentMedications
                 )
             } else {
-                val currentMedicationDetails = initialEncounterRequest.current_medication_details!!
-                if (currentMedicationDetails.is_adhering_current_med == null) {
+                val currentMedicationDetails = initialEncounterRequest.currentMedicationDetails!!
+                if (currentMedicationDetails.isAdheringCurrentMed == null) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvCurrentMedicationsTitle
@@ -1166,7 +1166,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         getString(R.string.default_user_input_error),
                         binding.tvErrorCurrentMedications
                     )
-                } else if (currentMedicationDetails.is_adhering_current_med == true && currentMedicationDetails.adhering_med_comment == null) {
+                } else if (currentMedicationDetails.isAdheringCurrentMed == true && currentMedicationDetails.adheringMedComment == null) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvCurrentMedicationsTitle
@@ -1179,7 +1179,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     hideErrorMessage(binding.tvErrorCurrentMedications)
                 }
 
-                if (currentMedicationDetails.is_drug_allergies == null) {
+                if (currentMedicationDetails.isDrugAllergies == null) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvAllergiesToDrugsTitle
@@ -1188,7 +1188,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         getString(R.string.default_user_input_error),
                         binding.tvErrorAllergiesToDrugs
                     )
-                } else if (currentMedicationDetails.is_drug_allergies == true && currentMedicationDetails.allergies_comment == null) {
+                } else if (currentMedicationDetails.isDrugAllergies == true && currentMedicationDetails.allergiesComment == null) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvAllergiesToDrugsTitle
@@ -1205,7 +1205,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     val selectedOtherMedication =
                         currentMedicationList.filter { it.name.startsWith(otherTypeText, true) }
                     if (selectedOtherMedication.isNotEmpty()) {
-                        if (selectedOtherMedication[0].other_complication == null) {
+                        if (selectedOtherMedication[0].otherComplication == null) {
                             isValid = false
                             if (errorView == null) {
                                 errorView = binding.tvCurrentMedicationDetailsTitle
@@ -1231,7 +1231,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
 
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE) {
-            if (initialEncounterRequest.is_pregnant == null) {
+            if (initialEncounterRequest.isPregnant == null) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvPregnancyLabel
@@ -1250,7 +1250,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             val selectedComorbidity =
                 comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
             if (selectedComorbidity.isNotEmpty()) {
-                if (selectedComorbidity[0].other_comorbidity == null) {
+                if (selectedComorbidity[0].otherComorbidity == null) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvComorbidityTitle
@@ -1275,7 +1275,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             val selectedOtherComplication =
                 complicationList.filter { it.name.startsWith(otherTypeText, true) }
             if (selectedOtherComplication.isNotEmpty()) {
-                if (selectedOtherComplication[0].other_complication == null) {
+                if (selectedOtherComplication[0].otherComplication == null) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvComplicationsTitle
@@ -1309,7 +1309,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 binding.tvErrorLifeStyle
             )
         } else {
-            val unAnsweredList = resultLifeStyleList.filter { it.lifestyle_answer == null }
+            val unAnsweredList = resultLifeStyleList.filter { it.lifestyleAnswer == null }
             if (unAnsweredList.isNotEmpty()) {
                 isValid = false
                 if (errorView == null) {
@@ -1321,7 +1321,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 )
             } else {
                 val unCommentedList =
-                    resultLifeStyleList.filter { it.is_answer_dependent && it.comments == null }
+                    resultLifeStyleList.filter { it.isAnswerDependent && it.comments == null }
                 if (unCommentedList.isNotEmpty()) {
                     isValid = false
                     if (errorView == null) {
@@ -1362,12 +1362,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun loadPatientInformation(data: PatientDetailsModel?) {
         data?.apply {
-            viewModel.medicalReviewEditModel.patient_track_id = _id
+            viewModel.medicalReviewEditModel.patientTrackId = _id
             if (SecuredPreference.isPregnancyWorkFlowEnabled() && gender == DefinedParams.Female) {
                 binding.cardPregnancyHolder.visibility = View.VISIBLE
                 binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)
                 binding.btnEditPregnancy.visibility = View.GONE
-                if (is_pregnant) {
+                if (isPregnant) {
                     binding.rbPregnancy.isChecked = true
                     binding.btnEditPregnancy.visibility = View.VISIBLE
                 } else {
@@ -1394,15 +1394,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         binding.phq4Holder.visibility = View.GONE
         binding.tvNoAssessmentLabel.visibility = View.GONE
         if ((SecuredPreference.isPHQ4Enabled())) {
-            if (data.is_phq9 && data.is_gad7) {
+            if (data.isPhq9 && data.isGad7) {
                 binding.phq9Holder.visibility = View.VISIBLE
                 binding.gad7Holder.visibility = View.VISIBLE
-            } else if (data.is_phq9) {
+            } else if (data.isPhq9) {
                 binding.phq9Holder.visibility = View.VISIBLE
-            } else if (data.is_gad7) {
+            } else if (data.isGad7) {
                 binding.gad7Holder.visibility = View.VISIBLE
             } else {
-                if (data.phq4_score == null) {
+                if (data.phq4Score == null) {
                     binding.phq4Holder.visibility = View.VISIBLE
                 } else {
                     binding.tvNoAssessmentLabel.visibility = View.VISIBLE

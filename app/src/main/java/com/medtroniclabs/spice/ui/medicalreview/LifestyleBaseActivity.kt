@@ -236,7 +236,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         if (model.referredBy == null || model.referredByDisplay == null) {
             SecuredPreference.getUserDetails().let { user ->
                 model.referredBy = user._id
-                model.referredByDisplay = (user.first_name ?: "") + (user.last_name ?: "")
+                model.referredByDisplay = (user.firstName ?: "") + (user.lastName ?: "")
             }
         }
         model.referredDate = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
