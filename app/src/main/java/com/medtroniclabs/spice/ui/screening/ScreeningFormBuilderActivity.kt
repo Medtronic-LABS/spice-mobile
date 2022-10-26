@@ -203,10 +203,10 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         SecuredPreference.getChosenSiteEntity()?.apply {
             viewModel.siteDetail = SiteDetails(
                 category,
-                category_type,
-                site_name,
-                site_id,
-                category_display_type
+                categoryType,
+                siteName,
+                siteId,
+                categoryDisplayType
             )
         }
         var isReferred = false

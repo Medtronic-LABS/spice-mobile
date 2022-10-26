@@ -207,7 +207,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             }
         }
         viewModel.physicalExamsList = selecedExams
-        viewModel.continuousMedicalRequest.physical_exams = list
+        viewModel.continuousMedicalRequest.physicalExams = list
     }
 
     private fun setSelectedComplaint() {
@@ -231,49 +231,49 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
         binding.etChiefComplaintsComments.addTextChangedListener { chiefComplaints ->
             if (chiefComplaints.isNullOrBlank()) {
-                viewModel.continuousMedicalRequest.complaint_comments = null
+                viewModel.continuousMedicalRequest.complaintComments = null
             } else {
                 if (chiefComplaints.isBlank()){
-                    viewModel.continuousMedicalRequest.complaint_comments = null
+                    viewModel.continuousMedicalRequest.complaintComments = null
                 }else{
-                    viewModel.continuousMedicalRequest.complaint_comments = chiefComplaints.trim().toString()
+                    viewModel.continuousMedicalRequest.complaintComments = chiefComplaints.trim().toString()
                 }
             }
         }
 
         binding.etClinicalNotes.addTextChangedListener { clinicalNotes ->
             if (clinicalNotes.isNullOrBlank()) {
-                viewModel.continuousMedicalRequest.clinical_note = null
+                viewModel.continuousMedicalRequest.clinicalNote = null
             } else {
                 if (clinicalNotes.isBlank()){
-                    viewModel.continuousMedicalRequest.clinical_note = null
+                    viewModel.continuousMedicalRequest.clinicalNote = null
                 }else{
-                    viewModel.continuousMedicalRequest.clinical_note = clinicalNotes.trim().toString()
+                    viewModel.continuousMedicalRequest.clinicalNote = clinicalNotes.trim().toString()
                 }
             }
         }
 
         binding.etPhysicalExaminationComments.addTextChangedListener { physicalExamination ->
             if (physicalExamination.isNullOrBlank()) {
-                viewModel.continuousMedicalRequest.physical_exam_comments = null
+                viewModel.continuousMedicalRequest.physicalExamComments = null
             } else {
                 if (physicalExamination.isBlank()){
-                    viewModel.continuousMedicalRequest.physical_exam_comments = null
+                    viewModel.continuousMedicalRequest.physicalExamComments = null
                 }else {
-                    viewModel.continuousMedicalRequest.physical_exam_comments = physicalExamination.trim().toString()
+                    viewModel.continuousMedicalRequest.physicalExamComments = physicalExamination.trim().toString()
                 }
             }
         }
     }
 
     private fun prefillComments() {
-        viewModel.continuousMedicalRequest.complaint_comments?.let { complaints ->
+        viewModel.continuousMedicalRequest.complaintComments?.let { complaints ->
             binding.etChiefComplaintsComments.setText(complaints)
         }
-        viewModel.continuousMedicalRequest.clinical_note?.let { note ->
+        viewModel.continuousMedicalRequest.clinicalNote?.let { note ->
             binding.etClinicalNotes.setText(note)
         }
-        viewModel.continuousMedicalRequest.physical_exam_comments?.let { physicalExam ->
+        viewModel.continuousMedicalRequest.physicalExamComments?.let { physicalExam ->
             binding.etPhysicalExaminationComments.setText(physicalExam)
         }
     }

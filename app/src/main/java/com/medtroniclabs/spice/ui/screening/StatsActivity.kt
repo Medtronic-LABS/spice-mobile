@@ -54,10 +54,10 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
     private fun initializeGeneralDetailsView() {
         viewModel.isStatsFromSummary = intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary, false)
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
-            binding.tvSiteName.text = siteDetails.site_name
+            binding.tvSiteName.text = siteDetails.siteName
             binding.tvScreeningCategory.text = siteDetails.category
-            if (!siteDetails.category_display_type.isNullOrBlank()) {
-                binding.tvScreeningType.text = siteDetails.category_display_type
+            if (!siteDetails.categoryDisplayType.isNullOrBlank()) {
+                binding.tvScreeningType.text = siteDetails.categoryDisplayType
                 binding.clScreeningTypeHolder.visibility = View.VISIBLE
             } else {
                 binding.clScreeningTypeHolder.visibility = View.INVISIBLE

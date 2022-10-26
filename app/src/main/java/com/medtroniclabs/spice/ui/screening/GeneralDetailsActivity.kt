@@ -152,12 +152,12 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         when (view?.id) {
             R.id.btnNext -> {
                 viewModel.siteDetail.let {
-                    if (it.site_id != "-1") {
+                    if (it.siteId != "-1") {
                         binding.btnNext.isEnabled = false
                         if (binding.etOthers.visibility == View.VISIBLE) {
                             binding.etOthers.text?.let {
                                 if (it.isNotBlank()) {
-                                    viewModel.siteDetail.category_display_type = it.trim().toString()
+                                    viewModel.siteDetail.categoryDisplayType = it.trim().toString()
                                 }
                             }
                         }
@@ -205,43 +205,43 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rbTypeBtn1 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.opd_triage)
-                    viewModel.siteDetail.category_type = DefinedParams.OPDTriage
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.opd_triage)
+                    viewModel.siteDetail.categoryType = DefinedParams.OPDTriage
                 } else {
-                    viewModel.siteDetail.category_display_type = getString(R.string.door_to_door)
-                    viewModel.siteDetail.category_type = DefinedParams.DoorToDoor
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.door_to_door)
+                    viewModel.siteDetail.categoryType = DefinedParams.DoorToDoor
                 }
             }
             R.id.rbTypeBtn2 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.outpatient)
-                    viewModel.siteDetail.category_type = DefinedParams.outpatient
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.outpatient)
+                    viewModel.siteDetail.categoryType = DefinedParams.outpatient
                 } else {
-                    viewModel.siteDetail.category_display_type = getString(R.string.camp)
-                    viewModel.siteDetail.category_type = DefinedParams.Camp
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.camp)
+                    viewModel.siteDetail.categoryType = DefinedParams.Camp
                 }
             }
             R.id.rbTypeBtn3 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.inpatient)
-                    viewModel.siteDetail.category_type = DefinedParams.inpatient
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.inpatient)
+                    viewModel.siteDetail.categoryType = DefinedParams.inpatient
                 }
             }
             R.id.rbTypeBtn4 -> {
                 binding.etOthers.visibility = View.GONE
                 if (isFacilitySelected) {
-                    viewModel.siteDetail.category_display_type = getString(R.string.pharmacy)
-                    viewModel.siteDetail.category_type = DefinedParams.Pharmacy
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.pharmacy)
+                    viewModel.siteDetail.categoryType = DefinedParams.Pharmacy
                 }
             }
             R.id.rbTypeBtn5 -> {
                 if (isFacilitySelected) {
                     binding.etOthers.visibility = View.VISIBLE
                     binding.etOthers.text = null
-                    viewModel.siteDetail.category_display_type = getString(R.string.Other)
-                    viewModel.siteDetail.category_type = DefinedParams.Other
+                    viewModel.siteDetail.categoryDisplayType = getString(R.string.Other)
+                    viewModel.siteDetail.categoryType = DefinedParams.Other
                 }
             }
         }
@@ -284,11 +284,11 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     private fun processSiteSelection(map: Map<String, Any>) {
 
         map.let {
-            viewModel.siteDetail.site_name =
+            viewModel.siteDetail.siteName =
                 if (it.containsKey(DefinedParams.NAME)) it.get(DefinedParams.NAME) as String else ""
-            viewModel.siteDetail.site_id =
+            viewModel.siteDetail.siteId =
                 if (it.containsKey(DefinedParams.ID)) it.get(DefinedParams.ID) as String else ""
-            viewModel.siteDetail.tenant_id =
+            viewModel.siteDetail.tenantId =
                 if (it.containsKey(DefinedParams.TenantId)) it.get(DefinedParams.TenantId) as String else ""
         }
     }

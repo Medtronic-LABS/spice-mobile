@@ -1,7 +1,10 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class DeviceInfo(
-    val device_id: String,
+    @SerializedName("device_id")
+    val deviceId: String,
     val name: String,
     val model: String,
     val type: String,

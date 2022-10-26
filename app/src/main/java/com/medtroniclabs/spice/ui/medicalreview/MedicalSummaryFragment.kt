@@ -229,12 +229,12 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.tvChiefComplaintsDescription.text =
             getListAsText(
                 medicalReviewBaseViewModel.complaintsList,
-                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.complaint_comments
+                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.complaintComments
             )
 
         binding.summaryDetails.tvClinicalNotesDescription.text =
             requireContext().getString(R.string.separator_hyphen)
-        medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.clinical_note?.let {
+        medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.clinicalNote?.let {
             if (it.isNotEmpty()) {
                 binding.summaryDetails.tvClinicalNotesDescription.text = it
             }
@@ -243,7 +243,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.tvPhysicalDescription.text =
             getListAsText(
                 medicalReviewBaseViewModel.physicalExamsList,
-                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.physical_exam_comments
+                medicalReviewBaseViewModel.medicalReviewEditModel.continuous_medical_review?.physicalExamComments
             )
 
     }

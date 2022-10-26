@@ -1,10 +1,17 @@
 package com.medtroniclabs.spice.data.screening
 
+import com.google.gson.annotations.SerializedName
+
 data class SiteDetails(
     var category: String = "",
-    var category_type: String? = null,
-    var site_name: String = "",
-    var site_id: String? = null,
-    var tenant_id: String? = null,
-    var category_display_type: String? = null,
+    @SerializedName("category_type")
+    var categoryType: String? = null,
+    @SerializedName("site_name")
+    var siteName: String = "",
+    @SerializedName("site_id")
+    var siteId: String? = null,
+    @SerializedName("tenant_id")
+    var tenantId: String? = null,
+    @SerializedName("category_display_type")
+    var categoryDisplayType: String? = null,
 )

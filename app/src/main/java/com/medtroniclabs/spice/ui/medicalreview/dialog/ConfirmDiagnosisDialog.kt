@@ -146,7 +146,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                 list.add(it)
             }
         }
-        viewModel.confirmDiagnosisRequestData.confirm_diagnosis = list
+        viewModel.confirmDiagnosisRequestData.confirmDiagnosis = list
     }
 
     private fun attachObserver() {
@@ -201,9 +201,9 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
 
         binding.etCommentDiagnosis.addTextChangedListener {
             if (it.isNullOrBlank()) {
-                viewModel.confirmDiagnosisRequestData.diagnosis_comments = null
+                viewModel.confirmDiagnosisRequestData.diagnosisComments = null
             } else {
-                viewModel.confirmDiagnosisRequestData.diagnosis_comments = it.toString()
+                viewModel.confirmDiagnosisRequestData.diagnosisComments = it.toString()
             }
         }
     }
@@ -216,9 +216,9 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
     private fun saveDiagnosis() {
         if (validateInputs()) {
             patientDetails?.let { patientDetails ->
-                viewModel.confirmDiagnosisRequestData.patient_track_id = patientDetails._id
+                viewModel.confirmDiagnosisRequestData.patientTrackId = patientDetails._id
                 SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-                    viewModel.confirmDiagnosisRequestData.tenant_id = patientDetails.tenant_id
+                    viewModel.confirmDiagnosisRequestData.tenantId = patientDetails.tenant_id
                     viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
                 }
             }
@@ -227,7 +227,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
 
     private fun validateInputs(): Boolean {
         var isValidInput = true
-        if (viewModel.confirmDiagnosisRequestData.confirm_diagnosis == null || (viewModel.confirmDiagnosisRequestData.confirm_diagnosis != null && viewModel.confirmDiagnosisRequestData.confirm_diagnosis!!.size <= 0)) {
+        if (viewModel.confirmDiagnosisRequestData.confirmDiagnosis == null || (viewModel.confirmDiagnosisRequestData.confirmDiagnosis != null && viewModel.confirmDiagnosisRequestData.confirmDiagnosis!!.size <= 0)) {
             (activity as BaseActivity).showErrorDialogue(getString(R.string.error),requireContext().getString(R.string.default_user_input_error),false,{})
             isValidInput = false
 

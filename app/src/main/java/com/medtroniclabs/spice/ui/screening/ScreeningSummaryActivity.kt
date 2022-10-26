@@ -23,7 +23,6 @@ import com.medtroniclabs.spice.formgeneration.FormSummaryReporter
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getDecimalFormat
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getFormattedValue
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -190,14 +189,14 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     SecuredPreference.getChosenSiteEntity()?.apply {
                         viewModel.siteDetail = SiteDetails(
                             category,
-                            category_type,
-                            site_name,
-                            site_id,
-                            tenant_id,
-                            category_display_type
+                            categoryType,
+                            siteName,
+                            siteId,
+                            tenantId,
+                            categoryDisplayType
                         )
                         val index =
-                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == site_id }
+                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == siteId }
                         if (index >= 0) {
                             binding.etSiteChange.setSelection(index, true)
                         }
@@ -361,7 +360,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             R.id.btnNext -> {
                 if (isSiteChanged) {
                     viewModel.siteDetail?.let {
-                        if (it.site_id != "-1") {
+                        if (it.siteId != "-1") {
                             updatePatientScreening()
                         } else {
                             showErrorDialogue(getString(R.string.error),getString(R.string.facility_error), false, {})
@@ -385,11 +384,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     private fun processSiteSelection(map: Map<String, Any>) {
         isSiteChanged = true
         map.let {
-            viewModel.siteDetail?.site_name =
+            viewModel.siteDetail?.siteName =
                 if (it.containsKey(DefinedParams.NAME)) it.get(DefinedParams.NAME) as String else ""
-            viewModel.siteDetail?.site_id =
+            viewModel.siteDetail?.siteId =
                 if (it.containsKey(DefinedParams.ID)) it.get(DefinedParams.ID) as String else ""
-            viewModel.siteDetail?.tenant_id =
+            viewModel.siteDetail?.tenantId =
                 if (it.containsKey(DefinedParams.TenantId)) it.get(DefinedParams.TenantId) as String else ""
         }
     }
