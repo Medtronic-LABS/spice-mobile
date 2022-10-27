@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.ui.indicator.interfaces.TickMarkType
 import com.medtroniclabs.spice.ui.indicator.utils.SizeUtils
 import com.medtroniclabs.spice.ui.views.IndicatorSeekBar
 
+const val INDICATOR_COLOR = "#2514BE"
 class Builder internal constructor(val context: Context) {
     //seek bar
     var max = 100f
@@ -31,7 +32,7 @@ class Builder internal constructor(val context: Context) {
 
     //indicator
     var showIndicatorType: Int = IndicatorType.ROUNDED_RECTANGLE
-    var indicatorColor = Color.parseColor("#2514BE")
+    var indicatorColor = Color.parseColor(INDICATOR_COLOR)
     var indicatorTextColor = Color.parseColor("#FFFFFF")
     var indicatorTextSize = 0
     var indicatorContentView: View? = null
@@ -41,22 +42,22 @@ class Builder internal constructor(val context: Context) {
     var trackBackgroundSize = 0
     var trackBackgroundColor = Color.parseColor("#D7D7D7")
     var trackProgressSize = 0
-    var trackProgressColor = Color.parseColor("#2514BE")
+    var trackProgressColor = Color.parseColor(INDICATOR_COLOR)
     var trackRoundedCorners = false
 
     //thumbText
-    var thumbTextColor = Color.parseColor("#2514BE")
+    var thumbTextColor = Color.parseColor(INDICATOR_COLOR)
     var showThumbText = false
 
     //thumb
     var thumbSize = 0
-    var thumbColor = Color.parseColor("#2514BE")
+    var thumbColor = Color.parseColor(INDICATOR_COLOR)
     var thumbColorStateList: ColorStateList? = null
     var thumbDrawable: Drawable? = null
 
     //tickTexts
     var showTickText = false
-    var tickTextsColor = Color.parseColor("#2514BE")
+    var tickTextsColor = Color.parseColor(INDICATOR_COLOR)
     var tickTextsSize = 0
     var tickTextsCustomArray: Array<CharSequence>? = null
     var tickTextsTypeFace = Typeface.DEFAULT
@@ -65,7 +66,7 @@ class Builder internal constructor(val context: Context) {
     //tickMarks
     var tickCount = 0
     var showTickMarksType: Int = TickMarkType.NONE
-    var tickMarksColor = Color.parseColor("#2514BE")
+    var tickMarksColor = Color.parseColor(INDICATOR_COLOR)
     var tickMarksSize = 0
     var tickMarksDrawable: Drawable? = null
     var tickMarksEndsHide = false

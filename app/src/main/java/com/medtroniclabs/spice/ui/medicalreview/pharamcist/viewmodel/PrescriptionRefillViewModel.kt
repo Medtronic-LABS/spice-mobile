@@ -9,19 +9,21 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.ShortageReasonEntity
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_REFILL
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class PrescriptionRefillViewModel @Inject constructor(
-    private val medicalReviewRepo: MedicalReviewRepository
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
 
     var patient_track_id: String? = null
@@ -42,7 +44,7 @@ class PrescriptionRefillViewModel @Inject constructor(
     val patientRefillHistoryList = MutableLiveData<Resource<ArrayList<PrescriptionRefillHistoryResponse>>>()
 
     fun getPatientRefillMedicationList(request: FillPrescriptionRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 patientRefillMedicationList.postLoading()
                 val response = medicalReviewRepo.getPatientFillPrescriptionList(request)
@@ -63,7 +65,7 @@ class PrescriptionRefillViewModel @Inject constructor(
         patientVisitId: String,
         fillPrescriptions: ArrayList<FillPrescription>
     ) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     val request = FillPrescriptionUpdateRequest(
@@ -111,7 +113,7 @@ class PrescriptionRefillViewModel @Inject constructor(
     }
 
     fun getShortageReasonList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 shortageReasonList.postLoading()
                 shortageReasonList.postSuccess(medicalReviewRepo.getShortageReasonList(TYPE_REFILL))
@@ -122,7 +124,7 @@ class PrescriptionRefillViewModel @Inject constructor(
     }
 
     fun getPrescriptionRefillHistory(request: PatientPrescriptionModel){
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     patientRefillHistoryList.postLoading()

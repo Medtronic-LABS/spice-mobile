@@ -12,16 +12,20 @@ import com.medtroniclabs.spice.data.model.LogoutResponse
 import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import javax.inject.Inject
 
 @HiltViewModel
-class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRepository) :
+class LandingViewModel @Inject constructor(
+    private val onBoardingRepo: OnBoardingRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
 
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
@@ -35,7 +39,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     val offlineScreenedData = MutableLiveData<Long>()
 
     fun getSiteList(userSite: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 siteListLiveData.postLoading()
                 val siteList = onBoardingRepo.getSiteList(userSite, SecuredPreference.getUserId())
@@ -47,7 +51,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     }
 
     fun storeSelectedEntity(siteEntity: SiteEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 onBoardingRepo.storeSelectedSiteEntity(siteEntity)
                 siteStoredLiveData.postValue(true)
@@ -58,7 +62,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     }
 
     fun getUserMenuListByRole(role: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 menuList.postLoading()
                 val menuListData =
@@ -71,7 +75,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     }
 
     fun userLogout() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 userLogout.postLoading()
                 val response = onBoardingRepo.userLogout()
@@ -88,13 +92,13 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     }
 
     fun checkOfflineDataCount() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             dataCount.postValue(onBoardingRepo.getUnSyncedDataCount())
         }
     }
 
     fun switchOrganization(request: SwitchOrganizationRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 switchOrganizationResponse.postLoading()
                 val response = onBoardingRepo.switchOrganization(request)
@@ -110,7 +114,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     }
 
     fun validateSession() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 sessionResponse.postLoading()
                 val session = onBoardingRepo.validateSession()
@@ -122,7 +126,7 @@ class LandingViewModel @Inject constructor(private val onBoardingRepo: OnBoardin
     }
 
     fun fetchOfflineScreenedCount() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             offlineScreenedData.postValue(onBoardingRepo.getUnSyncedDataCount())
         }
     }

@@ -5,14 +5,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class StatsViewModel @Inject constructor(private val screeningRepository: ScreeningRepository) :
+class StatsViewModel @Inject constructor(
+    private val screeningRepository: ScreeningRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
 
     val screenedPatientCount = MutableLiveData<Long>()
@@ -24,7 +28,7 @@ class StatsViewModel @Inject constructor(private val screeningRepository: Screen
     }
 
     private fun getScreenedPatientCount() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             val count = screeningRepository.getScreenedPatientCount(
                 ViewUtil.getStartDate(),
                 ViewUtil.getEndDate(),

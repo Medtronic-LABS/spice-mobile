@@ -9,16 +9,20 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
+class LifeStyleViewModel @Inject constructor(
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
 
     var patientTrackId: String = ""
@@ -33,7 +37,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     val clearBadgeNotificationResponse = MutableLiveData<Resource<ResponseDataModel>>()
 
     fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 patientLifeStyleResponse.postLoading()
                 val response = medicalReviewRepo.getPatientLifeStyleDetails(requestPatient)
@@ -48,7 +52,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     }
 
     fun createPatientLifestyle(requestPatient: LifeStyleManagement) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 createLifestyleResponse.postLoading()
                 val response = medicalReviewRepo.createPatientLifestyle(requestPatient)
@@ -63,13 +67,13 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     }
 
     fun getLifeStyleList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             lifestyleList.postValue(medicalReviewRepo.getLifestyleList())
         }
     }
 
     fun getPatientLifestyleList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
@@ -90,7 +94,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     }
 
     fun removePatientLifestyle(_id: String?) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
@@ -113,7 +117,7 @@ class LifeStyleViewModel @Inject constructor(private val medicalReviewRepo: Medi
     }
 
     fun clearBadgeNotification() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,

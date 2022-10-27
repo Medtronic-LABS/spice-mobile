@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.data.model.AdvancedSearchModel
 import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
 import com.medtroniclabs.spice.data.model.PatientDetails
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
@@ -27,14 +28,15 @@ import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class PatientListViewModel @Inject constructor(
     private val apiHelper: ApiHelper,
-    private val medicalReviewRepo: MedicalReviewRepository
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel(),
     GetPatientsCount,
     AdvancedSearchListener {
@@ -131,7 +133,7 @@ class PatientListViewModel @Inject constructor(
     ) {
         if (connectivityManager.isNetworkAvailable()) {
             patientVisitResponse.postLoading()
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     val response = medicalReviewRepo.createPatientVisit(request)
                     if (response.isSuccessful) {

@@ -11,13 +11,14 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SIGN_SUFFIX
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -27,7 +28,10 @@ import java.io.FileOutputStream
 import javax.inject.Inject
 
 @HiltViewModel
-class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
+class MedicalReviewBaseViewModel @Inject constructor(
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
 
     @Inject
@@ -57,50 +61,50 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     var patientTrackId = ""
 
     fun getComorbidityList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             comorbidityListResponse.postValue(medicalReviewRepo.getComorbidity())
         }
     }
 
     fun getComplicationList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             complicationListResponse.postValue(medicalReviewRepo.getComplication())
         }
     }
 
     fun getLifeStyleList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             lifeStyleListResponse.postValue(medicalReviewRepo.getLifeStyle())
         }
     }
 
     fun getConfirmDiagnosisList(gender: ArrayList<String>, type: ArrayList<String>) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             diagnosisListResponse.postValue(medicalReviewRepo.getDiagnosis(gender, type))
         }
     }
 
     fun getCurrentMedicationList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             currentMedicationResponse.postValue(medicalReviewRepo.getCurrentMedicationList())
         }
     }
 
     fun getCurrentMedicationList(type: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             currentMedicationResponse.postValue(medicalReviewRepo.getCurrentMedicationList(type))
         }
     }
 
     fun getPhysicalExaminationEntity() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             physicalExaminationResponse.postValue(medicalReviewRepo.getPhysicalExaminationList())
         }
     }
 
     fun createFirstMedicalReview(request: InitialEncounterRequest) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 createFirstMedicalReviewResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.createFirstMedicalReview(request)
@@ -119,7 +123,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     }
 
     fun getComplaints() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             chiefCompliants.postValue(medicalReviewRepo.getChiefComplaints())
         }
     }
@@ -127,7 +131,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     fun createContinuousMedicalReview(request: MedicalReviewEditModel) {
         if (connectivityManager.isNetworkAvailable()) {
             continuousMedicalReviewResponse.postLoading()
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     val response = medicalReviewRepo.createContinuousMedicalReview(request)
                     if (response.isSuccessful) {
@@ -150,7 +154,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
         request: MedicalReviewBaseRequest
     ) {
         try {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 postSignatureSuccessResponse.postLoading()
                 filePath.mkdirs()
                 val signature = "${request.patientVisitId}$SIGN_SUFFIX.jpeg"
@@ -190,7 +194,7 @@ class MedicalReviewBaseViewModel @Inject constructor(private val medicalReviewRe
     }
 
     fun getBadgeCount() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             badgeCountResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getBadgeCount(

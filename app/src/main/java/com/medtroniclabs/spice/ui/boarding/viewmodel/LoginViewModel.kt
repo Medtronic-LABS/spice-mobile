@@ -13,17 +13,22 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LoginRequest
 import com.medtroniclabs.spice.data.model.LoginResponse
 import com.medtroniclabs.spice.data.model.OptionsModel
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingRepository) :
+class LoginViewModel @Inject constructor(
+    private val onBoardingRepo: OnBoardingRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
 
 
@@ -35,7 +40,7 @@ class LoginViewModel @Inject constructor(private val onBoardingRepo: OnBoardingR
     var loginResponse = MutableLiveData<Resource<LoginResponse>>()
 
     fun doLogin(username: String, password: String, deviceInfo: DeviceInfo) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 val securePassword = getSecurePassword(password)
                 if (connectivityManager.isNetworkAvailable()) {

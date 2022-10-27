@@ -14,13 +14,14 @@ import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.db.tables.ScreeningEntity
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.reflect.Type
@@ -29,7 +30,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ScreeningFormBuilderViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
-    private val onBoardingRepository: OnBoardingRepository
+    private val onBoardingRepository: OnBoardingRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) :
     ViewModel() {
 
@@ -46,7 +48,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
 
     fun fetchWorkFlow(formType: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseLiveData.postLoading()
                 val response =
@@ -60,7 +62,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     }
 
     fun fetchWorkFlow(formTypeOne: String,formTypeTwo: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseListLiveData.postLoading()
                 val formResponseList = screeningRepository.getFormBasedOnType(formTypeOne,formTypeTwo, SecuredPreference.getUserId())
@@ -81,7 +83,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
         isReferred: Boolean
     ) {
 
-        viewModelScope.launch(Dispatchers.IO)
+        viewModelScope.launch(dispatcherIO)
         {
             screeningSaveResponse.postLoading()
             try {
@@ -101,7 +103,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     }
 
     fun updatePatientScreeningInformation(id: Long, generalDetail: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             screeningLiveDate.postLoading()
             try {
                 screeningRepository.updateGeneralDetailsById(id, generalDetail)
@@ -114,7 +116,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
 
     fun getRiskEntityList() {
         viewModelScope.launch {
-            val resultOne = withContext(Dispatchers.IO) { screeningRepository.riskFactorListing() }
+            val resultOne = withContext(dispatcherIO) { screeningRepository.riskFactorListing() }
             val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
             if (resultOne.isNotEmpty()) {
                 val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(
@@ -136,7 +138,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     }
 
     fun getScreeningEntity(rowId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 screeningEntity.postLoading()
                 val entity = screeningRepository.getScreeningRecordById(rowId)
@@ -148,7 +150,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     }
 
     fun fetchAccountSiteList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             accountSiteListLiveData.postLoading()
             try {
                 val accountSiteList =
@@ -162,7 +164,7 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     }
 
     fun fetchMentalHealthQuestions(id: String, type: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             mentalHealthQuestions.postLoading()
             try {
                 val questions = onBoardingRepository.getMHQuestionsByType(type = type)

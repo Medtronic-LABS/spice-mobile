@@ -19,6 +19,7 @@ import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.data.ui.SymptomModel
 import com.medtroniclabs.spice.db.tables.MedicalComplianceEntity
 import com.medtroniclabs.spice.db.tables.SymptomEntity
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -26,7 +27,7 @@ import com.medtroniclabs.spice.ui.assessment.repo.AssessmentRepository
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.reflect.Type
@@ -36,7 +37,8 @@ import javax.inject.Inject
 class AssessmentViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
     private val onBoardingRepo: OnBoardingRepository,
-    private val assessmentRepository: AssessmentRepository
+    private val assessmentRepository: AssessmentRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
     var list = ArrayList<RiskClassificationModel>()
     var nationalId = MutableLiveData<String?>()
@@ -55,7 +57,7 @@ class AssessmentViewModel @Inject constructor(
 
 
     fun fetchWorkFlow(formType: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseLiveData.postLoading()
                 val response =
@@ -70,7 +72,7 @@ class AssessmentViewModel @Inject constructor(
     }
 
     fun fetchWorkFlow(formTypeOne: String,formTypeTwo: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseListLiveData.postLoading()
                 val formResponseList = screeningRepository.getFormBasedOnType(formTypeOne,formTypeTwo, SecuredPreference.getUserId())
@@ -86,7 +88,7 @@ class AssessmentViewModel @Inject constructor(
     }
 
     fun searchPatient(searchKey: String, isSearchUserOrgPatient: Boolean = false) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 patientIdDetails.postLoading()
                 val response =
@@ -110,7 +112,7 @@ class AssessmentViewModel @Inject constructor(
 
     fun getRiskEntityList() {
         viewModelScope.launch {
-            val resultOne = withContext(Dispatchers.IO) { screeningRepository.riskFactorListing() }
+            val resultOne = withContext(dispatcherIO) { screeningRepository.riskFactorListing() }
             val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
             if (resultOne.isNotEmpty()) {
                 val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(
@@ -124,7 +126,7 @@ class AssessmentViewModel @Inject constructor(
     }
 
     fun createPatientAssessment(createRequest: JsonObject) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 assessmentResponse.postLoading()
                 val response = assessmentRepository.createPatientAssessment(createRequest)
@@ -140,7 +142,7 @@ class AssessmentViewModel @Inject constructor(
     }
 
     fun getMedicationParentComplianceList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 medicationParentComplianceResponse.postValue(onBoardingRepo.getMedicationParentComplianceList())
             } catch (_: Exception) {
@@ -150,7 +152,7 @@ class AssessmentViewModel @Inject constructor(
     }
 
     fun getSymptomList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 symptomListResponse.postValue(onBoardingRepo.getSymptomList())
             } catch (_: Exception) {
@@ -160,7 +162,7 @@ class AssessmentViewModel @Inject constructor(
     }
 
     fun getMedicationChildComplianceList(parentId: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 medicationChildComplianceResponse.postValue(
                     onBoardingRepo.getMedicationChildComplianceList(
@@ -175,7 +177,7 @@ class AssessmentViewModel @Inject constructor(
 
 
     fun fetchMentalHealthQuestions(id: String, type: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             mentalHealthQuestions.postLoading()
             try {
                 val questions = onBoardingRepo.getMHQuestionsByType(type = type)

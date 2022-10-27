@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
@@ -23,7 +24,7 @@ import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.reflect.Type
@@ -32,7 +33,8 @@ import javax.inject.Inject
 @HiltViewModel
 class EnrollmentFormBuilderViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
-    private val onBoardingRepo: OnBoardingRepository
+    private val onBoardingRepo: OnBoardingRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) :
     ViewModel() {
 
@@ -55,7 +57,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var screeningId:String ?= null
 
     fun fetchWorkFlow(formType: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseLiveData.postLoading()
                 val response =
@@ -70,7 +72,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     }
 
     fun fetchWorkFlow(formTypeOne: String,formTypeTwo: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseListLiveData.postLoading()
                 val formResponseList = screeningRepository.getFormBasedOnType(formTypeOne,formTypeTwo, SecuredPreference.getUserId())
@@ -87,7 +89,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
 
     fun getRiskEntityList() {
         viewModelScope.launch {
-            val resultOne = withContext(Dispatchers.IO) { screeningRepository.riskFactorListing() }
+            val resultOne = withContext(dispatcherIO) { screeningRepository.riskFactorListing() }
             val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
             if (resultOne.isNotEmpty()) {
                 val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(
@@ -101,7 +103,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     }
 
     fun getScreeningDetails(context: Context, request: ScreeningRequestModel) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 if(connectivityManager.isNetworkAvailable()) {
                     screeningDetailsLiveData.postLoading()
@@ -127,7 +129,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         val rootJson: JsonObject? = JsonParser().parse(request).asJsonObject
 
         rootJson?.let {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     if (connectivityManager.isNetworkAvailable()) {
                         enrollPatientLiveData.postLoading()
@@ -149,7 +151,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     }
 
     fun loadDataCacheByType(type: String, tag: String, selectedParent: String?) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 when (type) {
                     DefinedParams.country -> {
@@ -201,7 +203,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
 
     fun fetchMentalHealthQuestions(id: String, type: String)
     {
-        viewModelScope.launch (Dispatchers.IO) {
+        viewModelScope.launch (dispatcherIO) {
             mentalHealthQuestions.postLoading()
             try {
                 val questions = onBoardingRepo.getMHQuestionsByType(type = type)

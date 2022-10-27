@@ -12,13 +12,14 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.MedicalReviewStaticResponse
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.NetworkConstants
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import java.lang.reflect.Type
 import javax.inject.Inject
@@ -27,7 +28,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ResourceLoadingViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
-    private val connectivityManager: ConnectivityManager
+    private val connectivityManager: ConnectivityManager,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) :
     ViewModel() {
 
@@ -43,7 +45,7 @@ class ResourceLoadingViewModel @Inject constructor(
     }
 
     fun getMetaDataInformation() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             when {
                 connectivityManager.isNetworkAvailable() -> {
                     metaDataComplete.postLoading()
@@ -285,7 +287,7 @@ class ResourceLoadingViewModel @Inject constructor(
     }
 
     fun getSiteList(userSite: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 siteListLiveData.postLoading()
                 val siteList = onBoardingRepo.getSiteList(userSite, SecuredPreference.getUserId())
@@ -297,7 +299,7 @@ class ResourceLoadingViewModel @Inject constructor(
     }
 
     fun storeSelectedEntity(siteEntity: SiteEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 onBoardingRepo.storeSelectedSiteEntity(siteEntity)
                 siteStoredLiveData.postValue(true)
@@ -308,7 +310,7 @@ class ResourceLoadingViewModel @Inject constructor(
     }
 
     fun getMedicalReviewStaticData() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             when {
                 connectivityManager.isNetworkAvailable() -> {
                     try {

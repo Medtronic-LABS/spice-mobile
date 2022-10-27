@@ -11,20 +11,24 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import retrofit2.Response
 import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
-class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
+class PatientDetailViewModel @Inject constructor(
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
 
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
@@ -83,7 +87,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                     isLifestyleRequired = isLifestyleRequired
                 )
             if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(Dispatchers.IO) {
+                viewModelScope.launch(dispatcherIO) {
                     if (showLoader)
                         patientDetailsResponse.postLoading()
                     try {
@@ -109,7 +113,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun getPatientBPLogList(request: AssessmentListRequest) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 patientBPLogListResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.getPatientBPLogList(request)
@@ -131,7 +135,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun getPatientBPLogList(request: AssessmentListRequest, forward: Boolean? = null) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 patientBPLogGraphListResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.getPatientBPLogList(request)
@@ -154,7 +158,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         request: AssessmentListRequest
     ) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     patientBloodGlucoseListResponse.postLoading()
                     val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
@@ -175,7 +179,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun fetchMentalHealthQuestions(id: String, type: String) {
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             mentalHealthQuestions.postLoading()
             try {
                 val questions = medicalReviewRepo.getMHQuestionsByType(type = type)
@@ -193,7 +197,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean, type: String) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 mentalHealthCreateResponse.postLoading()
                 try {
                     val response: Response<HashMap<String, Any>> = if (isUpdate)
@@ -220,7 +224,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
                 searchValue = searchValue, country = SecuredPreference.getCountryID()
             )
 
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     searchResponse.postLoading()
                     val response = medicalReviewRepo.searchLabTest(request)
@@ -240,7 +244,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun searchMedication(requestModel: MedicationSearchReqModel) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 medicationSearchResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.searchMedication(requestModel)
@@ -260,7 +264,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun createPregnancy(request: HashMap<String, Any>, isFromUpdate: Boolean) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 pregnancyCreateResponse.postLoading()
                 try {
                     val gson = Gson()
@@ -291,7 +295,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun getPatientPregnancyDetails(request: PatientPregnancyModel) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 patientPregnancyDetailResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.getPatientPregnancyDetails(request)
@@ -310,7 +314,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun confirmDiagnosis(request: ConfirmDiagnosesRequest) {
         try {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     if (connectivityManager.isNetworkAvailable()) {
                         confirmDiagnosisRequest.postLoading()
@@ -334,7 +338,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
 
     fun getMentalHealthDetails(request: HashMap<String, Any>) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 mentalHealthDetails.postLoading()
                 try {
                     val response = medicalReviewRepo.getMentalHealthDetails(request)
@@ -357,7 +361,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
         refreshPatientDetails: Boolean = false
     ) {
         if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(Dispatchers.IO) {
+            viewModelScope.launch(dispatcherIO) {
                 try {
                     medicalReviewSummaryResponse.postLoading()
                     val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
@@ -386,7 +390,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
             request[DefinedParams.patient_track_id] = patientTrackId
 
             if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(Dispatchers.IO) {
+                viewModelScope.launch(dispatcherIO) {
                     try {
                         treatmentPlanDetailsResponse.postLoading()
                         val response = medicalReviewRepo.treatmentPlanDetails(request)
@@ -409,7 +413,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     fun updateTreatmentPlan() {
         try {
             if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(Dispatchers.IO) {
+                viewModelScope.launch(dispatcherIO) {
                     updateTreatmentPlanResponse.postLoading()
                     try {
                         val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
@@ -432,7 +436,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     fun getTreatmentPlanData() {
         try {
             if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(Dispatchers.IO) {
+                viewModelScope.launch(dispatcherIO) {
                     treatmentPlanData.postLoading()
                     val response = medicalReviewRepo.getTreatmentPlanData()
                     val map = LinkedHashMap<String, Any>()
@@ -452,7 +456,7 @@ class PatientDetailViewModel @Inject constructor(private val medicalReviewRepo: 
     fun getScreeningDetails(request: ScreeningDetail) {
         try {
             if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(Dispatchers.IO) {
+                viewModelScope.launch(dispatcherIO) {
                     screeningDetailResponse.postLoading()
                     val response = medicalReviewRepo.getScreeningDetails(request)
                     screeningDetailResponse.postSuccess(response.body())

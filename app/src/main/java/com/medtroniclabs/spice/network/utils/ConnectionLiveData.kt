@@ -7,12 +7,14 @@ import android.net.Network
 import android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
 import android.net.NetworkRequest
 import androidx.lifecycle.LiveData
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.medtroniclabs.spice.di.MainDispatcher
+import kotlinx.coroutines.*
 
-class ConnectionLiveData(context: Context) : LiveData<Boolean>() {
+class ConnectionLiveData(
+    context: Context,
+    private val dispatchersIO: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatcherMain: CoroutineDispatcher = Dispatchers.Main
+    ) : LiveData<Boolean>() {
 
     private lateinit var networkCallback: ConnectivityManager.NetworkCallback
     private val cm = context.getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -61,10 +63,10 @@ class ConnectionLiveData(context: Context) : LiveData<Boolean>() {
         val networkCapabilities = cm.getNetworkCapabilities(network)
         val hasInternetCapability = networkCapabilities?.hasCapability(NET_CAPABILITY_INTERNET)
         if (hasInternetCapability == true) {
-            CoroutineScope(Dispatchers.IO).launch {
+            CoroutineScope(dispatchersIO).launch {
                 val hasInternet = DoesNetworkHaveInternet.execute(network.socketFactory)
                 if (hasInternet) {
-                    withContext(Dispatchers.Main) {
+                    withContext(dispatcherMain) {
                         validNetworks.add(network)
                         checkValidNetworks()
                     }

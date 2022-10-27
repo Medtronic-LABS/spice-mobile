@@ -7,16 +7,18 @@ import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class MedicalReviewPatientHistoryViewModel @Inject constructor(
-    private val medicalReviewRepo: MedicalReviewRepository
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
 
     var origin: String? = null
@@ -46,7 +48,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
         MutableLiveData<Resource<PatientPrescriptionHistoryResponse>>()
 
     fun getPatientLabTestHistory(request: PatientHistoryRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             patientLabTestHistoryResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientLabTestHistory(request)
@@ -62,7 +64,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     }
 
     fun getPatientLabTestHistoryById(request: PatientHistoryRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             patientLabTestHistoryResponseByID.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientLabTestHistory(request)
@@ -78,7 +80,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     }
 
     fun getPatientMedicalHistory(request: MedicalReviewBaseRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             patientMedicalHistoryListResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
@@ -94,7 +96,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     }
 
     fun getPatientMedicalHistoryByID(request: MedicalReviewBaseRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             patientMedicalHistoryListResponseByID.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
@@ -110,7 +112,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     }
 
     fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest, canUpdateDate: Boolean = true) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             val datesList = reviewHistoryList.value?.data?.patientReviewDates
             reviewHistoryList.postLoading()
             try {
@@ -135,7 +137,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     }
 
     fun getPatientPrescriptionHistory(request: PatientHistoryRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             patientPrescriptionHistoryResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientPrescriptionHistoryList(request)
@@ -151,7 +153,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     }
 
     fun getPatientPrescriptionHistoryById(request: PatientHistoryRequest) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             patientPrescriptionHistoryResponseBYID.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientPrescriptionHistoryList(request)

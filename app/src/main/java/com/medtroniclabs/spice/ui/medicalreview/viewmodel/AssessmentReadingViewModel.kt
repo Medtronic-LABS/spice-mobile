@@ -12,12 +12,13 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.BPLogModel
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.reflect.Type
@@ -26,7 +27,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AssessmentReadingViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
-    private val medicalReviewRepo : MedicalReviewRepository
+    private val medicalReviewRepo : MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
@@ -34,7 +36,7 @@ class AssessmentReadingViewModel @Inject constructor(
     val BPLogResponseLiveData = MutableLiveData<Resource<BPLogModel>>()
 
     fun fetchWorkFlow(formType: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 formResponseLiveData.postLoading()
                 val response =
@@ -50,7 +52,7 @@ class AssessmentReadingViewModel @Inject constructor(
 
     fun getRiskEntityList() {
         viewModelScope.launch {
-            val resultOne = withContext(Dispatchers.IO) { screeningRepository.riskFactorListing() }
+            val resultOne = withContext(dispatcherIO) { screeningRepository.riskFactorListing() }
             val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
             if (resultOne.isNotEmpty()) {
                 val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(
@@ -64,7 +66,7 @@ class AssessmentReadingViewModel @Inject constructor(
     }
 
     fun createNewBPLogForPatient(createBPLog: JsonObject) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 BPLogResponseLiveData.postLoading()
                 val response = medicalReviewRepo.createPatientBPLog(createBPLog)
@@ -80,7 +82,7 @@ class AssessmentReadingViewModel @Inject constructor(
     }
 
     fun createNewBloodGlucoseForPatient(createBPLog: JsonObject) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 BPLogResponseLiveData.postLoading()
                 val response = medicalReviewRepo.createBloodGlucoseBPLog(createBPLog)

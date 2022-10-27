@@ -8,17 +8,20 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.data.model.PatientLifestyleModel
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class NutritionistViewModel @Inject constructor(
-    private val medicalReviewRepo: MedicalReviewRepository
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
 
     var patient_track_id: String? = null
@@ -33,7 +36,7 @@ class NutritionistViewModel @Inject constructor(
     val historyLifestyleList = MutableLiveData<Resource<ArrayList<LifeStyleManagement>>>()
 
     fun getPatientLifestyleList(request: PatientLifestyleModel) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
@@ -49,7 +52,7 @@ class NutritionistViewModel @Inject constructor(
     }
 
     fun updatePatientLifestyle(request: PatientLifestyleModel) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 updatePatientLifestyle.postLoading()
                 val response = medicalReviewRepo.updatePatientLifestyle(request)
@@ -65,7 +68,7 @@ class NutritionistViewModel @Inject constructor(
     }
 
     fun getHistoryLifestyleList(request: PatientLifestyleModel) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 historyLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)

@@ -9,18 +9,22 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class LabTestViewModel @Inject constructor(private val medicalReviewRepo: MedicalReviewRepository) :
+class LabTestViewModel @Inject constructor(
+    private val medicalReviewRepo: MedicalReviewRepository,
+    @IoDispatcher private val dispatcherIO: CoroutineDispatcher
+    ) :
     ViewModel() {
     var editModel: LabTestModel? = null
     val labTestResultResponse = MutableLiveData<Resource<ArrayList<HashMap<String, Any>>>>()
@@ -46,7 +50,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     }
 
     fun searchLabTest(searchValue: String) {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             searchResponse.postLoading()
             try {
                 val request = SearchModel(searchValue = searchValue, country = SecuredPreference.getCountryID())
@@ -67,7 +71,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             request[DefinedParams.TenantId] = it
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
                 labTestResultResponse.postLoading()
                 try {
@@ -112,7 +116,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                 request[DefinedParams.is_latest_required] = false
             }
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             labTestListResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientLabTests(request)
@@ -136,7 +140,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             request[DefinedParams.TenantId] = it
         }
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
                 labTestListResponse.postLoading()
                 try {
@@ -158,7 +162,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
 
     fun createLabTestResult(request: HashMap<String, Any>) {
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
                 createResultResponse.postLoading()
                 try {
@@ -184,7 +188,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
             request[DefinedParams.TenantId] = it
         }
         request[DefinedParams.Patient_LabTest_Id] = labTestId
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             resultDetailsResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getLabTestResultDetails(request)
@@ -201,7 +205,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
     }
 
     private fun getLabTestUnitList() {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             try {
                 val list = medicalReviewRepo.getUnitList(DefinedParams.LABTEST)
                 list.let {
@@ -216,7 +220,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
 
     fun removeLabTest(request: HashMap<String, Any>, model: LabTestModel) {
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
                 removeLabTestResponse.postLoading()
                 try {
@@ -239,7 +243,7 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
 
     fun reviewLabTestResult(request: HashMap<String, Any>) {
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
                 reviewResultResponse.postLoading()
                 try {
