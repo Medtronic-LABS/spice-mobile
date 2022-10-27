@@ -47,6 +47,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         viewModel.metaDataComplete.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
                     viewModel.getSiteList(true)
@@ -60,7 +61,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         viewModel.medicalReviewStaticDataResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
                     showDashBoard()
@@ -74,7 +75,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         viewModel.siteListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let { siteList ->

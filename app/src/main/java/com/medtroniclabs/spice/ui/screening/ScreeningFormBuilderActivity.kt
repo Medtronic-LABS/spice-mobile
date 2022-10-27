@@ -348,7 +348,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         when (requestCode) {
             LocationConstant.REQUEST_FOREGROUND_ONLY_PERMISSIONS_REQUEST_CODE -> when {
                 grantResults.isEmpty() -> {
-
+                    //Invoked if the results are empty
                 }
                 grantResults[0] == PackageManager.PERMISSION_GRANTED ->
                     // Permission was granted.

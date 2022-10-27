@@ -50,7 +50,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             attachObservers()
             viewModel.getPatientLifestyleList()
         } catch (e: Exception) {
-
+            //Exception - Catch block
         }
     }
 
@@ -179,7 +179,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 } else if (model != null)
                     viewModel.lifeStyleReferredList.value = arrayListOf(model)
             } catch (e: Exception) {
-
+                //Exception - Catch block
             }
         }
     }
@@ -208,7 +208,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                     populateList()
                 }
             } catch (e: Exception) {
-
+                //Exception - Catch block
             }
         }
         binding.bottomSheet.btnNext.text = getString(R.string.fp_submit)
@@ -287,7 +287,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 viewModel.removePatientLifestyle(model._id)
             }
         } catch (e: Exception) {
-
+            //Exception - Catch block
         }
     }
 }

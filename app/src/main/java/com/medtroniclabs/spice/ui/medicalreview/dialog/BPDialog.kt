@@ -73,8 +73,9 @@ class BPDialog : DialogFragment(), View.OnClickListener {
                         patientDetails = it
                     }
                 }
-                ResourceState.ERROR -> {}
-                ResourceState.LOADING -> {}
+                else -> {
+                    //Invoked if response state is not success
+                }
             }
         }
 

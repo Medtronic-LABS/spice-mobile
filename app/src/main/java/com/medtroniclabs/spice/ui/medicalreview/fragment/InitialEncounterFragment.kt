@@ -10,7 +10,8 @@ import android.widget.AdapterView
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.*
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -44,7 +45,6 @@ import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFrag
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
-import kotlin.collections.ArrayList
 
 class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubmitListener {
 
@@ -87,14 +87,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
         patientViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-
-                }
-                ResourceState.ERROR -> {
-
-                }
                 ResourceState.SUCCESS -> {
                     loadPatientInformation(resourceState.data)
+                }
+                else -> {
+                    //Invoked if response state is not success
                 }
             }
         }
@@ -1064,17 +1061,16 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             )
         } else {
             val diagnosis = initialEncounterRequest.diagnosis!!
-            if (diagnosis.isDiabetesDiagnosis == null) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvDiabetesTypeTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvDiabetesErrorMessage
-                )
-            } else if (diagnosis.diabetesPatientType == DefinedParams.KNOWN && (diagnosis.diabetesDiagControlledType == null ||
-                        diagnosis.diabetesYearOfDiagnosis == null)
+            if ((diagnosis.isDiabetesDiagnosis == null) ||
+                (diagnosis.diabetesPatientType == DefinedParams.KNOWN
+                        && (diagnosis.diabetesDiagControlledType == null ||
+                        diagnosis.diabetesYearOfDiagnosis == null))
+                || (diagnosis.diabetesDiagControlledType != null &&
+                        diagnosis.diabetesDiagControlledType != DiabetesPreDiabetic
+                        && diagnosis.diabetesDiagnosis == null
+                        )
+                || (diagnosis.diabetesYearOfDiagnosis != null
+                        && !isYearInLimit(diagnosis.diabetesYearOfDiagnosis))
             ) {
                 isValid = false
                 if (errorView == null) {
@@ -1084,53 +1080,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     getString(R.string.default_user_input_error),
                     binding.tvDiabetesErrorMessage
                 )
-            } else if (diagnosis.diabetesYearOfDiagnosis != null && !isYearInLimit(diagnosis.diabetesYearOfDiagnosis)) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvDiabetesTypeTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvDiabetesErrorMessage
-                )
             } else {
-                if (diagnosis.diabetesDiagControlledType != null &&
-                    diagnosis.diabetesDiagControlledType != DiabetesPreDiabetic
-                    && diagnosis.diabetesDiagnosis == null
-                ) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvDiabetesTypeTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvDiabetesErrorMessage
-                    )
-                } else {
-                    hideErrorMessage(binding.tvDiabetesErrorMessage)
-                }
-
+                hideErrorMessage(binding.tvDiabetesErrorMessage)
             }
 
-            if (diagnosis.isHtnDiagnosis == null) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvYearOfHTNDiagnosisTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvHypertensionErrorMessage
-                )
-            } else if (diagnosis.htnPatientType == DefinedParams.KNOWN && (diagnosis.htnYearOfDiagnosis == null)) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvYearOfHTNDiagnosisTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvHypertensionErrorMessage
-                )
-            } else if (diagnosis.htnYearOfDiagnosis != null && !isYearInLimit(diagnosis.htnYearOfDiagnosis)) {
+            if ((diagnosis.isHtnDiagnosis == null) ||
+                (diagnosis.htnPatientType == DefinedParams.KNOWN && (diagnosis.htnYearOfDiagnosis == null)) ||
+                (diagnosis.htnYearOfDiagnosis != null && !isYearInLimit(diagnosis.htnYearOfDiagnosis))) {
                 isValid = false
                 if (errorView == null) {
                     errorView = binding.tvYearOfHTNDiagnosisTitle
@@ -1160,16 +1116,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 )
             } else {
                 val currentMedicationDetails = initialEncounterRequest.currentMedicationDetails!!
-                if (currentMedicationDetails.isAdheringCurrentMed == null) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvCurrentMedicationsTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorCurrentMedications
-                    )
-                } else if (currentMedicationDetails.isAdheringCurrentMed == true && currentMedicationDetails.adheringMedComment == null) {
+                if ((currentMedicationDetails.isAdheringCurrentMed == null) ||
+                    (currentMedicationDetails.isAdheringCurrentMed == true && currentMedicationDetails.adheringMedComment == null)
+                ) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvCurrentMedicationsTitle
@@ -1182,16 +1131,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     hideErrorMessage(binding.tvErrorCurrentMedications)
                 }
 
-                if (currentMedicationDetails.isDrugAllergies == null) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvAllergiesToDrugsTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorAllergiesToDrugs
-                    )
-                } else if (currentMedicationDetails.isDrugAllergies == true && currentMedicationDetails.allergiesComment == null) {
+                if ((currentMedicationDetails.isDrugAllergies == null) ||
+                    (currentMedicationDetails.isDrugAllergies == true && currentMedicationDetails.allergiesComment == null)
+                ) {
                     isValid = false
                     if (errorView == null) {
                         errorView = binding.tvAllergiesToDrugsTitle

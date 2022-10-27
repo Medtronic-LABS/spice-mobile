@@ -24,8 +24,6 @@ class MedicationAdapter(
 
         override fun onClick(mView: View?) {
             when (mView) {
-                binding.root -> {
-                }
                 binding.ivDeleteMedication -> {
                     medicationListener.deleteMedication(
                         layoutPosition,

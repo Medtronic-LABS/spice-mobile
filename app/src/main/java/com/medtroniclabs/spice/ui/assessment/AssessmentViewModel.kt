@@ -143,7 +143,8 @@ class AssessmentViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 medicationParentComplianceResponse.postValue(onBoardingRepo.getMedicationParentComplianceList())
-            } catch (e: Exception) {
+            } catch (_: Exception) {
+                //Exception - Catch block
             }
         }
     }
@@ -152,7 +153,8 @@ class AssessmentViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 symptomListResponse.postValue(onBoardingRepo.getSymptomList())
-            } catch (e: Exception) {
+            } catch (_: Exception) {
+                //Exception - Catch block
             }
         }
     }
@@ -165,7 +167,8 @@ class AssessmentViewModel @Inject constructor(
                         parentId
                     )
                 )
-            } catch (e: Exception) {
+            } catch (_: Exception) {
+                //Exception - Catch block
             }
         }
     }

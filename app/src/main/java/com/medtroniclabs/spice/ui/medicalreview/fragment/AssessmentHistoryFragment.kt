@@ -58,12 +58,11 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun attachObservers() {
         viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-                }
                 ResourceState.SUCCESS -> {
                     getValues()
                 }
-                ResourceState.ERROR -> {
+                else -> {
+                    //Invoked if response state is not success
                 }
             }
         }

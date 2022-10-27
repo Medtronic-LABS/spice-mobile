@@ -86,14 +86,13 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     private fun attachObserver() {
         viewModel.medicationSearchResponse.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-                }
-                ResourceState.ERROR -> {
-                }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let {
                         generateSuggestions(it)
                     }
+                }
+                else -> {
+                    //Invoked if response state is not success
                 }
             }
         }

@@ -90,6 +90,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             binding.appBarBottom.tvAppVersion.text =
                 "${getString(R.string.app_version)} ${pInfo.versionName}"
         } catch (e: PackageManager.NameNotFoundException) {
+            //Exception - Catch block
         }
     }
 

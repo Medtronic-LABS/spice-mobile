@@ -115,14 +115,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
          }
         patientViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-
-                }
-                ResourceState.ERROR -> {
-
-                }
                 ResourceState.SUCCESS -> {
                     loadPatientInformation(resourceState.data)
+                }
+                else -> {
+                    //Invoked if response state is not success
                 }
             }
         }

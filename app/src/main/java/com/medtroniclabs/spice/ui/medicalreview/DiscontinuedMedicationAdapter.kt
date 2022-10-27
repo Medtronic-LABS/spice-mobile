@@ -21,8 +21,7 @@ class DiscontinuedMedicationAdapter(
 
         override fun onClick(mView: View?) {
             when (mView) {
-                binding.root -> {
-                }
+
                 binding.tvDaysPrescribed -> {
                     medicationListener.openMedicalHistory(medicationLists[layoutPosition]._id ?: "")
                 }

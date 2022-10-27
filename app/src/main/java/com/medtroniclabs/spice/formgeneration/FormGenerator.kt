@@ -693,13 +693,12 @@ class FormGenerator(
         focusNeeded = null
         serverData?.forEach { serverViewModel ->
             serverViewModel.apply {
-                if (isMandatory && !resultHashMap.containsKey(id) && isViewVisible(id) && isViewEnabled(
-                        id
-                    )
+                if ((isMandatory && !resultHashMap.containsKey(id)
+                            && isViewVisible(id) && isViewEnabled(id) )
+                            ||
+                            (isMandatory && resultHashMap.containsKey(id)
+                                    && resultHashMap[id] is String && (resultHashMap[id] as String).isEmpty())
                 ) {
-                    isValid = false
-                    requestFocusView(serverViewModel)
-                } else if (isMandatory&&resultHashMap.containsKey(id)&&resultHashMap[id] is String && (resultHashMap[id] as String).isEmpty()) {
                     isValid = false
                     requestFocusView(serverViewModel)
                 } else {
@@ -751,12 +750,7 @@ class FormGenerator(
                                                                             serverViewModel
                                                                         )
                                                                     }
-                                                                    firstDate.before(secondDate) -> {
-                                                                        hideValidationField(
-                                                                            serverViewModel
-                                                                        )
-                                                                    }
-                                                                    firstDate == secondDate -> {
+                                                                    (firstDate.before(secondDate) || firstDate == secondDate) -> {
                                                                         hideValidationField(
                                                                             serverViewModel
                                                                         )
@@ -1766,15 +1760,14 @@ class FormGenerator(
             if (inputFilter.isNotEmpty()) {
                 try {
                     binding.etUserInput.filters = inputFilter.toTypedArray()
-                } catch (e: Exception) {
+                } catch (_: Exception) {
+                    //Exception - Catch block
                 }
             }
 
             inputType?.let {
                 when (it) {
-                    InputType.TYPE_CLASS_PHONE -> binding.etUserInput.inputType =
-                        InputType.TYPE_CLASS_NUMBER
-                    InputType.TYPE_CLASS_NUMBER -> binding.etUserInput.inputType =
+                    InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_NUMBER -> binding.etUserInput.inputType =
                         InputType.TYPE_CLASS_NUMBER
                     InputType.TYPE_NUMBER_FLAG_DECIMAL -> binding.etUserInput.inputType =
                         InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
@@ -1936,7 +1929,8 @@ class FormGenerator(
                     errorVisibility = View.VISIBLE
                 }
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
+            //Exception - Catch block
         }
 
         getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->
@@ -2512,22 +2506,21 @@ class FormGenerator(
                             view.setText(df.format(value))
                         }
                     } else if (view is RadioGroup) {
-                        view.children.iterator().forEach { radioBtn ->
+                        view.children.iterator().forEach childLoop@{ radioBtn ->
                             radioBtn as RadioButton
                             if (value is String) {
                                 if (radioBtn.text.toString().equals(value, ignoreCase = true)) {
                                     radioBtn.isChecked = true
-                                    return@forEach
+                                    return@childLoop
                                 }
                             } else if (value is Boolean) {
-                                if (radioBtn.text.toString()
-                                        .equals(DefinedParams.Yes, ignoreCase = true) && value
+                                if ((radioBtn.text.toString()
+                                        .equals(DefinedParams.Yes, ignoreCase = true) && value)
+                                    || (radioBtn.text.toString()
+                                        .equals(DefinedParams.No, true) && !value)
                                 ) {
                                     radioBtn.isChecked = true
-                                    return@forEach
-                                } else if (radioBtn.text.toString().equals(DefinedParams.No,true)&&!value){
-                                    radioBtn.isChecked = true
-                                    return@forEach
+                                    return@childLoop
                                 }
                             }
                         }

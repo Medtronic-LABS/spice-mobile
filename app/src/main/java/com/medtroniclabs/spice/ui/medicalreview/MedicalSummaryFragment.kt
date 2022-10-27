@@ -105,7 +105,9 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                     viewModel.refreshMedicalReview.setError()
                     getPatientMedicalReviewSummary()
                 }
-                else -> {}
+                else -> {
+                    //Invoked if response state is not success
+                }
             }
         }
 

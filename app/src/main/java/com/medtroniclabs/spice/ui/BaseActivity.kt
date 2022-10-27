@@ -497,6 +497,7 @@ open class BaseActivity : AppCompatActivity() {
                 )
             }
         } catch (_: Exception) {
+            //Exception - Catch block
         }
     }
 

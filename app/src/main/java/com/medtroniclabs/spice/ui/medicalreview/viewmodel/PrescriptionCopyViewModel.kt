@@ -209,7 +209,8 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 unitList.postValue(medicalReviewRepo.getUnitList(DefinedParams.PRESCRIPTION))
-            } catch (e: Exception) {
+            } catch (_: Exception) {
+                //Exception - Catch block
             }
         }
     }

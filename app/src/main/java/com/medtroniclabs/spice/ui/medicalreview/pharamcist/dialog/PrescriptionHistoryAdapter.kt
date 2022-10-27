@@ -18,10 +18,7 @@ class PrescriptionHistoryAdapter(
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
         val context: Context = binding.root.context
         override fun onClick(mView: View?) {
-            when (mView) {
-                binding.root -> {
-                }
-            }
+            //View - OnClickListener
         }
 
         fun bind(position: Int, item: PrescriptionRefillHistoryResponse) {

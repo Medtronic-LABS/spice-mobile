@@ -208,7 +208,8 @@ class LabTestViewModel @Inject constructor(private val medicalReviewRepo: Medica
                     if(it.isNotEmpty())
                         labTestUnitList.addAll(it)
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
+                //Exception - Catch block
             }
         }
     }

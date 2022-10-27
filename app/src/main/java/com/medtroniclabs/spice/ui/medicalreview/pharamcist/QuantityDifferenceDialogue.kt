@@ -96,7 +96,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
         viewModel.shortageReasonList.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
                     loadMedicationDifferenceDate()

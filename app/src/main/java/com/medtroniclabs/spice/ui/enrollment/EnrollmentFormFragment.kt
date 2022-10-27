@@ -204,7 +204,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     }
                 }
                 else -> {
-
+                    //Invoked if response state is not success
                 }
             }
         }
@@ -217,7 +217,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                     }
                 }
                 else -> {
-
+                    //Invoked if response state is not success
                 }
             }
         }

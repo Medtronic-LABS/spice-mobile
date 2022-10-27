@@ -1094,7 +1094,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                                 {})
                         }
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
+                    //Exception - Catch block
                 }
             }
         }

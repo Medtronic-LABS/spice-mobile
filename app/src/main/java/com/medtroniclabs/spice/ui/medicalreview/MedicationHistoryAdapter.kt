@@ -17,10 +17,7 @@ class MedicationHistoryAdapter(
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
 
         override fun onClick(mView: View?) {
-            when (mView) {
-                binding.root -> {
-                }
-            }
+            //View - OnClickListener
         }
 
         fun bind(position: Int, item: PatientPrescription) {

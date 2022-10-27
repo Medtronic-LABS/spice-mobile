@@ -21,7 +21,6 @@ import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
-import com.medtroniclabs.spice.ui.enrollment.repo.EnrollmentRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -33,8 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class EnrollmentFormBuilderViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
-    private val onBoardingRepo: OnBoardingRepository,
-    private val enrollmentRepository: EnrollmentRepository
+    private val onBoardingRepo: OnBoardingRepository
 ) :
     ViewModel() {
 
