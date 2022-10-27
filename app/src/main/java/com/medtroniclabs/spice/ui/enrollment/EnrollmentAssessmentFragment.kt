@@ -183,11 +183,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)
         var isConfirmDiagnosis = false
         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { searchResponse ->
-            if (searchResponse.containsKey(DefinedParams.is_confirm_diagnosis)) {
-                if (searchResponse[DefinedParams.is_confirm_diagnosis] is Boolean) {
-                    isConfirmDiagnosis =
-                        searchResponse[DefinedParams.is_confirm_diagnosis] as Boolean
-                }
+            if (searchResponse.containsKey(DefinedParams.is_confirm_diagnosis) && searchResponse[DefinedParams.is_confirm_diagnosis] is Boolean) {
+                    isConfirmDiagnosis = searchResponse[DefinedParams.is_confirm_diagnosis] as Boolean
             }
         }
         CommonUtils.calculateProvisionalDiagnosis(
@@ -274,7 +271,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onFormError() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onJsonMismatchError() {

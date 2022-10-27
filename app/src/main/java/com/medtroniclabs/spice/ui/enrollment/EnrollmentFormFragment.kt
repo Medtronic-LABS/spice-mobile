@@ -290,7 +290,9 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     }
 
     override fun onFormError() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onJsonMismatchError() {

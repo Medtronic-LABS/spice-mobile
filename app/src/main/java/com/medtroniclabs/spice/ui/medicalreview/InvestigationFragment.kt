@@ -275,10 +275,8 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         var selectedIndex = -1
         viewModel.patientLabTestHistoryResponse.value?.data?.apply {
             patientLabtestDates.forEachIndexed { index, labTestDateModel ->
-                if (labTestDateModel._id == viewModel.SelectedPatientId) {
-                    if (index + 1 < patientLabtestDates.size) {
-                        selectedIndex = index + 1
-                    }
+                if (labTestDateModel._id == viewModel.SelectedPatientId && index + 1 < patientLabtestDates.size) {
+                    selectedIndex = index + 1
                 }
             }
         }

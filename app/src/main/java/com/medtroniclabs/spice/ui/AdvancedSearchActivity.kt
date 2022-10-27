@@ -457,9 +457,15 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     private val searchListener = object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+            /**
+             * this method is not used
+             */
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            /**
+             * this method is not used
+             */
         }
 
         override fun afterTextChanged(s: Editable?) {
@@ -469,9 +475,15 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     private val advancedSearchListener = object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+            /**
+             * this method is not used
+             */
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            /**
+             * this method is not used
+             */
         }
 
         override fun afterTextChanged(s: Editable?) {

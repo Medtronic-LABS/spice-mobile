@@ -108,13 +108,17 @@ class LabTestCreateAdapter(
             binding.btnReview.safeClickListener(this)
 
             binding.etComment.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {/**
+                 * this method is not used
+                 */}
 
                 override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
                     item.resultComments = if (text.isNullOrBlank()) "" else text.toString()
                 }
 
-                override fun afterTextChanged(p0: Editable?) {}
+                override fun afterTextChanged(p0: Editable?) {/**
+                 * this method is not used
+                 */}
             })
 
             binding.ivDropDown.rotation = 0f
@@ -162,18 +166,16 @@ class LabTestCreateAdapter(
                             isNegativeButtonNeed = true,
                             negativeButtonName = context.getString(R.string.cancel),
                             showComment = false
-                        ){ isPositiveResult, comment ->
-                            if (isPositiveResult) {
-                                if (layoutPosition < adapterList.size) {
-                                    adapterList[layoutPosition].let {
-                                        adapterList.removeAt(layoutPosition)
-                                        notifyItemRemoved(layoutPosition)
-                                        anInterface.onItemSelected(
-                                            it,
-                                            isRemove = true,
-                                            loadResult = false
-                                        )
-                                    }
+                        ){ isPositiveResult, _ ->
+                            if (isPositiveResult && layoutPosition < adapterList.size) {
+                                adapterList[layoutPosition].let {
+                                    adapterList.removeAt(layoutPosition)
+                                    notifyItemRemoved(layoutPosition)
+                                    anInterface.onItemSelected(
+                                        it,
+                                        isRemove = true,
+                                        loadResult = false
+                                    )
                                 }
                             }
                         }

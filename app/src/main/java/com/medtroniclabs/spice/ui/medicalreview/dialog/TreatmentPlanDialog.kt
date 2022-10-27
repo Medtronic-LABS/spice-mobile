@@ -203,6 +203,9 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
+                    /**
+                     * this method is not used
+                     */
                 }
 
             }

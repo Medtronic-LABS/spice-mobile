@@ -11,8 +11,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.databinding.FragmentPrivacyPolicyBinding
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Build_Type_Production
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Build_Type_Training
 import com.medtroniclabs.spice.ui.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
 

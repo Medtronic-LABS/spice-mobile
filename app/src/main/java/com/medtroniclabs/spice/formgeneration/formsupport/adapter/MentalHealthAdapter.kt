@@ -112,43 +112,41 @@ class MentalHealthAdapter(
                 model.map[UIConstants.OptionsList] as List<*>//as List<Map<String,Any>>
 
             optionsList.forEach { element ->
-                if (element is Map<*, *>) {
-                    if (element.containsKey(DefinedParams.NAME) && element.containsKey(DefinedParams.Primary_Id)) {
-                        (element[DefinedParams.NAME] as String).let { name ->
-                            (element[DefinedParams.Primary_Id] as String).let { id ->
-                                when (name.lowercase()) {
-                                    DefinedParams.NotAtAll.lowercase() -> {
-                                        holder.binding.btnNotAtAll.tag = id
-                                    }
-                                    DefinedParams.SeveralDays.lowercase() -> {
-                                        holder.binding.btnSeveralDays.tag = id
-                                    }
-                                    DefinedParams.MoreThanHalfADay.lowercase() -> {
-                                        holder.binding.btnMoreThanHalfDay.tag = id
-                                    }
-                                    DefinedParams.NearlyEveryDay.lowercase() -> {
-                                        holder.binding.btnNearlyEveryDay.tag = id
+                if (element is Map<*, *>&& element.containsKey(DefinedParams.NAME) && element.containsKey(DefinedParams.Primary_Id)) {
+                    (element[DefinedParams.NAME] as String).let { name ->
+                        (element[DefinedParams.Primary_Id] as String).let { id ->
+                            when (name.lowercase()) {
+                                DefinedParams.NotAtAll.lowercase() -> {
+                                    holder.binding.btnNotAtAll.tag = id
+                                }
+                                DefinedParams.SeveralDays.lowercase() -> {
+                                    holder.binding.btnSeveralDays.tag = id
+                                }
+                                DefinedParams.MoreThanHalfADay.lowercase() -> {
+                                    holder.binding.btnMoreThanHalfDay.tag = id
+                                }
+                                DefinedParams.NearlyEveryDay.lowercase() -> {
+                                    holder.binding.btnNearlyEveryDay.tag = id
+                                }
+                            }
+                            if (answerMap == null && (editList?.size ?: 0) > 0) {
+                                editList?.forEach edit@{ editMap ->
+                                    if (editMap.containsKey(DefinedParams.Question_Id)
+                                        && editMap.containsKey(DefinedParams.Answer_Id)
+                                        && (editMap[DefinedParams.Question_Id] as String?) == questionId
+                                        && (editMap[DefinedParams.Answer_Id] as String?) == id
+                                    ) {
+                                        answerMap = editMap
+                                        model.selectedOption = getAnswerName(name)
+                                        markSelection(holder, name)
+                                        callback?.invoke(question, questionId ?: "", model.selectedOption!!, baseId, id, displayOrder)
+                                        return@edit
                                     }
                                 }
-                                if (answerMap == null && editList?.size ?: 0 > 0) {
-                                    editList?.forEach edit@{ editMap ->
-                                        if (editMap.containsKey(DefinedParams.Question_Id)
-                                            && editMap.containsKey(DefinedParams.Answer_Id)
-                                            && (editMap[DefinedParams.Question_Id] as String?) == questionId
-                                            && (editMap[DefinedParams.Answer_Id] as String?) == id
-                                        ) {
-                                            answerMap = editMap
-                                            model.selectedOption = getAnswerName(name)
-                                            markSelection(holder, name)
-                                            callback?.invoke(question, questionId ?: "", model.selectedOption!!, baseId, id, displayOrder)
-                                            return@edit
-                                        }
-                                    }
-                                }
+                            }
 
-                                answerMap?.let {
-                                    editList?.remove(it)
-                                }
+                            answerMap?.let {
+                                editList?.remove(it)
                             }
                         }
                     }

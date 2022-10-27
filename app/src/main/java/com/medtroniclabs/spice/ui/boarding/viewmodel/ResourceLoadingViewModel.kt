@@ -296,34 +296,6 @@ class ResourceLoadingViewModel @Inject constructor(
         }
     }
 
-    private fun fetchLabRiskFactor() {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val response = onBoardingRepo.getLabRiskFactor()
-                if (response.isSuccessful) {
-                    val body = response.body()?.nonLab
-                    if (body != null) {
-                        val baseType: Type =
-                            object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
-                        val resultString = Gson().toJson(
-                            body,
-                            baseType
-                        )
-                        onBoardingRepo.insertRiskFactor(RiskFactorEntity(nonLabEntity = resultString))
-                        translationComplete.postValue(true)
-                    } else {
-                        translationComplete.postValue(false)
-                    }
-                } else {
-                    translationComplete.postValue(false)
-                }
-            } catch (e: Exception) {
-                translationComplete.postValue(false)
-            }
-
-        }
-    }
-
     fun storeSelectedEntity(siteEntity: SiteEntity) {
         viewModelScope.launch(Dispatchers.IO) {
             try {

@@ -258,7 +258,6 @@ class AddLabTestResultDialog() : DialogFragment(),
 
     private fun showDatePickerDialog() {
         var yearMonthDate: Triple<Int?, Int?, Int?>? = null
-
         if (!binding.tvTestedOn.text.isNullOrBlank())
             yearMonthDate = DateUtils.getYearMonthAndDate(binding.tvTestedOn.text.toString())
 
@@ -266,9 +265,7 @@ class AddLabTestResultDialog() : DialogFragment(),
             datePickerDialog = showDatePicker(
                 context = requireContext(),
                 disableFutureDate = true,
-                year = yearMonthDate?.first,
-                month = yearMonthDate?.second,
-                date = yearMonthDate?.third,
+                date = yearMonthDate,
                 cancelCallBack = { datePickerDialog = null }
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"

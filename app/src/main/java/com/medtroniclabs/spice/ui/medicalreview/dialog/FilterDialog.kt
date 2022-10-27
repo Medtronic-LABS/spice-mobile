@@ -263,11 +263,6 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
         }
     }
 
-    private fun changeCheckedStatus(selectedChip: Chip, toModifyChip: Chip, isChecked: Boolean) {
-        if (isChecked && toModifyChip.isChecked)
-            toModifyChip.isChecked = false
-        changeView(selectedChip, isChecked)
-    }
 
     private fun enableResetOption() {
         patientListViewModel.filterReset.value = binding.medicalReviewChipGroup.checkedChipId > 0 ||

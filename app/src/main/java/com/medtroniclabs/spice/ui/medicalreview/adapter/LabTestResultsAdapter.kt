@@ -138,7 +138,9 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             }
 
             override fun onNothingSelected(p0: AdapterView<*>?) {
-
+                /**
+                 * this method is not used
+                 */
             }
         }
     }
@@ -149,14 +151,12 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             val list = currentItem[DefinedParams.Lab_Result_Range]
             if (list is ArrayList<*>) {
                 list.forEachIndexed { index, range ->
-                    if (range is LinkedTreeMap<*, *>) {
-                        if (range.containsKey(DefinedParams.Unit)) {
+                    if (range is LinkedTreeMap<*, *> && range.containsKey(DefinedParams.Unit)) {
                             val spinnerVal = range[DefinedParams.Unit] as String
                             val chosenVal = if (unitValue is String) unitValue else ""
                             if (spinnerVal == chosenVal)
                                 selectedIndex = index
                             return@forEachIndexed
-                        }
                     }
                 }
             }
@@ -178,13 +178,11 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             val list = currentItem[DefinedParams.Lab_Result_Range]
             if (list is ArrayList<*>) {
                 list.forEach { range ->
-                    if (range is LinkedTreeMap<*, *>) {
-                        if (range.containsKey(DefinedParams.Unit)) {
+                    if (range is LinkedTreeMap<*, *> && range.containsKey(DefinedParams.Unit)) {
                             val map = HashMap<String, Any>()
                             map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
                             map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
                             unitList.add(map)
-                        }
                     }
                 }
             }
@@ -213,7 +211,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
 
     fun validateInputs(): Boolean {
         var isValid = true
-        resultsList.forEachIndexed { index, hashMap ->
+        resultsList.forEachIndexed { _, hashMap ->
             if (hashMap.containsKey(DefinedParams.Result_Value)) {
                 if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrBlank()) {
                     hashMap[DefinedParams.Is_Result_Value_Valid] = false

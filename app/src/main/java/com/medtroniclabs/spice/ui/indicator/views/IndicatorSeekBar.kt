@@ -672,15 +672,11 @@ class IndicatorSeekBar : View {
         val thumbCenterX = thumbCenterX
         for (i in mTickMarksX!!.indices) {
             val thumbPosFloat = thumbPosOnTickFloat
-            if (mTickMarksSweptHide) {
-                if (thumbCenterX >= mTickMarksX!![i]) {
-                    continue
-                }
+            if (mTickMarksSweptHide && thumbCenterX >= mTickMarksX!![i]) {
+                continue
             }
-            if (mTickMarksEndsHide) {
-                if (i == 0 || i == mTickMarksX!!.size - 1) {
-                    continue
-                }
+            if (mTickMarksEndsHide && (i == 0 || i == mTickMarksX!!.size - 1)) {
+                continue
             }
             if (i == thumbPosOnTick && mTicksCount > 2 && !mSeekSmoothly) {
                 continue
@@ -753,10 +749,8 @@ class IndicatorSeekBar : View {
         }
         val thumbPosFloat = thumbPosOnTickFloat
         for (i in mTickTextsArr!!.indices) {
-            if (mShowBothTickTextsOnly) {
-                if (i != 0 && i != mTickTextsArr!!.size - 1) {
+            if (mShowBothTickTextsOnly && (i != 0 && i != mTickTextsArr!!.size - 1)) {
                     continue
-                }
             }
             if (i == thumbPosOnTick && i.toFloat() == thumbPosFloat) {
                 mTextPaint!!.color = mHoveredTextColor

@@ -56,29 +56,6 @@ class FormSummaryReporter(
         return parentLayout.findViewWithTag(family)
     }
 
-    private fun createTimerSummarView(formLayout: FormLayout, resultMap: Map<String, Any>) {
-        formLayout.apply {
-            val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-            binding.root.tag = id + rootSuffix
-            binding.tvKey.text = title
-            if (resultMap.containsKey(id) && resultMap[id] is Map<*, *>) {
-                val map = resultMap[id] as Map<*, *>
-                var resultString = ""
-                if (map.containsKey(DefinedParams.Hour)) {
-                    resultString += "${map[DefinedParams.Hour]}:"
-                }
-                if (map.containsKey(DefinedParams.Minute)) {
-                    resultString += "${map[DefinedParams.Minute]}"
-                }
-                if (map.containsKey(DefinedParams.AM_PM)) {
-                    resultString += " ${map[DefinedParams.AM_PM]}"
-                }
-                binding.tvValue.text = resultString
-            }
-            getFamilyView(family)?.addView(binding.root)
-        }
-    }
-
     private fun createBPSummaryView(serverData: List<FormLayout>, formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
             calculateAverageBloodPressure(serverData, id, resultMap)
@@ -123,17 +100,15 @@ class FormSummaryReporter(
                 val subMap = resultMap[it] as Map<String, Any>
                 if (subMap.containsKey(id)) {
                     val actualValue = subMap[id]
-                    if (actualValue is Map<*, *>) {
-                        if (actualValue.containsKey(DefinedParams.Age)) {
-                            val ageInYears = actualValue[DefinedParams.Age]
-                            if (ageInYears is Number) {
-                                val binding =
-                                    SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-                                binding.tvKey.text = getString(R.string.age)
-                                binding.tvValue.text = ageInYears.toInt().toString()
-                                getFamilyView(bioDataRootSuffix)
-                                    ?.addView(binding.root)
-                            }
+                    if (actualValue is Map<*, *> && actualValue.containsKey(DefinedParams.Age)) {
+                        val ageInYears = actualValue[DefinedParams.Age]
+                        if (ageInYears is Number) {
+                            val binding =
+                                SummaryLayoutBinding.inflate(LayoutInflater.from(context))
+                            binding.tvKey.text = getString(R.string.age)
+                            binding.tvValue.text = ageInYears.toInt().toString()
+                            getFamilyView(bioDataRootSuffix)
+                                ?.addView(binding.root)
                         }
                     }
                 }
@@ -185,12 +160,10 @@ class FormSummaryReporter(
             }
         } else if (value is ArrayList<*>) {
             value.forEach { map ->
-                if (map is Map<*, *>) {
-                    if (map.containsKey(DefinedParams.NAME)) {
-                        val actual = map[DefinedParams.NAME]
-                        if (actual is String) {
-                            return actual
-                        }
+                if (map is Map<*, *>&& map.containsKey(DefinedParams.NAME)) {
+                    val actual = map[DefinedParams.NAME]
+                    if (actual is String) {
+                        return actual
                     }
                 }
             }

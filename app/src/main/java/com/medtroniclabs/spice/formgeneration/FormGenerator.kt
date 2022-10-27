@@ -34,8 +34,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.*
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_ID
-import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_ITEMS
-import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_LABEL
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_SELECTED_ITEM
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
@@ -71,7 +69,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TY
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_SCALE_INDICATOR
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_TIME
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
-import com.medtroniclabs.spice.formgeneration.formsupport.SpinnerSelectionActivity
 import com.medtroniclabs.spice.formgeneration.formsupport.adapter.BPResultAdapter
 import com.medtroniclabs.spice.formgeneration.formsupport.adapter.MentalHealthAdapter
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
@@ -390,7 +387,7 @@ class FormGenerator(
                 storeTimeValue(DefinedParams.Minute, it?.toString(), id)
             }
 
-            binding.radioGrpDate.setOnCheckedChangeListener { radioGroup, checkedId ->
+            binding.radioGrpDate.setOnCheckedChangeListener { _, checkedId ->
                 if (checkedId <= 0) {
                     storeTimeValue(
                         DefinedParams.Last_Meal_Date,
@@ -410,7 +407,7 @@ class FormGenerator(
                 }
             }
 
-            binding.timeRadioGroup.setOnCheckedChangeListener { radioGroup, checkedId ->
+            binding.timeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
 
                 if (checkedId <= 0) {
                     storeTimeValue(
@@ -595,25 +592,6 @@ class FormGenerator(
                 model.pulse = pulseReading?.toDoubleOrNull()
             }
         }
-    }
-
-    private fun handleBPValidation(
-        editable: Editable?,
-        map: HashMap<String, Double>,
-        definedParam: String,
-        buttonNextInterval: AppCompatButton
-    ) {
-        if (editable.isNullOrBlank()) {
-            if (map.containsKey(definedParam)) {
-                map.remove(definedParam)
-            }
-        } else {
-            map[definedParam] = editable.toString().toDouble()
-        }
-
-        buttonNextInterval.isEnabled = map.containsKey(DefinedParams.Systolic) &&
-                map.containsKey(DefinedParams.Diastolic) &&
-                map.containsKey(DefinedParams.Pulse)
     }
 
     private fun createTagView(serverViewModel: FormLayout) {
@@ -1336,9 +1314,17 @@ class FormGenerator(
                     }
                 }
 
-                override fun onStartTrackingTouch(seekBar: IndicatorSeekBar?) {}
+                override fun onStartTrackingTouch(seekBar: IndicatorSeekBar?) {
+                    /**
+                     * this is default override method
+                     */
+                }
 
-                override fun onStopTrackingTouch(seekBar: IndicatorSeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: IndicatorSeekBar?) {
+                    /**
+                     * this is default override method
+                     */
+                }
             }
 
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -1398,14 +1384,14 @@ class FormGenerator(
             binding.etAgeInYears.addTextChangedListener { age ->
                 if (isDOBNeedToChange) {
                     binding.etDateOfBirth.text = ""
-                    removeDOB(id)
+                    removeDOB()
                 }
                 isDOBNeedToChange = true
                 if (age.isNullOrBlank()) {
-                    removeMapValue(id)
+                    removeMapValue()
                     setConditionalVisibility(serverViewModel, null)
                 } else {
-                    addOrUpdateAgeValue(id, age.toString())
+                    addOrUpdateAgeValue(age.toString())
                     setConditionalVisibility(serverViewModel, age.toString())
                 }
             }
@@ -1437,47 +1423,22 @@ class FormGenerator(
         }
     }
 
-    private fun removeMapValue(id: String) {
-        /*if (resultHashMap.containsKey(id)) {
-            resultHashMap.remove(id)
-        }*/
+    private fun removeMapValue() {
         if (resultHashMap.containsKey(DefinedParams.Age)) {
             resultHashMap.remove(DefinedParams.Age)
         }
     }
 
-    private fun addOrUpdateAgeValue(id: String, age: String) {
-        /*if (resultHashMap.containsKey(id)) {
-            val map = resultHashMap[id] as HashMap<String, Any>
-            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
-        } else {
-            val map = HashMap<String, Any>()
-            map[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
-            resultHashMap[id] = map
-        }*/
+    private fun addOrUpdateAgeValue(age: String) {
         resultHashMap[DefinedParams.Age] = if (age.isNotEmpty()) age.toDouble() else 0
-
     }
 
-    private fun addOrUpdateDOB(id: String, dateOfBirth: String) {
-        /*if (resultHashMap.containsKey(id)) {
-            val map = resultHashMap[id] as HashMap<String, Any>
-            map[DefinedParams.DateOfBirth] = dateOfBirth
-        } else {
-            val map = HashMap<String, Any>()
-            map[DefinedParams.DateOfBirth] = dateOfBirth
-            resultHashMap[id] = map
-        }*/
+    private fun addOrUpdateDOB(dateOfBirth: String) {
         resultHashMap[DefinedParams.DateOfBirth] = dateOfBirth
     }
 
 
-    private fun removeDOB(id: String) {
-        /*if (resultHashMap.containsKey(id)) {
-            val map = resultHashMap[id] as HashMap<String, Any>
-            if (map.containsKey(DefinedParams.DateOfBirth))
-                map.remove(DefinedParams.DateOfBirth)
-        }*/
+    private fun removeDOB() {
         if (resultHashMap.containsKey(DefinedParams.DateOfBirth)) {
             resultHashMap.remove(DefinedParams.DateOfBirth)
         }
@@ -1554,6 +1515,9 @@ class FormGenerator(
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
+                        /**
+                         * usage of this method is not required
+                         */
                     }
 
                 }
@@ -1581,54 +1545,6 @@ class FormGenerator(
             if (localDataCache != null) {
                 listener.loadLocalCache(id, localDataCache!!)
             }
-        }
-    }
-
-    private fun createSpinner(serverViewModel: FormLayout) {
-        val binding = SpinnerLayoutBinding.inflate(LayoutInflater.from(context))
-        serverViewModel.apply {
-            binding.root.tag = id + rootSuffix
-            binding.etUserInput.tag = id
-            binding.tvTitle.tag = id + titleSuffix
-            binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvTitle.text = title
-            hint?.let {
-                binding.etUserInput.hint = it
-            }
-            if (isMandatory) {
-                binding.tvTitle.markMandatory()
-            }
-
-            defaultValue?.let { value ->
-                val selectedMap =
-                    optionsList?.filter { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == value }
-                selectedMap?.let { _ ->
-                    if (selectedMap.isNotEmpty()) {
-                        binding.etUserInput.text =
-                            (selectedMap[0][DefinedParams.NAME] as String?) ?: ""
-                        resultHashMap[id] = value
-                    }
-                }
-            }
-
-            binding.etUserInput.safeClickListener {
-                if (optionsList != null && optionsList!!.isNotEmpty()) {
-                    val intent = Intent(context, SpinnerSelectionActivity::class.java)
-                    intent.putExtra(INTENT_SPINNER_ITEMS, optionsList)
-                    intent.putExtra(INTENT_ID, id)
-                    intent.putExtra(INTENT_SPINNER_LABEL, title)
-                    val selected = resultHashMap[id]
-                    if (selected is String) {
-                        intent.putExtra(INTENT_SPINNER_SELECTED_ITEM, selected)
-                    }
-                    resultLauncher.launch(intent)
-                }
-            }
-            getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
-                parentLayout.addView(binding.root)
-            }
-            setViewVisibility(visibility, binding.root)
-            setViewEnableDisable(isEnabled, binding.root)
         }
     }
 
@@ -2119,9 +2035,9 @@ class FormGenerator(
         recursiveLoopChildren(rootLyt as ViewGroup, { view ->
             view?.apply {
                 if (resetValue) {
-                    resetChildFormViewComponents(view, enabled)
+                    resetChildFormViewComponents(view)
                 } else {
-                    resetSpecificChildViews(view, enabled)
+                    resetSpecificChildViews(view)
                 }
                 if (enabled == null) {
                     this.isEnabled = true
@@ -2145,7 +2061,7 @@ class FormGenerator(
         }
     }
 
-    private fun resetSpecificChildViews(view: View?, enabled: Boolean?) {
+    private fun resetSpecificChildViews(view: View?) {
         view?.apply {
             val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
@@ -2244,13 +2160,14 @@ class FormGenerator(
         month: Int? = null,
         date: Int? = null
     ) {
+        val date:Triple<Int?,Int?,Int?> = Triple(year,month,date)
         serverViewModel.run {
             showDatePicker(
                 context = context,
                 disableFutureDate = disableFutureDate ?: false,
                 minDate = minDate,
                 maxDate = maxDate,
-                year, month, date
+                date = date
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
                 val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
@@ -2258,7 +2175,7 @@ class FormGenerator(
                     isDOBNeedToChange = false
                     userInput.text = DateUtils.getDatePatternDDMMYY().format(it)
                     ageView?.setText(DateUtils.getAge(stringDate))
-                    addOrUpdateDOB(id, DateUtils.getDateString(parsedDate.time))
+                    addOrUpdateDOB(DateUtils.getDateString(parsedDate.time))
                 }
             }
         }
@@ -2366,14 +2283,14 @@ class FormGenerator(
         }
     }
 
-    private fun resetChildFormViewComponents(view: View?, enabled: Boolean? = null) {
+    private fun resetChildFormViewComponents(view: View?) {
         view?.apply {
             val model = serverData?.find { it.id == tag }
             when (model?.viewType) {
                 VIEW_TYPE_FORM_DATEPICKER,
                 VIEW_TYPE_FORM_SPINNER,
                 VIEW_TYPE_FORM_EDITTEXT -> resetEditTextDatePicker(this, model)
-                VIEW_TYPE_TIME -> resetTimeView(this, model, enabled)
+                VIEW_TYPE_TIME -> resetTimeView(this, model)
                 VIEW_TYPE_FORM_AGE -> resetAgeView(this, model)
             }
         }
@@ -2386,7 +2303,7 @@ class FormGenerator(
         }
     }
 
-    private fun resetTimeView(view: View, model: FormLayout, enabled: Boolean?) {
+    private fun resetTimeView(view: View, model: FormLayout) {
         resetEditTextDatePicker(view, model)
         getViewByTag(R.id.etMinute)?.let {
             resetEditTextDatePicker(it, model)
@@ -2833,44 +2750,40 @@ class FormGenerator(
 
     fun setSpinnerData(data: LocalSpinnerResponse) {
         val view = getViewByTag(data.tag)
-        if (view is AppCompatSpinner) {
-            if (view.adapter is CustomSpinnerAdapter) {
-                val mapList = ArrayList<Map<String, Any>>()
-                mapList.add(
-                    hashMapOf<String, Any>(
-                        DefinedParams.NAME to DefaultIDLabel,
-                        DefinedParams.ID to "-1"
-                    )
+        if (view is AppCompatSpinner && view.adapter is CustomSpinnerAdapter) {
+            val mapList = ArrayList<Map<String, Any>>()
+            mapList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to DefaultIDLabel,
+                    DefinedParams.ID to "-1"
                 )
-                if (data.response is List<*>) {
-                    data.response.forEach { properties ->
-                        val map = HashMap<String, Any>()
-                        if (properties is CountryEntity) {
-                            map[DefinedParams.id] = properties._id
-                            map[DefinedParams.NAME] = properties.name
-                        } else if (properties is CountyEntity) {
-                            map[DefinedParams.id] = properties._id
-                            map[DefinedParams.NAME] = properties.name
-                        } else if (properties is SubCountyEntity) {
-                            map[DefinedParams.id] = properties._id
-                            map[DefinedParams.NAME] = properties.name
-                        } else if (properties is ProgramEntity) {
-                            map[DefinedParams.id] = properties._id
-                            map[DefinedParams.NAME] = properties.name
-                        }
-                        mapList.add(map)
+            )
+            if (data.response is List<*>) {
+                data.response.forEach { properties ->
+                    val map = HashMap<String, Any>()
+                    if (properties is CountryEntity) {
+                        map[DefinedParams.id] = properties._id
+                        map[DefinedParams.NAME] = properties.name
+                    } else if (properties is CountyEntity) {
+                        map[DefinedParams.id] = properties._id
+                        map[DefinedParams.NAME] = properties.name
+                    } else if (properties is SubCountyEntity) {
+                        map[DefinedParams.id] = properties._id
+                        map[DefinedParams.NAME] = properties.name
+                    } else if (properties is ProgramEntity) {
+                        map[DefinedParams.id] = properties._id
+                        map[DefinedParams.NAME] = properties.name
                     }
-                    (view.adapter as CustomSpinnerAdapter).setData(mapList)
-                    if (data.response.size > 0) {
-                        if (data.response[0] is CountryEntity) {
-                            SecuredPreference.getCountryID()?.let {
-                                val selectedIndex =
-                                    (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
-                                if (selectedIndex != -1) {
-                                    view.setSelection(selectedIndex, true)
-                                    view.isEnabled = false
-                                }
-                            }
+                    mapList.add(map)
+                }
+                (view.adapter as CustomSpinnerAdapter).setData(mapList)
+                if (data.response.size > 0&&data.response[0] is CountryEntity) {
+                    SecuredPreference.getCountryID()?.let {
+                        val selectedIndex =
+                            (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
+                        if (selectedIndex != -1) {
+                            view.setSelection(selectedIndex, true)
+                            view.isEnabled = false
                         }
                     }
                 }
@@ -2880,18 +2793,16 @@ class FormGenerator(
 
     private fun resetDependantSpinnerView(dependentID: String) {
         val view = getViewByTag(dependentID)
-        if (view is AppCompatSpinner) {
-            if (view.adapter is CustomSpinnerAdapter) {
-                val dropDownList = ArrayList<Map<String, Any>>()
-                dropDownList.add(
-                    hashMapOf<String, Any>(
-                        DefinedParams.NAME to DefaultIDLabel,
-                        DefinedParams.ID to "-1"
-                    )
+        if (view is AppCompatSpinner && view.adapter is CustomSpinnerAdapter) {
+            val dropDownList = ArrayList<Map<String, Any>>()
+            dropDownList.add(
+                hashMapOf<String, Any>(
+                    DefinedParams.NAME to DefaultIDLabel,
+                    DefinedParams.ID to "-1"
                 )
-                (view.adapter as CustomSpinnerAdapter).setData(dropDownList)
-                view.setSelection(0, true)
-            }
+            )
+            (view.adapter as CustomSpinnerAdapter).setData(dropDownList)
+            view.setSelection(0, true)
         }
     }
 

@@ -78,7 +78,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideGraphLoader()
                     if (isBPSummary)
-                        loadBPValues(resourceState.data, resourceState.optionalData)
+                        loadBPValues(resourceState.data)
                 }
             }
         }
@@ -110,7 +110,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         binding.CenterProgress.visibility = View.VISIBLE
     }
 
-    private fun loadBPValues(bpLog: BPLogListResponse?, forward: Boolean?) {
+    private fun loadBPValues(bpLog: BPLogListResponse?) {
         bpLog?.let {
             if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
                 binding.ivGraphNext.isEnabled = bpLog.skip != 0
@@ -321,6 +321,9 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
+                    /**
+                     * this method is not used
+                     */
                 }
 
             }

@@ -495,10 +495,8 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         getMedicalReviewHistoryModifiedResponse()?.apply {
             medicalReviewDates?.let { reviewDates ->
                 reviewDates.forEachIndexed { index, dateModel ->
-                    if (dateModel._id == viewModel.SelectedPatientMedicalReviewId) {
-                        if (index + 1 < reviewDates.size) {
-                            selectedIndex = index + 1
-                        }
+                    if (dateModel._id == viewModel.SelectedPatientMedicalReviewId && index + 1 < reviewDates.size) {
+                        selectedIndex = index + 1
                     }
                 }
             }

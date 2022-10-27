@@ -62,6 +62,9 @@ class MedicationSearchAdapter : BaseAdapter(), Filterable {
                 constraint: CharSequence?,
                 results: FilterResults?
             ) {
+                /**
+                 * this method is not used
+                 */
             }
 
             override fun performFiltering(charSeq: CharSequence?): FilterResults {

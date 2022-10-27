@@ -33,11 +33,7 @@ class TimerActivity : BaseActivity(), View.OnClickListener {
     private fun initializeTimerScreenViews() {
         binding.tvSkip.safeClickListener(this)
     }
-
-    override fun onBackPressed() {
-
-    }
-
+    
     override fun onClick(view: View?) {
         when(view?.id) {
             R.id.tvSkip -> {

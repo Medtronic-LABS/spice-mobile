@@ -258,7 +258,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
     private val textWatcher = object : TextWatcher {
         override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-
+            /**
+             * this method is not used
+             */
         }
 
         override fun onTextChanged(text: CharSequence?, p1: Int, p2: Int, p3: Int) {
@@ -275,7 +277,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         }
 
         override fun afterTextChanged(p0: Editable?) {
-
+            /**
+             * this method is not used
+             */
         }
     }
 

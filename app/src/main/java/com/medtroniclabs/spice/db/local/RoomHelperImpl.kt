@@ -345,7 +345,9 @@ class RoomHelperImpl @Inject constructor(
     }
 
     override suspend fun deleteUnitList() {
-
+        /**
+         * this method is not usd
+         */
     }
     override suspend fun saveTreatmentPlan(model: TreatmentPlanEntity) {
         metaDataDAO.saveTreatmentPlan(model)

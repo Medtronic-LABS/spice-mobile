@@ -242,7 +242,7 @@ class Indicator(
      * @param touchX the x location you touch without padding left.
      */
     fun update(touchX: Float) {
-        if (!mSeekBar!!.isEnabled || !(mSeekBar!!.visibility === View.VISIBLE)) {
+        if (!mSeekBar!!.isEnabled || mSeekBar!!.visibility !== View.VISIBLE) {
             return
         }
         refreshProgressText()
@@ -265,7 +265,7 @@ class Indicator(
      * @param touchX the x location you touch, padding left excluded.
      */
     fun show(touchX: Float) {
-        if (!mSeekBar!!.isEnabled || !(mSeekBar!!.visibility === View.VISIBLE)) {
+        if (!mSeekBar!!.isEnabled || mSeekBar!!.visibility !== View.VISIBLE) {
             return
         }
         refreshProgressText()

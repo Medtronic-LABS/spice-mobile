@@ -387,11 +387,9 @@ open class BaseActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == IntentConstants.APP_UPDATE_REQUEST_CODE) {
-            if (resultCode == RESULT_CANCELED) {
-                finishAffinity()
-                exitProcess(0)
-            }
+        if (requestCode == IntentConstants.APP_UPDATE_REQUEST_CODE && resultCode == RESULT_CANCELED) {
+            finishAffinity()
+            exitProcess(0)
         }
     }
 

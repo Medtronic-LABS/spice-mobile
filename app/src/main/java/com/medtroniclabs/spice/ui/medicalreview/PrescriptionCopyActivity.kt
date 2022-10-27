@@ -262,21 +262,21 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         data.forEachIndexed { index, model ->
             if (model.prescribedSince.isNullOrBlank() || model.isEdit) {
                 if (index == data.size - 1) {
-                    loadMedicationEdit(model, true, index)
+                    loadMedicationEdit(model, true)
                 } else {
-                    loadMedicationEdit(model, false, index)
+                    loadMedicationEdit(model, false)
                 }
             } else {
                 if (index == data.size - 1) {
-                    loadMedicationView(model, true, index)
+                    loadMedicationView(model, true)
                 } else {
-                    loadMedicationView(model, false, index)
+                    loadMedicationView(model, false)
                 }
             }
         }
     }
 
-    private fun loadMedicationEdit(model: PrescriptionModel, dividerStatus: Boolean, index: Int) {
+    private fun loadMedicationEdit(model: PrescriptionModel, dividerStatus: Boolean) {
         val medicationEditBinding = LayoutMedicationEditBinding.inflate(layoutInflater)
         medicationEditBinding.tvMedicationName.text =
             if (model.medicationName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.medicationName
@@ -297,7 +297,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
-
+                        /**
+                         * this method is not used
+                         */
                     }
                 }
             model.dosage_form_name_entered?.let {
@@ -347,7 +349,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-
+                    /**
+                     * this method is not used
+                     */
                 }
             }
         model.dosage_unit_name_entered?.let {
@@ -383,7 +387,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-
+                    /**
+                     * this method is not used
+                     */
                 }
             }
 
@@ -526,7 +532,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
         return dropDownList
     }
 
-    private fun loadMedicationView(model: PrescriptionModel, dividerStatus: Boolean, index: Int) {
+    private fun loadMedicationView(model: PrescriptionModel, dividerStatus: Boolean) {
         val medicationBinding = LayoutMedicationViewBinding.inflate(layoutInflater)
         medicationBinding.tvMedicationName.text =
             if (model.medicationName.isNullOrBlank()) getString(R.string.separator_hyphen) else model.medicationName
@@ -694,10 +700,15 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-
+                    /**
+                     * this method is not used
+                     */
                 }
 
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                    /**
+                     * this method is not used
+                     */
                 }
 
                 override fun afterTextChanged(p0: Editable?) {
@@ -875,7 +886,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
             if (list.isNotEmpty()) {
                 var errorList = ArrayList<String>()
                 prescriptionViewModel.savePrescriptionList = ArrayList()
-                list.forEachIndexed { index, it ->
+                list.forEachIndexed { _, it ->
                     var isValid = true
                     var invalidList = ArrayList<String>()
                     if (it.enteredDosageUnitValue.isNullOrBlank()) {
@@ -1009,9 +1020,15 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     }
 
     override fun updateView(isEmpty: Boolean) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun deleteMedication(pos: Int, prescriptionId: String?) {
+        /**
+         * this method is not used
+         */
     }
 
     private fun getViewByTag(tag: Any): View? {

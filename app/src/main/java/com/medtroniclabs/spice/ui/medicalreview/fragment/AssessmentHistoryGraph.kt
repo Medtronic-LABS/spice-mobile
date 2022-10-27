@@ -486,21 +486,36 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         me: MotionEvent?,
         lastPerformedGesture: ChartTouchListener.ChartGesture?
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartGestureEnd(
         me: MotionEvent?,
         lastPerformedGesture: ChartTouchListener.ChartGesture?
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartLongPressed(me: MotionEvent?) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartDoubleTapped(me: MotionEvent?) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartSingleTapped(me: MotionEvent?) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartFling(
@@ -509,24 +524,38 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         velocityX: Float,
         velocityY: Float
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartScale(me: MotionEvent?, scaleX: Float, scaleY: Float) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartTranslate(me: MotionEvent?, dX: Float, dY: Float) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onValueSelected(e: Entry?, h: Highlight?) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onNothingSelected() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onClick(p0: View?) {
-
+        /**
+         * this method is not used
+         */
     }
 }

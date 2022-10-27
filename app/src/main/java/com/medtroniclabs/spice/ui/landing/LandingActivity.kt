@@ -169,7 +169,11 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         startAsNewActivity(Intent(this, LoginActivity::class.java))
     }
 
-    private fun showSiteError() {}
+    private fun showSiteError() {
+        /**
+         * this method is not used
+         */
+    }
 
     /**
      * method to initialize home view toolbar and views

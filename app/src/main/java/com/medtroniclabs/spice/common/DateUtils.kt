@@ -181,7 +181,7 @@ object DateUtils {
         return getDatePatternDDMMYY().format(calendar.time)
     }
 
-    fun getTodayDate_DDMMYYYY(): String {
+    fun getTodayDateDDMMYYYY(): String {
         val calendar = Calendar.getInstance()
         return getDateString(calendar.time.time)
     }

@@ -183,11 +183,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
     private fun initializeView() {
         chiefComplaintsTagListCustomView =
-            TagListCustomView(requireContext(), binding.tagviewChiefComplaints) { isEmpty ->
+            TagListCustomView(requireContext(), binding.tagviewChiefComplaints) { _ ->
                 setSelectedComplaint()
             }
         physicalExaminationTagListCustomView =
-            TagListCustomView(requireContext(), binding.tagPhysicalExamination) { isEmpty ->
+            TagListCustomView(requireContext(), binding.tagPhysicalExamination) { _ ->
                 setSelectedPhysicalExamination()
             }
         binding.tvClinicalNotesTitle.markMandatory()

@@ -68,7 +68,6 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         readArguments()
-        initializeViews()
         setListeners()
     }
 
@@ -83,10 +82,6 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
         binding.labelHeader.ivClose.safeClickListener(this)
         binding.btnCancel.safeClickListener(this)
         binding.btnConfirm.safeClickListener(this)
-    }
-
-    private fun initializeViews() {
-
     }
 
 

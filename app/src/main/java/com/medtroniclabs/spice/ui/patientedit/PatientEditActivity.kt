@@ -1,10 +1,8 @@
 package com.medtroniclabs.spice.ui.patientedit
 
-import android.R.attr.button
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
@@ -15,7 +13,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.ActivityPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.assessment.AssessmentFragment
 import com.medtroniclabs.spice.ui.patientedit.fragment.PatientEditFragment
 import com.medtroniclabs.spice.ui.patientedit.fragment.PatientViewFragment
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel

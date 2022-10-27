@@ -61,7 +61,7 @@ class TagListCustomView(
                         context.getColor(R.color.mild_gray)
                     )
 
-                    chip.setOnCheckedChangeListener { btn, isChecked ->
+                    chip.setOnCheckedChangeListener { _, isChecked ->
                         if (otherCallBack != null)
                             otherCallBack.invoke(chipText, isChecked)
                         else

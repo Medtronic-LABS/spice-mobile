@@ -51,6 +51,9 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
             }
 
             override fun onDestroyActionMode(p0: android.view.ActionMode?) {
+                /**
+                 * this method is not used
+                 */
             }
         }
     }

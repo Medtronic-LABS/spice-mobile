@@ -32,7 +32,7 @@ class LabTestResultsAdapter(
         val model = list[position]
         holder.binding.tvTestName.text = model.labtestName
         val referredBy = model.referredBy as? LinkedTreeMap<String, String>
-        referredBy?.let { referred_by ->
+        referredBy?.let { _ ->
             holder.binding.tvReferredBy.text =
                 "${referredBy[DefinedParams.First_Name]} ${referredBy[DefinedParams.Last_Name]}"
         }

@@ -177,7 +177,9 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
     }
 
     override fun fieldAction(id: String, value: Any) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onBPInstructionClicked(
@@ -199,11 +201,15 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onFormError() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onJsonMismatchError() {

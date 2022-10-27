@@ -30,15 +30,6 @@ class NutritionReferralActivity : BaseActivity(), View.OnClickListener {
 
     private fun setAdapterViews() {
 
-        val diagnosisList = arrayListOf(
-            "Diabetes Education",
-            "Hypertension Education",
-            "Self-Care Management",
-            "Physical Activity",
-            "Smoking Cessation",
-            "Stress Management"
-        )
-
         tagListCustomView = TagListCustomView(this, binding.cgAssessment!!) { isEmpty ->
             enableRefer(isEmpty)
         }

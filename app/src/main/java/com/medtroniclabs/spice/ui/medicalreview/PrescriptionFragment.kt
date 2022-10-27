@@ -206,10 +206,8 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
         var selectedIndex = -1
         viewModel.patientPrescriptionHistoryResponse.value?.data?.apply {
             prescriptionHistoryDates.forEachIndexed { index, labTestDateModel ->
-                if (labTestDateModel._id == viewModel.SelectedPatientPrescription) {
-                    if (index + 1 < prescriptionHistoryDates.size) {
-                        selectedIndex = index + 1
-                    }
+                if (labTestDateModel._id == viewModel.SelectedPatientPrescription && index + 1 < prescriptionHistoryDates.size) {
+                    selectedIndex = index + 1
                 }
             }
         }

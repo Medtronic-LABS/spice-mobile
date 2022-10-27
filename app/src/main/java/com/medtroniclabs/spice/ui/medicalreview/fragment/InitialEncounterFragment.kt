@@ -99,7 +99,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
         }
 
-        patientViewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) { isMentalHealthEdit ->
+        patientViewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) { _ ->
             patientViewModel.getPatientDetails(false)
         }
 
@@ -249,7 +249,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     comments = selectedItem.comments
                 }
             val answerView = getAnswersView(style) { model, answerModel ->
-                loadDependant(model, lifeStyleBinding, list, answerModel)
+                loadDependant(model, lifeStyleBinding, answerModel)
             }
             lifeStyleBinding.llLifeStyleHolder.addView(answerView)
             binding.llLifeStyleParentHolder.addView(lifeStyleBinding.root)
@@ -259,13 +259,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun loadDependant(
         model: LifeStyleUIModel,
         lifeStyleBinding: LayoutLifeStyleBinding,
-        list: List<LifeStyleUIModel>,
         answerModel: LifeStyleAnswerUIModel
     ) {
         if (answerModel.isAnswerDependent) {
             lifeStyleBinding.llDependentHolder.visibility = View.VISIBLE
             lifeStyleBinding.llDependentHolder.removeAllViews()
-            lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel, list))
+            lifeStyleBinding.llDependentHolder.addView(getDependView(model, answerModel))
         } else {
             lifeStyleBinding.llDependentHolder.visibility = View.GONE
         }
@@ -273,9 +272,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun getDependView(
         model: LifeStyleUIModel,
-        answerModel: LifeStyleAnswerUIModel,
-        list: List<LifeStyleUIModel>
-    ): View {
+        answerModel: LifeStyleAnswerUIModel): View {
         val binding = ChildViewLifeStyleBinding.inflate(LayoutInflater.from(context))
         when (model.lifestyleType) {
             DefinedParams.LIFE_STYLE_SMOKE -> {
@@ -629,6 +626,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
+                    /**
+                     * this method is not used
+                     */
                 }
 
             }
@@ -696,6 +696,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
+                    /**
+                     * this method is not used
+                     */
                 }
             }
     }

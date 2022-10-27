@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.*
 import android.content.pm.PackageManager
-import android.location.Location
 import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
@@ -246,6 +245,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
 
     override fun fieldAction(id: String, value: Any) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onStart() {
@@ -271,9 +273,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     private inner class ForegroundOnlyBroadcastReceiver : BroadcastReceiver() {
 
         override fun onReceive(context: Context, intent: Intent) {
-            val location = intent.getParcelableExtra<Location>(
-                ForegroundOnlyLocationService.EXTRA_LOCATION
-            )
+            /**
+             * this method not used
+             */
         }
     }
 
@@ -395,7 +397,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onRenderingComplete() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
@@ -412,7 +416,9 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     }
 
     override fun onFormError() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onJsonMismatchError() {

@@ -221,7 +221,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
     private fun renderFirstContinuousDetails() {
         binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
-            DateUtils.getTodayDate_DDMMYYYY(),
+            DateUtils.
+            getTodayDateDDMMYYYY(),
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )

@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.screening
 
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
 import android.view.View

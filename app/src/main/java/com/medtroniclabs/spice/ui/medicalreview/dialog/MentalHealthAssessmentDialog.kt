@@ -305,6 +305,9 @@ class MentalHealthAssessmentDialog : DialogFragment(),
     }
 
     override fun fieldAction(id: String, value: Any) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onBPInstructionClicked(
@@ -312,9 +315,15 @@ class MentalHealthAssessmentDialog : DialogFragment(),
         informationList: ArrayList<String>,
         description: String?
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onRenderingComplete() {
+        /**
+         * this method is not used
+         */
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
@@ -328,9 +337,14 @@ class MentalHealthAssessmentDialog : DialogFragment(),
     }
 
     override fun onFormError() {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onJsonMismatchError() {
-
+        /**
+         * this method is not used
+         */
     }
 }

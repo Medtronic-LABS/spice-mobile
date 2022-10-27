@@ -118,7 +118,9 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-
+                    /**
+                     * this method is not used
+                     */
                 }
 
             }
@@ -174,7 +176,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             complianceRadioGroup.addView(radioButton)
         }
 
-        complianceRadioGroup.setOnCheckedChangeListener { radioGroup, id ->
+        complianceRadioGroup.setOnCheckedChangeListener { _, id ->
             if (id > -1) {
                 val selectedModel = list[id]
                 if (parent == 1) {
@@ -445,7 +447,9 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     override fun fieldAction(id: String, value: Any) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onBPInstructionClicked(
@@ -832,10 +836,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         month: Int? = null,
         date: Int? = null
     ) {
+        val date:Triple<Int?,Int?,Int?> = Triple(year,month,date)
         ViewUtil.showDatePicker(
             context = requireContext(),
             disableFutureDate = true,
-            year = year, month = month, date = date
+            date = date
         ) { _, mYear, mMonth, mDayOfMonth ->
             val stringDate = "$mDayOfMonth-$mMonth-$mYear"
             val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)

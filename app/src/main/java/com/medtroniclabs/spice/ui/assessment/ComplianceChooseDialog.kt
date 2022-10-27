@@ -28,7 +28,7 @@ class ComplianceSpinnerAdapter(context: Context) :
 
     override fun getItemId(position: Int): Long = position.toLong()
 
-    private fun createView(position: Int, mView: View?, viewGroup: ViewGroup?): View {
+    private fun createView(position: Int, viewGroup: ViewGroup?): View {
 
         val binding = SpinnerDropDownBinding.inflate(
             LayoutInflater.from(viewGroup?.context)
@@ -43,6 +43,6 @@ class ComplianceSpinnerAdapter(context: Context) :
     }
 
     override fun getDropDownView(position: Int, mView: View?, parentGroup: ViewGroup): View {
-        return createView(position, mView, parentGroup)
+        return createView(position, parentGroup)
     }
 }

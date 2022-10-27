@@ -82,7 +82,6 @@ class TestActivity : AppCompatActivity(), OnChartGestureListener, OnChartValueSe
         loadChartData(limit)
         plotGraph()
         // get the legend (only possible after setting data)
-        /** */
         // get the legend (only possible after setting data)
         val legend = lineChart.legend
         legend.yOffset = 20f
@@ -281,86 +280,40 @@ class TestActivity : AppCompatActivity(), OnChartGestureListener, OnChartValueSe
         binding.lineChart.data = data
     }
 
-
-    private fun setChartValues() {
-        binding.lineChart.setPinchZoom(true)
-        binding.lineChart.setTouchEnabled(true)
-        val list = ArrayList<LineDataSet>()
-        list.add(getLineDataSet(2f, 90f))
-        list.add(getLineDataSet(3f, 90f))
-        binding.lineChart.data = LineData(list.toList())
-        binding.lineChart.xAxis.isGranularityEnabled = true
-        binding.lineChart.zoomToCenter(90f / 7f, 0f)
-        binding.lineChart.isScaleYEnabled = false
-        //binding.lineChart.setVisibleXRangeMaximum(7f)
-        binding.lineChart.xAxis.valueFormatter = object : ValueFormatter() {
-            override
-            fun getFormattedValue(value: Float): String {
-                // value is x as index
-                return dateList[(value - 1).toInt()]
-            }
-        }
-        binding.lineChart.onChartGestureListener = this
-        binding.lineChart.moveViewToX(90f)
-        binding.lineChart.xAxis.setDrawGridLines(false)
-        binding.lineChart.axisLeft.setDrawGridLines(false)
-        binding.lineChart.axisRight.isEnabled = false
-        binding.lineChart.axisRight.setDrawGridLines(false)
-        binding.lineChart.legend.isEnabled = false
-        binding.lineChart.xAxis.labelRotationAngle = 90f
-        binding.lineChart.xAxis.position = XAxis.XAxisPosition.BOTTOM
-        binding.lineChart.description.isEnabled = false
-        binding.lineChart.markerView = CustomMarkerView(
-            this,
-            R.layout.custom_marker_view_layout,
-            systolicXYValues,
-            diastolicXYValues,
-            pulseXYValues
-        )
-        binding.lineChart.invalidate()
-    }
-
-    private fun getLineDataSet(i: Float, limit: Float): LineDataSet {
-        val entryList: ArrayList<Entry> = ArrayList()
-        var j = 1f
-        val calendar = Calendar.getInstance()
-        calendar.add(Calendar.DATE, -90)
-        while (j < limit) {
-            entryList.add(Entry(j, j * i))
-            dateList.add(dateFormat.format(calendar.time))
-            calendar.add(Calendar.DAY_OF_MONTH, 1)
-            j++
-        }
-        val lineDataSet = LineDataSet(entryList, "country")
-        lineDataSet.setDrawHorizontalHighlightIndicator(false)
-        lineDataSet.highLightColor = ContextCompat.getColor(
-            this,
-            R.color.medium_blue
-        )
-
-        lineDataSet.setColors(*ColorTemplate.JOYFUL_COLORS)
-        return lineDataSet
-    }
-
     override fun onChartGestureStart(
         me: MotionEvent?,
         lastPerformedGesture: ChartTouchListener.ChartGesture?
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartGestureEnd(
         me: MotionEvent?,
         lastPerformedGesture: ChartTouchListener.ChartGesture?
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartLongPressed(me: MotionEvent?) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartDoubleTapped(me: MotionEvent?) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartSingleTapped(me: MotionEvent?) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartFling(
@@ -369,21 +322,33 @@ class TestActivity : AppCompatActivity(), OnChartGestureListener, OnChartValueSe
         velocityX: Float,
         velocityY: Float
     ) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartScale(me: MotionEvent?, scaleX: Float, scaleY: Float) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onChartTranslate(me: MotionEvent?, dX: Float, dY: Float) {
+        /**
+         * this method is not used
+         */
     }
 
     override fun onValueSelected(e: Entry?, h: Highlight?) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onNothingSelected() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onClick(p0: View?) {

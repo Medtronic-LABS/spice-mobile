@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Observer
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
@@ -22,7 +21,6 @@ import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import timber.log.Timber
 
 @AndroidEntryPoint
 class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListener {
@@ -153,7 +151,9 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
     }
 
     override fun fieldAction(id: String, value: Any) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onBPInstructionClicked(
@@ -161,23 +161,33 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
         informationList: ArrayList<String>,
         description: String?
     ) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onRenderingComplete() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onFormError() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onJsonMismatchError() {
-
+        /**
+         * this method is not used
+         */
     }
 
     override fun onClick(view: View) {

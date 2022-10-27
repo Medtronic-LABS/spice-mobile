@@ -19,7 +19,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
-import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LifeStyleManagementAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
@@ -69,10 +68,6 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             }
             else -> finish()
         }
-    }
-
-    private fun onHomeClicked() {
-        startAsNewActivity(Intent(this, LandingActivity::class.java))
     }
 
     private fun attachObservers() {

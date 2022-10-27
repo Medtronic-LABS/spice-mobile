@@ -29,10 +29,7 @@ object ViewUtil {
         disableFutureDate: Boolean = false,
         minDate: Long? = null,
         maxDate: Long? = null,
-        year: Int? = null,
-        month: Int? = null,
-        date: Int? = null,
-        style: Int?=null,
+        date : Triple<Int?,Int?,Int?>?=null,
         cancelCallBack: (() -> Unit)? = null,
         callBack: (dialog: DatePicker, year: Int, month: Int, dayOfMonth: Int) -> Unit,
     ): DatePickerDialog {
@@ -43,10 +40,10 @@ object ViewUtil {
         var thisDay = calendar.get(Calendar.DAY_OF_MONTH)
         val dialog: DatePickerDialog?
 
-        if (year != null && month != null && date != null) {
-            thisYear = year
-            thisMonth = month
-            thisDay = date
+        if (date?.first != null && date.second != null && date.third != null) {
+            thisYear = date.first!!
+            thisMonth = date.second!!
+            thisDay = date.third!!
         }
 
         val dateSetListener =
@@ -56,7 +53,7 @@ object ViewUtil {
 
         dialog = DatePickerDialog(
             context,
-            style ?: android.R.style.Theme_Holo_Dialog,
+            android.R.style.Theme_Holo_Dialog,
             dateSetListener,
             thisYear,
             thisMonth,

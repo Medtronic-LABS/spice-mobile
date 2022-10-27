@@ -174,7 +174,7 @@ object CommonUtils {
                 }
                 map[DefinedParams.lastMealTime] =
                     DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
-                map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDate_DDMMYYYY()
+                map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDateDDMMYYYY()
             }
         } else {
             if (map.containsKey(DefinedParams.lastMealTime) && map[DefinedParams.lastMealTime] is Long) {
@@ -708,11 +708,9 @@ object CommonUtils {
                 for (j in 0 until chipGroup.childCount - 1) {
                     for (i in diagnosisValues.indices) {
                         val chip = chipGroup.getChildAt(j) as Chip
-                        if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip) {
-                            if (chip.isChecked) {
-                                chip.isChecked = false
-                                break
-                            }
+                        if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip&&chip.isChecked) {
+                            chip.isChecked = false
+                            break
                         }
                     }
                 }

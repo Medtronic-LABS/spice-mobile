@@ -71,16 +71,10 @@ class PregnantDetailsDialogFragment() :
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        readArguments()
         initViews()
         attachListeners()
         setListeners()
         apiCalls()
-    }
-
-    private fun readArguments() {
-
-
     }
 
     private fun initViews() {
@@ -193,7 +187,7 @@ class PregnantDetailsDialogFragment() :
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.let { response ->
+                    resourceState.data?.let { _ ->
                         if (viewModel.allowDismiss) {
                             pregnancySubmitListener?.onSubmit(gestationalAge)
                             dismiss()
@@ -288,7 +282,7 @@ class PregnantDetailsDialogFragment() :
         binding.etLastMensturalDate.safeClickListener(this)
         binding.etEstimatedDelivery.safeClickListener(this)
         binding.etTimeOfDiagnosis.safeClickListener(this)
-        binding.rbNone.setOnCheckedChangeListener { buttonView, isChecked ->
+        binding.rbNone.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 showTreatmentDetails(false)
                 resultHashMap.remove(DefinedParams.is_on_treatment)
@@ -297,7 +291,7 @@ class PregnantDetailsDialogFragment() :
                 binding.rbGestationalDiabetes.isChecked = false
             }
         }
-        binding.rbEclampsia.setOnCheckedChangeListener { buttonView, isChecked ->
+        binding.rbEclampsia.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 binding.rbNone.isChecked = false
                 if (binding.llPatientOnTreatment.visibility == View.GONE) {
@@ -313,7 +307,7 @@ class PregnantDetailsDialogFragment() :
             }
         }
 
-        binding.rbPreEclampsia.setOnCheckedChangeListener { buttonView, isChecked ->
+        binding.rbPreEclampsia.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 binding.rbNone.isChecked = false
                 if (binding.llPatientOnTreatment.visibility == View.GONE) {
@@ -328,7 +322,7 @@ class PregnantDetailsDialogFragment() :
                 }
             }
         }
-        binding.rbGestationalDiabetes.setOnCheckedChangeListener { buttonView, isChecked ->
+        binding.rbGestationalDiabetes.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 binding.rbNone.isChecked = false
                 if (binding.llPatientOnTreatment.visibility == View.GONE) {
@@ -343,7 +337,7 @@ class PregnantDetailsDialogFragment() :
                 }
             }
         }
-        binding.rgPatientOnTreatment.setOnCheckedChangeListener { radionGroup, buttonID ->
+        binding.rgPatientOnTreatment.setOnCheckedChangeListener { _, buttonID ->
             when (buttonID) {
                 R.id.rbNo -> {
                     binding.etTimeOfDiagnosis.text = ""
@@ -369,10 +363,11 @@ class PregnantDetailsDialogFragment() :
         disableFutureDate: Boolean = true,
         callBack: (parsedDate: Date) -> Unit
     ) {
+        val date:Triple<Int?,Int?,Int?> = Triple(year,month,date)
         ViewUtil.showDatePicker(
             context = requireContext(),
             disableFutureDate = disableFutureDate,
-            year = year, month = month, date = date
+            date = date
         ) { _, mYear, mMonth, mDayOfMonth ->
             val stringDate = "$mDayOfMonth-$mMonth-$mYear"
             val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyyyy)
@@ -500,13 +495,11 @@ class PregnantDetailsDialogFragment() :
                 requireContext().getString(R.string.default_user_input_error)
             isValidInput = false
         } else {
-            if (!list.contains(getString(R.string.none))) {
-                if (!resultHashMap.containsKey(DefinedParams.is_on_treatment)) {
+            if (!list.contains(getString(R.string.none)) && !resultHashMap.containsKey(DefinedParams.is_on_treatment)) {
                     binding.tvErrorPatientOnTreatment.text =
                         requireContext().getString(R.string.default_user_input_error)
                     binding.tvErrorPatientOnTreatment.visibility = View.VISIBLE
                     isValidInput = false
-                }
             }
         }
         return isValidInput

@@ -89,7 +89,9 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             }
 
             override fun onNothingSelected(p0: AdapterView<*>?) {
-
+                /**
+                 * this method is not used
+                 */
             }
 
         }
@@ -393,7 +395,6 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    override fun onBackPressed() {}
 
     private fun onHomeClicked() {
         startAsNewActivity(Intent(this, LandingActivity::class.java))
