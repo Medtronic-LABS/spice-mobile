@@ -58,19 +58,19 @@ class PrescriptionRefillViewModel @Inject constructor(
     }
 
     fun fillPrescriptionUpdate(
-        patient_track_id: String,
-        tenant_id: String,
-        patient_visit_id: String,
-        fillprescriptions: ArrayList<FillPrescription>
+        patientTrackId: String,
+        tenantId: String,
+        patientVisitId: String,
+        fillPrescriptions: ArrayList<FillPrescription>
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     val request = FillPrescriptionUpdateRequest(
-                        patient_track_id,
-                        tenant_id,
-                        patient_visit_id,
-                        fillprescriptions
+                        patientTrackId,
+                        tenantId,
+                        patientVisitId,
+                        fillPrescriptions
                     )
                     fillPrescriptionUpdateRequest.postLoading()
                     val response = medicalReviewRepo.fillPrescriptionUpdate(request)
@@ -100,9 +100,9 @@ class PrescriptionRefillViewModel @Inject constructor(
                             data.prescription,
                             filledDays,
                             data.reason,
-                            data.other_reason_detail,
-                            data.instruction_modified ?: data.instructionNote,
-                            data.instruction_updated
+                            data.otherReasonDetail,
+                            data.instructionModified ?: data.instructionNote,
+                            data.instructionUpdated
                         )
                     )
                 }

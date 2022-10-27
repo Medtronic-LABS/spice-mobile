@@ -66,15 +66,15 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
             if (filter.isRedRiskPatient == true)
                 binding.redRiskChip.isChecked = true
 
-            filter.medicalReviewDate?.lowercase()?.let { medical_review_date ->
-                when (medical_review_date) {
+            filter.medicalReviewDate?.lowercase()?.let { medicalReviewDate ->
+                when (medicalReviewDate) {
                     FilterEnum.TODAY.title.lowercase() -> binding.todayChip.isChecked = true
                     FilterEnum.TOMORROW.title.lowercase() -> binding.tomorrowChip.isChecked = true
                 }
             }
 
-            filter.patientStatus?.lowercase()?.let { patient_status ->
-                when (patient_status) {
+            filter.patientStatus?.lowercase()?.let { patientStatus ->
+                when (patientStatus) {
                     FilterEnum.ENROLLED.toString().lowercase() -> binding.enrolledChip.isChecked =
                         true
                     FilterEnum.NOT_ENROLLED.toString()
@@ -89,8 +89,8 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
                 FilterEnum.LOW.title.lowercase() -> binding.lowCVDChip.isChecked = true
             }
 
-            filter.assessmentDate?.lowercase().let { assessment_date ->
-                when (assessment_date) {
+            filter.assessmentDate?.lowercase().let { assessmentDate ->
+                when (assessmentDate) {
                     FilterEnum.TODAY.title.lowercase() -> binding.assessmentTodayChip.isChecked =
                         true
                     FilterEnum.TOMORROW.title.lowercase() -> binding.assessmentTomorrowChip.isChecked =

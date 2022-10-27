@@ -41,12 +41,12 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         setMainContentView(binding.root, true, isHomeVisible = true)
         initView()
         attachObserver()
-        viewModel.patient_track_id?.let { patient_tracker_id ->
+        viewModel.patient_track_id?.let { patientTrackerId ->
             SecuredPreference.getSelectedSiteEntity()?.let {
                 viewModel.tenant_id = it.tenantId
                 viewModel.getPatientRefillMedicationList(
                     FillPrescriptionRequest(
-                        patient_tracker_id,
+                        patientTrackerId,
                         it.tenantId
                     )
                 )
@@ -224,13 +224,13 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 val filledValues =
                     list.filter { it.prescriptionFilledDays != null && it.prescriptionFilledDays != 0 }
                 if (filledValues.isNotEmpty()) {
-                    viewModel.patient_visit_id?.let { patient_visit_id ->
+                    viewModel.patient_visit_id?.let { patientVisitId ->
                         viewModel.patient_track_id?.let { patientId ->
                             SecuredPreference.getSelectedSiteEntity()?.let {
                                 viewModel.fillPrescriptionUpdate(
                                     patientId,
                                     it.tenantId,
-                                    patient_visit_id,
+                                    patientVisitId,
                                     viewModel.getFillPrescriptionList()
                                 )
                             }

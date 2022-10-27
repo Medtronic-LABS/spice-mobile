@@ -180,7 +180,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             if (id > -1) {
                 val selectedModel = list[id]
                 if (parent == 1) {
-                    if (selectedModel.is_child_exists) {
+                    if (selectedModel.isChildExists) {
                         viewModel.getMedicationChildComplianceList(selectedModel._id)
                     } else hideComplianceOptions()
 
@@ -211,19 +211,19 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         val map: HashMap<String, Any>
         if (viewModel.complianceMap != null) {
             map = HashMap<String, Any>()
-            if (selectedModel.parent_compliance_id == null) {
+            if (selectedModel.parentComplianceId == null) {
                 viewModel.complianceMap!!.clear()
             } else {
                 val newList = ArrayList<HashMap<String, Any>>()
                 viewModel.complianceMap!!.forEach { map ->
-                    if (map.containsKey(DefinedParams.compliance_id) && map[DefinedParams.compliance_id] == selectedModel.parent_compliance_id) {
+                    if (map.containsKey(DefinedParams.compliance_id) && map[DefinedParams.compliance_id] == selectedModel.parentComplianceId) {
                         newList.add(map)
                     }
                 }
                 viewModel.complianceMap!!.clear()
                 viewModel.complianceMap!!.addAll(newList)
             }
-            if (selectedModel.is_child_exists) {
+            if (selectedModel.isChildExists) {
                 map[DefinedParams.is_child_exists] = true
             }
             map[DefinedParams.compliance_id] = selectedModel._id
@@ -234,7 +234,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             map = HashMap<String, Any>()
             map[DefinedParams.compliance_id] = selectedModel._id
             map[DefinedParams.NAME] = selectedModel.name
-            if (selectedModel.is_child_exists) {
+            if (selectedModel.isChildExists) {
                 map[DefinedParams.is_child_exists] = true
             }
             viewModel.complianceMap!!.add(map)
@@ -626,7 +626,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
         viewModel.selectedMedication.observe(viewLifecycleOwner) { model ->
             model?.let { selectedModel ->
-                if (selectedModel.is_child_exists) {
+                if (selectedModel.isChildExists) {
                     viewModel.getMedicationChildComplianceList(selectedModel._id)
                 } else hideComplianceOptions()
                 addOrRemoveValuesFromResultMap(selectedModel)

@@ -120,9 +120,9 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
         }
         lifeStyleBinding.etOther.addTextChangedListener {
             if (it.isNullOrBlank()) {
-                model.other_reason_detail = null
+                model.otherReasonDetail = null
             } else {
-                model.other_reason_detail = it.toString()
+                model.otherReasonDetail = it.toString()
             }
         }
     }
@@ -141,13 +141,13 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                     }
                     if (listWithoutReason.isEmpty()) {
                         dialog?.dismiss()
-                        viewModel.patient_visit_id?.let { patient_visit_id ->
+                        viewModel.patient_visit_id?.let { patientVisitId ->
                             viewModel.patient_track_id?.let { patientId ->
                                 SecuredPreference.getSelectedSiteEntity()?.let {
                                     viewModel.fillPrescriptionUpdate(
                                         patientId,
                                         it.tenantId,
-                                        patient_visit_id,
+                                        patientVisitId,
                                         viewModel.getFillPrescriptionList()
                                     )
                                 }

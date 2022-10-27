@@ -13,7 +13,7 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 
 class BPAdapter(
     private val context: Context,
-    private val BPList: ArrayList<BPResponse>
+    private val bpList: ArrayList<BPResponse>
 ) : RecyclerView.Adapter<BPAdapter.BPHolder>()  {
 
     class BPHolder(val binding: RowBloodPressureBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -32,11 +32,11 @@ class BPAdapter(
 
     override fun onBindViewHolder(holder: BPHolder, position: Int) {
         holder.binding.tvNoRecord.visibility = View.GONE
-        if (BPList.isNullOrEmpty()) {
+        if (bpList.isNullOrEmpty()) {
             holder.binding.tvNoRecord.visibility = View.VISIBLE
             holder.binding.tvNoRecord.text = context.getString(R.string.no_record_blood_pressure)
         } else {
-            val bpModel = BPList[position]
+            val bpModel = bpList[position]
             holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.createdAt,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
@@ -46,10 +46,10 @@ class BPAdapter(
     }
 
     override fun getItemCount(): Int {
-        return if (BPList.isNullOrEmpty()) {
+        return if (bpList.isNullOrEmpty()) {
             1
         } else {
-            BPList.size
+            bpList.size
         }
     }
 }

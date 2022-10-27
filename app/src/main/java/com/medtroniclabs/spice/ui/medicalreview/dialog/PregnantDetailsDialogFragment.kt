@@ -215,25 +215,25 @@ class PregnantDetailsDialogFragment() :
                 it.temperature?.let { temperature ->
                     etTemperature.setText(temperature.toString())
                 }
-                it.pregnancyFetusesNumber?.let { pregnancy_fetuses_number ->
-                    etNoOfFetuses.setText(pregnancy_fetuses_number.toString())
+                it.pregnancyFetusesNumber?.let { pregnancyFetusesNumber ->
+                    etNoOfFetuses.setText(pregnancyFetusesNumber.toString())
                 }
-                it.lastMenstrualPeriodDate?.let { last_menstrual_period_date ->
+                it.lastMenstrualPeriodDate?.let { lastMenstrualPeriodDate ->
                     lastMenstrualDate =
                         DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
-                            .parse(last_menstrual_period_date)
+                            .parse(lastMenstrualPeriodDate)
                     etLastMensturalDate.text = DateUtils.parseTextInUserTimeZone(
-                        last_menstrual_period_date,
+                        lastMenstrualPeriodDate,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
                 }
-                it.estimatedDeliveryDate?.let { estimated_delivery_date ->
+                it.estimatedDeliveryDate?.let { estDeliveryDate ->
                     estimatedDeliveryDate =
                         DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
-                            .parse(estimated_delivery_date)
+                            .parse(estDeliveryDate)
                     etEstimatedDelivery.text = DateUtils.parseTextInUserTimeZone(
-                        estimated_delivery_date,
+                        estDeliveryDate,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
@@ -262,14 +262,14 @@ class PregnantDetailsDialogFragment() :
                         }
                     }
                 }
-                it.isOnTreatment?.let { is_on_treatment ->
-                    val isUnderTreatment = is_on_treatment
+                it.isOnTreatment?.let { isOnTreatment ->
+                    val isUnderTreatment = isOnTreatment
                     rbYes.isChecked = isUnderTreatment
                     rbNo.isChecked = !isUnderTreatment
                 }
-                it.diagnosisTime?.let { diagnosis_time ->
+                it.diagnosisTime?.let { diagnosisTime ->
                     etTimeOfDiagnosis.text = DateUtils.parseTextInUserTimeZone(
-                        diagnosis_time,
+                        diagnosisTime,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
                     )

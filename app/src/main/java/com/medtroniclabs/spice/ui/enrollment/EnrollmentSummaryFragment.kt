@@ -225,7 +225,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     ) {
         llFamilyRoot.let { layout ->
             responseModel.enrollment?.apply {
-                enrollment_date?.let {
+                enrollmentDate?.let {
                     layout.addView(
                         inflateChildView(
                             getString(R.string.date_of_enrollment),

@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.google.gson.annotations.SerializedName
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.network.ApiHelper
 
@@ -14,7 +15,8 @@ class PatientSearchDataSource(
     private val searchPatientId: String,
     private val model: AdvancedSearchModel,
     private val advancedSearchListener: AdvancedSearchListener,
-    private val operating_unit: String?,
+    @SerializedName("operating_unit")
+    private val operatingUnit: String?,
     private val filters: FilterModel? = null,
     private val sort: HashMap<String, Any>? = null
 ) :
@@ -43,7 +45,7 @@ class PatientSearchDataSource(
                             firstName = model.firstName,
                             lastName = model.lastName,
                             phoneNumber = model.phoneNumber,
-                            operatingUnit = operating_unit,
+                            operatingUnit = operatingUnit,
                             filter = filters,
                             sort = sort
                         )
@@ -68,7 +70,7 @@ class PatientSearchDataSource(
                         LIST_LIMIT,
                         searchPatientId,
                         isSiteBasedSearch,
-                        operatingUnit = operating_unit,
+                        operatingUnit = operatingUnit,
                         filter = filters,
                         sort = sort
                     )

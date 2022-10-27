@@ -23,9 +23,9 @@ class MedicationHistoryAdapter(
         fun bind(position: Int, item: PatientPrescription) {
             binding.apply {
                 with(item) {
-                    prescribedAt.let { prescribed_at ->
+                    prescribedAt.let { prescribedAt ->
                         tvPrescribedDate.text = DateUtils.convertDateTimeToDate(
-                            getTime(prescribed_at),
+                            getTime(prescribedAt),
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmss,
                             DateUtils.DATE_FORMAT_ddMMMyyyy
                         )

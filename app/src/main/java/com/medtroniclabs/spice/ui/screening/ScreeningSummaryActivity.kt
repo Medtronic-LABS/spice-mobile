@@ -246,25 +246,25 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             if (subMap.containsKey(DefinedParams.Glucose_Type)) {
                 val type = subMap[DefinedParams.Glucose_Type] as String
                 val glucoseValue = (subMap[DefinedParams.Glucose_Value] as Double)
-                var unit_type: String? = null
+                var unitType: String? = null
                 if (subMap.containsKey(DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY)) {
                     val unitTypeKey =
                         subMap[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY]
                     if (unitTypeKey is String) {
-                        unit_type = unitTypeKey
+                        unitType = unitTypeKey
                     }
                 }
                 if (type == DefinedParams.RBS) {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
-                        "${getDecimalFormat("###.##").format(glucoseValue)} ${getGlucoseUnit(unit_type, true)}"
+                        "${getDecimalFormat("###.##").format(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
                     )
                 } else if (type == DefinedParams.FBS) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
-                        "${getDecimalFormat("###.##").format(glucoseValue)} ${getGlucoseUnit(unit_type, true)}"
+                        "${getDecimalFormat("###.##").format(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
                     )
                 }
             }

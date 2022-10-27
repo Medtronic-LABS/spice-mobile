@@ -1,11 +1,18 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class PatientHistoryRequest(
-    val is_latest_required: Boolean,
-    val patient_track_id: String,
-    val tenant_id: String,
+    @SerializedName("is_latest_required")
+    val isLatestRequired: Boolean,
+    @SerializedName("patient_track_id")
+    val patientTrackId: String,
+    @SerializedName("tenant_id")
+    val tenantId: String,
     val limit: Int? = null,
     val skip: Int? = null,
-    var patient_visit_id: String? = null,
-    var prescription_id: String? = null
+    @SerializedName("patient_visit_id")
+    var patientVisitId: String? = null,
+    @SerializedName("prescription_id")
+    var prescriptionId: String? = null
 )

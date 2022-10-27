@@ -10,7 +10,8 @@ data class EnrollmentResponse(
     var middleName: String? = null,
     @SerializedName("last_name")
     var lastName: String? = null,
-    var enrollment_date: String? = null,
+    @SerializedName("enrollment_date")
+    var enrollmentDate: String? = null,
     var age: Int? = null,
     var gender: String? = null,
     @SerializedName("program_id")

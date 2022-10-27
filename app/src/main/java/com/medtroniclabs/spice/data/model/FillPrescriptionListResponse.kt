@@ -24,15 +24,22 @@ data class FillPrescriptionListResponse(
     val remainingPrescriptionDays: Int,
     @SerializedName("prescription_filled_days")
     var prescriptionFilledDays: Int? = null,
-    val tenant_id: String,
+    @SerializedName("tenant_id")
+    val tenantId: String,
     var reason: String? = null,
-    var other_reason_detail: String? = null,
-    var instruction_updated: Boolean = false,
+    @SerializedName("other_reason_detail")
+    var otherReasonDetail: String? = null,
+    @SerializedName("instruction_updated")
+    var instructionUpdated: Boolean = false,
     var prescription: String,
-    var created_at: String,
-    var classification_name: String,
-    var brand_name: String,
-    var instruction_modified: String?,
+    @SerializedName("created_at")
+    var createdAt: String,
+    @SerializedName("classification_name")
+    var classificationName: String,
+    @SerializedName("brand_name")
+    var brandName: String,
+    @SerializedName("instruction_modified")
+    var instructionModified: String?,
 ) {
     var isSelected: Boolean = false
 }

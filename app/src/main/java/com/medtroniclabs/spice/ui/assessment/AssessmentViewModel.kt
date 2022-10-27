@@ -85,7 +85,7 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun searchPatient(searchKey: String, is_search_user_org_patient: Boolean = false) {
+    fun searchPatient(searchKey: String, isSearchUserOrgPatient: Boolean = false) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 patientIdDetails.postLoading()
@@ -93,7 +93,7 @@ class AssessmentViewModel @Inject constructor(
                     onBoardingRepo.searchPatient(
                         searchRequest = SearchRequest(
                             searchKey,
-                            is_search_user_org_patient
+                            isSearchUserOrgPatient
                         )
                     )
                 if (response.isSuccessful) {

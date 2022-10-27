@@ -235,9 +235,9 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         val resultStringBuilder = StringBuilder()
         if (patientMedicalReview.isNotEmpty()) {
             patientMedicalReview.forEachIndexed { count, list ->
-                list.clinicalNote?.let { clinical_note ->
-                    if (clinical_note.isNotEmpty()) {
-                        resultStringBuilder.append(clinical_note)
+                list.clinicalNote?.let { clinicalNote ->
+                    if (clinicalNote.isNotEmpty()) {
+                        resultStringBuilder.append(clinicalNote)
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count + 1).clinicalNote?.let {
@@ -274,8 +274,8 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         val resultStringBuilder = StringBuilder()
         if (patientMedicalReview.isNotEmpty()) {
             patientMedicalReview.forEachIndexed { count, list ->
-                list.physicalExams?.let { physical_exams ->
-                    var localExams = physical_exams
+                list.physicalExams?.let { physicalExams ->
+                    var localExams = physicalExams
                     if (localExams.isNotEmpty()) {
                         localExams.forEachIndexed { index, generalModel ->
                             resultStringBuilder.append(generalModel)

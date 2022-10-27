@@ -136,7 +136,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                             name = it,
                                             userSite = false,
                                             userId = SecuredPreference.getUserId(),
-                                            tenantId = accountSiteResponse.tenant_id
+                                            tenantId = accountSiteResponse.tenantId
                                         )
                                     )
                                 }
@@ -150,10 +150,10 @@ class ResourceLoadingViewModel @Inject constructor(
                                             id = siteResponse._id,
                                             name = it,
                                             userSite = true,
-                                            role = siteResponse.role_name,
-                                            roleName = siteResponse.role_display_name,
+                                            role = siteResponse.roleName,
+                                            roleName = siteResponse.roleDisplayName,
                                             userId = SecuredPreference.getUserId(),
-                                            tenantId = siteResponse.tenant_id,
+                                            tenantId = siteResponse.tenantId,
                                             isDefault = siteResponse._id == responseBody.defaultSite._id
                                         )
                                     )
@@ -239,7 +239,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.countries?.let { countriesList ->
                                 if (countriesList.size > 0) {
                                     var measurementType = DefinedParams.Unit_Measurement_Metric_Type
-                                    countriesList[0].unit_measurement?.let {
+                                    countriesList[0].unitMeasurement?.let {
                                         measurementType = it
                                     }
                                     SecuredPreference.putString(
@@ -251,14 +251,14 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.account?.let { account ->
                                 SecuredPreference.putString(SecuredPreference.EnvironmentKey.ACCOUNT.name,account)
                             }
-                            responseBody?.operatingUnit?.let { operating_unit ->
-                                SecuredPreference.putString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name,operating_unit)
+                            responseBody?.operatingUnit?.let { operatingUnit ->
+                                SecuredPreference.putString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name,operatingUnit)
                             }
                             responseBody?.nutritionLifestyle?.let { nutritionList ->
                                 onBoardingRepo.saveNutritionLifeStyle(nutritionList)
                             }
-                            responseBody?.customizedWorkflows?.let { customized_workflows ->
-                               val moduleString = Gson().toJson(customized_workflows)
+                            responseBody?.customizedWorkflows?.let { customizedWorkflows ->
+                               val moduleString = Gson().toJson(customizedWorkflows)
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
                                     formType = DefinedParams.Workflow,

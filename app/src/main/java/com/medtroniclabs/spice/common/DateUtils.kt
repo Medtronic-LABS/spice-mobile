@@ -70,26 +70,20 @@ object DateUtils {
                 if (it.isNotBlank()) {
                     var userTimeZone: TimeZone? = null
                     val isTimeZoneFormat = inputFormat == DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-                    if (isTimeZoneFormat || inUserTimeZone == true) {
-                        var timeZoneInput = SecuredPreference.getTimeZoneId()
-                        if (timeZoneInput.isNullOrBlank() && isTimeZoneFormat) {
-                            timeZoneInput = "GMT${
-                                if (it.contains("+")) it.substring(it.indexOf("+"))
-                                else it.substring(it.indexOf("-"))
-                            }"
-                        } else if (!timeZoneInput.isNullOrBlank()) {
-                            timeZoneInput = "GMT$timeZoneInput"
+                    if (isTimeZoneFormat || inUserTimeZone == true)
+                        getTimeZoneInput(inputText, isTimeZoneFormat)?.let { timeZone ->
+                            userTimeZone = timeZone
                         }
-                        userTimeZone = TimeZone.getTimeZone(timeZoneInput)
-                    }
                     val sdfInput = SimpleDateFormat(inputFormat, Locale.ENGLISH)
-                    if (userTimeZone != null)
+                    userTimeZone?.let {
                         sdfInput.timeZone = userTimeZone
+                    }
                     val date = sdfInput.parse(it)
                     date?.let {
                         val sdfOutput = SimpleDateFormat(outputFormat, Locale.ENGLISH)
-                        if (userTimeZone != null)
+                        userTimeZone?.let {
                             sdfOutput.timeZone = userTimeZone
+                        }
                         return sdfOutput.format(date)
                     }
                 }
@@ -99,6 +93,19 @@ object DateUtils {
         }
         return ""
 
+    }
+
+    private fun getTimeZoneInput(inputText: String, timeZoneFormat: Boolean): TimeZone? {
+        var timeZoneInput = SecuredPreference.getTimeZoneId()
+        if (timeZoneInput.isNullOrBlank() && timeZoneFormat) {
+            timeZoneInput = "GMT${
+                if (inputText.contains("+")) inputText.substring(inputText.indexOf("+"))
+                else inputText.substring(inputText.indexOf("-"))
+            }"
+        } else if (!timeZoneInput.isNullOrBlank())
+            timeZoneInput = "GMT$timeZoneInput"
+
+        return TimeZone.getTimeZone(timeZoneInput)
     }
 
     fun parseTextInUserTimeZone(inputText: String?, inputFormat: String, outputFormat: String) : String {

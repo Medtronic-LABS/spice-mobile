@@ -187,11 +187,11 @@ class PrescriptionCopyViewModel @Inject constructor(private val medicalReviewRep
             try {
                 val response = medicalReviewRepo.getPatientPrescriptionHistoryList(
                     PatientHistoryRequest(
-                        is_latest_required = false,
-                        patient_visit_id = null,
-                        patient_track_id = "" + patient_track_id,
-                        prescription_id = prescriptionId,
-                        tenant_id = "" + tenant_id
+                        isLatestRequired = false,
+                        patientVisitId = null,
+                        patientTrackId = "" + patient_track_id,
+                        prescriptionId = prescriptionId,
+                        tenantId = "" + tenant_id
                     )
                 )
                 if (response.isSuccessful) {

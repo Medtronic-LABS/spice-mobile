@@ -119,9 +119,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
 
         viewModel.lifeStyleListResponse.observe(viewLifecycleOwner) { list ->
-            getLifeStyleUIModel(list).let { UIList ->
-                viewModel.lifeStyleListUIModel = UIList
-                loadLifeStyle(UIList)
+            getLifeStyleUIModel(list).let { uiList ->
+                viewModel.lifeStyleListUIModel = uiList
+                loadLifeStyle(uiList)
             }
         }
 
@@ -197,10 +197,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             lifeStyle.add(
                 LifeStyleUIModel(
                     model._id,
-                    model.display_order,
+                    model.displayOrder,
                     model.lifestyle,
-                    getAnswerLifeStyle(model.lifestyle_answer),
-                    model.lifestyle_type
+                    getAnswerLifeStyle(model.lifestyleAnswer),
+                    model.lifestyleType
                 )
             )
         }
@@ -213,7 +213,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             lifeStyleUIAnswer.add(
                 LifeStyleAnswerUIModel(
                     name = it.name,
-                    isAnswerDependent = it.is_answer_dependent
+                    isAnswerDependent = it.isAnswerDependent
                 )
             )
         }
@@ -508,11 +508,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
                     if (isChecked && item == null) {
                         viewModel.currentMedicationResponse.value?.find {
-                            it.medication_name.lowercase() == selectedName.lowercase()
+                            it.medicationName.lowercase() == selectedName.lowercase()
                         }?.let { medications ->
                             item = CurrentMedicationRequest(
                                 currentmedicationId = medications._id,
-                                name = medications.medication_name,
+                                name = medications.medicationName,
                                 type = medications.type
                             )
                             currentMedicationObject?.medications?.add(item!!)
@@ -904,15 +904,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
-    private fun updateHyperTensionInformation(status: Boolean, DiabetesType: String) {
+    private fun updateHyperTensionInformation(status: Boolean, diabetesType: String) {
         var diagnosis = viewModel.initialEncounterRequest.diagnosis
         if (diagnosis == null) {
             viewModel.initialEncounterRequest.diagnosis = InitialDiagnosis()
             diagnosis = viewModel.initialEncounterRequest.diagnosis
         }
         diagnosis?.isHtnDiagnosis = status
-        diagnosis?.htnPatientType = DiabetesType
-        showHideHyperTensionYearOfDiagnosis(DiabetesType)
+        diagnosis?.htnPatientType = diabetesType
+        showHideHyperTensionYearOfDiagnosis(diabetesType)
     }
 
     private fun showHideHyperTensionYearOfDiagnosis(diabetesType: String) {
@@ -962,8 +962,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
-    private fun showHideDiabetesYearOfDiagnoses(DiabetesType: String) {
-        if (DiabetesType == DefinedParams.KNOWN) {
+    private fun showHideDiabetesYearOfDiagnoses(diabetesType: String) {
+        if (diabetesType == DefinedParams.KNOWN) {
             binding.llDiabetesYearDiagnosisHolder.visibility = View.VISIBLE
             showDiabetesMedicationList()
         } else {
@@ -1022,15 +1022,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
-    private fun updateDiabetesDiagnosesInformation(status: Boolean, DiabetesType: String) {
+    private fun updateDiabetesDiagnosesInformation(status: Boolean, diabetesType: String) {
         var diagnosis = viewModel.initialEncounterRequest.diagnosis
         if (diagnosis == null) {
             viewModel.initialEncounterRequest.diagnosis = InitialDiagnosis()
             diagnosis = viewModel.initialEncounterRequest.diagnosis
         }
         diagnosis?.isDiabetesDiagnosis = status
-        diagnosis?.diabetesPatientType = DiabetesType
-        showHideDiabetesYearOfDiagnoses(DiabetesType)
+        diagnosis?.diabetesPatientType = diabetesType
+        showHideDiabetesYearOfDiagnoses(diabetesType)
     }
 
     private fun showErrorMessage(message: String, view: TextView) {

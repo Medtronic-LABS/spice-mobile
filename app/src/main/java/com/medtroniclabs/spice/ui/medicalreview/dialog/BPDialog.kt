@@ -89,8 +89,8 @@ class BPDialog : DialogFragment(), View.OnClickListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.let { BPLogResponse ->
-                        BPLogResponse.data?.let {
+                    resourceState.data?.let { bpLogResponse ->
+                        bpLogResponse.data?.let {
                             setAdapter(it)
                         }
                     }

@@ -159,7 +159,7 @@ class TagListCustomView(
                 return data.complication
             }
             is CurrentMedicationEntity -> {
-                return data.medication_name
+                return data.medicationName
             }
             is PhysicalExaminationEntity -> {
                 return data.name

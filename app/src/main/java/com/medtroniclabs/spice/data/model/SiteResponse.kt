@@ -1,9 +1,14 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class SiteResponse(
     val name: String?,
     val _id: String,
-    val role_name: String,
-    val role_display_name: String,
-    val tenant_id: String
+    @SerializedName("role_name")
+    val roleName: String,
+    @SerializedName("role_display_name")
+    val roleDisplayName: String,
+    @SerializedName("tenant_id")
+    val tenantId: String
 )

@@ -2554,9 +2554,9 @@ class FormGenerator(
             }
             if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
                 if (screeningDetails.containsKey(DefinedParams.bp_log_id)) {
-                    val bp_log_id = screeningDetails[DefinedParams.bp_log_id]
-                    if (bp_log_id is String) {
-                        resultHashMap[DefinedParams.bp_log_id] = bp_log_id
+                    val bpLogId = screeningDetails[DefinedParams.bp_log_id]
+                    if (bpLogId is String) {
+                        resultHashMap[DefinedParams.bp_log_id] = bpLogId
                     }
                 }
                 val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]

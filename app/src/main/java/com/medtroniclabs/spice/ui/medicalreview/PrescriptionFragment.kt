@@ -222,7 +222,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                     false,
                     patientInfo._id,
                     site.tenantId,
-                    patient_visit_id = _id
+                    patientVisitId = _id
                 )
                 viewModel.getPatientPrescriptionHistoryById(request)
             }
@@ -256,7 +256,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                                 false,
                                 patient._id,
                                 it.tenantId,
-                                patient_visit_id = viewModel.SelectedPatientPrescription
+                                patientVisitId = viewModel.SelectedPatientPrescription
                             )
                             viewModel.getPatientPrescriptionHistoryById(request)
                         }
@@ -276,7 +276,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = prescriptionHistoryDates[selectedIndex]._id
+                            patientVisitId = prescriptionHistoryDates[selectedIndex]._id
                         )
                         viewModel.getPatientPrescriptionHistoryById(request)
                     }
@@ -295,7 +295,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = prescriptionHistoryDates[selectedIndex]._id
+                            patientVisitId = prescriptionHistoryDates[selectedIndex]._id
                         )
                         viewModel.getPatientPrescriptionHistoryById(request)
                     }

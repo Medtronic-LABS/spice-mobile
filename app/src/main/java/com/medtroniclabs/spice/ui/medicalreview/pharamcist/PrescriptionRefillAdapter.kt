@@ -87,24 +87,24 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
             }
 
             binding.tvPrescribedDate.text = DateUtils.convertDateTimeToDate(
-                model.created_at,
+                model.createdAt,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
 
             binding.tvDosageForm.text =
                 model.dosageFormName.ifBlank { "-" }
-            binding.tvBrand.text = model.brand_name
-            binding.tvClassification.text = model.classification_name
-            binding.etInstruction.setText(model.instruction_modified ?: model.instructionNote)
+            binding.tvBrand.text = model.brandName
+            binding.tvClassification.text = model.classificationName
+            binding.etInstruction.setText(model.instructionModified ?: model.instructionNote)
             binding.etInstruction.addTextChangedListener { editable ->
                 list[layoutPosition].let {
                     if (editable.isNullOrBlank()) {
-                        it.instruction_modified = ""
+                        it.instructionModified = ""
                     } else {
-                        it.instruction_modified = editable.toString()
+                        it.instructionModified = editable.toString()
                     }
-                    it.instruction_updated = !model.instructionNote.equals(it.instruction_modified, false)
+                    it.instructionUpdated = !model.instructionNote.equals(it.instructionModified, false)
                 }
             }
         }

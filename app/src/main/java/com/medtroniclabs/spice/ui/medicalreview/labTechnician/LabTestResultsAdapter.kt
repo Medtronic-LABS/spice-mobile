@@ -32,9 +32,10 @@ class LabTestResultsAdapter(
         val model = list[position]
         holder.binding.tvTestName.text = model.labtestName
         val referredBy = model.referredBy as? LinkedTreeMap<String, String>
-        referredBy?.let { _ ->
-            holder.binding.tvReferredBy.text =
-                "${referredBy[DefinedParams.First_Name]} ${referredBy[DefinedParams.Last_Name]}"
+        referredBy?.let { referred ->
+            val referredByStr =
+                "${referred[DefinedParams.First_Name]} ${referred[DefinedParams.Last_Name]}"
+            holder.binding.tvReferredBy.text = referredByStr
         }
         holder.binding.tvReferredDate.text = DateUtils.convertDateTimeToDate(
             model.referredDate,

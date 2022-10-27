@@ -155,7 +155,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
         }
     }
 
-    private fun loadDatesMenu(patient_labtest_dates: ArrayList<VisitDateModel>) {
+    private fun loadDatesMenu(patientLabtestDates: ArrayList<VisitDateModel>) {
         val inflater =
             requireActivity().getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
         val view = inflater.inflate(R.layout.layout_popup_window, null)
@@ -167,7 +167,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                 DividerItemDecoration.VERTICAL
             )
         )
-        val adapter = DateListAdapter(patient_labtest_dates, viewModel.SelectedPatientId, this)
+        val adapter = DateListAdapter(patientLabtestDates, viewModel.SelectedPatientId, this)
         recyclerView.adapter = adapter
         listPopupWindow = PopupWindow(
             view,
@@ -211,7 +211,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                                 false,
                                 patient._id,
                                 it.tenantId,
-                                patient_visit_id = viewModel.SelectedPatientId
+                                patientVisitId = viewModel.SelectedPatientId
                             )
                             viewModel.getPatientLabTestHistoryById(request)
                         }
@@ -231,7 +231,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = patientLabtestDates[selectedIndex]._id
+                            patientVisitId = patientLabtestDates[selectedIndex]._id
                         )
                         viewModel.getPatientLabTestHistoryById(request)
                     }
@@ -250,7 +250,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                             false,
                             patientInfo._id,
                             site.tenantId,
-                            patient_visit_id = patientLabtestDates[selectedIndex]._id
+                            patientVisitId = patientLabtestDates[selectedIndex]._id
                         )
                         viewModel.getPatientLabTestHistoryById(request)
                     }
@@ -291,7 +291,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                     false,
                     patientInfo._id,
                     site.tenantId,
-                    patient_visit_id = _id
+                    patientVisitId = _id
                 )
                 viewModel.getPatientLabTestHistoryById(request)
             }
