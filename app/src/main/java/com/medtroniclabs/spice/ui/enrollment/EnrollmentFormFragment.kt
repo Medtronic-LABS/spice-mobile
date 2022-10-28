@@ -82,26 +82,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val formList = resourceState.data?.formLayout
-                    formList?.let {
-                        formGenerator.populateViews(it)
-                        if (viewModel.isFromDirectEnrollment) {
-                            viewModel.assessment_required = true
-                            viewModel.patient_track_id = null
-                            formGenerator.changeButtonTitle(viewModel.assessment_required)
-                        } else {
-                            patientDetailsViewModel.patientId?.let { patientId ->
-                                if (patientId.isNotEmpty()) {
-                                    viewModel.screeningId?.let { screeningID ->
-                                        val request = ScreeningDetail(patientId, screeningID, true)
-                                        patientDetailsViewModel.getScreeningDetails(
-                                            request
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    formResponse(resourceState.data?.formLayout)
                 }
             }
         }
@@ -115,26 +96,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    val formList = resourceState.data
-                    formList?.let {
-                        formGenerator.combineAccountWorkflows(it,DefinedParams.Enrolment)
-                        if (viewModel.isFromDirectEnrollment) {
-                            viewModel.assessment_required = true
-                            viewModel.patient_track_id = null
-                            formGenerator.changeButtonTitle(viewModel.assessment_required)
-                        } else {
-                            patientDetailsViewModel.patientId?.let { patientId ->
-                                if (patientId.isNotEmpty()) {
-                                    viewModel.screeningId?.let { screeningID ->
-                                        val request = ScreeningDetail(patientId, screeningID, true)
-                                        patientDetailsViewModel.getScreeningDetails(
-                                            request
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    formRepsonseList(resourceState.data)
                 }
             }
         }
@@ -146,13 +108,11 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { responseData ->
-                        if (responseData.containsKey(DefinedParams.assessment_required)) {
-                            viewModel.assessment_required =
-                                responseData[DefinedParams.assessment_required] as Boolean
+                        getValue(responseData, DefinedParams.assessment_required)?.let {
+                            viewModel.assessment_required = it as Boolean
                         }
-                        if (responseData.containsKey(DefinedParams.Patient_Track_Id)) {
-                            viewModel.patient_track_id =
-                                responseData[DefinedParams.Patient_Track_Id] as String
+                        getValue(responseData, DefinedParams.Patient_Track_Id)?.let {
+                            viewModel.patient_track_id = it as String
                         }
                     }
                     formGenerator.onValidationCompleted(
@@ -163,16 +123,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),it, false) { ok ->
-                            if (ok) {
-                                (activity as BaseActivity).startAsNewActivity(
-                                    Intent(
-                                        context,
-                                        LandingActivity::class.java
-                                    )
-                                )
-                            }
-                        }
+                        showError(it)
                     }
                 }
             }
@@ -219,6 +170,70 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 else -> {
                     //Invoked if response state is not success
                 }
+            }
+        }
+    }
+
+    private fun formResponse(formLayout: List<FormLayout>?) {
+        formLayout?.let {
+            formGenerator.populateViews(it)
+            if (viewModel.isFromDirectEnrollment) {
+                viewModel.assessment_required = true
+                viewModel.patient_track_id = null
+                formGenerator.changeButtonTitle(viewModel.assessment_required)
+            } else {
+                patientDetailsViewModel.patientId?.let { patientId ->
+                    if (patientId.isNotEmpty()) {
+                        viewModel.screeningId?.let { screeningID ->
+                            val request = ScreeningDetail(patientId, screeningID, true)
+                            patientDetailsViewModel.getScreeningDetails(
+                                request
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun formRepsonseList(formList: ArrayList<Pair<String, String>>?) {
+        formList?.let {
+            formGenerator.combineAccountWorkflows(it, DefinedParams.Enrolment)
+            if (viewModel.isFromDirectEnrollment) {
+                viewModel.assessment_required = true
+                viewModel.patient_track_id = null
+                formGenerator.changeButtonTitle(viewModel.assessment_required)
+            } else {
+                patientDetailsViewModel.patientId?.let { patientId ->
+                    if (patientId.isNotEmpty()) {
+                        viewModel.screeningId?.let { screeningID ->
+                            val request = ScreeningDetail(patientId, screeningID, true)
+                            patientDetailsViewModel.getScreeningDetails(
+                                request
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun getValue(responseData: java.util.HashMap<String, Any>, key: String): Any? {
+        return if (responseData.containsKey(key))
+            responseData[key]
+        else
+            null
+    }
+
+    private fun showError(it: String) {
+        (activity as BaseActivity).showErrorDialogue(getString(R.string.error), it, false) { ok ->
+            if (ok) {
+                (activity as BaseActivity).startAsNewActivity(
+                    Intent(
+                        context,
+                        LandingActivity::class.java
+                    )
+                )
             }
         }
     }

@@ -188,18 +188,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                     pos: Int,
                     itemId: Long
                 ) {
-                    val selectedItem = adapter.getData(position = pos)
-                    selectedItem?.let {
-                        val selectedId = it[DefinedParams.id]
-                        if ((selectedId is String && selectedId == "-1")) {
-                            if (viewModel.treatmentPlanResultMap.containsKey(id)) {
-                                viewModel.treatmentPlanResultMap.remove(id)
-                            }
-                        } else {
-                            viewModel.treatmentPlanResultMap[id] =
-                                it[DefinedParams.NAME] as String
-                        }
-                    }
+                    getTreatmentPlanResult(adapter.getData(position = pos), id)
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
@@ -207,7 +196,6 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                      * this method is not used
                      */
                 }
-
             }
 
         defaultValue?.let { value ->
@@ -229,6 +217,20 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             }
         }
         binding.gridView.addView(spinnerBinding.root)
+    }
+
+    private fun getTreatmentPlanResult(selectedItem: Map<String, Any>?, id: String) {
+        selectedItem?.let { item ->
+            val selectedId = item[DefinedParams.id]
+            if ((selectedId is String && selectedId == "-1")) {
+                if (viewModel.treatmentPlanResultMap.containsKey(id)) {
+                    viewModel.treatmentPlanResultMap.remove(id)
+                }
+            } else {
+                viewModel.treatmentPlanResultMap[id] =
+                    item[DefinedParams.NAME] as String
+            }
+        }
     }
 
     private fun setListeners() {
@@ -260,14 +262,18 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 viewModel.patientVisitId ?: ""
             viewModel.treatmentPlanResultMap[DefinedParams.Is_Provisional] = false
             viewModel.treatmentPlanDetailsResponse.value?.data?.let { map ->
-                if(map.containsKey(DefinedParams.Primary_Id))
-                {
-                    viewModel.treatmentPlanResultMap[DefinedParams.Primary_Id] = map[DefinedParams.Primary_Id] as String? ?: ""
+                if (map.containsKey(DefinedParams.Primary_Id)) {
+                    viewModel.treatmentPlanResultMap[DefinedParams.Primary_Id] =
+                        map[DefinedParams.Primary_Id] as String? ?: ""
                 }
             }
             viewModel.updateTreatmentPlan()
         } else
-        (activity as BaseActivity).showErrorDialogue(getString(R.string.alert),getString(R.string.please_check_your_inputs),false,{})
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.alert),
+                getString(R.string.please_check_your_inputs),
+                false,
+                {})
     }
 
     private fun validateInputs(): Boolean {

@@ -56,18 +56,25 @@ class SymptomAdapter(val list: ArrayList<SymptomModel>) :
                         it.symptom.startsWith("No symptoms", true) && it.isSelected &&
                                 it.type == symptom.type
                     }
-                    if (filteredModel.isNotEmpty()) {
-                        resetSelection(symptom.type, list)
-                        symptom.isSelected = !symptom.isSelected
-                        notifyDataSetChanged()
-                    } else {
-                        symptom.isSelected = !symptom.isSelected
-                        notifyItemChanged(position)
-                    }
+                    updateSelection(position, symptom, filteredModel)
                 }
             }
-        } else if (holder is SymptomTitleViewHolder) {
+        } else if (holder is SymptomTitleViewHolder)
             holder.binding.SymptomTitle.text = symptom.type
+    }
+
+    private fun updateSelection(
+        position: Int,
+        symptom: SymptomModel,
+        filteredModel: List<SymptomModel>
+    ) {
+        if (filteredModel.isNotEmpty()) {
+            resetSelection(symptom.type, list)
+            symptom.isSelected = !symptom.isSelected
+            notifyDataSetChanged()
+        } else {
+            symptom.isSelected = !symptom.isSelected
+            notifyItemChanged(position)
         }
     }
 

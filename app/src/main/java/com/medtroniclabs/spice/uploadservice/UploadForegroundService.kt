@@ -16,12 +16,14 @@ import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
+import com.medtroniclabs.spice.data.model.ScreeningPatientResponse
 import com.medtroniclabs.spice.db.tables.ScreeningEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
+import retrofit2.Response
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -155,22 +157,13 @@ class UploadForegroundService : Service() {
                         val request = parseRequest(generalDetails, screeningDetails)
                         if (request != null) {
                             val response = onBoardingRepo.createPatientScreening(request)
-                            if (response.isSuccessful) {
-                                val responseBody = response.body()
-                                responseBody?.let {
-                                    screeningRepository.updateScreeningRecordById(
-                                        id,
-                                        true
-                                    )
-                                    uploadAPIServiceCall(index + 1, initialCounter)
-                                }
-                            } else
-                                uploadAPIServiceCall(
-                                    if (skipCounter < totalSkipCount) index else index + 1,
-                                    if (skipCounter < totalSkipCount) skipCounter + 1 else initialCounter
-                                )
-                        }
-                        else uploadAPIServiceCall(index + 1, initialCounter)
+                            handleScreeningResponse(
+                                response,
+                                id,
+                                index,
+                                skipCounter
+                            )
+                        } else uploadAPIServiceCall(index + 1, initialCounter)
                     } catch (e: Exception) {
                         return Result.success(false)
                     }
@@ -183,21 +176,34 @@ class UploadForegroundService : Service() {
         return Result.success(false)
     }
 
+    private suspend fun handleScreeningResponse(
+        response: Response<ScreeningPatientResponse>,
+        id: Long,
+        index: Int,
+        skipCounter: Int
+    ) {
+        if (response.isSuccessful) {
+            val responseBody = response.body()
+            responseBody?.let {
+                screeningRepository.updateScreeningRecordById(
+                    id,
+                    true
+                )
+                uploadAPIServiceCall(index + 1, initialCounter)
+            }
+        } else
+            uploadAPIServiceCall(
+                if (skipCounter < totalSkipCount) index else index + 1,
+                if (skipCounter < totalSkipCount) skipCounter + 1 else initialCounter
+            )
+    }
+
     private fun parseRequest(generalDetails: String, screeningDetails: String): JsonObject? {
         val generalData: Map<String, Any>? =
             StringConverter.convertStringToMap(generalDetails)
         (StringConverter.convertStringToMap(screeningDetails))?.let { map ->
             HashMap(map).let {
-                if (generalData != null) {
-                    if (generalData.containsKey(DefinedParams.Site_Id))
-                        it[DefinedParams.Site] = generalData[DefinedParams.Site_Id] as String
-                    if (generalData.containsKey(DefinedParams.Category))
-                        it[DefinedParams.Category] = generalData[DefinedParams.Category] as String
-                    if (generalData.containsKey(DefinedParams.CategoryType))
-                        it[DefinedParams.Type] = generalData[DefinedParams.CategoryType] as String
-                    else
-                        it[DefinedParams.Type] = ""
-                }
+                setType(it, generalData)
 
                 if (!it.containsKey(DefinedParams.Unit_Measurement)) {
                     it[DefinedParams.Unit_Measurement] = DefinedParams.Unit_Measurement_Metric_Type
@@ -205,25 +211,7 @@ class UploadForegroundService : Service() {
 
                 if (it.containsKey(DefinedParams.glucose_log) && it[DefinedParams.glucose_log] is Map<*, *>) {
                     (it[DefinedParams.glucose_log] as Map<*, *>?)?.let { map ->
-                        var isChanged = false
-                        val subMap = HashMap(map)
-                        if (!subMap.containsKey(DefinedParams.BloodGlucoseID) && subMap.containsKey(
-                                DefinedParams.lastMealTime
-                            )
-                        ) {
-                            isChanged = true
-                            subMap.remove(key = DefinedParams.lastMealTime)
-                        }
-                        if (subMap.containsKey(DefinedParams.BloodGlucoseID) &&
-                            !subMap.containsKey(DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY)
-                        ) {
-                            isChanged = true
-                            subMap[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY] =
-                                DefinedParams.mmoll
-                        }
-                        if (isChanged) {
-                            it[DefinedParams.glucose_log] = subMap
-                        }
+                        updateGlucoseLog(it, map)
                     }
                 }
 
@@ -232,6 +220,41 @@ class UploadForegroundService : Service() {
         }
 
         return null
+    }
+
+    private fun setType(it: HashMap<String, Any>, generalData: Map<String, Any>?) {
+        generalData?.let { gData ->
+            if (gData.containsKey(DefinedParams.Site_Id))
+                it[DefinedParams.Site] = gData[DefinedParams.Site_Id] as String
+            if (gData.containsKey(DefinedParams.Category))
+                it[DefinedParams.Category] = gData[DefinedParams.Category] as String
+            if (gData.containsKey(DefinedParams.CategoryType))
+                it[DefinedParams.Type] = gData[DefinedParams.CategoryType] as String
+            else
+                it[DefinedParams.Type] = ""
+        }
+    }
+
+    private fun updateGlucoseLog(hashMap: HashMap<String, Any>, map: Map<*, *>) {
+        var isChanged = false
+        val subMap = HashMap(map)
+        if (!subMap.containsKey(DefinedParams.BloodGlucoseID) && subMap.containsKey(
+                DefinedParams.lastMealTime
+            )
+        ) {
+            isChanged = true
+            subMap.remove(key = DefinedParams.lastMealTime)
+        }
+        if (subMap.containsKey(DefinedParams.BloodGlucoseID) &&
+            !subMap.containsKey(DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY)
+        ) {
+            isChanged = true
+            subMap[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY] =
+                DefinedParams.mmoll
+        }
+        if (isChanged) {
+            hashMap[DefinedParams.glucose_log] = subMap
+        }
     }
 
     override fun onBind(p0: Intent?): IBinder? {

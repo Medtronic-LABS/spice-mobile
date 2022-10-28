@@ -71,7 +71,6 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     }
 
     private fun attachObservers() {
-
         viewModel.patientLifestyleList.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -136,27 +135,14 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { map ->
-                        val list = viewModel.lifeStyleReferredList.value
-                        val index =
-                            list?.indexOfFirst { (map[DefinedParams.ID] as String?) == it._id }
-                        if (index != null && index >= 0) {
-                            list?.removeAt(index)
-                            viewModel.lifeStyleReferredList.value = list
-                        }
+                        removeLifeStyle(map)
                     }
                 }
             }
         }
 
         viewModel.lifeStyleReferredList.observe(this) { list ->
-            if (list.isNullOrEmpty())
-                hideRecyclerView()
-            else {
-                showRecyclerView()
-                adapter = LifeStyleManagementAdapter(this)
-                adapter.submitData(list)
-                binding.rvList.adapter = adapter
-            }
+            lifeStyleReferredList(list)
         }
 
         viewModel.lifestyleList.observe(this) { list ->
@@ -166,21 +152,46 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         }
 
         viewModel.newReferralData.observe(this) { model ->
-            try {
-                binding.bottomSheet.btnNext.isEnabled = model != null
-                if (viewModel.lifeStyleReferredList.value != null) {
-                    viewModel.lifeStyleReferredList.value!!.let {
-                        if (it.isNotEmpty() && it[0]._id == null)
-                            it.removeAt(0)
-                        if (model != null)
-                            it.add(0, model)
-                        viewModel.lifeStyleReferredList.setValue(it)
-                    }
-                } else if (model != null)
-                    viewModel.lifeStyleReferredList.value = arrayListOf(model)
-            } catch (e: Exception) {
-                //Exception - Catch block
-            }
+            newReferral(model)
+        }
+    }
+
+    private fun removeLifeStyle(map: HashMap<String, Any>) {
+        val list = viewModel.lifeStyleReferredList.value
+        val index =
+            list?.indexOfFirst { (map[DefinedParams.ID] as String?) == it._id }
+        if (index != null && index >= 0) {
+            list?.removeAt(index)
+            viewModel.lifeStyleReferredList.value = list
+        }
+    }
+
+    private fun lifeStyleReferredList(list: ArrayList<LifeStyleManagement>?) {
+        if (list.isNullOrEmpty())
+            hideRecyclerView()
+        else {
+            showRecyclerView()
+            adapter = LifeStyleManagementAdapter(this)
+            adapter.submitData(list)
+            binding.rvList.adapter = adapter
+        }
+    }
+
+    private fun newReferral(model: LifeStyleManagement?) {
+        try {
+            binding.bottomSheet.btnNext.isEnabled = model != null
+            if (viewModel.lifeStyleReferredList.value != null) {
+                viewModel.lifeStyleReferredList.value!!.let {
+                    if (it.isNotEmpty() && it[0]._id == null)
+                        it.removeAt(0)
+                    if (model != null)
+                        it.add(0, model)
+                    viewModel.lifeStyleReferredList.setValue(it)
+                }
+            } else if (model != null)
+                viewModel.lifeStyleReferredList.value = arrayListOf(model)
+        } catch (e: Exception) {
+            //Exception - Catch block
         }
     }
 

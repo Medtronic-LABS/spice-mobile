@@ -24,16 +24,27 @@ class PrescriptionHistoryAdapter(
         fun bind(position: Int, item: PrescriptionRefillHistoryResponse) {
             binding.apply {
                 with(item) {
-                    tvMedicationName.text = if(medicationName.isNullOrBlank()) context.getString(R.string.separator_hyphen) else medicationName
-                    tvDosage.text = if(dosageUnitValue.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosageUnitValue
-                    tvUnit.text = if(dosageUnitName.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosageUnitName
-                    tvForm.text = if(dosageFormName.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosageFormName
-                    tvFrequency.text = if(dosageFrequencyName.isNullOrBlank()) context.getString(R.string.separator_hyphen) else dosageFrequencyName
-                    tvPrescribedDays.text = if (prescribedDays?.toString().isNullOrBlank()) context.getString(R.string.separator_hyphen) else prescribedDays.toString()
-                    tvFilledDays.text = if (prescriptionFilledDays?.toString().isNullOrBlank()) context.getString(R.string.separator_hyphen) else prescriptionFilledDays.toString()
+                    tvMedicationName.text = getValidValue(context, medicationName)
+                    tvDosage.text = getValidValue(context, dosageUnitValue)
+                    tvUnit.text = getValidValue(context, dosageUnitName)
+                    tvForm.text = getValidValue(context, dosageFormName)
+                    tvFrequency.text = getValidValue(context, dosageFrequencyName)
+                    tvPrescribedDays.text = getValidValue(context, prescribedDays)
+                    tvFilledDays.text = getValidValue(context, prescriptionFilledDays)
                 }
             }
         }
+    }
+
+    private fun getValidValue(context: Context, modelValue: Any?): String {
+        var value = context.getString(R.string.separator_hyphen)
+        modelValue?.let { text ->
+            text.toString().isNotBlank().let {
+                if (it)
+                    value = text.toString()
+            }
+        }
+        return value
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PrescriptionHistoryAdapter.ViewHolder {

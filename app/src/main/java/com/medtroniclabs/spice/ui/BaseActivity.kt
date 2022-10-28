@@ -59,7 +59,7 @@ import java.util.*
 import javax.crypto.*
 import javax.crypto.spec.SecretKeySpec
 import javax.inject.Inject
-import kotlin.collections.HashMap
+import kotlin.math.abs
 import kotlin.system.exitProcess
 
 
@@ -159,16 +159,9 @@ open class BaseActivity : AppCompatActivity() {
 
         binding.frameBaseLayout.addView(view)
 
-        if (isHomeVisible) {
-            binding.ivHome.visibility = View.VISIBLE
-        } else {
-            binding.ivHome.visibility = View.INVISIBLE
-        }
-        if (isBackVisible) {
-            binding.ivBack.visibility = View.VISIBLE
-        } else {
-            binding.ivBack.visibility = View.INVISIBLE
-        }
+        binding.ivHome.visibility = checkVisibility(isHomeVisible)
+        binding.ivBack.visibility = checkVisibility(isBackVisible)
+
         binding.ivBack.safeClickListener {
             if (callback != null)
                 callback.invoke()
@@ -191,6 +184,10 @@ open class BaseActivity : AppCompatActivity() {
                 callbackMore?.invoke(binding.ivHome)
             }
         }
+    }
+
+    private fun checkVisibility(isVisible: Boolean): Int {
+        return if (isVisible) View.VISIBLE else View.INVISIBLE
     }
 
     fun setTitle(title: String) {
@@ -520,6 +517,7 @@ open class BaseActivity : AppCompatActivity() {
             if (requestDetails.length() == 0)
                 isRootedDevice.invoke(true)
         } catch (_: Exception) {
+            //Exception - Catch block
         }
     }
 
@@ -613,7 +611,7 @@ open class BaseActivity : AppCompatActivity() {
                 val x = event.rawX.toInt()
                 val y = event.rawY.toInt()
                 //Was it a scroll - If skip all
-                if (Math.abs(downX - x) > 5) {
+                if (abs(downX - x) > 5) {
                     return super.dispatchTouchEvent(event)
                 }
                 val reducePx = 2
@@ -621,30 +619,34 @@ open class BaseActivity : AppCompatActivity() {
                 v.getGlobalVisibleRect(outRect)
                 //Bounding box is to big, reduce it just a little bit
                 outRect.inset(reducePx, reducePx)
-                if (!outRect.contains(x, y)) {
-                    v.clearFocus()
-                    var touchTargetIsEditText = false
-                    //Check if another editText has been touched
-                    for (vi in v.getRootView().touchables) {
-                        if (vi is EditText) {
-                            val clickedViewRect = Rect()
-                            vi.getGlobalVisibleRect(clickedViewRect)
-                            //Bounding box is to big, reduce it just a little bit
-                            clickedViewRect.inset(reducePx, reducePx)
-                            if (clickedViewRect.contains(x, y)) {
-                                touchTargetIsEditText = true
-                                break
-                            }
-                        }
-                    }
-                    if (!touchTargetIsEditText) {
-                        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                        imm.hideSoftInputFromWindow(v.getWindowToken(), 0)
-                    }
-                }
+                touchEvent(v, x, y, reducePx, outRect)
             }
         }
         return super.dispatchTouchEvent(event)
+    }
+
+    private fun touchEvent(v: EditText, x: Int, y: Int, reducePx: Int, outRect: Rect) {
+        if (!outRect.contains(x, y)) {
+            v.clearFocus()
+            var touchTargetIsEditText = false
+            //Check if another editText has been touched
+            for (vi in v.rootView.touchables) {
+                if (vi is EditText) {
+                    val clickedViewRect = Rect()
+                    vi.getGlobalVisibleRect(clickedViewRect)
+                    //Bounding box is to big, reduce it just a little bit
+                    clickedViewRect.inset(reducePx, reducePx)
+                    if (clickedViewRect.contains(x, y)) {
+                        touchTargetIsEditText = true
+                        break
+                    }
+                }
+            }
+            if (!touchTargetIsEditText) {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(v.getWindowToken(), 0)
+            }
+        }
     }
 
     fun redirectToHome() {

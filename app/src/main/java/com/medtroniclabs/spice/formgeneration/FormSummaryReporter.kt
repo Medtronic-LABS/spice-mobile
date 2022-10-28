@@ -80,18 +80,23 @@ class FormSummaryReporter(
                 val actualMapList = subMap[id]
                 if (actualMapList is ArrayList<*>) {
                     actualMapList.forEach { map ->
-                        if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
-                            systolic += (map[DefinedParams.Systolic] as Double)
-                        }
-                        if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
-                            diastolic += (map[DefinedParams.Diastolic] as Double)
-                        }
+                        systolic += getMapValue(map, DefinedParams.Systolic)
+                        diastolic += getMapValue(map, DefinedParams.Diastolic)
                     }
                     systolicAverageSummary = (systolic / actualMapList.size).roundToInt()
                     diastolicAverageSummary = (diastolic / actualMapList.size).roundToInt()
                 }
             }
         }
+    }
+
+    private fun getMapValue(map: Any?, value: String): Double {
+        var d = 0.0
+        map?.let {
+            if (it is Map<*, *> && it.containsKey(value))
+                d = it[value] as Double
+        }
+        return d
     }
 
     private fun createAgeSummaryView(serverData: List<FormLayout>, formLayout: FormLayout, resultMap: Map<String, Any>) {
@@ -141,34 +146,64 @@ class FormSummaryReporter(
 
     private fun getActualValue(value: Any?, optionsList: ArrayList<Map<String, Any>>?): String {
         if (optionsList != null) {
-            optionsList.forEach { map ->
-                if (map.containsKey(DefinedParams.id)) {
-                    val id = map[DefinedParams.id]
-                    if (id != null && id == value) {
-                        return map[DefinedParams.NAME] as String
+            optionsList.let { list ->
+                list.forEach { map ->
+                    getActualName(map, value)?.let {
+                        return it
                     }
                 }
             }
-        } else if (value is String) {
-            return value
-        } else if (value is Map<*, *>) {
-            if (value.containsKey(DefinedParams.NAME)) {
-                val actual = value[DefinedParams.NAME]
-                if (actual is String) {
-                    return actual
-                }
-            }
-        } else if (value is ArrayList<*>) {
-            value.forEach { map ->
-                if (map is Map<*, *>&& map.containsKey(DefinedParams.NAME)) {
-                    val actual = map[DefinedParams.NAME]
-                    if (actual is String) {
-                        return actual
+        } else {
+            when (value) {
+                is String -> return value
+                is Map<*, *> -> {
+                    getActual(value)?.let {
+                        return it
                     }
+                }
+                is ArrayList<*> -> {
+                    value.forEach { map ->
+                        getListActual(map)?.let {
+                            return it
+                        }
+                    }
+                }
+                else -> {
+                    //Else block execution
                 }
             }
         }
         return ""
+    }
+
+    private fun getListActual(map: Any?): String? {
+        if (map is Map<*, *> && map.containsKey(DefinedParams.NAME)) {
+            val actual = map[DefinedParams.NAME]
+            if (actual is String)
+                return actual
+        }
+        return null
+    }
+
+    private fun getActual(value: Map<*, *>): String? {
+        if (value.containsKey(DefinedParams.NAME)) {
+            val actual = value[DefinedParams.NAME]
+            if (actual is String) {
+                return actual
+            }
+        }
+        return null
+    }
+
+    private fun getActualName(map: Map<String, Any>, value: Any?): String? {
+        if (map.containsKey(DefinedParams.id)) {
+            val id = map[DefinedParams.id]
+            id?.let {
+                if (it == value)
+                    return map[DefinedParams.NAME] as String
+            }
+        }
+        return null
     }
 
     fun getFormResultView(): String {

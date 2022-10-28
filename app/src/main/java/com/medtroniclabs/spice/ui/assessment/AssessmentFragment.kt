@@ -17,7 +17,6 @@ import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
-import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.dp
@@ -550,28 +549,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
 
         viewModel.medicationChildComplianceResponse.observe(viewLifecycleOwner) { list ->
-            if (list.isNotEmpty()) {
-                binding.symptomCard.childCompliance.clearCheck()
-                binding.symptomCard.childCompliance.visibility = View.VISIBLE
-                loadRadioButtons(list, binding.symptomCard.childCompliance, 2)
-            } else {
-                binding.symptomCard.childCompliance.clearCheck()
-                binding.symptomCard.childCompliance.visibility = View.GONE
-                binding.symptomCard.tvChildErrorMessage.visibility = View.GONE
-            }
+            loadData(list)
         }
 
         viewModel.selectedSymptoms.observe(viewLifecycleOwner) { selectedSymptoms ->
-            if (selectedSymptoms.isNullOrEmpty()) {
-                binding.symptomCard.symptomsSpinner.etUserInput.text = ""
-                binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.GONE
-                binding.symptomCard.otherHypertensionSymptom.etUserInput.setText("")
-                binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
-                binding.symptomCard.otherDiabetesSymptom.etUserInput.setText("")
-            } else {
-                binding.symptomCard.symptomsSpinner.etUserInput.text =
-                    getSelectedSymptomsText(selectedSymptoms)
-            }
+            loadSymptomsData(selectedSymptoms)
         }
         viewModel.mentalHealthQuestions.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
@@ -601,10 +583,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                             getString(R.string.retry),
                             true,
                         ) { callBack ->
-                            if (callBack)
-                                fetchPatientDetails()
-                            else
-                                activity?.finish()
+                            handleCallBack(callBack)
                         }
                     }
                 }
@@ -634,6 +613,38 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
             binding.symptomCard.otherComplianceReason.setText("")
             binding.symptomCard.otherComplianceReason.visibility = View.GONE
+        }
+    }
+
+    private fun handleCallBack(callBack: Boolean) {
+        if (callBack)
+            fetchPatientDetails()
+        else
+            activity?.finish()
+    }
+
+    private fun loadSymptomsData(selectedSymptoms: List<SymptomModel>?) {
+        if (selectedSymptoms.isNullOrEmpty()) {
+            binding.symptomCard.symptomsSpinner.etUserInput.text = ""
+            binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.otherHypertensionSymptom.etUserInput.setText("")
+            binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.otherDiabetesSymptom.etUserInput.setText("")
+        } else
+            binding.symptomCard.symptomsSpinner.etUserInput.text =
+                getSelectedSymptomsText(selectedSymptoms)
+    }
+
+    private fun loadData(medicalComplianceList: List<MedicalComplianceEntity>?) {
+        medicalComplianceList?.let { list ->
+            binding.symptomCard.childCompliance.clearCheck()
+            if (list.isNotEmpty()) {
+                binding.symptomCard.childCompliance.visibility = View.VISIBLE
+                loadRadioButtons(list, binding.symptomCard.childCompliance, 2)
+            } else {
+                binding.symptomCard.childCompliance.visibility = View.GONE
+                binding.symptomCard.tvChildErrorMessage.visibility = View.GONE
+            }
         }
     }
 
@@ -856,90 +867,131 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
         if (binding.llPatientEdit.visibility == View.VISIBLE) {
             viewModel.bioDataMap = HashMap()
-            var isValid: Boolean =
-                binding.llName.etUserInput.text?.toString()?.isNotEmpty() ?: false
-            if (isValid) {
-                viewModel.bioDataMap!![DefinedParams.First_Name] =
-                    binding.llName.etUserInput.text.toString()
-                hideErrorMessage(binding.llName.tvErrorMessage)
-            } else {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.llName.tvErrorMessage
-                )
-            }
-            isValid = binding.llLastName.etUserInput.text?.toString()?.isNotEmpty() ?: false
 
-            if (isValid) {
-                viewModel.bioDataMap!![DefinedParams.Last_Name] =
-                    binding.llLastName.etUserInput.text.toString()
-                hideErrorMessage(binding.llLastName.tvErrorMessage)
-            } else {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.llLastName.tvErrorMessage
-                )
+            checkName()?.let {
+                isValidData = it
             }
 
-            isValid = binding.llGender.rgGroup.checkedRadioButtonId > 0
-            if (isValid) {
-                viewModel.bioDataMap!![DefinedParams.Gender] =
-                    getRadioButtonText(binding.llGender.rgGroup)
-                hideErrorMessage(binding.llGender.tvErrorMessage)
-            } else {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.llGender.tvErrorMessage
-                )
-            }
-            isValid = binding.llAge.etDateOfBirth.text?.toString()?.isNotEmpty() ?: false
-            isValid = binding.llAge.etAgeInYears.text?.toString()?.isNotEmpty() ?: isValid
-            if (isValid) {
-                val ageValue = binding.llAge.etAgeInYears.text.toString().toDouble()
-                if (ageValue >= DefinedParams.MinimumAge && ageValue < DefinedParams.MaximumAge) {
-                    val ageMap = HashMap<String, Any>()
-                    ageMap[DefinedParams.DateOfBirth] = binding.llAge.etDateOfBirth.text.toString()
-                    ageMap[DefinedParams.Age] = ageValue
-                    viewModel.bioDataMap!![DefinedParams.DOB_Details] = ageMap
-                    hideErrorMessage(binding.llAge.tvErrorMessage)
-                } else {
-                    isValidData = false
-                    showErrorMessage(
-                        getString(
-                            R.string.general_min_max_validation,
-                            DefinedParams.MinimumAge.toString(),
-                            DefinedParams.MaximumAge.toString()
-                        ),
-                        binding.llAge.tvErrorMessage
-                    )
-                }
-            } else {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.llAge.tvErrorMessage
-                )
+            checkLastName()?.let {
+                isValidData = it
             }
 
-            isValid = binding.llTobacco.rgGroup.checkedRadioButtonId > 0
-            if (isValid) {
-                viewModel.bioDataMap!![DefinedParams.is_regular_smoker] =
-                    getRadioButtonText(binding.llTobacco.rgGroup)
-                hideErrorMessage(binding.llTobacco.tvErrorMessage)
-            } else {
-                isValidData = false
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.llTobacco.tvErrorMessage
-                )
+            checkGender()?.let {
+                isValidData = it
             }
 
+            checkAge()?.let {
+                isValidData = it
+            }
+
+            checkTobacco()?.let {
+                isValidData = it
+            }
         }
 
         return isValidData
+    }
+
+    private fun checkTobacco(): Boolean? {
+        var validData: Boolean? = null
+        val isValid = binding.llTobacco.rgGroup.checkedRadioButtonId > 0
+        if (isValid) {
+            viewModel.bioDataMap!![DefinedParams.is_regular_smoker] =
+                getRadioButtonText(binding.llTobacco.rgGroup)
+            hideErrorMessage(binding.llTobacco.tvErrorMessage)
+        } else {
+            validData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.llTobacco.tvErrorMessage
+            )
+        }
+        return validData
+    }
+
+    private fun checkAge(): Boolean? {
+        var validData: Boolean? = null
+        var isValid = binding.llAge.etDateOfBirth.text?.toString()?.isNotEmpty() ?: false
+        isValid = binding.llAge.etAgeInYears.text?.toString()?.isNotEmpty() ?: isValid
+        if (isValid) {
+            val ageValue = binding.llAge.etAgeInYears.text.toString().toDouble()
+            if (ageValue >= DefinedParams.MinimumAge && ageValue < DefinedParams.MaximumAge) {
+                val ageMap = HashMap<String, Any>()
+                ageMap[DefinedParams.DateOfBirth] = binding.llAge.etDateOfBirth.text.toString()
+                ageMap[DefinedParams.Age] = ageValue
+                viewModel.bioDataMap!![DefinedParams.DOB_Details] = ageMap
+                hideErrorMessage(binding.llAge.tvErrorMessage)
+            } else {
+                validData = false
+                showErrorMessage(
+                    getString(
+                        R.string.general_min_max_validation,
+                        DefinedParams.MinimumAge.toString(),
+                        DefinedParams.MaximumAge.toString()
+                    ),
+                    binding.llAge.tvErrorMessage
+                )
+            }
+        } else {
+            validData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.llAge.tvErrorMessage
+            )
+        }
+        return validData
+    }
+
+    private fun checkGender(): Boolean? {
+        var validData: Boolean? = null
+        val isValid = binding.llGender.rgGroup.checkedRadioButtonId > 0
+        if (isValid) {
+            viewModel.bioDataMap!![DefinedParams.Gender] =
+                getRadioButtonText(binding.llGender.rgGroup)
+            hideErrorMessage(binding.llGender.tvErrorMessage)
+        } else {
+            validData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.llGender.tvErrorMessage
+            )
+        }
+        return validData
+    }
+
+    private fun checkLastName(): Boolean? {
+        var validData: Boolean? = null
+        val isValid = binding.llLastName.etUserInput.text?.toString()?.isNotEmpty() ?: false
+        if (isValid) {
+            viewModel.bioDataMap!![DefinedParams.Last_Name] =
+                binding.llLastName.etUserInput.text.toString()
+            hideErrorMessage(binding.llLastName.tvErrorMessage)
+        } else {
+            validData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.llLastName.tvErrorMessage
+            )
+        }
+        return validData
+    }
+
+    private fun checkName() : Boolean? {
+        var validData: Boolean? = null
+        val isValid: Boolean =
+            binding.llName.etUserInput.text?.toString()?.isNotEmpty() ?: false
+        if (isValid) {
+            viewModel.bioDataMap!![DefinedParams.First_Name] =
+                binding.llName.etUserInput.text.toString()
+            hideErrorMessage(binding.llName.tvErrorMessage)
+        } else {
+            validData = false
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.llName.tvErrorMessage
+            )
+        }
+        return validData
     }
 
     private fun showErrorMessage(message: String, view: TextView, titleView: TextView? = null) {
@@ -954,44 +1006,49 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         var isValidData = true
 
         if (viewModel.complianceMap != null) {
-            if (viewModel.complianceMap!!.size > 0) {
-                val selectedModel = viewModel.complianceMap!![0]
-                if (selectedModel.containsKey(DefinedParams.is_child_exists) && selectedModel[DefinedParams.is_child_exists] as Boolean) {
-                    if (viewModel.complianceMap!!.size < 2) {
-                        isValidData = false
-                        showErrorMessage(
-                            getString(R.string.default_user_input_error),
-                            binding.symptomCard.tvChildErrorMessage
-                        )
-                    } else {
-                        if (binding.symptomCard.otherComplianceReason.visibility == View.VISIBLE) {
-                            val reason = binding.symptomCard.otherComplianceReason.text
-                            if (reason.isNullOrBlank()) {
-                                isValidData = false
-                                showErrorMessage(
-                                    getString(R.string.default_user_input_error),
-                                    binding.symptomCard.tvChildErrorMessage
-                                )
-                            } else {
-                                viewModel.complianceMap!![1][DefinedParams.other_compliance] =
-                                    reason.toString()
-                                hideErrorMessage(binding.symptomCard.tvChildErrorMessage)
+            viewModel.complianceMap?.let { complianceMap ->
+                if (complianceMap.isNotEmpty()) {
+                    val selectedModel = complianceMap[0]
+                    if (selectedModel.containsKey(DefinedParams.is_child_exists) && selectedModel[DefinedParams.is_child_exists] as Boolean) {
+                        if (complianceMap.size < 2) {
+                            isValidData = false
+                            showErrorMessage(
+                                getString(R.string.default_user_input_error),
+                                binding.symptomCard.tvChildErrorMessage
+                            )
+                        } else
+                            otherComplianceCheck(complianceMap)?.let {
+                                isValidData = it
                             }
-                        } else {
-                            hideErrorMessage(binding.symptomCard.tvChildErrorMessage)
-                        }
-                    }
-                } else {
+                    } else
+                        hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
+                } else
                     hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
-                }
-            } else {
-                hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
             }
-        } else {
+        } else
             hideErrorMessage(binding.symptomCard.complianceSpinner.tvErrorMessage)
-        }
 
         return isValidData
+    }
+
+    private fun otherComplianceCheck(complianceMap: ArrayList<HashMap<String, Any>>): Boolean? {
+        var isValid: Boolean? = null
+        if (binding.symptomCard.otherComplianceReason.visibility == View.VISIBLE) {
+            val reason = binding.symptomCard.otherComplianceReason.text
+            if (reason.isNullOrBlank()) {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.tvChildErrorMessage
+                )
+            } else {
+                complianceMap[1][DefinedParams.other_compliance] =
+                    reason.toString()
+                hideErrorMessage(binding.symptomCard.tvChildErrorMessage)
+            }
+        } else
+            hideErrorMessage(binding.symptomCard.tvChildErrorMessage)
+        return isValid
     }
 
 
@@ -1103,66 +1160,80 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun validateSymptom(): Boolean {
         var isValidData = true
         if (viewModel.selectedSymptoms.value != null) {
-            val selectedSymptom = viewModel.selectedSymptoms.value!!
-            if (!selectedSymptom.isNullOrEmpty()) {
-                val other = selectedSymptom.filter {
-                    it.symptom.startsWith(
-                        getString(R.string.Other),
-                        true
-                    )
-                }
-                if (other.isNotEmpty()) {
-                    if (other.any { it.type == DefinedParams.Compliance_Type_Diabetes }) {
-                        hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
-                        val otherDiabetesText =
-                            binding.symptomCard.otherDiabetesSymptom.etUserInput.text
-                        if (otherDiabetesText.isNullOrBlank()) {
-                            isValidData = false
-                            showErrorMessage(
-                                getString(R.string.default_user_input_error),
-                                binding.symptomCard.otherDiabetesSymptom.tvErrorMessage
-                            )
-                        } else {
-                            val filteredOther = other.first { symptomOther ->
-                                symptomOther.type == DefinedParams.Compliance_Type_Diabetes
-                            }
-                            filteredOther.otherSymptom = otherDiabetesText.toString()
-                            hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
-                        }
-                    } else {
-                        hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
+            viewModel.selectedSymptoms.value?.let {
+                val selectedSymptom = viewModel.selectedSymptoms.value
+                if (!selectedSymptom.isNullOrEmpty()) {
+                    val other = selectedSymptom.filter {
+                        it.symptom.startsWith(
+                            getString(R.string.Other),
+                            true
+                        )
                     }
-                    if (other.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
-                        hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
-                        val otherHyperTensionText =
-                            binding.symptomCard.otherHypertensionSymptom.etUserInput.text
-                        if (otherHyperTensionText.isNullOrBlank()) {
-                            isValidData = false
-                            showErrorMessage(
-                                getString(R.string.default_user_input_error),
-                                binding.symptomCard.otherHypertensionSymptom.tvErrorMessage
-                            )
-                        } else {
-                            val filteredOther = other.first { symptomOther ->
-                                symptomOther.type == DefinedParams.Compliance_Type_Hypertension
-                            }
-                            filteredOther.otherSymptom = otherHyperTensionText.toString()
-                            hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
+                    if (other.isNotEmpty()) {
+                        checkComplianceDiabetes(other)?.let {
+                            isValidData = it
                         }
-                    } else {
-                        hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
-                    }
-                } else {
+                        checkComplianceHypertension(other)?.let {
+                            isValidData = it
+                        }
+                    } else
+                        hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                } else
                     hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
-                }
+            }
+        } else
+            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+        return isValidData
+    }
+
+    private fun checkComplianceDiabetes(other: List<SymptomModel>): Boolean? {
+        var isValid: Boolean? = null
+        if (other.any { it.type == DefinedParams.Compliance_Type_Diabetes }) {
+            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+            val otherDiabetesText =
+                binding.symptomCard.otherDiabetesSymptom.etUserInput.text
+            if (otherDiabetesText.isNullOrBlank()) {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.otherDiabetesSymptom.tvErrorMessage
+                )
             } else {
-                hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                val filteredOther = other.first { symptomOther ->
+                    symptomOther.type == DefinedParams.Compliance_Type_Diabetes
+                }
+                filteredOther.otherSymptom = otherDiabetesText.toString()
+                hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
             }
         } else {
-            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+            hideErrorMessage(binding.symptomCard.otherDiabetesSymptom.tvErrorMessage)
         }
+        return isValid
+    }
 
-        return isValidData
+    private fun checkComplianceHypertension(other: List<SymptomModel>): Boolean? {
+        var isValid: Boolean? = null
+        if (other.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
+            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+            val otherHyperTensionText =
+                binding.symptomCard.otherHypertensionSymptom.etUserInput.text
+            if (otherHyperTensionText.isNullOrBlank()) {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.otherHypertensionSymptom.tvErrorMessage
+                )
+            } else {
+                val filteredOther = other.first { symptomOther ->
+                    symptomOther.type == DefinedParams.Compliance_Type_Hypertension
+                }
+                filteredOther.otherSymptom = otherHyperTensionText.toString()
+                hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
+            }
+        } else {
+            hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
+        }
+        return isValid
     }
 
     private fun calculateCVDRiskFactor(map: HashMap<String, Any>) {

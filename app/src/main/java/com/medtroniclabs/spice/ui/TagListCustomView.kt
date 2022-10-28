@@ -36,115 +36,131 @@ class TagListCustomView(
         chipGroup.removeAllViews()
         chipItemList.forEach { data ->
             getChipText(data)?.let { chipText ->
-                val chip: Chip
-                if (!chipText.startsWith(otherTypeText, ignoreCase = true)) {
-                    val binding =
-                        CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
-                    chip = binding.root
-                    chip.chipBackgroundColor =
-                        getColorStateList(
-                            context.getColor(R.color.medium_blue),
-                            context.getColor(R.color.white)
-                        )
-                    chip.tag = data
-                    chip.text = chipText
-                    chip.setChipBackgroundColorResource(R.color.diagnosis_confirmation_selector)
-                    chip.chipStrokeWidth = 3f
-                    chip.setTextColor(
-                        getColorStateList(
-                            context.getColor(R.color.white),
-                            context.getColor(R.color.navy_blue)
-                        )
+                if (!chipText.startsWith(otherTypeText, ignoreCase = true))
+                    chipBinding(data, chipText, selectedChipItemList, diagnosisMap)
+                else
+                    otherChipBinding(data, chipText, selectedChipItemList)
+            }
+        }
+    }
+
+    private fun otherChipBinding(
+        data: Any,
+        chipText: String,
+        selectedChipItemList: List<Any>?
+    ) {
+        val binding = OtherChipLayoutBinding.inflate(LayoutInflater.from(context))
+        binding.root.tag = otherTypeText
+        binding.tvOther.text = chipText
+        binding.tvOther.tag = data
+        binding.tvOther.safeClickListener {
+            if (binding.tagView.tag == null) {
+                binding.tagView.tag = enabled
+                binding.tvOther.typeface =
+                    ResourcesCompat.getFont(context, R.font.inter_bold)
+                binding.tvOther.background =
+                    ContextCompat.getDrawable(context, R.drawable.other_button_enabled)
+                binding.tvOther.setTextColor(
+                    ContextCompat.getColor(
+                        context,
+                        R.color.white
                     )
-                    chip.chipStrokeColor = getColorStateList(
-                        context.getColor(R.color.medium_blue),
-                        context.getColor(R.color.mild_gray)
+                )
+                resetNone()
+            } else {
+                binding.tagView.tag = null
+                binding.tvOther.typeface =
+                    ResourcesCompat.getFont(context, R.font.inter_regular)
+                binding.tvOther.background =
+                    ContextCompat.getDrawable(context, R.drawable.other_view_background)
+                binding.tvOther.setTextColor(
+                    ContextCompat.getColor(
+                        context,
+                        R.color.primary_medium_blue
                     )
+                )
+            }
+            if (otherCallBack != null)
+                otherCallBack.invoke(chipText, binding.tagView.tag != null)
+            else
+                callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
+        }
 
-                    chip.setOnCheckedChangeListener { _, isChecked ->
-                        if (otherCallBack != null)
-                            otherCallBack.invoke(chipText, isChecked)
-                        else
-                            callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
-                        if (isChecked) {
-                            diagnosisMap?.let {
-                                diagnosisEnableDisable(
-                                    diagnosisMap,
-                                    chipGroup,
-                                    chip.text.toString(),
-                                    arrayListOf(Diabetes, Hypertension)
-                                )
-                            }
-                            chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
-                            chip.chipStrokeWidth = 0f
-                        } else {
-                            chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
-                            chip.chipStrokeWidth = 3f
-                        }
-                        if(chip.text.toString().equals(context.getString(R.string.none), ignoreCase = true)) {
-                            if(isChecked)
-                                onNoneSelected()
-                        }
-                        else if(isChecked)
-                            resetNone()
-                    }
+        chipGroup.addView(binding.root)
+        selectedChipItemList?.let { selectedChipItemList ->
+            val isAlreadySelected =
+                selectedChipItemList.contains(context.getString(R.string.others))
+            if (isAlreadySelected) {
+                binding.tvOther.performClick()
+            }
+        }
+    }
 
-                    chipGroup.addView(binding.root)
+    private fun chipBinding(
+        data: Any,
+        chipText: String,
+        selectedChipItemList: List<Any>?,
+        diagnosisMap: HashMap<String, MutableList<String>>?
+    ) {
+        val binding =
+            CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
+        val chip = binding.root
+        chip.chipBackgroundColor =
+            getColorStateList(
+                context.getColor(R.color.medium_blue),
+                context.getColor(R.color.white)
+            )
+        chip.tag = data
+        chip.text = chipText
+        chip.setChipBackgroundColorResource(R.color.diagnosis_confirmation_selector)
+        chip.chipStrokeWidth = 3f
+        chip.setTextColor(
+            getColorStateList(
+                context.getColor(R.color.white),
+                context.getColor(R.color.navy_blue)
+            )
+        )
+        chip.chipStrokeColor = getColorStateList(
+            context.getColor(R.color.medium_blue),
+            context.getColor(R.color.mild_gray)
+        )
 
-                    selectedChipItemList?.let { selectedChipItemList ->
-                        val dataValue = getChipText(data)
-                        dataValue?.let { chipItem ->
-                            val isAlreadySelected = selectedChipItemList.contains(chipItem)
-                            if (isAlreadySelected) {
-                                chip.isChecked = true
-                            }
-                        }
-                    }
-                } else {
-                    val binding = OtherChipLayoutBinding.inflate(LayoutInflater.from(context))
-                    binding.root.tag = otherTypeText
-                    binding.tvOther.text = chipText
-                    binding.tvOther.tag = data
-                    binding.tvOther.safeClickListener {
-                        if (binding.tagView.tag == null) {
-                            binding.tagView.tag = enabled
-                            binding.tvOther.typeface =
-                                ResourcesCompat.getFont(context, R.font.inter_bold)
-                            binding.tvOther.background =
-                                ContextCompat.getDrawable(context, R.drawable.other_button_enabled)
-                            binding.tvOther.setTextColor(
-                                ContextCompat.getColor(
-                                    context,
-                                    R.color.white
-                                )
-                            )
-                            resetNone()
-                        } else {
-                            binding.tagView.tag = null
-                            binding.tvOther.typeface =
-                                ResourcesCompat.getFont(context, R.font.inter_regular)
-                            binding.tvOther.background =
-                                ContextCompat.getDrawable(context, R.drawable.other_view_background)
-                            binding.tvOther.setTextColor(
-                                ContextCompat.getColor(
-                                    context,
-                                    R.color.primary_medium_blue
-                                )
-                            )
-                        }
-                        if (otherCallBack != null)
-                            otherCallBack.invoke(chipText, binding.tagView.tag != null)
-                        else
-                            callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
-                    }
+        chip.setOnCheckedChangeListener { _, isChecked ->
+            if (otherCallBack != null)
+                otherCallBack.invoke(chipText, isChecked)
+            else
+                callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
 
-                    chipGroup.addView(binding.root)
-                    selectedChipItemList?.let { selectedChipItemList ->
-                            val isAlreadySelected = selectedChipItemList.contains(context.getString(R.string.others))
-                            if (isAlreadySelected) {
-                                binding.tvOther.performClick()
-                            }
-                    }
+            if (isChecked) {
+                diagnosisMap?.let {
+                    diagnosisEnableDisable(
+                        diagnosisMap,
+                        chipGroup,
+                        chip.text.toString(),
+                        arrayListOf(Diabetes, Hypertension)
+                    )
+                }
+                chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
+                chip.chipStrokeWidth = 0f
+            } else {
+                chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
+                chip.chipStrokeWidth = 3f
+            }
+            if (chip.text.toString().equals(context.getString(R.string.none), ignoreCase = true)) {
+                if (isChecked)
+                    onNoneSelected()
+            } else if (isChecked)
+                resetNone()
+        }
+
+        chipGroup.addView(binding.root)
+
+        selectedChipItemList?.let { chipItemList ->
+            val dataValue = getChipText(data)
+            dataValue?.let { chipItem ->
+                val isAlreadySelected = chipItemList.contains(chipItem)
+                if (isAlreadySelected) {
+                    chip.isChecked = true
                 }
             }
         }

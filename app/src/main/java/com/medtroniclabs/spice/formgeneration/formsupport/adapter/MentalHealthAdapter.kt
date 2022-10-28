@@ -112,36 +112,24 @@ class MentalHealthAdapter(
                 model.map[UIConstants.OptionsList] as List<*>//as List<Map<String,Any>>
 
             optionsList.forEach { element ->
-                if (element is Map<*, *>&& element.containsKey(DefinedParams.NAME) && element.containsKey(DefinedParams.Primary_Id)) {
+                if (element is Map<*, *> && element.containsKey(DefinedParams.NAME) && element.containsKey(
+                        DefinedParams.Primary_Id
+                    )
+                ) {
                     (element[DefinedParams.NAME] as String).let { name ->
                         (element[DefinedParams.Primary_Id] as String).let { id ->
-                            when (name.lowercase()) {
-                                DefinedParams.NotAtAll.lowercase() -> {
-                                    holder.binding.btnNotAtAll.tag = id
-                                }
-                                DefinedParams.SeveralDays.lowercase() -> {
-                                    holder.binding.btnSeveralDays.tag = id
-                                }
-                                DefinedParams.MoreThanHalfADay.lowercase() -> {
-                                    holder.binding.btnMoreThanHalfDay.tag = id
-                                }
-                                DefinedParams.NearlyEveryDay.lowercase() -> {
-                                    holder.binding.btnNearlyEveryDay.tag = id
-                                }
-                            }
+                            setName(holder, name.lowercase(), id)
                             if (answerMap == null && (editList?.size ?: 0) > 0) {
-                                editList?.forEach edit@{ editMap ->
-                                    if (editMap.containsKey(DefinedParams.Question_Id)
-                                        && editMap.containsKey(DefinedParams.Answer_Id)
-                                        && (editMap[DefinedParams.Question_Id] as String?) == questionId
-                                        && (editMap[DefinedParams.Answer_Id] as String?) == id
-                                    ) {
-                                        answerMap = editMap
-                                        model.selectedOption = getAnswerName(name)
-                                        markSelection(holder, name)
-                                        callback?.invoke(question, questionId ?: "", model.selectedOption!!, baseId, id, displayOrder)
-                                        return@edit
-                                    }
+                                editLists(
+                                    model,
+                                    holder,
+                                    name,
+                                    displayOrder,
+                                    id,
+                                    questionId,
+                                    question
+                                )?.let { ansMap ->
+                                    answerMap = ansMap
                                 }
                             }
 
@@ -151,6 +139,56 @@ class MentalHealthAdapter(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private fun editLists(
+        model: MentalHealthOption,
+        holder: MentalHealthViewHolder,
+        name: String,
+        displayOrder: String,
+        id: String,
+        questionId: String?,
+        question: String
+    ): Map<*, *>? {
+        var answerMap: Map<*, *>? = null
+        editList?.forEach edit@{ editMap ->
+            if (editMap.containsKey(DefinedParams.Question_Id)
+                && editMap.containsKey(DefinedParams.Answer_Id)
+                && (editMap[DefinedParams.Question_Id] as String?) == questionId
+                && (editMap[DefinedParams.Answer_Id] as String?) == id
+            ) {
+                answerMap = editMap
+                model.selectedOption = getAnswerName(name)
+                markSelection(holder, name)
+                callback?.invoke(
+                    question,
+                    questionId ?: "",
+                    model.selectedOption!!,
+                    baseId,
+                    id,
+                    displayOrder
+                )
+                return@edit
+            }
+        }
+        return answerMap
+    }
+
+    private fun setName(holder: MentalHealthViewHolder, name: String, id: String) {
+        when (name) {
+            DefinedParams.NotAtAll.lowercase() -> {
+                holder.binding.btnNotAtAll.tag = id
+            }
+            DefinedParams.SeveralDays.lowercase() -> {
+                holder.binding.btnSeveralDays.tag = id
+            }
+            DefinedParams.MoreThanHalfADay.lowercase() -> {
+                holder.binding.btnMoreThanHalfDay.tag = id
+            }
+            DefinedParams.NearlyEveryDay.lowercase() -> {
+                holder.binding.btnNearlyEveryDay.tag = id
             }
         }
     }

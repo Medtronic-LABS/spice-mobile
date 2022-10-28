@@ -86,33 +86,10 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 2) {
-                if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
-                    binding.tvClinicalNoteErrorMessage.visibility = View.GONE
-                    if(viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
-                        (context as BaseActivity).showAlertWith(getString(R.string.pull_down_refresh_message),  getString(R.string.refresh),false) {
-                            if (activity is MedicalReviewBaseActivity) {
-                                (activity as MedicalReviewBaseActivity).swipeRefresh(true)
-                            }
-                        }
-                    } else {
-                        viewModel.validateFlg.value = 0
-                        viewModel.medicalReviewEditModel?.continuousMedicalReview =
-                            viewModel.continuousMedicalRequest
-                        (activity as MedicalReviewBaseActivity).showHideContainer()
-                    }
-                } else {
-                    viewModel.validateFlg.value = 1
-                    binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
-                    binding.tvClinicalNoteErrorMessage.text =
-                        getString(R.string.please_check_your_inputs)
-                    if (activity is MedicalReviewBaseActivity) {
-                        val baseActivity =  (activity as MedicalReviewBaseActivity)
-                        val scrollView = baseActivity.getScrollview()
-                        scrollToView(scrollView, binding.cardClinicalNote)
-                    }
-                }
+                statusCodeValidation()
             }
          }
+
         patientViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
@@ -122,6 +99,46 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                     //Invoked if response state is not success
                 }
             }
+        }
+    }
+
+    private fun statusCodeValidation() {
+        if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
+            binding.tvClinicalNoteErrorMessage.visibility = View.GONE
+            if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
+                (context as BaseActivity).showAlertWith(
+                    getString(R.string.pull_down_refresh_message),
+                    getString(R.string.refresh),
+                    false
+                ) {
+                    doRefresh()
+                }
+            } else {
+                viewModel.validateFlg.value = 0
+                viewModel.medicalReviewEditModel?.continuousMedicalReview =
+                    viewModel.continuousMedicalRequest
+                (activity as MedicalReviewBaseActivity).showHideContainer()
+            }
+        } else {
+            viewModel.validateFlg.value = 1
+            binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
+            binding.tvClinicalNoteErrorMessage.text =
+                getString(R.string.please_check_your_inputs)
+            scrollToView()
+        }
+    }
+
+    private fun doRefresh() {
+        if (activity is MedicalReviewBaseActivity) {
+            (activity as MedicalReviewBaseActivity).swipeRefresh(true)
+        }
+    }
+
+    private fun scrollToView() {
+        if (activity is MedicalReviewBaseActivity) {
+            val baseActivity = (activity as MedicalReviewBaseActivity)
+            val scrollView = baseActivity.getScrollview()
+            scrollToView(scrollView, binding.cardClinicalNote)
         }
     }
 
@@ -227,39 +244,19 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         prefillComments()
 
         binding.etChiefComplaintsComments.addTextChangedListener { chiefComplaints ->
-            if (chiefComplaints.isNullOrBlank()) {
-                viewModel.continuousMedicalRequest.complaintComments = null
-            } else {
-                if (chiefComplaints.isBlank()){
-                    viewModel.continuousMedicalRequest.complaintComments = null
-                }else{
-                    viewModel.continuousMedicalRequest.complaintComments = chiefComplaints.trim().toString()
-                }
-            }
+            viewModel.continuousMedicalRequest.complaintComments =
+                if (chiefComplaints.isNullOrBlank()) null else chiefComplaints.trim().toString()
         }
 
         binding.etClinicalNotes.addTextChangedListener { clinicalNotes ->
-            if (clinicalNotes.isNullOrBlank()) {
-                viewModel.continuousMedicalRequest.clinicalNote = null
-            } else {
-                if (clinicalNotes.isBlank()){
-                    viewModel.continuousMedicalRequest.clinicalNote = null
-                }else{
-                    viewModel.continuousMedicalRequest.clinicalNote = clinicalNotes.trim().toString()
-                }
-            }
+            viewModel.continuousMedicalRequest.clinicalNote =
+                if (clinicalNotes.isNullOrBlank()) null else clinicalNotes.trim().toString()
         }
 
         binding.etPhysicalExaminationComments.addTextChangedListener { physicalExamination ->
-            if (physicalExamination.isNullOrBlank()) {
-                viewModel.continuousMedicalRequest.physicalExamComments = null
-            } else {
-                if (physicalExamination.isBlank()){
-                    viewModel.continuousMedicalRequest.physicalExamComments = null
-                }else {
-                    viewModel.continuousMedicalRequest.physicalExamComments = physicalExamination.trim().toString()
-                }
-            }
+            viewModel.continuousMedicalRequest.physicalExamComments =
+                if (physicalExamination.isNullOrBlank()) null else physicalExamination.trim()
+                    .toString()
         }
     }
 

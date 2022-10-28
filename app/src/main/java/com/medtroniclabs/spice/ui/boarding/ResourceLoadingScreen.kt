@@ -78,18 +78,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                     //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
-                    resourceState.data?.let { siteList ->
-                        when {
-                            siteList.isNotEmpty() -> {
-                                handleSiteList(siteList)
-                            }
-                            else -> {
-                                showSiteError()
-                            }
-                        }
-                    } ?: kotlin.run {
-                        showSiteError()
-                    }
+                    loadSites(resourceState.data)
                 }
                 ResourceState.ERROR -> {
                     binding.actionButton.visibility = View.VISIBLE
@@ -98,16 +87,34 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
         }
 
         viewModel.siteStoredLiveData.observe(this) { status ->
-            if (status) {
-                chooseSiteDialogueFragment?.dismiss()
-                if (hasProviderRole()) {
-                    viewModel.getMedicalReviewStaticData()
-                } else {
-                    showDashBoard()
-                }
-            } else {
+            if (status)
+                checkNavigation()
+            else
                 showSiteError()
+        }
+    }
+
+    private fun loadSites(data: List<SiteEntity>?) {
+        data?.let { siteList ->
+            when {
+                siteList.isNotEmpty() -> {
+                    handleSiteList(siteList)
+                }
+                else -> {
+                    showSiteError()
+                }
             }
+        } ?: kotlin.run {
+            showSiteError()
+        }
+    }
+
+    private fun checkNavigation() {
+        chooseSiteDialogueFragment?.dismiss()
+        if (hasProviderRole()) {
+            viewModel.getMedicalReviewStaticData()
+        } else {
+            showDashBoard()
         }
     }
 

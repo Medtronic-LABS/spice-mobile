@@ -64,31 +64,15 @@ class LabTestCreateAdapter(
             }
             binding.tvRefBy.text = "-"
 
-            var text = ""
-            if(item.referredBy != null && item.referredBy is Map<*, *>) {
-                (item.referredBy as Map<*, *>).let { map ->
-                    if (map.containsKey(DefinedParams.First_Name))
-                        text = map[DefinedParams.First_Name] as String
-                    if (map.containsKey(DefinedParams.Last_Name))
-                        text = "$text ${map[DefinedParams.Last_Name] as String}"
-                }
-            } else {
-                text = item.referredByDisplay ?: ""
-            }
-            binding.tvRefBy.text = text
+            binding.tvRefBy.text = getReferredBy(item)
 
             binding.tvRefBy.setTextColor(getTextColor(context, item.referredBy))
 
             binding.tvValue.text = context.getString(R.string.not_available)
-            item.resultUpdateBy?.let { map ->
-                var text = ""
-                if (map.containsKey(DefinedParams.First_Name))
-                    text = map[DefinedParams.First_Name] as String
-                if (map.containsKey(DefinedParams.Last_Name))
-                    text = "$text ${map[DefinedParams.Last_Name] as String}"
-
-                binding.tvValue.text = text
+            getResultUpdatedBy(item)?.let {
+                binding.tvValue.text = it
             }
+
             binding.tvValue.setTextColor(getTextColor(context, item.resultUpdateBy))
 
             binding.ivDelete.visibility = View.GONE
@@ -123,69 +107,13 @@ class LabTestCreateAdapter(
 
             binding.ivDropDown.rotation = 0f
 
-            if (item._id == selectedItem) {
-                binding.resultsLayout.visibility = View.VISIBLE
-                rotateArrow180f(binding.ivDropDown)
-                if ((item.resultDetails?.size ?: 0) > 0) {
-                    binding.resultsGrid.visibility = View.VISIBLE
-                    val resultAdapter = ResultsAdapter(item.resultDetails!!)
-                    binding.resultsGrid.layoutManager =
-                        GridLayoutManager(context, 1, RecyclerView.VERTICAL, false)
-                    binding.resultsGrid.adapter = resultAdapter
-
-                    if (item.isReviewed == true) {
-                        binding.reviewGrp.visibility = View.GONE
-                        binding.commentLayout.root.visibility = View.VISIBLE
-                        binding.commentLayout.tvKey.text = context.getString(R.string.test_comments)
-                        binding.commentLayout.tvValue.text =
-                            if (item.resultComments.isNullOrBlank()) "-" else item.resultComments
-                    } else {
-                        binding.reviewGrp.visibility = View.VISIBLE
-                        binding.commentLayout.root.visibility = View.GONE
-                        binding.etComment.setText("")
-                    }
-                } else {
-                    binding.resultsLayout.visibility = View.GONE
-                }
-
-                selectedItem = ""
-            } else {
-                binding.resultsLayout.visibility = View.GONE
-                item.resultDetails = null
-            }
+            setResultAdapter(context, item, binding)
         }
 
         override fun onClick(mView: View?) {
             when (mView?.id) {
                 binding.ivRemove.id -> {
-                    if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
-                        context.showAlertDialogWithComments(
-                            title = context.getString(R.string.confirmation),
-                            message = context.getString(R.string.delete_confirmation),
-                            positiveButtonName = context.getString(R.string.ok),
-                            isNegativeButtonNeed = true,
-                            negativeButtonName = context.getString(R.string.cancel),
-                            showComment = false
-                        ){ isPositiveResult, _ ->
-                            if (isPositiveResult && layoutPosition < adapterList.size) {
-                                adapterList[layoutPosition].let {
-                                    adapterList.removeAt(layoutPosition)
-                                    notifyItemRemoved(layoutPosition)
-                                    anInterface.onItemSelected(
-                                        it,
-                                        isRemove = true,
-                                        loadResult = false
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        context.showErrorDialogue(
-                            context.getString(R.string.error),
-                            UIConstants.noInternetMessage,
-                            false
-                        ) {}
-                    }
+                   handleRemove(context, layoutPosition)
                 }
 
                 binding.ivEdit.id -> {
@@ -233,6 +161,99 @@ class LabTestCreateAdapter(
                 }
             }
         }
+    }
+
+    private fun handleRemove(context: Context, layoutPosition: Int) {
+        if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
+            context.showAlertDialogWithComments(
+                title = context.getString(R.string.confirmation),
+                message = context.getString(R.string.delete_confirmation),
+                positiveButtonName = context.getString(R.string.ok),
+                isNegativeButtonNeed = true,
+                negativeButtonName = context.getString(R.string.cancel),
+                showComment = false
+            ){ isPositiveResult, _ ->
+                if (isPositiveResult && layoutPosition < adapterList.size) {
+                    adapterList[layoutPosition].let {
+                        adapterList.removeAt(layoutPosition)
+                        notifyItemRemoved(layoutPosition)
+                        anInterface.onItemSelected(
+                            it,
+                            isRemove = true,
+                            loadResult = false
+                        )
+                    }
+                }
+            }
+        } else {
+            context.showErrorDialogue(
+                context.getString(R.string.error),
+                UIConstants.noInternetMessage,
+                false
+            ) {}
+        }
+    }
+
+    private fun setResultAdapter(
+        context: Context,
+        item: LabTestModel,
+        binding: InvestigationAdapterBinding
+    ) {
+        if (item._id == selectedItem) {
+            binding.resultsLayout.visibility = View.VISIBLE
+            rotateArrow180f(binding.ivDropDown)
+            if ((item.resultDetails?.size ?: 0) > 0) {
+                binding.resultsGrid.visibility = View.VISIBLE
+                val resultAdapter = ResultsAdapter(item.resultDetails!!)
+                binding.resultsGrid.layoutManager =
+                    GridLayoutManager(context, 1, RecyclerView.VERTICAL, false)
+                binding.resultsGrid.adapter = resultAdapter
+
+                if (item.isReviewed == true) {
+                    binding.reviewGrp.visibility = View.GONE
+                    binding.commentLayout.root.visibility = View.VISIBLE
+                    binding.commentLayout.tvKey.text = context.getString(R.string.test_comments)
+                    binding.commentLayout.tvValue.text =
+                        if (item.resultComments.isNullOrBlank()) "-" else item.resultComments
+                } else {
+                    binding.reviewGrp.visibility = View.VISIBLE
+                    binding.commentLayout.root.visibility = View.GONE
+                    binding.etComment.setText("")
+                }
+            } else
+                binding.resultsLayout.visibility = View.GONE
+            selectedItem = ""
+        } else {
+            binding.resultsLayout.visibility = View.GONE
+            item.resultDetails = null
+        }
+    }
+
+    private fun getResultUpdatedBy(item: LabTestModel): String? {
+        item.resultUpdateBy?.let { map ->
+            var text = ""
+            if (map.containsKey(DefinedParams.First_Name))
+                text = map[DefinedParams.First_Name] as String
+            if (map.containsKey(DefinedParams.Last_Name))
+                text = "$text ${map[DefinedParams.Last_Name] as String}"
+            return text
+        }
+        return null
+    }
+
+    private fun getReferredBy(item: LabTestModel): String {
+        var referredBy = ""
+        if(item.referredBy != null && item.referredBy is Map<*, *>) {
+            (item.referredBy as Map<*, *>).let { map ->
+                if (map.containsKey(DefinedParams.First_Name))
+                    referredBy = map[DefinedParams.First_Name] as String
+                if (map.containsKey(DefinedParams.Last_Name))
+                    referredBy = "$referredBy ${map[DefinedParams.Last_Name] as String}"
+            }
+        } else {
+            referredBy = item.referredByDisplay ?: ""
+        }
+        return referredBy
     }
 
     private fun rotateArrow180f(view: View) {

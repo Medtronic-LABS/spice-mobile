@@ -87,28 +87,31 @@ class PatientDetailViewModel @Inject constructor(
                     isPrescriberRequired = isPrescriberRequired,
                     isLifestyleRequired = isLifestyleRequired
                 )
-            if (connectivityManager.isNetworkAvailable()) {
-                viewModelScope.launch(dispatcherIO) {
-                    if (showLoader)
-                        patientDetailsResponse.postLoading()
-                    try {
-                        val response = medicalReviewRepo.getPatientDetails(request)
-                        if (response.isSuccessful) {
-                            response.body().let {
-                                screening_id = it?.screeningId
-                                patientDetailsResponse.postSuccess(data = it)
-                            }
-                        } else if (showLoader)
-                            patientDetailsResponse.postError()
-                    } catch (e: Exception) {
-                        if (showLoader)
-                            patientDetailsResponse.postError()
-                    }
-                }
-            } else if (showLoader) {
+            if (connectivityManager.isNetworkAvailable())
+                fetchPatientDetails(request, showLoader)
+            else if (showLoader)
                 patientDetailsResponse.setError(UIConstants.noInternetMessage)
-            }
             ""
+        }
+    }
+
+    private fun fetchPatientDetails(request: PatientDetailsModel, showLoader: Boolean) {
+        viewModelScope.launch(dispatcherIO) {
+            if (showLoader)
+                patientDetailsResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.getPatientDetails(request)
+                if (response.isSuccessful) {
+                    response.body().let {
+                        screening_id = it?.screeningId
+                        patientDetailsResponse.postSuccess(data = it)
+                    }
+                } else if (showLoader)
+                    patientDetailsResponse.postError()
+            } catch (e: Exception) {
+                if (showLoader)
+                    patientDetailsResponse.postError()
+            }
         }
     }
 
@@ -272,26 +275,32 @@ class PatientDetailViewModel @Inject constructor(
                     val json = gson.toJson(request)
                     val type: Type = object : TypeToken<PregnancyCreateRequest>() {}.type
                     val pregnancyCreateRequest = gson.fromJson<PregnancyCreateRequest>(json, type)
-                    if (!isFromUpdate) {
-                        val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
-                        if (response.isSuccessful)
-                            pregnancyCreateResponse.postSuccess(response.body())
-                        else
-                            pregnancyCreateResponse.postError()
-                    } else {
-                        val response = medicalReviewRepo.updatePregnancy(pregnancyCreateRequest)
-                        if (response.isSuccessful)
-                            pregnancyCreateResponse.postSuccess(response.body())
-                        else
-                            pregnancyCreateResponse.postError()
-                    }
+                    if (!isFromUpdate)
+                        pregnancyCreate(pregnancyCreateRequest)
+                    else
+                        pregnancyUpdate(pregnancyCreateRequest)
                 } catch (e: Exception) {
                     pregnancyCreateResponse.postError()
                 }
             }
-        } else {
+        } else
             pregnancyCreateResponse.setError(UIConstants.noInternetMessage)
-        }
+    }
+
+    private suspend fun pregnancyUpdate(pregnancyCreateRequest: PregnancyCreateRequest) {
+        val response = medicalReviewRepo.updatePregnancy(pregnancyCreateRequest)
+        if (response.isSuccessful)
+            pregnancyCreateResponse.postSuccess(response.body())
+        else
+            pregnancyCreateResponse.postError()
+    }
+
+    private suspend fun pregnancyCreate(pregnancyCreateRequest: PregnancyCreateRequest) {
+        val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
+        if (response.isSuccessful)
+            pregnancyCreateResponse.postSuccess(response.body())
+        else
+            pregnancyCreateResponse.postError()
     }
 
     fun getPatientPregnancyDetails(request: PatientPregnancyModel) {

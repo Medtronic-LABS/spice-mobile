@@ -45,6 +45,7 @@ import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFrag
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
+import kotlin.collections.ArrayList
 
 class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubmitListener {
 
@@ -128,28 +129,31 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
             if (statusCode == 1) {
                 if (validateValues()) {
-                    if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
-                        (context as BaseActivity).showAlertWith(
-                            getString(R.string.pull_down_refresh_message),
-                            getString(R.string.refresh),
-                            false
-                        ) {
-                            if (activity is MedicalReviewBaseActivity) {
-                                (activity as MedicalReviewBaseActivity).swipeRefresh(true)
-                            }
-                        }
-                    } else {
-                        updateCommorbiditiesList()
-                        updateCurrentMedicationsList()
-                        updateComplications()
-                        viewModel.medicalReviewEditModel.initialMedicalReview =
-                            viewModel.initialEncounterRequest
-                        (activity as MedicalReviewBaseActivity).showHideContainer()
-                    }
-                } else {
+                    apiCalls()
+                } else
                     viewModel.validateValues.value = 0
+            }
+        }
+    }
+
+    private fun apiCalls() {
+        if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
+            (context as BaseActivity).showAlertWith(
+                getString(R.string.pull_down_refresh_message),
+                getString(R.string.refresh),
+                false
+            ) {
+                if (activity is MedicalReviewBaseActivity) {
+                    (activity as MedicalReviewBaseActivity).swipeRefresh(true)
                 }
             }
+        } else {
+            updateCommorbiditiesList()
+            updateCurrentMedicationsList()
+            updateComplications()
+            viewModel.medicalReviewEditModel.initialMedicalReview =
+                viewModel.initialEncounterRequest
+            (activity as MedicalReviewBaseActivity).showHideContainer()
         }
     }
 
@@ -397,52 +401,66 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun initializeView() {
         markMandatoryTitles()
-        comorbidityTagListCustomView =
+        comorbidityView()
+        complicationView()
+        currentMedicationView()
+
+        binding.tvYearOfDiabetesDiagnosisTitle.markMandatory()
+        binding.tvYearOfHTNDiagnosisTitle.markMandatory()
+        trackDiagnosisInformation()
+        addTextChangeListener()
+        addCurrentMedicationListener()
+        loadDiabetesControlledType()
+    }
+
+    private fun currentMedicationView() {
+        currentMedicationTagListCustomView =
             TagListCustomView(
                 requireContext(),
-                binding.llComorbidityRoot, otherCallBack = { selectedName, isChecked ->
-                    if (viewModel.initialEncounterRequest.comorbidities == null) {
-                        viewModel.initialEncounterRequest.comorbidities = ArrayList()
+                binding.currentMedicationTags, otherCallBack = { selectedName, isChecked ->
+                    var currentMedicationObject =
+                        viewModel.initialEncounterRequest.currentMedicationDetails
+                    if (currentMedicationObject == null) {
+                        viewModel.initialEncounterRequest.currentMedicationDetails =
+                            InitialCurrentMedicationDetails()
+                        currentMedicationObject =
+                            viewModel.initialEncounterRequest.currentMedicationDetails
                     }
+                    if (currentMedicationObject?.medications == null)
+                        currentMedicationObject?.medications = ArrayList()
                     var item =
-                        viewModel.initialEncounterRequest.comorbidities?.find { it.name == selectedName }
+                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.find { it.name == selectedName }
 
                     if (isChecked && item == null) {
-                        viewModel.comorbidityListResponse.value?.find { it.comorbidity.lowercase() == selectedName.lowercase() }
-                            ?.let { comorbidity ->
-                                item = InitialComorbidities(
-                                    comorbidity._id,
-                                    name = comorbidity.comorbidity
-                                )
-                                viewModel.initialEncounterRequest.comorbidities?.add(item!!)
-                            }
-                    } else if (!isChecked && item != null) {
-                        viewModel.initialEncounterRequest.comorbidities?.remove(item)
-                    }
+                        viewModel.currentMedicationResponse.value?.find {
+                            it.medicationName.lowercase() == selectedName.lowercase()
+                        }?.let { medications ->
+                            item = CurrentMedicationRequest(
+                                currentmedicationId = medications._id,
+                                name = medications.medicationName,
+                                type = medications.type
+                            )
+                            currentMedicationObject?.medications?.add(item!!)
+                        }
+
+                    } else if (!isChecked && item != null)
+                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.remove(
+                            item
+                        )
 
                     if (selectedName.startsWith(otherTypeText, ignoreCase = true)) {
-                        if (isChecked) {
-                            binding.etOtherComorbidityHolder.visibility = View.VISIBLE
-                        } else {
-                            binding.etOtherComorbidityHolder.visibility = View.GONE
-                            binding.etOtherComorbidity.setText("")
+                        if (isChecked)
+                            binding.etOtherCurrentMedication.visibility = View.VISIBLE
+                        else {
+                            binding.etOtherCurrentMedication.visibility = View.GONE
+                            binding.etOtherCurrentMedication.setText("")
                         }
                     }
                 }
             )
+    }
 
-        binding.etOtherComorbidity.addTextChangedListener { otherComorbidity ->
-            if (otherComorbidity.isNullOrBlank()) {
-                addOrUpdateOtherComorbidity(null)
-            } else {
-                if (otherComorbidity.isBlank()) {
-                    addOrUpdateOtherComorbidity(null)
-                } else {
-                    addOrUpdateOtherComorbidity(otherComorbidity.trim().toString())
-                }
-            }
-        }
-
+    private fun complicationView() {
         complicationTagListCustomView =
             TagListCustomView(
                 requireContext(),
@@ -461,98 +479,53 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                                 )
                                 viewModel.initialEncounterRequest.complications?.add(item!!)
                             }
-                    } else if (!isChecked && item != null) {
+                    } else if (!isChecked && item != null)
                         viewModel.initialEncounterRequest.complications?.remove(item)
-                    }
 
                     if (selectedName.startsWith(otherTypeText, ignoreCase = true)) {
-                        if (isChecked) {
+                        if (isChecked)
                             binding.etOtherComplicationsHolder.visibility = View.VISIBLE
-                        } else {
+                        else {
                             binding.etOtherComplicationsHolder.visibility = View.GONE
                             binding.etOtherComplications.setText("")
                         }
                     }
                 }
             )
+    }
 
-        binding.etOtherComplications.addTextChangedListener { otherComplication ->
-            if (otherComplication.isNullOrBlank()) {
-                addOrUpdateOtherComplication(null)
-            } else {
-                if (otherComplication.isBlank()) {
-                    addOrUpdateOtherComplication(null)
-                } else {
-                    addOrUpdateOtherComplication(otherComplication.trim().toString())
-                }
-            }
-        }
-
-        currentMedicationTagListCustomView =
+    private fun comorbidityView() {
+        comorbidityTagListCustomView =
             TagListCustomView(
                 requireContext(),
-                binding.currentMedicationTags, otherCallBack = { selectedName, isChecked ->
-                    var currentMedicationObject =
-                        viewModel.initialEncounterRequest.currentMedicationDetails
-                    if (currentMedicationObject == null) {
-                        viewModel.initialEncounterRequest.currentMedicationDetails =
-                            InitialCurrentMedicationDetails()
-                        currentMedicationObject =
-                            viewModel.initialEncounterRequest.currentMedicationDetails
-                    }
-                    if (currentMedicationObject?.medications == null) {
-                        currentMedicationObject?.medications = ArrayList()
-                    }
+                binding.llComorbidityRoot, otherCallBack = { selectedName, isChecked ->
+                    if (viewModel.initialEncounterRequest.comorbidities == null)
+                        viewModel.initialEncounterRequest.comorbidities = ArrayList()
                     var item =
-                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.find { it.name == selectedName }
+                        viewModel.initialEncounterRequest.comorbidities?.find { it.name == selectedName }
 
                     if (isChecked && item == null) {
-                        viewModel.currentMedicationResponse.value?.find {
-                            it.medicationName.lowercase() == selectedName.lowercase()
-                        }?.let { medications ->
-                            item = CurrentMedicationRequest(
-                                currentmedicationId = medications._id,
-                                name = medications.medicationName,
-                                type = medications.type
-                            )
-                            currentMedicationObject?.medications?.add(item!!)
-                        }
-
-                    } else if (!isChecked && item != null) {
-                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.remove(
-                            item
-                        )
-                    }
+                        viewModel.comorbidityListResponse.value?.find { it.comorbidity.lowercase() == selectedName.lowercase() }
+                            ?.let { comorbidity ->
+                                item = InitialComorbidities(
+                                    comorbidity._id,
+                                    name = comorbidity.comorbidity
+                                )
+                                viewModel.initialEncounterRequest.comorbidities?.add(item!!)
+                            }
+                    } else if (!isChecked && item != null)
+                        viewModel.initialEncounterRequest.comorbidities?.remove(item)
 
                     if (selectedName.startsWith(otherTypeText, ignoreCase = true)) {
                         if (isChecked) {
-                            binding.etOtherCurrentMedication.visibility = View.VISIBLE
+                            binding.etOtherComorbidityHolder.visibility = View.VISIBLE
                         } else {
-                            binding.etOtherCurrentMedication.visibility = View.GONE
-                            binding.etOtherCurrentMedication.setText("")
+                            binding.etOtherComorbidityHolder.visibility = View.GONE
+                            binding.etOtherComorbidity.setText("")
                         }
                     }
                 }
             )
-
-        binding.etOtherCurrentMedication.addTextChangedListener { otherCurrentMedication ->
-            if (otherCurrentMedication.isNullOrBlank()) {
-                addOrUpdateOtherCurrentMedication(null)
-            } else {
-                if (otherCurrentMedication.isBlank()) {
-                    addOrUpdateOtherCurrentMedication(null)
-                } else {
-                    addOrUpdateOtherCurrentMedication(otherCurrentMedication.trim().toString())
-                }
-            }
-        }
-
-        binding.tvYearOfDiabetesDiagnosisTitle.markMandatory()
-        binding.tvYearOfHTNDiagnosisTitle.markMandatory()
-        trackDiagnosisInformation()
-        addTextChangeListener()
-        addCurrentMedicationListener()
-        loadDiabetesControlledType()
     }
 
     private fun markMandatoryTitles() {
@@ -825,21 +798,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun addTextChangeListener() {
         binding.etUserInputDiabetes.addTextChangedListener { editable ->
-            if (editable.isNullOrBlank()) {
+            if (editable.isNullOrBlank())
                 addOrUpdateYearOfDiagnosis(null, 1)
-            } else {
+            else
                 addOrUpdateYearOfDiagnosis(editable.toString(), 1)
-            }
         }
 
         binding.etUserInputHTN.addTextChangedListener { editable ->
-            if (editable.isNullOrBlank()) {
+            if (editable.isNullOrBlank())
                 addOrUpdateYearOfDiagnosis(null, 2)
-            } else {
+            else
                 addOrUpdateYearOfDiagnosis(editable.toString(), 2)
-            }
         }
-
         binding.rgPregnancy.setOnCheckedChangeListener { _, _ ->
             when (binding.rgPregnancy.checkedRadioButtonId) {
                 R.id.rbPregnancy -> {
@@ -849,6 +819,24 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     addOrUpdatePregnancyDetail(false)
                 }
             }
+        }
+        binding.etOtherComorbidity.addTextChangedListener { otherComorbidity ->
+            if (otherComorbidity.isNullOrBlank())
+                addOrUpdateOtherComorbidity(null)
+            else
+                addOrUpdateOtherComorbidity(otherComorbidity.trim().toString())
+        }
+        binding.etOtherComplications.addTextChangedListener { otherComplication ->
+            if (otherComplication.isNullOrBlank())
+                addOrUpdateOtherComplication(null)
+            else
+                addOrUpdateOtherComplication(otherComplication.trim().toString())
+        }
+        binding.etOtherCurrentMedication.addTextChangedListener { otherCurrentMedication ->
+            if (otherCurrentMedication.isNullOrBlank())
+                addOrUpdateOtherCurrentMedication(null)
+            else
+                addOrUpdateOtherCurrentMedication(otherCurrentMedication.trim().toString())
         }
     }
 
@@ -1046,10 +1034,288 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         var isValid = true
         var errorView: TextView? = null
         val initialEncounterRequest = viewModel.initialEncounterRequest
-        if (initialEncounterRequest.diagnosis == null) {
-            if (errorView == null) {
-                errorView = binding.tvDiabetesTypeTitle
+
+        validateConfirmDiagnosis().let {
+            it.first?.let {
+                isValid = it
             }
+            it.second?.let { textView ->
+                errorView = errorView ?: textView
+            }
+        }
+
+        validateCurrentMedicationDetails().let {
+            it.first?.let {
+                isValid = it
+            }
+            it.second?.let { textView ->
+                errorView = errorView ?: textView
+            }
+        }
+
+        if (binding.cardPregnancyHolder.visibility == View.VISIBLE) {
+            if (initialEncounterRequest.isPregnant != null)
+                hideErrorMessage(binding.tvPregnancyErrorMessage)
+            else {
+                isValid = false
+                if (errorView == null) {
+                    errorView = binding.tvPregnancyLabel
+                }
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.tvPregnancyErrorMessage
+                )
+            }
+        }
+
+        validateComorbidity().let {
+            it.first?.let {
+                isValid = it
+            }
+            it.second?.let { textView ->
+                errorView = errorView ?: textView
+            }
+        }
+
+        validateComplication().let {
+            it.first?.let {
+                isValid = it
+            }
+            it.second?.let { textView ->
+                errorView = errorView ?: textView
+            }
+        }
+
+        viewModel.lifeStyleListUIModel?.let {
+            viewModel.initialEncounterRequest.lifestyle = getSelectedLifeStyleList(it)
+        }
+
+        validateLifeStyle().let {
+            it.first?.let {
+                isValid = it
+            }
+            it.second?.let { textView ->
+                errorView = errorView ?: textView
+            }
+        }
+
+        errorView?.let {
+            if (activity is MedicalReviewBaseActivity) {
+                val scrollView = (activity as MedicalReviewBaseActivity).getScrollview()
+                scrollToView(scrollView, it)
+            }
+        }
+        return isValid
+    }
+
+    private fun validateLifeStyle(): Pair<Boolean?, TextView?> {
+        var isValid: Boolean? = null
+        var errorView: TextView? = null
+        if (viewModel.initialEncounterRequest.lifestyle != null) {
+            viewModel.initialEncounterRequest.lifestyle?.let {
+                val unAnsweredList = it.filter { it.lifestyleAnswer == null }
+                if (unAnsweredList.isNotEmpty()) {
+                    isValid = false
+                    errorView = errorView ?: binding.tvLifeStyleTitle
+                    showErrorMessage(
+                        getString(R.string.validation_message_lifestyle),
+                        binding.tvErrorLifeStyle
+                    )
+                } else {
+                    val unCommentedList =
+                        it.filter { it.isAnswerDependent && it.comments == null }
+                    if (unCommentedList.isNotEmpty()) {
+                        isValid = false
+                        errorView = errorView ?: binding.tvLifeStyleTitle
+                        showErrorMessage(
+                            getString(R.string.validation_message_lifestyle),
+                            binding.tvErrorLifeStyle
+                        )
+                    } else
+                        hideErrorMessage(binding.tvErrorLifeStyle)
+                }
+            }
+        } else {
+            isValid = false
+            errorView = errorView ?: binding.tvLifeStyleTitle
+            showErrorMessage(
+                getString(R.string.validation_message_lifestyle),
+                binding.tvErrorLifeStyle
+            )
+        }
+        return Pair(isValid, errorView)
+    }
+
+    private fun validateComplication(): Pair<Boolean?, TextView?> {
+        var isValid: Boolean? = null
+        var errorView: TextView? = null
+        if (viewModel.initialEncounterRequest.complications != null) {
+            viewModel.initialEncounterRequest.complications?.let {
+                val selectedOtherComplication =
+                    it.filter { it.name.startsWith(otherTypeText, true) }
+                if (selectedOtherComplication.isNotEmpty()) {
+                    if (selectedOtherComplication[0].otherComplication == null) {
+                        isValid = false
+                        if (errorView == null) {
+                            errorView = binding.tvComplicationsTitle
+                        }
+                        showErrorMessage(
+                            getString(R.string.default_user_input_error),
+                            binding.tvErrorOtherComplication
+                        )
+                    } else
+                        hideErrorMessage(binding.tvErrorOtherComplication)
+                } else
+                    hideErrorMessage(binding.tvErrorOtherComplication)
+            }
+        } else
+            hideErrorMessage(binding.tvErrorOtherComplication)
+        return Pair(isValid, errorView)
+    }
+
+    private fun validateComorbidity(): Pair<Boolean?, TextView?> {
+        var isValid: Boolean? = null
+        var errorView: TextView? = null
+        if (viewModel.initialEncounterRequest.comorbidities != null) {
+            viewModel.initialEncounterRequest.comorbidities?.let {
+                val selectedComorbidity =
+                    it.filter { it.name.startsWith(otherTypeText, true) }
+                if (selectedComorbidity.isNotEmpty()) {
+                    if (selectedComorbidity[0].otherComorbidity == null) {
+                        isValid = false
+                        if (errorView == null)
+                            errorView = binding.tvComorbidityTitle
+                        showErrorMessage(
+                            getString(R.string.default_user_input_error),
+                            binding.tvErrorOtherComorbidity
+                        )
+                    } else
+                        hideErrorMessage(binding.tvErrorOtherComorbidity)
+                } else
+                    hideErrorMessage(binding.tvErrorOtherComorbidity)
+            }
+        } else
+            hideErrorMessage(binding.tvErrorOtherComorbidity)
+        return Pair(isValid, errorView)
+    }
+
+    private fun validateCurrentMedicationDetails(): Pair<Boolean?, TextView?> {
+        var isValid: Boolean? = null
+        var errorView: TextView? = null
+        if (binding.cardCurrentMedicationDetailsHolder.visibility == View.VISIBLE) {
+            if (viewModel.initialEncounterRequest.currentMedicationDetails != null) {
+                viewModel.initialEncounterRequest.currentMedicationDetails?.let { currentMedicationDetails ->
+                    if (
+                        (currentMedicationDetails.isAdheringCurrentMed == null) ||
+                        (currentMedicationDetails.isAdheringCurrentMed == true && currentMedicationDetails.adheringMedComment == null)
+                    ) {
+                        isValid = false
+                        errorView = errorView ?: binding.tvCurrentMedicationsTitle
+                        showErrorMessage(
+                            getString(R.string.default_user_input_error),
+                            binding.tvErrorCurrentMedications
+                        )
+                    } else
+                        hideErrorMessage(binding.tvErrorCurrentMedications)
+
+                    if (validateDrugAllergies(currentMedicationDetails)) {
+                        isValid = false
+                        errorView = errorView ?: binding.tvAllergiesToDrugsTitle
+                        showErrorMessage(
+                            getString(R.string.default_user_input_error),
+                            binding.tvErrorAllergiesToDrugs
+                        )
+                    } else
+                        hideErrorMessage(binding.tvErrorAllergiesToDrugs)
+
+                    validateMedicationList(currentMedicationDetails.medications).let {
+                        it.first?.let { valid ->
+                            isValid = valid
+                        }
+                        it.second?.let { textView ->
+                            errorView = textView
+                        }
+                    }
+                }
+            } else {
+                isValid = false
+                errorView = errorView ?: binding.tvAllergiesToDrugsTitle
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.tvErrorAllergiesToDrugs
+                )
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.tvErrorCurrentMedications
+                )
+            }
+        }
+        return Pair(isValid, errorView)
+    }
+
+    private fun validateDrugAllergies(currentMedicationDetails: InitialCurrentMedicationDetails): Boolean {
+        return (currentMedicationDetails.isDrugAllergies == null) || (currentMedicationDetails.isDrugAllergies == true && currentMedicationDetails.allergiesComment == null)
+    }
+
+    private fun validateMedicationList(currentMedicationList: ArrayList<CurrentMedicationRequest>?): Pair<Boolean?, TextView?> {
+        var isValid: Boolean? = null
+        var errorView: TextView? = null
+        if (!(currentMedicationList.isNullOrEmpty())) {
+            val selectedOtherMedication =
+                currentMedicationList.filter { it.name.startsWith(otherTypeText, true) }
+            if (selectedOtherMedication.isNotEmpty()) {
+                selectedOtherMedication[0].otherComplication?.let {
+                    hideErrorMessage(binding.tvErrorOtherCurrentMedications)
+                } ?: kotlin.run {
+                    isValid = false
+                    errorView = errorView ?: binding.tvCurrentMedicationDetailsTitle
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvErrorOtherCurrentMedications
+                    )
+                }
+            } else
+                hideErrorMessage(binding.tvErrorOtherCurrentMedications)
+        } else {
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.tvErrorOtherCurrentMedications
+            )
+            isValid = false
+        }
+        return Pair(isValid, errorView)
+    }
+
+    private fun validateConfirmDiagnosis(): Pair<Boolean?, TextView?> {
+        var isValid: Boolean? = null
+        var errorView: TextView? = null
+        if (viewModel.initialEncounterRequest.diagnosis != null) {
+            viewModel.initialEncounterRequest.diagnosis?.let { diagnosis ->
+                if (validateDiagnosis(diagnosis)) {
+                    isValid = false
+                    errorView = errorView ?: binding.tvDiabetesTypeTitle
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvDiabetesErrorMessage
+                    )
+                } else
+                    hideErrorMessage(binding.tvDiabetesErrorMessage)
+
+                if ((diagnosis.isHtnDiagnosis == null) ||
+                    (diagnosis.htnPatientType == DefinedParams.KNOWN && (diagnosis.htnYearOfDiagnosis == null)) ||
+                    (diagnosis.htnYearOfDiagnosis != null && !isYearInLimit(diagnosis.htnYearOfDiagnosis))
+                ) {
+                    isValid = false
+                    errorView = errorView ?: binding.tvYearOfHTNDiagnosisTitle
+                    showErrorMessage(
+                        getString(R.string.default_user_input_error),
+                        binding.tvHypertensionErrorMessage
+                    )
+                } else
+                    hideErrorMessage(binding.tvHypertensionErrorMessage)
+            }
+        } else {
+            errorView = errorView ?: binding.tvDiabetesTypeTitle
             isValid = false
             showErrorMessage(
                 getString(R.string.default_user_input_error),
@@ -1059,236 +1325,21 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 getString(R.string.default_user_input_error),
                 binding.tvHypertensionErrorMessage
             )
-        } else {
-            val diagnosis = initialEncounterRequest.diagnosis!!
-            if ((diagnosis.isDiabetesDiagnosis == null) ||
+        }
+        return Pair(isValid, errorView)
+    }
+
+    private fun validateDiagnosis(diagnosis: InitialDiagnosis): Boolean {
+        return (diagnosis.isDiabetesDiagnosis == null) ||
                 (diagnosis.diabetesPatientType == DefinedParams.KNOWN
                         && (diagnosis.diabetesDiagControlledType == null ||
                         diagnosis.diabetesYearOfDiagnosis == null))
                 || (diagnosis.diabetesDiagControlledType != null &&
-                        diagnosis.diabetesDiagControlledType != DiabetesPreDiabetic
-                        && diagnosis.diabetesDiagnosis == null
-                        )
+                diagnosis.diabetesDiagControlledType != DiabetesPreDiabetic
+                && diagnosis.diabetesDiagnosis == null
+                )
                 || (diagnosis.diabetesYearOfDiagnosis != null
-                        && !isYearInLimit(diagnosis.diabetesYearOfDiagnosis))
-            ) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvDiabetesTypeTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvDiabetesErrorMessage
-                )
-            } else {
-                hideErrorMessage(binding.tvDiabetesErrorMessage)
-            }
-
-            if ((diagnosis.isHtnDiagnosis == null) ||
-                (diagnosis.htnPatientType == DefinedParams.KNOWN && (diagnosis.htnYearOfDiagnosis == null)) ||
-                (diagnosis.htnYearOfDiagnosis != null && !isYearInLimit(diagnosis.htnYearOfDiagnosis))) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvYearOfHTNDiagnosisTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvHypertensionErrorMessage
-                )
-            } else {
-                hideErrorMessage(binding.tvHypertensionErrorMessage)
-            }
-        }
-        if (binding.cardCurrentMedicationDetailsHolder.visibility == View.VISIBLE) {
-
-            if (initialEncounterRequest.currentMedicationDetails == null ) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvAllergiesToDrugsTitle
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvErrorAllergiesToDrugs
-                )
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvErrorCurrentMedications
-                )
-            } else {
-                val currentMedicationDetails = initialEncounterRequest.currentMedicationDetails!!
-                if ((currentMedicationDetails.isAdheringCurrentMed == null) ||
-                    (currentMedicationDetails.isAdheringCurrentMed == true && currentMedicationDetails.adheringMedComment == null)
-                ) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvCurrentMedicationsTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorCurrentMedications
-                    )
-                } else {
-                    hideErrorMessage(binding.tvErrorCurrentMedications)
-                }
-
-                if ((currentMedicationDetails.isDrugAllergies == null) ||
-                    (currentMedicationDetails.isDrugAllergies == true && currentMedicationDetails.allergiesComment == null)
-                ) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvAllergiesToDrugsTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorAllergiesToDrugs
-                    )
-                } else {
-                    hideErrorMessage(binding.tvErrorAllergiesToDrugs)
-                }
-                val currentMedicationList = currentMedicationDetails.medications
-                if (!(currentMedicationList.isNullOrEmpty())) {
-                    val selectedOtherMedication =
-                        currentMedicationList.filter { it.name.startsWith(otherTypeText, true) }
-                    if (selectedOtherMedication.isNotEmpty()) {
-                        if (selectedOtherMedication[0].otherComplication == null) {
-                            isValid = false
-                            if (errorView == null) {
-                                errorView = binding.tvCurrentMedicationDetailsTitle
-                            }
-                            showErrorMessage(
-                                getString(R.string.default_user_input_error),
-                                binding.tvErrorOtherCurrentMedications
-                            )
-                        } else {
-                            hideErrorMessage(binding.tvErrorOtherCurrentMedications)
-                        }
-                    } else {
-                        hideErrorMessage(binding.tvErrorOtherCurrentMedications)
-                    }
-                } else {
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorOtherCurrentMedications
-                    )
-                    isValid = false
-                }
-            }
-        }
-
-        if (binding.cardPregnancyHolder.visibility == View.VISIBLE) {
-            if (initialEncounterRequest.isPregnant == null) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvPregnancyLabel
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvPregnancyErrorMessage
-                )
-            } else {
-                hideErrorMessage(binding.tvPregnancyErrorMessage)
-            }
-        }
-
-        val comorbidityList = viewModel.initialEncounterRequest.comorbidities
-        if (comorbidityList != null) {
-            val selectedComorbidity =
-                comorbidityList.filter { it.name.startsWith(otherTypeText, true) }
-            if (selectedComorbidity.isNotEmpty()) {
-                if (selectedComorbidity[0].otherComorbidity == null) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvComorbidityTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorOtherComorbidity
-                    )
-                } else {
-                    hideErrorMessage(binding.tvErrorOtherComorbidity)
-                }
-            } else {
-                hideErrorMessage(binding.tvErrorOtherComorbidity)
-            }
-        } else {
-            hideErrorMessage(binding.tvErrorOtherComorbidity)
-        }
-
-        val complicationList = viewModel.initialEncounterRequest.complications
-
-        if (complicationList != null) {
-            val selectedOtherComplication =
-                complicationList.filter { it.name.startsWith(otherTypeText, true) }
-            if (selectedOtherComplication.isNotEmpty()) {
-                if (selectedOtherComplication[0].otherComplication == null) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvComplicationsTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.default_user_input_error),
-                        binding.tvErrorOtherComplication
-                    )
-                } else {
-                    hideErrorMessage(binding.tvErrorOtherComplication)
-                }
-            } else {
-                hideErrorMessage(binding.tvErrorOtherComplication)
-            }
-        } else {
-            hideErrorMessage(binding.tvErrorOtherComplication)
-        }
-
-        viewModel.lifeStyleListUIModel?.let {
-            viewModel.initialEncounterRequest.lifestyle = getSelectedLifeStyleList(it)
-        }
-
-        val resultLifeStyleList = viewModel.initialEncounterRequest.lifestyle
-        if (resultLifeStyleList == null) {
-            isValid = false
-            if (errorView == null) {
-                errorView = binding.tvLifeStyleTitle
-            }
-            showErrorMessage(
-                getString(R.string.validation_message_lifestyle),
-                binding.tvErrorLifeStyle
-            )
-        } else {
-            val unAnsweredList = resultLifeStyleList.filter { it.lifestyleAnswer == null }
-            if (unAnsweredList.isNotEmpty()) {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvLifeStyleTitle
-                }
-                showErrorMessage(
-                    getString(R.string.validation_message_lifestyle),
-                    binding.tvErrorLifeStyle
-                )
-            } else {
-                val unCommentedList =
-                    resultLifeStyleList.filter { it.isAnswerDependent && it.comments == null }
-                if (unCommentedList.isNotEmpty()) {
-                    isValid = false
-                    if (errorView == null) {
-                        errorView = binding.tvLifeStyleTitle
-                    }
-                    showErrorMessage(
-                        getString(R.string.validation_message_lifestyle),
-                        binding.tvErrorLifeStyle
-                    )
-                } else {
-                    hideErrorMessage(binding.tvErrorLifeStyle)
-                }
-            }
-        }
-        errorView?.let {
-            if (activity is MedicalReviewBaseActivity) {
-                val scrollView = (activity as MedicalReviewBaseActivity).getScrollview()
-                scrollToView(scrollView, it)
-            }
-        }
-
-        return isValid
+                && !isYearInLimit(diagnosis.diabetesYearOfDiagnosis))
     }
 
     private fun isYearInLimit(inputYr: String?): Boolean {
@@ -1339,18 +1390,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         binding.phq4Holder.visibility = View.GONE
         binding.tvNoAssessmentLabel.visibility = View.GONE
         if ((SecuredPreference.isPHQ4Enabled())) {
-            if (data.isPhq9 && data.isGad7) {
-                binding.phq9Holder.visibility = View.VISIBLE
-                binding.gad7Holder.visibility = View.VISIBLE
-            } else if (data.isPhq9) {
-                binding.phq9Holder.visibility = View.VISIBLE
-            } else if (data.isGad7) {
-                binding.gad7Holder.visibility = View.VISIBLE
-            } else {
-                if (data.phq4Score == null) {
-                    binding.phq4Holder.visibility = View.VISIBLE
-                } else {
-                    binding.tvNoAssessmentLabel.visibility = View.VISIBLE
+            when {
+                data.isPhq9 && data.isGad7 -> {
+                    binding.phq9Holder.visibility = View.VISIBLE
+                    binding.gad7Holder.visibility = View.VISIBLE
+                }
+                data.isPhq9 -> binding.phq9Holder.visibility = View.VISIBLE
+                data.isGad7 -> binding.gad7Holder.visibility = View.VISIBLE
+                else -> {
+                    if (data.phq4Score == null)
+                        binding.phq4Holder.visibility = View.VISIBLE
+                    else
+                        binding.tvNoAssessmentLabel.visibility = View.VISIBLE
                 }
             }
             binding.tvPHQ4Score.visibility = View.GONE
@@ -1368,9 +1419,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 binding.tvGAD7Score.text = "- $gad7Score"
                 binding.btnStartGAD7Assessment.text = getString(R.string.view_detail)
             }
-        } else {
+        } else
             binding.phq4Holder.visibility = View.VISIBLE
-        }
     }
 
     override fun onClick(mView: View?) {

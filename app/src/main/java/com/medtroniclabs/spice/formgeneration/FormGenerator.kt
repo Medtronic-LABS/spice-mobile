@@ -83,6 +83,7 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.views.IndicatorSeekBar
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
+import java.text.DecimalFormat
 import java.util.*
 import kotlin.math.roundToInt
 
@@ -382,56 +383,68 @@ class FormGenerator(
             binding.etHour.addTextChangedListener {
                 storeTimeValue(DefinedParams.Hour, it?.toString(), id)
             }
-
             binding.etMinute.addTextChangedListener {
                 storeTimeValue(DefinedParams.Minute, it?.toString(), id)
             }
-
             binding.radioGrpDate.setOnCheckedChangeListener { _, checkedId ->
-                if (checkedId <= 0) {
-                    storeTimeValue(
-                        DefinedParams.Last_Meal_Date,
-                        null,
-                        serverViewModel.id
-                    )
-                    changeRadioButtonStyle(binding.rbToday, false)
-                    changeRadioButtonStyle(binding.rbYesterday, false)
-                } else {
-                    storeTimeValue(
-                        DefinedParams.Last_Meal_Date,
-                        if (checkedId == binding.rbToday.id) DefinedParams.Today else DefinedParams.Yesterday,
-                        serverViewModel.id
-                    )
-                    changeRadioButtonStyle(binding.rbToday, checkedId == binding.rbToday.id)
-                    changeRadioButtonStyle(binding.rbYesterday, checkedId == binding.rbYesterday.id)
-                }
+                rgDate(checkedId, serverViewModel, binding)
             }
-
             binding.timeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
-
-                if (checkedId <= 0) {
-                    storeTimeValue(
-                        DefinedParams.AM_PM,
-                        null,
-                        serverViewModel.id
-                    )
-                    changeRadioButtonStyle(binding.amBtn, false)
-                    changeRadioButtonStyle(binding.pmBtn, false)
-                } else {
-                    storeTimeValue(
-                        DefinedParams.AM_PM,
-                        if (checkedId == binding.amBtn.id) DefinedParams.AM else DefinedParams.PM,
-                        serverViewModel.id
-                    )
-                    changeRadioButtonStyle(binding.amBtn, checkedId == binding.amBtn.id)
-                    changeRadioButtonStyle(binding.pmBtn, checkedId == binding.pmBtn.id)
-                }
+                rgTime(checkedId, serverViewModel, binding)
             }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
             setViewVisibility(visibility, binding.root, true)
             setViewEnableDisable(isEnabled, binding.root, true)
+        }
+    }
+
+    private fun rgTime(
+        checkedId: Int,
+        serverViewModel: FormLayout,
+        binding: TimeViewLayoutBinding
+    ) {
+        if (checkedId <= 0) {
+            storeTimeValue(
+                DefinedParams.AM_PM,
+                null,
+                serverViewModel.id
+            )
+            changeRadioButtonStyle(binding.amBtn, false)
+            changeRadioButtonStyle(binding.pmBtn, false)
+        } else {
+            storeTimeValue(
+                DefinedParams.AM_PM,
+                if (checkedId == binding.amBtn.id) DefinedParams.AM else DefinedParams.PM,
+                serverViewModel.id
+            )
+            changeRadioButtonStyle(binding.amBtn, checkedId == binding.amBtn.id)
+            changeRadioButtonStyle(binding.pmBtn, checkedId == binding.pmBtn.id)
+        }
+    }
+
+    private fun rgDate(
+        checkedId: Int,
+        serverViewModel: FormLayout,
+        binding: TimeViewLayoutBinding
+    ) {
+        if (checkedId <= 0) {
+            storeTimeValue(
+                DefinedParams.Last_Meal_Date,
+                null,
+                serverViewModel.id
+            )
+            changeRadioButtonStyle(binding.rbToday, false)
+            changeRadioButtonStyle(binding.rbYesterday, false)
+        } else {
+            storeTimeValue(
+                DefinedParams.Last_Meal_Date,
+                if (checkedId == binding.rbToday.id) DefinedParams.Today else DefinedParams.Yesterday,
+                serverViewModel.id
+            )
+            changeRadioButtonStyle(binding.rbToday, checkedId == binding.rbToday.id)
+            changeRadioButtonStyle(binding.rbYesterday, checkedId == binding.rbYesterday.id)
         }
     }
 
@@ -1089,6 +1102,14 @@ class FormGenerator(
         if (mentalHealthQuestions == null)
             listener.loadLocalCache(id, localDataCache = DefinedParams.Fetch_MH_Questions)
 
+        mentalHealthQuestions(id)?.let {
+            return it
+        }
+
+        return true
+    }
+
+    private fun mentalHealthQuestions(id: String): Boolean? {
         mentalHealthQuestions?.forEach { option ->
             val isMandatory =
                 (option.map[DefinedParams.isMandatory] as Boolean?) ?: false
@@ -1104,8 +1125,7 @@ class FormGenerator(
                 }
             }
         }
-
-        return true
+        return null
     }
 
     private fun isViewEnabled(id: String): Boolean {
@@ -1472,40 +1492,12 @@ class FormGenerator(
                         pos: Int,
                         itemId: Long
                     ) {
-                        val selectedItem = adapter.getData(position = pos)
-                        selectedItem?.let {
-                            val selectedId = it[DefinedParams.id]
-                            if ((selectedId is String && selectedId == "-1")) {
-                                if (resultHashMap.containsKey(id)) {
-                                    if (EDITSCREEN == true){
-                                       resultHashMap[id] = ""
-                                    } else {
-                                        resultHashMap.remove(id)
-                                    }
-                                    if (dependentID != null) {
-                                        resetDependantSpinnerView(dependentID!!)
-                                    }
-                                } else {
-                                    if (EDITSCREEN == true){
-                                        resultHashMap[id] = ""
-                                    }
-                                }
-                            } else {
-                                resultHashMap[id] =
-                                    it[DefinedParams.id] as Any
-                                if (dependentID != null) {
-                                    resetDependantSpinnerView(dependentID!!)
-                                    listener.loadLocalCache(
-                                        dependentID!!,
-                                        dependentID!!,
-                                        it[DefinedParams.id] as String
-                                    )
-                                }
-                            }
-                            if (selectedId is String) {
-                                setConditionalVisibility(serverViewModel, selectedId)
-                            }
-                        }
+                        handleSelectedItem(
+                            adapter.getData(position = pos),
+                            id,
+                            dependentID,
+                            serverViewModel
+                        )
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
@@ -1536,9 +1528,52 @@ class FormGenerator(
             }
             setViewVisibility(visibility, binding.root)
             setViewEnableDisable(isEnabled, binding.root)
-            if (localDataCache != null) {
-                listener.loadLocalCache(id, localDataCache!!)
+            localDataCache?.let { localCache ->
+                listener.loadLocalCache(id, localCache)
             }
+        }
+    }
+
+    private fun handleSelectedItem(
+        selectedItem: Map<String, Any>?,
+        id: String,
+        dependentID: String?,
+        serverViewModel: FormLayout
+    ) {
+        selectedItem?.let {
+            val selectedId = it[DefinedParams.id]
+            if ((selectedId is String && selectedId == "-1")) {
+                if (resultHashMap.containsKey(id)) {
+                    handleId(id)
+                    dependentID?.let { deptId ->
+                        resetDependantSpinnerView(deptId)
+                    }
+                } else {
+                    if (EDITSCREEN == true)
+                        resultHashMap[id] = ""
+                }
+            } else {
+                resultHashMap[id] =
+                    it[DefinedParams.id] as Any
+                dependentID?.let { deptId ->
+                    resetDependantSpinnerView(deptId)
+                    listener.loadLocalCache(
+                        deptId,
+                        deptId,
+                        it[DefinedParams.id] as String
+                    )
+                }
+            }
+            if (selectedId is String)
+                setConditionalVisibility(serverViewModel, selectedId)
+        }
+    }
+
+    private fun handleId(id: String) {
+        if (EDITSCREEN == true) {
+            resultHashMap[id] = ""
+        } else {
+            resultHashMap.remove(id)
         }
     }
 
@@ -1861,86 +1896,32 @@ class FormGenerator(
     fun generateNationalId() {
         var nationalId = ""
         var errorVisibility = View.GONE
-        getViewByTag(DefinedParams.First_Name)?.let { editText ->
-            if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
-                val input = editText.text!!.trim().replace("\\s".toRegex(), "")
-                nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
-                    input.substring(0, AppConstants.National_Id_Char_Length)
-                else input
 
-            }
+        firstName()?.let {
+            nationalId = it
         }
         focusNeeded = null
-        getViewByTag(DefinedParams.First_Name + errorSuffix)?.let { tvError ->
-            (tvError as TextView).apply {
-                text = getString(R.string.default_user_input_error)
-                if (nationalId.isEmpty()) {
-                    visibility = View.VISIBLE
-                    focusNeeded = getViewByTag(DefinedParams.First_Name + titleSuffix) ?: this
-                } else visibility = View.GONE
+        firstNameError(nationalId)
+
+        lastName(nationalId).let {
+            it.first?.let { nId ->
+                nationalId = nId
+            }
+            it.second?.let { errVisibility ->
+                errorVisibility = errVisibility
             }
         }
+        lastNameError(errorVisibility)
 
-        getViewByTag(DefinedParams.Last_Name)?.let { editText ->
-            if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
-                errorVisibility = View.GONE
-                if (nationalId.isNotEmpty()) {
-                    val input = editText.text!!.trim().replace("\\s".toRegex(), "")
-                    nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
-                        "$nationalId${
-                            input.substring(
-                                0,
-                                AppConstants.National_Id_Char_Length
-                            )
-                        }"
-                    else "$nationalId$input"
-                }
-            } else {
-                nationalId = ""
-                errorVisibility = View.VISIBLE
+        phoneNumber(nationalId).let {
+            it.first?.let { nId ->
+                nationalId = nId
+            }
+            it.second?.let { errVisibility ->
+                errorVisibility = errVisibility
             }
         }
-
-        getViewByTag(DefinedParams.Last_Name + errorSuffix)?.let { tvError ->
-            (tvError as TextView).apply {
-                text = getString(R.string.default_user_input_error)
-                visibility = errorVisibility
-                if (errorVisibility == View.VISIBLE && focusNeeded == null)
-                    focusNeeded = getViewByTag(DefinedParams.Last_Name + titleSuffix) ?: this
-            }
-        }
-
-        try {
-            getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
-                if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
-                    errorVisibility = View.GONE
-                    if (nationalId.isNotEmpty()) {
-                        val input = editText.text!!.trim().replace("\\s".toRegex(), "")
-                        nationalId = if (input.length > AppConstants.National_Id_Phone_Length) {
-                            val phnStartIndex = input.length - AppConstants.National_Id_Phone_Length
-
-                            "$nationalId${
-                                input.substring(phnStartIndex)
-                            }"
-                        } else "$nationalId$input"
-                    }
-                } else {
-                    nationalId = ""
-                    errorVisibility = View.VISIBLE
-                }
-            }
-        } catch (_: Exception) {
-            //Exception - Catch block
-        }
-
-        getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->
-            (tvError as TextView).apply {
-                text = getString(R.string.default_user_input_error)
-                visibility = errorVisibility
-                if (errorVisibility == View.VISIBLE && focusNeeded == null)
-                    focusNeeded = getViewByTag(DefinedParams.Phone_Number + titleSuffix) ?: this
-            }
-        }
+        phoneNumberError(errorVisibility)
 
         if (nationalId.isNotEmpty()) {
             getViewByTag(DefinedParams.National_Id)?.let { editText ->
@@ -1956,6 +1937,106 @@ class FormGenerator(
                 }
             }
         }
+    }
+
+    private fun phoneNumberError(errorVisibility: Int) {
+        getViewByTag(DefinedParams.Phone_Number + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = errorVisibility
+                if (errorVisibility == View.VISIBLE && focusNeeded == null)
+                    focusNeeded = getViewByTag(DefinedParams.Phone_Number + titleSuffix) ?: this
+            }
+        }
+    }
+
+    private fun phoneNumber(nationalId: String): Pair<String?, Int?> {
+        var nId = nationalId
+        var errorVisibility: Int? = null
+        try {
+            getViewByTag(DefinedParams.Phone_Number)?.let { editText ->
+                if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
+                    errorVisibility = View.GONE
+                    if (nId.isNotEmpty()) {
+                        val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                        nId = if (input.length > AppConstants.National_Id_Phone_Length) {
+                            val phnStartIndex = input.length - AppConstants.National_Id_Phone_Length
+
+                            "$nId${
+                                input.substring(phnStartIndex)
+                            }"
+                        } else "$nId$input"
+                    }
+                } else {
+                    nId = ""
+                    errorVisibility = View.VISIBLE
+                }
+            }
+        } catch (_: Exception) {
+            //Exception - Catch block
+        }
+        return Pair(nId, errorVisibility)
+    }
+
+    private fun lastNameError(errorVisibility: Int) {
+        getViewByTag(DefinedParams.Last_Name + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                visibility = errorVisibility
+                if (errorVisibility == View.VISIBLE && focusNeeded == null)
+                    focusNeeded = getViewByTag(DefinedParams.Last_Name + titleSuffix) ?: this
+            }
+        }
+    }
+
+    private fun lastName(nationalId: String): Pair<String?, Int?> {
+        var nId = nationalId
+        var errorVisibility: Int? = null
+        getViewByTag(DefinedParams.Last_Name)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
+                errorVisibility = View.GONE
+                if (nId.isNotEmpty()) {
+                    val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                    nId = if (input.length >= AppConstants.National_Id_Char_Length)
+                        "$nId${
+                            input.substring(
+                                0,
+                                AppConstants.National_Id_Char_Length
+                            )
+                        }"
+                    else "$nId$input"
+                }
+            } else {
+                nId = ""
+                errorVisibility = View.VISIBLE
+            }
+        }
+        return Pair(nId, errorVisibility)
+    }
+
+    private fun firstNameError(nationalId: String) {
+        getViewByTag(DefinedParams.First_Name + errorSuffix)?.let { tvError ->
+            (tvError as TextView).apply {
+                text = getString(R.string.default_user_input_error)
+                if (nationalId.isEmpty()) {
+                    visibility = View.VISIBLE
+                    focusNeeded = getViewByTag(DefinedParams.First_Name + titleSuffix) ?: this
+                } else visibility = View.GONE
+            }
+        }
+    }
+
+    private fun firstName(): String? {
+        var nationalId: String? = null
+        getViewByTag(DefinedParams.First_Name)?.let { editText ->
+            if (editText is AppCompatEditText && !editText.text.isNullOrBlank()) {
+                val input = editText.text!!.trim().replace("\\s".toRegex(), "")
+                nationalId = if (input.length >= AppConstants.National_Id_Char_Length)
+                    input.substring(0, AppConstants.National_Id_Char_Length)
+                else input
+            }
+        }
+        return nationalId
     }
 
     private fun setConditionalVisibility(model: FormLayout, actualValue: String?) {
@@ -1992,33 +2073,43 @@ class FormGenerator(
             val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
             targetedView ?: return@apply
             if (!eq.isNullOrBlank()) {
-                if (eq == actualValue) {
-                    if (config == ConditionModelConfig.VISIBILITY)
-                        setViewVisibility(visibility, targetedView, true)
-                    else
-                        setViewEnableDisable(enabled, targetedView, true)
-                } else {
-                    val targetModel = serverData?.find { it.id == targetId }
-                    if (config == ConditionModelConfig.VISIBILITY)
-                        setViewVisibility(targetModel?.visibility, targetedView, true)
-                    else
-                        setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
-                }
+                if (eq == actualValue)
+                    handleConfig(true, config, visibility, enabled, targetedView)
+                else
+                    handleTargetConfig(serverData, targetId, targetedView, config)
             } else if (lengthGreaterThan != null) {
-                if (actualValue != null && actualValue.length > lengthGreaterThan!!) {
-                    if (config == ConditionModelConfig.VISIBILITY)
-                        setViewVisibility(visibility, targetedView, false)
-                    else
-                        setViewEnableDisable(enabled, targetedView, false)
-                } else {
-                    val targetModel = serverData?.find { it.id == targetId }
-                    if (config == ConditionModelConfig.VISIBILITY)
-                        setViewVisibility(targetModel?.visibility, targetedView, true)
-                    else
-                        setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
-                }
+                if (actualValue != null && actualValue.length > lengthGreaterThan!!)
+                    handleConfig(false, config, visibility, enabled, targetedView)
+                else
+                    handleTargetConfig(serverData, targetId, targetedView, config)
             }
         }
+    }
+
+    private fun handleTargetConfig(
+        serverData: List<FormLayout>?,
+        targetId: String?,
+        targetedView: View,
+        config: ConditionModelConfig
+    ) {
+        val targetModel = serverData?.find { it.id == targetId }
+        if (config == ConditionModelConfig.VISIBILITY)
+            setViewVisibility(targetModel?.visibility, targetedView, true)
+        else
+            setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
+    }
+
+    private fun handleConfig(
+        resetValue: Boolean,
+        config: ConditionModelConfig,
+        visibility: String?,
+        enabled: Boolean?,
+        targetedView: View
+    ) {
+        if (config == ConditionModelConfig.VISIBILITY)
+            setViewVisibility(visibility, targetedView, resetValue)
+        else
+            setViewEnableDisable(enabled, targetedView, resetValue)
     }
 
     private fun setViewEnableDisable(
@@ -2180,36 +2271,9 @@ class FormGenerator(
         if (resultIntent.hasExtra(INTENT_SPINNER_SELECTED_ITEM) && resultIntent.hasExtra(
                 INTENT_ID
             )
-        ) {
-            val spinnerId = resultIntent.getStringExtra(INTENT_ID)
-            spinnerId?.let {
-                try {
-                    var selectedItem: ArrayList<Map<String,Any>> = ArrayList()
-                    (resultIntent.customSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as ArrayList<Map<String, Any>>?)?.let { selectedSpinnerItem ->
-                        selectedItem = selectedSpinnerItem
-                    }
-                    val spinnerTextView = parentLayout.findViewWithTag<AppCompatTextView>(spinnerId)
-                    if (selectedItem.isNotEmpty()) {
-                        resultHashMap[spinnerId] = selectedItem[0][DefinedParams.id] as Any
-                        spinnerTextView.text = selectedItem[0][DefinedParams.NAME] as String? ?: ""
-                        val serverViewModel = serverData?.find { it.id == spinnerId }
-                        serverViewModel?.let {
-                            setConditionalVisibility(
-                                serverViewModel,
-                                selectedItem[0][DefinedParams.NAME] as String?
-                            )
-                        } ?: return
-                    } else {
-                        val serverViewModel = serverData?.find { it.id == spinnerId }
-                        serverViewModel?.let {
-                            setConditionalVisibility(serverViewModel, null)
-                        } ?: return
-                    }
-                } catch (e: Exception) {
-                    return
-                }
-            }
-        } else if (resultIntent.hasExtra(INTENT_ID)) {
+        )
+            spinnerSelectedItem(resultIntent)
+        else if (resultIntent.hasExtra(INTENT_ID)) {
             val elementId = resultIntent.getStringExtra(INTENT_ID)
             elementId?.let { it ->
                 val view = parentLayout.findViewWithTag<View>(it)
@@ -2222,13 +2286,44 @@ class FormGenerator(
                         view.itemAnimator = DefaultItemAnimator()
                         view.adapter = BPResultAdapter(list)
                         val entryHolderView = getViewByTag(elementId + innerEntrySuffix)
-                        if (list.size == 3) {
-                            entryHolderView?.visibility = View.GONE
-                        } else {
-                            entryHolderView?.visibility = View.VISIBLE
-                        }
+                        entryHolderView?.visibility = holderVisibility(list.size)
                     }
                 }
+            }
+        }
+    }
+
+    private fun holderVisibility(size: Int): Int {
+        return if(size == 3) View.GONE else View.VISIBLE
+    }
+
+    private fun spinnerSelectedItem(resultIntent: Intent) {
+        val spinnerId = resultIntent.getStringExtra(INTENT_ID)
+        spinnerId?.let {
+            try {
+                var selectedItem: ArrayList<Map<String,Any>> = ArrayList()
+                (resultIntent.customSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as ArrayList<Map<String, Any>>?)?.let { selectedSpinnerItem ->
+                    selectedItem = selectedSpinnerItem
+                }
+                val spinnerTextView = parentLayout.findViewWithTag<AppCompatTextView>(spinnerId)
+                if (selectedItem.isNotEmpty()) {
+                    resultHashMap[spinnerId] = selectedItem[0][DefinedParams.id] as Any
+                    spinnerTextView.text = selectedItem[0][DefinedParams.NAME] as String? ?: ""
+                    val serverViewModel = serverData?.find { it.id == spinnerId }
+                    serverViewModel?.let {
+                        setConditionalVisibility(
+                            serverViewModel,
+                            selectedItem[0][DefinedParams.NAME] as String?
+                        )
+                    } ?: return
+                } else {
+                    val serverViewModel = serverData?.find { it.id == spinnerId }
+                    serverViewModel?.let {
+                        setConditionalVisibility(serverViewModel, null)
+                    } ?: return
+                }
+            } catch (e: Exception) {
+                return
             }
         }
     }
@@ -2341,18 +2436,21 @@ class FormGenerator(
             if (default != null || button != null) {
                 val count = rgGroup.childCount
                 for (i in 0..count) {
-                    rgGroup.forEach {
-                        if (it is RadioButton) {
-                            if (default != null && it.tag == default) {
-                                it.isChecked = true
-                            } else if (button != null && it.id == button) {
-                                it.isChecked = true
-                            }
-                        }
-                    }
+                    resetRg(rgGroup, default, button)
                 }
             } else {
                 rgGroup.clearCheck()
+            }
+        }
+    }
+
+    private fun resetRg(rgGroup: RadioGroup, default: String?, button: Int?) {
+        rgGroup.forEach {
+            if (it is RadioButton) {
+                when {
+                    default != null && it.tag == default -> it.isChecked = true
+                    button != null && it.id == button -> it.isChecked = true
+                }
             }
         }
     }
@@ -2381,11 +2479,11 @@ class FormGenerator(
                                 diastolic += it
                             }
                         } else {
-                            if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic)) {
-                                systolic += (map[DefinedParams.Systolic] as Double)
+                            validateMap(map, DefinedParams.Systolic)?.let {
+                                systolic += it
                             }
-                            if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic)) {
-                                diastolic += (map[DefinedParams.Diastolic] as Double)
+                            validateMap(map, DefinedParams.Diastolic)?.let {
+                                diastolic += it
                             }
                         }
                     }
@@ -2398,6 +2496,10 @@ class FormGenerator(
                 }
             }
         }
+    }
+
+    private fun validateMap(map: Any?, value: String): Double? {
+        return if (map is Map<*, *> && map.containsKey(value)) map[value] as Double else null
     }
 
     fun getSystolicAverage(): Int? {
@@ -2754,23 +2856,11 @@ class FormGenerator(
             if (data.response is List<*>) {
                 data.response.forEach { properties ->
                     val map = HashMap<String, Any>()
-                    if (properties is CountryEntity) {
-                        map[DefinedParams.id] = properties._id
-                        map[DefinedParams.NAME] = properties.name
-                    } else if (properties is CountyEntity) {
-                        map[DefinedParams.id] = properties._id
-                        map[DefinedParams.NAME] = properties.name
-                    } else if (properties is SubCountyEntity) {
-                        map[DefinedParams.id] = properties._id
-                        map[DefinedParams.NAME] = properties.name
-                    } else if (properties is ProgramEntity) {
-                        map[DefinedParams.id] = properties._id
-                        map[DefinedParams.NAME] = properties.name
-                    }
+                    mapsIdName(properties, map)
                     mapList.add(map)
                 }
                 (view.adapter as CustomSpinnerAdapter).setData(mapList)
-                if (data.response.size > 0&&data.response[0] is CountryEntity) {
+                if (data.response.size > 0 && data.response[0] is CountryEntity) {
                     SecuredPreference.getCountryID()?.let {
                         val selectedIndex =
                             (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
@@ -2780,6 +2870,27 @@ class FormGenerator(
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private fun mapsIdName(properties: Any?, map: HashMap<String, Any>) {
+        when (properties) {
+            is CountryEntity -> {
+                map[DefinedParams.id] = (properties as CountryEntity)._id
+                map[DefinedParams.NAME] = (properties as CountryEntity).name
+            }
+            is CountyEntity -> {
+                map[DefinedParams.id] = (properties as CountyEntity)._id
+                map[DefinedParams.NAME] = (properties as CountyEntity).name
+            }
+            is SubCountyEntity -> {
+                map[DefinedParams.id] = (properties as SubCountyEntity)._id
+                map[DefinedParams.NAME] = (properties as SubCountyEntity).name
+            }
+            is ProgramEntity -> {
+                map[DefinedParams.id] = (properties as ProgramEntity)._id
+                map[DefinedParams.NAME] = (properties as ProgramEntity).name
             }
         }
     }
@@ -2858,42 +2969,49 @@ class FormGenerator(
 
     fun showHeightWeight(height: Double?, weight: Double?) {
         val df = CommonUtils.getDecimalFormat("###.##")
-        if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type) {
-            height?.let { heightValue ->
-                val feet: Int = heightValue.roundToInt() / 12
-                val inches: Int = heightValue.roundToInt() % 12
-                getViewByTag(DefinedParams.Height + DefinedParams.Feet)?.let { view ->
-                    if (view is EditText) {
-                        val feetText = df.format(feet)
-                        view.setText(feetText)
-                        view.isEnabled = feetText.isEmpty()
-                    }
-                }
+        if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type)
+            showImperialHeight(df, height)
+        else
+            showMetricHeight(df, height)
 
-                getViewByTag(DefinedParams.Height + DefinedParams.Inches)?.let { view ->
-                    if (view is EditText) {
-                        val inchText = df.format(inches)
-                        view.setText(inchText)
-                        view.isEnabled = inchText.isEmpty()
-                    }
-                }
-            }
-
-        } else {
-            getViewByTag(DefinedParams.Height)?.let { view ->
-                height?.let { height ->
-                    if (view is EditText) {
-                        val formatedText = df.format(height)
-                        view.setText(formatedText)
-                        view.isEnabled = formatedText.isEmpty()
-                    }
-                }
-            }
-        }
         getViewByTag(DefinedParams.Weight)?.let { view ->
             weight?.let { weight ->
                 if (view is EditText) {
                     view.setText(df.format(weight))
+                }
+            }
+        }
+    }
+
+    private fun showMetricHeight(df: DecimalFormat, height: Double?) {
+        getViewByTag(DefinedParams.Height)?.let { view ->
+            height?.let { height ->
+                if (view is EditText) {
+                    val formatedText = df.format(height)
+                    view.setText(formatedText)
+                    view.isEnabled = formatedText.isEmpty()
+                }
+            }
+        }
+    }
+
+    private fun showImperialHeight(df: DecimalFormat, height: Double?) {
+        height?.let { heightValue ->
+            val feet: Int = heightValue.roundToInt() / 12
+            val inches: Int = heightValue.roundToInt() % 12
+            getViewByTag(DefinedParams.Height + DefinedParams.Feet)?.let { view ->
+                if (view is EditText) {
+                    val feetText = df.format(feet)
+                    view.setText(feetText)
+                    view.isEnabled = feetText.isEmpty()
+                }
+            }
+
+            getViewByTag(DefinedParams.Height + DefinedParams.Inches)?.let { view ->
+                if (view is EditText) {
+                    val inchText = df.format(inches)
+                    view.setText(inchText)
+                    view.isEnabled = inchText.isEmpty()
                 }
             }
         }

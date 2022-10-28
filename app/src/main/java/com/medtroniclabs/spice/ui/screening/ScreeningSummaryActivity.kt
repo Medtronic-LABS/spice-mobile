@@ -150,15 +150,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     showLoading()
                 }
                 ResourceState.SUCCESS -> {
-
-                    if (resourceState.data != null && resourceState.data) {
-
-                        if (connectivityManager.isNetworkAvailable())
-                            UploadForegroundService.startService(
-                                this,
-                                UploadForegroundService.ACTION_START
-                            )
-                        navigateToStatsActivity()
+                    resourceState?.let {
+                        uploadScreening(resourceState.data)
                     }
                 }
                 ResourceState.ERROR -> {
@@ -210,6 +203,17 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
             }
+        }
+    }
+
+    private fun uploadScreening(data: Boolean?) {
+        if (data == true) {
+            if (connectivityManager.isNetworkAvailable())
+                UploadForegroundService.startService(
+                    this,
+                    UploadForegroundService.ACTION_START
+                )
+            navigateToStatsActivity()
         }
     }
 

@@ -72,21 +72,32 @@ class PatientViewFragment: BaseFragment() {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    viewModel.formResponseLiveData.value?.data?.let { formResponseModel ->
-                        resourceState.data?.let { map ->
-                            val data = formResponseModel.formLayout.filter { it.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
-                            if (data.isNotEmpty()){
-                                formResultViewer.populateResultViews(formResponseModel.formLayout,map)
-                            }else {
-                                  if (activity is BaseActivity) {
-                                      (activity as BaseActivity ).showAlertWith(getString(R.string.patient_edit_admin_message), positiveButtonName = getString(R.string.ok), callback = {
-                                          if (activity is PatientEditActivity){
-                                              (activity as PatientEditActivity).finish()
-                                          }
-                                      })
-                                  }
-                            }
-                        }
+                    patientDetailResponse(resourceState.data)
+                }
+            }
+        }
+    }
+
+    private fun patientDetailResponse(resourceData: HashMap<String, Any>?) {
+        viewModel.formResponseLiveData.value?.data?.let { formResponseModel ->
+            resourceData?.let { map ->
+                val data =
+                    formResponseModel.formLayout.filter { it.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
+                if (data.isNotEmpty()) {
+                    formResultViewer.populateResultViews(
+                        formResponseModel.formLayout,
+                        map
+                    )
+                } else {
+                    if (activity is BaseActivity) {
+                        (activity as BaseActivity).showAlertWith(
+                            getString(R.string.patient_edit_admin_message),
+                            positiveButtonName = getString(R.string.ok),
+                            callback = {
+                                if (activity is PatientEditActivity) {
+                                    (activity as PatientEditActivity).finish()
+                                }
+                            })
                     }
                 }
             }

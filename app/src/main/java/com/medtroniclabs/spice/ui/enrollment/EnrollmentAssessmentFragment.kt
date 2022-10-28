@@ -109,16 +109,10 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                     formList?.let {
                         formGenerator.populateViews(it)
                         patientDetailsViewModel.screeningDetailResponse.value?.data?.let { search ->
-                            var height: Double? = null
-                            var weight: Double? = null
                             val heightValue = search[DefinedParams.Height]
                             val weightValue = search[DefinedParams.Weight]
-                            if (heightValue is Double) {
-                                height = heightValue
-                            }
-                            if (weightValue is Double) {
-                                weight = weightValue
-                            }
+                            val height: Double? = fetchDouble(heightValue)
+                            val weight: Double? = fetchDouble(weightValue)
                             formGenerator.showHeightWeight(
                                 height,
                                 weight
@@ -143,6 +137,13 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 }
             }
         }
+    }
+
+    private fun fetchDouble(value: Any?): Double? {
+        return if (value is Double)
+            value
+        else
+            null
     }
 
     private var resultLauncher =

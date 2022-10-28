@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.data.model.BadgeResponseModel
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -74,23 +75,29 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        val prescriptionCount: Int = it.prescriptionDayscompletedcount ?: 0
-                        binding.ivPBatchCount.text = prescriptionCount.toString()
-                        binding.ivPBatchCount.visibility =
-                            if (prescriptionCount > 0) View.VISIBLE else View.INVISIBLE
-
-                        val investigationCount: Int = it.nonreviewedTestcount ?: 0
-                        binding.ivIBatchCount.text = investigationCount.toString()
-                        binding.ivIBatchCount.visibility =
-                            if (investigationCount > 0) View.VISIBLE else View.INVISIBLE
-
-                        val nutritionCount: Int = it.nutritionLifestyleReviewedCount ?: 0
-                        binding.ivLSBadgeCount.text = nutritionCount.toString()
-                        binding.ivLSBadgeCount.visibility =
-                            if (nutritionCount > 0) View.VISIBLE else View.INVISIBLE
+                        loadBadgeCount(it)
                     }
                 }
             }
+        }
+    }
+
+    private fun loadBadgeCount(badgeResponseModel: BadgeResponseModel) {
+        badgeResponseModel.let {
+            val prescriptionCount: Int = it.prescriptionDayscompletedcount ?: 0
+            binding.ivPBatchCount.text = prescriptionCount.toString()
+            binding.ivPBatchCount.visibility =
+                if (prescriptionCount > 0) View.VISIBLE else View.INVISIBLE
+
+            val investigationCount: Int = it.nonreviewedTestcount ?: 0
+            binding.ivIBatchCount.text = investigationCount.toString()
+            binding.ivIBatchCount.visibility =
+                if (investigationCount > 0) View.VISIBLE else View.INVISIBLE
+
+            val nutritionCount: Int = it.nutritionLifestyleReviewedCount ?: 0
+            binding.ivLSBadgeCount.text = nutritionCount.toString()
+            binding.ivLSBadgeCount.visibility =
+                if (nutritionCount > 0) View.VISIBLE else View.INVISIBLE
         }
     }
 

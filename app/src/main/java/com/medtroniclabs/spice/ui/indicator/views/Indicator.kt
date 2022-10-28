@@ -51,87 +51,96 @@ class Indicator(
     }
 
     private fun initIndicator() {
-        if (mIndicatorType == IndicatorType.CUSTOM) {
-            if (mIndicatorCustomView != null) {
-                mIndicatorView = mIndicatorCustomView
-                //for the custom indicator view, if progress need to show when seeking ,
-                // need a TextView to show progress and this textView 's identify must be progress;
-                val progressTextViewId = mContext!!.resources.getIdentifier(
-                    "isb_progress",
-                    "id",
-                    mContext!!.applicationContext.packageName
-                )
-                if (progressTextViewId > 0) {
-                    val view = mIndicatorView!!.findViewById<View>(progressTextViewId)
-                    if (view != null) {
-                        if (view is TextView) {
-                            //progressText
-                            mProgressTextView = view
-                            mProgressTextView!!.text = mSeekBar!!.indicatorTextString
-                            mProgressTextView!!.textSize =
-                                SizeUtils.px2sp(mContext!!, mIndicatorTextSize)
-                                    .toFloat()
-                            mProgressTextView!!.setTextColor(mIndicatorTextColor)
-                        } else {
-                            throw ClassCastException("the view identified by isb_progress in indicator custom layout can not be cast to TextView")
-                        }
-                    }
-                }
-            } else {
+        if (mIndicatorType == IndicatorType.CUSTOM)
+            if (mIndicatorCustomView != null)
+                setCustomIndicator()
+            else
                 throw IllegalArgumentException("the attr：indicator_custom_layout must be set while you set the indicator type to CUSTOM.")
+        else
+            customIndicator()
+    }
+
+    private fun setCustomIndicator() {
+        mIndicatorView = mIndicatorCustomView
+        //for the custom indicator view, if progress need to show when seeking ,
+        // need a TextView to show progress and this textView 's identify must be progress;
+        val progressTextViewId = mContext!!.resources.getIdentifier(
+            "isb_progress",
+            "id",
+            mContext!!.applicationContext.packageName
+        )
+        if (progressTextViewId > 0) {
+            val view = mIndicatorView!!.findViewById<View>(progressTextViewId)
+            view?.let {
+                if (view is TextView) {
+                    //progressText
+                    mProgressTextView = view
+                    mProgressTextView!!.text = mSeekBar!!.indicatorTextString
+                    mProgressTextView!!.textSize =
+                        SizeUtils.px2sp(mContext!!, mIndicatorTextSize)
+                            .toFloat()
+                    mProgressTextView!!.setTextColor(mIndicatorTextColor)
+                } else
+                    throw ClassCastException("the view identified by isb_progress in indicator custom layout can not be cast to TextView")
             }
+        }
+    }
+
+    private fun customIndicator() {
+        if (mIndicatorType == IndicatorType.CIRCULAR_BUBBLE) {
+            mIndicatorView = CircleBubbleView(
+                mContext,
+                mIndicatorTextSize,
+                mIndicatorTextColor,
+                mIndicatorColor,
+                "1000"
+            )
+            (mIndicatorView as CircleBubbleView?)?.setProgress(mSeekBar!!.indicatorTextString)
         } else {
-            if (mIndicatorType == IndicatorType.CIRCULAR_BUBBLE) {
-                mIndicatorView = CircleBubbleView(
-                    mContext,
-                    mIndicatorTextSize,
-                    mIndicatorTextColor,
-                    mIndicatorColor,
-                    "1000"
-                )
-                (mIndicatorView as CircleBubbleView?)?.setProgress(mSeekBar!!.indicatorTextString)
+            mIndicatorView = View.inflate(mContext, R.layout.isb_indicator, null)
+            //container
+            mTopContentView =
+                mIndicatorView?.findViewById<View>(R.id.indicator_container) as LinearLayout
+            //arrow
+            mArrowView = mIndicatorView?.findViewById<View>(R.id.indicator_arrow) as ArrowView
+            mArrowView?.setColor(mIndicatorColor)
+            //progressText
+            mProgressTextView = mIndicatorView?.findViewById<View>(R.id.isb_progress) as TextView
+            mProgressTextView!!.text = mSeekBar!!.indicatorTextString
+            mProgressTextView!!.textSize =
+                SizeUtils.px2sp(mContext!!, mIndicatorTextSize).toFloat()
+            mProgressTextView!!.setTextColor(mIndicatorTextColor)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                mTopContentView!!.background = getGradientDrawable()
             } else {
-                mIndicatorView = View.inflate(mContext, R.layout.isb_indicator, null)
-                //container
-                mTopContentView =
-                    mIndicatorView?.findViewById<View>(R.id.indicator_container) as LinearLayout
-                //arrow
-                mArrowView = mIndicatorView?.findViewById<View>(R.id.indicator_arrow) as ArrowView
-                mArrowView?.setColor(mIndicatorColor)
-                //progressText
-                mProgressTextView = mIndicatorView?.findViewById<View>(R.id.isb_progress) as TextView
-                mProgressTextView!!.text = mSeekBar!!.indicatorTextString
-                mProgressTextView!!.textSize =
-                    SizeUtils.px2sp(mContext!!, mIndicatorTextSize).toFloat()
-                mProgressTextView!!.setTextColor(mIndicatorTextColor)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-                    mTopContentView!!.background = getGradientDrawable()
+                mTopContentView!!.setBackgroundDrawable(getGradientDrawable())
+            }
+            //custom top content view
+            mIndicatorCustomTopContentView?.let {
+                setCustomTopContentView()
+            }
+        }
+    }
+
+    private fun setCustomTopContentView() {
+        //for the custom indicator top content view, if progress need to show when seeking ,
+        //need a TextView to show progress and this textView 's identify must be progress;
+        val progressTextViewId = mContext!!.resources.getIdentifier(
+            "isb_progress",
+            "id",
+            mContext!!.applicationContext.packageName
+        )
+        val topContentView: View? = mIndicatorCustomTopContentView
+        topContentView?.let { tpContentView ->
+            if (progressTextViewId > 0) {
+                val tv = tpContentView.findViewById<View>(progressTextViewId)
+                if (tv != null && tv is TextView) {
+                    setTopContentView(tpContentView, tv)
                 } else {
-                    mTopContentView!!.setBackgroundDrawable(getGradientDrawable())
+                    setTopContentView(tpContentView)
                 }
-                //custom top content view
-                if (mIndicatorCustomTopContentView != null) {
-                    //for the custom indicator top content view, if progress need to show when seeking ,
-                    //need a TextView to show progress and this textView 's identify must be progress;
-                    val progressTextViewId = mContext!!.resources.getIdentifier(
-                        "isb_progress",
-                        "id",
-                        mContext!!.applicationContext.packageName
-                    )
-                    val topContentView: View ?= mIndicatorCustomTopContentView
-                    topContentView?.let { tpContentView ->
-                        if (progressTextViewId > 0) {
-                            val tv = tpContentView.findViewById<View>(progressTextViewId)
-                            if (tv != null && tv is TextView) {
-                                setTopContentView(tpContentView, tv)
-                            } else {
-                                setTopContentView(tpContentView)
-                            }
-                        } else {
-                            setTopContentView(tpContentView)
-                        }
-                    }
-                }
+            } else {
+                setTopContentView(tpContentView)
             }
         }
     }
@@ -320,7 +329,7 @@ class Indicator(
      *
      * @param customIndicatorView a new content view for indicator.
      */
-    fun setContentView(@NonNull customIndicatorView: View?) {
+    fun setContentView(customIndicatorView: View?) {
         mIndicatorType = IndicatorType.CUSTOM
         mIndicatorCustomView = customIndicatorView
         initIndicator()
@@ -332,7 +341,7 @@ class Indicator(
      * @param customIndicatorView a new content view for indicator.
      * @param progressTextView    this TextView will show the progress or tick text, must be found in @param customIndicatorView
      */
-    fun setContentView(@NonNull customIndicatorView: View?, progressTextView: TextView?) {
+    fun setContentView(customIndicatorView: View?, progressTextView: TextView?) {
         mProgressTextView = progressTextView
         mIndicatorType = IndicatorType.CUSTOM
         mIndicatorCustomView = customIndicatorView

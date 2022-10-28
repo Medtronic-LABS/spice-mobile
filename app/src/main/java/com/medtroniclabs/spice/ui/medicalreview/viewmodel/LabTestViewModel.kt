@@ -65,7 +65,7 @@ class LabTestViewModel @Inject constructor(
         }
     }
 
-    fun getLabTestResults(labTestId: String, labtestName: String?) {
+    fun getLabTestResults(labTestId: String, labTestName: String?) {
         val request = HashMap<String, String>()
         request[DefinedParams.Labtest_Id] = labTestId
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
@@ -76,33 +76,31 @@ class LabTestViewModel @Inject constructor(
                 labTestResultResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.getLabTestResult(request)
-                    if (response.isSuccessful) {
-                        response.body().let { list ->
-                            val resultList = ArrayList<HashMap<String, Any>>()
-                            if(list.isNullOrEmpty())
-                            {
-                                val resultMap = HashMap<String, Any>()
-                                resultMap[DefinedParams.NAME] = labtestName ?: ""
-                                resultMap[DefinedParams.Display_Order] = 1
-                                resultList.add(resultMap)
-                                editModel?.patientLabtestResults = resultList
-                                labTestResultResponse.postSuccess(resultList)
-                            }
-                            else
-                            {
-                                list.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
-                                editModel?.patientLabtestResults = list
-                                labTestResultResponse.postSuccess(list)
-                            }
-                        }
-                    } else
+                    if (response.isSuccessful)
+                        handleResponseList(response.body(), labTestName)
+                    else
                         labTestResultResponse.postError()
                 } catch (e: Exception) {
                     labTestResultResponse.postError()
                 }
-            } else {
+            } else
                 labTestResultResponse.postError(UIConstants.noInternetMessage)
-            }
+        }
+    }
+
+    private fun handleResponseList(list: ArrayList<HashMap<String, Any>>?, labTestName: String?) {
+        val resultList = ArrayList<HashMap<String, Any>>()
+        if (list.isNullOrEmpty()) {
+            val resultMap = HashMap<String, Any>()
+            resultMap[DefinedParams.NAME] = labTestName ?: ""
+            resultMap[DefinedParams.Display_Order] = 1
+            resultList.add(resultMap)
+            editModel?.patientLabtestResults = resultList
+            labTestResultResponse.postSuccess(resultList)
+        } else {
+            list.sortBy { if (it.containsKey(DefinedParams.Display_Order)) (it[DefinedParams.Display_Order] as Number).toInt() else null }
+            editModel?.patientLabtestResults = list
+            labTestResultResponse.postSuccess(list)
         }
     }
 

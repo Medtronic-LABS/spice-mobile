@@ -62,15 +62,22 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         holder.binding.tvTitleLbl.markMandatory()
         holder.binding.tvUnitLbl.text = holder.context.getString(R.string.unit_text)
         holder.binding.tvUnitLbl.markMandatory()
+
         val adapter = CustomSpinnerAdapter(holder.context)
         adapter.setData(getUnitsMap(resultsList[position]))
         holder.binding.etUnit.adapter = adapter
 
-        if (data.containsKey(DefinedParams.Result_Value))
-            holder.binding.etValue.setText(data[DefinedParams.Result_Value] as String)
-        else
-            holder.binding.etValue.setText("")
+        handleValidation(data, holder)
 
+        handleResultValue(data, holder)
+
+        handleUnitDropDown(data, holder, adapter, position)
+    }
+
+    private fun handleValidation(
+        data: java.util.HashMap<String, Any>,
+        holder: ActivitiesViewHolder
+    ) {
         if (data.containsKey(DefinedParams.Is_Result_Value_Valid)) {
             val isValid = data[DefinedParams.Is_Result_Value_Valid]
             if (isValid is Boolean && isValid) {
@@ -80,9 +87,8 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                 holder.binding.tvError.text =
                     holder.context.getString(R.string.default_user_input_error)
             }
-        } else {
+        } else
             holder.binding.tvError.visibility = View.GONE
-        }
 
         if (data.containsKey(DefinedParams.Is_Unit_Valid)) {
             val isValid = data[DefinedParams.Is_Unit_Valid]
@@ -91,19 +97,18 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             } else {
                 holder.binding.tvUnitError.visibility = View.VISIBLE
             }
-        } else {
+        } else
             holder.binding.tvUnitError.visibility = View.GONE
-        }
+    }
 
-        if (data.containsKey(DefinedParams.Unit)) {
-            val selectedIndex = getIndex(resultsList[position], data[DefinedParams.Unit])
-            if (selectedIndex >= 0)
-                holder.binding.etUnit.setSelection(selectedIndex, true)
-            else
-                holder.binding.etUnit.setSelection(0, true)
-        } else {
-            holder.binding.etUnit.setSelection(0, true)
-        }
+    private fun handleResultValue(
+        data: java.util.HashMap<String, Any>,
+        holder: ActivitiesViewHolder
+    ) {
+        if (data.containsKey(DefinedParams.Result_Value))
+            holder.binding.etValue.setText(data[DefinedParams.Result_Value] as String)
+        else
+            holder.binding.etValue.setText("")
 
         holder.binding.etValue.addTextChangedListener { editable ->
             if (editable.isNullOrBlank()) {
@@ -118,6 +123,22 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                 data[DefinedParams.Is_Result_Value_Valid] = true
             }
         }
+    }
+
+    private fun handleUnitDropDown(
+        data: java.util.HashMap<String, Any>,
+        holder: ActivitiesViewHolder,
+        adapter: CustomSpinnerAdapter,
+        position: Int
+    ) {
+        if (data.containsKey(DefinedParams.Unit)) {
+            val selectedIndex = getIndex(resultsList[position], data[DefinedParams.Unit])
+            if (selectedIndex >= 0)
+                holder.binding.etUnit.setSelection(selectedIndex, true)
+            else
+                holder.binding.etUnit.setSelection(0, true)
+        } else
+            holder.binding.etUnit.setSelection(0, true)
 
         holder.binding.etUnit.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(p0: AdapterView<*>?, p1: View?, pos: Int, p3: Long) {
@@ -152,11 +173,11 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             if (list is ArrayList<*>) {
                 list.forEachIndexed { index, range ->
                     if (range is LinkedTreeMap<*, *> && range.containsKey(DefinedParams.Unit)) {
-                            val spinnerVal = range[DefinedParams.Unit] as String
-                            val chosenVal = if (unitValue is String) unitValue else ""
-                            if (spinnerVal == chosenVal)
-                                selectedIndex = index
-                            return@forEachIndexed
+                        val spinnerVal = range[DefinedParams.Unit] as String
+                        getSelectedIndex(index, spinnerVal, unitValue)?.let {
+                            selectedIndex = it
+                        }
+                        return@forEachIndexed
                     }
                 }
             }
@@ -169,6 +190,17 @@ class LabTestResultsAdapter(private val labTestName: String?) :
 
         //+1 is included because we have added '--Select--' at the 0th index
         return if (selectedIndex != -1) selectedIndex + 1 else 0
+    }
+
+    private fun getSelectedIndex(index: Int, spinnerVal: String, unitValue: Any?): Int? {
+        return if (spinnerVal == fetchChosenVal(unitValue)) index else null
+    }
+
+    private fun fetchChosenVal(unitValue: Any?): String {
+        return if (unitValue is String)
+            unitValue
+        else
+            ""
     }
 
     private fun getUnitsMap(currentItem: HashMap<String, Any>): ArrayList<Map<String, Any>> {
@@ -212,35 +244,50 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     fun validateInputs(): Boolean {
         var isValid = true
         resultsList.forEachIndexed { _, hashMap ->
-            if (hashMap.containsKey(DefinedParams.Result_Value)) {
-                if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrBlank()) {
-                    hashMap[DefinedParams.Is_Result_Value_Valid] = false
-                    isValid = false
-                } else {
-                    hashMap[DefinedParams.Is_Result_Value_Valid] = true
-                }
-            } else {
-                hashMap[DefinedParams.Is_Result_Value_Valid] = false
-                isValid = false
+            validateResultValue(hashMap)?.let {
+                isValid = it
             }
 
-            if (hashMap.containsKey(DefinedParams.Unit)) {
-                if ((hashMap[DefinedParams.Unit] as String?).isNullOrBlank()) {
-                    hashMap[DefinedParams.Is_Unit_Valid] = false
-                    isValid = false
-                } else {
-                    if ((hashMap[DefinedParams.Unit] as String) == MedicalReviewConstant.DefaultIDLabel) {
-                        hashMap[DefinedParams.Is_Unit_Valid] = false
-                        isValid = false
-                    } else
-                        hashMap[DefinedParams.Is_Unit_Valid] = true
-                }
-            } else {
-                hashMap[DefinedParams.Is_Unit_Valid] = false
-                isValid = false
+            validateUnitValue(hashMap)?.let {
+                isValid = it
             }
         }
+        return isValid
+    }
 
+    private fun validateResultValue(hashMap: java.util.HashMap<String, Any>): Boolean? {
+        var isValid: Boolean? = null
+        if (hashMap.containsKey(DefinedParams.Result_Value)) {
+            if ((hashMap[DefinedParams.Result_Value] as String?).isNullOrBlank()) {
+                hashMap[DefinedParams.Is_Result_Value_Valid] = false
+                isValid = false
+            } else {
+                hashMap[DefinedParams.Is_Result_Value_Valid] = true
+            }
+        } else {
+            hashMap[DefinedParams.Is_Result_Value_Valid] = false
+            isValid = false
+        }
+        return isValid
+    }
+
+    private fun validateUnitValue(hashMap: java.util.HashMap<String, Any>): Boolean? {
+        var isValid: Boolean? = null
+        if (hashMap.containsKey(DefinedParams.Unit)) {
+            if ((hashMap[DefinedParams.Unit] as String?).isNullOrBlank()) {
+                hashMap[DefinedParams.Is_Unit_Valid] = false
+                isValid = false
+            } else {
+                if ((hashMap[DefinedParams.Unit] as String) == MedicalReviewConstant.DefaultIDLabel) {
+                    hashMap[DefinedParams.Is_Unit_Valid] = false
+                    isValid = false
+                } else
+                    hashMap[DefinedParams.Is_Unit_Valid] = true
+            }
+        } else {
+            hashMap[DefinedParams.Is_Unit_Valid] = false
+            isValid = false
+        }
         return isValid
     }
 }

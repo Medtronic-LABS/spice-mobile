@@ -190,81 +190,99 @@ class AddLabTestResultDialog() : DialogFragment(),
         } else
             binding.tvTestedOnError.visibility = View.GONE
 
-        if (!resultsAdapter.validateInputs()) {
+        if (!resultsAdapter.validateInputs())
             isValid = false
-        }
 
-        if (isValid) {
-            val request = HashMap<String, Any>()
-            val labResults = resultsAdapter.getResultsList()
-            var isEmptyRanges = true
-            labResults.forEach { resultMap ->
-                //Entered Value
-                val result = resultMap[DefinedParams.Result_Value]
-                var enteredValue: Double? = null
-                if (result is String) {
-                    enteredValue = result.toDoubleOrNull()
-                }
-
-                //Comparing the selected unit test range with the entered value
-                val selectedUnit = resultMap[DefinedParams.Unit]
-                val rangesList = resultMap[DefinedParams.Lab_Result_Range]
-                if (rangesList is ArrayList<*>) {
-                    isEmptyRanges = rangesList.isEmpty()
-                    rangesList.forEach range@{ range ->
-                        if (range is LinkedTreeMap<*, *>) {
-                            val unit = range[DefinedParams.Unit]
-                            if (unit is String && selectedUnit is String && unit == selectedUnit) {
-                                val min = range[DefinedParams.Minimum_Value] ?: 0.0
-                                val max = range[DefinedParams.Maximum_Value]
-                                max?.let { maximumRange ->
-                                    if (min is Double && maximumRange is Double) {
-                                        enteredValue?.let { value ->
-                                            val isNormal = value >= min && value <= maximumRange
-                                            resultMap[DefinedParams.Is_Abnormal] = !isNormal
-                                            resultMap[DefinedParams.Result_Status] =
-                                                if (isNormal) DefinedParams.Result_Negative else DefinedParams.Result_Positive
-                                        }
-                                    }
-                                }
-                                if (!resultMap.containsKey(DefinedParams.Is_Abnormal)) {
-                                    resultMap[DefinedParams.Is_Abnormal] = false
-                                    resultMap[DefinedParams.Result_Status] =
-                                        DefinedParams.Result_Negative
-                                }
-                                val displayName = range[DefinedParams.Display_Name]
-                                if (displayName is String)
-                                    resultMap[DefinedParams.Display_Name] = displayName
-                                return@range
-                            }
-                        }
-                    }
-                }
-                request[DefinedParams.Is_Empty_Ranges] = isEmptyRanges
-
-                //Removing the Lab Result Ranges list(As we have calculated the value for the is_abnormal key)
-                resultMap.remove(DefinedParams.Lab_Result_Range)
-            }
-            request[DefinedParams.Patient_LabTest_Results] = labResults
-            request[DefinedParams.Patient_LabTest_Id] = labTestModel._id ?: ""
-            SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
-                request[DefinedParams.TenantId] = it
-            }
-            request[DefinedParams.Tested_On] = DateUtils.convertDateTimeToDate(
-                binding.tvTestedOn.text.toString(),
-                DateUtils.DATE_FORMAT_ddMMMyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                inUserTimeZone = true
-            )
-            request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
-            SecuredPreference.getSelectedSiteEntity()?.let {
-                if(it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
-                    request[DefinedParams.Is_Reviewed] = true
-            }
-            viewModel.createLabTestResult(request)
-        } else {
+        if (isValid)
+            createRequest()
+        else
             resultsAdapter.notifyDataSetChanged()
+    }
+
+    private fun createRequest() {
+        val request = HashMap<String, Any>()
+        val labResults = resultsAdapter.getResultsList()
+        var isEmptyRanges = true
+        labResults.forEach { resultMap ->
+            //Entered Value
+            val result = resultMap[DefinedParams.Result_Value]
+            var enteredValue: Double? = null
+            if (result is String)
+                enteredValue = result.toDoubleOrNull()
+
+            //Comparing the selected unit test range with the entered value
+            val selectedUnit = resultMap[DefinedParams.Unit]
+            val rangesList = resultMap[DefinedParams.Lab_Result_Range]
+            if (rangesList is ArrayList<*>) {
+                isEmptyRanges = rangesList.isEmpty()
+                handleRangeList(resultMap, rangesList, selectedUnit, enteredValue)
+            }
+            request[DefinedParams.Is_Empty_Ranges] = isEmptyRanges
+
+            //Removing the Lab Result Ranges list(As we have calculated the value for the is_abnormal key)
+            resultMap.remove(DefinedParams.Lab_Result_Range)
         }
+        request[DefinedParams.Patient_LabTest_Results] = labResults
+        request[DefinedParams.Patient_LabTest_Id] = labTestModel._id ?: ""
+        SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+            request[DefinedParams.TenantId] = it
+        }
+        request[DefinedParams.Tested_On] = DateUtils.convertDateTimeToDate(
+            binding.tvTestedOn.text.toString(),
+            DateUtils.DATE_FORMAT_ddMMMyyyy,
+            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+            inUserTimeZone = true
+        )
+        request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
+        SecuredPreference.getSelectedSiteEntity()?.let {
+            if(it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
+                request[DefinedParams.Is_Reviewed] = true
+        }
+        viewModel.createLabTestResult(request)
+    }
+
+    private fun handleRangeList(
+        resultMap: HashMap<String, Any>,
+        rangesList: ArrayList<*>,
+        selectedUnit: Any?,
+        enteredValue: Double?
+    ) {
+        rangesList.forEach range@{ range ->
+            if (range is LinkedTreeMap<*, *>) {
+                val unit = range[DefinedParams.Unit]
+                if (unit is String && selectedUnit is String && unit == selectedUnit) {
+                    validateRanges(resultMap, range, enteredValue)
+                    return@range
+                }
+            }
+        }
+    }
+
+    private fun validateRanges(
+        resultMap: HashMap<String, Any>,
+        range: LinkedTreeMap<*, *>,
+        enteredValue: Double?
+    ) {
+        val min = range[DefinedParams.Minimum_Value] ?: 0.0
+        val max = range[DefinedParams.Maximum_Value]
+        max?.let { maximumRange ->
+            if (min is Double && maximumRange is Double) {
+                enteredValue?.let { value ->
+                    val isNormal = value >= min && value <= maximumRange
+                    resultMap[DefinedParams.Is_Abnormal] = !isNormal
+                    resultMap[DefinedParams.Result_Status] =
+                        if (isNormal) DefinedParams.Result_Negative else DefinedParams.Result_Positive
+                }
+            }
+        }
+        if (!resultMap.containsKey(DefinedParams.Is_Abnormal)) {
+            resultMap[DefinedParams.Is_Abnormal] = false
+            resultMap[DefinedParams.Result_Status] =
+                DefinedParams.Result_Negative
+        }
+        val displayName = range[DefinedParams.Display_Name]
+        if (displayName is String)
+            resultMap[DefinedParams.Display_Name] = displayName
     }
 
     private fun showDatePickerDialog() {

@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.LabTestListResponse
 import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.data.model.LabTestSearchResponse
 import com.medtroniclabs.spice.databinding.ActivityInvestigationBinding
@@ -54,6 +55,20 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         binding.llSearch.btnAdd.safeClickListener(this)
         binding.bottomSheet.btnNext.safeClickListener(this)
         binding.bottomSheet.btnBack.safeClickListener(this)
+
+        binding.llSearch.etSearch.setOnItemClickListener { _, _, index, _ ->
+            canSearch = false
+            viewModel.selectedLabTest = null
+            viewModel.searchResponse.value?.data?.let {
+                if (it.size > 0)
+                    viewModel.selectedLabTest = it[index]
+            }
+            binding.llSearch.btnAdd.isEnabled = true
+        }
+
+        binding.llSearch.etSearch.threshold = 2
+
+        binding.llSearch.etSearch.addTextChangedListener(textWatcher)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -75,7 +90,6 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
 
     private fun attachObservers() {
-
         viewModel.labTestListResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -90,15 +104,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        it.patientLabTest?.let { list ->
-                            viewModel.labTestLists = ArrayList(list)
-                            if (viewModel.labTestLists.size > 0) {
-                                showRecyclerView()
-                                labTestCreateAdapter = LabTestCreateAdapter(this)
-                                labTestCreateAdapter.submitData(viewModel.labTestLists)
-                                binding.rvTestList.adapter = labTestCreateAdapter
-                            }
-                        }
+                        loadLabTestList(it)
                     }
                 }
             }
@@ -136,13 +142,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { data ->
-                        val comment =
-                            if (data.containsKey(DefinedParams.Comment)) data[DefinedParams.Comment] as String? else ""
-                        if (data.containsKey(DefinedParams.Patient_LabTest_Results)) {
-                            val resultsData =
-                                data[DefinedParams.Patient_LabTest_Results] as List<Map<String, Any>>
-                            labTestCreateAdapter.showResultDetails(resultsData, comment)
-                        }
+                        loadResultDetails(data)
                     }
                 }
             }
@@ -162,16 +162,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        AddLabTestResultDialog.newInstance(viewModel.editModel!!) { status ->
-                            if(status) {
-                                viewModel.getLabTestList()
-                                GeneralSuccessDialog.newInstance(this, getString(R.string.lab_test), getString(
-                                    R.string.lab_test_saved_successfully), needHomeNav = false)
-                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
-                            }
-                        }.show(
-                            supportFragmentManager,
-                            AddLabTestResultDialog.TAG)
+                        newLabTestSuccess()
                     }
                 }
             }
@@ -221,12 +212,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let { result ->
-                        val model = result[DefinedParams.Other] as LabTestModel
-                        val index = viewModel.labTestLists.indexOfFirst { model._id == it._id }
-                        if (index >= 0)
-                            viewModel.labTestLists.removeAt(index)
-                        enableOrDisableSubmit()
-                        viewModel.removeLabTestResponse.setError()
+                        removeLabTestSuccess(result)
                     }
                 }
             }
@@ -235,21 +221,50 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         viewModel.isToRefer.observe(this) { isToRefer ->
             binding.bottomSheet.btnNext.isEnabled = (isToRefer != null && isToRefer)
         }
+    }
 
-        binding.llSearch.etSearch.setOnItemClickListener { _, _, index, _ ->
-            canSearch = false
-            viewModel.selectedLabTest = null
-            viewModel.searchResponse.value?.data?.let {
-                if (it.size > 0)
-                    viewModel.selectedLabTest = it[index]
+    private fun removeLabTestSuccess(result: HashMap<String, Any>) {
+        val model = result[DefinedParams.Other] as LabTestModel
+        val index = viewModel.labTestLists.indexOfFirst { model._id == it._id }
+        if (index >= 0)
+            viewModel.labTestLists.removeAt(index)
+        enableOrDisableSubmit()
+        viewModel.removeLabTestResponse.setError()
+    }
+
+    private fun newLabTestSuccess() {
+        AddLabTestResultDialog.newInstance(viewModel.editModel!!) { status ->
+            if(status) {
+                viewModel.getLabTestList()
+                GeneralSuccessDialog.newInstance(this, getString(R.string.lab_test), getString(
+                    R.string.lab_test_saved_successfully), needHomeNav = false)
+                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
             }
-            binding.llSearch.btnAdd.isEnabled = true
+        }.show(
+            supportFragmentManager,
+            AddLabTestResultDialog.TAG)
+    }
+
+    private fun loadResultDetails(data: java.util.HashMap<String, Any>) {
+        val comment =
+            if (data.containsKey(DefinedParams.Comment)) data[DefinedParams.Comment] as String? else ""
+        if (data.containsKey(DefinedParams.Patient_LabTest_Results)) {
+            val resultsData =
+                data[DefinedParams.Patient_LabTest_Results] as List<Map<String, Any>>
+            labTestCreateAdapter.showResultDetails(resultsData, comment)
         }
+    }
 
-        binding.llSearch.etSearch.threshold = 2
-
-        binding.llSearch.etSearch.addTextChangedListener(textWatcher)
-
+    private fun loadLabTestList(it: LabTestListResponse) {
+        it.patientLabTest?.let { list ->
+            viewModel.labTestLists = ArrayList(list)
+            if (viewModel.labTestLists.size > 0) {
+                showRecyclerView()
+                labTestCreateAdapter = LabTestCreateAdapter(this)
+                labTestCreateAdapter.submitData(viewModel.labTestLists)
+                binding.rvTestList.adapter = labTestCreateAdapter
+            }
+        }
     }
 
     private fun enableOrDisableSubmit() {

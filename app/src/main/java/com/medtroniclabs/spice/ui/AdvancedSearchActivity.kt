@@ -355,10 +355,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnSearch -> {
                 hideKeyboard(v)
-                if (patientListViewModel.origin == DefinedParams.Patients)
-                    logFirebaseEvent(FirebaseEventConstants.mp_search)
-                else if (patientListViewModel.origin == DefinedParams.MedicalReview)
-                    logFirebaseEvent(FirebaseEventConstants.mr_search)
+                logFbEvent()
                 if (connectivityManager.isNetworkAvailable()) {
                     if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                         binding.btnCancel.performClick()
@@ -376,10 +373,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnAdvancedSearch -> {
                 hideKeyboard(v)
-                if (patientListViewModel.origin == DefinedParams.Patients)
-                    logFirebaseEvent(FirebaseEventConstants.mp_search)
-                else if (patientListViewModel.origin == DefinedParams.MedicalReview)
-                    logFirebaseEvent(FirebaseEventConstants.mr_search)
+                logFbEvent()
                 if (connectivityManager.isNetworkAvailable()) {
                     saveInputs()
                     searchPatient()
@@ -410,6 +404,13 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 SortingDialogFragment.newInstance()
                     .show(supportFragmentManager, SortingDialogFragment.TAG)
             }
+        }
+    }
+
+    private fun logFbEvent() {
+        when (patientListViewModel.origin) {
+            DefinedParams.Patients -> logFirebaseEvent(FirebaseEventConstants.mp_search)
+            DefinedParams.MedicalReview -> logFirebaseEvent(FirebaseEventConstants.mr_search)
         }
     }
 

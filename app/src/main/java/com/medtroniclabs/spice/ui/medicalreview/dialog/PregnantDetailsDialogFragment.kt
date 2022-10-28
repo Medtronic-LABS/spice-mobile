@@ -255,23 +255,7 @@ class PregnantDetailsDialogFragment() :
                     rbEclampsia.isChecked = false
                     rbPreEclampsia.isChecked = false
                     rbGestationalDiabetes.isChecked = false
-                    if (diagnosis.isNotEmpty()) {
-                        if (diagnosis.contains(getString(R.string.none))) {
-                            rbNone.isChecked = true
-                            showTreatmentDetails(false)
-                        } else {
-                            if (diagnosis.contains(getString(R.string.eclampsia))) {
-                                rbEclampsia.isChecked = true
-                            }
-                            if (diagnosis.contains(getString(R.string.pre_eclampsia))) {
-                                rbPreEclampsia.isChecked = true
-                            }
-                            if (diagnosis.contains(getString(R.string.gestational_diabetes))) {
-                                rbGestationalDiabetes.isChecked = true
-                            }
-                            showTreatmentDetails(true)
-                        }
-                    }
+                    setDiagnosis(diagnosis)
                 }
                 it.isOnTreatment?.let { isOnTreatment ->
                     val isUnderTreatment = isOnTreatment
@@ -289,74 +273,61 @@ class PregnantDetailsDialogFragment() :
         }
     }
 
+    private fun setDiagnosis(diagnosis: ArrayList<String>) {
+        binding.apply {
+            if (diagnosis.isNotEmpty()) {
+                if (diagnosis.contains(getString(R.string.none))) {
+                    rbNone.isChecked = true
+                    showTreatmentDetails(false)
+                } else {
+                    setRb(diagnosis)
+                    showTreatmentDetails(true)
+                }
+            }
+        }
+    }
+
+    private fun setRb(diagnosis: ArrayList<String>) {
+        binding.apply {
+            if (diagnosis.contains(getString(R.string.eclampsia))) {
+                rbEclampsia.isChecked = true
+            }
+            if (diagnosis.contains(getString(R.string.pre_eclampsia))) {
+                rbPreEclampsia.isChecked = true
+            }
+            if (diagnosis.contains(getString(R.string.gestational_diabetes))) {
+                rbGestationalDiabetes.isChecked = true
+            }
+        }
+    }
+
     private fun setListeners() {
         binding.etLastMensturalDate.safeClickListener(this)
         binding.etEstimatedDelivery.safeClickListener(this)
         binding.etTimeOfDiagnosis.safeClickListener(this)
         binding.rbNone.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                showTreatmentDetails(false)
-                resultHashMap.remove(DefinedParams.is_on_treatment)
-                binding.rbEclampsia.isChecked = false
-                binding.rbPreEclampsia.isChecked = false
-                binding.rbGestationalDiabetes.isChecked = false
-            }
+            rbNoneListener(isChecked)
         }
         binding.rbEclampsia.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                binding.rbNone.isChecked = false
-                if (binding.llPatientOnTreatment.visibility == View.GONE) {
-                    showTreatmentDetails(true)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-            } else {
-                val list = selectedDiagnosis()
-                if (list.isEmpty()) {
-                    showTreatmentDetails(false)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-            }
+            rbEclampsiaListener(isChecked)
         }
-
         binding.rbPreEclampsia.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                binding.rbNone.isChecked = false
-                if (binding.llPatientOnTreatment.visibility == View.GONE) {
-                    showTreatmentDetails(true)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-            } else {
-                val list = selectedDiagnosis()
-                if (list.isEmpty()) {
-                    showTreatmentDetails(false)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-            }
+            rbPreEclampsiaListener(isChecked)
         }
         binding.rbGestationalDiabetes.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                binding.rbNone.isChecked = false
-                if (binding.llPatientOnTreatment.visibility == View.GONE) {
-                    showTreatmentDetails(true)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-            } else {
-                val list = selectedDiagnosis()
-                if (list.isEmpty()) {
-                    showTreatmentDetails(false)
-                    resultHashMap.remove(DefinedParams.is_on_treatment)
-                }
-            }
+            rbGestationalDiabetesListener(isChecked)
         }
         binding.rgPatientOnTreatment.setOnCheckedChangeListener { _, buttonID ->
             when (buttonID) {
                 R.id.rbNo -> {
                     binding.etTimeOfDiagnosis.text = ""
+                    resultHashMap.remove(DefinedParams.diagnosis_time)
                     resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.NegativeValue
                     showDiagnosisDetails(false)
                 }
                 R.id.rbYes -> {
                     binding.etTimeOfDiagnosis.text = ""
+                    resultHashMap.remove(DefinedParams.diagnosis_time)
                     resultHashMap[DefinedParams.is_on_treatment] = DefinedParams.PositiveValue
                     showDiagnosisDetails(true)
                 }
@@ -365,6 +336,64 @@ class PregnantDetailsDialogFragment() :
         binding.labelHeader.ivClose.safeClickListener(this)
         binding.btnCancel.safeClickListener(this)
         binding.btnConfirm.safeClickListener(this)
+    }
+
+    private fun rbGestationalDiabetesListener(isChecked: Boolean) {
+        if (isChecked) {
+            binding.rbNone.isChecked = false
+            if (binding.llPatientOnTreatment.visibility == View.GONE) {
+                showTreatmentDetails(true)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+        } else {
+            val list = selectedDiagnosis()
+            if (list.isEmpty()) {
+                showTreatmentDetails(false)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+        }
+    }
+
+    private fun rbPreEclampsiaListener(isChecked: Boolean) {
+        if (isChecked) {
+            binding.rbNone.isChecked = false
+            if (binding.llPatientOnTreatment.visibility == View.GONE) {
+                showTreatmentDetails(true)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+        } else {
+            val list = selectedDiagnosis()
+            if (list.isEmpty()) {
+                showTreatmentDetails(false)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+        }
+    }
+
+    private fun rbEclampsiaListener(isChecked: Boolean) {
+        if (isChecked) {
+            binding.rbNone.isChecked = false
+            if (binding.llPatientOnTreatment.visibility == View.GONE) {
+                showTreatmentDetails(true)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+        } else {
+            val list = selectedDiagnosis()
+            if (list.isEmpty()) {
+                showTreatmentDetails(false)
+                resultHashMap.remove(DefinedParams.is_on_treatment)
+            }
+        }
+    }
+
+    private fun rbNoneListener(isChecked: Boolean) {
+        if (isChecked) {
+            showTreatmentDetails(false)
+            resultHashMap.remove(DefinedParams.is_on_treatment)
+            binding.rbEclampsia.isChecked = false
+            binding.rbPreEclampsia.isChecked = false
+            binding.rbGestationalDiabetes.isChecked = false
+        }
     }
 
     private fun openDatePicker(
@@ -423,28 +452,7 @@ class PregnantDetailsDialogFragment() :
 
     private fun savePregnancyDetails() {
         if (validateInputs()) {
-            binding.etGravida.text?.let {
-                if (it.isNotEmpty()) {
-                    resultHashMap[DefinedParams.gravida] = it.toString()
-                }
-            }
-            binding.etParity.text?.let {
-                if (it.isNotEmpty()) {
-                    resultHashMap[DefinedParams.parity] = it.toString()
-                }
-            }
-            binding.etTemperature.text?.let {
-                if (it.isNotEmpty()) {
-                    resultHashMap[DefinedParams.Temperature] = it.toString()
-                    resultHashMap[DefinedParams.Unit_Measurement] =
-                        SecuredPreference.getUnitMeasurementType()
-                }
-            }
-            binding.etNoOfFetuses.text?.let {
-                if (it.isNotEmpty()) {
-                    resultHashMap[DefinedParams.pregnancy_fetuses_number] = it.toString()
-                }
-            }
+            getInputFieldsValues()
             val lastMenstrualDateString = binding.etLastMensturalDate.text.toString()
             if (lastMenstrualDateString.isNotEmpty()) {
                 resultHashMap[DefinedParams.last_menstrual_period_date] =
@@ -483,6 +491,31 @@ class PregnantDetailsDialogFragment() :
             }
             viewModel.allowDismiss = true
             viewModel.createPregnancy(resultHashMap, isFromUpdate)
+        }
+    }
+
+    private fun getInputFieldsValues() {
+        binding.etGravida.text?.let {
+            if (it.isNotEmpty()) {
+                resultHashMap[DefinedParams.gravida] = it.toString()
+            }
+        }
+        binding.etParity.text?.let {
+            if (it.isNotEmpty()) {
+                resultHashMap[DefinedParams.parity] = it.toString()
+            }
+        }
+        binding.etTemperature.text?.let {
+            if (it.isNotEmpty()) {
+                resultHashMap[DefinedParams.Temperature] = it.toString()
+                resultHashMap[DefinedParams.Unit_Measurement] =
+                    SecuredPreference.getUnitMeasurementType()
+            }
+        }
+        binding.etNoOfFetuses.text?.let {
+            if (it.isNotEmpty()) {
+                resultHashMap[DefinedParams.pregnancy_fetuses_number] = it.toString()
+            }
         }
     }
 

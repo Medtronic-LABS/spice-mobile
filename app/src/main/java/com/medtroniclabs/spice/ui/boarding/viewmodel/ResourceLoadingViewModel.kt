@@ -212,12 +212,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                         )
                                     )
                                 }
-                                if (mentalHealthList.size > 0) {
-                                    onBoardingRepo.deleteMHList()
-                                    onBoardingRepo.insertMHList(list = mentalHealthList)
-                                } else {
-                                    onBoardingRepo.deleteMHList()
-                                }
+                                checkMentalHealth(mentalHealthList)
                             } ?: kotlin.run {
                                 onBoardingRepo.deleteMHList()
                             }
@@ -239,16 +234,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             }
                             SecuredPreference.saveClinicalWorkflow(responseBody?.clinicalWorkflow)
                             responseBody?.countries?.let { countriesList ->
-                                if (countriesList.size > 0) {
-                                    var measurementType = DefinedParams.Unit_Measurement_Metric_Type
-                                    countriesList[0].unitMeasurement?.let {
-                                        measurementType = it
-                                    }
-                                    SecuredPreference.putString(
-                                        SecuredPreference.EnvironmentKey.MEASUREMENT_TYPE_KEY.name,
-                                        measurementType
-                                    )
-                                }
+                                updateCountries(countriesList)
                             }
                             responseBody?.account?.let { account ->
                                 SecuredPreference.putString(SecuredPreference.EnvironmentKey.ACCOUNT.name,account)
@@ -283,6 +269,28 @@ class ResourceLoadingViewModel @Inject constructor(
                     metaDataComplete.postError(NetworkConstants.NETWORK_ERROR)
                 }
             }
+        }
+    }
+
+    private fun updateCountries(countriesList: java.util.ArrayList<CountryEntity>) {
+        if (countriesList.isNotEmpty()) {
+            var measurementType = DefinedParams.Unit_Measurement_Metric_Type
+            countriesList[0].unitMeasurement?.let {
+                measurementType = it
+            }
+            SecuredPreference.putString(
+                SecuredPreference.EnvironmentKey.MEASUREMENT_TYPE_KEY.name,
+                measurementType
+            )
+        }
+    }
+
+    private suspend fun checkMentalHealth(mentalHealthList: java.util.ArrayList<MentalHealthEntity>) {
+        if (mentalHealthList.isNotEmpty()) {
+            onBoardingRepo.deleteMHList()
+            onBoardingRepo.insertMHList(list = mentalHealthList)
+        } else {
+            onBoardingRepo.deleteMHList()
         }
     }
 
@@ -333,7 +341,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.deleteTreatmentPlanData()
                                 medicalReviewStaticData.treatmentPlanFormData?.let { list ->
                                     list.forms?.forEach { model ->
-                                        if (list.options != null) {
+                                        list.options?.let {
                                             list.frequencyKey = model.frequencyKey
                                             list.labelName = model.labelName
                                             val gson = Gson()

@@ -208,26 +208,46 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             renderPregnancyDetails(response.pregnancyDetails)
         }
 
+        mentalHealthCard(response)
+
+        topCard(response)
+    }
+
+    private fun topCard(response: PatientDetailsModel) {
+        if (!viewModel.topCardShow) {
+            showPHQScore()
+            binding.tvPHQ.text =
+                CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
+            binding.tvGAD7.text =
+                CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
+            binding.tvDiagnosis.text = binding.assessmentCard.tvDiagnosis.text
+        }
+    }
+
+    private fun mentalHealthCard(response: PatientDetailsModel) {
         if (viewModel.showMentalHealthCard) {
             var assessmentDetails = getString(R.string.separator_hyphen)
             binding.assessmentCard.tvMHAssessment.visibility = View.GONE
             binding.assessmentCard.tvgad7Assessment.visibility = View.GONE
             binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
             binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_assessment)
-            if (response.isPhq9 && response.isGad7) {
-                binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
-                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
-                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
-                binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_gad7)
-                binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_phq9)
-            } else if (response.isPhq9) {
-                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
-                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
-            } else if (response.isGad7) {
-                binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
-            } else if (response.phq4Score == null) {
-                binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
-                binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+            when {
+                response.isPhq9 && response.isGad7 -> {
+                    binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
+                    binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                    binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
+                    binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_gad7)
+                    binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_phq9)
+                }
+                response.isPhq9 -> {
+                    binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
+                    binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                }
+                response.isGad7 -> binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
+                response.phq4Score == null -> {
+                    binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
+                    binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                }
             }
             val phq9Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
             if (phq9Text.isNotEmpty() && phq9Text != getString(R.string.separator_hyphen)) {
@@ -243,15 +263,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 }
             }
             binding.assessmentCard.tvMHValue.text = assessmentDetails
-        }
-
-        if (!viewModel.topCardShow) {
-            showPHQScore()
-            binding.tvPHQ.text =
-                CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
-            binding.tvGAD7.text =
-                CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
-            binding.tvDiagnosis.text = binding.assessmentCard.tvDiagnosis.text
         }
     }
 

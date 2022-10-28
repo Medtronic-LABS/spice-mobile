@@ -32,6 +32,7 @@ import com.medtroniclabs.spice.ui.indicator.utils.SizeUtils
 import com.medtroniclabs.spice.ui.indicator.views.Builder
 import com.medtroniclabs.spice.ui.indicator.views.Indicator
 import com.medtroniclabs.spice.ui.indicator.views.SeekParams
+import java.lang.reflect.Method
 import java.math.BigDecimal
 
 class IndicatorSeekBar : View {
@@ -603,9 +604,9 @@ class IndicatorSeekBar : View {
             val sectionSize = if (mTicksCount - 1 > 0) mTicksCount - 1 else 1
             for (i in 0 until sectionSize) {
                 if (mR2L) {
-                    mStockPaint!!.color = mSectionTrackColorArray.get(sectionSize - i - 1)
+                    mStockPaint!!.color = mSectionTrackColorArray[sectionSize - i - 1]
                 } else {
-                    mStockPaint!!.color = mSectionTrackColorArray.get(i)
+                    mStockPaint!!.color = mSectionTrackColorArray[i]
                 }
                 val thumbPosFloat = thumbPosOnTickFloat
                 if (i < thumbPosFloat && thumbPosFloat < i + 1) {
@@ -628,11 +629,7 @@ class IndicatorSeekBar : View {
                         mStockPaint!!
                     )
                 } else {
-                    if (i < thumbPosFloat) {
-                        mStockPaint!!.strokeWidth = leftSideTrackSize.toFloat()
-                    } else {
-                        mStockPaint!!.strokeWidth = rightSideTrackSize.toFloat()
-                    }
+                    thumbFloat(i, thumbPosFloat)
                     canvas.drawLine(
                         mTickMarksX!![i],
                         mProgressTrack!!.top,
@@ -666,11 +663,18 @@ class IndicatorSeekBar : View {
         }
     }
 
+    private fun thumbFloat(i: Int, thumbPosFloat: Float) {
+        if (i < thumbPosFloat) {
+            mStockPaint!!.strokeWidth = leftSideTrackSize.toFloat()
+        } else {
+            mStockPaint!!.strokeWidth = rightSideTrackSize.toFloat()
+        }
+    }
+
     private fun drawTickMarks(canvas: Canvas) {
-        if (mTicksCount == 0 || mShowTickMarksType == TickMarkType.NONE && mTickMarksDrawable == null) {
+        if (canDrawTick()) {
             return
         }
-        val thumbCenterX = thumbCenterX
         for (i in mTickMarksX!!.indices) {
             val thumbPosFloat = thumbPosOnTickFloat
             if (mTickMarksSweptHide && thumbCenterX >= mTickMarksX!![i]) {
@@ -682,42 +686,68 @@ class IndicatorSeekBar : View {
             if (i == thumbPosOnTick && mTicksCount > 2 && !mSeekSmoothly) {
                 continue
             }
-            if (i <= thumbPosFloat) {
-                mStockPaint!!.color = leftSideTickColor
-            } else {
-                mStockPaint!!.color = rightSideTickColor
-            }
+            newThumbFloat(i, thumbPosFloat)
             if (mTickMarksDrawable != null) {
-                if (mSelectTickMarksBitmap == null || mUnselectTickMarksBitmap == null) {
-                    initTickMarksBitmap()
-                }
-                require(!(mSelectTickMarksBitmap == null || mUnselectTickMarksBitmap == null)) {
-                    //please check your selector drawable's format and correct.
-                    "the format of the selector TickMarks drawable is wrong!"
-                }
-                if (i <= thumbPosFloat) {
-                    canvas.drawBitmap(
-                        mSelectTickMarksBitmap!!,
-                        mTickMarksX!![i] - mUnselectTickMarksBitmap!!.width / 2.0f,
-                        mProgressTrack!!.top - mUnselectTickMarksBitmap!!.height / 2.0f,
-                        mStockPaint
-                    )
-                } else {
-                    canvas.drawBitmap(
-                        mUnselectTickMarksBitmap!!,
-                        mTickMarksX!![i] - mUnselectTickMarksBitmap!!.width / 2.0f,
-                        mProgressTrack!!.top - mUnselectTickMarksBitmap!!.height / 2.0f,
-                        mStockPaint
-                    )
-                }
+                drawTick()
+                newThumbFloat(i, thumbPosFloat, true, canvas)
                 continue
             }
-            if (mShowTickMarksType == TickMarkType.OVAL) {
+            tickMarkType(i, canvas)
+        }
+    }
+
+    private fun drawTick() {
+        if (mSelectTickMarksBitmap == null || mUnselectTickMarksBitmap == null) {
+            initTickMarksBitmap()
+        }
+        require(!(mSelectTickMarksBitmap == null || mUnselectTickMarksBitmap == null)) {
+            //please check your selector drawable's format and correct.
+            "the format of the selector TickMarks drawable is wrong!"
+        }
+    }
+
+    private fun newThumbFloat(
+        i: Int,
+        thumbPosFloat: Float,
+        drawBitmap: Boolean? = false,
+        canvas: Canvas? = null
+    ) {
+        if (i <= thumbPosFloat) {
+            if (drawBitmap == true)
+                canvas?.drawBitmap(
+                    mSelectTickMarksBitmap!!,
+                    mTickMarksX!![i] - mUnselectTickMarksBitmap!!.width / 2.0f,
+                    mProgressTrack!!.top - mUnselectTickMarksBitmap!!.height / 2.0f,
+                    mStockPaint
+                )
+            else
+                mStockPaint!!.color = leftSideTickColor
+        } else {
+            if (drawBitmap == true)
+                canvas?.drawBitmap(
+                    mUnselectTickMarksBitmap!!,
+                    mTickMarksX!![i] - mUnselectTickMarksBitmap!!.width / 2.0f,
+                    mProgressTrack!!.top - mUnselectTickMarksBitmap!!.height / 2.0f,
+                    mStockPaint
+                )
+            else
+                mStockPaint!!.color = rightSideTickColor
+        }
+    }
+
+    private fun canDrawTick(): Boolean {
+        return mTicksCount == 0 || mShowTickMarksType == TickMarkType.NONE && mTickMarksDrawable == null
+    }
+
+    private fun tickMarkType(i: Int, canvas: Canvas) {
+        when (mShowTickMarksType) {
+            TickMarkType.OVAL -> {
                 canvas.drawCircle(
                     mTickMarksX!![i], mProgressTrack!!.top, mTickRadius,
                     mStockPaint!!
                 )
-            } else if (mShowTickMarksType == TickMarkType.DIVIDER) {
+            }
+            TickMarkType.DIVIDER -> {
                 val rectWidth: Int = SizeUtils.dp2px(mContext, 1f)
                 var dividerTickHeight: Float
                 dividerTickHeight = if (thumbCenterX >= mTickMarksX!![i]) {
@@ -732,7 +762,8 @@ class IndicatorSeekBar : View {
                     mProgressTrack!!.top + dividerTickHeight / 2.0f,
                     mStockPaint!!
                 )
-            } else if (mShowTickMarksType == TickMarkType.SQUARE) {
+            }
+            TickMarkType.SQUARE -> {
                 canvas.drawRect(
                     mTickMarksX!![i] - mTickMarksSize / 2.0f,
                     mProgressTrack!!.top - mTickMarksSize / 2.0f,
@@ -753,13 +784,7 @@ class IndicatorSeekBar : View {
             if (mShowBothTickTextsOnly && (i != 0 && i != mTickTextsArr!!.size - 1)) {
                     continue
             }
-            if (i == thumbPosOnTick && i.toFloat() == thumbPosFloat) {
-                mTextPaint!!.color = mHoveredTextColor
-            } else if (i < thumbPosFloat) {
-                mTextPaint!!.color = leftSideTickTextsColor
-            } else {
-                mTextPaint!!.color = rightSideTickTextsColor
-            }
+            tickTexts(i, thumbPosFloat)
             var index = i
             if (mR2L) {
                 index = mTickTextsArr!!.size - i - 1
@@ -783,6 +808,20 @@ class IndicatorSeekBar : View {
                     mTickTextsArr!![index]!!, mTextCenterX[i], mTickTextY,
                     mTextPaint!!
                 )
+            }
+        }
+    }
+
+    private fun tickTexts(i: Int, thumbPosFloat: Float) {
+        when {
+            i == thumbPosOnTick && i.toFloat() == thumbPosFloat -> {
+                mTextPaint!!.color = mHoveredTextColor
+            }
+            i < thumbPosFloat -> {
+                mTextPaint!!.color = leftSideTickTextsColor
+            }
+            else -> {
+                mTextPaint!!.color = rightSideTickTextsColor
             }
         }
     }
@@ -993,24 +1032,32 @@ class IndicatorSeekBar : View {
         } catch (e: Exception) {
             throw RuntimeException("Something wrong happened when parseing thumb selector color.")
         }
-        if (states.size == 1) {
-            mThumbColor = colors[0]
-            mPressedThumbColor = mThumbColor
-        } else if (states.size == 2) {
-            for (i in states.indices) {
-                val attr = states[i]
-                if (attr.size == 0) { //didn't have state,so just get color.
-                    mPressedThumbColor = colors[i]
-                    continue
-                }
-                mThumbColor = when (attr[0]) {
-                    android.R.attr.state_pressed -> colors[i]
-                    else -> throw IllegalArgumentException("the selector color file you set for the argument: isb_thumb_color is in wrong format.")
+        thumbColorInit(states, colors)
+    }
+
+    private fun thumbColorInit(states: Array<IntArray>, colors: IntArray) {
+        when (states.size) {
+            1 -> {
+                mThumbColor = colors[0]
+                mPressedThumbColor = mThumbColor
+            }
+            2 -> {
+                for (i in states.indices) {
+                    val attr = states[i]
+                    if (attr.size == 0) { //didn't have state,so just get color.
+                        mPressedThumbColor = colors[i]
+                        continue
+                    }
+                    mThumbColor = when (attr[0]) {
+                        android.R.attr.state_pressed -> colors[i]
+                        else -> throw IllegalArgumentException("the selector color file you set for the argument: isb_thumb_color is in wrong format.")
+                    }
                 }
             }
-        } else {
-            //the color selector file was set by a wrong format , please see above to correct.
-            throw IllegalArgumentException("the selector color file you set for the argument: isb_thumb_color is in wrong format.")
+            else -> {
+                //the color selector file was set by a wrong format , please see above to correct.
+                throw IllegalArgumentException("the selector color file you set for the argument: isb_thumb_color is in wrong format.")
+            }
         }
     }
 
@@ -1067,24 +1114,32 @@ class IndicatorSeekBar : View {
         } catch (e: Exception) {
             throw RuntimeException("Something wrong happened when parsing thumb selector color." + e.message)
         }
-        if (states.size == 1) {
-            mSelectedTickMarksColor = colors[0]
-            mUnSelectedTickMarksColor = mSelectedTickMarksColor
-        } else if (states.size == 2) {
-            for (i in states.indices) {
-                val attr = states[i]
-                if (attr.size == 0) { //didn't have state,so just get color.
-                    mUnSelectedTickMarksColor = colors[i]
-                    continue
-                }
-                mSelectedTickMarksColor = when (attr[0]) {
-                    android.R.attr.state_selected -> colors[i]
-                    else -> throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_marks_color is in wrong format.")
+        tickMarkColorInit(states, colors)
+    }
+
+    private fun tickMarkColorInit(states: Array<IntArray>, colors: IntArray) {
+        when (states.size) {
+            1 -> {
+                mSelectedTickMarksColor = colors[0]
+                mUnSelectedTickMarksColor = mSelectedTickMarksColor
+            }
+            2 -> {
+                for (i in states.indices) {
+                    val attr = states[i]
+                    if (attr.size == 0) { //didn't have state,so just get color.
+                        mUnSelectedTickMarksColor = colors[i]
+                        continue
+                    }
+                    mSelectedTickMarksColor = when (attr[0]) {
+                        android.R.attr.state_selected -> colors[i]
+                        else -> throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_marks_color is in wrong format.")
+                    }
                 }
             }
-        } else {
-            //the color selector file was set by a wrong format , please see above to correct.
-            throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_marks_color is in wrong format.")
+            else -> {
+                //the color selector file was set by a wrong format , please see above to correct.
+                throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_marks_color is in wrong format.")
+            }
         }
     }
 
@@ -1143,26 +1198,34 @@ class IndicatorSeekBar : View {
         } catch (e: Exception) {
             throw RuntimeException("Something wrong happened when parseing thumb selector color.")
         }
-        if (states.size == 1) {
-            mUnselectedTextsColor = colors[0]
-            mSelectedTextsColor = mUnselectedTextsColor
-            mHoveredTextColor = mUnselectedTextsColor
-        } else if (states.size == 3) {
-            for (i in states.indices) {
-                val attr = states[i]
-                if (attr.size == 0) { //didn't have state,so just get color.
-                    mUnselectedTextsColor = colors[i]
-                    continue
-                }
-                when (attr[0]) {
-                    android.R.attr.state_selected -> mSelectedTextsColor = colors[i]
-                    android.R.attr.state_hovered -> mHoveredTextColor = colors[i]
-                    else -> throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_texts_color is in wrong format.")
+        tickTextColorInit(states, colors)
+    }
+
+    private fun tickTextColorInit(states: Array<IntArray>, colors: IntArray) {
+        when (states.size) {
+            1 -> {
+                mUnselectedTextsColor = colors[0]
+                mSelectedTextsColor = mUnselectedTextsColor
+                mHoveredTextColor = mUnselectedTextsColor
+            }
+            3 -> {
+                for (i in states.indices) {
+                    val attr = states[i]
+                    if (attr.size == 0) { //didn't have state,so just get color.
+                        mUnselectedTextsColor = colors[i]
+                        continue
+                    }
+                    when (attr[0]) {
+                        android.R.attr.state_selected -> mSelectedTextsColor = colors[i]
+                        android.R.attr.state_hovered -> mHoveredTextColor = colors[i]
+                        else -> throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_texts_color is in wrong format.")
+                    }
                 }
             }
-        } else {
-            //the color selector file was set by a wrong format , please see above to correct.
-            throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_texts_color is in wrong format.")
+            else -> {
+                //the color selector file was set by a wrong format , please see above to correct.
+                throw IllegalArgumentException("the selector color file you set for the argument: isb_tick_texts_color is in wrong format.")
+            }
         }
     }
 
@@ -1227,20 +1290,12 @@ class IndicatorSeekBar : View {
                         Int::class.javaPrimitiveType
                     )
                     for (i in 0 until stateCount) {
-                        val stateSet = getStateSet.invoke(listDrawable, i) as IntArray
-                        if (stateSet.size > 0) {
-                            mPressedThumbBitmap = if (stateSet[0] == android.R.attr.state_pressed) {
-                                val stateDrawable =
-                                    getStateDrawable.invoke(listDrawable, i) as Drawable
-                                getDrawBitmap(stateDrawable, true)
-                            } else {
-                                //please check your selector drawable's format, please see above to correct.
-                                throw IllegalArgumentException("the state of the selector thumb drawable is wrong!")
-                            }
-                        } else {
-                            val stateDrawable = getStateDrawable.invoke(listDrawable, i) as Drawable
-                            mThumbBitmap = getDrawBitmap(stateDrawable, true)
-                        }
+                        thumbBitmapInit(
+                            getStateSet.invoke(listDrawable, i) as IntArray,
+                            getStateDrawable,
+                            i,
+                            listDrawable
+                        )
                     }
                 } else {
                     //please check your selector drawable's format, please see above to correct.
@@ -1253,6 +1308,27 @@ class IndicatorSeekBar : View {
         } else {
             mThumbBitmap = getDrawBitmap(mThumbDrawable, true)
             mPressedThumbBitmap = mThumbBitmap
+        }
+    }
+
+    private fun thumbBitmapInit(
+        stateSet: IntArray,
+        getStateDrawable: Method,
+        i: Int,
+        listDrawable: StateListDrawable
+    ) {
+        if (stateSet.isNotEmpty()) {
+            mPressedThumbBitmap = if (stateSet[0] == android.R.attr.state_pressed) {
+                val stateDrawable =
+                    getStateDrawable.invoke(listDrawable, i) as Drawable
+                getDrawBitmap(stateDrawable, true)
+            } else {
+                //please check your selector drawable's format, please see above to correct.
+                throw IllegalArgumentException("the state of the selector thumb drawable is wrong!")
+            }
+        } else {
+            val stateDrawable = getStateDrawable.invoke(listDrawable, i) as Drawable
+            mThumbBitmap = getDrawBitmap(stateDrawable, true)
         }
     }
 
@@ -1295,21 +1371,12 @@ class IndicatorSeekBar : View {
                         Int::class.javaPrimitiveType
                     )
                     for (i in 0 until stateCount) {
-                        val stateSet = getStateSet.invoke(listDrawable, i) as IntArray
-                        if (stateSet.size > 0) {
-                            mSelectTickMarksBitmap =
-                                if (stateSet[0] == android.R.attr.state_selected) {
-                                    val stateDrawable =
-                                        getStateDrawable.invoke(listDrawable, i) as Drawable
-                                    getDrawBitmap(stateDrawable, false)
-                                } else {
-                                    //please check your selector drawable's format, please see above to correct.
-                                    throw IllegalArgumentException("the state of the selector TickMarks drawable is wrong!")
-                                }
-                        } else {
-                            val stateDrawable = getStateDrawable.invoke(listDrawable, i) as Drawable
-                            mUnselectTickMarksBitmap = getDrawBitmap(stateDrawable, false)
-                        }
+                        tickMarkBitmapInit(
+                            getStateSet.invoke(listDrawable, i) as IntArray,
+                            getStateDrawable,
+                            i,
+                            listDrawable
+                        )
                     }
                 } else {
                     //please check your selector drawable's format, please see above to correct.
@@ -1322,6 +1389,28 @@ class IndicatorSeekBar : View {
         } else {
             mUnselectTickMarksBitmap = getDrawBitmap(mTickMarksDrawable, false)
             mSelectTickMarksBitmap = mUnselectTickMarksBitmap
+        }
+    }
+
+    private fun tickMarkBitmapInit(
+        stateSet: IntArray,
+        getStateDrawable: Method,
+        i: Int,
+        listDrawable: StateListDrawable
+    ) {
+        if (stateSet.size > 0) {
+            mSelectTickMarksBitmap =
+                if (stateSet[0] == android.R.attr.state_selected) {
+                    val stateDrawable =
+                        getStateDrawable.invoke(listDrawable, i) as Drawable
+                    getDrawBitmap(stateDrawable, false)
+                } else {
+                    //please check your selector drawable's format, please see above to correct.
+                    throw IllegalArgumentException("the state of the selector TickMarks drawable is wrong!")
+                }
+        } else {
+            val stateDrawable = getStateDrawable.invoke(listDrawable, i) as Drawable
+            mUnselectTickMarksBitmap = getDrawBitmap(stateDrawable, false)
         }
     }
 
@@ -1403,15 +1492,11 @@ class IndicatorSeekBar : View {
             MotionEvent.ACTION_MOVE -> refreshSeekBar(event)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 mIsTouching = false
-                if (mSeekChangeListener != null) {
-                    mSeekChangeListener?.onStopTrackingTouch(this)
-                }
+                mSeekChangeListener?.onStopTrackingTouch(this)
                 if (!autoAdjustThumb()) {
                     invalidate()
                 }
-                if (indicator != null) {
-                    indicator!!.hide()
-                }
+                indicator?.hide()
             }
         }
         return super.onTouchEvent(event)
@@ -1936,7 +2021,7 @@ class IndicatorSeekBar : View {
     //<item android:color="@color/colorAccent" android:state_pressed="true" />  <!--this color is for thumb which is at pressing status-->
     //<item android:color="@color/color_blue" />                                <!--for thumb which is at normal status-->
     //</selector>
-    fun thumbColorStateList(@NonNull thumbColorStateList: ColorStateList?) {
+    fun thumbColorStateList(thumbColorStateList: ColorStateList?) {
         initThumbColor(thumbColorStateList, mThumbColor)
         invalidate()
     }
@@ -1992,7 +2077,7 @@ class IndicatorSeekBar : View {
     //<item android:color="@color/colorAccent" android:state_selected="true" />  <!--this color is for marks those are at left side of thumb-->
     //<item android:color="@color/color_gray" />                                 <!--for marks those are at right side of thumb-->
     //</selector>
-    fun tickMarksColor(@NonNull tickMarksColorStateList: ColorStateList?) {
+    fun tickMarksColor(tickMarksColorStateList: ColorStateList?) {
         initTickMarksColor(tickMarksColorStateList, mSelectedTickMarksColor)
         invalidate()
     }
@@ -2021,7 +2106,7 @@ class IndicatorSeekBar : View {
     //<item android:color="@color/color_blue" android:state_hovered="true" />     <!--for thumb below text-->
     //<item android:color="@color/color_gray" />                                 <!--for texts those are at right side of thumb-->
     //</selector>
-    fun tickTextsColorStateList(@NonNull tickTextsColorStateList: ColorStateList?) {
+    fun tickTextsColorStateList(tickTextsColorStateList: ColorStateList?) {
         initTickTextsColor(tickTextsColorStateList, mSelectedTextsColor)
         invalidate()
     }
@@ -2134,7 +2219,7 @@ class IndicatorSeekBar : View {
      *
      * @param typeface The typeface for tickTexts.
      */
-    fun customTickTextsTypeface(@NonNull typeface: Typeface?) {
+    fun customTickTextsTypeface(typeface: Typeface?) {
         mTextsTypeface = typeface
         measureTickTextsBonds()
         requestLayout()
@@ -2179,7 +2264,7 @@ class IndicatorSeekBar : View {
          * @param context context environment
          * @return Builder
          */
-        fun with(@NonNull context: Context?): Builder {
+        fun with(context: Context?): Builder {
             return Builder(context!!)
         }
     }

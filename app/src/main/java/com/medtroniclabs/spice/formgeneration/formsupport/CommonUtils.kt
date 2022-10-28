@@ -53,38 +53,35 @@ object CommonUtils {
         if (map.containsKey(DefinedParams.Weight) &&
             map.containsKey(DefinedParams.Height)
         ) {
-            val weight: Double
             val height: Double
-
+            val weight = fetchValue(map, DefinedParams.Weight)
             if (map[DefinedParams.Height] is Map<*, *>) {
-                weight = if (map[DefinedParams.Weight] is String) {
-                    (map[DefinedParams.Weight] as String).toDouble()
-                } else {
-                    map[DefinedParams.Weight] as Double
-                }
                 val heightMap = map[DefinedParams.Height] as Map<*, *>
                 val feet = heightMap[DefinedParams.Feet] as Double
                 val inches = heightMap[DefinedParams.Inches] as Double
                 height = (feet * 12) + inches
             } else {
-                if (map[DefinedParams.Height] is String && map[DefinedParams.Weight] is String) {
-                    weight = (map[DefinedParams.Weight] as String).toDouble()
-                    height = (map[DefinedParams.Height] as String).toDouble()
-                } else {
-                    weight = map[DefinedParams.Weight] as Double
-                    height = map[DefinedParams.Height] as Double
-                }
+                height = fetchValue(map, DefinedParams.Height)
             }
-            if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type) {
-                bmiValue = (((weight / height) / height) * 10000)
-            } else {
-                bmiValue = (weight / (height * height)) * 703
-            }
+            bmiValue = getBMI(unitGenericType, height, weight)
             val formattedValue = String.format(Locale.US, "%.2f", bmiValue).toDouble()
             map[DefinedParams.BMI] = formattedValue
         }
     }
 
+    private fun fetchValue(map: HashMap<String, Any>, params: String): Double {
+        return if (map[params] is String)
+            (map[params] as String).toDouble()
+        else
+            map[params] as Double
+    }
+
+    private fun getBMI(unitGenericType: String, height: Double, weight: Double): Double {
+        return if (unitGenericType == DefinedParams.Unit_Measurement_Metric_Type)
+            (((weight / height) / height) * 10000)
+        else
+            (weight / (height * height)) * 703
+    }
 
     fun processLastMealTime(map: HashMap<String, Any>, isFromValidation: Boolean = false): Long? {
         if (map.containsKey(DefinedParams.lastMealTime)) {
@@ -93,33 +90,14 @@ object CommonUtils {
                 lastMealTimeMap.containsKey(DefinedParams.Minute) &&
                 lastMealTimeMap.containsKey(DefinedParams.AM_PM)
             ) {
-                val hour = lastMealTimeMap[DefinedParams.Hour] as String
-                val minute = lastMealTimeMap[DefinedParams.Minute] as String
-                val amPm = lastMealTimeMap[DefinedParams.AM_PM] as String
-                val calendar = Calendar.getInstance()
-
-                if (lastMealTimeMap.containsKey(DefinedParams.Last_Meal_Date)) {
-                    val lastMealDate = lastMealTimeMap[DefinedParams.Last_Meal_Date] as String
-                    if (lastMealDate.equals(DefinedParams.Yesterday, ignoreCase = true)) {
-                        calendar.add(Calendar.DAY_OF_MONTH, -1)
+                getCalendar(lastMealTimeMap).let {
+                    val mealTime = it.timeInMillis
+                    if (isFromValidation)
+                        return mealTime
+                    else {
+                        map.remove(DefinedParams.lastMealTime)
+                        map[DefinedParams.lastMealTime] = mealTime
                     }
-                }
-
-                if (amPm == DefinedParams.AM) {
-                    calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt())
-                } else if (hour.toDouble().roundToInt() == 12) {
-                    calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt())
-                } else {
-                    calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt() + 12)
-                }
-                calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
-                calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
-                val mealTime = calendar.timeInMillis
-                if (isFromValidation) {
-                    return mealTime
-                } else {
-                    map.remove(DefinedParams.lastMealTime)
-                    map[DefinedParams.lastMealTime] = mealTime
                 }
             } else {
                 if (!isFromValidation) {
@@ -128,6 +106,37 @@ object CommonUtils {
             }
         }
         return null
+    }
+
+    private fun getCalendar(lastMealTimeMap: Map<*, *>): Calendar {
+        val calendar = Calendar.getInstance()
+
+        val hour = lastMealTimeMap[DefinedParams.Hour] as String
+        val minute = lastMealTimeMap[DefinedParams.Minute] as String
+        val amPm = lastMealTimeMap[DefinedParams.AM_PM] as String
+
+        calculateDay(calendar, lastMealTimeMap)
+
+        when {
+            amPm == DefinedParams.AM || hour.toDouble().roundToInt() == 12 -> calendar.set(
+                Calendar.HOUR_OF_DAY,
+                hour.toDouble().roundToInt()
+            )
+            else -> calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt() + 12)
+        }
+
+        calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
+        calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
+
+        return calendar
+    }
+
+    private fun calculateDay(cal: Calendar, map: Map<*, *>) {
+        if (map.containsKey(DefinedParams.Last_Meal_Date)) {
+            val lastMealDate = map[DefinedParams.Last_Meal_Date] as String
+            if (lastMealDate.equals(DefinedParams.Yesterday, ignoreCase = true))
+                cal.add(Calendar.DAY_OF_MONTH, -1)
+        }
     }
 
     fun calculateCVDRiskFactor(
@@ -213,17 +222,8 @@ object CommonUtils {
                 var systolic = 0.0
                 var diastolic = 0.0
                 actualMapList.forEach { map ->
-                    if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic))
-                        systolic += (map[DefinedParams.Systolic] as Double)
-                    else if (map is BPModel && map.systolic != null) {
-                        map.systolic?.let { systolic += it }
-                    }
-
-                    if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic))
-                        diastolic += (map[DefinedParams.Diastolic] as Double)
-                    else if (map is BPModel && map.diastolic != null) {
-                        map.diastolic?.let { diastolic += it }
-                    }
+                    systolic += getSystolicValue(map)
+                    diastolic += getDiastolicValue(map)
                 }
                 resultMap[DefinedParams.Avg_Systolic] = (systolic / actualMapList.size).roundToInt()
                 resultMap[DefinedParams.Avg_Diastolic] =
@@ -235,6 +235,28 @@ object CommonUtils {
                 )
             }
         }
+    }
+
+    private fun getSystolicValue(map: Any?): Double {
+        var returnValue = 0.0
+        if (map is Map<*, *> && map.containsKey(DefinedParams.Systolic))
+            returnValue = map[DefinedParams.Systolic] as Double
+        else if (map is BPModel)
+            map.systolic?.let {
+                returnValue = it
+            }
+        return returnValue
+    }
+
+    private fun getDiastolicValue(map: Any?): Double {
+        var returnValue = 0.0
+        if (map is Map<*, *> && map.containsKey(DefinedParams.Diastolic))
+            returnValue = map[DefinedParams.Diastolic] as Double
+        else if (map is BPModel)
+            map.diastolic?.let {
+                returnValue = it
+            }
+        return returnValue
     }
 
 
@@ -314,83 +336,73 @@ object CommonUtils {
     }
 
     private fun checkSystolicBPValue(sbp: String, systolicAverage: Int): Boolean {
-        if (sbp.startsWith("<")) {
-            val stringList = sbp.split("<")
-            if (stringList.size > 1) {
-                val maxvalue = stringList[1].trim().toInt()
-                if (systolicAverage < maxvalue) {
-                    return true
+        when {
+            sbp.startsWith("<") -> {
+                getCheckList(sbp, "<")?.let {
+                    val maxvalue = it[1].trim().toInt()
+                    return systolicAverage < maxvalue
                 }
             }
-        } else if (sbp.contains("-")) {
-            val stringList = sbp.split("-")
-            if (stringList.size > 1) {
-                val minValue = stringList[0].trim().toInt()
-                val maxValue = stringList[1].trim().toInt()
-                if (systolicAverage in minValue..maxValue) {
-                    return true
+            sbp.contains("-") -> {
+                getCheckList(sbp, "-")?.let {
+                    val minValue = it[0].trim().toInt()
+                    val maxValue = it[1].trim().toInt()
+                    return systolicAverage in minValue..maxValue
                 }
             }
-        } else if (sbp.contains(">=")) {
-            val stringList = sbp.split(">=")
-            if (stringList.size > 1) {
-                val minValue = stringList[1].trim().toInt()
-                if (systolicAverage >= minValue) {
-                    return true
+            sbp.contains(">=") -> {
+                getCheckList(sbp, ">=")?.let {
+                    val minValue = it[1].trim().toInt()
+                    return systolicAverage >= minValue
                 }
             }
         }
-
         return false
     }
 
-
     private fun checkBMIValue(bmi: String, bmiValue: Double): Boolean {
-
-        if (bmi.contains(">=")) {
-            val stringList = bmi.split(">=")
-            if (stringList.size > 1) {
-                val maxvalue = stringList[1].trim().toDouble()
-                if (bmiValue >= maxvalue) {
-                    return true
+        when {
+            bmi.contains(">=") -> {
+                getCheckList(bmi, ">=")?.let {
+                    val maxvalue = it[1].trim().toDouble()
+                    return bmiValue >= maxvalue
                 }
             }
-        } else if (bmi.contains("<=")) {
-            val stringList = bmi.split("<=")
-            if (stringList.size > 1) {
-                val maxvalue = stringList[1].trim().toDouble()
-                if (bmiValue <= maxvalue) {
-                    return true
+            bmi.contains("<=") -> {
+                getCheckList(bmi, "<=")?.let {
+                    val maxvalue = it[1].trim().toDouble()
+                    return bmiValue <= maxvalue
                 }
             }
-        } else if (bmi.startsWith("<")) {
-            val stringList = bmi.split("<")
-            if (stringList.size > 1) {
-                val maxvalue = stringList[1].trim().toDouble()
-                if (bmiValue < maxvalue) {
-                    return true
+            bmi.startsWith("<") -> {
+                getCheckList(bmi, "<")?.let {
+                    val maxvalue = it[1].trim().toDouble()
+                    return bmiValue < maxvalue
                 }
             }
-        } else if (bmi.contains("-")) {
-            val stringList = bmi.split("-")
-            if (stringList.size > 1) {
-                val minValue = stringList[0].trim().toDouble()
-                val maxValue = stringList[1].trim().toDouble()
-                if (bmiValue >= minValue && bmiValue <= maxValue) {
-                    return true
+            bmi.contains("-") -> {
+                getCheckList(bmi, "-")?.let {
+                    val minValue = it[0].trim().toDouble()
+                    val maxValue = it[1].trim().toDouble()
+                    return bmiValue in minValue..maxValue
                 }
             }
-        } else if (bmi.contains(">")) {
-            val stringList = bmi.split(">")
-            if (stringList.size > 1) {
-                val minValue = stringList[1].trim().toDouble()
-                if (bmiValue > minValue) {
-                    return true
+            bmi.contains(">") -> {
+                getCheckList(bmi, ">")?.let {
+                    val minValue = it[1].trim().toDouble()
+                    return bmiValue > minValue
                 }
             }
         }
-
         return false
+    }
+
+    private fun getCheckList(s: String, character: String): List<String>? {
+        s.split(character).let {
+            if (it.size > 1)
+                return it
+        }
+        return null
     }
 
     private fun isAgeInLimit(age: Double?, limit: String): Boolean {
@@ -410,34 +422,20 @@ object CommonUtils {
         map: HashMap<String, Any>,
         type: String = DefinedParams.PHQ4
     ): Int {
-        val phqMap = ArrayList<HashMap<String, Any>>()
-        var phqScore = 0
         val key = mentalHealthKey(type)
         if (map.containsKey(key)) {
+            val phqMap = ArrayList<HashMap<String, Any>>()
+            var phqScore = 0
             val mentalHealthResultMap = map[key]
             if (mentalHealthResultMap is Map<*, *>) {
-                mentalHealthResultMap.keys.forEach { key ->
+                mentalHealthResultMap.keys.forEach { mapKey ->
                     val optionsMap = HashMap<String, Any>()
-                    val actualValue = mentalHealthResultMap[key]
-                    var optionScore = 0
+                    val actualValue = mentalHealthResultMap[mapKey]
+                    var optionScore: Int
                     if (actualValue is HashMap<*, *>) {
-                        when (actualValue[DefinedParams.NAME] as String) {
-                            DefinedParams.NotAtAll -> {
-                                phqScore += DefinedParams.ScoreNotAtAll
-                                optionScore = DefinedParams.ScoreNotAtAll
-                            }
-                            DefinedParams.SeveralDays -> {
-                                phqScore += DefinedParams.ScoreSeveralDays
-                                optionScore = DefinedParams.ScoreSeveralDays
-                            }
-                            DefinedParams.MoreThanHalfADay -> {
-                                phqScore += DefinedParams.ScoreMoreThanHalfADay
-                                optionScore = DefinedParams.ScoreMoreThanHalfADay
-                            }
-                            DefinedParams.NearlyEveryDay -> {
-                                phqScore += DefinedParams.ScoreNearlyEveryDay
-                                optionScore = DefinedParams.ScoreNearlyEveryDay
-                            }
+                        getScores(actualValue).let {
+                            phqScore += it.first
+                            optionScore = it.second
                         }
                         optionsMap[DefinedParams.Question_Id] =
                             actualValue[DefinedParams.Question_Id] as String
@@ -450,26 +448,63 @@ object CommonUtils {
                     }
                 }
             }
-            if (type == DefinedParams.PHQ9) {
+            applyScores(type, map, phqMap, phqScore)
+            return phqScore
+        }
+        return 0
+    }
+
+    private fun getScores(actualValue: HashMap<*, *>): Pair<Int, Int> {
+        var phqScore = 0
+        var optionScore = 0
+        when (actualValue[DefinedParams.NAME] as String) {
+            DefinedParams.NotAtAll -> {
+                phqScore = DefinedParams.ScoreNotAtAll
+                optionScore = DefinedParams.ScoreNotAtAll
+            }
+            DefinedParams.SeveralDays -> {
+                phqScore = DefinedParams.ScoreSeveralDays
+                optionScore = DefinedParams.ScoreSeveralDays
+            }
+            DefinedParams.MoreThanHalfADay -> {
+                phqScore = DefinedParams.ScoreMoreThanHalfADay
+                optionScore = DefinedParams.ScoreMoreThanHalfADay
+            }
+            DefinedParams.NearlyEveryDay -> {
+                phqScore = DefinedParams.ScoreNearlyEveryDay
+                optionScore = DefinedParams.ScoreNearlyEveryDay
+            }
+        }
+        return Pair(phqScore, optionScore)
+    }
+
+    private fun applyScores(
+        type: String,
+        map: HashMap<String, Any>,
+        phqMap: ArrayList<HashMap<String, Any>>,
+        phqScore: Int
+    ) {
+        when (type) {
+            DefinedParams.PHQ9 -> {
                 map[DefinedParams.PHQ9_Score] = phqScore
                 map[DefinedParams.PHQ9_Risk_Level] = getPhQ4RiskLevel(phqScore)
                 map[DefinedParams.PHQ9_Mental_Health] = phqMap
                 if (map.containsKey(DefinedParams.PHQ4_Mental_Health))
                     map.remove(DefinedParams.PHQ4_Mental_Health)
-            } else if (type == DefinedParams.GAD7) {
+            }
+            DefinedParams.GAD7 -> {
                 map[DefinedParams.GAD7_Score] = phqScore
                 map[DefinedParams.GAD7_Risk_Level] = getPhQ4RiskLevel(phqScore)
                 map[DefinedParams.GAD7_Mental_Health] = phqMap
                 if (map.containsKey(DefinedParams.PHQ4_Mental_Health))
                     map.remove(DefinedParams.PHQ4_Mental_Health)
-            } else if (type == DefinedParams.PHQ4) {
+            }
+            DefinedParams.PHQ4 -> {
                 map[DefinedParams.PHQ4_Score] = phqScore
                 map[DefinedParams.PHQ4_Risk_Level] = getPhQ4RiskLevel(phqScore)
                 map[DefinedParams.PHQ4_Mental_Health] = phqMap
             }
-            return phqScore
         }
-        return phqScore
     }
 
     private fun getPhQ4RiskLevel(phq4Score: Int): String {
@@ -490,14 +525,11 @@ object CommonUtils {
         rbsValue: Double = 0.0,
         unitType: String
     ) {
-
         if (isConfirmDiagnosis == false) {
             val diagnosisMap = ArrayList<String>()
 
-            if ((avgSystolic ?: 0) > DefinedParams.UpperLimitSystolic || (avgDiastolic
-                    ?: 0) > DefinedParams.UpperLimitDiastolic
-            ) {
-                diagnosisMap.add(DefinedParams.HTN_Diagnosis)
+            checkAvg(avgSystolic, avgDiastolic)?.let {
+                diagnosisMap.add(it)
             }
 
             when (unitType) {
@@ -512,10 +544,17 @@ object CommonUtils {
                     }
                 }
             }
-
             if (diagnosisMap.size > 0)
                 map[DefinedParams.Provisional_Diagnosis] = diagnosisMap
         }
+    }
+
+    private fun checkAvg(avgSystolic: Int?, avgDiastolic: Int?): String? {
+        if ((avgSystolic ?: 0) > DefinedParams.UpperLimitSystolic || (avgDiastolic
+                ?: 0) > DefinedParams.UpperLimitDiastolic
+        )
+            return DefinedParams.HTN_Diagnosis
+        return null
     }
 
     fun cvdRiskColorCode(score: Double, context: Context): Int {
@@ -571,11 +610,10 @@ object CommonUtils {
 
     fun mentalHealthKey(type: String): String {
         var key = DefinedParams.PHQ4_Mental_Health
-        if (type == DefinedParams.PHQ9) {
+        if (type == DefinedParams.PHQ9)
             key = DefinedParams.PHQ9_Mental_Health
-        } else if (type == DefinedParams.GAD7) {
+        else if (type == DefinedParams.GAD7)
             key = DefinedParams.GAD7_Mental_Health
-        }
         return key
     }
 
@@ -705,14 +743,22 @@ object CommonUtils {
         val diagnosisValues = groupKey?.let { diagnosisMap[it] }
         keys?.let {
             if (groupKey in keys && !(diagnosisValues.isNullOrEmpty())) {
-                for (j in 0 until chipGroup.childCount - 1) {
-                    for (i in diagnosisValues.indices) {
-                        val chip = chipGroup.getChildAt(j) as Chip
-                        if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip&&chip.isChecked) {
-                            chip.isChecked = false
-                            break
-                        }
-                    }
+                applyChip(diagnosisValues, chipGroup, selectedChip)
+            }
+        }
+    }
+
+    private fun applyChip(
+        diagnosisValues: MutableList<String>,
+        chipGroup: ChipGroup,
+        selectedChip: String
+    ) {
+        for (j in 0 until chipGroup.childCount - 1) {
+            for (i in diagnosisValues.indices) {
+                val chip = chipGroup.getChildAt(j) as Chip
+                if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip && chip.isChecked) {
+                    chip.isChecked = false
+                    break
                 }
             }
         }

@@ -29,7 +29,6 @@ class LifeStyleManagementAdapter(
         val context: Context = binding.root.context
 
         fun bind(position: Int, item: LifeStyleManagement) {
-
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
             binding.tvRefferedFor.text =
@@ -57,36 +56,17 @@ class LifeStyleManagementAdapter(
             }
             binding.tvRefBy.text = "-"
 
-            var text = ""
-            if (item.referredBy != null && item.referredBy is Map<*, *>) {
-                (item.referredBy as Map<*, *>).let { map ->
-                    if (map.containsKey(DefinedParams.First_Name))
-                        text = map[DefinedParams.First_Name] as String
-                    if (map.containsKey(DefinedParams.Last_Name))
-                        text = "$text ${map[DefinedParams.Last_Name] as String}"
-                }
-            } else {
-                text = item.referredByDisplay ?: ""
-            }
-            binding.tvRefBy.text = text
+            binding.tvRefBy.text = getReferredBy(item.referredBy, item.referredByDisplay)
 
             binding.tvRefBy.setTextColor(getTextColor(context, item.referredBy))
 
             binding.tvAssessedBy.text = context.getString(R.string.not_available)
-            item.assessedBy?.let { map ->
-                var text = ""
-                if (map.containsKey(DefinedParams.First_Name))
-                    text = map[DefinedParams.First_Name] as String
-                if (map.containsKey(DefinedParams.Last_Name))
-                    text = "$text ${map[DefinedParams.Last_Name] as String}"
-
-                binding.tvAssessedBy.text = text
+            getAssessedBy(item.assessedBy)?.let {
+                binding.tvAssessedBy.text = it
             }
             binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessedBy))
 
-            binding.ivDropDown.visibility = if (item._id != null) View.VISIBLE else View.INVISIBLE
-            binding.ivRemove.visibility =
-                if (item._id == null) View.VISIBLE else View.GONE
+            viewVisibility(item._id, binding)
 
             binding.ivDelete.visibility =
                 if (item._id != null && item.assessedDate == null) View.VISIBLE else View.GONE
@@ -108,14 +88,9 @@ class LifeStyleManagementAdapter(
                 binding.resultsLayout.visibility = View.VISIBLE
                 rotateArrow180f(binding.ivDropDown)
                 selectedItem = ""
-                if (item.assessedDate != null) {
-                    updateResultLayout(context, binding, View.VISIBLE, item)
-                } else {
-                    updateResultLayout(context, binding, View.GONE, item)
-                }
-            } else {
+                updateResultLayout(context, binding, item.assessedDate, item)
+            } else
                 binding.resultsLayout.visibility = View.GONE
-            }
         }
 
         override fun onClick(mView: View?) {
@@ -125,30 +100,8 @@ class LifeStyleManagementAdapter(
                         adapterList[layoutPosition].let { item ->
                             if (item._id == null)
                                 lifeStyleInterface.removeElement(item)
-                            else {
-                                if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
-                                    context.showAlertDialogWithComments(
-                                        title = context.getString(R.string.confirmation),
-                                        message = context.getString(R.string.delete_confirmation),
-                                        positiveButtonName = context.getString(
-                                            R.string.ok
-                                        ),
-                                        isNegativeButtonNeed = true,
-                                        negativeButtonName = context.getString(R.string.cancel),
-                                        showComment = false
-                                    ) { isPositiveResult, _ ->
-                                        if (isPositiveResult) {
-                                            lifeStyleInterface.removeElement(item)
-                                        }
-                                    }
-                                } else {
-                                    context.showErrorDialogue(
-                                        context.getString(R.string.error),
-                                        UIConstants.noInternetMessage,
-                                        false,
-                                        {})
-                                }
-                            }
+                            else
+                                showMessage(context, item)
                         }
                     }
                 }
@@ -177,17 +130,77 @@ class LifeStyleManagementAdapter(
         }
     }
 
+    private fun viewVisibility(_id: String?, binding: LifestyleManagementAdapterBinding) {
+        if (_id != null) {
+            binding.ivDropDown.visibility = View.VISIBLE
+            binding.ivRemove.visibility = View.GONE
+        } else {
+            binding.ivDropDown.visibility = View.INVISIBLE
+            binding.ivRemove.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showMessage(context: Context, item: LifeStyleManagement) {
+        if ((context as BaseActivity).connectivityManager.isNetworkAvailable()) {
+            context.showAlertDialogWithComments(
+                title = context.getString(R.string.confirmation),
+                message = context.getString(R.string.delete_confirmation),
+                positiveButtonName = context.getString(
+                    R.string.ok
+                ),
+                isNegativeButtonNeed = true,
+                negativeButtonName = context.getString(R.string.cancel),
+                showComment = false
+            ) { isPositiveResult, _ ->
+                if (isPositiveResult) {
+                    lifeStyleInterface.removeElement(item)
+                }
+            }
+        } else {
+            context.showErrorDialogue(
+                context.getString(R.string.error),
+                UIConstants.noInternetMessage,
+                false,
+                {})
+        }
+    }
+
+    private fun getAssessedBy(assessedBy: HashMap<String, String>?): String? {
+        assessedBy?.let {
+            var text = ""
+            if (assessedBy.containsKey(DefinedParams.First_Name))
+                text = assessedBy[DefinedParams.First_Name] as String
+            if (assessedBy.containsKey(DefinedParams.Last_Name))
+                text = "$text ${assessedBy[DefinedParams.Last_Name] as String}"
+            return text
+        }
+        return null
+    }
+
+    private fun getReferredBy(referredBy: Any?, referredByDisplay: String?): String {
+        var text = ""
+        if (referredBy != null && referredBy is Map<*, *>) {
+            referredBy.let { map ->
+                if (map.containsKey(DefinedParams.First_Name))
+                    text = map[DefinedParams.First_Name] as String
+                if (map.containsKey(DefinedParams.Last_Name))
+                    text = "$text ${map[DefinedParams.Last_Name] as String}"
+            }
+        } else {
+            text = referredByDisplay ?: ""
+        }
+        return text
+    }
+
     private fun updateResultLayout(
         context: Context,
         binding: LifestyleManagementAdapterBinding,
-        visibility: Int,
+        assessedDate: String?,
         item: LifeStyleManagement
     ) {
-
-        binding.assessmentNotesLayout.root.visibility = visibility
-        binding.otherNotesLayout.root.visibility = visibility
-
-        if (visibility == View.VISIBLE) {
+        if (assessedDate != null) {
+            binding.assessmentNotesLayout.root.visibility = View.VISIBLE
+            binding.otherNotesLayout.root.visibility = View.VISIBLE
 
             binding.assessmentNotesLayout.tvKey.text =
                 context.getString(R.string.lifestyle_assessment_label)
@@ -197,6 +210,9 @@ class LifeStyleManagementAdapter(
             binding.otherNotesLayout.tvKey.text = context.getString(R.string.other_notes)
             binding.otherNotesLayout.tvValue.text =
                 if (item.otherNote.isNullOrBlank()) "-" else item.otherNote
+        } else {
+            binding.assessmentNotesLayout.root.visibility = View.GONE
+            binding.otherNotesLayout.root.visibility = View.GONE
         }
     }
 
