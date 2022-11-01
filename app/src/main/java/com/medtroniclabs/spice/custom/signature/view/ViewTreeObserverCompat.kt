@@ -1,7 +1,6 @@
 package com.medtroniclabs.spice.custom.signature.view
 
 import android.annotation.SuppressLint
-import android.os.Build
 import android.view.ViewTreeObserver
 
 object ViewTreeObserverCompat {
@@ -15,10 +14,6 @@ object ViewTreeObserverCompat {
         observer: ViewTreeObserver,
         victim: ViewTreeObserver.OnGlobalLayoutListener?
     ) { // Future (API16+)...
-        if (Build.VERSION.SDK_INT >= 16) {
-            observer.removeOnGlobalLayoutListener(victim)
-        } else {
-            observer.removeGlobalOnLayoutListener(victim)
-        }
+        observer.removeOnGlobalLayoutListener(victim)
     }
 }

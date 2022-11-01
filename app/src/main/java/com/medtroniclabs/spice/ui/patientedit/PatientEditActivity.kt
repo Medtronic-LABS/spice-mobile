@@ -109,7 +109,7 @@ class PatientEditActivity : BaseActivity() {
             viewModel.currentFragment = 1
             loadFragment()
         }else{
-            super.onBackPressed()
+            this@PatientEditActivity.finish()
         }
     }
 

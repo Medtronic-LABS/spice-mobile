@@ -1,6 +1,7 @@
 package com.medtroniclabs.spice.ui.medicalreview.dialog
 
 import android.app.DatePickerDialog
+import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -9,10 +10,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.internal.LinkedTreeMap
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.appextensions.markMandatory
-import com.medtroniclabs.spice.appextensions.postError
-import com.medtroniclabs.spice.appextensions.safeClickListener
-import com.medtroniclabs.spice.appextensions.setError
+import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.ViewUtil.showDatePicker
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -73,7 +71,17 @@ class AddLabTestResultDialog() : DialogFragment(),
             height = WindowManager.LayoutParams.MATCH_PARENT
             gravity = Gravity.CENTER
         }
-        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window?.setDecorFitsSystemWindows(false)
+        }
+        binding.root.setOnApplyWindowInsetsListener { _, windowInsets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom
+                binding.root.setPadding(0, 0, 0, imeHeight)
+                windowInsets.getInsets(WindowInsets.Type.ime() or WindowInsets.Type.systemGestures())
+            }
+            windowInsets
+        }
 
         return binding.root
     }
@@ -91,8 +99,11 @@ class AddLabTestResultDialog() : DialogFragment(),
         arguments?.let { args ->
             if (args.containsKey(KEY_IS_TECHNICIAN))
                 isFromTechnicianLogin = args.getBoolean(KEY_IS_TECHNICIAN)
-            if (args.containsKey(KEY_MODEL))
-                labTestModel = args.getSerializable(KEY_MODEL) as LabTestModel
+            if (args.containsKey(KEY_MODEL)) {
+                (args.customGetSerializable(KEY_MODEL) as LabTestModel?)?.let {
+                    labTestModel = it
+                }
+            }
         }
     }
 

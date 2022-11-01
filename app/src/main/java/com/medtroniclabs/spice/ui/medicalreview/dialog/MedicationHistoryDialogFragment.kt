@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.parcelableArrayList
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.PatientPrescription
 import com.medtroniclabs.spice.databinding.FragmentDialogMedicalHistoryBinding
@@ -51,7 +52,7 @@ class MedicationHistoryDialogFragment() :
     private fun readArguments() {
         arguments?.let { args ->
             if (args.containsKey(KEY_LIST))
-                prescriptionLists = args.getParcelableArrayList(KEY_LIST) ?: ArrayList()
+                prescriptionLists = args.parcelableArrayList(KEY_LIST) ?: ArrayList()
         }
     }
 

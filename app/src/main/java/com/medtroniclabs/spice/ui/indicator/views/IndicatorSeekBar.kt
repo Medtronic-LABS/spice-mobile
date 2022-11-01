@@ -22,6 +22,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.customGetParcelable
 import com.medtroniclabs.spice.ui.indicator.interfaces.ColorCollector
 import com.medtroniclabs.spice.ui.indicator.interfaces.IndicatorType
 import com.medtroniclabs.spice.ui.indicator.interfaces.OnSeekChangeListener
@@ -1373,7 +1374,7 @@ class IndicatorSeekBar : View {
         if (state is Bundle) {
             val bundle = state
             setProgress(bundle.getFloat("isb_progress"))
-            super.onRestoreInstanceState(bundle.getParcelable("isb_instance_state"))
+            super.onRestoreInstanceState(bundle.customGetParcelable("isb_instance_state"))
             return
         }
         super.onRestoreInstanceState(state)

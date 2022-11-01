@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
@@ -126,7 +125,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     }
 
     fun enrollPatient(context: Context, request: String) {
-        val rootJson: JsonObject? = JsonParser().parse(request).asJsonObject
+        val rootJson: JsonObject? = StringConverter.getJsonObject(Gson().toJson(request))
 
         rootJson?.let {
             viewModelScope.launch(dispatcherIO) {

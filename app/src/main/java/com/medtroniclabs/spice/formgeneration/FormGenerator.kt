@@ -2513,15 +2513,13 @@ class FormGenerator(
                                     radioBtn.isChecked = true
                                     return@childLoop
                                 }
-                            } else if (value is Boolean) {
-                                if ((radioBtn.text.toString()
-                                        .equals(DefinedParams.Yes, ignoreCase = true) && value)
-                                    || (radioBtn.text.toString()
-                                        .equals(DefinedParams.No, true) && !value)
-                                ) {
+                            } else if (value is Boolean && ((radioBtn.text.toString()
+                                    .equals(DefinedParams.Yes, ignoreCase = true) && value)
+                                        || (radioBtn.text.toString()
+                                    .equals(DefinedParams.No, true) && !value))) {
                                     radioBtn.isChecked = true
                                     return@childLoop
-                                }
+
                             }
                         }
                     } else if (view is Spinner) {

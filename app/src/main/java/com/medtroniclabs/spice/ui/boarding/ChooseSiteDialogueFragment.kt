@@ -5,6 +5,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.customGetSerializable
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants.IntentSelectedSite
 import com.medtroniclabs.spice.common.IntentConstants.IntentSiteList
@@ -65,16 +66,16 @@ class ChooseSiteDialogueFragment() : DialogFragment(),
         arguments?.let { arguments ->
             if (arguments.containsKey(IntentSiteList)) {
                 if (arguments.containsKey(IntentSelectedSite)) {
-                    siteSelected = arguments.getSerializable(IntentSelectedSite) as SiteEntity?
+                    siteSelected  = arguments.customGetSerializable(IntentSelectedSite) as SiteEntity?
                 }
                 initializeSiteList(arguments, siteSelected)
             }
         }
     }
-    
+
 
     private fun initializeSiteList(arguments: Bundle, selectedSiteEntity: SiteEntity?) {
-        val list = arguments.getSerializable(IntentSiteList) as ArrayList<SiteEntity>?
+        val list = arguments.customGetSerializable(IntentSiteList) as ArrayList<SiteEntity>?
         list?.let { setAdapter(it, selectedSiteEntity) }
     }
 

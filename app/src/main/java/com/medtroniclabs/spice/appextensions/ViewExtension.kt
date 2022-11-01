@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.Color
 import android.location.Location
+import android.os.Build
+import android.os.Bundle
+import android.os.Parcelable
 import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
@@ -16,6 +19,7 @@ import androidx.core.text.color
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.SafeClickListener
 import com.medtroniclabs.spice.common.ViewUtil.getResId
+import java.io.Serializable
 import java.util.*
 
 fun TextView.markMandatory() {
@@ -101,4 +105,27 @@ fun Location?.toText(): String {
 fun View.safeClickListener(clickListener: View.OnClickListener) {
     val safeClickListener = SafeClickListener(clickListener)
     setOnClickListener(safeClickListener)
+}
+
+@Suppress("DEPRECATION")
+inline fun <reified T : Serializable> Bundle.customGetSerializable(key: String): T? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getSerializable(key, T::class.java)
+    } else {
+        getSerializable(key) as? T
+    }
+}
+
+@Suppress("DEPRECATION")
+inline fun <reified T : Parcelable> Bundle.customGetParcelable(key: String): T? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getParcelable(key, T::class.java)
+    } else {
+        getParcelable(key) as? T
+    }
+}
+
+inline fun <reified T : Parcelable> Bundle.parcelableArrayList(key: String): ArrayList<T>? = when {
+    Build.VERSION.SDK_INT >= 33 -> getParcelableArrayList(key, T::class.java)
+    else -> @Suppress("DEPRECATION") getParcelableArrayList(key)
 }

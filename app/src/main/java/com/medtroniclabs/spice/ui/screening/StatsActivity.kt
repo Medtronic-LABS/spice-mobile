@@ -3,6 +3,7 @@ package com.medtroniclabs.spice.ui.screening
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -23,6 +24,7 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
         binding = ActivityScreeningStatsBinding.inflate(layoutInflater)
         setMainContentView(
             binding.root,
@@ -80,12 +82,14 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         if (viewModel.isStatsFromSummary) {
             onHomeClicked()
         } else {
-            super.onBackPressed()
+            finish()
         }
     }
 
-    override fun onBackPressed() {
-        onBackClicked()
+    private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            onBackClicked()
+        }
     }
 
 

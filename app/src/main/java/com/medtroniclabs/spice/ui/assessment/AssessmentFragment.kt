@@ -17,8 +17,8 @@ import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
+import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.dp
 import com.medtroniclabs.spice.appextensions.markMandatory
@@ -26,6 +26,7 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.textSizeSsp
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
+import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -483,9 +484,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     override fun onFormError() {
-        if (!validateAssessmentInput()) {
-
-        }
+        validateAssessmentInput()
         if (binding.symptomCard.root.visibility == View.VISIBLE) {
             validateCompliance()
             validateSymptom()
@@ -605,7 +604,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                             if (callBack)
                                 fetchPatientDetails()
                             else
-                                activity?.onBackPressed()
+                                activity?.finish()
                         }
                     }
                 }
@@ -1084,7 +1083,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     }
                     result?.first?.let { groupedMap ->
                         if (connectivityManager.isNetworkAvailable()) {
-                            val rootJson: JsonObject = JsonParser().parse(groupedMap).asJsonObject
+                            val rootJson: JsonObject = StringConverter.getJsonObject(Gson().toJson(groupedMap))
                             viewModel.createPatientAssessment(rootJson)
                         } else {
                             (activity as BaseActivity).showErrorDialogue(

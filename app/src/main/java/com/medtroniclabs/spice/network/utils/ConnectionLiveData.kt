@@ -7,7 +7,6 @@ import android.net.Network
 import android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET
 import android.net.NetworkRequest
 import androidx.lifecycle.LiveData
-import com.medtroniclabs.spice.di.MainDispatcher
 import kotlinx.coroutines.*
 
 class ConnectionLiveData(

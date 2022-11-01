@@ -5,8 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.common.IntentConstants
@@ -144,7 +144,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
                 StringConverter.convertGivenMapToString(map)?.let {
                     if (connectivityManager.isNetworkAvailable()) {
-                        val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
+                        val rootJson: JsonObject = StringConverter.getJsonObject(Gson().toJson(it))
                         viewModel.createNewBPLogForPatient(rootJson)
                     } else {
                         showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false, {})
@@ -163,7 +163,8 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     CommonUtils.calculateBloodGlucose(map, formGenerator)
                     StringConverter.convertGivenMapToString(map)?.let {
                         if (connectivityManager.isNetworkAvailable()) {
-                            val rootJson: JsonObject = JsonParser().parse(it).asJsonObject
+                            val rootJson: JsonObject =
+                                StringConverter.getJsonObject(Gson().toJson(it))
                             viewModel.createNewBloodGlucoseForPatient(rootJson)
                         } else {
                             showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false, {})

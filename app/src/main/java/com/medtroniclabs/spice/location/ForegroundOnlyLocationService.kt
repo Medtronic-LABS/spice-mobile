@@ -74,7 +74,7 @@ class ForegroundOnlyLocationService : Service() {
             // delivered sooner than this interval.
             maxWaitTime = TimeUnit.MINUTES.toMillis(2)
 
-            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+            priority = Priority.PRIORITY_HIGH_ACCURACY
         }
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {

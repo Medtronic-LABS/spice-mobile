@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.medtroniclabs.spice.appextensions.parcelableArrayList
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.PrescriptionRefillHistoryResponse
 import com.medtroniclabs.spice.databinding.FragmentDialogPrescriptionHistoryBinding
@@ -48,7 +49,7 @@ class PrescriptionHistoryDialogFragment :
     }
 
     private fun readArguments() {
-        arguments?.getParcelableArrayList<PrescriptionRefillHistoryResponse>(PRESCRIPTION_LIST)?.let {
+        arguments?.parcelableArrayList<PrescriptionRefillHistoryResponse>(PRESCRIPTION_LIST)?.let {
             prescriptionLists = it
         }
     }

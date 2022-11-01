@@ -1,11 +1,11 @@
 package com.medtroniclabs.spice.ui.landing
 
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.core.view.GravityCompat
@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.navigation.NavigationView
 import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -48,6 +49,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
         binding = LandingActivityBinding.inflate(layoutInflater)
         setMainContentView(binding.root)
 
@@ -85,13 +87,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
 
     private fun updateSideBarFooter() {
-        try {
-            val pInfo = packageManager.getPackageInfo(this.packageName, 0)
-            binding.appBarBottom.tvAppVersion.text =
-                "${getString(R.string.app_version)} ${pInfo.versionName}"
-        } catch (e: PackageManager.NameNotFoundException) {
-            //Exception - Catch block
-        }
+            binding.appBarBottom.tvAppVersion.text = "${getString(R.string.app_version)} ${BuildConfig.VERSION_NAME}"
     }
 
     /**
@@ -261,23 +257,6 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         }
     }
 
-    override fun onBackPressed() {
-        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            binding.drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            val currentFragment: Fragment? = supportFragmentManager.findFragmentByTag(TagPrivacyPolicy)
-            if (currentFragment is PrivacyPolicyFragment) {
-                if (currentFragment.canGoBack()) {
-                    currentFragment.goBack()
-                } else {
-                    onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
-                }
-            } else {
-                super.onBackPressed()
-            }
-        }
-    }
-
     /**
      * OnClickListener
      */
@@ -369,6 +348,29 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
     private fun fetchUserMenuList(roleName: String) {
         viewModel.getUserMenuListByRole(roleName)
+    }
+
+    private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            backHandelFlow()
+        }
+    }
+
+    private fun backHandelFlow() {
+        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+        } else {
+            val currentFragment: Fragment? = supportFragmentManager.findFragmentByTag(TagPrivacyPolicy)
+            if (currentFragment is PrivacyPolicyFragment) {
+                if (currentFragment.canGoBack()) {
+                    currentFragment.goBack()
+                } else {
+                    onNavigationItemSelected(binding.navView.menu.findItem(R.id.home))
+                }
+            } else {
+                finish()
+            }
+        }
     }
 
 

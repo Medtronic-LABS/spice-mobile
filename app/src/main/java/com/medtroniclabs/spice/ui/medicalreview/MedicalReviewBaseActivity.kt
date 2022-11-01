@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ScrollView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
@@ -39,6 +40,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
         binding = ActivityMedicalReviewBaseBinding.inflate(layoutInflater)
         setMainContentView(
             binding.root,
@@ -420,7 +422,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     private fun onBackPressPopStack(isBack: Boolean) {
         if (isBack) {
-                super.onBackPressed()
+                this@MedicalReviewBaseActivity.finish()
         }else {
             startAsNewActivity(Intent(this, LandingActivity::class.java))
         }
@@ -438,11 +440,14 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         }
     }
 
-    override fun onBackPressed() {
-        showOnBackPressedAlert(true)
-    }
 
     fun getScrollview(): NestedScrollView {
         return binding.nestedScrollViewID
+    }
+
+    private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            showOnBackPressedAlert(true)
+        }
     }
 }

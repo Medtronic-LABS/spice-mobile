@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import com.medtroniclabs.spice.custom.signature.utils.Bezier
 import com.medtroniclabs.spice.custom.signature.utils.ControlTimedPoints
 import com.medtroniclabs.spice.custom.signature.utils.TimedPoint
@@ -82,7 +83,7 @@ class SignatureView(context: Context, attrs: AttributeSet?) : View(context, attr
      */
     fun setPenColorRes(colorRes: Int) {
         try {
-            setPenColor(resources.getColor(colorRes))
+            setPenColor(ContextCompat.getColor(context, colorRes))
         } catch (ex: Resources.NotFoundException) {
             setPenColor(Color.parseColor("#000000"))
         }
@@ -165,13 +166,13 @@ class SignatureView(context: Context, attrs: AttributeSet?) : View(context, attr
             }
             else -> return false
         }
-        //invalidate();
-        invalidate(
-            (mDirtyRect.left - mMaxWidth).toInt(),
-            (mDirtyRect.top - mMaxWidth).toInt(),
-            (mDirtyRect.right + mMaxWidth).toInt(),
-            (mDirtyRect.bottom + mMaxWidth).toInt()
-        )
+        invalidate()
+//        invalidate(
+//            (mDirtyRect.left - mMaxWidth).toInt(),
+//            (mDirtyRect.top - mMaxWidth).toInt(),
+//            (mDirtyRect.right + mMaxWidth).toInt(),
+//            (mDirtyRect.bottom + mMaxWidth).toInt()
+//        )
         return true
     }
     override fun onDraw(canvas: Canvas) {

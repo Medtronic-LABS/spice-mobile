@@ -40,7 +40,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 if (viewModel.origin == DefinedParams.Patients)
                     FirebaseEventConstants.mp_back_button else FirebaseEventConstants.mr_back_button
             )
-            onBackPressed()
+            this@ContinuousMedicalReviewBaseActivity.finish()
         }, callbackHome = {
             onHomeClicked()
         })

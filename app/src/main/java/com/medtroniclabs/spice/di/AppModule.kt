@@ -53,7 +53,6 @@ object AppModule {
             .addInterceptor(loggingInterceptor)
             .addInterceptor(Interceptor { chain ->
                 var request: Request = chain.request()
-                val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
                 request = request.newBuilder()
                     .header(
                         "Authorization",
@@ -61,7 +60,7 @@ object AppModule {
                             ?: ""
                     ).header(
                         "app_version",
-                        pInfo.versionName
+                        getAppPackageInfo()
                     ).build()
                 val response = chain.proceed(request)
                 if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
@@ -76,7 +75,6 @@ object AppModule {
     } else {
         OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
             var request: Request = chain.request()
-            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
             request = request.newBuilder()
                 .header(
                     "Authorization",
@@ -84,7 +82,7 @@ object AppModule {
                         ?: ""
                 ).header(
                     "app_version",
-                    pInfo.versionName
+                    getAppPackageInfo()
                 ).build()
             val response = chain.proceed(request)
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
@@ -176,6 +174,11 @@ object AppModule {
     @MainDispatcher
     @Provides
     fun providesMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
+
+    private fun getAppPackageInfo(): String {
+         return  BuildConfig.VERSION_NAME
+    }
+
 }
 
 @Retention(AnnotationRetention.BINARY)

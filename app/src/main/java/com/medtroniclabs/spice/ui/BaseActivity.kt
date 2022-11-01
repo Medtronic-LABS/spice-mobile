@@ -181,7 +181,7 @@ open class BaseActivity : AppCompatActivity() {
             if (callback != null)
                 callback.invoke()
             else
-                onBackPressed()
+                finish()
         }
         if (homeIcon != null) {
             binding.ivHome.setImageDrawable(homeIcon)
@@ -255,7 +255,7 @@ open class BaseActivity : AppCompatActivity() {
             if (callback != null)
                 callback.invoke()
             else
-                onBackPressed()
+                finish()
         }
         binding.ivHome.safeClickListener {
             callbackHome?.invoke()

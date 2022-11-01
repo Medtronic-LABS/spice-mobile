@@ -13,7 +13,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
@@ -227,7 +226,8 @@ class UploadForegroundService : Service() {
                         }
                     }
                 }
-                return JsonParser().parse(Gson().toJson(it)).asJsonObject
+
+                return StringConverter.getJsonObject(Gson().toJson(map))
             }
         }
 
@@ -244,8 +244,13 @@ class UploadForegroundService : Service() {
         super.onDestroy()
     }
 
+    @Suppress("DEPRECATION")
     private fun stopService() {
-        stopForeground(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+        else
+            stopForeground(true)
         stopSelf()
     }
 }

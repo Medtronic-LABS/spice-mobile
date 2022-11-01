@@ -1,13 +1,13 @@
 package com.medtroniclabs.spice.common
 
 import com.google.gson.Gson
+import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.data.model.ErrorResponse
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
-import java.util.*
 
 
 object StringConverter {
@@ -92,5 +92,9 @@ object StringConverter {
             }
         }
         return strBuilder.trim().toString()
+    }
+
+    fun getJsonObject(inputJson: String): JsonObject {
+        return Gson().fromJson(Gson().toJson(inputJson), JsonObject::class.java)
     }
 }

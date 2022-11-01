@@ -6,6 +6,7 @@ import android.net.http.SslError
 import android.os.Bundle
 import android.view.View
 import android.webkit.*
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.widget.addTextChangedListener
 import com.medtroniclabs.spice.R
@@ -33,6 +34,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
         binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
         setMainContentView(binding.root, true, getString(R.string.terms_condition), isHomeVisible = true, callbackHome = {
             if (viewModel.isFromScreening) {
@@ -43,13 +45,6 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         })
         initializeView()
         attachObserver()
-    }
-
-    override fun onBackPressed() {
-        super.onBackPressed()
-        if (viewModel.isFromSummaryPage) {
-            startAsNewActivity(Intent(this, LandingActivity::class.java))
-        }
     }
 
     private fun attachObserver() {
@@ -209,5 +204,19 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         statusCheck(this)
+    }
+
+    private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            backHandelFlow()
+        }
+    }
+
+    private fun backHandelFlow() {
+        if (viewModel.isFromSummaryPage) {
+            startAsNewActivity(Intent(this@TermsAndConditionActivity, LandingActivity::class.java))
+        }else {
+            finish()
+        }
     }
 }

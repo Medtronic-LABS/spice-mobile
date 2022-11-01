@@ -25,6 +25,7 @@ import com.github.mikephil.charting.listener.ChartTouchListener
 import com.github.mikephil.charting.listener.OnChartGestureListener
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.customGetSerializable
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.MedicalReviewConstant
@@ -57,7 +58,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             it.getString(AssessmentHistoryFragment.TAG)?.let { tag ->
                 isBPSummary = (tag == AssessmentHistoryFragment.BP_TAG)
             }
-            it.getSerializable(IntentConstants.graphDetails)?.let { details ->
+            (it.customGetSerializable(IntentConstants.graphDetails) as Any?)?.let { details ->
                 graphDetails = details
             }
         }
@@ -146,8 +147,6 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         lineChart.invalidate()
         loadChartData(bpDetails, bgDetails)
         plotGraph(bpDetails, bgDetails, selectedBGDropDown)
-        // get the legend (only possible after setting data)
-        /** */
         // get the legend (only possible after setting data)
         val legend = lineChart.legend
         legend.yOffset = 20f

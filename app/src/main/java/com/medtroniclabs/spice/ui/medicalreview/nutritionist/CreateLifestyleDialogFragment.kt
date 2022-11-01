@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.medicalreview.nutritionist
 
+import android.os.Build
 import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
@@ -53,7 +54,17 @@ class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) ->
             height = WindowManager.LayoutParams.MATCH_PARENT
             gravity = Gravity.CENTER
         }
-        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window?.setDecorFitsSystemWindows(false)
+        }
+        binding.root.setOnApplyWindowInsetsListener { _, windowInsets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val imeHeight = windowInsets.getInsets(WindowInsets.Type.ime()).bottom
+                binding.root.setPadding(0, 0, 0, imeHeight)
+                windowInsets.getInsets(WindowInsets.Type.ime() or WindowInsets.Type.systemGestures())
+            }
+            windowInsets
+        }
         return binding.root
     }
 

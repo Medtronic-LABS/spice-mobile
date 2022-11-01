@@ -280,7 +280,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     }
 
     private fun handleHomeClick() {
-        super.onBackPressed()
+        this@GeneralDetailsActivity.finish()
     }
 
     private fun processSiteSelection(map: Map<String, Any>) {
