@@ -354,7 +354,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                         getString(R.string.error),
                         UIConstants.noInternetMessage,
                         false,
-                        {})
+                        ){}
             }
         }
     }

@@ -6,8 +6,12 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.BuildConfig
+import com.medtroniclabs.spice.common.AppConstants
+import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.IntentConstants.ACTION_SESSION_EXPIRED
+import com.medtroniclabs.spice.common.IntentConstants.ACTION_UPDATE_APP
 import com.medtroniclabs.spice.common.IntentConstants.NCD_SESSION
+import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.db.NCDMergerDatabase
 import com.medtroniclabs.spice.db.dao.LanguageDAO
@@ -30,6 +34,8 @@ import kotlinx.coroutines.Dispatchers
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -51,53 +57,64 @@ object AppModule {
         loggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY)
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
-            .addInterceptor(Interceptor { chain ->
-                var request: Request = chain.request()
-                request = request.newBuilder()
-                    .header(
-                        "Authorization",
-                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
-                            ?: ""
-                    ).header(
-                        "app_version",
-                        getAppPackageInfo()
-                    ).build()
-                val response = chain.proceed(request)
-                if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
-                    redirectLogin(context)
-                }
-                response
-            })
+            .addInterceptor(AppInterceptor(context))
             .connectTimeout(60, TimeUnit.SECONDS)
             .writeTimeout(120, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .build()
     } else {
-        OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
+        OkHttpClient.Builder()
+            .addInterceptor(AppInterceptor(context))
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
+    }
+
+    class AppInterceptor(val context: Context) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
             var request: Request = chain.request()
             request = request.newBuilder()
                 .header(
                     "Authorization",
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
                         ?: ""
-                ).header(
+                )
+                .header(
                     "app_version",
                     getAppPackageInfo()
-                ).build()
+                )
+                .build()
             val response = chain.proceed(request)
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
                 redirectLogin(context)
+            } else if (response.code == AppConstants.APP_UPDATE_ERROR_CODE) {
+                val res = response.body
+                res?.let { responseBody ->
+                    val resString = responseBody.string()
+                    val errorMessage = StringConverter.checkForHeader(resString)
+                    if (!errorMessage.isNullOrBlank()) {
+                        broadCastIntent(context, errorMessage)
+                    }
+                    return response.newBuilder()
+                        .body(resString.toResponseBody(res.contentType()))
+                        .build()
+                }
             }
-            response
-        }).connectTimeout(60, TimeUnit.SECONDS)
-            .writeTimeout(120, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build()
+            return response
+        }
     }
 
     private fun redirectLogin(context: Context) {
         val intent = Intent(ACTION_SESSION_EXPIRED)
         intent.putExtra(NCD_SESSION, true)
+        LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
+    }
+
+    private fun broadCastIntent(context: Context, errorMessage: String) {
+        val intent = Intent(ACTION_UPDATE_APP)
+        intent.putExtra(IntentConstants.UPDATE_REQUIRED, true)
+        intent.putExtra(IntentConstants.INTENT_MESSAGE, errorMessage)
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
@@ -176,7 +193,7 @@ object AppModule {
     fun providesMainDispatcher(): CoroutineDispatcher = Dispatchers.Main
 
     private fun getAppPackageInfo(): String {
-         return  BuildConfig.VERSION_NAME
+        return BuildConfig.VERSION_NAME
     }
 
 }

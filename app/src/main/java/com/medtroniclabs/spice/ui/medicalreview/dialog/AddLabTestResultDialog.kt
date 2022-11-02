@@ -114,7 +114,7 @@ class AddLabTestResultDialog() : DialogFragment(),
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false){}
                         viewModel.createResultResponse.postError(null)
                     }
                 }

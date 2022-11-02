@@ -120,7 +120,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error), message, false, {})
+                        showErrorDialogue(getString(R.string.error), message, isNegativeButtonNeed = false){}
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -367,8 +367,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     showErrorDialogue(
                         getString(R.string.error),
                         UIConstants.noInternetMessage,
-                        false,
-                        {})
+                        isNegativeButtonNeed = false,
+                        ){}
                 }
             }
             binding.btnAdvancedSearch -> {
@@ -382,8 +382,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     showErrorDialogue(
                         getString(R.string.error),
                         UIConstants.noInternetMessage,
-                        false,
-                        {})
+                        isNegativeButtonNeed = false,
+                        ){}
                 }
             }
             binding.btnEnrol -> {

@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.data.model.ErrorResponse
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
@@ -37,6 +38,22 @@ object StringConverter {
             val errorResponse =
                 Gson().fromJson(errorBody.string(), ErrorResponse::class.java)
             errorResponse?.message
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun checkForHeader(responseBody: String?): String? {
+        if (responseBody == null)
+            return null
+        return try {
+            val errorResponse =
+                Gson().fromJson(responseBody, HashMap::class.java)
+            if (errorResponse.containsKey(DefinedParams.NAME)
+                && (errorResponse[DefinedParams.NAME] as String?) == AppConstants.APP_UPDATE
+                && errorResponse.containsKey(DefinedParams.Message))
+                (errorResponse[DefinedParams.Message] as String?)
+            else null
         } catch (e: Exception) {
             null
         }

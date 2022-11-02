@@ -259,6 +259,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             metaDataComplete.postError()
                         }
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         metaDataComplete.postError()
                     }
                 }

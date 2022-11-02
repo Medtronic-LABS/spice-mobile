@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Base64
@@ -46,6 +47,17 @@ import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import java.io.BufferedReader
+import java.io.File
+import java.io.InputStreamReader
+import java.io.UnsupportedEncodingException
+import java.security.InvalidAlgorithmParameterException
+import java.security.InvalidKeyException
+import java.security.NoSuchAlgorithmException
 import org.jose4j.jwe.JsonWebEncryption
 import org.jose4j.jws.JsonWebSignature
 import org.jose4j.jwx.JsonWebStructure
@@ -78,6 +90,7 @@ open class BaseActivity : AppCompatActivity() {
     lateinit var connectivityManager: ConnectivityManager
 
     lateinit var sessionExpiredBroadcastReceiver: SessionExpiredBroadcastReceiver
+    lateinit var updateAppReceiver: UpdateAppReceiver
 
     private var downX: Int = 0
 
@@ -88,6 +101,7 @@ open class BaseActivity : AppCompatActivity() {
         binding = ActivityBaseBinding.inflate(layoutInflater)
         setContentView(binding.root)
         sessionExpiredBroadcastReceiver = SessionExpiredBroadcastReceiver()
+        updateAppReceiver = UpdateAppReceiver()
         setListener()
         if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
             window.setFlags(
@@ -312,11 +326,19 @@ open class BaseActivity : AppCompatActivity() {
     fun showErrorDialogue(
         title: String = getString(R.string.error),
         message: String,
-        isNegativeButtonNeed: Boolean = false,
+        isNegativeButtonNeed: Boolean? = null,
+        positiveButtonName: String? = null,
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
         val generalErrorDialog =
-            GeneralErrorDialog.newInstance(title, message, callback, this, isNegativeButtonNeed)
+            GeneralErrorDialog.newInstance(
+                title,
+                message,
+                callback,
+                this,
+                isNegativeButtonNeed ?: false,
+                okayButton = positiveButtonName ?: getString(R.string.ok)
+            )
         val errorFragment = supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG)
         if (errorFragment == null)
             generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
@@ -341,7 +363,11 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun onHomeIconClicked() {
-        showErrorDialogue(getString(R.string.alert), getString(R.string.exit_reason), true) {
+        showErrorDialogue(
+            getString(R.string.alert),
+            getString(R.string.exit_reason),
+            isNegativeButtonNeed = true
+        ) {
             if (it) {
                 startAsNewActivity(Intent(this, LandingActivity::class.java))
             }
@@ -354,6 +380,12 @@ open class BaseActivity : AppCompatActivity() {
             sessionExpiredBroadcastReceiver,
             IntentFilter(
                 IntentConstants.ACTION_SESSION_EXPIRED
+            )
+        )
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+            updateAppReceiver,
+            IntentFilter(
+                IntentConstants.ACTION_UPDATE_APP
             )
         )
         if (this::appUpdateManager.isInitialized) {
@@ -386,6 +418,9 @@ open class BaseActivity : AppCompatActivity() {
         LocalBroadcastManager.getInstance(this).unregisterReceiver(
             sessionExpiredBroadcastReceiver
         )
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(
+            updateAppReceiver
+        )
         super.onPause()
     }
 
@@ -400,13 +435,41 @@ open class BaseActivity : AppCompatActivity() {
                 showErrorDialogue(
                     getString(R.string.alert),
                     getString(R.string.session_expired),
-                    false
+                    isNegativeButtonNeed = false
                 ) { status ->
                     if (status) {
                         SecuredPreference.clear()
                         val i = Intent(context, LoginActivity::class.java)
                         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         context.startActivity(i)
+                    }
+                }
+            }
+        }
+    }
+
+    inner class UpdateAppReceiver : BroadcastReceiver() {
+
+        override fun onReceive(context: Context, intent: Intent) {
+            val updateRequired = intent.getBooleanExtra(IntentConstants.UPDATE_REQUIRED, false)
+            val errorMessage = intent.getStringExtra(IntentConstants.INTENT_MESSAGE) ?: getString(R.string.latest_update)
+            if (updateRequired) {
+                showErrorDialogue(
+                    getString(R.string.alert),
+                    errorMessage,
+                    positiveButtonName = getString(R.string.open_play_store),
+                    isNegativeButtonNeed = false
+                ) { status ->
+                    if (status) {
+                        startActivity(Intent(Intent.ACTION_VIEW).apply {
+                            data = Uri.parse(
+                                "https://play.google.com/store/apps/details?id=" +
+                                        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) BuildConfig.APPLICATION_ID
+                                        else "com.medtroniclabs.spice"
+
+                            )
+                            setPackage("com.android.vending")
+                        })
                     }
                 }
             }

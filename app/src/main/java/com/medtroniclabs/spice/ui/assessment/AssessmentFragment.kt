@@ -265,8 +265,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     (activity as BaseActivity).showErrorDialogue(
                         getString(R.string.error),
                         getString(R.string.no_internet_error),
-                        false,
-                        {})
+                        isNegativeButtonNeed = false,
+                        ){}
                 }
             }
             binding.llAge.etDateOfBirth.id -> {
@@ -510,7 +510,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceData?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, isNegativeButtonNeed = false){}
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -1124,6 +1124,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             formGenerator.getFbsBloodGlucose(), formGenerator.getRbsBloodGlucose(),
             getMeasurementTypeValues(map)
         )
+        map[DefinedParams.TenantId] = patientDetailViewModel.getPatientTenantId()
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {
             id.let {
@@ -1146,8 +1147,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                             (activity as BaseActivity).showErrorDialogue(
                                 getString(R.string.error),
                                 getString(R.string.no_internet_error),
-                                false,
-                                {})
+                                isNegativeButtonNeed = false){}
                         }
                     }
                 } catch (_: Exception) {

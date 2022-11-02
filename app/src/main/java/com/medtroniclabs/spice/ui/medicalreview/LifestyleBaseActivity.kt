@@ -80,7 +80,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                     hideLoading()
                     viewModel.getLifeStyleList()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error),message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false){}
                     }
                 }
                 ResourceState.SUCCESS -> {

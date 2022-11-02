@@ -119,7 +119,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),message, false, ){}
                         viewModel.updateTreatmentPlanResponse.setError(null)
                     }
                 }
@@ -273,7 +273,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 getString(R.string.alert),
                 getString(R.string.please_check_your_inputs),
                 false,
-                {})
+                ){}
     }
 
     private fun validateInputs(): Boolean {

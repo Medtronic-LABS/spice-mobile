@@ -148,7 +148,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                         val rootJson: JsonObject = StringConverter.getJsonObject(it)
                         viewModel.createNewBPLogForPatient(rootJson)
                     } else {
-                        showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false, {})
+                        showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false){}
                     }
                 }
             }
@@ -156,7 +156,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 logFirebaseEvent(FirebaseEventConstants.mr_bg_submit)
                 // Add new Glucose log
                 if (map.isNullOrEmpty()) {
-                    showErrorDialogue(getString(R.string.error),getString(R.string.default_user_input_error), false, {})
+                    showErrorDialogue(getString(R.string.error),getString(R.string.default_user_input_error), false){}
                 } else if(map.containsKey(DefinedParams.BloodGlucoseID) || map.containsKey(DefinedParams.Hemoglobin)) {
                     map[DefinedParams.patient_track_id] = patientDetails._id
                     CommonUtils.processHeightMap(map, unitGenericType)
@@ -168,11 +168,11 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                                 StringConverter.getJsonObject(it)
                             viewModel.createNewBloodGlucoseForPatient(rootJson)
                         } else {
-                            showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false, {})
+                            showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false){}
                         }
                     }
                 } else {
-                    showErrorDialogue(getString(R.string.error),getString(R.string.need_glucose_entry), false, {})
+                    showErrorDialogue(getString(R.string.error),getString(R.string.need_glucose_entry), false){}
                 }
             }
         }

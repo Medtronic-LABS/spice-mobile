@@ -478,4 +478,8 @@ class PatientDetailViewModel @Inject constructor(
             screeningDetailResponse.postError()
         }
     }
+
+    fun getPatientTenantId(): String {
+        return (patientDetailsResponse.value?.data?.tenantId) ?: ""
+    }
 }

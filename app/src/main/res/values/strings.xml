@@ -616,4 +616,6 @@
     <string name="patient_edit_admin_message">Some configurations are missing in region customization. Please contact Administrator.</string>
     <string name="encryption_scheme">AES/ECB/PKCS5Padding</string>
     <string name="more">More...</string>
+    <string name="latest_update">Please update the latest version of SPICE App</string>
+    <string name="open_play_store">Open Play Store</string>
 </resources>

@@ -126,7 +126,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error),message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, ){}
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -148,7 +148,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
-                        showErrorDialogue(getString(R.string.error),message, false, {})
+                        showErrorDialogue(getString(R.string.error),message, false, ){}
                     }
                 }
                 ResourceState.SUCCESS -> {
@@ -983,13 +983,13 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     getString(R.string.alert),
                     getString(R.string.no_new_medicines_prescribed),
                     false,
-                    {})
+                    ){}
         } ?: kotlin.run {
             showErrorDialogue(
                 getString(R.string.alert),
                 getString(R.string.no_new_medicines_prescribed),
                 false,
-                {})
+                ){}
         }
     }
 

@@ -165,7 +165,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                         }
                         viewModel.saveChosenSiteDetails()
                     } else {
-                        showErrorDialogue(getString(R.string.error),getString(R.string.facility_error),false,{})
+                        showErrorDialogue(getString(R.string.error),getString(R.string.facility_error),false){}
                     }
                 }
             }

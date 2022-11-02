@@ -214,8 +214,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     showErrorDialogue(
                         getString(R.string.error),
                         UIConstants.noInternetMessage,
-                        false,
-                        {})
+                        false){}
             }
             binding.ivLifestyle.id -> {
                 logFirebaseEvent(FirebaseEventConstants.mr_footer_lifestyle)

@@ -334,5 +334,6 @@ object DefinedParams {
     const val Screening_Date_Time = "screening_date_time"
 
     const val fromMedicalReview = "fromMedicalReview"
+    const val Message = "message"
 
 }

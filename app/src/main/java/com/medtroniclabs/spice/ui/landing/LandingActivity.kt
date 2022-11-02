@@ -237,7 +237,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                         if(connectivityManager.isNetworkAvailable())
                             callSyncService()
                         else
-                            showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false, {})
+                            showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, isNegativeButtonNeed = false){}
                     }
                     onCancelButtonSelected()
                 }.show(supportFragmentManager, OfflineDataDialog.TAG)
@@ -279,8 +279,8 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             chooseSiteDialogueFragment?.show(supportFragmentManager, ChooseSiteDialogueFragment.TAG)
         } else {
             showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error),
-                false, {}
-            )
+                false
+            ){}
         }
     }
 

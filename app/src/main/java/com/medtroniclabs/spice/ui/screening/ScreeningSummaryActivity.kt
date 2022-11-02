@@ -371,7 +371,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         if (it.siteId != "-1") {
                             updatePatientScreening()
                         } else {
-                            showErrorDialogue(getString(R.string.error),getString(R.string.facility_error), false, {})
+                            showErrorDialogue(getString(R.string.error),getString(R.string.facility_error), false){}
                         }
                     }
                 } else

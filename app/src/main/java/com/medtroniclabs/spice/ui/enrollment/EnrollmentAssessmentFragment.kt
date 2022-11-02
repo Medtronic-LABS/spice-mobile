@@ -85,7 +85,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),it, false, {})
+                        (activity as BaseActivity).showErrorDialogue(getString(R.string.error),it, isNegativeButtonNeed = false){}
                     }
                 }
                 ResourceState.SUCCESS -> {

@@ -194,7 +194,7 @@ class PregnantDetailsDialogFragment() :
                         getString(R.string.error),
                         if (resourceState.message.isNullOrBlank()) getString(R.string.error) else resourceState.message,
                         false,
-                        {})
+                        ){}
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
