@@ -109,7 +109,12 @@ class ForegroundOnlyLocationService : Service() {
     }
 
     override fun onBind(p0: Intent?): IBinder {
-        stopForeground(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+        else{
+            stopForeground(true)
+        }
         serviceRunningInForeground = false
         configurationChange = false
         return localBinder
@@ -118,7 +123,12 @@ class ForegroundOnlyLocationService : Service() {
     override fun onRebind(intent: Intent) {
         // MainActivity (client) returns to the foreground and rebinds to service, so the service
         // can become a background services.
-        stopForeground(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+        else{
+            stopForeground(true)
+        }
         serviceRunningInForeground = false
         configurationChange = false
         super.onRebind(intent)

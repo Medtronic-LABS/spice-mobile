@@ -58,11 +58,11 @@ class NutritionReferralAdapter(
         override fun onClick(view: View?) {
             when (view?.id) {
                 R.id.ivDelete -> {
-                    referralList.removeAt(adapterPosition)
-                    if (adapterPosition == 0) {
+                    referralList.removeAt(absoluteAdapterPosition)
+                    if (absoluteAdapterPosition == 0) {
                         isNoReferralCallback.invoke(true)
                     }
-                    this@NutritionReferralAdapter.notifyItemRemoved(adapterPosition)
+                    this@NutritionReferralAdapter.notifyItemRemoved(absoluteAdapterPosition)
                 }
             }
         }

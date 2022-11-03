@@ -7,6 +7,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.customSerializableExtra
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_ID
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_ITEMS
 import com.medtroniclabs.spice.common.IntentConstants.INTENT_SPINNER_LABEL
@@ -44,8 +45,9 @@ class SpinnerSelectionActivity : BaseActivity(), SpinnerListener {
 
     private fun getIntentValues() {
         viewModel.spinnerElementId = intent.getStringExtra(INTENT_ID)
-        viewModel.itemList =
-            intent.getSerializableExtra(INTENT_SPINNER_ITEMS) as ArrayList<Map<String, Any>>
+        (intent.customSerializableExtra(INTENT_SPINNER_ITEMS) as ArrayList<Map<String, Any>>?)?.let { itemList ->
+            viewModel.itemList = itemList
+        }
         viewModel.spinnerSelectedItemId = intent.getStringExtra(INTENT_SPINNER_SELECTED_ITEM)
         viewModel.spinnerTitle = intent.getStringExtra(INTENT_SPINNER_LABEL)
     }

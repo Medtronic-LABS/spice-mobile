@@ -23,7 +23,6 @@ import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.lang.reflect.Type
 import javax.inject.Inject
 
@@ -115,8 +114,8 @@ class ScreeningFormBuilderViewModel @Inject constructor(
     }
 
     fun getRiskEntityList() {
-        viewModelScope.launch {
-            val resultOne = withContext(dispatcherIO) { screeningRepository.riskFactorListing() }
+        viewModelScope.launch(dispatcherIO) {
+            val resultOne = screeningRepository.riskFactorListing()
             val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
             if (resultOne.isNotEmpty()) {
                 val resultList = Gson().fromJson<ArrayList<RiskClassificationModel>>(

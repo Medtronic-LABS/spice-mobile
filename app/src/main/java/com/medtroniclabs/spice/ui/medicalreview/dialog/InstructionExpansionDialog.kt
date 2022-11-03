@@ -6,6 +6,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.customGetParcelable
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.PrescriptionModel
 import com.medtroniclabs.spice.databinding.DialogInstructionExpansionBinding
@@ -76,7 +77,7 @@ class InstructionExpansionDialog : DialogFragment(), View.OnClickListener {
     private fun readArguments() {
         arguments?.let { args ->
             if(args.containsKey(KEY_MODEL))
-                model = args.getParcelable(KEY_MODEL)
+                model = args.customGetParcelable(KEY_MODEL)
         }
     }
 

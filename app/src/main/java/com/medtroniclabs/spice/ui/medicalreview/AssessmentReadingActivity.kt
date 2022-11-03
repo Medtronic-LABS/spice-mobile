@@ -9,6 +9,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
+import com.medtroniclabs.spice.appextensions.customSerializableExtra
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
@@ -42,8 +43,9 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
             isBackVisible = true
         )
         formTypeId = intent.getStringExtra(IntentConstants.INTENT_FORM_ID).toString()
-        patientDetails =
-            intent.getSerializableExtra(IntentConstants.IntentPatientDetails) as PatientDetailsModel
+        (intent.customSerializableExtra(IntentConstants.IntentPatientDetails) as PatientDetailsModel?)?.let { intentPatientDetails ->
+            patientDetails = intentPatientDetails
+        }
         initializeFormGenerator()
     }
 

@@ -2184,8 +2184,10 @@ class FormGenerator(
             val spinnerId = resultIntent.getStringExtra(INTENT_ID)
             spinnerId?.let {
                 try {
-                    val selectedItem =
-                        resultIntent.getSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as ArrayList<Map<String, Any>>
+                    var selectedItem: ArrayList<Map<String,Any>> = ArrayList()
+                    (resultIntent.customSerializableExtra(INTENT_SPINNER_SELECTED_ITEM) as ArrayList<Map<String, Any>>?)?.let { selectedSpinnerItem ->
+                        selectedItem = selectedSpinnerItem
+                    }
                     val spinnerTextView = parentLayout.findViewWithTag<AppCompatTextView>(spinnerId)
                     if (selectedItem.isNotEmpty()) {
                         resultHashMap[spinnerId] = selectedItem[0][DefinedParams.id] as Any
