@@ -30,6 +30,7 @@ class PatientEditViewModel @Inject constructor(
     var currentFragment = 1
     var updatePatientMap = MutableLiveData<Resource<HashMap<String, Any>>>()
     var patient_tracker_id:String? = null
+    var fromMedicalReview = false
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(dispatcherIO) {

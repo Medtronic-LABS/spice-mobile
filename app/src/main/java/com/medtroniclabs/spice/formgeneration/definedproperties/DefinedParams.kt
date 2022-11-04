@@ -333,4 +333,6 @@ object DefinedParams {
     const val Customized_Workflows = "customized_workflows"
     const val Screening_Date_Time = "screening_date_time"
 
+    const val fromMedicalReview = "fromMedicalReview"
+
 }

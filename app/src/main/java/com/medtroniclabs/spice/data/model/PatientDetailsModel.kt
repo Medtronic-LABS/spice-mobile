@@ -96,7 +96,9 @@ data class PatientDetailsModel(
     var isLifestyleRequired: Boolean = false,
     var lifestyle: LifestyleModel? = null,
     @SerializedName("screening_id")
-    var screeningId: String? = null
+    var screeningId: String? = null,
+    @SerializedName("patient_id")
+    var patientId:String? = null
 ) : Serializable
 
 data class PregnancyDetails(

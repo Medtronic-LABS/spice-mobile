@@ -19,6 +19,7 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
+import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -119,8 +120,13 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                         getString(R.string.patient_detail_updated_successfully),
                         needHomeNav = false,
                         callback = {
-                            if (it)
-                                (activity as BaseActivity).redirectToHome()
+                            if (it){
+                                if (viewModel.fromMedicalReview && activity is PatientEditActivity){
+                                    activity?.finish()
+                                }else{
+                                    (activity as BaseActivity).redirectToHome()
+                                }
+                            }
                         }).show(childFragmentManager, GeneralSuccessDialog.TAG)
                 }
             }
