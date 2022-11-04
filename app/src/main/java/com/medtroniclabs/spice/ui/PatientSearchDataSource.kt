@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.google.gson.annotations.SerializedName
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.network.ApiHelper
@@ -47,7 +48,8 @@ class PatientSearchDataSource(
                             phoneNumber = model.phoneNumber,
                             operatingUnit = operatingUnit,
                             filter = filters,
-                            sort = sort
+                            sort = sort,
+                            isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
                         )
                     )
                 else
@@ -60,7 +62,8 @@ class PatientSearchDataSource(
                             lastName = model.lastName,
                             phoneNumber = model.phoneNumber,
                             filter = filters,
-                            sort = sort
+                            sort = sort,
+                            isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
                         )
                     )
             } else {
@@ -72,7 +75,8 @@ class PatientSearchDataSource(
                         isSiteBasedSearch,
                         operatingUnit = operatingUnit,
                         filter = filters,
-                        sort = sort
+                        sort = sort,
+                        isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
                     )
                 )
             }

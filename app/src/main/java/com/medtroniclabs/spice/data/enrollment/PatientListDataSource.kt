@@ -2,10 +2,12 @@ package com.medtroniclabs.spice.data.enrollment
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.data.model.PatientListReqModel
 import com.medtroniclabs.spice.data.model.SearchResponse
 import com.medtroniclabs.spice.network.ApiHelper
+import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 
 private const val PAGE_INDEX = 0
@@ -38,7 +40,8 @@ class PatientListDataSource(
                     LIST_LIMIT,
                     operatingUnit = operatingUnit,
                     filter = filters,
-                    sort = sort
+                    sort = sort,
+                    isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
                 )
             )
             if (loadedCount == 0)

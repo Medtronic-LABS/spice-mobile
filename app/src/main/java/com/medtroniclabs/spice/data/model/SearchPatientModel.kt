@@ -12,5 +12,7 @@ data class SearchPatientModel(
     @SerializedName("operating_unit")
     val operatingUnit: String?,
     var filter: FilterModel? = null,
-    var sort: HashMap<String, Any>? = null
+    var sort: HashMap<String, Any>? = null,
+    @SerializedName("is_labtest_referred")
+    var isLabtestReferred : Boolean? = null,
 )

@@ -17,4 +17,6 @@ data class PatientListReqModel(
     @SerializedName("operating_unit")
     var operatingUnit: String? = null,
     var filter: FilterModel? = null,
+    @SerializedName("is_labtest_referred")
+    var isLabtestReferred : Boolean? = null,
 )
