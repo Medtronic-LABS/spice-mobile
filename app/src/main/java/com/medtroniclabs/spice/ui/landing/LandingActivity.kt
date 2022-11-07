@@ -290,7 +290,10 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     override fun onSiteSelected(siteEntity: SiteEntity) {
         siteEntity.let {
             viewModel.selectedSiteEntity = it
-            viewModel.switchOrganization(SwitchOrganizationRequest(it.tenantId))
+            val deviceDetails = DeviceInformation.getDeviceDetails(this)
+            viewModel.switchOrganization(
+                SwitchOrganizationRequest(it.tenantId, deviceDetails)
+            )
         }
     }
 
