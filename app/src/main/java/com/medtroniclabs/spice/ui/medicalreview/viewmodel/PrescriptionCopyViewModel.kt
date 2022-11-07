@@ -111,7 +111,8 @@ class PrescriptionCopyViewModel @Inject constructor(
                             _id = prescriptionId,
                             patientVisitId = patient_visit_id,
                             tenantId = tenant_id,
-                            discontinuedReason = discontinuedReason
+                            discontinuedReason = discontinuedReason,
+                            patientTrackId = patient_track_id
                         )
                     )
                     if (response.isSuccessful) {

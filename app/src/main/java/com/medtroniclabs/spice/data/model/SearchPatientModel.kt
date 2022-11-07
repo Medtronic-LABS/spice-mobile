@@ -15,4 +15,6 @@ data class SearchPatientModel(
     var sort: HashMap<String, Any>? = null,
     @SerializedName("is_labtest_referred")
     var isLabtestReferred : Boolean? = null,
+    @SerializedName("is_medication_prescribed")
+    var isMedicationPrescribed : Boolean? = null,
 )

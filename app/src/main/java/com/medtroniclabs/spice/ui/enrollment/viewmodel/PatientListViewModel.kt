@@ -71,7 +71,9 @@ class PatientListViewModel @Inject constructor(
             this,
             operating_unit,
             filters = getFilters(),
-            sort = getSortBy()
+            sort = getSortBy(),
+            isLabtestReferred(),
+            isMedicationPrescribed()
         )
     }).flow
 
@@ -122,7 +124,9 @@ class PatientListViewModel @Inject constructor(
             this,
             operating_unit,
             filters = getFilters(),
-            sort = getSortBy()
+            sort = getSortBy(),
+            isLabtestReferred(),
+            isMedicationPrescribed()
         )
     }).flow
 
@@ -165,6 +169,20 @@ class PatientListViewModel @Inject constructor(
     fun isPatientListRequired(): Boolean {
         return when (origin) {
             DefinedParams.Patients, DefinedParams.PatientEdit, DefinedParams.Refill, UIConstants.investigation, DefinedParams.LifeStyle -> true
+            else -> false
+        }
+    }
+
+    private fun isLabtestReferred(): Boolean {
+        return when (origin) {
+            UIConstants.investigation -> true
+            else -> false
+        }
+    }
+
+    private fun isMedicationPrescribed(): Boolean {
+        return when (origin) {
+            DefinedParams.Refill -> true
             else -> false
         }
     }

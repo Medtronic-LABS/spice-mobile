@@ -19,7 +19,9 @@ class PatientSearchDataSource(
     @SerializedName("operating_unit")
     private val operatingUnit: String?,
     private val filters: FilterModel? = null,
-    private val sort: HashMap<String, Any>? = null
+    private val sort: HashMap<String, Any>? = null,
+    private val isLabtestReferred: Boolean,
+    private val isMedicationPrescribed: Boolean
 ) :
     PagingSource<Int, SearchResponse>() {
 
@@ -49,7 +51,8 @@ class PatientSearchDataSource(
                             operatingUnit = operatingUnit,
                             filter = filters,
                             sort = sort,
-                            isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
+                            isLabtestReferred = isLabtestReferred,
+                            isMedicationPrescribed = isMedicationPrescribed
                         )
                     )
                 else
@@ -63,7 +66,8 @@ class PatientSearchDataSource(
                             phoneNumber = model.phoneNumber,
                             filter = filters,
                             sort = sort,
-                            isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
+                            isLabtestReferred = isLabtestReferred,
+                            isMedicationPrescribed = isMedicationPrescribed
                         )
                     )
             } else {
@@ -76,7 +80,8 @@ class PatientSearchDataSource(
                         operatingUnit = operatingUnit,
                         filter = filters,
                         sort = sort,
-                        isLabtestReferred = SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.LAB_TECHNICIAN
+                        isLabtestReferred = isLabtestReferred,
+                        isMedicationPrescribed = isMedicationPrescribed
                     )
                 )
             }
