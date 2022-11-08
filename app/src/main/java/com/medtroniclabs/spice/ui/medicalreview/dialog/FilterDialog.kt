@@ -14,8 +14,14 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.FilterEnum
 import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.databinding.FilterDialogBinding
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.PatientListViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class FilterDialog : DialogFragment(), View.OnClickListener,
     CompoundButton.OnCheckedChangeListener {
 
@@ -23,6 +29,9 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
     private lateinit var binding: FilterDialogBinding
     var filters = Filters.getFilters()
     private var isReset: Boolean = false
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     companion object {
         const val TAG = "FilterDialog"
@@ -178,10 +187,17 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
     override fun onClick(mView: View?) {
         when (mView?.id) {
             binding.btnApply.id -> {
-                applyChanges()
-                patientListViewModel.filterData.value = true
-                patientListViewModel.filterReset.value = false
-                dismiss()
+                if (connectivityManager.isNetworkAvailable()) {
+                    applyChanges()
+                    patientListViewModel.filterData.value = true
+                    patientListViewModel.filterReset.value = false
+                    dismiss()
+                } else {
+                    (activity as BaseActivity).showErrorDialogue(
+                        getString(R.string.error),
+                        UIConstants.noInternetMessage, false
+                    ) {}
+                }
             }
             binding.btnReset.id -> {
                 isReset = true
@@ -189,16 +205,30 @@ class FilterDialog : DialogFragment(), View.OnClickListener,
                 patientListViewModel.filterReset.value = false
             }
             binding.titleCard.ivClose.id -> {
-                if (isReset)
-                    patientListViewModel.filterData.value = true
-                patientListViewModel.filterReset.value = false
-                dismiss()
+                if (isReset) {
+                    if (connectivityManager.isNetworkAvailable()) {
+                        patientListViewModel.filterData.value = true
+                    } else {
+                        patientListViewModel.filterReset.value = false
+                    }
+                    dismiss()
+                } else {
+                    patientListViewModel.filterReset.value = false
+                    dismiss()
+                }
             }
         }
     }
 
     private fun resetAllViews() {
-        Filters.resetFilter()
+        if (connectivityManager.isNetworkAvailable()) {
+            Filters.resetFilter()
+        } else {
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.error),
+                UIConstants.noInternetMessage, false
+            ) {}
+        }
         binding.medicalReviewChipGroup.clearCheck()
         binding.riskChipGroup.clearCheck()
         binding.enrollChipGroup.clearCheck()

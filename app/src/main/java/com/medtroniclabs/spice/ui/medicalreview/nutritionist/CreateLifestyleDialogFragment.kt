@@ -16,16 +16,23 @@ import com.medtroniclabs.spice.databinding.FragmentCreateLifestyleDialogBinding
 import com.medtroniclabs.spice.db.tables.NutritionLifeStyle
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) -> Unit) : DialogFragment(), View.OnClickListener {
 
     private val viewModel: LifeStyleViewModel by activityViewModels()
     private val nutritionistViewModel: NutritionistViewModel by activityViewModels()
     private lateinit var binding: FragmentCreateLifestyleDialogBinding
     private lateinit var tagListCustomView: TagListCustomView
+    @Inject
+    lateinit var connectivityManager : ConnectivityManager
 
     companion object {
         const val TAG = "CreateLifestyleDialogFragment"
@@ -133,28 +140,35 @@ class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) ->
     }
 
     private fun createLifestyle() {
-        if (validateInputs()) {
-            val requestModel = LifeStyleManagement()
-            if (!binding.etLifestyleAssessment.text.isNullOrBlank())
-                requestModel.lifestyleAssessment = binding.etLifestyleAssessment.text.toString()
-            if (!binding.etOtherNotes.text.isNullOrBlank())
-                requestModel.otherNote = binding.etOtherNotes.text.toString()
-            requestModel.isNutritionist = true
-            requestModel.lifestyle = tagListCustomView.getSelectedTags()
-                .map { mod -> (mod as NutritionLifeStyle)._id }
-                .toList()
-            requestModel.referredFor = tagListCustomView.getSelectedTags()
-                .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
-                .joinToString(separator = ", ")
-            requestModel.patientVisitId = nutritionistViewModel.patient_visit_id
-            requestModel.patientTrackId = nutritionistViewModel.patient_track_id
-            SecuredPreference.getUserDetails().let { user ->
-                requestModel.referredBy = user._id
-                requestModel.referredByDisplay = (user.firstName ?: "") + (user.lastName ?: "")
-                requestModel.referredDate =
-                    DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+        if (connectivityManager.isNetworkAvailable()) {
+            if (validateInputs()) {
+                val requestModel = LifeStyleManagement()
+                if (!binding.etLifestyleAssessment.text.isNullOrBlank())
+                    requestModel.lifestyleAssessment = binding.etLifestyleAssessment.text.toString()
+                if (!binding.etOtherNotes.text.isNullOrBlank())
+                    requestModel.otherNote = binding.etOtherNotes.text.toString()
+                requestModel.isNutritionist = true
+                requestModel.lifestyle = tagListCustomView.getSelectedTags()
+                    .map { mod -> (mod as NutritionLifeStyle)._id }
+                    .toList()
+                requestModel.referredFor = tagListCustomView.getSelectedTags()
+                    .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
+                    .joinToString(separator = ", ")
+                requestModel.patientVisitId = nutritionistViewModel.patient_visit_id
+                requestModel.patientTrackId = nutritionistViewModel.patient_track_id
+                SecuredPreference.getUserDetails().let { user ->
+                    requestModel.referredBy = user._id
+                    requestModel.referredByDisplay = (user.firstName ?: "") + (user.lastName ?: "")
+                    requestModel.referredDate =
+                        DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
+                }
+                viewModel.createPatientLifestyle(requestModel)
             }
-            viewModel.createPatientLifestyle(requestModel)
+        } else {
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.error),
+                UIConstants.noInternetMessage, false
+            ) {}
         }
     }
 

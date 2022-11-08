@@ -19,6 +19,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LifeStyleManagementAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
@@ -264,7 +265,14 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         when (mView?.id) {
             binding.bottomSheet.btnNext.id -> {
                 logFirebaseEvent(FirebaseEventConstants.mr_lifestyle_submit)
-                referLifestylePrograms()
+                if (connectivityManager.isNetworkAvailable()) {
+                    referLifestylePrograms()
+                } else {
+                    showErrorDialogue(
+                        getString(R.string.error),
+                        UIConstants.noInternetMessage, false
+                    ) {}
+                }
             }
             binding.bottomSheet.btnBack.id -> {
                 onExitPage()
