@@ -766,7 +766,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun showPatientInfoCard(screeningDetailsModel: PatientDetailsModel) {
-        val df = CommonUtils.getDecimalFormat("###.#")
         viewModel.bioDataMap = HashMap()
         binding.llPatientInfo.visibility = View.VISIBLE
         binding.llPatientEdit.visibility = View.GONE
@@ -804,7 +803,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.dobAge.tvKey.text = getString(R.string.age)
         var date: String? = null
         screeningDetailsModel.age?.let { age ->
-            date = df.format(age)
+            date = CommonUtils.getDecimalFormatted(age)
             viewModel.bioDataMap!![DefinedParams.Age] = age
         }
         screeningDetailsModel.isRegularSmoker?.let {

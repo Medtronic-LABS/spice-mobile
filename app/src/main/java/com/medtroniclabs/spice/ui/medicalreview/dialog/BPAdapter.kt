@@ -40,8 +40,11 @@ class BPAdapter(
             holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.createdAt,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-            val df = CommonUtils.getDecimalFormat("###.#")
-            holder.binding.tvAverageBP.text = "${df.format(bpModel.avgSystolic)}/${df.format(bpModel.avgDiastolic)}"
+            val avgBp = "${CommonUtils.getDecimalFormatted(bpModel.avgSystolic)}/${
+                CommonUtils.getDecimalFormatted(bpModel.avgDiastolic)
+            }"
+            holder.binding.tvAverageBP.text = avgBp
+
         }
     }
 

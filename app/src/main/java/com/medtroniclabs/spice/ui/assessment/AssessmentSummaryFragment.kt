@@ -114,8 +114,6 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         llFamilyRoot: LinearLayout,
         data: AssessmentPatientResponse
     ) {
-        val df = CommonUtils.getDecimalFormat("###.#")
-
         when (cardCode) {
             1 -> {
                 llFamilyRoot.apply {
@@ -135,14 +133,14 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.age),
-                                df.format(age)
+                                CommonUtils.getDecimalFormatted(age)
                             )
                         )
                         programId?.let { programID ->
                             addView(
                                 inflateChildView(
                                     getString(R.string.program_id),
-                                    df.format(programID)
+                                    CommonUtils.getDecimalFormatted(programID)
                                 )
                             )
                         }
@@ -173,7 +171,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.cvd_risk_level),
-                                "${df.format(cvdRiskScore)}% - $cvdRiskLevel",
+                                "${CommonUtils.getDecimalFormatted(cvdRiskScore)}% - $cvdRiskLevel",
                                 applyBoldStyle = true,
                                 textColor = CommonUtils.cvdRiskColorCode(
                                     cvdRiskScore,
@@ -186,15 +184,15 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                 getString(R.string.average_bp_text),
                                 getString(
                                     R.string.average_mmhg_string,
-                                    df.format(avgSystolic),
-                                    df.format(avgDiastolic)
+                                    CommonUtils.getDecimalFormatted(avgSystolic),
+                                    CommonUtils.getDecimalFormatted(avgDiastolic)
                                 )
                             )
                         )
                         addView(
                             inflateChildView(
                                 getString(R.string.bmi),
-                                CommonUtils.getDecimalFormat("###.##").format(bmi)
+                                CommonUtils.getDecimalFormatted(bmi)
                             )
                         )
 
@@ -207,7 +205,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                                         R.string.bg_with_type,
                                         glucoseType?.uppercase() ?: "-"
                                     ),
-                                    "${CommonUtils.getDecimalFormat("###.##").format(gluoseValue)} ${
+                                    "${CommonUtils.getDecimalFormatted(gluoseValue)} ${
                                         CommonUtils.getGlucoseUnit(
                                             data.glucoseLog.glucoseUnit,
                                             true
@@ -222,7 +220,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             addView(
                                 inflateChildView(
                                     getString(R.string.phq4_score),
-                                    "${df.format(phq4Score)} - $phq4RiskLevel"
+                                    "${CommonUtils.getDecimalFormatted(phq4Score)} - $phq4RiskLevel"
                                 )
                             )
                         }

@@ -129,11 +129,10 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
-            val df = CommonUtils.getDecimalFormat("###.#")
             binding.llValue.tvValue.text = getString(
                 R.string.average_mmhg_string,
-                df.format(avgSystolic),
-                df.format(avgDiastolic)
+                CommonUtils.getDecimalFormatted(avgSystolic),
+                CommonUtils.getDecimalFormatted(avgDiastolic)
             )
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""

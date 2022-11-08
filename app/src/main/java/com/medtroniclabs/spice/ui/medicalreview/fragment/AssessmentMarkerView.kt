@@ -8,7 +8,6 @@ import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.highlight.Highlight
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
-import java.text.DecimalFormat
 
 class AssessmentMarkerView(
     context: Context?,
@@ -26,33 +25,32 @@ class AssessmentMarkerView(
 
     override fun refreshContent(e: Entry?, highlight: Highlight?) {
         e?.let {
-            val decimalFormat = CommonUtils.getDecimalFormat("###.##")
             val unitSuffix = getUnitSuffix(unitValue?.filter { e.x == it.first.toFloat() })
 
-            setSystolicValue(it, decimalFormat, unitSuffix)
+            setSystolicValue(it, unitSuffix)
 
-            setDiastolicValue(it, decimalFormat, unitSuffix)
+            setDiastolicValue(it, unitSuffix)
 
             setDateValues(it)
         }
         super.refreshContent(e, highlight)
     }
 
-    private fun setSystolicValue(entry: Entry, decimalFormat: DecimalFormat, unitSuffix: String?) {
+    private fun setSystolicValue(entry: Entry, unitSuffix: String?) {
         val systolicValue = systolicXYValues?.filter { entry.x == it.x }
         if (systolicValue != null && systolicValue.isNotEmpty()) {
             val title = if (isBPSummary) "Sys" else "RBS"
             tvSystolic.text =
-                "$title: ${decimalFormat.format(systolicValue[0].y)} ${unitSuffix ?: ""}"
+                "$title: ${CommonUtils.getDecimalFormatted(systolicValue[0].y)} ${unitSuffix ?: ""}"
         }
     }
 
-    private fun setDiastolicValue(entry: Entry, decimalFormat: DecimalFormat, unitSuffix: String?) {
+    private fun setDiastolicValue(entry: Entry, unitSuffix: String?) {
         val diastolicValue = diastolicXYValues?.filter { entry.x == it.x }
         if (diastolicValue != null && diastolicValue.isNotEmpty()) {
             val title = if (isBPSummary) "Dia" else "FBS"
             tvDiastolic.text =
-                "$title: ${decimalFormat.format(diastolicValue[0].y)} ${unitSuffix ?: ""}"
+                "$title: ${CommonUtils.getDecimalFormatted(diastolicValue[0].y)} ${unitSuffix ?: ""}"
         }
     }
 

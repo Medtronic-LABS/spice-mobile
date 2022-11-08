@@ -13,8 +13,6 @@ import java.lang.reflect.Type
 
 object StringConverter {
 
-    val decimalFormat = CommonUtils.getDecimalFormat("###.#")
-
     fun convertStringToMap(data: String): Map<String, Any>? {
         return try {
             val gson = Gson()

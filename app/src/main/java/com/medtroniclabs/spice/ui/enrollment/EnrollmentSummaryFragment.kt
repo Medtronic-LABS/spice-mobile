@@ -12,7 +12,6 @@ import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
-import com.medtroniclabs.spice.common.StringConverter.decimalFormat
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientCreateResponse
 import com.medtroniclabs.spice.databinding.CardLayoutBinding
@@ -169,8 +168,8 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         getString(R.string.average_bp_text),
                         getString(
                             R.string.average_mmhg_string,
-                            decimalFormat.format(avgSystolic),
-                            decimalFormat.format(avgDiastolic)
+                            CommonUtils.getDecimalFormatted(avgSystolic),
+                            CommonUtils.getDecimalFormatted(avgDiastolic)
                         )
                     )
                 )
@@ -181,11 +180,11 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 this.glucoseType?.let { type ->
                     glucoseType = type
                 }
-                glucoseValue?.let {
+                glucoseValue?.let { gValue ->
                     layout.addView(
                         inflateChildView(
                             getString(R.string.bg_with_type, glucoseType.uppercase()),
-                            "${CommonUtils.getDecimalFormat("###.##").format(glucoseValue)} ${
+                            "${CommonUtils.getDecimalFormatted(gValue)} ${
                                 CommonUtils.getGlucoseUnit(
                                     glucoseUnit,
                                     true

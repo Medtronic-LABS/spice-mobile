@@ -10,7 +10,7 @@ import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.data.model.BloodGlucose
 import com.medtroniclabs.spice.databinding.RowBloodGlucoseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getFormattedValue
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 
 class BloodGlucoseAdapter(
@@ -50,14 +50,14 @@ class BloodGlucoseAdapter(
             model.glucoseType?.let { glucoseType ->
                 if (glucoseType == DefinedParams.RBS) {
                     holder.binding.tvRandomBloodSugar.text =
-                        "${getFormattedValue(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
+                        "${CommonUtils.getDecimalFormatted(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
                 } else {
                     holder.binding.tvFastingBloodSugar.text =
-                        "${getFormattedValue(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
+                        "${CommonUtils.getDecimalFormatted(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
                 }
             }
             model.hba1c?.let {
-                holder.binding.tvHbA1c.text = "${getFormattedValue(it)} ${getGlucoseUnit(model.hba1cUnit, false)}"
+                holder.binding.tvHbA1c.text = "${CommonUtils.getDecimalFormatted(it)} ${getGlucoseUnit(model.hba1cUnit, false)}"
             }
         }
     }

@@ -33,8 +33,6 @@ import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewMo
 import com.medtroniclabs.spice.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
 
-const val DECIMAL_FORMAT = "###.##"
-
 @AndroidEntryPoint
 class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
 
@@ -264,13 +262,13 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
-                        "${getDecimalFormat(DECIMAL_FORMAT).format(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
+                        "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
                     )
                 } else if (type == DefinedParams.FBS) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
-                        "${getDecimalFormat(DECIMAL_FORMAT).format(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
+                        "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
                     )
                 }
             }
@@ -338,7 +336,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 if (bmiValue is Double) {
                     showBindingValue(
                         getString(R.string.bmi),
-                        CommonUtils.getDecimalFormat(DECIMAL_FORMAT).format(bmiValue)
+                        CommonUtils.getDecimalFormatted(bmiValue)
                     )
                 }
             }

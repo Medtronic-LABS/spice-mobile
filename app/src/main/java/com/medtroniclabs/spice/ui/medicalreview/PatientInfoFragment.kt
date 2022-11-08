@@ -168,7 +168,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             binding.tvCVD.setTextColor(textColor)
         }
         response.bmi?.let {
-            binding.tvBMI.text = CommonUtils.getDecimalFormat("###.##").format(it)
+            binding.tvBMI.text = CommonUtils.getDecimalFormatted(it)
         } ?: kotlin.run {
             binding.tvBMI.text = "-"
         }
@@ -199,9 +199,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
 
         binding.assessmentCard.tvBGValue.text = "-"
         response.glucoseValue?.let {
-            val df = CommonUtils.getDecimalFormat("###.##")
             binding.assessmentCard.tvBGValue.text =
-                "${df.format(it)} ${getGlucoseUnit(response.glucoseUnit, false)}"
+                "${CommonUtils.getDecimalFormatted(it)} ${getGlucoseUnit(response.glucoseUnit, false)}"
         }
 
         if (response.isPregnant) {

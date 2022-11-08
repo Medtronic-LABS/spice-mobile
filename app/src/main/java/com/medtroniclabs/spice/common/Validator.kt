@@ -80,13 +80,12 @@ object Validator {
         pulseMinValue: Double,
         pulseMaxValue: Double
     ): String? {
-        val df = CommonUtils.getDecimalFormat("###.#")
         var errorMessage: String? = null
         when {
             pulseVal < pulseMinValue -> errorMessage =
-                context.getString(R.string.pulse_min_validation, df.format(pulseMinValue))
+                context.getString(R.string.pulse_min_validation, CommonUtils.getDecimalFormatted(pulseMinValue))
             pulseVal > pulseMaxValue -> errorMessage =
-                context.getString(R.string.pulse_max_validation, df.format(pulseMaxValue))
+                context.getString(R.string.pulse_max_validation, CommonUtils.getDecimalFormatted(pulseMaxValue))
         }
         return errorMessage
     }
@@ -98,16 +97,15 @@ object Validator {
         diastolic: Double,
         systolic: Double
     ): String? {
-        val df = CommonUtils.getDecimalFormat("###.#")
         var errorMessage: String? = null
         when {
             diastolic < minValue || systolic < minValue -> errorMessage = context.getString(
                 R.string.systolic_diastolic_min_validation,
-                df.format(minValue)
+                CommonUtils.getDecimalFormatted(minValue)
             )
             diastolic > maxValue || systolic > maxValue -> errorMessage = context.getString(
                 R.string.systolic_diastolic_max_validation,
-                df.format(maxValue)
+                CommonUtils.getDecimalFormatted(maxValue)
             )
             diastolic > systolic -> errorMessage =
                 context.getString(R.string.systolic_greater_than_diastolic)

@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import java.io.File
+import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
@@ -686,6 +687,23 @@ object CommonUtils {
     fun getDecimalFormat(pattern: String) =
         DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
 
+    fun getDecimalFormatted(value: Any?, pattern: String = "###.##"): String {
+        var formattedValue = ""
+        try {
+            value?.let {
+                val actualValue = if (it is String) it.toDoubleOrNull() ?: "" else it
+                val df = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
+                df.roundingMode = RoundingMode.CEILING
+                if (actualValue is String) {
+                    if (actualValue.isNotBlank())
+                        formattedValue = df.format(actualValue)
+                } else
+                    formattedValue = df.format(actualValue)
+            }
+        } catch (_: Exception) {
+        }
+        return formattedValue
+    }
 
     fun processHeightMap(map: HashMap<String, Any>, unitGenericType: String) {
         if (map[DefinedParams.Height] is Map<*, *> && unitGenericType == DefinedParams.Unit_Measurement_Imperial_Type) {
@@ -704,14 +722,6 @@ object CommonUtils {
             "$glucoseUnit"
         } else {
             "(${glucoseUnit})"
-        }
-    }
-
-    fun getFormattedValue(value: String?): String {
-        return value?.toDoubleOrNull()?.let { dValue ->
-            getDecimalFormat("###.##").format(dValue)
-        } ?: kotlin.run {
-            ""
         }
     }
 

@@ -83,7 +83,6 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.views.IndicatorSeekBar
 import com.robertlevonyan.views.chip.Chip
 import com.robertlevonyan.views.chip.OnCloseClickListener
-import java.text.DecimalFormat
 import java.util.*
 import kotlin.math.roundToInt
 
@@ -910,7 +909,6 @@ class FormGenerator(
                         else -> {
                             serverViewModel.apply {
                                 if (resultHashMap.containsKey(id)) {
-                                    val df = CommonUtils.getDecimalFormat("###.#")
                                     val actualValue = resultHashMap[id]
                                     if (EDITSCREEN == true &&actualValue is String && actualValue.isEmpty()&&!isMandatory){
                                         hideValidationField(serverViewModel)
@@ -937,8 +935,8 @@ class FormGenerator(
                                                                 serverViewModel,
                                                                 getString(
                                                                     R.string.general_min_max_validation,
-                                                                    df.format(minValue!!),
-                                                                    df.format(maxValue!!)
+                                                                    CommonUtils.getDecimalFormatted(minValue!!),
+                                                                    CommonUtils.getDecimalFormatted(maxValue!!)
                                                                 )
                                                             )
                                                         } else {
@@ -953,8 +951,8 @@ class FormGenerator(
                                                                 serverViewModel,
                                                                 getString(
                                                                     R.string.general_min_max_validation,
-                                                                    df.format(minValue!!),
-                                                                    df.format(maxValue!!)
+                                                                    CommonUtils.getDecimalFormatted(minValue!!),
+                                                                    CommonUtils.getDecimalFormatted(maxValue!!)
                                                                 )
                                                             )
                                                         } else {
@@ -973,7 +971,7 @@ class FormGenerator(
                                                                 serverViewModel,
                                                                 getString(
                                                                     R.string.general_min_validation,
-                                                                    df.format(minValue!!)
+                                                                    CommonUtils.getDecimalFormatted(minValue!!)
                                                                 )
                                                             )
                                                         } else {
@@ -988,7 +986,7 @@ class FormGenerator(
                                                                 serverViewModel,
                                                                 getString(
                                                                     R.string.general_min_validation,
-                                                                    df.format(minValue!!)
+                                                                    CommonUtils.getDecimalFormatted(minValue!!)
                                                                 )
                                                             )
                                                         } else {
@@ -1007,7 +1005,7 @@ class FormGenerator(
                                                                 serverViewModel,
                                                                 getString(
                                                                     R.string.general_max_validation,
-                                                                    df.format(maxValue!!)
+                                                                    CommonUtils.getDecimalFormatted(maxValue!!)
                                                                 )
                                                             )
                                                         } else {
@@ -1022,7 +1020,7 @@ class FormGenerator(
                                                                 serverViewModel,
                                                                 getString(
                                                                     R.string.general_max_validation,
-                                                                    df.format(maxValue!!)
+                                                                    CommonUtils.getDecimalFormatted(maxValue!!)
                                                                 )
                                                             )
                                                         } else {
@@ -1035,7 +1033,7 @@ class FormGenerator(
                                             }
                                         } else if (contentLength != null) {
                                             if (actualValue is Number) {
-                                                val actualValueString = df.format(actualValue)
+                                                val actualValueString = CommonUtils.getDecimalFormatted(actualValue)
                                                 if (contentLength == actualValueString.length) {
                                                     hideValidationField(serverViewModel)
                                                 } else {
@@ -2598,7 +2596,6 @@ class FormGenerator(
 
 
     private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
-        val df = CommonUtils.getDecimalFormat("###.##")
         screeningDetails?.keys?.forEach { key ->
             if (key is String) {
                 getViewByTag(key)?.let { view ->
@@ -2607,7 +2604,7 @@ class FormGenerator(
                         if (value is String) {
                             view.setText(value)
                         } else if (value is Number) {
-                            view.setText(df.format(value))
+                            view.setText(CommonUtils.getDecimalFormatted(value))
                         }
                     } else if (view is RadioGroup) {
                         view.children.iterator().forEach childLoop@{ radioBtn ->
@@ -2670,7 +2667,7 @@ class FormGenerator(
                                 if (view != null && view is EditText) {
                                     map[DefinedParams.Diastolic].toString().toDoubleOrNull()
                                         ?.let {
-                                            view.setText(df.format(it) ?: "")
+                                            view.setText(CommonUtils.getDecimalFormatted(it) ?: "")
                                         } ?: kotlin.run {
                                         view.setText("")
                                     }
@@ -2681,7 +2678,7 @@ class FormGenerator(
                                 if (view != null && view is EditText) {
                                     map[DefinedParams.Systolic].toString().toDoubleOrNull()
                                         ?.let {
-                                            view.setText(df.format(it))
+                                            view.setText(CommonUtils.getDecimalFormatted(it))
                                         } ?: kotlin.run {
                                         view.setText("")
                                     }
@@ -2693,7 +2690,7 @@ class FormGenerator(
                                     map[DefinedParams.Pulse].toString().toDoubleOrNull()
                                         ?.let {
                                             view.setText(
-                                                df.format(it)
+                                                CommonUtils.getDecimalFormatted(it)
                                             )
                                         } ?: kotlin.run {
                                         view.setText("")
@@ -2723,7 +2720,7 @@ class FormGenerator(
                             val view = getViewByTag(DefinedParams.BloodGlucoseID)
                             if (view != null && view is EditText) {
                                 map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let {
-                                    view.setText(df.format(it))
+                                    view.setText(CommonUtils.getDecimalFormatted(it))
                                 }
                             }
                             getViewByTag(DefinedParams.lastMealTime + rootSuffix)?.visibility =
@@ -2754,7 +2751,7 @@ class FormGenerator(
                                             if (value is String) {
                                                 view.setText(value)
                                             } else if (value is Number) {
-                                                view.setText(df.format(value))
+                                                view.setText(CommonUtils.getDecimalFormatted(value))
                                             }
                                         }
                                     }
@@ -2968,26 +2965,25 @@ class FormGenerator(
     }
 
     fun showHeightWeight(height: Double?, weight: Double?) {
-        val df = CommonUtils.getDecimalFormat("###.##")
         if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Imperial_Type)
-            showImperialHeight(df, height)
+            showImperialHeight(height)
         else
-            showMetricHeight(df, height)
+            showMetricHeight(height)
 
         getViewByTag(DefinedParams.Weight)?.let { view ->
             weight?.let { weight ->
                 if (view is EditText) {
-                    view.setText(df.format(weight))
+                    view.setText(CommonUtils.getDecimalFormatted(weight))
                 }
             }
         }
     }
 
-    private fun showMetricHeight(df: DecimalFormat, height: Double?) {
+    private fun showMetricHeight(height: Double?) {
         getViewByTag(DefinedParams.Height)?.let { view ->
             height?.let { height ->
                 if (view is EditText) {
-                    val formatedText = df.format(height)
+                    val formatedText = CommonUtils.getDecimalFormatted(height)
                     view.setText(formatedText)
                     view.isEnabled = formatedText.isEmpty()
                 }
@@ -2995,13 +2991,13 @@ class FormGenerator(
         }
     }
 
-    private fun showImperialHeight(df: DecimalFormat, height: Double?) {
+    private fun showImperialHeight(height: Double?) {
         height?.let { heightValue ->
             val feet: Int = heightValue.roundToInt() / 12
             val inches: Int = heightValue.roundToInt() % 12
             getViewByTag(DefinedParams.Height + DefinedParams.Feet)?.let { view ->
                 if (view is EditText) {
-                    val feetText = df.format(feet)
+                    val feetText = CommonUtils.getDecimalFormatted(feet)
                     view.setText(feetText)
                     view.isEnabled = feetText.isEmpty()
                 }
@@ -3009,7 +3005,7 @@ class FormGenerator(
 
             getViewByTag(DefinedParams.Height + DefinedParams.Inches)?.let { view ->
                 if (view is EditText) {
-                    val inchText = df.format(inches)
+                    val inchText = CommonUtils.getDecimalFormatted(inches)
                     view.setText(inchText)
                     view.isEnabled = inchText.isEmpty()
                 }
