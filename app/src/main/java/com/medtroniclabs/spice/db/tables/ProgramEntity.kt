@@ -10,7 +10,8 @@ data class ProgramEntity(
     @PrimaryKey
     val _id: String,
     val name: String,
-    val site: String,
+    val site: String?= null,
+    val sites: ArrayList<String>,
     @ColumnInfo(name = "tenant_id")
     @SerializedName("tenant_id")
     val tenantId: String

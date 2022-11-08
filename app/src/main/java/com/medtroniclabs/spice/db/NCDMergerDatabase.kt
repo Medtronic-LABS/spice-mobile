@@ -47,7 +47,7 @@ import net.sqlcipher.database.SupportFactory
         UnitMetricEntity::class,
         TreatmentPlanEntity::class,
         NutritionLifeStyle::class
-    ], version = 2
+    ], version = 3
 )
 @TypeConverters(Converters::class)
 abstract class NCDMergerDatabase : RoomDatabase() {
@@ -76,6 +76,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 DATABASE_NAME
             )
             db.addMigrations(MIGRATION_1_2)
+            db.addMigrations(MIGRATION_2_3)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(addEncryption())
             }
@@ -92,6 +93,12 @@ abstract class NCDMergerDatabase : RoomDatabase() {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("CREATE TABLE IF NOT EXISTS 'NutritionLifeStyle' ('_id' TEXT NOT NULL, 'name' TEXT, 'display_order' INTEGER,  PRIMARY KEY('_id'))")
                 database.execSQL("ALTER TABLE 'Country' ADD COLUMN 'unit_measurement' TEXT DEFAULT 'metric' ")
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE 'ProgramEntity' ADD COLUMN 'sites' TEXT")
             }
         }
     }
