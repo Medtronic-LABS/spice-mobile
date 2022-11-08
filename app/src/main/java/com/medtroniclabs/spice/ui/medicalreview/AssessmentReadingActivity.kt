@@ -126,11 +126,9 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     map[DefinedParams.Is_Regular_Smoker] = it
                 }
                 // For CVD risk calculation.
-                val dobDetails = HashMap<String, Any>()
                 patientDetails.age?.let {
-                    dobDetails[DefinedParams.Age] = it
+                    map[DefinedParams.Age] = it
                 }
-                map[DefinedParams.DOB_Details] = dobDetails
                 patientDetails.gender?.let {
                     map[DefinedParams.Gender] = it
                 }
@@ -140,7 +138,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     formGenerator.getSystolicAverage()
                 )
                 // Removed after calculation
-                map.remove(DefinedParams.DOB_Details)
+                map.remove(DefinedParams.Age)
                 map.remove(DefinedParams.Gender)
                 map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
                 StringConverter.convertGivenMapToString(map)?.let {
