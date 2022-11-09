@@ -131,6 +131,8 @@ class FormResultGenerator {
                 DefinedParams.PHQ9_Result, DefinedParams.PHQ9_Score, DefinedParams.PHQ9_Risk_Level -> DefinedParams.PHQ9_Mental_Health
                 DefinedParams.Avg_Blood_pressure, DefinedParams.Avg_Pulse, DefinedParams.Avg_Systolic, DefinedParams.Avg_Diastolic, DefinedParams.bp_log_id -> DefinedParams.BPLog_Details
                 DefinedParams.Initial -> DefinedParams.First_Name
+                DefinedParams.isHTNDiagnosis -> DefinedParams.HTNPatientType
+                DefinedParams.isDiabetesDiagnosis -> DefinedParams.DiabetesPatientType
                 else -> {
                     if (id.endsWith(DefinedParams.unitMeasurement_KEY)) {
                         val parts = id.split(DefinedParams.unitMeasurement_KEY)

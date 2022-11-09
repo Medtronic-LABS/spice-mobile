@@ -20,6 +20,7 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.concurrent.TimeUnit
+import kotlin.collections.HashMap
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -773,4 +774,21 @@ object CommonUtils {
             }
         }
     }
+
+    fun calculateHtnDiabetesDiagnosis(map: HashMap<String, Any>) {
+
+        if (map.containsKey(DefinedParams.HTNPatientType)){
+            val htnPatientType = map[DefinedParams.HTNPatientType]
+            if (htnPatientType is String) {
+                map[DefinedParams.isHTNDiagnosis] = (htnPatientType == DefinedParams.KnownPatient || htnPatientType == DefinedParams.NewPatient)
+            }
+        }
+        if (map.containsKey(DefinedParams.DiabetesPatientType)){
+            val diabetesPatientType = map[DefinedParams.DiabetesPatientType]
+            if (diabetesPatientType is String) {
+                map[DefinedParams.isDiabetesDiagnosis] = (diabetesPatientType == DefinedParams.KnownPatient || diabetesPatientType == DefinedParams.NewPatient)
+            }
+        }
+    }
+
 }

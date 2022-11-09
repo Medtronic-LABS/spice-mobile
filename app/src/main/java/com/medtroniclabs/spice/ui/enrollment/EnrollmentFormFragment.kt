@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentFormBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -251,6 +252,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
             map.put(DefinedParams.Site, it.id)
         }
         map[DefinedParams.Initial] = viewModel.patientInitial
+        CommonUtils.calculateHtnDiabetesDiagnosis(map)
         val result = serverData?.let {
             FormResultGenerator().groupValues(
                 context = requireContext(),

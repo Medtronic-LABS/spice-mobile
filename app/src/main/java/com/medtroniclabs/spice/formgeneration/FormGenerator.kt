@@ -2080,6 +2080,11 @@ class FormGenerator(
                     handleConfig(false, config, visibility, enabled, targetedView)
                 else
                     handleTargetConfig(serverData, targetId, targetedView, config)
+            }else if (!eqList.isNullOrEmpty()){
+                if (eqList!!.contains(actualValue))
+                    handleConfig(true, config, visibility, enabled, targetedView)
+                else
+                    handleTargetConfig(serverData, targetId, targetedView, config)
             }
         }
     }

@@ -334,6 +334,14 @@ object DefinedParams {
     const val Screening_Date_Time = "screening_date_time"
 
     const val fromMedicalReview = "fromMedicalReview"
+    const val HTNPatientType = "htn_patient_type"
+    const val DiabetesPatientType = "diabetes_patient_type"
+    const val NewPatient = "New Patient"
+    const val KnownPatient = "Known Patient"
+    const val isHTNDiagnosis = "is_htn_diagnosis"
+    const val isDiabetesDiagnosis = "is_diabetes_diagnosis"
+
+
     const val Message = "message"
 
 }
