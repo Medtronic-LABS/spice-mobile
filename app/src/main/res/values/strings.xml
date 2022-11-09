@@ -618,4 +618,6 @@
     <string name="more">More...</string>
     <string name="latest_update">Please update the latest version of SPICE App</string>
     <string name="open_play_store">Open Play Store</string>
+    <string name="add_blood_pressure_readings">Add Blood Pressure Readings</string>
+    <string name="add_blood_glucose_readings">Add Blood Glucose Readings</string>
 </resources>

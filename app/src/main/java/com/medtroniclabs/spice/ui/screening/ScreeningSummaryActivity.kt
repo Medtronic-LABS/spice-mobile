@@ -22,7 +22,6 @@ import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.FormSummaryReporter
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getDecimalFormat
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState

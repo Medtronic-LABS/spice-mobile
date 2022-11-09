@@ -275,7 +275,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 binding.pregnancyGroup.visibility = View.VISIBLE
                 binding.tvPregnancyId.text = getString(R.string.separator_hyphen)
                 binding.btnEditPregnancy.safeClickListener(this)
-                binding.btnEditPregnancy.visibility = View.VISIBLE
+                binding.btnEditPregnancy.visibility =
+                    if (CommonUtils.isNurse()) View.GONE else View.VISIBLE
                 binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
                 pregnancyDetails?.let { pregnancy ->
                     var menstrualDate: Date? = null

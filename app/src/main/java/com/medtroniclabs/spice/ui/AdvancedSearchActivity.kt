@@ -25,6 +25,7 @@ import com.medtroniclabs.spice.data.model.PatientDetails
 import com.medtroniclabs.spice.data.model.SearchResponse
 import com.medtroniclabs.spice.databinding.ActivityAdvancedSearchBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.assessment.AssessmentHolderActivity
 import com.medtroniclabs.spice.ui.assessment.AssessmentViewModel
@@ -220,37 +221,49 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     open fun startNewReviewActivity(details: PatientDetails) {
-        if (patientListViewModel.origin == DefinedParams.Refill) {
-            val intent = Intent(this, PrescriptionRefillActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
-            startActivity(intent)
-        } else if (patientListViewModel.origin == DefinedParams.LifeStyle) {
-            val intent = Intent(this, NutritionistActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
-            startActivity(intent)
-        } else if (details.isInitialReview) {
-            if (patientListViewModel.origin == DefinedParams.MedicalReview) {
-                val intent = Intent(this, MedicalReviewBaseActivity::class.java)
-                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
-                intent.putExtra(IntentConstants.ShowContinuousMedicalReview, true)
-                intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
-                startActivity(intent)
-            } else {
+        when {
+            patientListViewModel.origin == DefinedParams.Patients && CommonUtils.isNurse() -> {
                 val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
                 intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
                 startActivity(intent)
             }
-        } else {
-            val intent = Intent(this, MedicalReviewBaseActivity::class.java)
-            intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
-            intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
-            intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
-            startActivity(intent)
+            patientListViewModel.origin == DefinedParams.Refill -> {
+                val intent = Intent(this, PrescriptionRefillActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                startActivity(intent)
+            }
+            patientListViewModel.origin == DefinedParams.LifeStyle -> {
+                val intent = Intent(this, NutritionistActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                startActivity(intent)
+            }
+            details.isInitialReview -> {
+                if (patientListViewModel.origin == DefinedParams.MedicalReview) {
+                    val intent = Intent(this, MedicalReviewBaseActivity::class.java)
+                    intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                    intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                    intent.putExtra(IntentConstants.ShowContinuousMedicalReview, true)
+                    intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
+                    startActivity(intent)
+                } else {
+                    val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
+                    intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                    intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                    intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
+                    startActivity(intent)
+                }
+            }
+            else -> {
+                val intent = Intent(this, MedicalReviewBaseActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
+                startActivity(intent)
+            }
         }
     }
 

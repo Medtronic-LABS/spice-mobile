@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.data.model.BadgeResponseModel
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.UIConstants
@@ -168,11 +169,20 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         binding.ivInvestigation.safeClickListener(this)
         binding.ivPrescription.safeClickListener(this)
         binding.ivTreatmentPlan.safeClickListener(this)
+
+        if (CommonUtils.isNurse()) {
+            binding.bottomNavigationView.visibility = View.GONE
+            binding.btnMedicalReview.visibility = View.GONE
+        } else {
+            binding.bottomNavigationView.visibility = View.VISIBLE
+            binding.btnMedicalReview.visibility = View.VISIBLE
+        }
     }
 
     private fun swipeRefresh() {
         viewModel.getPatientDetails(false)
-        medicalReviewBaseViewModel.getBadgeCount()
+        if (!CommonUtils.isNurse())
+            medicalReviewBaseViewModel.getBadgeCount()
         binding.refreshLayout.isRefreshing = false
     }
 

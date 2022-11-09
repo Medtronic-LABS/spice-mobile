@@ -75,7 +75,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 NCDMergerDatabase::class.java,
                 DATABASE_NAME
             )
-            db.addMigrations(MIGRATION_1_2,MIGRATION_2_3)
+            db.addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(addEncryption())
             }

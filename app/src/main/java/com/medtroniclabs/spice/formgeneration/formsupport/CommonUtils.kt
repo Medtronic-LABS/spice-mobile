@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.data.model.RiskFactorModel
 import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.ui.RoleConstant
 import java.io.File
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -685,16 +686,13 @@ object CommonUtils {
         return DefinedParams.mmoll
     }
 
-    fun getDecimalFormat(pattern: String) =
-        DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
-
     fun getDecimalFormatted(value: Any?, pattern: String = "###.##"): String {
         var formattedValue = ""
         try {
             value?.let {
                 val actualValue = if (it is String) it.toDoubleOrNull() ?: "" else it
                 val df = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
-                df.roundingMode = RoundingMode.CEILING
+                df.roundingMode = RoundingMode.FLOOR
                 if (actualValue is String) {
                     if (actualValue.isNotBlank())
                         formattedValue = df.format(actualValue)
@@ -791,4 +789,8 @@ object CommonUtils {
         }
     }
 
+
+    fun isNurse(): Boolean {
+        return SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE
+    }
 }

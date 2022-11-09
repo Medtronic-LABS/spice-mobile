@@ -45,7 +45,7 @@ data class FormLayout(
     var customWorkflowId: String? = null,
     var startValue: Double? = null,
     var endValue: Double? = null,
-    var interval: Int? = null,
+    var interval: Double? = null,
     var isAboveUpperLimit: Boolean = false,
     var optionType:String?= null
 ) : BaseViewParams

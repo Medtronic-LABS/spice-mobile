@@ -102,6 +102,19 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun hideGraphLoader() {
         binding.clGraph.visibility = View.VISIBLE
         binding.CenterProgress.visibility = View.GONE
+
+        assessmentBpBg()
+    }
+
+    private fun assessmentBpBg() {
+        if (CommonUtils.isNurse()) {
+            binding.btnAddNewReading.text =
+                if (isBPSummary) getString(R.string.add_blood_pressure_readings) else getString(
+                    R.string.add_blood_glucose_readings
+                )
+            binding.btnAddNewReading.visibility = View.VISIBLE
+        } else
+            binding.btnAddNewReading.visibility = View.GONE
     }
 
     private fun showGraphLoader() {
@@ -188,7 +201,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             }
 
             binding.llValue.tvValue.text =
-                if (glucoseValue != null) "$glucoseValue ${getGlucoseUnit(glucoseUnit, false)}" else "-"
+                if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(glucoseUnit, false)}" else "-"
 
             val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
             binding.llSymptoms.tvValue.text = if (symptoms.isNotBlank()) symptoms else "-"
@@ -331,6 +344,8 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         } else {
             binding.spinnerRbsFbs.visibility = View.INVISIBLE
         }
+
+        binding.btnAddNewReading.safeClickListener(this)
     }
 
     companion object {
@@ -378,6 +393,13 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
             R.id.ivGraphPrevious -> {
                 getValues(false)
+            }
+            R.id.btnAddNewReading -> {
+                if (isBPSummary) {
+                    //show add new BP dialog
+                } else {
+                    //show add new BG dialog
+                }
             }
         }
     }

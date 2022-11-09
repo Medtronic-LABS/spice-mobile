@@ -136,21 +136,28 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 startActivity(intent)
             }
             UIConstants.myPatientsUniqueID -> {
-                if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO ||
-                    SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE
-                ) {
-                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                    intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
-                    intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                    startActivity(intent)
-                } else {
-                    logFirebaseEvent(FirebaseEventConstants.mp_menu)
-                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                    intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                    intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
-                    intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
-                    intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
-                    startActivity(intent)
+                when (SecuredPreference.getSelectedSiteEntity()?.role) {
+                    RoleConstant.HRIO -> {
+                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                        intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
+                        intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                        startActivity(intent)
+                    }
+                    RoleConstant.NURSE -> {
+                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                        intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
+                        intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                        startActivity(intent)
+                    }
+                    else -> {
+                        logFirebaseEvent(FirebaseEventConstants.mp_menu)
+                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                        intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                        intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
+                        intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
+                        intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
+                        startActivity(intent)
+                    }
                 }
             }
             UIConstants.investigation -> {

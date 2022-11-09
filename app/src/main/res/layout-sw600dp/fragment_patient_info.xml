@@ -168,7 +168,8 @@
                     android:paddingHorizontal="@dimen/_8sdp"
                     android:text="@string/edit_pregnancy_details"
                     android:textColor="@color/primary_medium_blue"
-                    android:textSize="@dimen/_16ssp" />
+                    android:textSize="@dimen/_16ssp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <androidx.constraintlayout.widget.Group
