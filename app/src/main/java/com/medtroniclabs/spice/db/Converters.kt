@@ -21,4 +21,16 @@ class Converters {
         val gson = Gson()
         return gson.toJson(list)
     }
+
+    @TypeConverter
+    fun fromArrayListToString(list: ArrayList<String?>?): String? {
+        return Gson().toJson(list)
+    }
+
+    @TypeConverter
+    fun fromStringToArrayList(value: String?): ArrayList<String?>? {
+        val listType = object : TypeToken<ArrayList<String?>?>() {}.type
+        return Gson().fromJson(value, listType)
+    }
+
 }

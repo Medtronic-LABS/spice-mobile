@@ -124,10 +124,10 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertProgram(programEntity: List<ProgramEntity>)
 
-    @Query("SELECT * FROM ProgramEntity where site = :site")
+    @Query("SELECT * FROM ProgramEntity where sites GLOB '*[^a-zA-Z0-9]'||:site||'[^a-zA-Z0-9]*'")
     suspend fun getProgramList(site: String): List<ProgramEntity>
 
-    @Query("SELECT * FROM ProgramEntity where _id = :selectedParent and site = :site")
+    @Query("SELECT * FROM ProgramEntity where _id = :selectedParent and sites GLOB '*[^a-zA-Z0-9]'||:site||'[^a-zA-Z0-9]*'")
     suspend fun getProgramList(selectedParent: String, site: String): List<ProgramEntity>
 
     @Query("DELETE FROM ProgramEntity")
