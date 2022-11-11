@@ -81,7 +81,7 @@ object AppModule {
                         ?: ""
                 )
                 .header(
-                    "app_version",
+                    "App-Version",
                     getAppPackageInfo()
                 )
                 .build()

@@ -75,8 +75,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 NCDMergerDatabase::class.java,
                 DATABASE_NAME
             )
-            db.addMigrations(MIGRATION_1_2)
-            db.addMigrations(MIGRATION_2_3)
+            db.addMigrations(MIGRATION_1_2,MIGRATION_2_3)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(addEncryption())
             }
@@ -98,7 +97,10 @@ abstract class NCDMergerDatabase : RoomDatabase() {
 
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE 'ProgramEntity' ADD COLUMN 'sites' TEXT")
+                database.execSQL("CREATE TABLE IF NOT EXISTS 'ProgramEntity_Backup' ('_id' TEXT NOT NULL, 'name' TEXT NOT NULL, 'sites' TEXT NOT NULL, 'tenant_id' TEXT NOT NULL, PRIMARY KEY('_id'))")
+                database.execSQL("INSERT OR REPLACE INTO 'ProgramEntity_Backup' SELECT _id, name, site, tenant_id FROM 'ProgramEntity'")
+                database.execSQL("DROP TABLE 'ProgramEntity'")
+                database.execSQL("ALTER TABLE 'ProgramEntity_Backup' RENAME TO 'ProgramEntity'")
             }
         }
     }
