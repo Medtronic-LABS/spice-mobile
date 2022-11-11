@@ -438,7 +438,7 @@ open class BaseActivity : AppCompatActivity() {
                     isNegativeButtonNeed = false
                 ) { status ->
                     if (status) {
-                        SecuredPreference.clear()
+                        SecuredPreference.clear(this@BaseActivity)
                         val i = Intent(context, LoginActivity::class.java)
                         i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                         context.startActivity(i)

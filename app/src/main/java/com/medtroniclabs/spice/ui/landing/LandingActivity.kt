@@ -202,9 +202,9 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         when (item.itemId) {
             R.id.logout -> {
                 if (connectivityManager.isNetworkAvailable()) {
-                    viewModel.userLogout()
+                    viewModel.userLogout(this)
                 } else {
-                    SecuredPreference.clear()
+                    SecuredPreference.clear(this)
                     redirectToLogin()
                 }
             }

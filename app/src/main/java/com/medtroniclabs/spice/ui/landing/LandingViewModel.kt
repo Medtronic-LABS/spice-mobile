@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.ui.landing
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -74,13 +75,13 @@ class LandingViewModel @Inject constructor(
         }
     }
 
-    fun userLogout() {
+    fun userLogout(context: Context) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 userLogout.postLoading()
                 val response = onBoardingRepo.userLogout()
                 if (response.isSuccessful) {
-                    SecuredPreference.clear()
+                    SecuredPreference.clear(context)
                     userLogout.postSuccess(response.body())
                 } else {
                     userLogout.postError(StringConverter.getErrorMessage(response.errorBody()))

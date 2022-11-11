@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.custom
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.preference.PreferenceManager
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.google.gson.Gson
@@ -334,18 +335,22 @@ object SecuredPreference {
      * through the execution of this method.
      * @see android.content.SharedPreferences.Editor.clear
      */
-    fun clear(): SharedPreferences.Editor {
+    fun clear(context: Context) {
         val username = getString(EnvironmentKey.USERNAME.name)
         val password = getString(EnvironmentKey.PASSWORD.name)
         val unitMeasurement = getString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name)
         val loginResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
-        val editor = preferences.edit().clear()
-        editor.apply()
-        putString(EnvironmentKey.USERNAME.name, username)
-        putString(EnvironmentKey.PASSWORD.name, password)
-        putString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name, unitMeasurement)
-        putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
-        return editor
+        try {
+            preferences.edit().clear().apply()
+        } catch (e: Exception) {
+            PreferenceManager.getDefaultSharedPreferences(context).edit().clear().apply()
+        }
+        finally {
+            putString(EnvironmentKey.USERNAME.name, username)
+            putString(EnvironmentKey.PASSWORD.name, password)
+            putString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name, unitMeasurement)
+            putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
+        }
     }
 
     class Builder {
