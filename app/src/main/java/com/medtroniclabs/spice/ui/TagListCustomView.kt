@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.common.MedicalReviewConstant.otherTypeText
 import com.medtroniclabs.spice.databinding.CustomLayoutTagviewComponentBinding
 import com.medtroniclabs.spice.databinding.OtherChipLayoutBinding
 import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.BloodGlucoseID
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Diabetes
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.diagnosisEnableDisable
@@ -137,7 +138,7 @@ class TagListCustomView(
                         diagnosisMap,
                         chipGroup,
                         chip.text.toString(),
-                        arrayListOf(Diabetes, Hypertension)
+                        arrayListOf(Diabetes, Hypertension, BloodGlucoseID)
                     )
                 }
                 chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)

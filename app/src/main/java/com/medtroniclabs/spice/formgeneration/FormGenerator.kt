@@ -2501,7 +2501,7 @@ class FormGenerator(
         return resultHashMap
     }
 
-    private fun calculateBPValues(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    fun calculateBPValues(formLayout: FormLayout, resultMap: Map<String, Any>) {
         formLayout.apply {
             var systolic = 0.0
             var diastolic = 0.0

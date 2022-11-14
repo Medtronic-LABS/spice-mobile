@@ -24,6 +24,8 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodGlucoseReadingDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodPressureVitalsDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
@@ -396,9 +398,15 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             }
             R.id.btnAddNewReading -> {
                 if (isBPSummary) {
-                    //show add new BP dialog
+                    BloodPressureVitalsDialog.newInstance().show(
+                        childFragmentManager,
+                        BloodPressureVitalsDialog.TAG
+                    )
                 } else {
-                    //show add new BG dialog
+                    BloodGlucoseReadingDialog.newInstance().show(
+                        childFragmentManager,
+                        BloodGlucoseReadingDialog.TAG
+                    )
                 }
             }
         }

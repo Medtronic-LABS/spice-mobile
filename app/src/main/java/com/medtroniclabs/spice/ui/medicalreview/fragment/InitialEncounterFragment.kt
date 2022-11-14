@@ -40,6 +40,7 @@ import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
+import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodPressureVitalsDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
