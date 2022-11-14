@@ -912,6 +912,20 @@ class FormGenerator(
                                     val actualValue = resultHashMap[id]
                                     if (EDITSCREEN == true &&actualValue is String && actualValue.isEmpty()&&!isMandatory){
                                         hideValidationField(serverViewModel)
+                                    }else if( id == DefinedParams.htnYearOfDiagnosis || id == DefinedParams.diabetesYearOfDiagnosis){
+                                        if (actualValue is Number ){
+                                            val cal = Calendar.getInstance()
+                                            val calYr = cal.get(Calendar.YEAR)
+                                            val actualValueString = CommonUtils.getDecimalFormatted(actualValue)
+                                            if (actualValue.toDouble() > calYr || actualValueString.length != contentLength) {
+                                                isValid = false
+                                                requestFocusView(
+                                                    serverViewModel
+                                                )
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
+                                        }
                                     } else {
                                         if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
                                             && actualValue != null && actualValue is String
@@ -3049,5 +3063,6 @@ class FormGenerator(
 
         return serverCombinedData
     }
+
 
 }

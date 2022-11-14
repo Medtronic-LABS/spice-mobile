@@ -340,6 +340,8 @@ object DefinedParams {
     const val KnownPatient = "Known Patient"
     const val isHTNDiagnosis = "is_htn_diagnosis"
     const val isDiabetesDiagnosis = "is_diabetes_diagnosis"
+    const val diabetesYearOfDiagnosis = "diabetes_year_of_diagnosis"
+    const val htnYearOfDiagnosis = "htn_year_of_diagnosis"
 
 
     const val Message = "message"
