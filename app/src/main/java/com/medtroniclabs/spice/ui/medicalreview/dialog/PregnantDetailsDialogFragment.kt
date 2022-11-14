@@ -217,18 +217,10 @@ class PregnantDetailsDialogFragment() :
         data?.let {
             viewModel.patientPregnancyId = it._id
             binding.apply {
-                it.gravida?.let { gravida ->
-                    etGravida.setText(gravida.toString())
-                }
-                it.parity?.let { parity ->
-                    etParity.setText(parity.toString())
-                }
-                it.temperature?.let { temperature ->
-                    etTemperature.setText(temperature.toString())
-                }
-                it.pregnancyFetusesNumber?.let { pregnancyFetusesNumber ->
-                    etNoOfFetuses.setText(pregnancyFetusesNumber.toString())
-                }
+                etGravida.setText(it.gravida?.toString() ?: "")
+                etParity.setText(it.parity?.toString() ?: "")
+                etTemperature.setText(it.temperature?.toString() ?: "")
+                etNoOfFetuses.setText(it.pregnancyFetusesNumber?.toString() ?: "")
                 it.lastMenstrualPeriodDate?.let { lastMenstrualPeriodDate ->
                     lastMenstrualDate =
                         DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
@@ -258,17 +250,15 @@ class PregnantDetailsDialogFragment() :
                     setDiagnosis(diagnosis)
                 }
                 it.isOnTreatment?.let { isOnTreatment ->
-                    val isUnderTreatment = isOnTreatment
-                    rbYes.isChecked = isUnderTreatment
-                    rbNo.isChecked = !isUnderTreatment
+                    rbYes.isChecked = isOnTreatment
+                    rbNo.isChecked = !isOnTreatment
                 }
-                it.diagnosisTime?.let { diagnosisTime ->
-                    etTimeOfDiagnosis.text = DateUtils.parseTextInUserTimeZone(
-                        diagnosisTime,
+                etTimeOfDiagnosis.text =
+                    if (it.diagnosisTime == null) "" else DateUtils.parseTextInUserTimeZone(
+                        it.diagnosisTime,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy
                     )
-                }
             }
         }
     }
