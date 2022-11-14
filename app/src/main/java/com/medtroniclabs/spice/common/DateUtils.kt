@@ -34,16 +34,22 @@ object DateUtils {
         )
         return format.format(date)
     }
-    fun getDateStringInFormat(input: String?): String {
+    fun getDateStringInFormat(input: String?, ipFormat: String, opFormat: String): String {
         try {
             input?.let {
                 if (it.isNotBlank()) {
-                    val inputFormat = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
+                    val selectedCalendar = Calendar.getInstance()
+                    val currentCalendar = Calendar.getInstance()
+                    val inputFormat = SimpleDateFormat(ipFormat, Locale.ENGLISH)
                     val date = inputFormat.parse(it)
                     date?.let {
+                        selectedCalendar.time = date
+                        currentCalendar.set(Calendar.DAY_OF_MONTH, selectedCalendar.get(Calendar.DAY_OF_MONTH))
+                        currentCalendar.set(Calendar.MONTH, selectedCalendar.get(Calendar.MONTH))
+                        currentCalendar.set(Calendar.YEAR, selectedCalendar.get(Calendar.YEAR))
                         val outputFormat =
-                            SimpleDateFormat(DATE_FORMAT_yyyyMMddHHmmssZZZZZ, Locale.ENGLISH)
-                        return outputFormat.format(date)
+                            SimpleDateFormat(opFormat, Locale.ENGLISH)
+                        return outputFormat.format(currentCalendar.time)
                     }
                 }
             }
@@ -52,7 +58,7 @@ object DateUtils {
         }
         return ""
     }
-
+    
     fun formatStringToDate(dateString: String): Date? {
         val defaultFormat = getDatePatternDDMMYY()
         return defaultFormat.parse(dateString)

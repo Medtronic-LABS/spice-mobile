@@ -12,7 +12,9 @@ import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.di.IoDispatcher
+import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -70,6 +72,12 @@ class PatientDetailViewModel @Inject constructor(
     var screening_id: String? = null
     var patientTrackerID:String? = null
     var patientDetails: PatientDetailsModel? = null
+    val createBPvitalResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var isSubmitAndAdd : Boolean = false
+    var heightEt: FormLayout? = null
+    var weightEt: FormLayout? = null
+    var bpLogEt: FormLayout? = null
+    val resultHashMap = HashMap<String, Any>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -458,5 +466,21 @@ class PatientDetailViewModel @Inject constructor(
 
     fun getPatientTenantId(): String {
         return (patientDetailsResponse.value?.data?.tenantId) ?: ""
+    }
+
+    fun createBPvitals(request: HashMap<String, Any>) {
+        viewModelScope.launch(dispatcherIO) {
+            createBPvitalResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.createBPvitals(request)
+                if (response.isSuccessful) {
+                    createBPvitalResponse.postSuccess(response.body())
+                } else {
+                    createBPvitalResponse.postError()
+                }
+            } catch (e: Exception) {
+                createBPvitalResponse.postError()
+            }
+        }
     }
 }

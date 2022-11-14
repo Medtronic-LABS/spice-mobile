@@ -554,7 +554,7 @@ class FormGenerator(
         }
     }
 
-    private fun checkInputsAndEnableNextField(
+    fun checkInputsAndEnableNextField(
         text: CharSequence,
         binding: BpReadingLayoutBinding,
         list: ArrayList<BPModel>

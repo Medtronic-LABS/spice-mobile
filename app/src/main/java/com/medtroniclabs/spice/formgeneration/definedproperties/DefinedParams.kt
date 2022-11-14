@@ -347,5 +347,8 @@ object DefinedParams {
 
 
     const val Message = "message"
-
+    const val BPTakenOn = "bp_taken_on"
+    const val BGTakenOn = "bg_taken_on"
+    const val BloodGlucoseUnit = "blood_glucose_unit"
+    const val HBA1CUnit = "hba1c_unit"
 }

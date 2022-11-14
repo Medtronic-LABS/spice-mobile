@@ -11,30 +11,36 @@ import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.common.ViewUtil
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.ui.BPModel
+import com.medtroniclabs.spice.databinding.BpReadingLayoutBinding
 import com.medtroniclabs.spice.databinding.FragmentBloodPressureVitalsBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.AssessmentReadingViewModel
-import java.util.HashMap
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
-
+@AndroidEntryPoint
 class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentBloodPressureVitalsBinding
-    private var datePickerDialog: DatePickerDialog? = null
     private val viewModel: AssessmentReadingViewModel by activityViewModels()
-    private var heightEt: FormLayout? = null
-    private var weightEt: FormLayout? = null
-    private var bpLogEt: FormLayout? = null
-    private val resultHashMap = HashMap<String, Any>()
-    private var formGenerator:FormGenerator? = null
+    private val bpVitalsViewModel: PatientDetailViewModel by activityViewModels()
+    private var formGenerator: FormGenerator? = null
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     companion object{
         val TAG = "BloodPressureVitalsDialog"
@@ -74,12 +80,43 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         isCancelable =false
         viewModel.fetchWorkFlow(DefinedParams.Assessment)
+        viewModel.getRiskEntityList()
         setupView()
         attachObservers()
         setClickListeners()
     }
 
     private fun attachObservers() {
+        bpVitalsViewModel.createBPvitalResponse.observe(this) { resourceState ->
+            when(resourceState.state){
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(
+                            getString(R.string.error),
+                            message,
+                            false
+                        ) {}
+                    }
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    bpVitalsViewModel.createBPvitalResponse.setError()
+                    GeneralSuccessDialog.newInstance(requireContext(), getString(R.string.blood_pressure), getString(
+                        R.string.blood_pressure_saved_successfully), needHomeNav = false)
+                        .show(parentFragmentManager, GeneralSuccessDialog.TAG)
+                    if (bpVitalsViewModel.isSubmitAndAdd) {
+                        clearValues()
+                    } else {
+                        dismiss()
+                    }
+                }
+            }
+        }
+
         viewModel.formResponseLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -89,13 +126,13 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
-                        heightEt = it.find { formLayout ->
+                        bpVitalsViewModel.heightEt = it.find { formLayout ->
                             formLayout.id == DefinedParams.Height
                         }
-                        weightEt = it.find { formLayout ->
+                        bpVitalsViewModel.weightEt = it.find { formLayout ->
                             formLayout.id == DefinedParams.Weight
                         }
-                        bpLogEt = it.find {formLayout ->
+                        bpVitalsViewModel.bpLogEt = it.find {formLayout ->
                             formLayout.id == DefinedParams.BPLog_Details
                         }
                         populateFields()
@@ -105,14 +142,31 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         }
     }
 
+    private fun clearValues() {
+        binding.apply {
+            etHeight.text?.clear()
+            etWeight.text?.clear()
+            etAssessmentDate.text = ""
+            llBpReading.etDiastolicOne.text?.clear()
+            llBpReading.etDiastolicTwo.text?.clear()
+            llBpReading.etDiastolicThree.text?.clear()
+            llBpReading.etSystolicOne.text?.clear()
+            llBpReading.etSystolicTwo.text?.clear()
+            llBpReading.etSystolicThree.text?.clear()
+            llBpReading.etPulseOne.text?.clear()
+            llBpReading.etPulseTwo.text?.clear()
+            llBpReading.etPulseThree.text?.clear()
+        }
+    }
+
     private fun populateFields() {
-        heightEt?.let {heightEt ->
+        bpVitalsViewModel.heightEt?.let {heightEt ->
             binding.tvHeight.text = heightEt.title
             heightEt.hint?.let { hint ->
                 binding.tvHeight.hint = hint
             }
         }
-        weightEt?.let {weightEt->
+        bpVitalsViewModel.weightEt?.let {weightEt->
             binding.tvWeight.text = weightEt.title
             weightEt.hint?.let {hint ->
                 binding.tvWeight.hint = hint
@@ -131,6 +185,8 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
     private fun setupView() {
         binding.tvAssessmentDate.markMandatory()
+        binding.llBpReading.instructionsLayout.visibility = View.GONE
+        binding.llBpReading.bpReadingThree.visibility = View.VISIBLE
         binding.llBpReading.apply {
             instructionsLayout.visibility = View.GONE
             tvSnoReadingTwo.isEnabled = false
@@ -145,49 +201,47 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             separatorRowThree.isEnabled = false
         }
 
-        val list = DefinedParams.getEmptyBPReading(bpLogEt?.totalCount ?: 2)
-        resultHashMap[DefinedParams.BPLog_Details] = list
-        if (list.size > 2) {
-            binding.llBpReading.bpReadingThree.visibility = View.VISIBLE
-        } else {
-            binding.llBpReading.bpReadingThree.visibility = View.GONE
-        }
-
+        val list = DefinedParams.getEmptyBPReading(3)
+        bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
         binding.llBpReading.etSystolicOne.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReading.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReading.text, list)
         }
         binding.llBpReading.etDiastolicOne.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReading.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReading.text, list)
         }
         binding.llBpReading.etPulseOne.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReading.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReading.text, list)
         }
 
         binding.llBpReading.etSystolicTwo.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingTwo.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingTwo.text, list)
         }
         binding.llBpReading.etDiastolicTwo.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingTwo.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingTwo.text, list)
         }
         binding.llBpReading.etPulseTwo.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingTwo.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingTwo.text, list)
         }
         binding.llBpReading.etSystolicThree.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, list)
         }
         binding.llBpReading.etDiastolicThree.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, list)
         }
         binding.llBpReading.etPulseThree.addTextChangedListener {
-            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, binding, list)
+            checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, list)
         }
     }
 
-    private fun checkInputsAndEnableNextField(text: CharSequence?, binding: FragmentBloodPressureVitalsBinding, list: ArrayList<BPModel>) {
+    private fun checkInputsAndEnableNextField(
+        text: CharSequence,
+        list: ArrayList<BPModel>
+    ) {
+        val binding = binding.llBpReading
         if (text == getString(R.string.sno_1)) {
-            val systolicReadingOne = binding.llBpReading.etSystolicOne.text?.toString()
-            val diastolicReadingOne = binding.llBpReading.etDiastolicOne.text?.toString()
-            val pulseReadingOne = binding.llBpReading.etPulseOne.text?.toString()
+            val systolicReadingOne = binding.etSystolicOne.text?.toString()
+            val diastolicReadingOne = binding.etDiastolicOne.text?.toString()
+            val pulseReadingOne = binding.etPulseOne.text?.toString()
             if (list.size > 0) {
                 val model = list[0]
                 model.systolic = systolicReadingOne?.toDoubleOrNull()
@@ -195,16 +249,16 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 model.pulse = pulseReadingOne?.toDoubleOrNull()
             }
             if (!systolicReadingOne.isNullOrBlank() && !diastolicReadingOne.isNullOrBlank()) {
-                binding.llBpReading.tvSnoReadingTwo.isEnabled = true
-                binding.llBpReading.etSystolicTwo.isEnabled = true
-                binding.llBpReading.etDiastolicTwo.isEnabled = true
-                binding.llBpReading.etPulseTwo.isEnabled = true
-                binding.llBpReading.separatorRowTwo.isEnabled = true
+                binding.tvSnoReadingTwo.isEnabled = true
+                binding.etSystolicTwo.isEnabled = true
+                binding.etDiastolicTwo.isEnabled = true
+                binding.etPulseTwo.isEnabled = true
+                binding.separatorRowTwo.isEnabled = true
             }
         } else if (text == getString(R.string.sno_2)) {
-            val systolicReading = binding.llBpReading.etSystolicTwo.text?.toString()
-            val diastolicReading = binding.llBpReading.etDiastolicTwo.text?.toString()
-            val pulseReading = binding.llBpReading.etPulseTwo.text?.toString()
+            val systolicReading = binding.etSystolicTwo.text?.toString()
+            val diastolicReading = binding.etDiastolicTwo.text?.toString()
+            val pulseReading = binding.etPulseTwo.text?.toString()
             if (list.size > 1) {
                 val model = list[1]
                 model.systolic = systolicReading?.toDoubleOrNull()
@@ -212,16 +266,16 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 model.pulse = pulseReading?.toDoubleOrNull()
             }
             if (!systolicReading.isNullOrBlank() && !diastolicReading.isNullOrBlank()) {
-                binding.llBpReading.tvSnoReadingThree.isEnabled = true
-                binding.llBpReading.etSystolicThree.isEnabled = true
-                binding.llBpReading.etDiastolicThree.isEnabled = true
-                binding.llBpReading.etPulseThree.isEnabled = true
-                binding.llBpReading.separatorRowThree.isEnabled = true
+                binding.tvSnoReadingThree.isEnabled = true
+                binding.etSystolicThree.isEnabled = true
+                binding.etDiastolicThree.isEnabled = true
+                binding.etPulseThree.isEnabled = true
+                binding.separatorRowThree.isEnabled = true
             }
         } else if (text == getString(R.string.sno_3)) {
-            val systolicReading = binding.llBpReading.etSystolicThree.text?.toString()
-            val diastolicReading = binding.llBpReading.etDiastolicThree.text?.toString()
-            val pulseReading = binding.llBpReading.etPulseThree.text?.toString()
+            val systolicReading = binding.etSystolicThree.text?.toString()
+            val diastolicReading = binding.etDiastolicThree.text?.toString()
+            val pulseReading = binding.etPulseThree.text?.toString()
             if (list.size > 2) {
                 val model = list[2]
                 model.systolic = systolicReading?.toDoubleOrNull()
@@ -231,13 +285,28 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         }
     }
 
+    private fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
+
+    private fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
+    }
+
     override fun onClick(mView: View?) {
         when(mView?.id) {
-            binding.btnAddNew.id, binding.btnAddReading.id -> {
+            binding.btnAddNew.id -> {
+                bpVitalsViewModel.isSubmitAndAdd = true
+                validateInputs()
+            }
+
+            binding.btnAddReading.id -> {
+                bpVitalsViewModel.isSubmitAndAdd = false
                 validateInputs()
             }
 
             binding.labelHeader.ivClose.id -> {
+                bpVitalsViewModel.isSubmitAndAdd = false
                 dismiss()
             }
 
@@ -246,6 +315,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun showDatePickerDialog() {
+        var datePickerDialog: DatePickerDialog? = null
         var yearMonthDate: Triple<Int?, Int?, Int?>? = null
         if (!binding.etAssessmentDate.text.isNullOrBlank())
             yearMonthDate = DateUtils.getYearMonthAndDate(binding.etAssessmentDate.text.toString())
@@ -253,7 +323,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         if (datePickerDialog == null) {
             datePickerDialog = ViewUtil.showDatePicker(
                 context = requireContext(),
-                maxDate = (System.currentTimeMillis() - (1000 * 60 * 60 * 24)),
+                maxDate = System.currentTimeMillis(),
                 date = yearMonthDate,
                 cancelCallBack = { datePickerDialog = null }
             ) { _, year, month, dayOfMonth ->
@@ -262,7 +332,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                     DateUtils.convertDateTimeToDate(
                         stringDate,
                         DateUtils.DATE_FORMAT_ddMMyyyy,
-                        DateUtils.DATE_FORMAT_ddMMMyyyy
+                        DateUtils.DATE_FORMAT_ddMMyy
                     )
                 datePickerDialog = null
             }
@@ -276,11 +346,12 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             isValid = false
             binding.tvHeightErrorMessage.visibility = View.VISIBLE
         } else {
-            setErrorView(
+            isValid = setErrorView(
                 binding.etHeight.text.toString().toDouble(),
-                heightEt?.minValue,
-                heightEt?.maxValue,
-                binding.tvHeightErrorMessage
+                bpVitalsViewModel.heightEt?.minValue,
+                bpVitalsViewModel.heightEt?.maxValue,
+                binding.tvHeightErrorMessage,
+                isValid
             )
         }
 
@@ -289,11 +360,12 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             binding.tvWeightErrorMessage.visibility = View.VISIBLE
         } else
         {
-            setErrorView(
-            binding.etWeight.text.toString().toDouble(),
-            weightEt?.minValue,
-            weightEt?.maxValue,
-            binding.tvWeightErrorMessage
+            isValid = setErrorView(
+                binding.etWeight.text.toString().toDouble(),
+                bpVitalsViewModel.weightEt?.minValue,
+                bpVitalsViewModel.weightEt?.maxValue,
+                binding.tvWeightErrorMessage,
+                isValid
             )
         }
 
@@ -304,18 +376,23 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             binding.tvAssessmentDateErrorMessage.visibility = View.GONE
 
         if(binding.llBpReading.etSystolicOne.text.isNullOrBlank() ||
-                binding.llBpReading.etDiastolicOne.text.isNullOrBlank() ||
-                binding.llBpReading.etPulseOne.text.isNullOrBlank())
+                binding.llBpReading.etDiastolicOne.text.isNullOrBlank())
         {
             isValid = false
-            binding.tvBpLogErrorMessage.text = bpLogEt?.errorMessage
+            binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLogEt?.errorMessage
             binding.tvBpLogErrorMessage.visibility = View.VISIBLE
         }else{
-            val list = resultHashMap[DefinedParams.BPLog_Details] as ArrayList<BPModel>
+            val list = ArrayList<BPModel>()
+            (bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] as ArrayList<BPModel>).forEach {
+                if (it.diastolic != null || it.systolic != null ) {
+                    list.add(it)
+                }
+            }
+            bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
             val validationBPResultModel =
-                Validator.checkValidBPInput(requireContext(), list, bpLogEt)
+                Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLogEt)
             if (validationBPResultModel.status) {
-                bpLogEt?.let { formGenerator?.calculateBPValues(formLayout = it, resultHashMap) }
+                bpVitalsViewModel.bpLogEt?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
                 binding.tvBpLogErrorMessage.visibility = View.GONE
             } else {
                 isValid = false
@@ -325,7 +402,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         }
 
         if (isValid) {
-            submitRequest()
+            processResultandProceed()
         }
     }
 
@@ -333,9 +410,10 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         value: Double,
         minValue: Double?,
         maxValue: Double?,
-        tvErrorMessage: AppCompatTextView
+        tvErrorMessage: AppCompatTextView,
+        validOrNot: Boolean,
     ): Boolean {
-        var isValid = true
+        var isValid = validOrNot
         if (minValue != null || maxValue != null) {
             if (minValue != null && maxValue != null) {
                 if (value < minValue || value > maxValue) {
@@ -380,8 +458,42 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         return isValid
     }
 
-    private fun submitRequest() {
-
+    private fun processResultandProceed() {
+        bpVitalsViewModel.resultHashMap[DefinedParams.Height] = binding.etHeight.text.toString().toDouble()
+        bpVitalsViewModel.resultHashMap[DefinedParams.Weight] = binding.etWeight.text.toString().toDouble()
+        bpVitalsViewModel.resultHashMap[DefinedParams.Unit_Measurement] = SecuredPreference.getUnitMeasurementType()
+        bpVitalsViewModel.resultHashMap[DefinedParams.patient_track_id] = bpVitalsViewModel.patientTrackId
+        bpVitalsViewModel.resultHashMap[DefinedParams.BPTakenOn] = DateUtils.getDateStringInFormat(
+            binding.etAssessmentDate.text.toString(),
+            DateUtils.DATE_FORMAT_ddMMyy,
+            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+        )
+        bpVitalsViewModel.patientDetailsResponse.value?.data?.let { patientDetails ->
+            patientDetails.age?.let {
+                bpVitalsViewModel.resultHashMap[DefinedParams.Age] = it
+            }
+            patientDetails.gender?.let {
+                bpVitalsViewModel.resultHashMap[DefinedParams.Gender] = it
+            }
+            patientDetails.isRegularSmoker?.let {
+                bpVitalsViewModel.resultHashMap[DefinedParams.Is_Regular_Smoker] = it
+            }
+        }
+        CommonUtils.calculateAverageBloodPressure(requireContext(), bpVitalsViewModel.resultHashMap)
+        CommonUtils.calculateBMI(bpVitalsViewModel.resultHashMap, SecuredPreference.getUnitMeasurementType())
+        CommonUtils.calculateCVDRiskFactor(
+            bpVitalsViewModel.resultHashMap,
+            viewModel.list,
+            bpVitalsViewModel.resultHashMap[DefinedParams.Avg_Systolic] as Int?
+        )
+        if(connectivityManager.isNetworkAvailable())
+        {
+            bpVitalsViewModel.createBPvitals(bpVitalsViewModel.resultHashMap)
+        }else{
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.error),
+                UIConstants.noInternetMessage, false
+            ) {}
+        }
     }
-
 }

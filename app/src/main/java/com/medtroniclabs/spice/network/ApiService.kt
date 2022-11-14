@@ -231,4 +231,6 @@ interface ApiService {
     @POST("/patient/update")
     suspend fun updatePatient(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("/assessment-bplog/create")
+    suspend fun createBPvitals(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

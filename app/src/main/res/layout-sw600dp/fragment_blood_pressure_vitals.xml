@@ -76,6 +76,7 @@
                     android:layout_marginEnd="@dimen/_20sdp"
                     android:hint="@string/enter_value"
                     android:padding="@dimen/_8sdp"
+                    android:inputType="numberDecimal"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/tvHeight" />
@@ -108,6 +109,7 @@
                     android:layout_marginEnd="@dimen/_20sdp"
                     android:hint="@string/enter_value"
                     android:padding="@dimen/_8sdp"
+                    android:inputType="numberDecimal"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/tvWeight" />
@@ -141,7 +143,8 @@
                     android:layout_marginTop="@dimen/_8sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
                     android:drawableEnd="@drawable/ic_baseline_calendar_today_24"
-                    android:hint="@string/dd_mmm_yyyy"
+                    android:hint="@string/dd_mm_yyyy"
+                    android:textColor="@color/black"
                     android:minWidth="@dimen/_300sdp"
                     android:padding="@dimen/_8sdp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -237,4 +240,32 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/loadingProgress"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/spin_kit"
+            android:layout_width="@dimen/_75sdp"
+            android:layout_height="@dimen/_75sdp"
+            android:layout_gravity="center"
+            android:layout_centerInParent="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/loader_spice" />
+
+    </RelativeLayout>
+
 </com.google.android.material.card.MaterialCardView>
