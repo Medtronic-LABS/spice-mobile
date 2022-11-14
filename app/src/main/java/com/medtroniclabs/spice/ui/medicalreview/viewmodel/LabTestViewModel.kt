@@ -53,7 +53,7 @@ class LabTestViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             searchResponse.postLoading()
             try {
-                val request = SearchModel(searchValue = searchValue, country = SecuredPreference.getCountryID())
+                val request = SearchModel(searchValue = searchValue, country = SecuredPreference.getCountryID(), isActive = true)
                 val response = medicalReviewRepo.searchLabTest(request)
                 if (response.isSuccessful) {
                     searchResponse.postSuccess(data = response.body())

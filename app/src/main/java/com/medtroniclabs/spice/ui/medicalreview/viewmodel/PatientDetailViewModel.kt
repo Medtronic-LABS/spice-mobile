@@ -223,30 +223,6 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun searchLabTest(searchValue: String) {
-        try {
-            val request = SearchModel(
-                searchValue = searchValue, country = SecuredPreference.getCountryID()
-            )
-
-            viewModelScope.launch(dispatcherIO) {
-                try {
-                    searchResponse.postLoading()
-                    val response = medicalReviewRepo.searchLabTest(request)
-                    if (response.isSuccessful) {
-                        searchResponse.postSuccess(data = response.body())
-                    } else
-                        searchResponse.postError()
-                } catch (e: Exception) {
-                    searchResponse.postError()
-                }
-            }
-
-        } catch (e: Exception) {
-            searchResponse.postError()
-        }
-    }
-
     fun searchMedication(requestModel: MedicationSearchReqModel) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
