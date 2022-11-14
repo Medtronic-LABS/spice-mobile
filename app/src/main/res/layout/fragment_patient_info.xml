@@ -403,17 +403,4 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:baselineAligned="false" />
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/tvMore"
-        style="@style/TextStyle_Regular_18"
-        android:layout_width="wrap_content"
-        android:layout_marginTop="@dimen/_10sdp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:layout_gravity="end"
-        android:text="@string/more"
-        android:textColor="@color/medium_blue" />
-
 </LinearLayout>

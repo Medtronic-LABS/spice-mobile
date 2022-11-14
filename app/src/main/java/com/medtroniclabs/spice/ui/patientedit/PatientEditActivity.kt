@@ -40,7 +40,6 @@ class PatientEditActivity : BaseActivity() {
             }
         )
         initializeView()
-        loadFragment()
     }
 
     private fun onMoreIconClicked(view: View) {
@@ -53,6 +52,7 @@ class PatientEditActivity : BaseActivity() {
                 return true
             }
         })
+        popupMenu.setForceShowIcon(true)
         popupMenu.show()
     }
 
@@ -69,6 +69,10 @@ class PatientEditActivity : BaseActivity() {
         viewModel.patientID = intent.getStringExtra(DefinedParams.Patient_Id)
         viewModel.patient_tracker_id = intent.getStringExtra(DefinedParams.patient_track_id)
         viewModel.fromMedicalReview = intent.getBooleanExtra(DefinedParams.fromMedicalReview,false)
+        if (viewModel.fromMedicalReview){
+            viewModel.currentFragment = 2
+        }
+        loadFragment()
     }
 
     private fun loadFragment() {
@@ -106,7 +110,7 @@ class PatientEditActivity : BaseActivity() {
     }
 
     override fun onBackPressed() {
-        if (viewModel.currentFragment == 2){
+        if (viewModel.currentFragment == 2&& !viewModel.fromMedicalReview ){
             viewModel.currentFragment = 1
             loadFragment()
         }else{

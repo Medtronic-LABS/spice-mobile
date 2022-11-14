@@ -90,7 +90,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         binding.assessmentCard.tvDiagnosisConfirm.safeClickListener(this)
         binding.assessmentCard.tvMHAssessment.safeClickListener(this)
         binding.assessmentCard.tvgad7Assessment.safeClickListener(this)
-        binding.tvMore.safeClickListener(this)
     }
 
     private fun attachListeners() {
@@ -370,16 +369,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                     PregnantDetailsDialogFragment.TAG
                 )
             }
-
-            binding.tvMore.id -> {
-                patientDetails?.let { model ->
-                    val intent = Intent(activity, PatientEditActivity::class.java)
-                    intent.putExtra(DefinedParams.Patient_Id, model.patientId)
-                    intent.putExtra(DefinedParams.patient_track_id, model._id)
-                    intent.putExtra(DefinedParams.fromMedicalReview,true)
-                    startActivity(intent)
-                }
-            }
         }
     }
 
@@ -389,7 +378,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
 
     fun showAssessmentCard() {
         binding.assessmentCard.root.visibility = View.VISIBLE
-        binding.tvMore.visibility = View.GONE
     }
 
     fun changeMHCardVisibility(value: Boolean) {

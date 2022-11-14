@@ -3,6 +3,7 @@
 
     <item
         android:id="@+id/patient_edit"
+        android:icon="@drawable/ic_edit_menu"
         android:title="@string/edit" />
 
 </menu>

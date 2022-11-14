@@ -69,6 +69,7 @@ class PatientDetailViewModel @Inject constructor(
     var selectedBGDropDown = MutableLiveData<Int>()
     var screening_id: String? = null
     var patientTrackerID:String? = null
+    var patientDetails: PatientDetailsModel? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
