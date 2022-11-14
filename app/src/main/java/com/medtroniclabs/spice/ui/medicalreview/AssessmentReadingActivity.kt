@@ -113,8 +113,8 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
     ) {
 
         val unitGenericType = getUnitMeasurementType()
-
         val map = HashMap<String, Any>(resultHashMap)
+        map[DefinedParams.TenantId] = patientDetails.tenantId ?: ""
         when (formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
                 logFirebaseEvent(FirebaseEventConstants.mr_bp_submit)
