@@ -51,9 +51,6 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         })
         initializeView()
         attachObserver()
-        showVerticalMoreIcon(callback = { view ->
-            onMoreIconClicked(view)
-        })
     }
 
 
@@ -99,6 +96,11 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     setRedRiskPatient(resourceState.data?.isRedRiskPatient)
                     viewModel.patientDetails = resourceState.data
+                    showVerticalMoreIcon(
+                        !resourceState.data?.patientId.isNullOrBlank(),
+                        callback = { view ->
+                            onMoreIconClicked(view)
+                        })
                 }
             }
         }

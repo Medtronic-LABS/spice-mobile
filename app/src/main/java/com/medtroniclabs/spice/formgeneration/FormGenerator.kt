@@ -2457,6 +2457,7 @@ class FormGenerator(
                 }
             } else {
                 rgGroup.clearCheck()
+                resultHashMap.remove(model.id)
             }
         }
     }

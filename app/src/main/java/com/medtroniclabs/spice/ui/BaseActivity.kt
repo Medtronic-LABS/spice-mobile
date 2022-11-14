@@ -725,8 +725,8 @@ open class BaseActivity : AppCompatActivity() {
         firebaseAnalytics.logEvent(eventName.name, eventBundle)
     }
 
-    fun showVerticalMoreIcon(callback: ((view: View) -> Unit?)? = null) {
-        binding.ivMore.visibility = View.VISIBLE
+    fun showVerticalMoreIcon(canVisible: Boolean, callback: ((view: View) -> Unit?)? = null) {
+        binding.ivMore.visibility = if (canVisible) View.VISIBLE else View.GONE
         binding.ivMore.setOnClickListener {
             callback?.invoke(it)
         }
