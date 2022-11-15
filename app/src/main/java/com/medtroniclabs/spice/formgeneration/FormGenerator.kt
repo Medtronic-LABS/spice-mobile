@@ -925,6 +925,19 @@ class FormGenerator(
                                             } else {
                                                 hideValidationField(serverViewModel)
                                             }
+                                        }else if (actualValue is String) {
+                                            val cal = Calendar.getInstance()
+                                            val calYr = cal.get(Calendar.YEAR)
+                                            val actualValueString = CommonUtils.getDecimalFormatted(actualValue)
+                                            val actualDoubleValue = actualValue.toDoubleOrNull()
+                                            if (actualDoubleValue == null || actualDoubleValue > calYr || actualValueString.length != contentLength) {
+                                                isValid = false
+                                                requestFocusView(
+                                                    serverViewModel
+                                                )
+                                            } else {
+                                                hideValidationField(serverViewModel)
+                                            }
                                         }
                                     } else {
                                         if (minLength != null && viewType == VIEW_TYPE_FORM_EDITTEXT
@@ -1647,7 +1660,18 @@ class FormGenerator(
                             ContextCompat.getColor(context, R.color.purple) // enabled
                         )
                     )
-
+                    val textColorStateList = ColorStateList(
+                        arrayOf(
+                            intArrayOf(-android.R.attr.state_enabled),
+                            intArrayOf(-android.R.attr.state_checked),
+                            intArrayOf(android.R.attr.state_checked)
+                        ), intArrayOf(
+                            ContextCompat.getColor(context, R.color.navy_blue_20_alpha),  // disabled
+                            ContextCompat.getColor(context, R.color.navy_blue), // enabled
+                            ContextCompat.getColor(context,R.color.purple)
+                        )
+                    )
+                    radioButton.setTextColor(textColorStateList)
                     radioButton.buttonTintList = colorStateList
                     radioButton.invalidate()
                     radioButton.textSizeSsp = SSP16
@@ -1657,7 +1681,6 @@ class FormGenerator(
                         RadioGroup.LayoutParams.WRAP_CONTENT,
                         1f
                     )
-                    radioButton.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                     radioButton.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                     binding.rgGroup.addView(radioButton)
                 }
@@ -1696,15 +1719,12 @@ class FormGenerator(
     private fun changeRadioGroupTypeFace(radioButtonId: Int, rootView: RadioGroup) {
 
         rootView.let {
-
             rootView.children.iterator().forEach {
                 val child = it as RadioButton
                 if (child.id == radioButtonId) {
                     child.typeface = ResourcesCompat.getFont(this, R.font.inter_bold)
-                    child.setTextColor(ContextCompat.getColor(context, R.color.purple))
                 } else {
                     child.typeface = ResourcesCompat.getFont(this, R.font.inter_regular)
-                    child.setTextColor(ContextCompat.getColor(context, R.color.navy_blue))
                 }
             }
         }
@@ -2786,6 +2806,108 @@ class FormGenerator(
             screeningDetails[DefinedParams.patient_track_id].let {
                 if (it is String) {
                     resultHashMap[DefinedParams.PatientTrackId] = it
+                }
+            }
+            if (screeningDetails.containsKey(DefinedParams.diagnosis)) {
+                val diagnosis  = screeningDetails[DefinedParams.diagnosis]
+                if (diagnosis is Map<*,*> ){
+                    val diabetesPatientType = diagnosis[DefinedParams.DiabetesPatientType]
+                    if (diabetesPatientType is String && diabetesPatientType.isNotEmpty()) {
+                         getViewByTag(DefinedParams.DiabetesPatientType)?.let { diabtetesPatientTypeView ->
+                             if (diabtetesPatientTypeView is ViewGroup){
+                                 diabtetesPatientTypeView.children.iterator().forEach childLoop@{ radioBtn ->
+                                     radioBtn as RadioButton
+                                     if (radioBtn.text.toString().equals(diabetesPatientType,true)) {
+                                         radioBtn.isChecked = true
+                                     }
+                                     if (diabetesPatientType == DefinedParams.KnownPatient || diabetesPatientType == DefinedParams.NewPatient) {
+                                         radioBtn.isEnabled = false
+                                     }
+                                 }
+                             }
+                         }
+                    }
+                    val diabetesYearOfDiagnosis = diagnosis[DefinedParams.diabetesYearOfDiagnosis]
+                    getViewByTag(DefinedParams.diabetesYearOfDiagnosis)?.let { yearOfDiagnosis ->
+                        if (yearOfDiagnosis is AppCompatEditText) {
+                            if (diabetesYearOfDiagnosis is String && diabetesYearOfDiagnosis.isNotEmpty()) {
+                                yearOfDiagnosis.setText(diabetesYearOfDiagnosis)
+                                yearOfDiagnosis.isEnabled = false
+                            } else if (diabetesYearOfDiagnosis is Number) {
+                                yearOfDiagnosis.setText(CommonUtils.getDecimalFormatted(diabetesYearOfDiagnosis))
+                                yearOfDiagnosis.isEnabled = false
+                            }
+                        }
+                    }
+
+                    val diagnosisDiabetes = diagnosis[DefinedParams.diagnosisDiabetes]
+
+                    if (diagnosisDiabetes is String && diagnosisDiabetes.isNotEmpty()) {
+                        getViewByTag(DefinedParams.diagnosisDiabetes)?.let { diagnosisDiabetesView ->
+                            if (diagnosisDiabetesView is ViewGroup){
+                                diagnosisDiabetesView.children.iterator().forEach childLoop@{ radioBtn ->
+                                    radioBtn as RadioButton
+                                    if (radioBtn.text.toString().equals(diagnosisDiabetes,true)) {
+                                        radioBtn.isChecked = true
+                                    }
+                                    if (diabetesPatientType == DefinedParams.KnownPatient || diabetesPatientType == DefinedParams.NewPatient) {
+                                        radioBtn.isEnabled = false
+                                    }
+                                }
+                            }
+                        }
+                    }else {
+                        getViewByTag(DefinedParams.diagnosisDiabetes)?.let { view -> view.visibility = View.GONE  }
+
+                    }
+
+                    val htnPatientType = diagnosis[DefinedParams.HTNPatientType]
+                    if (htnPatientType is String && htnPatientType.isNotEmpty()) {
+                        getViewByTag(DefinedParams.HTNPatientType)?.let { htnPatientTypeView ->
+                            if (htnPatientTypeView is ViewGroup){
+                                htnPatientTypeView.children.iterator().forEach childLoop@{ radioBtn ->
+                                    radioBtn as RadioButton
+                                    if (radioBtn.text.toString().equals(htnPatientType,true)) {
+                                        radioBtn.isChecked = true
+                                    }
+                                    if (htnPatientType == DefinedParams.KnownPatient || htnPatientType == DefinedParams.NewPatient) {
+                                        radioBtn.isEnabled = false
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    val htnYearOfDiagnosis = diagnosis[DefinedParams.htnYearOfDiagnosis]
+                    getViewByTag(DefinedParams.htnYearOfDiagnosis)?.let { yearOfDiagnosis ->
+                        if (yearOfDiagnosis is AppCompatEditText) {
+                            if (htnYearOfDiagnosis is String) {
+                                yearOfDiagnosis.setText(htnYearOfDiagnosis)
+                                yearOfDiagnosis.isEnabled = false
+                            } else if (htnYearOfDiagnosis is Number) {
+                                yearOfDiagnosis.setText(CommonUtils.getDecimalFormatted(htnYearOfDiagnosis))
+                                yearOfDiagnosis.isEnabled = false
+                            }
+                        }
+                    }
+
+                    val diagnosisHypertension = diagnosis[DefinedParams.diagnosisHypertension]
+                    if (diagnosisHypertension is String && diagnosisHypertension.isNotEmpty()) {
+                        getViewByTag(DefinedParams.diagnosisHypertension)?.let { diagnosisHypertensionView ->
+                            if (diagnosisHypertensionView is ViewGroup){
+                                diagnosisHypertensionView.children.iterator().forEach childLoop@{ radioBtn ->
+                                    radioBtn as RadioButton
+                                    if (radioBtn.text.toString().equals(diagnosisHypertension,true)) {
+                                        radioBtn.isChecked = true
+                                    }
+                                    if (htnPatientType == DefinedParams.KnownPatient || htnPatientType == DefinedParams.NewPatient) {
+                                        radioBtn.isEnabled = false
+                                    }
+                                }
+                            }
+                        }
+                    }else {
+                            getViewByTag(DefinedParams.diagnosisHypertension)?.let { view -> view.visibility = View.GONE  }
+                    }
                 }
             }
         }

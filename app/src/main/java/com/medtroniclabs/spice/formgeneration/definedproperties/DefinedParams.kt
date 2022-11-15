@@ -226,9 +226,9 @@ object DefinedParams {
     const val LIFE_STYLE_ALCOHOL = "ALCOHOL"
     const val LIFE_STYLE_NUT = "NUT"
 
-    const val N_A = "n/a"
-    const val NEW = "new"
-    const val KNOWN = "known"
+    const val N_A = "N/A"
+    const val NEW = "New Patient"
+    const val KNOWN = "Known Patient"
 
     const val Female = "Female"
     const val Male = "Male"
@@ -342,6 +342,8 @@ object DefinedParams {
     const val isDiabetesDiagnosis = "is_diabetes_diagnosis"
     const val diabetesYearOfDiagnosis = "diabetes_year_of_diagnosis"
     const val htnYearOfDiagnosis = "htn_year_of_diagnosis"
+    const val diagnosisDiabetes = "diagnosis_diabetes"
+    const val diagnosisHypertension = "diagnosis_hypertension"
 
 
     const val Message = "message"
