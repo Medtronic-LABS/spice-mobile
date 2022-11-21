@@ -8,11 +8,13 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardDiagnosisHolder"
         style="@style/CardView_Style"
+        android:visibility="visible"
         android:layout_width="@dimen/_0dp"
+        app:layout_constraintEnd_toStartOf="@id/cardHypertensionHolder"
         app:cardUseCompatPadding="true"
+        app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_percent="0.5">
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -186,10 +188,10 @@
         style="@style/CardView_Style"
         android:layout_width="@dimen/_0dp"
         app:cardUseCompatPadding="true"
+        app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardDiagnosisHolder"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_percent="0.5">
+        app:layout_constraintTop_toTopOf="parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
