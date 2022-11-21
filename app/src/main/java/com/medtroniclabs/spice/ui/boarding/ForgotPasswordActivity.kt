@@ -77,7 +77,7 @@ class ForgotPasswordActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.ERROR -> {
                     hideLoading()
                     if (resourceState.message.equals(NetworkConstants.NETWORK_ERROR)) {
-                        showErrorDialogue(getString(R.string.error),message = getString(R.string.internet_error)) {
+                        showErrorDialogue(getString(R.string.error),message = getString(R.string.no_internet_error)) {
                         }
                     }
                 }

@@ -118,6 +118,14 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    medicalReviewBaseViewModel.validateValues.value = 2
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(
+                            getString(R.string.error),
+                            message,
+                            false
+                        ) {}
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
@@ -193,6 +201,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun loadData(response: SummaryResponse) {
+        viewModel.isSummaryDetailsLoaded = true
         response.patientDetails?.let { patient ->
             if (patient.isConfirmDiagnosis) {
                 binding.summaryDetails.tvDiagnosisDescription.text =
@@ -315,7 +324,28 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun uploadSignature() {
-        medicalReviewBaseViewModel.createContinuousMedicalReview(medicalReviewBaseViewModel.medicalReviewEditModel)
+        if (connectivityManager.isNetworkAvailable()) {
+            if (viewModel.isSummaryDetailsLoaded)
+                medicalReviewBaseViewModel.createContinuousMedicalReview(medicalReviewBaseViewModel.medicalReviewEditModel)
+            else {
+                medicalReviewBaseViewModel.validateValues.value = 2
+                (activity as BaseActivity).showAlertWith(
+                    getString(R.string.pull_down_refresh_message),
+                    getString(R.string.refresh),
+                    false
+                ) {
+                    if (it)
+                        apiCalls()
+                }
+            }
+        } else {
+            medicalReviewBaseViewModel.validateValues.value = 2
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.error),
+                UIConstants.noInternetMessage,
+                false
+            ) {}
+        }
     }
 
     /**
@@ -325,6 +355,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.btnConfirmDiagnosis.safeClickListener(this)
         binding.summaryDetails.btnMedicationPrescribed.safeClickListener(this)
         binding.summaryDetails.btnTreatmentPlan.safeClickListener(this)
+        viewModel.isSummaryDetailsLoaded = false
     }
 
     /**

@@ -78,6 +78,7 @@ class PatientDetailViewModel @Inject constructor(
     var weightEt: FormLayout? = null
     var bpLogEt: FormLayout? = null
     val resultHashMap = HashMap<String, Any>()
+    var isSummaryDetailsLoaded = false
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager

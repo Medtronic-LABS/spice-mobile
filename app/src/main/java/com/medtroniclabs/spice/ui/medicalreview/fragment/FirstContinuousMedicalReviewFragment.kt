@@ -106,6 +106,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
             binding.tvClinicalNoteErrorMessage.visibility = View.GONE
             if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
+                viewModel.validateFlg.value = 1
                 (context as BaseActivity).showAlertWith(
                     getString(R.string.pull_down_refresh_message),
                     getString(R.string.refresh),
