@@ -98,7 +98,11 @@ data class PatientDetailsModel(
     @SerializedName("screening_id")
     var screeningId: String? = null,
     @SerializedName("patient_id")
-    var patientId:String? = null
+    var patientId:String? = null,
+    @SerializedName("is_diabetes_diagnosis")
+    val isDiabetesDiagnosis: Boolean = false,
+    @SerializedName("is_htn_diagnosis")
+    val isHTNDiagnosis: Boolean = false
 ) : Serializable
 
 data class PregnancyDetails(

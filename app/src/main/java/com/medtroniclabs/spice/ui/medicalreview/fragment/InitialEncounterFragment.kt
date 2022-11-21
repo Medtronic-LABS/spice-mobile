@@ -46,7 +46,6 @@ import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFrag
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
-import kotlin.collections.ArrayList
 
 class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubmitListener {
 
@@ -1375,6 +1374,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
             loadDiabetesType(gender)
             renderMentalHealthCardDetails(this)
+            checkForConfirmDiagnosis(isHTNDiagnosis, isDiabetesDiagnosis)
         }
 
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE)
@@ -1383,6 +1383,22 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         else
             binding.cardMentalHealthHolder.visibility =
                 if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
+    }
+
+    private fun checkForConfirmDiagnosis(isHTNDiagnosis: Boolean, isDiabetesDiagnosis: Boolean) {
+        if (!isHTNDiagnosis) {
+            binding.cardHypertensionHolder.visibility = View.VISIBLE
+        }
+        else
+        {
+            binding.cardHypertensionHolder.visibility = View.GONE
+        }
+
+        if (!isDiabetesDiagnosis) {
+            binding.cardDiagnosisHolder.visibility = View.VISIBLE
+        }
+        else
+            binding.cardDiagnosisHolder.visibility = View.GONE
     }
 
     private fun renderMentalHealthCardDetails(data: PatientDetailsModel) {
