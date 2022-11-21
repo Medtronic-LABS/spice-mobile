@@ -40,7 +40,6 @@ import com.medtroniclabs.spice.ui.TagListCustomView
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleCustomView
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PregnancySubmitListener
-import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodPressureVitalsDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.MentalHealthAssessmentDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.PregnantDetailsDialogFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -273,7 +272,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun getDependView(
         model: LifeStyleUIModel,
-        answerModel: LifeStyleAnswerUIModel): View {
+        answerModel: LifeStyleAnswerUIModel
+    ): View {
         val binding = ChildViewLifeStyleBinding.inflate(LayoutInflater.from(context))
         when (model.lifestyleType) {
             DefinedParams.LIFE_STYLE_SMOKE -> {
@@ -1289,9 +1289,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun validateConfirmDiagnosis(): Pair<Boolean?, TextView?> {
         var isValid: Boolean? = null
         var errorView: TextView? = null
+
+        if (binding.cardDiagnosisHolder.visibility == View.GONE && binding.cardHypertensionHolder.visibility == View.GONE)
+            return Pair(true, null)
+
         if (viewModel.initialEncounterRequest.diagnosis != null) {
             viewModel.initialEncounterRequest.diagnosis?.let { diagnosis ->
-                if (validateDiagnosis(diagnosis)) {
+                if (binding.cardDiagnosisHolder.visibility == View.VISIBLE && validateDiagnosis(diagnosis)) {
                     isValid = false
                     errorView = errorView ?: binding.tvDiabetesTypeTitle
                     showErrorMessage(
@@ -1301,7 +1305,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 } else
                     hideErrorMessage(binding.tvDiabetesErrorMessage)
 
-                if ((diagnosis.isHtnDiagnosis == null) ||
+                if (binding.cardHypertensionHolder.visibility == View.VISIBLE && (diagnosis.isHtnDiagnosis == null) ||
                     (diagnosis.htnPatientType == DefinedParams.KNOWN && (diagnosis.htnYearOfDiagnosis == null)) ||
                     (diagnosis.htnYearOfDiagnosis != null && !isYearInLimit(diagnosis.htnYearOfDiagnosis))
                 ) {
@@ -1388,16 +1392,13 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun checkForConfirmDiagnosis(isHTNDiagnosis: Boolean, isDiabetesDiagnosis: Boolean) {
         if (!isHTNDiagnosis) {
             binding.cardHypertensionHolder.visibility = View.VISIBLE
-        }
-        else
-        {
+        } else {
             binding.cardHypertensionHolder.visibility = View.GONE
         }
 
         if (!isDiabetesDiagnosis) {
             binding.cardDiagnosisHolder.visibility = View.VISIBLE
-        }
-        else
+        } else
             binding.cardDiagnosisHolder.visibility = View.GONE
     }
 
