@@ -44,7 +44,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     val currentMedicationResponse = MutableLiveData<List<CurrentMedicationEntity>>()
     val physicalExaminationResponse = MutableLiveData<List<PhysicalExaminationEntity>>()
     val chiefCompliants = MutableLiveData<List<ComplaintsEntity>>()
-    val validateValues = MutableLiveData<Int>()
     val createFirstMedicalReviewResponse = MutableLiveData<Resource<InitialEncounterResponse>>()
     val continuousMedicalReviewResponse = MutableLiveData<Resource<InitialEncounterResponse>>()
     val initialEncounterRequest = InitialEncounterRequest()
@@ -57,7 +56,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     val medicalReviewEditModel : MedicalReviewEditModel = MedicalReviewEditModel()
     var complaintsList: ArrayList<String> = ArrayList()
     var physicalExamsList: ArrayList<String> = ArrayList()
-    var validateFlg = MutableLiveData<Int>()
     var patientTrackId = ""
 
     fun getComorbidityList() {

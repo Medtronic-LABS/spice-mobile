@@ -125,14 +125,12 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 loadLifeStyle(uiList)
             }
         }
+    }
 
-        viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
-            if (statusCode == 1) {
-                if (validateValues()) {
-                    apiCalls()
-                } else
-                    viewModel.validateValues.value = 0
-            }
+    fun validateInputs()
+    {
+        if (validateValues()) {
+            apiCalls()
         }
     }
 
@@ -153,7 +151,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             updateComplications()
             viewModel.medicalReviewEditModel.initialMedicalReview =
                 viewModel.initialEncounterRequest
-            (activity as MedicalReviewBaseActivity).showHideContainer()
+            (activity as MedicalReviewBaseActivity).showHideContainer(false)
         }
     }
 

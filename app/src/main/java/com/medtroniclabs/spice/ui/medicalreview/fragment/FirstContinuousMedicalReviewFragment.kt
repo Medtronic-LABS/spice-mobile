@@ -84,12 +84,6 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
             }
         }
 
-        viewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
-            if (statusCode == 2) {
-                statusCodeValidation()
-            }
-         }
-
         patientViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
@@ -115,13 +109,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                     doRefresh()
                 }
             } else {
-                viewModel.validateFlg.value = 0
-                viewModel.medicalReviewEditModel?.continuousMedicalReview =
+                viewModel.medicalReviewEditModel.continuousMedicalReview =
                     viewModel.continuousMedicalRequest
-                (activity as MedicalReviewBaseActivity).showHideContainer()
+                (activity as MedicalReviewBaseActivity).showHideContainer(true)
             }
         } else {
-            viewModel.validateFlg.value = 1
             binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
             binding.tvClinicalNoteErrorMessage.text =
                 getString(R.string.please_check_your_inputs)
@@ -271,6 +263,10 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         viewModel.continuousMedicalRequest.physicalExamComments?.let { physicalExam ->
             binding.etPhysicalExaminationComments.setText(physicalExam)
         }
+    }
+
+    fun validateValues() {
+        statusCodeValidation()
     }
 
     companion object

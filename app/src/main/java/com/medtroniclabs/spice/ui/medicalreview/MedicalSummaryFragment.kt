@@ -154,11 +154,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 }
             }
         }
-        medicalReviewBaseViewModel.validateValues.observe(viewLifecycleOwner) { statusCode ->
-            if (statusCode == 3) {
-                handleValues()
-            }
-        }
         medicalReviewBaseViewModel.postSignatureSuccessResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -402,6 +397,10 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
      */
     override fun submitMedicalReview() {
         uploadSignature()
+    }
+
+    fun validateValues() {
+        handleValues()
     }
 
     companion object {

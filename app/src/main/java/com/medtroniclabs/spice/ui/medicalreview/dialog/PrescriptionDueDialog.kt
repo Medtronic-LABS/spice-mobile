@@ -72,7 +72,6 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             binding.labelHeader.ivClose.id, R.id.btnNo -> {
-                viewModel.validateValues.value = 2
                 dismiss()
             }
             R.id.btnYes -> {
