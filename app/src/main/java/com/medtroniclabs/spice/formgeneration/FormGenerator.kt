@@ -2813,19 +2813,7 @@ class FormGenerator(
                 if (diagnosis is Map<*,*> ){
                     val diabetesPatientType = diagnosis[DefinedParams.DiabetesPatientType]
                     if (diabetesPatientType is String && diabetesPatientType.isNotEmpty()) {
-                         getViewByTag(DefinedParams.DiabetesPatientType)?.let { diabtetesPatientTypeView ->
-                             if (diabtetesPatientTypeView is ViewGroup){
-                                 diabtetesPatientTypeView.children.iterator().forEach childLoop@{ radioBtn ->
-                                     radioBtn as RadioButton
-                                     if (radioBtn.text.toString().equals(diabetesPatientType,true)) {
-                                         radioBtn.isChecked = true
-                                     }
-                                     if (diabetesPatientType == DefinedParams.KnownPatient || diabetesPatientType == DefinedParams.NewPatient) {
-                                         radioBtn.isEnabled = false
-                                     }
-                                 }
-                             }
-                         }
+                        selectRadioButton(diabetesPatientType,diabetesPatientType,DefinedParams.DiabetesPatientType)
                     }
                     val diabetesYearOfDiagnosis = diagnosis[DefinedParams.diabetesYearOfDiagnosis]
                     getViewByTag(DefinedParams.diabetesYearOfDiagnosis)?.let { yearOfDiagnosis ->
@@ -2841,41 +2829,28 @@ class FormGenerator(
                     }
 
                     val diagnosisDiabetes = diagnosis[DefinedParams.diagnosisDiabetes]
-
                     if (diagnosisDiabetes is String && diagnosisDiabetes.isNotEmpty()) {
-                        getViewByTag(DefinedParams.diagnosisDiabetes)?.let { diagnosisDiabetesView ->
-                            if (diagnosisDiabetesView is ViewGroup){
-                                diagnosisDiabetesView.children.iterator().forEach childLoop@{ radioBtn ->
-                                    radioBtn as RadioButton
-                                    if (radioBtn.text.toString().equals(diagnosisDiabetes,true)) {
-                                        radioBtn.isChecked = true
-                                    }
-                                    if (diabetesPatientType == DefinedParams.KnownPatient || diabetesPatientType == DefinedParams.NewPatient) {
-                                        radioBtn.isEnabled = false
-                                    }
-                                }
+                        selectRadioButton(diabetesPatientType, diagnosisDiabetes,DefinedParams.diagnosisDiabetes)
+                    }else {
+                        if (diabetesPatientType == DefinedParams.KnownPatient) {
+                            val diabetesDiagnosisControlledType = diagnosis[DefinedParams.diabetesDiagControlledType]
+                            if (diabetesDiagnosisControlledType is String && diabetesDiagnosisControlledType.isNotEmpty() && diabetesDiagnosisControlledType == DefinedParams.PreDiabetic ){
+                                selectRadioButton(diabetesPatientType,DefinedParams.PreDiabetic,DefinedParams.diagnosisDiabetes)
+                            } else {
+                               val diabetesType = diagnosis[DefinedParams.diabetesDiagnosis]
+                               if (diabetesType is String && diabetesType.isNotEmpty()){
+                                   if (diabetesType == DefinedParams.typeOne) {
+                                       selectRadioButton(diabetesPatientType,DefinedParams.dmtOne,DefinedParams.diagnosisDiabetes)
+                                   }else if (diabetesType == DefinedParams.typeTwo) {
+                                       selectRadioButton(diabetesPatientType,DefinedParams.dmtTwo,DefinedParams.diagnosisDiabetes)
+                                   }
+                               }
                             }
                         }
-                    }else {
-                        getViewByTag(DefinedParams.diagnosisDiabetes)?.let { view -> view.visibility = View.GONE  }
-
                     }
-
                     val htnPatientType = diagnosis[DefinedParams.HTNPatientType]
                     if (htnPatientType is String && htnPatientType.isNotEmpty()) {
-                        getViewByTag(DefinedParams.HTNPatientType)?.let { htnPatientTypeView ->
-                            if (htnPatientTypeView is ViewGroup){
-                                htnPatientTypeView.children.iterator().forEach childLoop@{ radioBtn ->
-                                    radioBtn as RadioButton
-                                    if (radioBtn.text.toString().equals(htnPatientType,true)) {
-                                        radioBtn.isChecked = true
-                                    }
-                                    if (htnPatientType == DefinedParams.KnownPatient || htnPatientType == DefinedParams.NewPatient) {
-                                        radioBtn.isEnabled = false
-                                    }
-                                }
-                            }
-                        }
+                        selectRadioButton(htnPatientType,htnPatientType,DefinedParams.HTNPatientType)
                     }
                     val htnYearOfDiagnosis = diagnosis[DefinedParams.htnYearOfDiagnosis]
                     getViewByTag(DefinedParams.htnYearOfDiagnosis)?.let { yearOfDiagnosis ->
@@ -2892,21 +2867,11 @@ class FormGenerator(
 
                     val diagnosisHypertension = diagnosis[DefinedParams.diagnosisHypertension]
                     if (diagnosisHypertension is String && diagnosisHypertension.isNotEmpty()) {
-                        getViewByTag(DefinedParams.diagnosisHypertension)?.let { diagnosisHypertensionView ->
-                            if (diagnosisHypertensionView is ViewGroup){
-                                diagnosisHypertensionView.children.iterator().forEach childLoop@{ radioBtn ->
-                                    radioBtn as RadioButton
-                                    if (radioBtn.text.toString().equals(diagnosisHypertension,true)) {
-                                        radioBtn.isChecked = true
-                                    }
-                                    if (htnPatientType == DefinedParams.KnownPatient || htnPatientType == DefinedParams.NewPatient) {
-                                        radioBtn.isEnabled = false
-                                    }
-                                }
-                            }
+                        selectRadioButton(htnPatientType,diagnosisHypertension,DefinedParams.diagnosisHypertension)
+                    } else {
+                        if (htnPatientType == DefinedParams.KnownPatient){
+                            selectRadioButton(htnPatientType,DefinedParams.Hypertension,DefinedParams.diagnosisHypertension)
                         }
-                    }else {
-                            getViewByTag(DefinedParams.diagnosisHypertension)?.let { view -> view.visibility = View.GONE  }
                     }
                 }
             }
@@ -3185,6 +3150,22 @@ class FormGenerator(
         populateViews(serverCombinedData)
 
         return serverCombinedData
+    }
+
+    fun selectRadioButton(patientType: Any?, patientDiagnosis:String,viewType:String) {
+        getViewByTag(viewType)?.let { diagnosisDiabetesView ->
+            if (diagnosisDiabetesView is ViewGroup){
+                diagnosisDiabetesView.children.iterator().forEach childLoop@{ radioBtn ->
+                    radioBtn as RadioButton
+                    if (radioBtn.text.toString().equals(patientDiagnosis,true)) {
+                        radioBtn.isChecked = true
+                    }
+                    if (patientType == DefinedParams.KnownPatient || patientType == DefinedParams.NewPatient) {
+                        radioBtn.isEnabled = false
+                    }
+                }
+            }
+        }
     }
 
 

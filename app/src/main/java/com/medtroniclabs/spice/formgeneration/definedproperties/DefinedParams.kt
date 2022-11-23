@@ -344,9 +344,15 @@ object DefinedParams {
     const val htnYearOfDiagnosis = "htn_year_of_diagnosis"
     const val diagnosisDiabetes = "diagnosis_diabetes"
     const val diagnosisHypertension = "diagnosis_hypertension"
-
-
+    const val diabetesDiagControlledType = "diabetes_diag_controlled_type"
+    const val diabetesDiagnosis = "diabetes_diagnosis"
+    const val PreDiabetic = "Pre-Diabetic"
+    const val typeOne = "Type 1"
+    const val typeTwo = "Type 2"
     const val Message = "message"
+    const val dmtOne = "Diabetes Mellitus Type 1"
+    const val dmtTwo = "Diabetes Mellitus Type 2"
+
     const val BPTakenOn = "bp_taken_on"
     const val BGTakenOn = "bg_taken_on"
     const val BloodGlucoseUnit = "blood_glucose_unit"
