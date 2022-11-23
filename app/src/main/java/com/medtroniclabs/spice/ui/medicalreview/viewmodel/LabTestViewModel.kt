@@ -110,7 +110,7 @@ class LabTestViewModel @Inject constructor(
         SecuredPreference.getSelectedSiteEntity()?.let {
             request[DefinedParams.TenantId] = it.tenantId
             if (isFromTechnicianLogin) {
-                request[DefinedParams.role_name] = it.role
+                request[DefinedParams.RoleName] = it.role
                 request[DefinedParams.is_latest_required] = false
             }
         }

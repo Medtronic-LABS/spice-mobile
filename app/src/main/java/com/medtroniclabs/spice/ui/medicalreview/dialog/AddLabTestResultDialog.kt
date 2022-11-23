@@ -235,6 +235,9 @@ class AddLabTestResultDialog() : DialogFragment(),
         )
         request[DefinedParams.Comment] = binding.etComment.text?.toString() ?: ""
         SecuredPreference.getSelectedSiteEntity()?.let {
+            it.role?.let { role ->
+                request[DefinedParams.RoleName] = role
+            }
             if(it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
                 request[DefinedParams.Is_Reviewed] = true
         }

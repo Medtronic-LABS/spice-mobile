@@ -270,7 +270,7 @@ object DefinedParams {
     const val Result_Positive = "result_positive"
     const val Result_Negative = "result_negative"
     const val LABTEST = "LABTEST"
-    const val role_name = "role_name"
+    const val RoleName = "role_name"
     const val is_latest_required = "is_latest_required"
     const val message = "message"
     const val Is_Reviewed = "is_reviewed"
