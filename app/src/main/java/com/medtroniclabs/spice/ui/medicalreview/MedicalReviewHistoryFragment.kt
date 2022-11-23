@@ -317,7 +317,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     if (localComplaints.isNotEmpty()) {
                         localComplaints.forEachIndexed { index, generalModel ->
                             resultStringBuilder.append(generalModel)
-                            getAppendString(index != localComplaints.size - 1).let { append ->
+                            getAppendString(index != localComplaints.size - 1)?.let { append ->
                                 resultStringBuilder.append(append)
                             }
                         }
@@ -328,7 +328,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count + 1).complaints?.let {
-                            getAppendString(it.isNotEmpty()).let { append ->
+                            getAppendString(it.isNotEmpty())?.let { append ->
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }
