@@ -10,24 +10,32 @@ import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.databinding.FragmentBloodGlucoseReadingBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
-import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.AssessmentReadingViewModel
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentBloodGlucoseReadingBinding
     private lateinit var tagListCustomView: TagListCustomView
     private var datePickerDialog: DatePickerDialog? = null
     private val viewModel: AssessmentReadingViewModel by activityViewModels()
-    private var bloodGlucoseEt: FormLayout? = null
-    private var hbA1cEt: FormLayout? = null
+    private val patientDetailViewModel: PatientDetailViewModel by activityViewModels()
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     companion object{
         val TAG = "BloodGlucoseReadingDialog"
@@ -69,6 +77,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         isCancelable =false
         viewModel.fetchWorkFlow(DefinedParams.Assessment)
+        viewModel.getRiskEntityList()
         setupView()
         attachObservers()
         setClickListeners()
@@ -76,6 +85,40 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun attachObservers() {
+
+        patientDetailViewModel.createBloodGlucoseResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState?.message?.let { message ->
+                        (activity as BaseActivity).showErrorDialogue(
+                            getString(R.string.error),
+                            message,
+                            false
+                        ) {}
+                    }
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    patientDetailViewModel.createBloodGlucoseResponse.setError()
+                    GeneralSuccessDialog.newInstance(
+                        requireContext(), getString(R.string.blood_glucose), getString(
+                            R.string.blood_glucose_saved_successfully
+                        ), needHomeNav = false
+                    )
+                        .show(parentFragmentManager, GeneralSuccessDialog.TAG)
+                    if (patientDetailViewModel.isSubmitAndAdd) {
+                        clearValues()
+                    } else {
+                        dismiss()
+                    }
+                }
+            }
+        }
+
         viewModel.formResponseLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -85,10 +128,10 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
-                        bloodGlucoseEt = it.find { formLayout ->
+                        patientDetailViewModel.bloodGlucose = it.find { formLayout ->
                             formLayout.id == DefinedParams.BloodGlucoseID
                         }
-                        hbA1cEt = it.find { formLayout ->
+                        patientDetailViewModel.hbA1c = it.find { formLayout ->
                             formLayout.id == DefinedParams.Hemoglobin
                         }
                         populateFields()
@@ -99,25 +142,27 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun populateFields() {
-        bloodGlucoseEt?.let {bloodGlucoseEt->
-            binding.tvBloodGlucoseTitle.text = bloodGlucoseEt.title+" (${bloodGlucoseEt.unitMeasurement})"
-            bloodGlucoseEt.hint?.let { hint ->
+        patientDetailViewModel.bloodGlucose?.let { bloodGlucose->
+            binding.tvBloodGlucoseTitle.text = bloodGlucose.title+" (${bloodGlucose.unitMeasurement})"
+            bloodGlucose.hint?.let { hint ->
                 binding.etBloodGlucose.hint = hint
             }
         }
-        hbA1cEt?.let {hbA1cEt->
-            binding.tvHbA1c.text = hbA1cEt.title+" (${hbA1cEt.unitMeasurement})"
-            hbA1cEt.hint?.let {hint ->
+        patientDetailViewModel.hbA1c?.let { hbA1c->
+            binding.tvHbA1c.text = hbA1c.title+" (${hbA1c.unitMeasurement})"
+            hbA1c.hint?.let {hint ->
                 binding.etHbA1c.hint = hint
             }
         }
         binding.tvBloodGlucoseTitle.markMandatory()
-        binding.tvHbA1c.markMandatory()
     }
 
+    private fun showLoading() {
+        binding.loadingProgress.visibility = View.VISIBLE
+    }
 
-    private fun fetchAssessmentData() {
-
+    private fun hideLoading() {
+        binding.loadingProgress.visibility = View.GONE
     }
 
     private fun setClickListeners() {
@@ -128,17 +173,11 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun initializeTagView() {
-        tagListCustomView = TagListCustomView(requireContext(), binding.cgSelectType) { _ ->
-            enableConfirm()
-        }
+        tagListCustomView = TagListCustomView(requireContext(), binding.cgSelectType) {}
         val bgChipList = mutableListOf("FBS", "RBS")
         val hm: HashMap<String, MutableList<String>> = HashMap()
         hm[DefinedParams.BloodGlucoseID] = bgChipList
         tagListCustomView.addChipItemList(bgChipList,null,hm)
-    }
-
-    private fun enableConfirm() {
-
     }
 
     private fun setupView() {
@@ -148,15 +187,31 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnAddReading.id, binding.btnAddNew.id -> {
+            binding.btnAddNew.id -> {
+                patientDetailViewModel.isSubmitAndAdd = true
+                validateInputs()
+            }
+
+            binding.btnAddReading.id -> {
+                patientDetailViewModel.isSubmitAndAdd = false
                 validateInputs()
             }
 
             binding.labelHeader.ivClose.id -> {
+                patientDetailViewModel.isSubmitAndAdd = false
                 dismiss()
             }
 
             binding.etAssessmentDate.id -> showDatePickerDialog()
+        }
+    }
+
+    private fun clearValues() {
+        binding.apply {
+            etBloodGlucose.text?.clear()
+            etHbA1c.text?.clear()
+            tagListCustomView.clearSelection()
+            etAssessmentDate.text = ""
         }
     }
 
@@ -168,7 +223,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         if (datePickerDialog == null) {
             datePickerDialog = ViewUtil.showDatePicker(
                 context = requireContext(),
-                maxDate = (System.currentTimeMillis()-(1000 * 60 * 60 * 24)),
+                maxDate = System.currentTimeMillis(),
                 date = yearMonthDate,
                 cancelCallBack = { datePickerDialog = null }
             ) { _, year, month, dayOfMonth ->
@@ -177,7 +232,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                     DateUtils.convertDateTimeToDate(
                         stringDate,
                         DateUtils.DATE_FORMAT_ddMMyyyy,
-                        DateUtils.DATE_FORMAT_ddMMMyyyy
+                        DateUtils.DATE_FORMAT_ddMMyy
                     )
                 datePickerDialog = null
             }
@@ -191,11 +246,12 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
             isValid = false
             binding.tvBloodGlucoseErrorMessage.visibility = View.VISIBLE
         } else {
-            setErrorView(
+            isValid = setErrorView(
                 binding.etBloodGlucose.text.toString().toDouble(),
-                bloodGlucoseEt?.minValue,
-                bloodGlucoseEt?.maxValue,
+                patientDetailViewModel.bloodGlucose?.minValue,
+                patientDetailViewModel.bloodGlucose?.maxValue,
                 binding.tvBloodGlucoseErrorMessage,
+                isValid
             )
         }
 
@@ -205,18 +261,6 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         } else
             binding.tvAssessmentDateErrorMessage.visibility = View.GONE
 
-        if (binding.etHbA1c.text.isNullOrBlank()) {
-            isValid = false
-            binding.tvHbA1cErrorMessage.visibility = View.VISIBLE
-        } else {
-            setErrorView(
-                binding.etHbA1c.text.toString().toDouble(),
-                hbA1cEt?.minValue,
-                hbA1cEt?.maxValue,
-                binding.tvHbA1cErrorMessage
-            )
-        }
-
         if(tagListCustomView.getSelectedTags().isEmpty()){
             isValid = false
             binding.tvSelectTypeErrorMessage.visibility = View.VISIBLE
@@ -225,7 +269,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         }
 
         if (isValid) {
-            submitRequest()
+            processResultandProceed()
         }
     }
 
@@ -234,8 +278,9 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         minValue: Double?,
         maxValue: Double?,
         tvErrorMessage: AppCompatTextView,
+        validOrNot: Boolean,
     ):Boolean {
-        var isValid = true
+        var isValid = validOrNot
         if (minValue != null || maxValue != null) {
             if(minValue != null && maxValue != null) {
                 if (value < minValue || value > maxValue) {
@@ -282,8 +327,41 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         return isValid
     }
 
-    private fun submitRequest() {
+    private fun processResultandProceed() {
+        patientDetailViewModel.bloodGlucose?.unitMeasurement?.let { bgUnit ->
+            patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseUnit] = bgUnit
+        }
+        patientDetailViewModel.hbA1c?.unitMeasurement?.let { hbA1Unit ->
+            patientDetailViewModel.bgResultHashMap[DefinedParams.HBA1CUnit] = hbA1Unit
+        }
+        patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseID] = binding.etBloodGlucose.text.toString().toDouble()
+        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Value] = binding.etBloodGlucose.text.toString().toDouble()
+        patientDetailViewModel.bgResultHashMap[DefinedParams.patient_track_id] = patientDetailViewModel.patientTrackId
+        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Type] = tagListCustomView.getSelectedTags()[0]
+        if(!binding.etHbA1c.text.isNullOrBlank())
+        {
+            patientDetailViewModel.bgResultHashMap[DefinedParams.Hemoglobin] = binding.etHbA1c.text.toString().toDouble()
+        }
+        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
+            binding.etAssessmentDate.text.toString(),
+            DateUtils.DATE_FORMAT_ddMMyy,
+            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+        )
 
+        patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
+            binding.etAssessmentDate.text.toString(),
+            DateUtils.DATE_FORMAT_ddMMyy,
+            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+        )
+
+        if(connectivityManager.isNetworkAvailable())
+        {
+            patientDetailViewModel.createBloodGlucose(patientDetailViewModel.bgResultHashMap)
+        }else{
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.error),
+                UIConstants.noInternetMessage, false
+            ) {}
+        }
     }
-
 }

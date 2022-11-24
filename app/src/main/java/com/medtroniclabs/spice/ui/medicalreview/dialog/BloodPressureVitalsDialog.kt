@@ -17,12 +17,10 @@ import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.ui.BPModel
-import com.medtroniclabs.spice.databinding.BpReadingLayoutBinding
 import com.medtroniclabs.spice.databinding.FragmentBloodPressureVitalsBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
-import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -126,13 +124,13 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     val formList = resourceState.data?.formLayout
                     formList?.let {
-                        bpVitalsViewModel.heightEt = it.find { formLayout ->
+                        bpVitalsViewModel.height = it.find { formLayout ->
                             formLayout.id == DefinedParams.Height
                         }
-                        bpVitalsViewModel.weightEt = it.find { formLayout ->
+                        bpVitalsViewModel.weight = it.find { formLayout ->
                             formLayout.id == DefinedParams.Weight
                         }
-                        bpVitalsViewModel.bpLogEt = it.find {formLayout ->
+                        bpVitalsViewModel.bpLog = it.find { formLayout ->
                             formLayout.id == DefinedParams.BPLog_Details
                         }
                         populateFields()
@@ -160,15 +158,15 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun populateFields() {
-        bpVitalsViewModel.heightEt?.let {heightEt ->
-            binding.tvHeight.text = heightEt.title
-            heightEt.hint?.let { hint ->
+        bpVitalsViewModel.height?.let { height ->
+            binding.tvHeight.text = height.title
+            height.hint?.let { hint ->
                 binding.tvHeight.hint = hint
             }
         }
-        bpVitalsViewModel.weightEt?.let {weightEt->
-            binding.tvWeight.text = weightEt.title
-            weightEt.hint?.let {hint ->
+        bpVitalsViewModel.weight?.let { weight->
+            binding.tvWeight.text = weight.title
+            weight.hint?.let {hint ->
                 binding.tvWeight.hint = hint
             }
         }
@@ -348,8 +346,8 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         } else {
             isValid = setErrorView(
                 binding.etHeight.text.toString().toDouble(),
-                bpVitalsViewModel.heightEt?.minValue,
-                bpVitalsViewModel.heightEt?.maxValue,
+                bpVitalsViewModel.height?.minValue,
+                bpVitalsViewModel.height?.maxValue,
                 binding.tvHeightErrorMessage,
                 isValid
             )
@@ -362,8 +360,8 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         {
             isValid = setErrorView(
                 binding.etWeight.text.toString().toDouble(),
-                bpVitalsViewModel.weightEt?.minValue,
-                bpVitalsViewModel.weightEt?.maxValue,
+                bpVitalsViewModel.weight?.minValue,
+                bpVitalsViewModel.weight?.maxValue,
                 binding.tvWeightErrorMessage,
                 isValid
             )
@@ -379,7 +377,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 binding.llBpReading.etDiastolicOne.text.isNullOrBlank())
         {
             isValid = false
-            binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLogEt?.errorMessage
+            binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLog?.errorMessage
             binding.tvBpLogErrorMessage.visibility = View.VISIBLE
         }else{
             val list = ArrayList<BPModel>()
@@ -390,9 +388,9 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             }
             bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
             val validationBPResultModel =
-                Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLogEt)
+                Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLog)
             if (validationBPResultModel.status) {
-                bpVitalsViewModel.bpLogEt?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
+                bpVitalsViewModel.bpLog?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
                 binding.tvBpLogErrorMessage.visibility = View.GONE
             } else {
                 isValid = false

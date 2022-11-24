@@ -300,4 +300,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun createBPvitals(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.createBPvitals(request)
     }
+
+    override suspend fun createBloodGlucose(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.createBloodGlucose(request)
+    }
 }

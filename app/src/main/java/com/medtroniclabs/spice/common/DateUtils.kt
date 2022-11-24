@@ -58,7 +58,7 @@ object DateUtils {
         }
         return ""
     }
-    
+
     fun formatStringToDate(dateString: String): Date? {
         val defaultFormat = getDatePatternDDMMYY()
         return defaultFormat.parse(dateString)

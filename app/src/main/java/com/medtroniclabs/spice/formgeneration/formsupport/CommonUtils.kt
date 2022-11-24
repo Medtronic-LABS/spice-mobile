@@ -762,12 +762,14 @@ object CommonUtils {
         chipGroup: ChipGroup,
         selectedChip: String
     ) {
-        for (j in 0 until chipGroup.childCount - 1) {
+        for (j in 0 until chipGroup.childCount) {
             for (i in diagnosisValues.indices) {
-                val chip = chipGroup.getChildAt(j) as Chip
-                if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip && chip.isChecked) {
-                    chip.isChecked = false
-                    break
+                val chip = chipGroup.getChildAt(j)
+                if (chip is Chip) {
+                    if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip && chip.isChecked) {
+                        chip.isChecked = false
+                        break
+                    }
                 }
             }
         }

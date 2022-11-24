@@ -173,4 +173,5 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun createBPvitals(request: HashMap<String, Any>) = apiHelper.createBPvitals(request)
 
+    suspend fun createBloodGlucose(request: HashMap<String, Any>) = apiHelper.createBloodGlucose(request)
 }

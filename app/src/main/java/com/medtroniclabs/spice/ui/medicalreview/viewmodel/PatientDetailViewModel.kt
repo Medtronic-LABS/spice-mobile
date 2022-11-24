@@ -12,7 +12,6 @@ import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.di.IoDispatcher
-import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.Resource
@@ -73,10 +72,14 @@ class PatientDetailViewModel @Inject constructor(
     var patientTrackerID:String? = null
     var patientDetails: PatientDetailsModel? = null
     val createBPvitalResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val createBloodGlucoseResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var isSubmitAndAdd : Boolean = false
-    var heightEt: FormLayout? = null
-    var weightEt: FormLayout? = null
-    var bpLogEt: FormLayout? = null
+    var height: FormLayout? = null
+    var weight: FormLayout? = null
+    var bpLog: FormLayout? = null
+    var bloodGlucose: FormLayout? = null
+    var hbA1c: FormLayout? = null
+    val bgResultHashMap = HashMap<String, Any>()
     val resultHashMap = HashMap<String, Any>()
     var isSummaryDetailsLoaded = false
 
@@ -481,6 +484,22 @@ class PatientDetailViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 createBPvitalResponse.postError()
+            }
+        }
+    }
+
+    fun createBloodGlucose(request: HashMap<String, Any>) {
+        viewModelScope.launch(dispatcherIO) {
+            createBloodGlucoseResponse.postLoading()
+            try {
+                val response = medicalReviewRepo.createBloodGlucose(request)
+                if (response.isSuccessful) {
+                    createBloodGlucoseResponse.postSuccess(response.body())
+                } else {
+                    createBloodGlucoseResponse.postError()
+                }
+            } catch (e: Exception) {
+                createBloodGlucoseResponse.postError()
             }
         }
     }
