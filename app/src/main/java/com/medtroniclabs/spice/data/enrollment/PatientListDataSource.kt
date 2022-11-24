@@ -11,7 +11,7 @@ import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 
 private const val PAGE_INDEX = 0
-const val LIST_LIMIT = 10
+const val LIST_LIMIT = 15
 
 class PatientListDataSource(
     private val apiHelper: ApiHelper,

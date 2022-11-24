@@ -315,6 +315,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 showLoading()
             else
                 hideLoading()
+            binding.pbLoadMore.visibility =
+                if (it.append is LoadState.Loading) View.VISIBLE else View.GONE
         }
     }
 
