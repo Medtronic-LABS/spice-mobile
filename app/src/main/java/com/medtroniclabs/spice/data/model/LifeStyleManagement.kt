@@ -34,4 +34,6 @@ data class LifeStyleManagement(
     var message: String? = null,
     @SerializedName("is_nutritionist")
     var isNutritionist: Boolean = false,
+    @SerializedName("role_name")
+    var roleName : String? = null
 )

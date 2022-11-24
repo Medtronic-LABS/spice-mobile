@@ -52,6 +52,9 @@ class LifeStyleViewModel @Inject constructor(
     }
 
     fun createPatientLifestyle(requestPatient: LifeStyleManagement) {
+        SecuredPreference.getSelectedSiteEntity()?.let {
+            requestPatient.roleName = it.role
+        }
         viewModelScope.launch(dispatcherIO) {
             try {
                 createLifestyleResponse.postLoading()
