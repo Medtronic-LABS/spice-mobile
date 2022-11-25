@@ -346,7 +346,7 @@ object DefinedParams {
     const val diagnosisHypertension = "diagnosis_hypertension"
     const val diabetesDiagControlledType = "diabetes_diag_controlled_type"
     const val diabetesDiagnosis = "diabetes_diagnosis"
-    const val PreDiabetic = "Pre-Diabetic"
+    const val PreDiabetic = "Pre-Diabetes"
     const val typeOne = "Type 1"
     const val typeTwo = "Type 2"
     const val Message = "message"

@@ -1653,9 +1653,11 @@ class FormGenerator(
                     radioButton.setPadding(20.dp, 0, 20.dp, 0)
                     val colorStateList = ColorStateList(
                         arrayOf(
+                            intArrayOf(-android.R.attr.state_enabled),
                             intArrayOf(-android.R.attr.state_checked),
                             intArrayOf(android.R.attr.state_checked)
                         ), intArrayOf(
+                            ContextCompat.getColor(context, R.color.navy_blue_20_alpha),  // disabled
                             ContextCompat.getColor(context, R.color.purple),  // disabled
                             ContextCompat.getColor(context, R.color.purple) // enabled
                         )

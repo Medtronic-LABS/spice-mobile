@@ -33,6 +33,7 @@ import com.medtroniclabs.spice.databinding.FragmentInitialEncounterBinding
 import com.medtroniclabs.spice.databinding.LayoutLifeStyleBinding
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.PreDiabetic
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -674,7 +675,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun showOrHideDiabetesType(diabetesDiagnosis: String?) {
-        if (diabetesDiagnosis == "Pre-Diabetic" || diabetesDiagnosis == "-1" || diabetesDiagnosis == null) {
+        if (diabetesDiagnosis == PreDiabetic || diabetesDiagnosis == "-1" || diabetesDiagnosis == null) {
             binding.tvDiabetesTypeTitle.visibility = View.GONE
             binding.etDiabetesTypeUserInput.visibility = View.GONE
             binding.etDiabetesTypeUserInput.setSelection(0, true)
