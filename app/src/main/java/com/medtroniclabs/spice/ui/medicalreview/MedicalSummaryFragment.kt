@@ -118,7 +118,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
-                    medicalReviewBaseViewModel.validateValues.value = 2
                     resourceState?.message?.let { message ->
                         (activity as BaseActivity).showErrorDialogue(
                             getString(R.string.error),
@@ -323,7 +322,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             if (viewModel.isSummaryDetailsLoaded)
                 medicalReviewBaseViewModel.createContinuousMedicalReview(medicalReviewBaseViewModel.medicalReviewEditModel)
             else {
-                medicalReviewBaseViewModel.validateValues.value = 2
                 (activity as BaseActivity).showAlertWith(
                     getString(R.string.pull_down_refresh_message),
                     getString(R.string.refresh),
@@ -334,7 +332,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 }
             }
         } else {
-            medicalReviewBaseViewModel.validateValues.value = 2
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.error),
                 UIConstants.noInternetMessage,

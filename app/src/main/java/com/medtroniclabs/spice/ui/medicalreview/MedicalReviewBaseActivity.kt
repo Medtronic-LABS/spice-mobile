@@ -335,11 +335,13 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 if (viewModel.ShowContinuousMedicalReview) {
                     binding.patientMedicalHistoryFragment.visibility = View.VISIBLE
                 }
+                hideLoading()
                 replaceFragmentInId<FirstContinuousMedicalReviewFragment>(id = R.id.firstContinuousContainer)
             }
             checkIfFirstContinuous(fragment) -> {
                 binding.firstContinuousContainer.visibility = View.GONE
                 binding.fragmentContainer.visibility = View.VISIBLE
+                hideLoading()
             }
             else -> showAlertOnBackPress(true)
 
