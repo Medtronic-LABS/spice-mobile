@@ -39,7 +39,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
             binding.root,
             true,
             title = getString(R.string.add_new_reading),
-            isBackVisible = true
+            homeAndBackVisibility = Pair(null, true)
         )
         formTypeId = intent.getStringExtra(IntentConstants.INTENT_FORM_ID).toString()
         (intent.customSerializableExtra(IntentConstants.IntentPatientDetails) as PatientDetailsModel?)?.let { intentPatientDetails ->

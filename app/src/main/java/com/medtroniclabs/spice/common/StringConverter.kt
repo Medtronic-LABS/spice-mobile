@@ -6,7 +6,6 @@ import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.data.model.ErrorResponse
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import okhttp3.ResponseBody
 import java.lang.reflect.Type
 

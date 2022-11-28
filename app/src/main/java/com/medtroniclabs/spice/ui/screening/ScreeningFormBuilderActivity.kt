@@ -92,7 +92,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
             binding.root,
             true,
             getString(R.string.screening),
-            isHomeVisible = true,
+            homeAndBackVisibility = Pair(true, null),
             callbackHome = {
                 onHomeIconClicked()
             }

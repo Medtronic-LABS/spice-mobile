@@ -50,8 +50,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             binding.root,
             true,
             getString(R.string.screening_summary),
-            isHomeVisible = true,
-            isBackVisible = false,
+            homeAndBackVisibility = Pair(true, false),
             callbackHome = { onHomeClicked() }
         )
         parseActivityIntent()

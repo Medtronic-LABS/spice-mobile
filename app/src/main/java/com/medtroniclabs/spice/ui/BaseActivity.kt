@@ -47,17 +47,6 @@ import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import timber.log.Timber
-import java.io.BufferedReader
-import java.io.File
-import java.io.InputStreamReader
-import java.io.UnsupportedEncodingException
-import java.security.InvalidAlgorithmParameterException
-import java.security.InvalidKeyException
-import java.security.NoSuchAlgorithmException
 import org.jose4j.jwe.JsonWebEncryption
 import org.jose4j.jws.JsonWebSignature
 import org.jose4j.jwx.JsonWebStructure
@@ -155,12 +144,12 @@ open class BaseActivity : AppCompatActivity() {
         view: View,
         isToolbarVisible: Boolean = false,
         title: String? = null,
-        isHomeVisible: Boolean = false,
-        isBackVisible: Boolean = true,
+        //Pair(Home, Back)
+        homeAndBackVisibility: Pair<Boolean?, Boolean?> = Pair(false, true),
         callback: (() -> Unit?)? = null,
         callbackHome: (() -> Unit?)? = null,
         homeIcon: Drawable? = null,
-        callbackMore: ((view:View) -> Unit?)? = null,
+        callbackMore: ((view: View) -> Unit?)? = null,
     ) {
         if (isToolbarVisible) {
             binding.toolbar.visibility = View.VISIBLE
@@ -173,8 +162,13 @@ open class BaseActivity : AppCompatActivity() {
 
         binding.frameBaseLayout.addView(view)
 
-        binding.ivHome.visibility = checkVisibility(isHomeVisible)
-        binding.ivBack.visibility = checkVisibility(isBackVisible)
+        homeAndBackVisibility.first?.let {
+            binding.ivHome.visibility = checkVisibility(it)
+        }
+
+        homeAndBackVisibility.second?.let {
+            binding.ivBack.visibility = checkVisibility(it)
+        }
 
         binding.ivBack.safeClickListener {
             if (callback != null)
@@ -314,8 +308,7 @@ open class BaseActivity : AppCompatActivity() {
             title,
             message,
             isNegativeButtonNeed,
-            positiveButtonName,
-            negativeButtonName,
+            Pair(positiveButtonName, negativeButtonName),
             callback = callback,
             showComment = showComment
         )

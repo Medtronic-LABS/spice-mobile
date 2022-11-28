@@ -28,7 +28,7 @@ class AssessmentHolderActivity : BaseActivity() {
             binding.root,
             true,
             getString(R.string.assessment),
-            isHomeVisible = true,
+            homeAndBackVisibility = Pair(true, null),
             callbackHome = {
                 onHomeIconCheckClicked()
             },

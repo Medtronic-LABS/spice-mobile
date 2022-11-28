@@ -32,8 +32,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
         setMainContentView(
             binding.root,
             isToolbarVisible = true,
-            isBackVisible = true,
-            isHomeVisible = true
+            homeAndBackVisibility = Pair(true, true)
         )
         initView()
         attachObserver()

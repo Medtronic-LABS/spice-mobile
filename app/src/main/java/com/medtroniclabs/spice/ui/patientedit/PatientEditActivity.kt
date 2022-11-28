@@ -33,7 +33,7 @@ class PatientEditActivity : BaseActivity() {
             binding.root,
             true,
             getString(R.string.patient_details),
-            isHomeVisible = true,
+            homeAndBackVisibility = Pair(true, null),
             homeIcon = ContextCompat.getDrawable(this,R.drawable.ic_more_vertical),
             callbackMore = {
                 onMoreIconClicked(it)

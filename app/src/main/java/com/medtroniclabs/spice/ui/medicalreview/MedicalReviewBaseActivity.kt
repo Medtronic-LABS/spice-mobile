@@ -49,7 +49,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             binding.root,
             true,
             getString(R.string.initial_counter),
-            isHomeVisible = true,
+            homeAndBackVisibility = Pair(true, null),
             callback = {
                 backNavigation(true)
             },

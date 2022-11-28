@@ -40,7 +40,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityContinuousMedicalReviewBaseBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, isHomeVisible = true, callback = {
+        setMainContentView(binding.root, true, homeAndBackVisibility = Pair(true, null), callback = {
             logFirebaseEvent(
                 if (viewModel.origin == DefinedParams.Patients)
                     FirebaseEventConstants.mp_back_button else FirebaseEventConstants.mr_back_button

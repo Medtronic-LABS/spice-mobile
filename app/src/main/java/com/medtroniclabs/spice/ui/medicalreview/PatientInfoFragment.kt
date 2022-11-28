@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.medicalreview
 
-import android.content.Intent
 import android.graphics.Paint
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -23,7 +22,6 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
-import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import java.text.SimpleDateFormat
 import java.util.*
 

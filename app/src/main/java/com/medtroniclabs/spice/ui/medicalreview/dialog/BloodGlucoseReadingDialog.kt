@@ -122,11 +122,10 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
         viewModel.formResponseLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-                }
-                ResourceState.ERROR -> {
-                }
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
                 ResourceState.SUCCESS -> {
+                    hideLoading()
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         patientDetailViewModel.bloodGlucose = it.find { formLayout ->
@@ -318,33 +317,50 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                 }
             }else if(minValue !=null)
             {
-                if(value < minValue)
-                {
-                    isValid = false
-                    tvErrorMessage.visibility = View.VISIBLE
-                    tvErrorMessage.text =
-                        getString(
-                            R.string.general_min_validation,
-                            CommonUtils.getDecimalFormatted(minValue)
-                        )
-                }else {
-                    tvErrorMessage.visibility = View.GONE
-                }
+                isValid = minMaxValueCheck(value, minValue, 0,isValid,tvErrorMessage)
             }else if(maxValue!=null){
-                if(value > maxValue)
-                {
-                    isValid = false
-                    tvErrorMessage.visibility = View.VISIBLE
-                    tvErrorMessage.text = getString(
-                        R.string.general_max_validation,
-                        CommonUtils.getDecimalFormatted(maxValue)
-                    )
-                }else {
-                    tvErrorMessage.visibility = View.GONE
-                }
+                isValid = minMaxValueCheck(value, maxValue, 1,isValid,tvErrorMessage)
             }
         } else {
             tvErrorMessage.visibility = View.GONE
+        }
+        return isValid
+    }
+
+    private fun minMaxValueCheck(
+        value: Double,
+        minOrMaxValue: Double,
+        minMaxFlg: Int,
+        validOrNot: Boolean,
+        tvErrorMessage: AppCompatTextView
+    ):Boolean {
+        var isValid = validOrNot
+        if (minMaxFlg == 0)
+        {
+            if(value < minOrMaxValue)
+            {
+                isValid = false
+                tvErrorMessage.visibility = View.VISIBLE
+                tvErrorMessage.text =
+                    getString(
+                        R.string.general_min_validation,
+                        CommonUtils.getDecimalFormatted(minOrMaxValue)
+                    )
+            }else {
+                tvErrorMessage.visibility = View.GONE
+            }
+        }else{
+            if(value > minOrMaxValue)
+            {
+                isValid = false
+                tvErrorMessage.visibility = View.VISIBLE
+                tvErrorMessage.text = getString(
+                    R.string.general_max_validation,
+                    CommonUtils.getDecimalFormatted(minOrMaxValue)
+                )
+            }else {
+                tvErrorMessage.visibility = View.GONE
+            }
         }
         return isValid
     }

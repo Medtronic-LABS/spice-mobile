@@ -35,8 +35,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
             binding.root,
             true,
             title = getString(R.string.enrollment),
-            isBackVisible = true,
-            isHomeVisible = true,
+            homeAndBackVisibility = Pair(true,true),
             callbackHome = {
                 showOnBackPressedAlert()
             },

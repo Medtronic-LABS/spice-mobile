@@ -36,7 +36,7 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
         binding = ActivityTermsAndConditionBinding.inflate(layoutInflater)
-        setMainContentView(binding.root, true, getString(R.string.terms_condition), isHomeVisible = true, callbackHome = {
+        setMainContentView(binding.root, true, getString(R.string.terms_condition), homeAndBackVisibility = Pair(true, null), callbackHome = {
             if (viewModel.isFromScreening) {
                 startAsNewActivity(Intent(this, LandingActivity::class.java))
             } else {

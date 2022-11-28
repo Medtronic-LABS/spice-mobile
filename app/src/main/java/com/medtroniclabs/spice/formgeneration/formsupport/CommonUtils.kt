@@ -700,6 +700,7 @@ object CommonUtils {
                     formattedValue = df.format(actualValue)
             }
         } catch (_: Exception) {
+            //Exception - Catch block
         }
         return formattedValue
     }
@@ -765,11 +766,9 @@ object CommonUtils {
         for (j in 0 until chipGroup.childCount) {
             for (i in diagnosisValues.indices) {
                 val chip = chipGroup.getChildAt(j)
-                if (chip is Chip) {
-                    if (diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip && chip.isChecked) {
-                        chip.isChecked = false
-                        break
-                    }
+                if (chip is Chip && diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip && chip.isChecked) {
+                    chip.isChecked = false
+                    break
                 }
             }
         }

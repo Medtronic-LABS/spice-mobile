@@ -30,8 +30,7 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
             binding.root,
             isToolbarVisible = true,
             getString(R.string.screening),
-            isHomeVisible = true,
-            isBackVisible = true,
+            homeAndBackVisibility = Pair(true, true),
             callback = { onBackClicked() },
             callbackHome = { onHomeClicked() }
         )

@@ -42,7 +42,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 binding.root,
                 isToolbarVisible = true,
                 getString(R.string.lifestyle_management),
-                isHomeVisible = false
+                homeAndBackVisibility = Pair(false, null)
             )
 
             onNewIntent(intent)

@@ -59,8 +59,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             binding.root,
             title = getString(R.string.search_patient),
             isToolbarVisible = true,
-            isBackVisible = true,
-            isHomeVisible = true
+            homeAndBackVisibility = Pair(true, true)
         )
         Filters.reset()
         getIntentValues()

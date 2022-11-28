@@ -19,8 +19,7 @@ class NutritionReferralActivity : BaseActivity(), View.OnClickListener {
         binding = ActivityNutritionReferralBinding.inflate(layoutInflater)
         setMainContentView(
             binding.root, true, getString(R.string.nutrition_referral),
-            isHomeVisible = false,
-            isBackVisible = true
+            homeAndBackVisibility = Pair(false,true)
         )
         setAdapterViews()
         listeners()

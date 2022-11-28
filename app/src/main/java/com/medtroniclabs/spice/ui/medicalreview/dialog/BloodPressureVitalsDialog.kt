@@ -24,6 +24,7 @@ import com.medtroniclabs.spice.databinding.FragmentBloodPressureVitalsBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -120,11 +121,10 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
         viewModel.formResponseLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> {
-                }
-                ResourceState.ERROR -> {
-                }
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
                 ResourceState.SUCCESS -> {
+                    hideLoading()
                     val formList = resourceState.data?.formLayout
                     formList?.let {
                         bpVitalsViewModel.height = it.find { formLayout ->
@@ -362,33 +362,8 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
     private fun validateInputs() {
         var isValid = true
-
-        if (binding.etHeight.text.isNullOrBlank()) {
-            isValid = false
-            binding.tvHeightErrorMessage.visibility = View.VISIBLE
-        } else {
-            isValid = setErrorView(
-                binding.etHeight.text.toString().toDouble(),
-                bpVitalsViewModel.height?.minValue,
-                bpVitalsViewModel.height?.maxValue,
-                binding.tvHeightErrorMessage,
-                isValid
-            )
-        }
-
-        if (binding.etWeight.text.isNullOrBlank()) {
-            isValid = false
-            binding.tvWeightErrorMessage.visibility = View.VISIBLE
-        } else
-        {
-            isValid = setErrorView(
-                binding.etWeight.text.toString().toDouble(),
-                bpVitalsViewModel.weight?.minValue,
-                bpVitalsViewModel.weight?.maxValue,
-                binding.tvWeightErrorMessage,
-                isValid
-            )
-        }
+        isValid = validateHeightAndWeight(isValid, binding.etHeight, binding.tvHeightErrorMessage,bpVitalsViewModel.height)
+        isValid = validateHeightAndWeight(isValid, binding.etWeight, binding.tvWeightErrorMessage,bpVitalsViewModel.weight)
 
         if (binding.etAssessmentDate.text.isNullOrBlank()) {
             isValid = false
@@ -427,6 +402,28 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         }
     }
 
+    private fun validateHeightAndWeight(
+        validOrNot: Boolean,
+        etInput: AppCompatEditText,
+        tvErrorMessage: AppCompatTextView,
+        formJson: FormLayout?
+    ):Boolean {
+        var isValid= validOrNot
+        if (etInput.text.isNullOrBlank()) {
+            isValid = false
+            tvErrorMessage.visibility = View.VISIBLE
+        } else {
+            isValid = setErrorView(
+                etInput.text.toString().toDouble(),
+                formJson?.minValue,
+                formJson?.maxValue,
+                tvErrorMessage,
+                isValid
+            )
+        }
+        return isValid
+    }
+
     private fun setErrorView(
         value: Double,
         minValue: Double?,
@@ -450,31 +447,50 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                     tvErrorMessage.visibility = View.GONE
                 }
             } else if (minValue != null) {
-                if (value < minValue) {
-                    isValid = false
-                    tvErrorMessage.visibility = View.VISIBLE
-                    tvErrorMessage.text =
-                        getString(
-                            R.string.general_min_validation,
-                            CommonUtils.getDecimalFormatted(minValue)
-                        )
-                } else {
-                    tvErrorMessage.visibility = View.GONE
-                }
+                isValid = minMaxValueCheck(value, minValue, 0, isValid, tvErrorMessage)
             } else if (maxValue != null) {
-                if (value > maxValue) {
-                    isValid = false
-                    tvErrorMessage.visibility = View.VISIBLE
-                    tvErrorMessage.text = getString(
-                        R.string.general_max_validation,
-                        CommonUtils.getDecimalFormatted(maxValue)
-                    )
-                } else {
-                    tvErrorMessage.visibility = View.GONE
-                }
+                isValid = minMaxValueCheck(value, maxValue, 1, isValid, tvErrorMessage)
             }
         } else {
             tvErrorMessage.visibility = View.GONE
+        }
+        return isValid
+    }
+
+    private fun minMaxValueCheck(
+        value: Double,
+        minOrMaxValue: Double,
+        minMaxFlg: Int,
+        validOrNot: Boolean,
+        tvErrorMessage: AppCompatTextView
+    ):Boolean {
+        var isValid = validOrNot
+        if (minMaxFlg == 0)
+        {
+            if(value < minOrMaxValue)
+            {
+                isValid = false
+                tvErrorMessage.visibility = View.VISIBLE
+                tvErrorMessage.text =
+                    getString(
+                        R.string.general_min_validation,
+                        CommonUtils.getDecimalFormatted(minOrMaxValue)
+                    )
+            }else {
+                tvErrorMessage.visibility = View.GONE
+            }
+        }else{
+            if(value > minOrMaxValue)
+            {
+                isValid = false
+                tvErrorMessage.visibility = View.VISIBLE
+                tvErrorMessage.text = getString(
+                    R.string.general_max_validation,
+                    CommonUtils.getDecimalFormatted(minOrMaxValue)
+                )
+            }else {
+                tvErrorMessage.visibility = View.GONE
+            }
         }
         return isValid
     }

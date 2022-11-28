@@ -114,25 +114,28 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    GeneralSuccessDialog.newInstance(
-                        requireContext(),
-                        getString(R.string.patient_details),
-                        getString(R.string.patient_detail_updated_successfully),
-                        needHomeNav = false,
-                        callback = {
-                            if (it){
-                                if (viewModel.fromMedicalReview && activity is PatientEditActivity){
-                                    activity?.finish()
-                                }else{
-                                    (activity as BaseActivity).redirectToHome()
-                                }
-                            }
-                        }).show(childFragmentManager, GeneralSuccessDialog.TAG)
+                    showSuccessDialog()
                 }
             }
         }
     }
 
+    private fun showSuccessDialog(){
+        GeneralSuccessDialog.newInstance(
+            requireContext(),
+            getString(R.string.patient_details),
+            getString(R.string.patient_detail_updated_successfully),
+            needHomeNav = false,
+            callback = {
+                if (it){
+                    if (viewModel.fromMedicalReview && activity is PatientEditActivity){
+                        activity?.finish()
+                    }else{
+                        (activity as BaseActivity).redirectToHome()
+                    }
+                }
+            }).show(childFragmentManager, GeneralSuccessDialog.TAG)
+    }
 
     private var resultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->

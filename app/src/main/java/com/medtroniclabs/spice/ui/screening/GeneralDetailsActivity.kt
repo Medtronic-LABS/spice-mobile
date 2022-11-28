@@ -37,8 +37,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         binding = ActivityGeneralDetailsBinding.inflate(layoutInflater)
         setMainContentView(binding.root,
             true, getString(R.string.screening),
-            isBackVisible = true,
-            isHomeVisible = true,
+            homeAndBackVisibility = Pair(true, true),
             callbackHome = {
                 if (viewModel.isFromAssessment) {
                     startAsNewActivity(Intent(this, LandingActivity::class.java))

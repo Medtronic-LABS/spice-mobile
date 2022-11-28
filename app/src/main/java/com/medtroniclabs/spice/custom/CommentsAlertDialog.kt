@@ -36,8 +36,10 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
             title: String? = null,
             message: String,
             isNegativeButtonNeed: Boolean,
-            okayButton: String = context.getString(R.string.ok),
-            cancelButton: String = context.getString(R.string.cancel),
+            buttonText: Pair<String, String> = Pair(
+                context.getString(R.string.ok),
+                context.getString(R.string.cancel)
+            ),
             showComment: Boolean = true,
             callback: ((isPositiveResult: Boolean, comments: String?) -> Unit),
         ): CommentsAlertDialog {
@@ -45,8 +47,8 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
             val args = Bundle()
             args.putString(KEY_TITLE, title)
             args.putString(KEY_MESSAGE, message)
-            args.putString(KEY_OKAY_BUTTON, okayButton)
-            args.putString(KEY_CANCEL_BUTTON, cancelButton)
+            args.putString(KEY_OKAY_BUTTON, buttonText.first)
+            args.putString(KEY_CANCEL_BUTTON, buttonText.second)
             args.putBoolean(KEY_SHOW_COMMENT, showComment)
             args.putBoolean(IS_NEGATIVE_BUTTON_NEEDED, isNegativeButtonNeed)
             val fragment = CommentsAlertDialog(callback)

@@ -86,13 +86,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                         binding.rbAssessmentDueDate.id -> map[FilterEnum.NEXT_BP_ASSESSMENT_DATE.title] =
                             1
                     }
-
-                    if (!isPrefilled) {
-                        Filters.sort = map
-                        patientListViewModel.filterData.value = true
-                        dismiss()
-                    } else
-                        isPrefilled = false
+                    prefillOrNot(map)
                 }
             } else {
                 dismiss()
@@ -105,6 +99,15 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
         binding.btnReset.safeClickListener(this)
         binding.btnDone.safeClickListener(this)
         binding.labelHeader.ivClose.safeClickListener(this)
+    }
+
+    private fun prefillOrNot(map: HashMap<String, Any>) {
+        if (!isPrefilled) {
+            Filters.sort = map
+            patientListViewModel.filterData.value = true
+            dismiss()
+        } else
+            isPrefilled = false
     }
 
     override fun onStart() {

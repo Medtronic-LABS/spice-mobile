@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.google.gson.annotations.SerializedName
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.network.ApiHelper
