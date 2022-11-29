@@ -58,6 +58,16 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun attachObservers() {
+        viewModel.refreshGraphDetails.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    getValues()
+                }
+                else -> {
+                    //Invoked if response state is not success
+                }
+            }
+        }
         viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
@@ -103,6 +113,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun hideGraphLoader() {
         binding.clGraph.visibility = View.VISIBLE
+        binding.btnAddNewReading.visibility = View.VISIBLE
         binding.CenterProgress.visibility = View.GONE
 
         assessmentBpBg()
@@ -121,6 +132,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun showGraphLoader() {
         binding.clGraph.visibility = View.GONE
+        binding.btnAddNewReading.visibility = View.GONE
         binding.CenterProgress.visibility = View.VISIBLE
     }
 

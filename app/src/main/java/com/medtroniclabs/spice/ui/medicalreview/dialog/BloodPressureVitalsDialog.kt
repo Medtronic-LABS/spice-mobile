@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
+import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.common.ViewUtil
@@ -111,7 +112,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                     if (bpVitalsViewModel.isSubmitAndAdd) {
                         clearValues()
                     } else {
-                        dismiss()
+                        closeDialog()
                     }
                 }
             }
@@ -140,6 +141,11 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 }
             }
         }
+    }
+
+    private fun closeDialog() {
+        bpVitalsViewModel.refreshGraphDetails.setSuccess(data = true)
+        dismiss()
     }
 
     private fun clearValues() {
@@ -319,8 +325,10 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             }
 
             binding.labelHeader.ivClose.id -> {
-                bpVitalsViewModel.isSubmitAndAdd = false
-                dismiss()
+                if (bpVitalsViewModel.isSubmitAndAdd) {
+                    bpVitalsViewModel.isSubmitAndAdd = false
+                    closeDialog()
+                } else dismiss()
             }
 
             binding.etAssessmentDate.id -> showDatePickerDialog()

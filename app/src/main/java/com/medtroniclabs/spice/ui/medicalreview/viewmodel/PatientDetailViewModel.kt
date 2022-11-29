@@ -82,6 +82,7 @@ class PatientDetailViewModel @Inject constructor(
     val bgResultHashMap = HashMap<String, Any>()
     val resultHashMap = HashMap<String, Any>()
     var isSummaryDetailsLoaded = false
+    val refreshGraphDetails = MutableLiveData<Resource<Boolean>>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager

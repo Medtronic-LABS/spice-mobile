@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
+import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.databinding.FragmentBloodGlucoseReadingBinding
@@ -113,7 +114,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                     if (patientDetailViewModel.isSubmitAndAdd) {
                         clearValues()
                     } else {
-                        dismiss()
+                        closeDialog()
                     }
                 }
             }
@@ -139,6 +140,11 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                 }
             }
         }
+    }
+
+    private fun closeDialog() {
+        patientDetailViewModel.refreshGraphDetails.setSuccess(data = true)
+        dismiss()
     }
 
     private fun populateFields() {
@@ -198,8 +204,14 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
             }
 
             binding.labelHeader.ivClose.id -> {
-                patientDetailViewModel.isSubmitAndAdd = false
-                dismiss()
+                if(patientDetailViewModel.isSubmitAndAdd)
+                {
+                    patientDetailViewModel.isSubmitAndAdd = false
+                    closeDialog()
+                }
+                else {
+                    dismiss()
+                }
             }
 
             binding.etAssessmentDate.id -> showDatePickerDialog()
