@@ -3,7 +3,9 @@ package com.medtroniclabs.spice.ui.medicalreview.dialog
 import android.app.DatePickerDialog
 import android.os.Build
 import android.os.Bundle
+import android.text.InputFilter
 import android.view.*
+import androidx.appcompat.widget.AppCompatEditText
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
@@ -186,6 +188,15 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         binding.llBpReading.instructionsLayout.visibility = View.GONE
         binding.llBpReading.bpReadingThree.visibility = View.VISIBLE
         binding.llBpReading.apply {
+            setMaxLength(etSystolicOne)
+            setMaxLength(etDiastolicOne)
+            setMaxLength(etPulseOne)
+            setMaxLength(etSystolicTwo)
+            setMaxLength(etDiastolicTwo)
+            setMaxLength(etPulseTwo)
+            setMaxLength(etSystolicThree)
+            setMaxLength(etDiastolicThree)
+            setMaxLength(etPulseThree)
             instructionsLayout.visibility = View.GONE
             tvSnoReadingTwo.isEnabled = false
             etSystolicTwo.isEnabled = false
@@ -229,6 +240,10 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         binding.llBpReading.etPulseThree.addTextChangedListener {
             checkInputsAndEnableNextField(binding.llBpReading.tvSnoReadingThree.text, list)
         }
+    }
+
+    private fun setMaxLength(appCompatEditText: AppCompatEditText) {
+        appCompatEditText.filters = arrayOf(InputFilter.LengthFilter(3))
     }
 
     private fun checkInputsAndEnableNextField(
