@@ -374,7 +374,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             list.forEachIndexed { index, bgResponse ->
                 bgResponse.glucoseValue?.let { glucoseValue ->
                     var isfbs = false
-                    if (bgResponse.glucoseType == DefinedParams.RBS) {
+                    if (bgResponse.glucoseType?.lowercase() == DefinedParams.RBS) {
                         systolicXYValues?.add(Entry((index + 1).toFloat(), glucoseValue.toFloat()))
                     } else {
                         isfbs = true
