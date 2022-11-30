@@ -11,6 +11,8 @@ object DefinedParams {
     const val VISIBLE = "visible"
     const val INVISIBLE = "invisible"
     const val GONE = "gone"
+    const val VISIBILITY = "visibility"
+    const val isEnabled = "isEnabled"
 
     // radio group option field
     const val NAME = "name"
@@ -357,4 +359,5 @@ object DefinedParams {
     const val BGTakenOn = "bg_taken_on"
     const val BloodGlucoseUnit = "blood_glucose_unit"
     const val HBA1CUnit = "hba1c_unit"
+    const val GestationalDiabetes = "Gestational Diabetes (GDM)"
 }

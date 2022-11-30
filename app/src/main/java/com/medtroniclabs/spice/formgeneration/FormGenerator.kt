@@ -47,6 +47,7 @@ import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.GONE
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Gender
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.INVISIBLE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP14
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP16
@@ -1539,8 +1540,8 @@ class FormGenerator(
 
                 if (selectedMapIndex > 0) {
                     val selectedMap = dropDownList[selectedMapIndex]
-                    selectedMap.let { _ ->
-                        if (selectedMap.isNotEmpty()) {
+                    selectedMap.let { map ->
+                        if (map.isNotEmpty()) {
                             binding.etUserInput.setSelection(selectedMapIndex, true)
                             resultHashMap[id] = value
                         }
@@ -1678,6 +1679,10 @@ class FormGenerator(
                     radioButton.invalidate()
                     radioButton.textSizeSsp = SSP16
                     radioButton.text = name
+                    val optionVisibility  = map[DefinedParams.VISIBILITY]
+                    if (optionVisibility is String){
+                        setViewVisibility(optionVisibility,radioButton)
+                    }
                     radioButton.layoutParams = RadioGroup.LayoutParams(
                         RadioGroup.LayoutParams.WRAP_CONTENT,
                         RadioGroup.LayoutParams.WRAP_CONTENT,
@@ -2080,19 +2085,44 @@ class FormGenerator(
 
         conditionList.forEach { conditionalModel ->
             conditionalModel.apply {
-                targetId ?: return@apply
-                if (visibility != null) {
-                    checkConditionBasedRendering(
-                        conditionalModel,
-                        ConditionModelConfig.VISIBILITY,
-                        actualValue
-                    )
-                } else if (enabled != null) {
-                    checkConditionBasedRendering(
-                        conditionalModel,
-                        ConditionModelConfig.ENABLED,
-                        actualValue
-                    )
+                if (targetId != null && targetOption != null){
+                    val targetedView = parentLayout.findViewWithTag<View>(targetOption)
+                    if (visibility != null) {
+                        checkConditionBasedRendering(
+                            conditionalModel,
+                            ConditionModelConfig.VISIBILITY,
+                            actualValue,
+                            targetedView,
+                            targetOption
+                        )
+                    } else if (enabled != null) {
+                        checkConditionBasedRendering(
+                            conditionalModel,
+                            ConditionModelConfig.ENABLED,
+                            actualValue,
+                            targetedView,
+                            targetOption
+                        )
+                    }
+                }else if (targetId != null) {
+                    val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
+                    if (visibility != null) {
+                        checkConditionBasedRendering(
+                            conditionalModel,
+                            ConditionModelConfig.VISIBILITY,
+                            actualValue,
+                            targetedView
+                        )
+                    } else if (enabled != null) {
+                        checkConditionBasedRendering(
+                            conditionalModel,
+                            ConditionModelConfig.ENABLED,
+                            actualValue,
+                            targetedView
+                        )
+                    }
+                }else {
+                     return@apply
                 }
             }
         }
@@ -2101,26 +2131,27 @@ class FormGenerator(
     private fun checkConditionBasedRendering(
         conditionalModel: ConditionalModel,
         config: ConditionModelConfig,
-        actualValue: String?
+        actualValue: String?,
+        targetedView: View?,
+        targetOption: String? = null
     ) {
         conditionalModel.apply {
-            val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
             targetedView ?: return@apply
             if (!eq.isNullOrBlank()) {
                 if (eq == actualValue)
                     handleConfig(true, config, visibility, enabled, targetedView)
                 else
-                    handleTargetConfig(serverData, targetId, targetedView, config)
+                    handleTargetConfig(serverData, targetId, targetedView, config,targetOption)
             } else if (lengthGreaterThan != null) {
                 if (actualValue != null && actualValue.length > lengthGreaterThan!!)
                     handleConfig(false, config, visibility, enabled, targetedView)
                 else
-                    handleTargetConfig(serverData, targetId, targetedView, config)
+                    handleTargetConfig(serverData, targetId, targetedView, config, targetOption)
             }else if (!eqList.isNullOrEmpty()){
                 if (eqList!!.contains(actualValue))
                     handleConfig(true, config, visibility, enabled, targetedView)
                 else
-                    handleTargetConfig(serverData, targetId, targetedView, config)
+                    handleTargetConfig(serverData, targetId, targetedView, config, targetOption)
             }
         }
     }
@@ -2129,13 +2160,43 @@ class FormGenerator(
         serverData: List<FormLayout>?,
         targetId: String?,
         targetedView: View,
-        config: ConditionModelConfig
+        config: ConditionModelConfig,
+        targetOption: String?
     ) {
         val targetModel = serverData?.find { it.id == targetId }
-        if (config == ConditionModelConfig.VISIBILITY)
-            setViewVisibility(targetModel?.visibility, targetedView, true)
-        else
-            setViewEnableDisable(targetModel?.isEnabled, targetedView, true)
+        if (config == ConditionModelConfig.VISIBILITY) {
+            var visibility: String? = null
+            if (targetOption != null){
+                targetModel?.optionsList?.forEach { map ->
+                    if (map[DefinedParams.NAME] == targetOption){
+                        val value  = map[DefinedParams.VISIBILITY]
+                        if ( value is String?){
+                            visibility = value
+                        }
+                    }
+                }
+                setViewVisibility(visibility, targetedView, false)
+            } else {
+                visibility = targetModel?.visibility
+                setViewVisibility(visibility, targetedView, true)
+            }
+        } else {
+            var enabled: Boolean? = null
+            if (targetOption != null){
+                targetModel?.optionsList?.forEach { map ->
+                    if (map[DefinedParams.NAME] == targetOption){
+                        val value  = map[DefinedParams.isEnabled]
+                        if ( value is Boolean?){
+                            enabled = value
+                        }
+                    }
+                }
+                setViewEnableDisable(enabled, targetedView, false)
+            } else {
+                enabled = targetModel?.isEnabled
+                setViewEnableDisable(enabled, targetedView, true)
+            }
+        }
     }
 
     private fun handleConfig(
@@ -2708,8 +2769,8 @@ class FormGenerator(
                                 val view = getViewByTag("${index}-${diastolicSuffix}")
                                 if (view != null && view is EditText) {
                                     map[DefinedParams.Diastolic].toString().toDoubleOrNull()
-                                        ?.let {
-                                            view.setText(CommonUtils.getDecimalFormatted(it) ?: "")
+                                        ?.let { diastolic ->
+                                            view.setText(CommonUtils.getDecimalFormatted(diastolic) ?: "")
                                         } ?: kotlin.run {
                                         view.setText("")
                                     }
@@ -2841,10 +2902,20 @@ class FormGenerator(
                             } else {
                                val diabetesType = diagnosis[DefinedParams.diabetesDiagnosis]
                                if (diabetesType is String && diabetesType.isNotEmpty()){
-                                   if (diabetesType == DefinedParams.typeOne) {
-                                       selectRadioButton(diabetesPatientType,DefinedParams.dmtOne,DefinedParams.diagnosisDiabetes)
-                                   }else if (diabetesType == DefinedParams.typeTwo) {
-                                       selectRadioButton(diabetesPatientType,DefinedParams.dmtTwo,DefinedParams.diagnosisDiabetes)
+                                   when (diabetesType) {
+                                       DefinedParams.typeOne -> {
+                                           selectRadioButton(diabetesPatientType,DefinedParams.dmtOne,DefinedParams.diagnosisDiabetes)
+                                       }
+                                       DefinedParams.typeTwo -> {
+                                           selectRadioButton(diabetesPatientType,DefinedParams.dmtTwo,DefinedParams.diagnosisDiabetes)
+                                       }
+                                       DefinedParams.GestationalDiabetes -> {
+                                           selectRadioButton(diabetesPatientType,DefinedParams.GestationalDiabetes,DefinedParams.diagnosisDiabetes)
+                                           val genderView = getViewByTag(Gender)
+                                           genderView?.let { view ->
+                                               setViewEnableDisable(false,view,false)
+                                           }
+                                       }
                                    }
                                }
                             }
