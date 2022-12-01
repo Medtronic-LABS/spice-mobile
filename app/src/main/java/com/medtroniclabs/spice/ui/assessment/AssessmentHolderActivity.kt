@@ -31,7 +31,11 @@ class AssessmentHolderActivity : BaseActivity() {
             isHomeVisible = true,
             callbackHome = {
                 onHomeIconCheckClicked()
-            })
+            },
+            callback = {
+                onHomeIconCheckClicked()
+            }
+        )
         getIntentValues()
         initializeView()
     }
