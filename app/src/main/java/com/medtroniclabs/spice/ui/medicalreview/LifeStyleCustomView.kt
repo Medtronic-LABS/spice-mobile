@@ -71,7 +71,10 @@ class LifeStyleCustomView : LinearLayout {
                 }
                 textView.safeClickListener {
                     if (!answerModel.isSelected) {
-                        forEach { it.isSelected = false }
+                        forEach {
+                            it.isSelected = false
+                            it.comments = null
+                        }
                         answerModel.isSelected = true
                         addViewElements(lifeStyleUI, callback)
                     }
