@@ -2,10 +2,12 @@ package com.medtroniclabs.spice.ui.medicalreview
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
 import android.widget.ScrollView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.add
@@ -27,6 +29,7 @@ import com.medtroniclabs.spice.ui.medicalreview.fragment.FirstContinuousMedicalR
 import com.medtroniclabs.spice.ui.medicalreview.fragment.InitialEncounterFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
+import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -300,7 +303,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
 
     override fun onResume() {
         super.onResume()
-        fetchBadgeCount()
+        swipeRefresh(false)
     }
 
     private fun showOnBackPressedAlert(isBack: Boolean) {
@@ -392,6 +395,35 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     private val onBackPressedCallback: OnBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             showOnBackPressedAlert(true)
+        }
+    }
+
+    fun onMoreIconClicked(view: View) {
+        val popupMenu = PopupMenu(this@MedicalReviewBaseActivity, view)
+        popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
+        popupMenu.setOnMenuItemClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
+            PopupMenu.OnMenuItemClickListener {
+            override fun onMenuItemClick(menuItem: MenuItem): Boolean {
+                onPatientEditMenuItemClick(menuItem.itemId)
+                return true
+            }
+        })
+        popupMenu.setForceShowIcon(true)
+        popupMenu.show()
+    }
+
+    private fun onPatientEditMenuItemClick(itemId: Int) {
+        when (itemId) {
+            R.id.patient_edit -> {
+                patientViewModel.patientDetailsResponse.value?.data?.let { model ->
+                    val intent =
+                        Intent(this@MedicalReviewBaseActivity, PatientEditActivity::class.java)
+                    intent.putExtra(DefinedParams.Patient_Id, model.patientId)
+                    intent.putExtra(DefinedParams.patient_track_id, model._id)
+                    intent.putExtra(DefinedParams.fromMedicalReview, true)
+                    startActivity(intent)
+                }
+            }
         }
     }
 }

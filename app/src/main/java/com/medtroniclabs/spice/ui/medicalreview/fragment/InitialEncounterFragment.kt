@@ -1378,6 +1378,16 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             loadDiabetesType(gender)
             renderMentalHealthCardDetails(this)
             checkForConfirmDiagnosis(isHTNDiagnosis, isDiabetesDiagnosis)
+
+            //Show Patient Edit Icon
+            val isPatientEnrolled = !data.patientId.isNullOrBlank()
+            (context as BaseActivity).showVerticalMoreIcon(
+                isPatientEnrolled,
+                callback = { view ->
+                    if (activity is MedicalReviewBaseActivity) {
+                        (activity as MedicalReviewBaseActivity).onMoreIconClicked(view)
+                    }
+                })
         }
 
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE)

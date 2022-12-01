@@ -257,13 +257,13 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         unitType = unitTypeKey
                     }
                 }
-                if (type == DefinedParams.RBS) {
+                if (type.lowercase() == DefinedParams.RBS) {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
                         "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
                     )
-                } else if (type == DefinedParams.FBS) {
+                } else if (type.lowercase() == DefinedParams.FBS) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
