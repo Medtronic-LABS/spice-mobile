@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.AssessmentListRequest
 import com.medtroniclabs.spice.data.model.BPResponse
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
+import com.medtroniclabs.spice.data.model.SortRequestObject
 import com.medtroniclabs.spice.databinding.DialogBloodPressureBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -115,7 +116,7 @@ class BPDialog : DialogFragment(), View.OnClickListener {
         super.onResume()
         patientDetails?.let { patientDetails ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-                val request = AssessmentListRequest(patientDetails._id, siteEntity.tenantId, false)
+                val request = AssessmentListRequest(patientDetails._id, siteEntity.tenantId, false, sort = SortRequestObject(bpTakenOn = 1))
                 viewModel.getPatientBPLogList(request)
             }
         }

@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.data.model.AssessmentListRequest
 import com.medtroniclabs.spice.data.model.BloodGlucose
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
+import com.medtroniclabs.spice.data.model.SortRequestObject
 import com.medtroniclabs.spice.databinding.DialogBloodGlucoseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -54,7 +55,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         patientDetails?.let { patientDetails ->
-            val request = AssessmentListRequest(patientDetails._id, null, false)
+            val request = AssessmentListRequest(patientDetails._id, null, false, sort = SortRequestObject(bgTakenOn = 1))
             viewModel.getPatientBloodGlucoseList(request)
         }
     }

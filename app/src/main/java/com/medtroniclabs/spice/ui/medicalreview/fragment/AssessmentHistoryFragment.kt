@@ -247,7 +247,9 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             viewModel.patientId?.let {
                 val request = AssessmentListRequest(
                     it, siteEntity.tenantId, true, limit = DefinedParams.PageLimit,
-                    SortRequestObject(1)
+                    if (isBPSummary) SortRequestObject(bpTakenOn = 1) else SortRequestObject(
+                        bgTakenOn = 1
+                    )
                 )
                 if (isBPSummary) {
                     when {
