@@ -106,11 +106,9 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
         patientListViewModel.totalPatientCount.observe(this) {
             updatePatientsCount(it)
-            resetSortFilter(true)
         }
         patientListViewModel.advancedPatientsCount.observe(this) {
             updatePatientsCount(it)
-            resetSortFilter(true)
         }
         patientListViewModel.patientVisitResponse.observe(this) { resourceState ->
             when (resourceState.state) {
@@ -327,6 +325,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             if (hasPatients) View.GONE else View.VISIBLE
         binding.rvPatientsList.visibility =
             if (hasPatients) View.VISIBLE else View.GONE
+        binding.llSortFilter.root.visibility =
+            if (showSortFilter(hasPatients)) View.VISIBLE else View.GONE
 
         if (hasPatients) {
             binding.clAdvancedSearch.visibility = View.GONE
@@ -517,6 +517,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         clearIdSearch()
         clearAdvancedSearch()
         setSortFilterCount()
+        patientsListAdapter.submitData(lifecycle, PagingData.empty())
         binding.tvPatientCount.visibility = View.GONE
         patientListViewModel.isFromEnrollment =
             intent.getBooleanExtra(DefinedParams.IsFromEnrollment, false)
@@ -525,17 +526,20 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
     }
 
-    private fun resetSortFilter(isVisible: Boolean) {
-        if (patientListViewModel.origin == DefinedParams.Patients
-            && (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        )
-            binding.llSortFilter.root.visibility = if (isVisible) View.VISIBLE else View.GONE
-        else
-            binding.llSortFilter.root.visibility = View.GONE
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         Filters.reset()
+    }
+
+    private fun showSortFilter(hasPatients: Boolean): Boolean {
+        val havePermission = patientListViewModel.origin == DefinedParams.Patients &&
+                (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PROVIDER || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        return if (havePermission) {
+            val hasSortFilter = Filters.countSort() > 0 || Filters.countFilter() > 0
+            val isSearch = binding.btnSearch.isEnabled || binding.btnAdvancedSearch.isEnabled
+            val hideSortFilterLayout = isSearch && !hasSortFilter && !hasPatients
+            !hideSortFilterLayout
+        } else
+            false
     }
 }

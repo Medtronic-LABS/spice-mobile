@@ -12,6 +12,8 @@ import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,6 +33,9 @@ class PatientEditViewModel @Inject constructor(
     var updatePatientMap = MutableLiveData<Resource<HashMap<String, Any>>>()
     var patient_tracker_id:String? = null
     var fromMedicalReview = false
+
+    @Inject
+    lateinit var connectivityManager: ConnectivityManager
 
     fun fetchWorkFlow(formType: String) {
         viewModelScope.launch(dispatcherIO) {
@@ -64,12 +69,16 @@ class PatientEditViewModel @Inject constructor(
     fun updatePatientDetail(request: HashMap<String, Any>) {
         viewModelScope.launch(dispatcherIO) {
             try {
-                updatePatientMap.postLoading()
-                val response = screeningRepository.updatePatient(request)
-                if (response.isSuccessful){
-                    updatePatientMap.postSuccess(response.body())
-                }else {
-                    updatePatientMap.postError()
+                if (connectivityManager.isNetworkAvailable()) {
+                    updatePatientMap.postLoading()
+                    val response = screeningRepository.updatePatient(request)
+                    if (response.isSuccessful){
+                        updatePatientMap.postSuccess(response.body())
+                    }else {
+                        updatePatientMap.postError()
+                    }
+                } else {
+                    updatePatientMap.postError(UIConstants.noInternetMessage)
                 }
             } catch (e: Exception) {
                 updatePatientMap.postError()

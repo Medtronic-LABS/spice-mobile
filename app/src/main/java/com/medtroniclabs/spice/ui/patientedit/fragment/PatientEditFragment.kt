@@ -111,6 +111,13 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                 }
                 ResourceState.ERROR -> {
                     hideLoading()
+                    resourceState.message?.let {
+                        (activity as BaseActivity).showErrorDialogue(
+                            getString(R.string.error),
+                            it,
+                            isNegativeButtonNeed = false
+                        ) {}
+                    }
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
