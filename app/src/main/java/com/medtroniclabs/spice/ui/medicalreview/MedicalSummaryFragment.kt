@@ -74,7 +74,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         apiCalls()
     }
 
-    private fun apiCalls() {
+    fun apiCalls() {
         getPatientMedicalReviewSummary()
         setAdapterViews()
     }
@@ -348,13 +348,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         binding.summaryDetails.btnMedicationPrescribed.safeClickListener(this)
         binding.summaryDetails.btnTreatmentPlan.safeClickListener(this)
         viewModel.isSummaryDetailsLoaded = false
-
-        if (activity is MedicalReviewBaseActivity) {
-            (activity as MedicalReviewBaseActivity).binding.refreshLayout.setOnRefreshListener {
-                apiCalls()
-                (activity as MedicalReviewBaseActivity).binding.refreshLayout.isRefreshing = false
-            }
-        }
     }
 
     /**

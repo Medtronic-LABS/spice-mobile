@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewParent
 import android.widget.*
+import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -76,6 +77,14 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val callback = requireActivity().onBackPressedDispatcher.addCallback(this) {
+            (activity as AssessmentHolderActivity).onHomeIconCheckClicked()
+        }
+        callback.isEnabled = true
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

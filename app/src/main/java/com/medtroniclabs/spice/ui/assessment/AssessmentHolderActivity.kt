@@ -40,7 +40,7 @@ class AssessmentHolderActivity : BaseActivity() {
         initializeView()
     }
 
-    private fun onHomeIconCheckClicked() {
+    fun onHomeIconCheckClicked() {
         val assessmentFragment = supportFragmentManager.findFragmentByTag(AssessmentFragment.TAG)
         if (assessmentFragment != null) {
             showErrorDialogue(getString(R.string.alert),getString(R.string.exit_reason), isNegativeButtonNeed = true) {

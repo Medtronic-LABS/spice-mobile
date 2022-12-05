@@ -157,9 +157,15 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     fun swipeRefresh(onlyPatientDetails: Boolean) {
-        patientViewModel.getPatientDetails(false)
-        if (!onlyPatientDetails)
-            fetchBadgeCount()
+        supportFragmentManager.findFragmentById(R.id.firstContinuousContainer).let { currentFragment ->
+            if (currentFragment is MedicalSummaryFragment)
+                currentFragment.apiCalls()
+            else {
+                patientViewModel.getPatientDetails(false)
+                if (!onlyPatientDetails)
+                    fetchBadgeCount()
+            }
+        }
         binding.refreshLayout.isRefreshing = false
     }
 
