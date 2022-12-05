@@ -132,7 +132,7 @@ class PregnantDetailsDialogFragment() :
                     disableFutureDate = true
                 ) { parsedDate ->
                     lastMenstrualDate = parsedDate
-                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyy)
+                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_ddMMyyyy)
                     binding.etLastMensturalDate.text = sdf.format(parsedDate)
                     calculateGestationalAge()
                 }
@@ -148,7 +148,7 @@ class PregnantDetailsDialogFragment() :
                     disableFutureDate = false
                 ) { parsedDate ->
                     estimatedDeliveryDate = parsedDate
-                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyy)
+                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_ddMMyyyy)
                     binding.etEstimatedDelivery.text = sdf.format(parsedDate)
                     calculateGestationalAge()
                 }
@@ -161,7 +161,7 @@ class PregnantDetailsDialogFragment() :
                     yearMonthDate.second,
                     yearMonthDate.third
                 ) { parsedDate ->
-                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_FORMAT_ddMMyy)
+                    val sdf = DateUtils.parseDateWithTimeZone(DateUtils.DATE_ddMMyyyy)
                     binding.etTimeOfDiagnosis.text = sdf.format(parsedDate)
                 }
             }
@@ -228,7 +228,7 @@ class PregnantDetailsDialogFragment() :
                     etLastMensturalDate.text = DateUtils.parseTextInUserTimeZone(
                         lastMenstrualPeriodDate,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy
+                        DateUtils.DATE_ddMMyyyy
                     )
                 }
                 it.estimatedDeliveryDate?.let { estDeliveryDate ->
@@ -238,7 +238,7 @@ class PregnantDetailsDialogFragment() :
                     etEstimatedDelivery.text = DateUtils.parseTextInUserTimeZone(
                         estDeliveryDate,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy
+                        DateUtils.DATE_ddMMyyyy
                     )
                 }
                 calculateGestationalAge()
@@ -257,7 +257,7 @@ class PregnantDetailsDialogFragment() :
                     if (it.diagnosisTime == null) "" else DateUtils.parseTextInUserTimeZone(
                         it.diagnosisTime,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy
+                        DateUtils.DATE_ddMMyyyy
                     )
             }
         }
@@ -448,7 +448,7 @@ class PregnantDetailsDialogFragment() :
                 resultHashMap[DefinedParams.last_menstrual_period_date] =
                     DateUtils.parseTextInUserTimeZone(
                         lastMenstrualDateString,
-                        DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                        DateUtils.DATE_ddMMyyyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                     )
             }
             val estimatedDelivery = binding.etEstimatedDelivery.text.toString()
@@ -456,14 +456,14 @@ class PregnantDetailsDialogFragment() :
                 resultHashMap[DefinedParams.estimated_delivery_date] =
                     DateUtils.parseTextInUserTimeZone(
                         estimatedDelivery,
-                        DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                        DateUtils.DATE_ddMMyyyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                     )
             }
             val timeOfDiagnosis = binding.etTimeOfDiagnosis.text.toString()
             if (timeOfDiagnosis.isNotEmpty()) {
                 resultHashMap[DefinedParams.diagnosis_time] = DateUtils.parseTextInUserTimeZone(
                     timeOfDiagnosis,
-                    DateUtils.DATE_FORMAT_ddMMyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                    DateUtils.DATE_ddMMyyyy, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
                 )
             } else {
                 resultHashMap.remove(DefinedParams.diagnosis_time)

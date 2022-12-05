@@ -2358,7 +2358,7 @@ class FormGenerator(
                 val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
                 parsedDate?.let {
                     isDOBNeedToChange = false
-                    userInput.text = DateUtils.getDatePatternDDMMYY().format(it)
+                    userInput.text = DateUtils.getDateDDMMYYYY().format(it)
                     ageView?.setText(DateUtils.getAge(stringDate))
                     addOrUpdateDOB(DateUtils.getDateString(parsedDate.time))
                 }
@@ -2746,7 +2746,7 @@ class FormGenerator(
                     view.text = DateUtils.convertDateTimeToDate(
                         it[DefinedParams.DateOfBirth] as String?,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy
+                        DateUtils.DATE_ddMMyyyy
                     )
                 }
                 val dateOfBirth = it[DefinedParams.DateOfBirth]

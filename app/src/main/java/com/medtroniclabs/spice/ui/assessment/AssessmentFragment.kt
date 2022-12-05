@@ -855,7 +855,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             val parsedDate = DateUtils.getDatePatternDDMMYYYY().parse(stringDate)
             parsedDate?.let {
                 isDOBNeedToChange = false
-                binding.llAge.etDateOfBirth.text = DateUtils.getDatePatternDDMMYY().format(it)
+                binding.llAge.etDateOfBirth.text = DateUtils.getDateDDMMYYYY().format(it)
                 binding.llAge.etAgeInYears.setText(DateUtils.getAge(stringDate))
             }
         }

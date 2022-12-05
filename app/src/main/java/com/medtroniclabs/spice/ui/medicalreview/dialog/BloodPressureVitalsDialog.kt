@@ -353,7 +353,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                     DateUtils.convertDateTimeToDate(
                         stringDate,
                         DateUtils.DATE_FORMAT_ddMMyyyy,
-                        DateUtils.DATE_FORMAT_ddMMyy
+                        DateUtils.DATE_ddMMyyyy
                     )
                 datePickerDialog = null
             }
@@ -502,7 +502,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         bpVitalsViewModel.resultHashMap[DefinedParams.patient_track_id] = bpVitalsViewModel.patientTrackId
         bpVitalsViewModel.resultHashMap[DefinedParams.BPTakenOn] = DateUtils.getDateStringInFormat(
             binding.etAssessmentDate.text.toString(),
-            DateUtils.DATE_FORMAT_ddMMyy,
+            DateUtils.DATE_ddMMyyyy,
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
         )
         bpVitalsViewModel.patientDetailsResponse.value?.data?.let { patientDetails ->

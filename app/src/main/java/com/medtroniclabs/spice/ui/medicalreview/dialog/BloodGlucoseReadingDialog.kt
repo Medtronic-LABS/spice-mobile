@@ -243,7 +243,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                     DateUtils.convertDateTimeToDate(
                         stringDate,
                         DateUtils.DATE_FORMAT_ddMMyyyy,
-                        DateUtils.DATE_FORMAT_ddMMyy
+                        DateUtils.DATE_ddMMyyyy
                     )
                 datePickerDialog = null
             }
@@ -382,13 +382,13 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         }
         patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
             binding.etAssessmentDate.text.toString(),
-            DateUtils.DATE_FORMAT_ddMMyy,
+            DateUtils.DATE_ddMMyyyy,
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
         )
 
         patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
             binding.etAssessmentDate.text.toString(),
-            DateUtils.DATE_FORMAT_ddMMyy,
+            DateUtils.DATE_ddMMyyyy,
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
         )
 

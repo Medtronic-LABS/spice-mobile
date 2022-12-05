@@ -44,7 +44,7 @@
     <!--    // Age layout related strings-->
     <string name="dateofbirth">Date of Birth</string>
     <string name="age_in_years">Age (in years)</string>
-    <string name="dd_mm_yyyy">DD/MM/YY</string>
+    <string name="dd_mm_yyyy">DD/MM/YYYY</string>
     <!--    // Time layout related strings-->
     <string name="yesterday">Yesterday</string>
     <string name="today">Today</string>

@@ -231,7 +231,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                             DateUtils.convertDateTimeToDate(
                                 it,
                                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                DateUtils.DATE_FORMAT_ddMMyy
+                                DateUtils.DATE_ddMMyyyy
                             )
                         )
                     )

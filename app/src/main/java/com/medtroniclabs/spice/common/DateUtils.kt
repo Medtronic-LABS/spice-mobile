@@ -6,14 +6,12 @@ import java.util.*
 
 object DateUtils {
     const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
-    const val DATE_FORMAT_ddMMyy = "dd/MM/yy"
+    const val DATE_ddMMyyyy = "dd/MM/yyyy"
     const val DATE_FORMAT_ddMMyyHHmmss = "dd/MM/yy HH:mm"
     const val DATE_FORMAT_ddMMyy_GRAPH = "dd-MM-yy"
     const val DATE_FORMAT_yyyyMMddHHmmss = "yyyy-MM-dd'T'HH:mm:ss"
-    const val DATE_FORMAT_yyyyMMddHHmmssSSS = "yyyy-MM-dd'T'HH:mm:ss.SSS"
     const val DATE_FORMAT_yyyyMMddHHmmssZZZZZ = "yyyy-MM-dd'T'HH:mm:ssZZZZZ"
     const val DATE_FORMAT_ddMMMyyyy = "dd MMM, yyyy"
-    const val DATE_FORMAT_MMyyyy = "MM/yyyy"
 
     fun getTodayDateInMilliseconds(): Long {
         val calendar = Calendar.getInstance()
@@ -60,11 +58,11 @@ object DateUtils {
     }
 
     fun formatStringToDate(dateString: String): Date? {
-        val defaultFormat = getDatePatternDDMMYY()
+        val defaultFormat = getDateDDMMYYYY()
         return defaultFormat.parse(dateString)
     }
 
-    fun getDatePatternDDMMYY() = SimpleDateFormat(DATE_FORMAT_ddMMyy, Locale.ENGLISH)
+    fun getDateDDMMYYYY() = SimpleDateFormat(DATE_ddMMyyyy, Locale.ENGLISH)
 
     fun convertDateTimeToDate(
         inputText: String?,
@@ -191,7 +189,7 @@ object DateUtils {
         calendar.set(Calendar.SECOND, 0)
         calendar.set(Calendar.MILLISECOND, 0)
         calendar.add(Calendar.YEAR, -(ageInYrs.toInt()))
-        return getDatePatternDDMMYY().format(calendar.time)
+        return getDateDDMMYYYY().format(calendar.time)
     }
 
     fun getTodayDateDDMMYYYY(): String {
