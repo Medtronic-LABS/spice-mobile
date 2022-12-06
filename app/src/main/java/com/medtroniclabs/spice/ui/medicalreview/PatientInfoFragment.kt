@@ -238,8 +238,12 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 response.isPhq9 -> {
                     binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ9
                     binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
+                    binding.assessmentCard.tvMHAssessment.text = getString(R.string.start_assessment)
                 }
-                response.isGad7 -> binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
+                response.isGad7 -> {
+                    binding.assessmentCard.tvgad7Assessment.visibility = View.VISIBLE
+                    binding.assessmentCard.tvgad7Assessment.text = getString(R.string.start_assessment)
+                }
                 response.phq4Score == null -> {
                     binding.assessmentCard.tvMHAssessment.tag = DefinedParams.PHQ4
                     binding.assessmentCard.tvMHAssessment.visibility = View.VISIBLE
@@ -247,6 +251,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             }
             val phq9Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.PHQ9)
             if (phq9Text.isNotEmpty() && phq9Text != getString(R.string.separator_hyphen)) {
+                binding.assessmentCard.tvMHAssessment.text = getString(R.string.view_detail)
                 assessmentDetails = getString(R.string.phq9_score, "- $phq9Text")
             }
             val gad7Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
@@ -257,6 +262,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 } else {
                     "$assessmentDetails / $gad7"
                 }
+                binding.assessmentCard.tvgad7Assessment.text = getString(R.string.view_detail)
             }
             binding.assessmentCard.tvMHValue.text = assessmentDetails
         }
@@ -341,6 +347,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                     .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
             }
             binding.assessmentCard.tvMHAssessment.id -> {
+                val isViewOnly =
+                    binding.assessmentCard.tvMHAssessment.text == getString(R.string.view_detail)
                 binding.assessmentCard.tvMHAssessment.tag?.let {
                     if (it is String) {
                         var type = it
@@ -348,7 +356,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                             type = DefinedParams.PHQ9
                         }
 
-                        MentalHealthAssessmentDialog.newInstance(assessmentType = type).show(
+                        MentalHealthAssessmentDialog.newInstance(assessmentType = type, isViewOnly).show(
                             childFragmentManager,
                             MentalHealthAssessmentDialog.TAG
                         )
@@ -356,7 +364,9 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 }
             }
             binding.assessmentCard.tvgad7Assessment.id -> {
-                MentalHealthAssessmentDialog.newInstance(assessmentType = DefinedParams.GAD7).show(
+                val isViewOnly =
+                    binding.assessmentCard.tvgad7Assessment.text == getString(R.string.view_detail)
+                MentalHealthAssessmentDialog.newInstance(assessmentType = DefinedParams.GAD7, isViewOnly).show(
                     childFragmentManager,
                     MentalHealthAssessmentDialog.TAG
                 )

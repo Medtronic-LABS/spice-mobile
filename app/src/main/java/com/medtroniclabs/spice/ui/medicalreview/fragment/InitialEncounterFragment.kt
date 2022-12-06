@@ -1412,9 +1412,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun renderMentalHealthCardDetails(data: PatientDetailsModel) {
-        binding.phq9Holder.visibility = View.GONE
-        binding.gad7Holder.visibility = View.GONE
-        binding.phq4Holder.visibility = View.GONE
         binding.tvNoAssessmentLabel.visibility = View.GONE
         if ((SecuredPreference.isPHQ4Enabled())) {
             when {
