@@ -2884,9 +2884,13 @@ class FormGenerator(
                             if (diabetesYearOfDiagnosis is String && diabetesYearOfDiagnosis.isNotEmpty()) {
                                 yearOfDiagnosis.setText(diabetesYearOfDiagnosis)
                                 yearOfDiagnosis.isEnabled = false
+                                yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
                             } else if (diabetesYearOfDiagnosis is Number) {
                                 yearOfDiagnosis.setText(CommonUtils.getDecimalFormatted(diabetesYearOfDiagnosis))
                                 yearOfDiagnosis.isEnabled = false
+                                yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
+                            }else {
+                                yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.secondary_black))
                             }
                         }
                     }
@@ -2931,9 +2935,13 @@ class FormGenerator(
                             if (htnYearOfDiagnosis is String) {
                                 yearOfDiagnosis.setText(htnYearOfDiagnosis)
                                 yearOfDiagnosis.isEnabled = false
+                                yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
                             } else if (htnYearOfDiagnosis is Number) {
                                 yearOfDiagnosis.setText(CommonUtils.getDecimalFormatted(htnYearOfDiagnosis))
                                 yearOfDiagnosis.isEnabled = false
+                                yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
+                            }else {
+                                yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.secondary_black))
                             }
                         }
                     }
