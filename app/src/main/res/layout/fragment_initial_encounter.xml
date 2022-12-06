@@ -8,7 +8,7 @@
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardDiagnosisHolder"
         style="@style/CardView_Style"
-        android:visibility="visible"
+        android:visibility="gone"
         android:layout_width="@dimen/_0dp"
         app:layout_constraintEnd_toStartOf="@id/cardHypertensionHolder"
         app:cardUseCompatPadding="true"
@@ -188,6 +188,7 @@
         style="@style/CardView_Style"
         android:layout_width="@dimen/_0dp"
         app:cardUseCompatPadding="true"
+        android:visibility="gone"
         app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardDiagnosisHolder"
