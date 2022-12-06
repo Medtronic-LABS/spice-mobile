@@ -253,6 +253,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     fun showHideContainer(showSummaryFragment: Boolean) {
+        changeMoreIconVisibility(View.GONE)
         if (showSummaryFragment) {
             replaceFragmentInId<MedicalSummaryFragment>(id = binding.firstContinuousContainer.id)
             if (viewModel.ShowContinuousMedicalReview) {
@@ -342,6 +343,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 replaceFragmentInId<FirstContinuousMedicalReviewFragment>(id = R.id.firstContinuousContainer)
             }
             checkIfFirstContinuous(fragment) -> {
+                changeMoreIconVisibility(if (checkIfPatientEnrolled()) View.VISIBLE else View.GONE)
                 binding.firstContinuousContainer.visibility = View.GONE
                 binding.fragmentContainer.visibility = View.VISIBLE
                 hideLoading()
@@ -349,6 +351,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             else -> showAlertOnBackPress(true)
 
         }
+    }
+
+    private fun checkIfPatientEnrolled(): Boolean {
+        return !patientViewModel.patientDetailsResponse.value?.data?.patientId.isNullOrBlank()
     }
 
     private fun checkIfFirstContinuous(fragment: Fragment?): Boolean {

@@ -724,4 +724,9 @@ open class BaseActivity : AppCompatActivity() {
             callback?.invoke(it)
         }
     }
+
+    fun changeMoreIconVisibility(visibility : Int)
+    {
+        binding.ivMore.visibility = visibility
+    }
 }
