@@ -169,6 +169,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         binding.refreshLayout.isRefreshing = false
     }
 
+    fun isInitialFragmentVisible() : Boolean {
+        return binding.fragmentContainer.visibility == View.VISIBLE
+    }
+
     private fun fetchBadgeCount() {
         viewModel.getBadgeCount()
     }

@@ -1380,14 +1380,14 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             checkForConfirmDiagnosis(isHTNDiagnosis, isDiabetesDiagnosis)
 
             //Show Patient Edit Icon
-            val isPatientEnrolled = !data.patientId.isNullOrBlank()
-            (context as BaseActivity).showVerticalMoreIcon(
-                isPatientEnrolled,
-                callback = { view ->
-                    if (activity is MedicalReviewBaseActivity) {
+            if (activity is MedicalReviewBaseActivity && (activity as MedicalReviewBaseActivity).isInitialFragmentVisible()) {
+                val isPatientEnrolled = !data.patientId.isNullOrBlank()
+                (context as BaseActivity).showVerticalMoreIcon(
+                    isPatientEnrolled,
+                    callback = { view ->
                         (activity as MedicalReviewBaseActivity).onMoreIconClicked(view)
-                    }
-                })
+                    })
+            }
         }
 
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE)
