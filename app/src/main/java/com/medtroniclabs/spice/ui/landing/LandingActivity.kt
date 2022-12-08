@@ -316,16 +316,16 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     private fun firebaseConfiguration() {
         SecuredPreference.getUserDetails().let { loginResponse ->
             val crashlytics = Firebase.crashlytics
-            crashlytics.setUserId(loginResponse._id)
+            crashlytics.setUserId(loginResponse._id.toString())
             crashlytics.setCustomKey(IntentConstants.UserID, loginResponse._id)
             crashlytics.setCustomKey(
-                loginResponse._id,
+                loginResponse._id.toString(),
                 DeviceInformation.getDeviceDetails(this).toString()
             )
             loginResponse.username?.let { userName ->
                 crashlytics.setCustomKey(IntentConstants.UserName, userName)
             }
-            loginResponse.country?.let { country ->
+            loginResponse.country?.id.toString().let { country ->
                 crashlytics.setCustomKey(IntentConstants.Country, country)
             }
         }

@@ -3,10 +3,14 @@ package com.medtroniclabs.spice.ui.boarding.repo
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.SearchRequest
-import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.data.model.ForgotPasswordRequest
+import com.medtroniclabs.spice.data.model.ScreeningRequestModel
+import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
+import com.medtroniclabs.spice.data.model.UnitMetricEntity
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.network.ApiHelper
+import okhttp3.MultipartBody
 import javax.inject.Inject
 
 class OnBoardingRepository @Inject constructor(
@@ -25,7 +29,7 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun deleteLanguage() = roomHelper.deleteAllLanguage()
 
-    suspend fun doLogin(loginRequest: LoginRequest) = apiHelper.doLogin(loginRequest)
+    suspend fun doLogin(loginRequest: MultipartBody) = apiHelper.doLogin(loginRequest)
 
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest) =
         apiHelper.resetPassword(forgotPasswordRequest)

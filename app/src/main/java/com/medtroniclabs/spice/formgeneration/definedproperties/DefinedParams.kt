@@ -360,4 +360,8 @@ object DefinedParams {
     const val BloodGlucoseUnit = "blood_glucose_unit"
     const val HBA1CUnit = "hba1c_unit"
     const val GestationalDiabetes = "Gestational Diabetes (GDM)"
+    const val Authorization = "Authorization"
+    const val Refresh_Token = "RefreshToken"
+    const val Username = "username"
+    const val Password = "password"
 }

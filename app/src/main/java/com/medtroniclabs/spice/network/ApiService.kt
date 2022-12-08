@@ -15,14 +15,14 @@ import retrofit2.http.*
 
 interface ApiService {
 
+    @POST("/auth-service/session")
+    suspend fun doLogin(@Body request: RequestBody): Response<LoginResponse>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
     @GET("/translation")
     suspend fun getTranslations(): Response<HashMap<*, *>>
-
-    @POST("/mobile/login")
-    suspend fun doLogin(@Body loginRequest: LoginRequest): Response<LoginResponse>
 
     @GET("/{workflow}")
     suspend fun getDynamicForms(@Path("workflow") workFlow: String): Response<FormResponseRootModel>

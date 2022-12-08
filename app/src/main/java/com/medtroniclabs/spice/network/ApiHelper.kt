@@ -8,6 +8,7 @@ import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -16,7 +17,7 @@ import retrofit2.http.Body
 interface ApiHelper {
     suspend fun getCulture(): Response<CultureModel>
     suspend fun getTranslation(): Response<HashMap<*, *>>
-    suspend fun doLogin(loginRequest: LoginRequest): Response<LoginResponse>
+    suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse>
     suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel>
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
     suspend fun getMetaData(): Response<MetaDataResponse>

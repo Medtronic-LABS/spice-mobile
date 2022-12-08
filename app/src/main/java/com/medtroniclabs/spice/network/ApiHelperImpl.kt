@@ -8,6 +8,7 @@ import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -24,7 +25,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getTranslations()
     }
 
-    override suspend fun doLogin(loginRequest: LoginRequest): Response<LoginResponse> {
+    override suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse> {
         return apiService.doLogin(loginRequest)
     }
 

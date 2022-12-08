@@ -433,7 +433,7 @@ object SecuredPreference {
     }
 
     fun getUserId(): String {
-        return getUserDetails()._id
+        return getUserDetails()._id.toString()
     }
 
     fun getUserName(): String {
@@ -441,11 +441,11 @@ object SecuredPreference {
     }
 
     fun getCountryCode(): String? {
-        return getUserDetails().countryCode
+        return getUserDetails().country.countryCode
     }
 
     fun getCountryID(): String? {
-        return getUserDetails().country
+        return getUserDetails().country.id.toString()
     }
 
     fun getDeviceID(): String? {
@@ -505,11 +505,17 @@ object SecuredPreference {
         }
     }
 
+    fun getRefreshToken() : String
+    {
+        return getString(EnvironmentKey.REFRESH_TOKEN.toString()) ?: ""
+    }
+
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
         SITE_DETAIL,
         TOKEN,
+        REFRESH_TOKEN,
         SELECTED_SITE,
         USERNAME,
         PASSWORD,

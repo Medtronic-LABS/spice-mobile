@@ -6,14 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
-import com.medtroniclabs.spice.data.model.DeviceInfo
 import com.medtroniclabs.spice.common.EncryptionUtil.getSecurePassword
 import com.medtroniclabs.spice.common.StringConverter.getErrorMessage
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.LoginRequest
+import com.medtroniclabs.spice.data.model.DeviceInfo
 import com.medtroniclabs.spice.data.model.LoginResponse
-import com.medtroniclabs.spice.data.model.OptionsModel
 import com.medtroniclabs.spice.di.IoDispatcher
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -21,13 +20,14 @@ import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
 import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
     @IoDispatcher private val dispatcherIO: CoroutineDispatcher
-    ) :
+) :
     ViewModel() {
 
 
@@ -45,15 +45,16 @@ class LoginViewModel @Inject constructor(
                 if (connectivityManager.isNetworkAvailable()) {
                     loginResponse.postLoading()
                     noInternetResponse.postValue(false)
-                    val response = onBoardingRepo.doLogin(
-                        LoginRequest(
-                            username, securePassword,
-                            OptionsModel(),
-                            deviceInfo
-                        )
-                    )
+
+                    val builder = MultipartBody.Builder()
+                    builder.setType(MultipartBody.FORM)
+                    builder.addFormDataPart(DefinedParams.Username, username)
+                    builder.addFormDataPart(DefinedParams.Password, securePassword)
+                    val response = onBoardingRepo.doLogin(builder.build())
                     if (response.isSuccessful) {
                         val loginResponseModel = response.body()
+                        val headers = response.headers().toMultimap()
+                        saveTokenInformation(headers)
                         loginResponseModel?.let { userResponse ->
                             SecuredPreference.putUserResponse(userResponse)
                         }
@@ -65,11 +66,6 @@ class LoginViewModel @Inject constructor(
                             SecuredPreference.EnvironmentKey.PASSWORD.name,
                             securePassword
                         )
-                        SecuredPreference.putString(
-                            SecuredPreference.EnvironmentKey.TOKEN.name,
-                            loginResponseModel?.token
-                        )
-
                         loginResponse.postSuccess(loginResponseModel)
                     } else {
                         loginResponse.postError(getErrorMessage(response.errorBody()))
@@ -88,6 +84,32 @@ class LoginViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 loginResponse.postError()
+            }
+        }
+    }
+
+    private fun saveTokenInformation(headers: Map<String, List<String>>) {
+        if(headers.containsKey(DefinedParams.Authorization)
+            && (headers[DefinedParams.Authorization]?.size
+                ?: 0) > 0)
+        {
+            headers[DefinedParams.Authorization]?.get(0)?.let { token ->
+                SecuredPreference.putString(
+                    SecuredPreference.EnvironmentKey.TOKEN.name,
+                    token
+                )
+            }
+        }
+
+        if(headers.containsKey(DefinedParams.Refresh_Token)
+            && (headers[DefinedParams.Refresh_Token]?.size
+                ?: 0) > 0)
+        {
+            headers[DefinedParams.Refresh_Token]?.get(0)?.let { token ->
+                SecuredPreference.putString(
+                    SecuredPreference.EnvironmentKey.REFRESH_TOKEN.name,
+                    token
+                )
             }
         }
     }
