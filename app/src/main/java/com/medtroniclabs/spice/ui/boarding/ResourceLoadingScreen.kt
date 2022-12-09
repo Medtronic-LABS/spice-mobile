@@ -39,6 +39,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
 
     private fun setViewListener() {
         binding.actionButton.safeClickListener {
+            binding.actionButton.visibility = View.GONE
             viewModel.getMetaDataInformation()
         }
     }
