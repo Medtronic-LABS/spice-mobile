@@ -720,7 +720,7 @@ open class BaseActivity : AppCompatActivity() {
 
     fun showVerticalMoreIcon(canVisible: Boolean, callback: ((view: View) -> Unit?)? = null) {
         binding.ivMore.visibility = if (canVisible) View.VISIBLE else View.GONE
-        binding.ivMore.setOnClickListener {
+        binding.ivMore.safeClickListener {
             callback?.invoke(it)
         }
     }

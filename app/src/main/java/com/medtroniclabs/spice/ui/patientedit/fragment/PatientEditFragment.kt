@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -49,7 +50,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
     }
 
     private fun setListener() {
-        binding.actionButton.setOnClickListener(this)
+        binding.actionButton.safeClickListener(this)
     }
 
     private fun initializeFormBuilder() {
