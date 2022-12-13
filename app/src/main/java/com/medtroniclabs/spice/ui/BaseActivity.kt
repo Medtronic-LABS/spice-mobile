@@ -469,26 +469,6 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    fun checkDeviceDetails() {
-        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
-            if (CommonUtils.isEmulator() || isDeviceRooted()) {
-                showDeviceError()
-            } else {
-                if (GoogleApiAvailability.getInstance()
-                        .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
-                ) {
-                    isRootedDevice { isRooted ->
-                        if (isRooted) {
-                            showDeviceError()
-                        }
-                    }
-                } else {
-                    showDeviceError()
-                }
-            }
-        }
-    }
-
     private fun showDeviceError() {
         showErrorDialogue(
             getString(R.string.error),
@@ -728,5 +708,25 @@ open class BaseActivity : AppCompatActivity() {
     fun changeMoreIconVisibility(visibility : Int)
     {
         binding.ivMore.visibility = visibility
+    }
+
+    fun checkDeviceDetails() {
+        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
+            if (CommonUtils.isEmulator() || isDeviceRooted()) {
+                showDeviceError()
+            } else {
+                if (GoogleApiAvailability.getInstance()
+                        .isGooglePlayServicesAvailable(applicationContext) == ConnectionResult.SUCCESS
+                ) {
+                    isRootedDevice { isRooted ->
+                        if (isRooted) {
+                            showDeviceError()
+                        }
+                    }
+                } else {
+                    showDeviceError()
+                }
+            }
+        }
     }
 }
