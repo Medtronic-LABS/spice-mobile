@@ -3,15 +3,18 @@ package com.medtroniclabs.spice.db.tables
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import androidx.room.TypeConverter
 import com.google.gson.annotations.SerializedName
 
 @Entity(tableName = "ProgramEntity")
 data class ProgramEntity(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     val name: String,
-    val sites: ArrayList<String>,
+    val sites: ArrayList<ProgramSites>,
     @ColumnInfo(name = "tenant_id")
-    @SerializedName("tenant_id")
-    val tenantId: String
+    val tenantId: Long
 )
+
+data class ProgramSites(val id: Long, val name: String)

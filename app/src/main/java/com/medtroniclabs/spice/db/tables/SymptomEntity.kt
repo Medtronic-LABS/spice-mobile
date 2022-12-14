@@ -2,11 +2,14 @@ package com.medtroniclabs.spice.db.tables
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 
 @Entity(tableName = "SymptomEntity")
 class SymptomEntity(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
+    @SerializedName("name")
     val symptom: String,
     val type: String? = null
 )

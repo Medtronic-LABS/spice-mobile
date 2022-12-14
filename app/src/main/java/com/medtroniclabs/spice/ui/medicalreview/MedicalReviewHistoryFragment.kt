@@ -344,7 +344,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
             SecuredPreference.getSelectedSiteEntity()?.let {
                 val request = MedicalReviewBaseRequest(
                     patientTrackId = patient._id,
-                    tenantId = it.tenantId,
+                    tenantId = it.tenantId.toString(),
                     isLatestRequired = true,
                     isMedicalReviewSummary = viewModel.isMedicalReviewSummary
                 )
@@ -397,7 +397,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 if (viewModel.SelectedPatientMedicalReviewId == null) {
                     val request = MedicalReviewBaseRequest(
                         patientTrackId = patient._id,
-                        tenantId = it.tenantId,
+                        tenantId = it.tenantId.toString(),
                         viewModel.SelectedPatientMedicalReviewId
                     )
                     if (viewModel.isMedicalReviewSummary)
@@ -407,7 +407,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 } else {
                     val request = MedicalReviewBaseRequest(
                         patientTrackId = patient._id,
-                        tenantId = it.tenantId,
+                        tenantId = it.tenantId.toString(),
                         isLatestRequired = true
                     )
 
@@ -451,7 +451,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 viewModel.SelectedPatientMedicalReviewId = _id
                 val request = MedicalReviewBaseRequest(
                     patientTrackId = patientInfo._id,
-                    tenantId = site.tenantId,
+                    tenantId = site.tenantId.toString(),
                     _id
                 )
                 if (viewModel.isMedicalReviewSummary)
@@ -474,7 +474,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                                 reviewDates[selectedIndex]._id
                             val request = MedicalReviewBaseRequest(
                                 patientTrackId = patientInfo._id,
-                                tenantId = site.tenantId,
+                                tenantId = site.tenantId.toString(),
                                 reviewDates[selectedIndex]._id
                             )
                             if (viewModel.isMedicalReviewSummary)
@@ -527,7 +527,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                                 reviewDates[selectedIndex]._id
                             val request = MedicalReviewBaseRequest(
                                 patientTrackId = patientInfo._id,
-                                tenantId = site.tenantId,
+                                tenantId = site.tenantId.toString(),
                                 patientVisitId = reviewDates[selectedIndex]._id
                             )
 

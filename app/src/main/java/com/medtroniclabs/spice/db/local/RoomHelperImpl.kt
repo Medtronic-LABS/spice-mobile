@@ -134,7 +134,7 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.deleteAllMenu()
     }
 
-    override suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity> {
+    override suspend fun getMenuListByRole(role: String, userId: Long): List<MenuEntity> {
         return metaDataDAO.getMenuListByRole(role, userId)
     }
 
@@ -215,7 +215,7 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getMedicalComplianceList()
     }
 
-    override suspend fun getMedicalChildComplianceList(parentId: String): List<MedicalComplianceEntity> {
+    override suspend fun getMedicalChildComplianceList(parentId: Long): List<MedicalComplianceEntity> {
         return metaDataDAO.getMedicalComplianceList(parentId)
     }
 
@@ -238,7 +238,7 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getProgramList(site)
     }
 
-    override suspend fun getProgramList(selectedParent: String, site: String): Any {
+    override suspend fun getProgramList(selectedParent: Long, site: String): Any {
         return metaDataDAO.getProgramList(selectedParent, site)
     }
 

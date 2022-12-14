@@ -8,6 +8,7 @@ import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
+import com.medtroniclabs.spice.network.resource.APIResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -17,6 +18,9 @@ interface ApiService {
 
     @POST("/auth-service/session")
     suspend fun doLogin(@Body request: RequestBody): Response<LoginResponse>
+
+    @GET("/spice-service/static-data")
+    suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
 
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
@@ -32,9 +36,6 @@ interface ApiService {
 
     @GET("/riskAlgorithm")
     suspend fun getLabFactor(): Response<RiskFactorResponse>
-
-    @POST("/get-static-data")
-    suspend fun getMetaData(): Response<MetaDataResponse>
 
     @GET("/get-patients")
     suspend fun getPatients(): Response<ArrayList<PatientModel>>

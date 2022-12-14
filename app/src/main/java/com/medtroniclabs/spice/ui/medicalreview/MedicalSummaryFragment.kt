@@ -86,7 +86,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                     medicalReviewBaseViewModel.medicalReViewRequest =
                         MedicalReviewBaseRequest(
                             patientId,
-                            siteEntity.tenantId,
+                            siteEntity.tenantId.toString(),
                             visitID,
                             isDetailedSummaryRequired = true
                         )

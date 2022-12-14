@@ -80,7 +80,7 @@ class LifeStyleViewModel @Inject constructor(
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
-                    tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
+                    tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId.toString(),
                     isNutritionist = false
                 )
                 patientLifestyleList.postLoading()

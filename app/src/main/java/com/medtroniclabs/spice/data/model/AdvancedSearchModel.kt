@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class AdvancedSearchModel(
     @SerializedName("tenant_id")
-    var tenantId: String,
+    var tenantId: Long,
     @SerializedName("first_name")
     var firstName: String,
     @SerializedName("last_name")

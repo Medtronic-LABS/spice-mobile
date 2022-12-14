@@ -121,7 +121,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     binding.symptomCard.complianceSpinner.etUserInput.adapter?.let { adapter ->
                         adapter as ComplianceSpinnerAdapter
                         adapter.getData(pos)?.let {
-                            viewModel.selectedMedication.value = if (it._id != "-1") it else null
+                            viewModel.selectedMedication.value = if (it._id < (-1).toLong()) it else null
                         }
                     }
                 }
@@ -606,7 +606,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
             val adapter = ComplianceSpinnerAdapter(requireContext())
             val complianceList = ArrayList(list)
-            complianceList.add(0, MedicalComplianceEntity(_id = "-1", name = DefaultIDLabel))
+            complianceList.add(0, MedicalComplianceEntity(_id = (-1).toLong(), name = DefaultIDLabel))
             adapter.setData(complianceList)
             binding.symptomCard.complianceSpinner.etUserInput.adapter = adapter
         }

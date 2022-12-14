@@ -9,6 +9,7 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import okhttp3.MultipartBody
+import com.medtroniclabs.spice.network.resource.APIResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -20,7 +21,7 @@ interface ApiHelper {
     suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse>
     suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel>
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
-    suspend fun getMetaData(): Response<MetaDataResponse>
+    suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
     suspend fun getLabFactor(): Response<RiskFactorResponse>
     suspend fun getPatients(): Response<ArrayList<PatientModel>>
     suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>

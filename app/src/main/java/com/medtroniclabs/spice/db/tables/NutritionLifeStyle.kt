@@ -8,9 +8,9 @@ import com.google.gson.annotations.SerializedName
 @Entity(tableName = "NutritionLifeStyle")
 data class NutritionLifeStyle(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     var name: String? = null,
     @ColumnInfo(name = "display_order")
-    @SerializedName("display_order")
     var displayOrder: Int? = null)
 

@@ -1,7 +1,10 @@
 package com.medtroniclabs.spice.data.ui
 
+import com.google.gson.annotations.SerializedName
+
 class SymptomModel(
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     val symptom: String,
     var isSelected: Boolean = false,
     val type: String? = null,

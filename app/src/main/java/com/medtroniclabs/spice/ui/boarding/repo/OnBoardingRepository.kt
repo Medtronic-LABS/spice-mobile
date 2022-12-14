@@ -65,7 +65,7 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun deleteAllMenu() = roomHelper.deleteAllMenu()
     suspend fun saveMenuList(menuEntity: ArrayList<MenuEntity>) = roomHelper.saveMenus(menuEntity)
-    suspend fun getMenuListByRole(role: String, userId: String) =
+    suspend fun getMenuListByRole(role: String, userId: Long) =
         roomHelper.getMenuListByRole(role, userId)
 
     suspend fun getScreeningDetails(request: ScreeningRequestModel) =
@@ -148,7 +148,7 @@ class OnBoardingRepository @Inject constructor(
         return roomHelper.getSymptomList()
     }
 
-    suspend fun getMedicationChildComplianceList(parentId: String): List<MedicalComplianceEntity> {
+    suspend fun getMedicationChildComplianceList(parentId: Long): List<MedicalComplianceEntity> {
         return roomHelper.getMedicalChildComplianceList(parentId)
     }
 
@@ -159,12 +159,12 @@ class OnBoardingRepository @Inject constructor(
     suspend fun saveProgramList(programEntity: List<ProgramEntity>) =
         roomHelper.saveProgramList(programEntity)
 
-    suspend fun getProgramList(selectedParent: String?): Any {
-        val site = SecuredPreference.getSelectedSiteEntity()?.id ?: ""
+    suspend fun getProgramList(selectedParent: Long?): Any {
+        val site = SecuredPreference.getSelectedSiteEntity()?.id ?: -1
         return if (selectedParent == null) {
-            roomHelper.getProgramList(site)
+            roomHelper.getProgramList(site.toString())
         } else {
-            roomHelper.getProgramList(selectedParent, site)
+            roomHelper.getProgramList(selectedParent, site.toString())
         }
     }
 

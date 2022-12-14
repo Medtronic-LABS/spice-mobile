@@ -69,7 +69,7 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
         val list = ArrayList<SymptomModel>()
         list.add(
             SymptomModel(
-                "",
+                (-1).toLong(),
                 "",
                 false,
                 DefinedParams.Compliance_Type_Hypertension,
@@ -84,7 +84,7 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
         })
         list.add(
             SymptomModel(
-                "",
+                (-1).toLong(),
                 "",
                 false,
                 DefinedParams.Compliance_Type_Diabetes,

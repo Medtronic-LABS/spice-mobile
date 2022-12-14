@@ -2,11 +2,14 @@ package com.medtroniclabs.spice.db.tables
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 
 @Entity(tableName = "County")
 data class CountyEntity(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     val name: String,
-    val country: String
+    @SerializedName("countryId")
+    val country: Long
 )

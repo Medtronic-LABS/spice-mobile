@@ -209,7 +209,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         id?.let { patientTrackId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
-                    MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId),
+                    MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId.toString()),
                     isInitialReview,
                     patientTrackId
                 )

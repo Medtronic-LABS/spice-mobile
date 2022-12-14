@@ -5,6 +5,7 @@ import com.google.gson.Gson
 
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.db.tables.LifeStyleAnswer
+import com.medtroniclabs.spice.db.tables.ProgramSites
 import java.lang.reflect.Type
 
 
@@ -30,6 +31,17 @@ class Converters {
     @TypeConverter
     fun fromStringToArrayList(value: String?): ArrayList<String?>? {
         val listType = object : TypeToken<ArrayList<String?>?>() {}.type
+        return Gson().fromJson(value, listType)
+    }
+
+    @TypeConverter
+    fun fromProgramSitesListToString(list: ArrayList<ProgramSites>?): String? {
+        return Gson().toJson(list)
+    }
+
+    @TypeConverter
+    fun fromStringProgramSitesList(value: String?): ArrayList<ProgramSites>? {
+        val listType = object : TypeToken<ArrayList<ProgramSites>?>() {}.type
         return Gson().fromJson(value, listType)
     }
 

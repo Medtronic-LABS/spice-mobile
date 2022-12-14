@@ -43,7 +43,7 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
-                            tenantId = model.tenantId,
+                            tenantId = (model.tenantId).toString(),
                             firstName = model.firstName,
                             lastName = model.lastName,
                             phoneNumber = model.phoneNumber,
@@ -59,7 +59,7 @@ class PatientSearchDataSource(
                         PatientListReqModel(
                             loadedCount,
                             LIST_LIMIT,
-                            tenantId = model.tenantId,
+                            tenantId = (model.tenantId).toString(),
                             firstName = model.firstName,
                             lastName = model.lastName,
                             phoneNumber = model.phoneNumber,

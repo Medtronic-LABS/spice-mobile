@@ -43,11 +43,11 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         attachObserver()
         viewModel.patient_track_id?.let { patientTrackerId ->
             SecuredPreference.getSelectedSiteEntity()?.let {
-                viewModel.tenant_id = it.tenantId
+                viewModel.tenant_id = it.tenantId.toString()
                 viewModel.getPatientRefillMedicationList(
                     FillPrescriptionRequest(
                         patientTrackerId,
-                        it.tenantId
+                        it.tenantId.toString()
                     )
                 )
             }
@@ -229,7 +229,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                             SecuredPreference.getSelectedSiteEntity()?.let {
                                 viewModel.fillPrescriptionUpdate(
                                     patientId,
-                                    it.tenantId,
+                                    it.tenantId.toString(),
                                     patientVisitId,
                                     viewModel.getFillPrescriptionList()
                                 )

@@ -9,6 +9,7 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import okhttp3.MultipartBody
+import com.medtroniclabs.spice.network.resource.APIResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -64,7 +65,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createPatientAssessment(createRequest)
     }
 
-    override suspend fun getMetaData(): Response<MetaDataResponse> {
+    override suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>> {
         return apiService.getMetaData()
     }
 

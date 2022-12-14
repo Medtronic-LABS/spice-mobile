@@ -198,7 +198,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 val response = medicalReviewRepo.getBadgeCount(
                     BadgeModel(
                         patientTrackId,
-                        SecuredPreference.getSelectedSiteEntity()?.tenantId
+                        SecuredPreference.getSelectedSiteEntity()?.tenantId.toString()
                     )
                 )
                 if (response.isSuccessful) {

@@ -45,7 +45,7 @@ interface MetaDataDAO {
     suspend fun deleteAllMenu()
 
     @Query("SELECT * FROM MenuEntity Where role=:role AND userId=:userId")
-    suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity>
+    suspend fun getMenuListByRole(role: String, userId: Long): List<MenuEntity>
 
     @Query("DELETE FROM SiteEntity")
     suspend fun deleteSiteList()
@@ -112,7 +112,7 @@ interface MetaDataDAO {
     suspend fun getMedicalComplianceList(): List<MedicalComplianceEntity>
 
     @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id =:parentId ORDER BY display_order")
-    suspend fun getMedicalComplianceList(parentId: String): List<MedicalComplianceEntity>
+    suspend fun getMedicalComplianceList(parentId: Long): List<MedicalComplianceEntity>
 
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -128,7 +128,7 @@ interface MetaDataDAO {
     suspend fun getProgramList(site: String): List<ProgramEntity>
 
     @Query("SELECT * FROM ProgramEntity where _id = :selectedParent and sites GLOB '*[^a-zA-Z0-9]'||:site||'[^a-zA-Z0-9]*'")
-    suspend fun getProgramList(selectedParent: String, site: String): List<ProgramEntity>
+    suspend fun getProgramList(selectedParent: Long, site: String): List<ProgramEntity>
 
     @Query("DELETE FROM ProgramEntity")
     suspend fun deleteProgramList()

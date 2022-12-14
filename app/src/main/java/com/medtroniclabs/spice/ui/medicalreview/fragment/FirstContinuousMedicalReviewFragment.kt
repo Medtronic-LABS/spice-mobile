@@ -179,7 +179,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         data?.apply {
             viewModel.medicalReviewEditModel.patientTrackId = _id
             SecuredPreference.getSelectedSiteEntity()?.apply {
-                viewModel.medicalReviewEditModel.tenantId = tenantId
+                viewModel.medicalReviewEditModel.tenantId = tenantId.toString()
             }
             patientViewModel.patientVisitId?.let {
                 viewModel.medicalReviewEditModel.patientVisitId = it

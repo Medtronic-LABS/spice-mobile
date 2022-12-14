@@ -116,7 +116,7 @@ class PatientListViewModel @Inject constructor(
             apiHelper,
             searchPatientId,
             AdvancedSearchModel(
-                SecuredPreference.getSelectedSiteEntity()?.tenantId ?: "",
+                SecuredPreference.getSelectedSiteEntity()?.tenantId ?: 0,
                 firstName,
                 lastName,
                 mobileNumber

@@ -37,7 +37,7 @@ interface RoomHelper {
     suspend fun deleteAllSiteCache()
     suspend fun saveMenus(menuEntity: ArrayList<MenuEntity>)
     suspend fun deleteAllMenu()
-    suspend fun getMenuListByRole(role: String, userId: String): List<MenuEntity>
+    suspend fun getMenuListByRole(role: String, userId: Long): List<MenuEntity>
     suspend fun deleteConsentEntry()
     suspend fun deleteFormEntity()
     suspend fun deleteRiskFactor()
@@ -57,13 +57,13 @@ interface RoomHelper {
     suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>)
     suspend fun deleteMedicalCompliance()
     suspend fun getMedicalParentComplianceList(): List<MedicalComplianceEntity>
-    suspend fun getMedicalChildComplianceList(parentId: String): List<MedicalComplianceEntity>
+    suspend fun getMedicalChildComplianceList(parentId: Long): List<MedicalComplianceEntity>
     suspend fun getSymptomList(): List<SymptomEntity>
     suspend fun insertMHList(list: List<MentalHealthEntity>)
     suspend fun getMHQuestionsByType(type: String): MentalHealthEntity
     suspend fun saveProgramList(programEntity: List<ProgramEntity>)
     suspend fun getProgramList(site: String): Any
-    suspend fun getProgramList(selectedParent: String, site: String): Any
+    suspend fun getProgramList(selectedParent: Long, site: String): Any
     suspend fun deleteProgramList()
     suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>)
     suspend fun deleteComorbidity()

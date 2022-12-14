@@ -159,7 +159,7 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun getMedicationChildComplianceList(parentId: String) {
+    fun getMedicationChildComplianceList(parentId: Long) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 medicationChildComplianceResponse.postValue(

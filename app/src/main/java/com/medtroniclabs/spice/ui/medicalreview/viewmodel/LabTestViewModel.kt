@@ -69,7 +69,7 @@ class LabTestViewModel @Inject constructor(
         val request = HashMap<String, String>()
         request[DefinedParams.Labtest_Id] = labTestId
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
-            request[DefinedParams.TenantId] = it
+            request[DefinedParams.TenantId] = it.toString()
         }
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {

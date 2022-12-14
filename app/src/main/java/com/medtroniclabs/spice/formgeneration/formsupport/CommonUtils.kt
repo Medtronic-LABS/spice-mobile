@@ -726,7 +726,7 @@ object CommonUtils {
     }
 
     fun updateAccountAndOperatingUnit(map: HashMap<String, Any>) {
-        SecuredPreference.getString(SecuredPreference.EnvironmentKey.ACCOUNT.name)?.let { account ->
+        SecuredPreference.getLong(SecuredPreference.EnvironmentKey.ACCOUNT.name).let { account ->
             map[DefinedParams.account] = account
         }
         SecuredPreference.getString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name)

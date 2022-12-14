@@ -38,7 +38,7 @@ class ScreeningAccountSiteAdapter(
        holder.binding.root.safeClickListener {
            listener.onSiteChange(siteModel)
        }
-        if (selectedSite!=null && selectedSite == siteModel.id){
+        if (selectedSite!=null && selectedSite.toLong() == siteModel.id){
             holder.binding.ivSelected.visibility = View.VISIBLE
         }else{
             holder.binding.ivSelected.visibility = View.GONE

@@ -184,7 +184,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     }
                     DefinedParams.program -> {
                         programListResponse.postLoading()
-                        val response = onBoardingRepo.getProgramList(selectedParent)
+                        val response = onBoardingRepo.getProgramList(selectedParent?.toLong())
                         programListResponse.postValue(
                             Resource(
                                 ResourceState.SUCCESS,

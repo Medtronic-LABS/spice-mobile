@@ -7,5 +7,6 @@ data class AccountWorkflow(
     val viewScreens: ArrayList<String>,
     @SerializedName("form_input")
     val formInput: String,
-    val _id: String
+    @SerializedName("id")
+    val _id: Long
 )

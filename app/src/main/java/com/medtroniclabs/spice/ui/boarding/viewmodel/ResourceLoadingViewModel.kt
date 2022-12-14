@@ -52,7 +52,7 @@ class ResourceLoadingViewModel @Inject constructor(
                     try {
                         val response = onBoardingRepo.getMetaDataResponse()
                         if (response.isSuccessful) {
-                            val responseBody = response.body()
+                            val responseBody = response.body()?.entity
                             onBoardingRepo.deleteConsentEntity()
                             onBoardingRepo.deleteFormEntity()
                             responseBody?.dosageFrequency?.let { frequency ->
@@ -147,18 +147,22 @@ class ResourceLoadingViewModel @Inject constructor(
                             val list = ArrayList<SiteEntity>()
                             responseBody?.sites?.forEach { siteResponse ->
                                 siteResponse.name?.let {
-                                    list.add(
-                                        SiteEntity(
-                                            id = siteResponse._id,
-                                            name = it,
-                                            userSite = true,
-                                            role = siteResponse.roleName,
-                                            roleName = siteResponse.roleDisplayName,
-                                            userId = SecuredPreference.getUserId(),
-                                            tenantId = siteResponse.tenantId,
-                                            isDefault = siteResponse._id == responseBody.defaultSite._id
+                                    if (siteResponse.roleName.isNotEmpty()
+                                        && (siteResponse.roleDisplayName?.isNotEmpty() == true))
+                                    {
+                                        list.add(
+                                            SiteEntity(
+                                                id = siteResponse._id,
+                                                name = it,
+                                                userSite = true,
+                                                role = siteResponse.roleName[0],
+                                                roleName = siteResponse.roleDisplayName[0],
+                                                userId = SecuredPreference.getUserId(),
+                                                tenantId = siteResponse.tenantId,
+                                                isDefault = siteResponse._id == responseBody.defaultSite._id
+                                            )
                                         )
-                                    )
+                                    }
                                 }
                             }
                             onBoardingRepo.saveSiteEntities(list)
@@ -237,9 +241,9 @@ class ResourceLoadingViewModel @Inject constructor(
                                 updateCountries(countriesList)
                             }
                             responseBody?.account?.let { account ->
-                                SecuredPreference.putString(SecuredPreference.EnvironmentKey.ACCOUNT.name,account)
+                                SecuredPreference.putLong(SecuredPreference.EnvironmentKey.ACCOUNT.name,account)
                             }
-                            responseBody?.operatingUnit?.let { operatingUnit ->
+                            responseBody?.operatingUnit?.toString()?.let { operatingUnit ->
                                 SecuredPreference.putString(SecuredPreference.EnvironmentKey.OPERATING_UNIT.name,operatingUnit)
                             }
                             responseBody?.nutritionLifestyle?.let { nutritionList ->
