@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.NetworkConstants
+import com.medtroniclabs.spice.network.resource.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
@@ -36,7 +37,7 @@ class ResourceLoadingViewModel @Inject constructor(
     private val translationComplete = MutableLiveData<Boolean>()
 
     val metaDataComplete = MutableLiveData<Resource<Boolean>>()
-    val medicalReviewStaticDataResponse = MutableLiveData<Resource<MedicalReviewStaticResponse>>()
+    val medicalReviewStaticDataResponse = MutableLiveData<Resource<APIResponse<MedicalReviewStaticResponse>>>()
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
 
@@ -330,13 +331,13 @@ class ResourceLoadingViewModel @Inject constructor(
                         val response = onBoardingRepo.getMedicalReviewStaticData()
                         if (response.isSuccessful) {
                             val data = response.body()
-                            data?.let { medicalReviewStaticData ->
+                            data?.entity?.let { medicalReviewStaticData ->
                                 onBoardingRepo.deleteComorbidity()
                                 onBoardingRepo.saveComorbidity(medicalReviewStaticData.comorbidity)
                                 onBoardingRepo.deleteCurrentMedication()
                                 onBoardingRepo.saveCurrentMedication(medicalReviewStaticData.currentMedication)
                                 onBoardingRepo.deleteComplication()
-                                onBoardingRepo.saveComplication(medicalReviewStaticData.complication)
+                                onBoardingRepo.saveComplication(medicalReviewStaticData.complications)
                                 onBoardingRepo.deletePhysicalExamination()
                                 onBoardingRepo.savePhysicalExamination(medicalReviewStaticData.physicalExamination)
                                 onBoardingRepo.deleteCompliants()

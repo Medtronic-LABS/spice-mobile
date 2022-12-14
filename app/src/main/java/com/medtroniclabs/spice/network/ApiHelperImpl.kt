@@ -80,7 +80,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.patientList(patientsListReqModel)
     }
 
-    override suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse> {
+    override suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>> {
         return apiService.getMedicalReviewStaticData()
     }
 

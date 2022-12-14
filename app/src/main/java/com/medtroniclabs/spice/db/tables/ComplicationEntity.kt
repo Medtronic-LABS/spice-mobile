@@ -8,9 +8,10 @@ import com.google.gson.annotations.SerializedName
 @Entity(tableName = "complication")
 data class ComplicationEntity(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     @ColumnInfo(name = "display_order")
-    @SerializedName("display_order")
-    val displayOrder: String,
+    val displayOrder: Int,
+    @SerializedName("name")
     val complication: String
 )

@@ -8,16 +8,17 @@ import com.google.gson.annotations.SerializedName
 @Entity(tableName = "lifestyle")
 data class LifestyleEntity(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     @ColumnInfo(name = "display_order")
-    @SerializedName("display_order")
     val displayOrder: Int,
+    @SerializedName("name")
     val lifestyle: String,
     @ColumnInfo(name = "lifestyle_answer")
-    @SerializedName("lifestyle_answer")
+    @SerializedName("answers")
     val lifestyleAnswer: ArrayList<LifeStyleAnswer>,
     @ColumnInfo(name = "lifestyle_type")
-    @SerializedName("lifestyle_type")
+    @SerializedName("type")
     val lifestyleType: String
 )
 

@@ -22,6 +22,9 @@ interface ApiService {
     @GET("/spice-service/static-data")
     suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
 
+    @GET("/spice-service/static-data/medical-review")
+    suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -63,9 +66,6 @@ interface ApiService {
 
     @POST("/patient/list")
     suspend fun patientList(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
-
-    @POST("/get-medical-review-static-data")
-    suspend fun getMedicalReviewStaticData(): Response<MedicalReviewStaticResponse>
 
     @POST("/patient-bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<BPLogListResponse>

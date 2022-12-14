@@ -8,12 +8,12 @@ import com.google.gson.annotations.SerializedName
 @Entity(tableName = "current_medication")
 data class CurrentMedicationEntity(
     @PrimaryKey
-    val _id: String,
+    @SerializedName("id")
+    val _id: Long,
     @ColumnInfo(name = "display_order")
-    @SerializedName("display_order")
     val displayOrder: Int,
     @ColumnInfo(name = "medication_name")
-    @SerializedName("medication_name")
+    @SerializedName("name")
     val medicationName: String,
     val type:String
 )

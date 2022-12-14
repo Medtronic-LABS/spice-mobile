@@ -208,7 +208,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         val selecedExams: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is PhysicalExaminationEntity) {
-                list.add(it._id)
+                list.add(it._id.toString())
                 selecedExams.add(it.name)
             }
         }
@@ -222,7 +222,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         val selecedName: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is ComplaintsEntity) {
-                list.add(it._id)
+                list.add(it._id.toString())
                 selecedName.add(it.name)
             }
         }
