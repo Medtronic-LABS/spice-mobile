@@ -58,52 +58,52 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
 
     private fun prefillValues() {
         patientListViewModel.sort?.let { sort ->
-            binding.rbRedRisk.isChecked = setValue(sort.isRedRisk)
-            binding.rbLatestAssesment.isChecked = setValue(sort.isLatestAssessment)
-            binding.rbMedReview.isChecked = setValue(sort.isMedicalReviewDueDate)
-            binding.rbBP.isChecked = setValue(sort.isHighLowBP)
-            binding.rbBG.isChecked = setValue(sort.isHighLowBG)
-            binding.rbAssessmentDueDate.isChecked = setValue(sort.isAssessmentDueDate)
+            binding.apply {
+                rbRedRisk.isChecked = sort.isRedRiskPatientAsc == true
+                rbLatestAssesment.isChecked = sort.isLatestAssessment == true
+                rbMedReview.isChecked = sort.isMedicalReviewDueDate == true
+                rbBP.isChecked = sort.isHighLowBP == true
+                rbBG.isChecked = sort.isHighLowBG == true
+                rbAssessmentDueDate.isChecked = sort.isAssessmentDueDate == true
+            }
+            binding.let {
+                enableResetBtn(
+                    it.rbRedRisk.isChecked || it.rbLatestAssesment.isChecked || it.rbMedReview.isChecked || it.rbBP.isChecked || it.rbBG.isChecked || it.rbAssessmentDueDate
+                        .isChecked
+                )
+            }
         }
-    }
-
-    private fun setValue(value: Boolean?): Boolean {
-        return if (value == true) {
-            patientListViewModel.isSortPrefill = true
-            true
-        } else false
     }
 
     private fun setListeners() {
         binding.rgSortCondition.setOnCheckedChangeListener { _, checkedId ->
-            if (patientListViewModel.isSortPrefill) {
-                patientListViewModel.isSortPrefill = false
-            } else {
-                if (connectivityManager.isNetworkAvailable()) {
-                    binding.btnReset.isEnabled = true
-                    val radioButton =
-                        if (checkedId > 0) binding.rgSortCondition.findViewById<RadioButton>(
-                            checkedId
-                        ) else null
-                    if (radioButton != null && radioButton.isChecked) {
-                        patientListViewModel.sort = SortModel(
-                            isRedRisk = value(checkedId, binding.rbRedRisk.id),
+            if (connectivityManager.isNetworkAvailable()) {
+                enableResetBtn(true)
+                val radioButton =
+                    if (checkedId > 0) binding.rgSortCondition.findViewById<RadioButton>(
+                        checkedId
+                    ) else null
+                if (radioButton != null && radioButton.isChecked) {
+                    applySort(
+                        SortModel(
+                            isRedRiskPatientAsc = value(checkedId, binding.rbRedRisk.id),
                             isLatestAssessment = value(checkedId, binding.rbLatestAssesment.id),
                             isMedicalReviewDueDate = value(checkedId, binding.rbMedReview.id),
                             isHighLowBP = value(checkedId, binding.rbBP.id),
                             isHighLowBG = value(checkedId, binding.rbBG.id),
-                            isAssessmentDueDate = value(checkedId, binding.rbAssessmentDueDate.id)
+                            isAssessmentDueDate = value(
+                                checkedId,
+                                binding.rbAssessmentDueDate.id
+                            )
                         )
-                        patientListViewModel.applySortFilter.postValue(true)
-                        dismiss()
-                    }
-                } else {
-                    dismiss()
-                    (activity as BaseActivity).showErrorDialogue(
-                        getString(R.string.error),
-                        UIConstants.noInternetMessage, false
-                    ) {}
+                    )
                 }
+            } else {
+                dismiss()
+                (activity as BaseActivity).showErrorDialogue(
+                    getString(R.string.error),
+                    UIConstants.noInternetMessage, false
+                ) {}
             }
         }
         binding.btnReset.safeClickListener(this)
@@ -115,11 +115,26 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
         return if (checkedId == id) true else null
     }
 
-
     override fun onClick(view: View) {
         when (view.id) {
-            binding.labelHeader.ivClose.id, binding.btnDone.id -> dismiss()
-            binding.btnReset.id -> binding.rgSortCondition.clearCheck()
+            binding.labelHeader.ivClose.id, binding.btnDone.id -> applySort(null)
+            binding.btnReset.id -> doReset()
         }
+    }
+
+    private fun applySort(sortModel: SortModel?) {
+        patientListViewModel.sort = sortModel
+        patientListViewModel.applySortFilter.postValue(true)
+        dismiss()
+    }
+
+    private fun doReset() {
+        binding.rgSortCondition.clearCheck()
+        binding.btnDone.isEnabled = true
+        enableResetBtn(false)
+    }
+
+    private fun enableResetBtn(isReset: Boolean) {
+        binding.btnReset.isEnabled = isReset
     }
 }

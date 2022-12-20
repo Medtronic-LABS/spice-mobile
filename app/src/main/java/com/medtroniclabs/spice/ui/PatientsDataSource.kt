@@ -59,6 +59,7 @@ class PatientsDataSource(
                         PatientsDataModel(
                             skip = loadedCount,
                             limit = LIST_LIMIT,
+                            isSearchUserOrgPatient = isSiteBasedSearch,
                             searchId = searchModel.searchId,
                             tenantId = searchModel.tenantId,
                             operatingUnitId = searchModel.operatingUnitId,
@@ -75,7 +76,6 @@ class PatientsDataSource(
                     PatientsDataModel(
                         skip = loadedCount,
                         limit = LIST_LIMIT,
-                        isSearchUserOrgPatient = isSiteBasedSearch,
                         tenantId = searchModel.tenantId,
                         operatingUnitId = searchModel.operatingUnitId,
                         isLabtestReferred = searchModel.isLabtestReferred,

@@ -1,7 +1,7 @@
 package com.medtroniclabs.spice.data.model
 
 data class SortModel(
-    var isRedRisk: Boolean? = null,
+    var isRedRiskPatientAsc: Boolean? = null,
     var isLatestAssessment: Boolean? = null,
     var isMedicalReviewDueDate: Boolean? = null,
     var isHighLowBP: Boolean? = null,

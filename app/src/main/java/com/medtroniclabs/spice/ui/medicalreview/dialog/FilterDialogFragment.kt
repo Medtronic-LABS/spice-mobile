@@ -106,6 +106,7 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                 }
             }
         }
+        enableResetOption()
     }
 
     private fun setListeners() {
@@ -136,62 +137,63 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnApply.id -> {
-                if (connectivityManager.isNetworkAvailable())
-                    applyFilter()
-                else
-                    (activity as BaseActivity).showErrorDialogue(
-                        getString(R.string.error),
-                        UIConstants.noInternetMessage, false
-                    ) {}
-            }
+            binding.btnApply.id -> applyFilter()
             binding.btnReset.id -> doReset()
-            binding.titleCard.ivClose.id -> dismiss()
+            binding.titleCard.ivClose.id -> if (patientListViewModel.isFilterReset) {
+                patientListViewModel.isFilterReset = false
+                applyFilter()
+            } else dismiss()
         }
     }
 
     private fun applyFilter() {
-        //Medical Review Date
-        val medicalReviewDate: String? = when {
-            binding.todayChip.isChecked -> FilterEnum.TODAY.title
-            binding.tomorrowChip.isChecked -> FilterEnum.TOMORROW.title
-            else -> null
+        if (connectivityManager.isNetworkAvailable()) {//Medical Review Date
+            val medicalReviewDate: String? = when {
+                binding.todayChip.isChecked -> FilterEnum.TODAY.title
+                binding.tomorrowChip.isChecked -> FilterEnum.TOMORROW.title
+                else -> null
+            }
+
+            //Red Risk
+            val isRedRiskPatient = if (binding.redRiskChip.isChecked) true else null
+
+            //Enrollment
+            val patientStatus: String? = when {
+                binding.enrolledChip.isChecked -> FilterEnum.ENROLLED.title
+                binding.notEnrolledChip.isChecked -> FilterEnum.NOT_ENROLLED.title
+                else -> null
+            }
+
+            //CVD Risk
+            val cvdRiskLevel: String? = when {
+                binding.highCVDChip.isChecked -> FilterEnum.HIGH.title
+                binding.mediumCVDChip.isChecked -> FilterEnum.MEDIUM.title
+                binding.lowCVDChip.isChecked -> FilterEnum.LOW.title
+                else -> null
+            }
+
+            //Assessment Date
+            val assessmentDate: String? = when {
+                binding.assessmentTodayChip.isChecked -> FilterEnum.TODAY.title
+                binding.assessmentTomorrowChip.isChecked -> FilterEnum.TOMORROW.title
+                else -> null
+            }
+
+            patientListViewModel.filter = FilterModel(
+                medicalReviewDate = medicalReviewDate,
+                isRedRiskPatient = isRedRiskPatient,
+                patientStatus = patientStatus,
+                cvdRiskLevel = cvdRiskLevel,
+                assessmentDate = assessmentDate
+            )
+            patientListViewModel.applySortFilter.postValue(true)
+            dismiss()
+        } else {
+            (activity as BaseActivity).showErrorDialogue(
+                getString(R.string.error),
+                UIConstants.noInternetMessage, false
+            ) {}
         }
-
-        //Red Risk
-        val isRedRiskPatient = if (binding.redRiskChip.isChecked) true else null
-
-        //Enrollment
-        val patientStatus: String? = when {
-            binding.enrolledChip.isChecked -> FilterEnum.ENROLLED.title
-            binding.notEnrolledChip.isChecked -> FilterEnum.NOT_ENROLLED.title
-            else -> null
-        }
-
-        //CVD Risk
-        val cvdRiskLevel: String? = when {
-            binding.highCVDChip.isChecked -> FilterEnum.HIGH.title
-            binding.mediumCVDChip.isChecked -> FilterEnum.MEDIUM.title
-            binding.lowCVDChip.isChecked -> FilterEnum.LOW.title
-            else -> null
-        }
-
-        //Assessment Date
-        val assessmentDate: String? = when {
-            binding.assessmentTodayChip.isChecked -> FilterEnum.TODAY.title
-            binding.assessmentTomorrowChip.isChecked -> FilterEnum.TOMORROW.title
-            else -> null
-        }
-
-        patientListViewModel.filter = FilterModel(
-            medicalReviewDate = medicalReviewDate,
-            isRedRiskPatient = isRedRiskPatient,
-            patientStatus = patientStatus,
-            cvdRiskLevel = cvdRiskLevel,
-            assessmentDate = assessmentDate
-        )
-        patientListViewModel.applySortFilter.postValue(true)
-        dismiss()
     }
 
     private fun doReset() {
@@ -200,6 +202,8 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
         binding.enrollChipGroup.clearCheck()
         binding.cvdChipGroup.clearCheck()
         binding.assessmentChipGroup.clearCheck()
+
+        patientListViewModel.isFilterReset = true
     }
 
     private fun initializeViews() {

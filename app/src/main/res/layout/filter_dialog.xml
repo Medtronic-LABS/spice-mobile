@@ -227,6 +227,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/_15sdp"
             android:background="@drawable/btn_reset_selector"
+            android:enabled="false"
             android:minWidth="@dimen/_100sdp"
             android:text="@string/reset"
             android:textColor="@color/reset_btn_selector"

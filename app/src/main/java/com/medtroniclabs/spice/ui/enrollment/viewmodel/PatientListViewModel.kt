@@ -49,9 +49,9 @@ class PatientListViewModel @Inject constructor(
 
     //Search keys
     var searchPatientId = ""
-    var firstName = ""
-    var lastName = ""
-    var mobileNumber = ""
+    var firstName: String? = null
+    var lastName: String? = null
+    var mobileNumber: String? = null
 
     //Patient List (or) Search
     var isPatientSearch = false
@@ -61,7 +61,7 @@ class PatientListViewModel @Inject constructor(
     var filter: FilterModel? = null
     var applySortFilter = MutableLiveData<Boolean>()
 
-    var isSortPrefill = false
+    var isFilterReset = false
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -197,7 +197,7 @@ class PatientListViewModel @Inject constructor(
     fun sortCount(): Int {
         var isSortApplied = false
         sort?.let { sort ->
-            isSortApplied = sort.isRedRisk == true ||
+            isSortApplied = sort.isRedRiskPatientAsc == true ||
                     sort.isLatestAssessment == true ||
                     sort.isMedicalReviewDueDate == true ||
                     sort.isHighLowBP == true ||

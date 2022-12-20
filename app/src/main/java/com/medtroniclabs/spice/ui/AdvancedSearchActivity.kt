@@ -100,7 +100,20 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
     }
 
-    private fun setSortFilterCount() {
+    private fun updatePatientsCount(count: String) {
+        binding.tvPatientCount.apply {
+            val totPatients = count.toInt()
+            if (totPatients == 0) {
+                visibility = View.GONE
+                checkListSize(false)
+            } else {
+                visibility = View.VISIBLE
+                text =
+                    if (totPatients > 1) "$totPatients Patients Found" else getString(R.string.one_patient_found)
+                checkListSize(true)
+            }
+        }
+
         //Sort Count
         if (patientListViewModel.sortCount() > 0)
             binding.llSortFilter.btnSort.text =
@@ -115,21 +128,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 getString(R.string.filter, " (${count})")
         else
             binding.llSortFilter.btnFilter.text = getString(R.string.filter, "")
-    }
-
-    private fun updatePatientsCount(count: String) {
-        binding.tvPatientCount.apply {
-            val totPatients = count.toInt()
-            if (totPatients == 0) {
-                visibility = View.GONE
-                checkListSize(false)
-            } else {
-                visibility = View.VISIBLE
-                text =
-                    if (totPatients > 1) "$totPatients Patients Found" else getString(R.string.one_patient_found)
-                checkListSize(true)
-            }
-        }
     }
 
     override fun onSelectedPatient(item: PatientListRespModel) {
@@ -412,12 +410,15 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     }
 
     private fun saveInputs() {
-        patientListViewModel.apply {
-            binding.let {
+        binding.let {
+            val fN: String = it.etFirstName.text?.trim().toString()
+            val lN: String = it.etLastName.text?.trim().toString()
+            val mN: String = it.etMobileNumber.text?.trim().toString()
+            patientListViewModel.apply {
                 searchPatientId = ""
-                firstName = it.etFirstName.text?.trim().toString()
-                lastName = it.etLastName.text?.trim().toString()
-                mobileNumber = it.etMobileNumber.text?.trim().toString()
+                firstName = fN.ifEmpty { null }
+                lastName = lN.ifEmpty { null }
+                mobileNumber = mN.ifEmpty { null }
             }
         }
     }
@@ -485,10 +486,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         super.onResume()
         clearIdSearch()
         clearAdvancedSearch()
-        setSortFilterCount()
         binding.tvPatientCount.visibility = View.GONE
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
-
         if (patientListViewModel.isPatientListRequired()) {
             getPatients()
         }

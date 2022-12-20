@@ -1,9 +1,9 @@
 package com.medtroniclabs.spice.data.model
 
 data class PatientListRespModel(
-    val id: Int? = null,
+    val id: Long? = null,
     val nationalId: String? = null,
-    val programId: Int? = null,
+    val programId: Long? = null,
     val firstName: String? = null,
     val lastName: String? = null,
     val gender: String? = null,
