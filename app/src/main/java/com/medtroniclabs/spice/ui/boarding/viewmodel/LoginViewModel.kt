@@ -19,8 +19,10 @@ import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -66,7 +68,30 @@ class LoginViewModel @Inject constructor(
                             SecuredPreference.EnvironmentKey.PASSWORD.name,
                             securePassword
                         )
-                        loginResponse.postSuccess(loginResponseModel)
+                        deviceInfo.tenantId = loginResponseModel?.tenantId
+                        val deviceDetailsCall = onBoardingRepo.saveDeviceDetails(deviceInfo)
+                        if(deviceDetailsCall.isSuccessful)
+                        {
+                            val responseBody = deviceDetailsCall.body()?.entity
+                            responseBody?.deviceInfoId?.let {
+                                SecuredPreference.saveDeviceDetails(it)
+                                loginResponse.postSuccess(loginResponseModel)
+                            } ?: kotlin.run {
+                                SecuredPreference.putBoolean(
+                                    SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                                    false
+                                )
+                                loginResponse.postError()
+                            }
+                        }
+                        else
+                        {
+                            SecuredPreference.putBoolean(
+                                SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                                false
+                            )
+                            loginResponse.postError()
+                        }
                     } else {
                         loginResponse.postError(getErrorMessage(response.errorBody()))
                     }
@@ -75,7 +100,7 @@ class LoginViewModel @Inject constructor(
                         (username == SecuredPreference.getString(SecuredPreference.EnvironmentKey.USERNAME.name)
                                 && getSecurePassword(password) == SecuredPreference.getString(
                             SecuredPreference.EnvironmentKey.PASSWORD.name
-                        ))
+                        )) && SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISMETALOADED.name, false)
 
                     if (isToShowAlert)
                         noInternetResponse.postValue(isToShowAlert)

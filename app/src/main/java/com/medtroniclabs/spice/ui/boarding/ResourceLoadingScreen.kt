@@ -8,6 +8,7 @@ import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants.TenantID
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityResourceLoadingScreenBinding
@@ -57,6 +58,10 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                     viewModel.getSiteList(true)
                 }
                 ResourceState.ERROR -> {
+                    SecuredPreference.putBoolean(
+                        SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                        false
+                    )
                     binding.actionButton.visibility = View.VISIBLE
                 }
             }
@@ -71,6 +76,10 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
                     showDashBoard()
                 }
                 ResourceState.ERROR -> {
+                    SecuredPreference.putBoolean(
+                        SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                        false
+                    )
                     binding.actionButton.visibility = View.VISIBLE
                 }
             }
@@ -153,6 +162,10 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private fun showDashBoard() {
         SecuredPreference.putBoolean(
             SecuredPreference.EnvironmentKey.ISLOGGEDIN.name,
+            true
+        )
+        SecuredPreference.putBoolean(
+            SecuredPreference.EnvironmentKey.ISMETALOADED.name,
             true
         )
         startAsNewActivity(

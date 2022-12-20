@@ -37,6 +37,9 @@ interface ApiService {
     @POST("/spice-service/patient/list")
     suspend fun patientList(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
 
+    @POST("/spice-service/devicedetails")
+    suspend fun saveDeviceDetails(@Body deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 

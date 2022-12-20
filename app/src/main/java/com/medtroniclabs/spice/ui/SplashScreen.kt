@@ -12,7 +12,8 @@ class SplashScreen : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         intent =
-            if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)) {
+            if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)
+                && SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISMETALOADED.name)) {
                 Intent(this, LandingActivity::class.java)
             } else {
                 Intent(this, LoginActivity::class.java)

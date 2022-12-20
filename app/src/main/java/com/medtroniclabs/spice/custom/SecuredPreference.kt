@@ -448,7 +448,7 @@ object SecuredPreference {
         return getUserDetails().country.id.toString()
     }
 
-    fun getDeviceID(): String? {
+    fun getDeviceID(): Long? {
         return getUserDetails().deviceInfoId
     }
 
@@ -476,6 +476,13 @@ object SecuredPreference {
             putString(EnvironmentKey.CLINICAL_WORKFLOW.name, model)
         } else
             putString(EnvironmentKey.CLINICAL_WORKFLOW.name, null)
+    }
+
+    fun saveDeviceDetails(deviceInfo: Long?)
+    {
+        val userDetails = getUserDetails()
+        userDetails.deviceInfoId = deviceInfo
+        putUserResponse(userDetails)
     }
 
     fun getUserDetails(): LoginResponse {
@@ -534,6 +541,7 @@ object SecuredPreference {
         PASSWORD,
         USER_RESPONSE,
         ISLOGGEDIN,
+        ISMETALOADED,
         CLINICAL_WORKFLOW,
         ISOFFLINELOGIN,
         MEASUREMENT_TYPE_KEY,

@@ -22,6 +22,7 @@ interface ApiHelper {
     suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel>
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
     suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
+    suspend fun saveDeviceDetails(deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>>
     suspend fun getLabFactor(): Response<RiskFactorResponse>
     suspend fun getPatients(): Response<ArrayList<PatientModel>>
     suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>

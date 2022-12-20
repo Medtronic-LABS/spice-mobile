@@ -3,10 +3,7 @@ package com.medtroniclabs.spice.ui.boarding.repo
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.SearchRequest
-import com.medtroniclabs.spice.data.model.ForgotPasswordRequest
-import com.medtroniclabs.spice.data.model.ScreeningRequestModel
-import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
-import com.medtroniclabs.spice.data.model.UnitMetricEntity
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.network.ApiHelper
@@ -40,6 +37,7 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.insertRiskFactor(riskFactorEntity)
 
     suspend fun getMetaDataResponse() = apiHelper.getMetaData()
+    suspend fun saveDeviceDetails(deviceInfo: DeviceInfo) = apiHelper.saveDeviceDetails(deviceInfo)
 
     suspend fun saveFormEntity(formEntity: FormEntity) = roomHelper.saveFormEntry(formEntity)
 
