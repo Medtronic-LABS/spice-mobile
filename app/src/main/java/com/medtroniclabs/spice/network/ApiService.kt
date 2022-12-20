@@ -205,7 +205,7 @@ interface ApiService {
     @POST("/patient-labtest/review")
     suspend fun reviewLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @GET("/validate")
+    @GET("user-service/user/validate")
     suspend fun validateSession(): Response<ResponseBody>
 
     @POST("/screening/details")
