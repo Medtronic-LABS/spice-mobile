@@ -104,6 +104,7 @@ class LandingViewModel @Inject constructor(
                 switchOrganizationResponse.postLoading()
                 val response = onBoardingRepo.switchOrganization(request)
                 if (response.isSuccessful) {
+                    SecuredPreference.changeTenantId(request.tenantId)
                     switchOrganizationResponse.postSuccess(response.body())
                 } else {
                     switchOrganizationResponse.postError()

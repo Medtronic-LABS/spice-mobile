@@ -485,6 +485,13 @@ object SecuredPreference {
         return usersResponse
     }
 
+    fun getLoginTenantId(): Long? {
+        val userResponseString = getString(EnvironmentKey.USER_RESPONSE.name, null)
+        val type: Type = object : TypeToken<LoginResponse>() {}.type
+        val usersResponse = Gson().fromJson<LoginResponse>(userResponseString, type)
+        return usersResponse?.tenantId
+    }
+
     fun getTimeZoneId(): String? {
         getString(EnvironmentKey.USER_RESPONSE.name)?.let { userResponseString ->
             val type: Type = object : TypeToken<LoginResponse>() {}.type
@@ -508,6 +515,12 @@ object SecuredPreference {
     fun getRefreshToken() : String
     {
         return getString(EnvironmentKey.REFRESH_TOKEN.toString()) ?: ""
+    }
+
+    fun changeTenantId(tenantId: String) {
+        val userDetails = getUserDetails()
+        userDetails.tenantId = tenantId.toLong()
+        putUserResponse(userDetails)
     }
 
     enum class EnvironmentKey {

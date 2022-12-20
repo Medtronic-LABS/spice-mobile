@@ -2,6 +2,9 @@ package com.medtroniclabs.spice.data.model
 
 import com.google.gson.annotations.SerializedName
 
+/**
+ * [tenantId] - Used only for API Headers
+ **/
 data class LoginResponse(
     val firstName: String?,
     val username: String?,
@@ -13,7 +16,8 @@ data class LoginResponse(
     val _id: Long,
     val deviceInfoId: String,
     val country: CountryModel,
-    var timezone: TimeZoneModel? = null
+    var timezone: TimeZoneModel? = null,
+    var tenantId: Long
 )
 
 data class TimeZoneModel(

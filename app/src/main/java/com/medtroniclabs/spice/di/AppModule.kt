@@ -74,7 +74,7 @@ object AppModule {
     class AppInterceptor(val context: Context) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             var request: Request = chain.request()
-            request = request.newBuilder()
+            val requestBuilder = request.newBuilder()
                 .header(
                     "Authorization",
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
@@ -84,7 +84,15 @@ object AppModule {
                     "App-Version",
                     getAppPackageInfo()
                 )
-                .build()
+
+            SecuredPreference.getLoginTenantId()?.toString()?.let {
+                requestBuilder
+                    .header(
+                        "TenantId",
+                        it
+                    )
+            }
+            request = requestBuilder.build()
             val response = chain.proceed(request)
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
                 redirectLogin(context)
