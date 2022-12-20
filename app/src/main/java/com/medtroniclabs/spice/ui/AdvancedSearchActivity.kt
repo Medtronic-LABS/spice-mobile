@@ -213,7 +213,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                         val intent = Intent(this, MedicalReviewBaseActivity::class.java)
                         intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                         intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
-                        intent.putExtra(IntentConstants.ShowContinuousMedicalReview, true)
+                        intent.putExtra(IntentConstants.ShowContinuousMedicalReview, false)
                         intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
                         startActivity(intent)
                     }
@@ -292,7 +292,6 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             if (hasPatients) View.VISIBLE else View.GONE
         binding.llSortFilter.root.visibility =
             if (showSortFilter(hasPatients)) View.VISIBLE else View.GONE
-//            if (showSortFilter(hasPatients)) View.INVISIBLE else View.INVISIBLE //Integration Pending
 
         if (hasPatients) {
             binding.clAdvancedSearch.visibility = View.GONE

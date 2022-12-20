@@ -46,6 +46,12 @@ interface ApiService {
     @POST("/spice-service/patient/details")
     suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>>
 
+    @POST("spice-service/screeninglog/details")
+    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
+
+    @POST("/auth-service/logout")
+    suspend fun userLogout(): Response<ResponseBody>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -72,9 +78,6 @@ interface ApiService {
 
     @POST("/patient/create")
     suspend fun createPatient(@Body request: JsonObject): Response<PatientCreateResponse>
-
-    @POST("/logout")
-    suspend fun userLogout(): Response<LogoutResponse>
 
     @POST("/patient/search")
     suspend fun searchPatient(@Body request: SearchRequest): Response<PatientDetailsModel>
@@ -207,9 +210,6 @@ interface ApiService {
 
     @GET("user-service/user/validate")
     suspend fun validateSession(): Response<ResponseBody>
-
-    @POST("spice-service/screeninglog/details")
-    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
 
     @POST("/patient-lifestyle/create")
     suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<HashMap<String, Any>>

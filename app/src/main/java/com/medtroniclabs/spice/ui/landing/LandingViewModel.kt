@@ -82,7 +82,7 @@ class LandingViewModel @Inject constructor(
                 val response = onBoardingRepo.userLogout()
                 if (response.isSuccessful) {
                     SecuredPreference.clear(context)
-                    userLogout.postSuccess(response.body())
+                    userLogout.postSuccess()
                 } else {
                     userLogout.postError(StringConverter.getErrorMessage(response.errorBody()))
                 }
