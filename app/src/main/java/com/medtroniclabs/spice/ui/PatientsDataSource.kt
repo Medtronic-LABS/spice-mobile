@@ -21,6 +21,7 @@ class PatientsDataSource(
     PagingSource<Int, PatientListRespModel>() {
 
     private var loadedCount = 0
+    private var totalCount = 0
 
     override fun getRefreshKey(state: PagingState<Int, PatientListRespModel>): Int? {
         return state.anchorPosition?.let { anchorPosition ->
@@ -42,7 +43,6 @@ class PatientsDataSource(
                         firstName = searchModel.firstName,
                         lastName = searchModel.lastName,
                         phoneNumber = searchModel.phoneNumber,
-                        tenantId = searchModel.tenantId,
                         operatingUnitId = searchModel.operatingUnitId,
                         isLabtestReferred = searchModel.isLabtestReferred,
                         isMedicationPrescribed = searchModel.isMedicationPrescribed,
@@ -61,7 +61,6 @@ class PatientsDataSource(
                             limit = LIST_LIMIT,
                             isSearchUserOrgPatient = isSiteBasedSearch,
                             searchId = searchModel.searchId,
-                            tenantId = searchModel.tenantId,
                             operatingUnitId = searchModel.operatingUnitId,
                             isLabtestReferred = searchModel.isLabtestReferred,
                             isMedicationPrescribed = searchModel.isMedicationPrescribed,
@@ -76,7 +75,6 @@ class PatientsDataSource(
                     PatientsDataModel(
                         skip = loadedCount,
                         limit = LIST_LIMIT,
-                        tenantId = searchModel.tenantId,
                         operatingUnitId = searchModel.operatingUnitId,
                         isLabtestReferred = searchModel.isLabtestReferred,
                         isMedicationPrescribed = searchModel.isMedicationPrescribed,
@@ -86,14 +84,16 @@ class PatientsDataSource(
                 )
             }
             val patientList: ArrayList<PatientListRespModel> = response.entity ?: ArrayList()
-            val overallPatient: Int = response.totalCount ?: 0
+            response.totalCount?.let { count ->
+                totalCount = count
+            }
             if (loadedCount == 0)
-                getPatientsCount.patientsCount(overallPatient.toString())
+                getPatientsCount.patientsCount(totalCount.toString())
             loadedCount += patientList.size
             LoadResult.Page(
                 data = patientList,
                 prevKey = if (pageIndex > PAGE_INDEX) pageIndex - 1 else null,
-                nextKey = if (loadedCount < overallPatient) pageIndex + 1 else null
+                nextKey = if (loadedCount < totalCount) pageIndex + 1 else null
             )
         } catch (e: Exception) {
             LoadResult.Error(e)

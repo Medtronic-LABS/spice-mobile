@@ -5,7 +5,6 @@ data class PatientsDataModel(
     var limit: Int? = null,
     val searchId: String? = null,
     val isSearchUserOrgPatient: Boolean? = null,
-    val tenantId: Long? = null,
     val operatingUnitId: Long? = null,
     val firstName: String? = null,
     val lastName: String? = null,

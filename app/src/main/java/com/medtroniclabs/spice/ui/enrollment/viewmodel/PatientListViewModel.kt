@@ -76,7 +76,6 @@ class PatientListViewModel @Inject constructor(
                     firstName = firstName,
                     lastName = lastName,
                     phoneNumber = mobileNumber,
-                    tenantId = SecuredPreference.getLoginTenantId(),
                     operatingUnitId = if (origin == UIConstants.AssessmentUniqueID) SecuredPreference.getString(
                         SecuredPreference.EnvironmentKey.OPERATING_UNIT.name
                     )
@@ -199,11 +198,11 @@ class PatientListViewModel @Inject constructor(
     fun sortCount(): Int {
         var isSortApplied = false
         sort?.let { sort ->
-            isSortApplied = sort.isRedRiskPatientAsc == true ||
+            isSortApplied = sort.isRedRisk == true ||
                     sort.isLatestAssessment == true ||
                     sort.isMedicalReviewDueDate == true ||
-                    sort.isHighLowBP == true ||
-                    sort.isHighLowBG == true ||
+                    sort.isHighLowBp == true ||
+                    sort.isHighLowBg == true ||
                     sort.isAssessmentDueDate == true
         }
         return if (isSortApplied) 1 else 0

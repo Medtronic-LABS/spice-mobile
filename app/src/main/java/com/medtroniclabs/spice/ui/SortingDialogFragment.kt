@@ -59,11 +59,11 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
     private fun prefillValues() {
         patientListViewModel.sort?.let { sort ->
             binding.apply {
-                rbRedRisk.isChecked = sort.isRedRiskPatientAsc == true
+                rbRedRisk.isChecked = sort.isRedRisk == true
                 rbLatestAssesment.isChecked = sort.isLatestAssessment == true
                 rbMedReview.isChecked = sort.isMedicalReviewDueDate == true
-                rbBP.isChecked = sort.isHighLowBP == true
-                rbBG.isChecked = sort.isHighLowBG == true
+                rbBP.isChecked = sort.isHighLowBp == true
+                rbBG.isChecked = sort.isHighLowBg == true
                 rbAssessmentDueDate.isChecked = sort.isAssessmentDueDate == true
             }
             binding.let {
@@ -86,11 +86,11 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                 if (radioButton != null && radioButton.isChecked) {
                     applySort(
                         SortModel(
-                            isRedRiskPatientAsc = value(checkedId, binding.rbRedRisk.id),
+                            isRedRisk = value(checkedId, binding.rbRedRisk.id),
                             isLatestAssessment = value(checkedId, binding.rbLatestAssesment.id),
                             isMedicalReviewDueDate = value(checkedId, binding.rbMedReview.id),
-                            isHighLowBP = value(checkedId, binding.rbBP.id),
-                            isHighLowBG = value(checkedId, binding.rbBG.id),
+                            isHighLowBp = value(checkedId, binding.rbBP.id),
+                            isHighLowBg = value(checkedId, binding.rbBG.id),
                             isAssessmentDueDate = value(
                                 checkedId,
                                 binding.rbAssessmentDueDate.id
