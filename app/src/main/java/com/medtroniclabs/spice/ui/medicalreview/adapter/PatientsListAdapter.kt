@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.StringConverter
-import com.medtroniclabs.spice.data.model.SearchResponse
+import com.medtroniclabs.spice.data.model.PatientListRespModel
 import com.medtroniclabs.spice.databinding.ListItemPatientsBinding
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.medicalreview.PatientSelectionListener
@@ -17,7 +17,7 @@ import com.medtroniclabs.spice.ui.medicalreview.PatientSelectionListener
 class PatientsListAdapter(
     val listener: PatientSelectionListener
 ) :
-    PagingDataAdapter<SearchResponse, PatientsListAdapter.PatientsListViewHolder>(
+    PagingDataAdapter<PatientListRespModel, PatientsListAdapter.PatientsListViewHolder>(
         PatientListComparator
     ) {
 
@@ -38,7 +38,7 @@ class PatientsListAdapter(
 
     inner class PatientsListViewHolder(val binding: ListItemPatientsBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: SearchResponse) = with(binding) {
+        fun bind(item: PatientListRespModel) = with(binding) {
             item.firstName?.let { fName ->
                 val text = StringConverter.appendTexts(firstText = fName, item.lastName)
                 tvCardPatientName.text = StringConverter.appendTexts(
@@ -49,25 +49,25 @@ class PatientsListAdapter(
                 )
             }
             tvCardNationalID.text = item.nationalId
-            tvCardPatientID.text = item.programId ?: "-"
-            clPatientRoot.background = if (item.isRedRiskPatient) ContextCompat.getDrawable(
+            tvCardPatientID.text = if (item.programId == null) "-" else item.programId.toString()
+            clPatientRoot.background = if (item.redRiskPatient == true) ContextCompat.getDrawable(
                 clPatientRoot.context,
                 R.drawable.bg_red_risk
             ) else null
         }
     }
 
-    object PatientListComparator : DiffUtil.ItemCallback<SearchResponse>() {
+    object PatientListComparator : DiffUtil.ItemCallback<PatientListRespModel>() {
         override fun areItemsTheSame(
-            oldItem: SearchResponse,
-            newItem: SearchResponse
+            oldItem: PatientListRespModel,
+            newItem: PatientListRespModel
         ): Boolean {
-            return oldItem._id == newItem._id
+            return oldItem.id == newItem.id
         }
 
         override fun areContentsTheSame(
-            oldItem: SearchResponse,
-            newItem: SearchResponse
+            oldItem: PatientListRespModel,
+            newItem: PatientListRespModel
         ): Boolean {
             return oldItem == newItem
         }

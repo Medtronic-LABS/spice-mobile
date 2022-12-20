@@ -9,21 +9,16 @@ import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.FilterEnum
-import com.medtroniclabs.spice.common.Filters
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.enrollment.LIST_LIMIT
-import com.medtroniclabs.spice.data.enrollment.PatientListDataSource
-import com.medtroniclabs.spice.data.model.AdvancedSearchModel
-import com.medtroniclabs.spice.data.model.FilterModel
-import com.medtroniclabs.spice.data.model.MedicalReviewBaseRequest
-import com.medtroniclabs.spice.data.model.PatientDetails
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.AdvancedSearchListener
-import com.medtroniclabs.spice.ui.PatientSearchDataSource
+import com.medtroniclabs.spice.ui.LIST_LIMIT
+import com.medtroniclabs.spice.ui.PatientsDataSource
+import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
@@ -38,97 +33,67 @@ class PatientListViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
     @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel(),
-    GetPatientsCount,
-    AdvancedSearchListener {
+    GetPatientsCount {
 
-    val filterReset = MutableLiveData(false)
+    //Origin
+    var origin = ""
+
+    //Patient list - Grid count
     var spanCount: Int = DefinedParams.span_count_1
-    var totalPatientCount = MutableLiveData<String>()
-    var advancedPatientsCount = MutableLiveData<String>()
-    val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
-    val filterData = MutableLiveData<Boolean>()
 
+    //Total patient count
+    var totalPatientCount = MutableLiveData<String>()
+
+    //Create visit response
+    val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
+
+    //Search keys
     var searchPatientId = ""
-    var menuInfo: String = ""
     var firstName = ""
     var lastName = ""
     var mobileNumber = ""
-    var cvd_risk_score = -1
-    var last_review_date: Int? = null
 
-    var origin = ""
-    var isSiteBasedSearch = true
-    var isFromEnrollment = false
-    var isRedRiskPatient: Int? = null
-    var operating_unit: String? = null
+    //Patient List (or) Search
+    var isPatientSearch = false
+
+    //Sort and Filter
+    var sort: SortModel? = null
+    var filter: FilterModel? = null
+    var applySortFilter = MutableLiveData<Boolean>()
+
+    var isSortPrefill = false
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
-    val patients = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        PatientListDataSource(
-            apiHelper,
-            this,
-            operating_unit,
-            filters = getFilters(),
-            sort = getSortBy(),
-            isLabtestReferred(),
-            isMedicationPrescribed()
-        )
-    }).flow
-
-    private fun getSortBy(): HashMap<String, Any> {
-        val sortListObject = Filters.sort ?: HashMap()
-        //Only for default sort
-        if (sortListObject.isEmpty()) {
-            if (origin == DefinedParams.Patients) {
-                isRedRiskPatient?.let {
-                    sortListObject.put(FilterEnum.IS_RED_RISK_PATIENT.title, it)
-                }
-            } else {
-                sortListObject[FilterEnum.CVD_RISK_SCORE.title] = cvd_risk_score
-            }
-        }
-
-        return sortListObject
-    }
-
-    private fun getFilters(): FilterModel? {
-        val model = if (isFromEnrollment)
-            FilterModel(patientStatus = FilterEnum.NOT_ENROLLED.toString())
-        else
-            Filters.getFilters()?.apply {
-                screeningReferral = isPatientListRequired()
-            }
-        if(origin == DefinedParams.PatientEdit)
-            model?.patientStatus = FilterEnum.ENROLLED.title
-
-        return model
-    }
+    val patientsDataSource =
+        Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
+            PatientsDataSource(
+                isPatientSearch = isPatientSearch,
+                isSiteBasedSearch = isSiteBasedSearch(),
+                searchModel = PatientsDataModel(
+                    searchId = searchPatientId,
+                    firstName = firstName,
+                    lastName = lastName,
+                    phoneNumber = mobileNumber,
+                    tenantId = SecuredPreference.getLoginTenantId(),
+                    operatingUnitId = if (origin == UIConstants.AssessmentUniqueID) SecuredPreference.getString(
+                        SecuredPreference.EnvironmentKey.OPERATING_UNIT.name
+                    )
+                        ?.toLong() else null,
+                    isLabtestReferred = isLabTestReferred(),
+                    isMedicationPrescribed = isMedicationPrescribed(),
+                    patientSortDTO = getSortBy(),
+                    patientFilterDTO = getFilterBy()
+                ),
+                apiHelper = apiHelper,
+                getPatientsCount = this
+            )
+        }).flow
 
     override fun patientsCount(count: String) {
         totalPatientCount.postValue(count)
     }
-
-    val patientSearch = Pager(config = PagingConfig(pageSize = LIST_LIMIT), pagingSourceFactory = {
-        PatientSearchDataSource(
-            isSiteBasedSearch,
-            apiHelper,
-            searchPatientId,
-            AdvancedSearchModel(
-                SecuredPreference.getSelectedSiteEntity()?.tenantId ?: 0,
-                firstName,
-                lastName,
-                mobileNumber
-            ),
-            this,
-            operating_unit,
-            filters = getFilters(),
-            sort = getSortBy(),
-            isLabtestReferred(),
-            isMedicationPrescribed()
-        )
-    }).flow
 
     fun createPatientVisit(
         request: MedicalReviewBaseRequest,
@@ -162,18 +127,35 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
-    override fun advancedPatientsCount(count: String) {
-        advancedPatientsCount.postValue(count)
+    private fun getSortBy(): SortModel? {
+        return sort
+    }
+
+    private fun getFilterBy(): FilterModel? {
+        if (origin == UIConstants.enrollmentUniqueID) {
+            return FilterModel(patientStatus = FilterEnum.NOT_ENROLLED.title)
+        }
+
+        if (origin == UIConstants.myPatientsUniqueID && SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO) {
+            return FilterModel(patientStatus = FilterEnum.ENROLLED.title)
+        }
+
+        return if (filter == null) FilterModel(screeningReferral = isPatientListRequired()) else filter?.apply {
+            screeningReferral = isPatientListRequired()
+        }
     }
 
     fun isPatientListRequired(): Boolean {
         return when (origin) {
-            DefinedParams.Patients, DefinedParams.PatientEdit, DefinedParams.Refill, UIConstants.investigation, DefinedParams.LifeStyle -> true
+            UIConstants.myPatientsUniqueID,
+            UIConstants.PrescriptionUniqueID,
+            UIConstants.investigation,
+            UIConstants.lifestyle -> true
             else -> false
         }
     }
 
-    private fun isLabtestReferred(): Boolean {
+    private fun isLabTestReferred(): Boolean {
         return when (origin) {
             UIConstants.investigation -> true
             else -> false
@@ -182,8 +164,46 @@ class PatientListViewModel @Inject constructor(
 
     private fun isMedicationPrescribed(): Boolean {
         return when (origin) {
-            DefinedParams.Refill -> true
+            UIConstants.PrescriptionUniqueID -> true
             else -> false
         }
+    }
+
+    private fun isSiteBasedSearch(): Boolean {
+        return when (origin) {
+            UIConstants.enrollmentUniqueID,
+            UIConstants.AssessmentUniqueID -> false
+            else -> true
+        }
+    }
+
+    fun filterCount(): Int {
+        var count = 0
+        filter?.let { filter ->
+            if (filter.medicalReviewDate != null)
+                count++
+            if (filter.isRedRiskPatient == true)
+                count++
+            if (filter.patientStatus != null)
+                count++
+            if (filter.cvdRiskLevel != null)
+                count++
+            if (filter.assessmentDate != null)
+                count++
+        }
+        return count
+    }
+
+    fun sortCount(): Int {
+        var isSortApplied = false
+        sort?.let { sort ->
+            isSortApplied = sort.isRedRisk == true ||
+                    sort.isLatestAssessment == true ||
+                    sort.isMedicalReviewDueDate == true ||
+                    sort.isHighLowBP == true ||
+                    sort.isHighLowBG == true ||
+                    sort.isAssessmentDueDate == true
+        }
+        return if (isSortApplied) 1 else 0
     }
 }

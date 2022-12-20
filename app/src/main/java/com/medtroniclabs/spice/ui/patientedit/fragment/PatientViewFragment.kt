@@ -106,7 +106,7 @@ class PatientViewFragment: BaseFragment() {
 
     private fun initializeViews() {
         formResultViewer = FormResultViewer(requireContext(),binding.llForm)
-        viewModel.fetchWorkFlow(DefinedParams.Enrolment)
+        viewModel.fetchWorkFlow(DefinedParams.Enrollment)
     }
 
     companion object {

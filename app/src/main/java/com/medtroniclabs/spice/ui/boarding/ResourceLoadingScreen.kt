@@ -12,9 +12,12 @@ import com.medtroniclabs.spice.common.IntentConstants.TenantID
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityResourceLoadingScreenBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
+import com.medtroniclabs.spice.ui.AdvancedSearchActivity
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.listener.SiteSelectionListener
 import com.medtroniclabs.spice.ui.boarding.viewmodel.ResourceLoadingViewModel
 import com.medtroniclabs.spice.ui.landing.LandingActivity

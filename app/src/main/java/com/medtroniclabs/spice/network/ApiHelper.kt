@@ -31,7 +31,6 @@ interface ApiHelper {
     suspend fun searchPatient(request: SearchRequest): Response<PatientDetailsModel>
     suspend fun createPatientAssessment(createRequest: JsonObject): Response<AssessmentPatientResponse>
     suspend fun getPatientDetails(request: PatientDetailsModel): Response<PatientDetailsModel>
-    suspend fun patientsList(patientsListReqModel: PatientListReqModel): PatientListRespModel
     suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
     suspend fun getPatientBPLogList(request: AssessmentListRequest): Response<BPLogListResponse>
     suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel>
@@ -75,9 +74,10 @@ interface ApiHelper {
     suspend fun removePrescription(request: PatientPrescriptionModel): Response<ResponseDataModel>
     suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-    suspend fun searchPatientById(request: SearchPatientModel): PatientListRespModel
-    suspend fun advancedSearchCountry(request: PatientListReqModel): PatientListRespModel
-    suspend fun advancedSearchSite(request: PatientListReqModel): PatientListRespModel
+    suspend fun searchPatientById(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+    suspend fun advancedSearchCountry(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+    suspend fun advancedSearchSite(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+    suspend fun patientsList(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
     suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<LabTestListResponse>
     suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>

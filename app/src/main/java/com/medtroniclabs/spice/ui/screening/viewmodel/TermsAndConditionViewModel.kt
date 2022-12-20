@@ -36,7 +36,7 @@ class TermsAndConditionViewModel @Inject constructor(
             try {
                 consentDoneLiveDate.postLoading()
                 val response:ConsentEntity = if (enrollmentConsent){
-                    screeningRepository.getConsentHtmlRawString(DefinedParams.Enrolment,SecuredPreference.getUserId())
+                    screeningRepository.getConsentHtmlRawString(DefinedParams.Enrollment,SecuredPreference.getUserId())
                 }else{
                     screeningRepository.getConsentHtmlRawString(
                         DefinedParams.Screening,

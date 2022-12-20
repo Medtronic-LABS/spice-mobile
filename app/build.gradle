@@ -109,11 +109,11 @@ android {
         variant.buildConfigField "String", "ADMIN_URL", "\"${flavor.ext.admin[variant.buildType.name]}\""
         variant.buildConfigField "String", "SALT", "\"${flavor.ext.salt[variant.buildType.name]}\""
         variant.buildConfigField "String", "PLAY_INTEGRITY", "\"${flavor.ext.playIntegrity[variant.buildType.name]}\""
-        variant.outputs.each{
-                output->
-                    def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')
-                    def name = "SPICE_${flavor.name}_${variant.buildType.name}_${formattedDate}.apk"
-                    output.outputFileName = name
+        variant.outputs.each {
+            output ->
+                def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')
+                def name = "SPICE_${flavor.name}_${variant.buildType.name}_${formattedDate}.apk"
+                output.outputFileName = name
         }
     }
 }

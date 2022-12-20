@@ -205,7 +205,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 context = requireContext(),
                 serverData = it,
                 map,
-                requestFrom = DefinedParams.Enrolment
+                requestFrom = DefinedParams.Enrollment
             )
         }
         result?.second?.let {

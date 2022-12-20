@@ -68,7 +68,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 this,
                 binding.scrollView
             )
-        viewModel.fetchWorkFlow(DefinedParams.Enrolment,DefinedParams.Workflow)
+        viewModel.fetchWorkFlow(DefinedParams.Enrollment,DefinedParams.Workflow)
         attachObservers()
     }
 
@@ -199,7 +199,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     private fun formRepsonseList(formList: ArrayList<Pair<String, String>>?) {
         formList?.let {
-            formGenerator.combineAccountWorkflows(it, DefinedParams.Enrolment)
+            formGenerator.combineAccountWorkflows(it, DefinedParams.Enrollment)
             if (viewModel.isFromDirectEnrollment) {
                 viewModel.assessment_required = true
                 viewModel.patient_track_id = null

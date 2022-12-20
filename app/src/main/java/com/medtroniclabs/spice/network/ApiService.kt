@@ -25,6 +25,18 @@ interface ApiService {
     @GET("/spice-service/static-data/medical-review")
     suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
 
+    @POST("/spice-service/patient/search")
+    suspend fun searchPatientById(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+
+    @POST("/spice-service/patient/advance-search/country")
+    suspend fun advancedSearchCountry(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+
+    @POST("/spice-service/patient/advance-search/site")
+    suspend fun advancedSearchSite(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+
+    @POST("/spice-service/patient/list")
+    suspend fun patientList(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -63,9 +75,6 @@ interface ApiService {
 
     @POST("/patient/details")
     suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<PatientDetailsModel>
-
-    @POST("/patient/list")
-    suspend fun patientList(@Body patientListReqModel: PatientListReqModel): PatientListRespModel
 
     @POST("/patient-bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<BPLogListResponse>
@@ -171,15 +180,6 @@ interface ApiService {
 
     @POST("/patient-treatment-plan/details")
     suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-
-    @POST("/patient/search")
-    suspend fun searchPatientById(@Body request: SearchPatientModel): PatientListRespModel
-
-    @POST("/patient/advance-search/country")
-    suspend fun advancedSearchCountry(@Body request: PatientListReqModel): PatientListRespModel
-
-    @POST("/patient/advance-search/site")
-    suspend fun advancedSearchSite(@Body request: PatientListReqModel): PatientListRespModel
 
     @POST("/patient-labtest/list")
     suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<LabTestListResponse>

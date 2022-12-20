@@ -61,7 +61,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
             this,
             binding.scrollView
         )
-        viewModel.fetchWorkFlow(DefinedParams.Enrolment)
+        viewModel.fetchWorkFlow(DefinedParams.Enrollment)
     }
 
     private fun attachObserver() {

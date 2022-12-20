@@ -76,10 +76,6 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun getPatientDetails(request: PatientDetailsModel): Response<PatientDetailsModel> =
         apiService.getPatientDetails(request)
 
-    override suspend fun patientsList(patientsListReqModel: PatientListReqModel): PatientListRespModel {
-        return apiService.patientList(patientsListReqModel)
-    }
-
     override suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>> {
         return apiService.getMedicalReviewStaticData()
     }
@@ -221,17 +217,22 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.treatmentPlanDetails(request)
     }
 
-    override suspend fun searchPatientById(request: SearchPatientModel): PatientListRespModel {
+    override suspend fun searchPatientById(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>> {
         return apiService.searchPatientById(request)
     }
 
-    override suspend fun advancedSearchCountry(request: PatientListReqModel): PatientListRespModel {
+    override suspend fun advancedSearchCountry(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>> {
         return apiService.advancedSearchCountry(request)
     }
 
-    override suspend fun advancedSearchSite(request: PatientListReqModel): PatientListRespModel {
+    override suspend fun advancedSearchSite(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>> {
         return apiService.advancedSearchSite(request)
     }
+
+    override suspend fun patientsList(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>> {
+        return apiService.patientList(request)
+    }
+
     override suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<LabTestListResponse> {
         return apiService.getPatientLabTests(request)
     }

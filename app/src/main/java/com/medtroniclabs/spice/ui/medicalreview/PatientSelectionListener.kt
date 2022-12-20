@@ -1,7 +1,7 @@
 package com.medtroniclabs.spice.ui.medicalreview
 
-import com.medtroniclabs.spice.data.model.SearchResponse
+import com.medtroniclabs.spice.data.model.PatientListRespModel
 
 interface PatientSelectionListener {
-    fun onSelectedPatient(item: SearchResponse)
+    fun onSelectedPatient(item: PatientListRespModel)
 }

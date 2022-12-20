@@ -82,14 +82,14 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.enrollment?.let { enrollment ->
                                 onBoardingRepo.saveConsentEntity(
                                     ConsentEntity(
-                                        formType = DefinedParams.Enrolment,
+                                        formType = DefinedParams.Enrollment,
                                         consentHtmlRaw = enrollment.consentForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
-                                        formType = DefinedParams.Enrolment,
+                                        formType = DefinedParams.Enrollment,
                                         formString = enrollment.inputForm,
                                         userId = SecuredPreference.getUserId()
                                     )

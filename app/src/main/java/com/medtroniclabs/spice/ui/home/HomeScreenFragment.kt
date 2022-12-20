@@ -108,69 +108,9 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             UIConstants.screeningUniqueID -> {
                 startActivity(Intent(requireContext(), GeneralDetailsActivity::class.java))
             }
-            UIConstants.enrollmentUniqueID -> {
+            else -> {
                 val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.Site_Based_Search, false)
-                intent.putExtra(DefinedParams.IsFromEnrollment, true)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.Enrolment)
-                startActivity(intent)
-            }
-            UIConstants.AssessmentUniqueID -> {
-                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.Site_Based_Search, false)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.Assessment)
-                intent.putExtra(DefinedParams.fromAssessment,true)
-                startActivity(intent)
-            }
-            UIConstants.MedicalReviewUniqueID -> {
-                logFirebaseEvent(FirebaseEventConstants.mr_menu)
-                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.MedicalReview)
-                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                startActivity(intent)
-            }
-            UIConstants.PrescriptionUniqueID -> {
-                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.Refill)
-                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                startActivity(intent)
-            }
-            UIConstants.myPatientsUniqueID -> {
-                when (SecuredPreference.getSelectedSiteEntity()?.role) {
-                    RoleConstant.HRIO -> {
-                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                        intent.putExtra(DefinedParams.Origin, DefinedParams.PatientEdit)
-                        intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                        startActivity(intent)
-                    }
-                    RoleConstant.NURSE -> {
-                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                        intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
-                        intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                        startActivity(intent)
-                    }
-                    else -> {
-                        logFirebaseEvent(FirebaseEventConstants.mp_menu)
-                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                        intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                        intent.putExtra(IntentConstants.ISREDRISKPATIENT, -1)
-                        intent.putExtra(IntentConstants.IntentNextMedicalReviewDate, 1)
-                        intent.putExtra(DefinedParams.Origin, DefinedParams.Patients)
-                        startActivity(intent)
-                    }
-                }
-            }
-            UIConstants.investigation -> {
-                val intent = Intent(requireContext(), SearchPatientPortraitActivity::class.java)
-                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
-                intent.putExtra(IntentConstants.homeMenuID, UIConstants.investigation)
-                intent.putExtra(DefinedParams.Origin, UIConstants.investigation)
-                startActivity(intent)
-            }
-            UIConstants.lifestyle -> {
-                val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                intent.putExtra(DefinedParams.Origin, DefinedParams.LifeStyle)
-                intent.putExtra(IntentConstants.IntentCvdRiskScore, -1)
+                intent.putExtra(DefinedParams.Origin, name)
                 startActivity(intent)
             }
         }
