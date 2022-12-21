@@ -241,4 +241,6 @@ interface ApiService {
     @POST("/assessment-glucoselog/create")
     suspend fun createBloodGlucose(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @POST("/spice-service/screeninglog")
+    suspend fun createScreeningLog(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 }

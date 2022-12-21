@@ -237,4 +237,7 @@ class OnBoardingRepository @Inject constructor(
     suspend fun validateSession() = apiHelper.validateSession()
 
     suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>) = roomHelper.saveNutritionLifeStyle(list)
+
+    suspend fun createScreeningLog(createPatientRequest: JsonObject) =
+        apiHelper.createScreeningLog(createPatientRequest)
 }

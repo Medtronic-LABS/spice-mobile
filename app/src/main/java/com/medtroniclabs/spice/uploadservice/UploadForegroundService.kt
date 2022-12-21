@@ -156,7 +156,7 @@ class UploadForegroundService : Service() {
                     try {
                         val request = parseRequest(generalDetails, screeningDetails)
                         if (request != null) {
-                            val response = onBoardingRepo.createPatientScreening(request)
+                            val response = onBoardingRepo.createScreeningLog(request)
                             handleScreeningResponse(
                                 response,
                                 id,
@@ -165,6 +165,7 @@ class UploadForegroundService : Service() {
                             )
                         } else uploadAPIServiceCall(index + 1, initialCounter)
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         return Result.success(false)
                     }
                 }
@@ -225,7 +226,7 @@ class UploadForegroundService : Service() {
     private fun setType(it: HashMap<String, Any>, generalData: Map<String, Any>?) {
         generalData?.let { gData ->
             if (gData.containsKey(DefinedParams.Site_Id))
-                it[DefinedParams.Site] = gData[DefinedParams.Site_Id] as String
+                it[DefinedParams.SiteId] = gData[DefinedParams.Site_Id] ?: -1
             if (gData.containsKey(DefinedParams.Category))
                 it[DefinedParams.Category] = gData[DefinedParams.Category] as String
             if (gData.containsKey(DefinedParams.CategoryType))

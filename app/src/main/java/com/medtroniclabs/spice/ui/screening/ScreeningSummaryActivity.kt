@@ -167,7 +167,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     list.add(
                         hashMapOf<String, Any>(
                             DefinedParams.NAME to MedicalReviewConstant.DefaultIDLabel,
-                            DefinedParams.ID to MedicalReviewConstant.DefaultID
+                            DefinedParams.ID to MedicalReviewConstant.DefaultSelectID
                         )
                     )
                     resourceState.data?.forEach { site ->
@@ -189,7 +189,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                             categoryDisplayType
                         )
                         val index =
-                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == siteId }
+                            list.indexOfFirst {
+                                it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && convertID(
+                                    it[DefinedParams.id]
+                                ) == siteId?.toLong()
+                            }//TODO
                         if (index >= 0) {
                             binding.etSiteChange.setSelection(index, true)
                         }
@@ -199,6 +203,15 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                 }
             }
+        }
+    }
+
+    private fun convertID(id: Any?): Any {
+        return when (id) {
+            is String -> return id.toLong()
+            is Double -> return id.toLong()
+            is Long -> id
+            else -> id.toString().toLong()
         }
     }
 
@@ -260,13 +273,23 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
-                        "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
+                        "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
+                            getGlucoseUnit(
+                                unitType,
+                                true
+                            )
+                        }"
                     )
                 } else if (type.lowercase() == DefinedParams.FBS) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
-                        "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(unitType, true)}"
+                        "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
+                            getGlucoseUnit(
+                                unitType,
+                                true
+                            )
+                        }"
                     )
                 }
             }
@@ -364,10 +387,14 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
             R.id.btnNext -> {
                 if (isSiteChanged) {
                     viewModel.siteDetail?.let {
-                        if (it.siteId != "-1") {
+                        if ((it.siteId ?: 0) > 0) {
                             updatePatientScreening()
                         } else {
-                            showErrorDialogue(getString(R.string.error),getString(R.string.facility_error), false){}
+                            showErrorDialogue(
+                                getString(R.string.error),
+                                getString(R.string.facility_error),
+                                false
+                            ) {}
                         }
                     }
                 } else
@@ -389,11 +416,11 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
         isSiteChanged = true
         map.let {
             viewModel.siteDetail?.siteName =
-                if (it.containsKey(DefinedParams.NAME)) it.get(DefinedParams.NAME) as String else ""
+                if (it.containsKey(DefinedParams.NAME)) it[DefinedParams.NAME] as String else ""
             viewModel.siteDetail?.siteId =
-                if (it.containsKey(DefinedParams.ID)) it.get(DefinedParams.ID) as String else ""
+                if (it.containsKey(DefinedParams.ID)) CommonUtils.convertType(it[DefinedParams.ID]) else MedicalReviewConstant.DefaultSelectID
             viewModel.siteDetail?.tenantId =
-                if (it.containsKey(DefinedParams.TenantId)) it.get(DefinedParams.TenantId) as String else ""
+                if (it.containsKey(DefinedParams.TenantId)) CommonUtils.convertType(it[DefinedParams.TenantId]) else MedicalReviewConstant.DefaultSelectID
         }
     }
 

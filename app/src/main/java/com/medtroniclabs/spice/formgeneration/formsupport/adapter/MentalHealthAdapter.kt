@@ -8,14 +8,13 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.ui.MentalHealthOption
 import com.medtroniclabs.spice.databinding.RowMentalHealthBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.ui.UIConstants
 
 class MentalHealthAdapter(
     val list: ArrayList<MentalHealthOption>,
     val baseId: String,
     val editList: ArrayList<Map<String, Any>>? = null,
     val isViewOnly: Boolean = false,
-    private val callback: ((question: String, questionId: String, option: String, id: String, answerId: String, displayOrder: String) -> Unit?)? = null
+    private val callback: ((question: String, questionId: Long, option: String, id: String, answerId: Long, displayOrder: Long) -> Unit?)? = null
 ) :
     RecyclerView.Adapter<MentalHealthAdapter.MentalHealthViewHolder>() {
 
@@ -34,12 +33,12 @@ class MentalHealthAdapter(
 
     override fun onBindViewHolder(holder: MentalHealthViewHolder, position: Int) {
         val model = list[position]
-        val question = (model.map[DefinedParams.NAME] as String?) ?: ""
-        val questionId = (model.map[DefinedParams.Primary_Id] as String?) ?: ""
-        val displayOrder = (model.map[DefinedParams.Display_Order] as? Number).toString()
+        val question = (model.map[DefinedParams.Questions] as String?) ?: ""
+        val questionId = (model.map[DefinedParams.ID] as Double?)?.toLong() ?: 0L
+        val displayOrder = (model.map[DefinedParams.Display_Order] as? Number)?.toLong() ?: -1
         setOptionsTagId(holder, model, question, questionId, displayOrder)
         holder.binding.tvQuestion.text = question
-        val isMandatory = (model.map[DefinedParams.isMandatory] as Boolean?) ?: false
+        val isMandatory = (model.map[DefinedParams.Mandatory] as Boolean?) ?: false
         if (isMandatory) {
             holder.binding.tvQuestion.markMandatory()
         }
@@ -55,25 +54,25 @@ class MentalHealthAdapter(
             holder.binding.btnNotAtAll.safeClickListener {
                 model.selectedOption = DefinedParams.NotAtAll
                 notifyItemChanged(position)
-                val answerId = it?.tag?.toString() ?: ""
+                val answerId = (it?.tag as Long?) ?: -1L
                 callback?.invoke(question, questionId, DefinedParams.NotAtAll, baseId, answerId, displayOrder)
             }
             holder.binding.btnMoreThanHalfDay.safeClickListener {
                 model.selectedOption = DefinedParams.MoreThanHalfADay
                 notifyItemChanged(position)
-                val answerId = it?.tag?.toString() ?: ""
+                val answerId = (it?.tag as Long?) ?: -1L
                 callback?.invoke(question, questionId, DefinedParams.MoreThanHalfADay, baseId, answerId, displayOrder)
             }
             holder.binding.btnSeveralDays.safeClickListener {
                 model.selectedOption = DefinedParams.SeveralDays
                 notifyItemChanged(position)
-                val answerId = it?.tag.toString()
+                val answerId = (it?.tag as Long?) ?: -1L
                 callback?.invoke(question, questionId, DefinedParams.SeveralDays, baseId, answerId, displayOrder)
             }
             holder.binding.btnNearlyEveryDay.safeClickListener {
                 model.selectedOption = DefinedParams.NearlyEveryDay
                 notifyItemChanged(position)
-                val answerId = it?.tag?.toString() ?: ""
+                val answerId = (it?.tag as Long?) ?: -1L
                 callback?.invoke(question, questionId, DefinedParams.NearlyEveryDay, baseId, answerId, displayOrder)
             }
         }
@@ -103,21 +102,21 @@ class MentalHealthAdapter(
         holder: MentalHealthViewHolder,
         model: MentalHealthOption,
         question: String,
-        questionId: String? = null,
-        displayOrder: String
+        questionId: Long? = null,
+        displayOrder: Long
     ) {
         var answerMap: Map<*,*>? = null
-        if (model.map.containsKey(UIConstants.OptionsList) && model.map[UIConstants.OptionsList] is List<*>) {
+        if (model.map.containsKey(DefinedParams.ModelAnswers) && model.map[DefinedParams.ModelAnswers] is List<*>) {
             val optionsList =
-                model.map[UIConstants.OptionsList] as List<*>//as List<Map<String,Any>>
+                model.map[DefinedParams.ModelAnswers] as List<*>//as List<Map<String,Any>>
 
             optionsList.forEach { element ->
-                if (element is Map<*, *> && element.containsKey(DefinedParams.NAME) && element.containsKey(
-                        DefinedParams.Primary_Id
+                if (element is Map<*, *> && element.containsKey(DefinedParams.Answer) && element.containsKey(
+                        DefinedParams.ID
                     )
                 ) {
-                    (element[DefinedParams.NAME] as String).let { name ->
-                        (element[DefinedParams.Primary_Id] as String).let { id ->
+                    (element[DefinedParams.Answer] as String).let { name ->
+                        (element[DefinedParams.ID] as Double).toLong().let { id ->
                             setName(holder, name.lowercase(), id)
                             if (answerMap == null && (editList?.size ?: 0) > 0) {
                                 editLists(
@@ -147,24 +146,24 @@ class MentalHealthAdapter(
         model: MentalHealthOption,
         holder: MentalHealthViewHolder,
         name: String,
-        displayOrder: String,
-        id: String,
-        questionId: String?,
+        displayOrder: Long,
+        id: Long,
+        questionId: Long?,
         question: String
     ): Map<*, *>? {
         var answerMap: Map<*, *>? = null
         editList?.forEach edit@{ editMap ->
             if (editMap.containsKey(DefinedParams.Question_Id)
                 && editMap.containsKey(DefinedParams.Answer_Id)
-                && (editMap[DefinedParams.Question_Id] as String?) == questionId
-                && (editMap[DefinedParams.Answer_Id] as String?) == id
+                && (editMap[DefinedParams.Question_Id] as Long?) == questionId
+                && (editMap[DefinedParams.Answer_Id] as Long?) == id
             ) {
                 answerMap = editMap
                 model.selectedOption = getAnswerName(name)
                 markSelection(holder, name)
                 callback?.invoke(
                     question,
-                    questionId ?: "",
+                    questionId ?: 0L,
                     model.selectedOption!!,
                     baseId,
                     id,
@@ -176,7 +175,7 @@ class MentalHealthAdapter(
         return answerMap
     }
 
-    private fun setName(holder: MentalHealthViewHolder, name: String, id: String) {
+    private fun setName(holder: MentalHealthViewHolder, name: String, id: Long) {
         when (name) {
             DefinedParams.NotAtAll.lowercase() -> {
                 holder.binding.btnNotAtAll.tag = id

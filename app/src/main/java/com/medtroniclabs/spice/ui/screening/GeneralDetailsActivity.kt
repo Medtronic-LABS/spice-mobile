@@ -17,6 +17,8 @@ import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityGeneralDetailsBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.convertType
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
@@ -121,7 +123,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                     list.add(
                         hashMapOf<String, Any>(
                             DefinedParams.NAME to MedicalReviewConstant.DefaultIDLabel,
-                            DefinedParams.ID to MedicalReviewConstant.DefaultID
+                            DefinedParams.ID to MedicalReviewConstant.DefaultSelectID
                         )
                     )
                     resourceState.data?.forEach { site ->
@@ -134,9 +136,8 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
                     binding.etSiteChange.adapter = adapter
 
                     SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-
                         val index =
-                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && it[DefinedParams.id] == siteEntity.id }
+                            list.indexOfFirst { it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && convertType(it[DefinedParams.id]) == siteEntity.id }
                         if (index >= 0) {
                             binding.etSiteChange.setSelection(index, true)
                         }
@@ -153,12 +154,12 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
         when (view?.id) {
             R.id.btnNext -> {
                 viewModel.siteDetail.let {
-                    if (it.siteId != "-1") {
+                    if ((it.siteId ?: 0) > 0) {
                         binding.btnNext.isEnabled = false
                         if (binding.etOthers.visibility == View.VISIBLE) {
-                            binding.etOthers.text?.let {
-                                if (it.isNotBlank()) {
-                                    viewModel.siteDetail.categoryDisplayType = it.trim().toString()
+                            binding.etOthers.text?.let { text ->
+                                if (text.isNotBlank()) {
+                                    viewModel.siteDetail.categoryDisplayType = text.trim().toString()
                                 }
                             }
                         }
@@ -286,11 +287,11 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
 
         map.let {
             viewModel.siteDetail.siteName =
-                if (it.containsKey(DefinedParams.NAME)) it.get(DefinedParams.NAME) as String else ""
+                if (it.containsKey(DefinedParams.NAME)) it[DefinedParams.NAME] as String else ""
             viewModel.siteDetail.siteId =
-                if (it.containsKey(DefinedParams.ID)) it.get(DefinedParams.ID) as String else ""
+                if (it.containsKey(DefinedParams.ID)) convertType(it[DefinedParams.ID]) else MedicalReviewConstant.DefaultSelectID
             viewModel.siteDetail.tenantId =
-                if (it.containsKey(DefinedParams.TenantId)) it.get(DefinedParams.TenantId) as String else ""
+                if (it.containsKey(DefinedParams.TenantId)) convertType(it[DefinedParams.TenantId]) else MedicalReviewConstant.DefaultSelectID
         }
     }
 

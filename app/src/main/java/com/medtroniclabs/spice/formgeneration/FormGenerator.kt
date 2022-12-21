@@ -317,32 +317,32 @@ class FormGenerator(
     private fun processMentalHealthResult(
         id: String,
         question: String,
-        questionId: String,
+        questionId: Long,
         option: String,
-        answerId: String,
-        displayOrder: String
+        answerId: Long,
+        displayOrder: Long
     ) {
         if (resultHashMap.containsKey(id)) {
             val resultMap = resultHashMap[id] as HashMap<String, Any>
             if (resultMap.containsKey(question)) {
                 val subMap = resultMap[question] as HashMap<String, Any>
-                subMap[DefinedParams.NAME] = option
+                subMap[DefinedParams.Answer] = option
                 subMap[DefinedParams.Question_Id] = questionId
                 subMap[DefinedParams.Answer_Id] = answerId
                 subMap[DefinedParams.Display_Order] = displayOrder
                 resultMap[question] = subMap
             } else {
-                val subMap = HashMap<String, String>()
-                subMap[DefinedParams.NAME] = option
+                val subMap = HashMap<String, Any>()
+                subMap[DefinedParams.Answer] = option
                 subMap[DefinedParams.Question_Id] = questionId
                 subMap[DefinedParams.Answer_Id] = answerId
                 subMap[DefinedParams.Display_Order] = displayOrder
                 resultMap[question] = subMap
             }
         } else {
-            val map = HashMap<String, Map<String, String>>()
-            val subMap = HashMap<String, String>()
-            subMap[DefinedParams.NAME] = option
+            val map = HashMap<String, Map<String, Any>>()
+            val subMap = HashMap<String, Any>()
+            subMap[DefinedParams.Answer] = option
             subMap[DefinedParams.Question_Id] = questionId
             subMap[DefinedParams.Answer_Id] = answerId
             subMap[DefinedParams.Display_Order] = displayOrder
@@ -1138,11 +1138,11 @@ class FormGenerator(
     private fun mentalHealthQuestions(id: String): Boolean? {
         mentalHealthQuestions?.forEach { option ->
             val isMandatory =
-                (option.map[DefinedParams.isMandatory] as Boolean?) ?: false
+                (option.map[DefinedParams.Mandatory] as Boolean?) ?: false
             if (isMandatory) {
                 if (resultHashMap.containsKey(id)) {
                     val map = resultHashMap[id] as HashMap<String, String>
-                    val question = (option.map[DefinedParams.NAME] as String?) ?: ""
+                    val question = (option.map[DefinedParams.Questions] as String?) ?: ""
                     if (!map.containsKey(question)) {
                         return false
                     }

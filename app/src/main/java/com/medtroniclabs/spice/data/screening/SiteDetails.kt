@@ -9,9 +9,9 @@ data class SiteDetails(
     @SerializedName("site_name")
     var siteName: String = "",
     @SerializedName("site_id")
-    var siteId: String? = null,
+    var siteId: Long? = null,
     @SerializedName("tenant_id")
-    var tenantId: String? = null,
+    var tenantId: Long? = null,
     @SerializedName("category_display_type")
     var categoryDisplayType: String? = null,
 )

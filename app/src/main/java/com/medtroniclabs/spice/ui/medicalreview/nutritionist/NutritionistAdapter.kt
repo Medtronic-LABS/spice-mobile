@@ -45,11 +45,11 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
             val referredBy = model.referredBy as Map<*, *>
             var firstName = ""
             var lastName = ""
-            if (referredBy[DefinedParams.FirstName] is String) {
-                firstName = referredBy[DefinedParams.FirstName].toString()
+            if (referredBy[DefinedParams.First_Name] is String) {
+                firstName = referredBy[DefinedParams.First_Name].toString()
             }
-            if (referredBy[DefinedParams.LastName] is String) {
-                lastName = referredBy[DefinedParams.LastName].toString()
+            if (referredBy[DefinedParams.Last_Name] is String) {
+                lastName = referredBy[DefinedParams.Last_Name].toString()
             }
             binding.tvReferredBy.text = "$firstName $lastName"
 

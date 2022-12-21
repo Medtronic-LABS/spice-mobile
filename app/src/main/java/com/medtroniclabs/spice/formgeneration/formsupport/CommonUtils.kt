@@ -15,6 +15,7 @@ import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.RoleConstant
+import timber.log.Timber
 import java.io.File
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -293,8 +294,8 @@ object CommonUtils {
             null
         }
 
-        val smoker: Boolean? = if (map.containsKey(DefinedParams.Is_Regular_Smoker)) {
-            val tobaccoUsage = map[DefinedParams.Is_Regular_Smoker] as Boolean
+        val smoker: Boolean? = if (map.containsKey(DefinedParams.is_regular_smoker)) {
+            val tobaccoUsage = map[DefinedParams.is_regular_smoker] as Boolean
             tobaccoUsage
         } else {
             null
@@ -441,11 +442,11 @@ object CommonUtils {
                             optionScore = it.second
                         }
                         optionsMap[DefinedParams.Question_Id] =
-                            actualValue[DefinedParams.Question_Id] as String
+                            actualValue[DefinedParams.Question_Id] as Long
                         optionsMap[DefinedParams.Answer_Id] =
-                            actualValue[DefinedParams.Answer_Id] as String
+                            actualValue[DefinedParams.Answer_Id] as Long
                         optionsMap[DefinedParams.Display_Order] =
-                            actualValue[DefinedParams.Display_Order] as String
+                            actualValue[DefinedParams.Display_Order] as Long
                         optionsMap[DefinedParams.mentalHealthScore] = optionScore
                         phqMap.add(optionsMap)
                     }
@@ -460,7 +461,7 @@ object CommonUtils {
     private fun getScores(actualValue: HashMap<*, *>): Pair<Int, Int> {
         var phqScore = 0
         var optionScore = 0
-        when (actualValue[DefinedParams.NAME] as String) {
+        when (actualValue[DefinedParams.Answer] as String) {
             DefinedParams.NotAtAll -> {
                 phqScore = DefinedParams.ScoreNotAtAll
                 optionScore = DefinedParams.ScoreNotAtAll
@@ -793,5 +794,14 @@ object CommonUtils {
 
     fun isNurse(): Boolean {
         return SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE
+    }
+
+    fun convertType(input: Any?): Long {
+        return when (input) {
+            is Int -> input.toLong()
+            is Double -> input.toLong()
+            is Long -> input
+            else -> input.toString().toLong()
+        }
     }
 }
