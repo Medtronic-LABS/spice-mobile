@@ -25,7 +25,7 @@ data class LifeStyleManagement(
     @SerializedName("assessed_by")
     var assessedBy: HashMap<String, String>? = null,
     @SerializedName("patient_visit_id")
-    var patientVisitId: String? = null,
+    var patientVisitId: Long? = null,
     @SerializedName("patient_track_id")
     var patientTrackId: Long? = null,
     var lifestyle: List<Any>? = null,

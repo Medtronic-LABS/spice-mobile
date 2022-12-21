@@ -26,7 +26,7 @@ class LifeStyleViewModel @Inject constructor(
     ViewModel() {
 
     var patientTrackId: Long = -1
-    var patientVisitId: String = ""
+    var patientVisitId: Long = -1L
     val patientLifeStyleResponse = MutableLiveData<Resource<ArrayList<PatientLifeStyle>>>()
     val createLifestyleResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val removeLifestyleResponse = MutableLiveData<Resource<HashMap<String, Any>>>()

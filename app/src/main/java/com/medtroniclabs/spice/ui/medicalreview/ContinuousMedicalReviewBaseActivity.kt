@@ -145,7 +145,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     private fun initializeView() {
         val patientId = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         viewModel.origin = intent.getStringExtra(DefinedParams.Origin)
-        viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId)
+        viewModel.patientVisitId = intent.getLongExtra(IntentConstants.IntentVisitId, -1L)
         viewModel.patientId = patientId
         medicalReviewBaseViewModel.patientTrackId = patientId
         val bundle = Bundle().apply {

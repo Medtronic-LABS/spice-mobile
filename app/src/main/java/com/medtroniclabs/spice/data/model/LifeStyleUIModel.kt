@@ -3,7 +3,7 @@ package com.medtroniclabs.spice.data.model
 import com.google.gson.annotations.SerializedName
 
 data class LifeStyleUIModel(
-    val _id: String,
+    val _id: Long,
     @SerializedName("display_order")
     val displayOrder: Int,
     val lifestyle: String,

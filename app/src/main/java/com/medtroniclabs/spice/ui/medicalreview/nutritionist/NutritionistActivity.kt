@@ -144,8 +144,8 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     }
 
     private fun initView() {
-        viewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
-        viewModel.patient_visit_id = intent.getStringExtra(IntentConstants.IntentVisitId)
+        viewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1L)
+        viewModel.patient_visit_id = intent.getLongExtra(IntentConstants.IntentVisitId, -1L)
         viewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId
         patientViewModel.patientId = viewModel.patient_track_id
         binding.btnDone.safeClickListener(this)

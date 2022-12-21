@@ -8,7 +8,7 @@ data class FillPrescriptionUpdateRequest(
     @SerializedName("tenant_id")
     val tenantId: Long,
     @SerializedName("patient_visit_id")
-    val patientVisitId: String,
+    val patientVisitId: Long,
     val fillprescriptions: ArrayList<FillPrescription>
 )
 

@@ -8,8 +8,8 @@ import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
-import okhttp3.MultipartBody
 import com.medtroniclabs.spice.network.resource.APIResponse
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -35,7 +35,6 @@ interface ApiHelper {
     suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
     suspend fun getPatientBPLogList(request: AssessmentListRequest): Response<BPLogListResponse>
     suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel>
-    suspend fun createFirstMedicalReview(request: InitialEncounterRequest): Response<InitialEncounterResponse>
     suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<InitialEncounterResponse>
     suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<BloodGlucoseListResponse>
     suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>

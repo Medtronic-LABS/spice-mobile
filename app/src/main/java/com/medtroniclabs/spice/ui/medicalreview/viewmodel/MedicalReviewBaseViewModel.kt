@@ -44,7 +44,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     val currentMedicationResponse = MutableLiveData<List<CurrentMedicationEntity>>()
     val physicalExaminationResponse = MutableLiveData<List<PhysicalExaminationEntity>>()
     val chiefCompliants = MutableLiveData<List<ComplaintsEntity>>()
-    val createFirstMedicalReviewResponse = MutableLiveData<Resource<InitialEncounterResponse>>()
     val continuousMedicalReviewResponse = MutableLiveData<Resource<InitialEncounterResponse>>()
     val initialEncounterRequest = InitialEncounterRequest()
     val continuousMedicalRequest = CreateContinuousMedicalRequest()
@@ -97,26 +96,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     fun getPhysicalExaminationEntity() {
         viewModelScope.launch(dispatcherIO) {
             physicalExaminationResponse.postValue(medicalReviewRepo.getPhysicalExaminationList())
-        }
-    }
-
-    fun createFirstMedicalReview(request: InitialEncounterRequest) {
-        if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(dispatcherIO) {
-                createFirstMedicalReviewResponse.postLoading()
-                try {
-                    val response = medicalReviewRepo.createFirstMedicalReview(request)
-                    if (response.isSuccessful) {
-                        createFirstMedicalReviewResponse.postSuccess(response.body())
-                    } else {
-                        createFirstMedicalReviewResponse.postError()
-                    }
-                } catch (e: Exception) {
-                    createFirstMedicalReviewResponse.postError()
-                }
-            }
-        } else {
-            createFirstMedicalReviewResponse.postError(UIConstants.noInternetMessage)
         }
     }
 

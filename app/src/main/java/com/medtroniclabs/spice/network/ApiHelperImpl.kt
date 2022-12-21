@@ -8,8 +8,8 @@ import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
-import okhttp3.MultipartBody
 import com.medtroniclabs.spice.network.resource.APIResponse
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -82,10 +82,6 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>> {
         return apiService.getMedicalReviewStaticData()
-    }
-
-    override suspend fun createFirstMedicalReview(request: InitialEncounterRequest): Response<InitialEncounterResponse> {
-        return apiService.createFirstMedicalReview(request)
     }
 
     override suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<InitialEncounterResponse> {

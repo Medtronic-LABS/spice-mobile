@@ -441,7 +441,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         )
     }
 
-    override fun onDateSelected(_id: String) {
+    override fun onDateSelected(_id: Long) {
         logFirebaseEvent(
             if (viewModel.origin == DefinedParams.Patients)
                 FirebaseEventConstants.mp_medical_history_date_picker else FirebaseEventConstants.mr_medical_history_date_picker

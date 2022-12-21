@@ -1,6 +1,6 @@
 package com.medtroniclabs.spice.data.model
 
-import com.google.gson.annotations.SerializedName
+    import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 data class PatientDetailsModel(
@@ -28,7 +28,7 @@ data class PatientDetailsModel(
     val provisionalDiagnosis: ArrayList<String>? = null,
     @SerializedName("regularSmoker")
     val isRegularSmoker: Boolean? = null,
-    val confirmDiagnosis: ArrayList<String>? = null,//todo - verify after integration
+    val confirmDiagnosis: ArrayList<String>? = null,
     val isConfirmDiagnosis: Boolean = false,
     val height: Double? = null,
     val weight: Double? = null,

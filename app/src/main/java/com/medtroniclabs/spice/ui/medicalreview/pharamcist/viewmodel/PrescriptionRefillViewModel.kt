@@ -27,7 +27,7 @@ class PrescriptionRefillViewModel @Inject constructor(
 ) : ViewModel() {
 
     var patient_track_id: Long? = null
-    var patient_visit_id: String? = null
+    var patient_visit_id: Long? = null
     var last_refill_visit_id: String? = null
     var tenant_id:Long? = null
 
@@ -62,7 +62,7 @@ class PrescriptionRefillViewModel @Inject constructor(
     fun fillPrescriptionUpdate(
         patientTrackId: Long,
         tenantId: Long,
-        patientVisitId: String,
+        patientVisitId: Long,
         fillPrescriptions: ArrayList<FillPrescription>
     ) {
         viewModelScope.launch(dispatcherIO) {

@@ -7,7 +7,7 @@ data class PatientLifestyleModel(
     @SerializedName("tenant_id")
     var tenantId: Long? = null,
     @SerializedName("patient_visit_id")
-    var patientVisitId: String? = null,
+    var patientVisitId: Long? = null,
     @SerializedName("patient_track_id")
     var patientTrackId: Long? = null,
     @SerializedName("is_nutritionist")

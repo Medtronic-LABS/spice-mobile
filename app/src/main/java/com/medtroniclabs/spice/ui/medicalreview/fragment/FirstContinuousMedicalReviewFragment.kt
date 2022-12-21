@@ -99,7 +99,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
     private fun statusCodeValidation() {
         if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
             binding.tvClinicalNoteErrorMessage.visibility = View.GONE
-            if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) > 0) {
+            if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) <= 0) {
                 (context as BaseActivity).showAlertWith(
                     getString(R.string.pull_down_refresh_message),
                     getString(R.string.refresh),
@@ -204,11 +204,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
     private fun setSelectedPhysicalExamination() {
         val selectedTag = physicalExaminationTagListCustomView.getSelectedTags()
-        val list: ArrayList<String> = ArrayList()
+        val list: ArrayList<Long> = ArrayList()
         val selecedExams: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is PhysicalExaminationEntity) {
-                list.add(it._id.toString())
+                list.add(it._id)
                 selecedExams.add(it.name)
             }
         }
@@ -218,11 +218,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
 
     private fun setSelectedComplaint() {
         val selectedTag = chiefComplaintsTagListCustomView.getSelectedTags()
-        val list: ArrayList<String> = ArrayList()
+        val list: ArrayList<Long> = ArrayList()
         val selecedName: ArrayList<String> = ArrayList()
         selectedTag.forEach {
             if (it is ComplaintsEntity) {
-                list.add(it._id.toString())
+                list.add(it._id)
                 selecedName.add(it.name)
             }
         }

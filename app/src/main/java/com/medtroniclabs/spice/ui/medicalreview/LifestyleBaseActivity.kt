@@ -206,7 +206,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         super.onNewIntent(intent)
         intent?.getLongExtra(IntentConstants.IntentPatientID, -1)
             ?.let { viewModel.patientTrackId = it }
-        intent?.getStringExtra(IntentConstants.IntentVisitId)?.let { viewModel.patientVisitId = it }
+        intent?.getLongExtra(IntentConstants.IntentVisitId, -1L)?.let { viewModel.patientVisitId = it }
     }
 
     private fun initializeView() {
@@ -297,7 +297,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 tagListCustomView.clearSelection()
                 binding.etClinicalNotes.setText("")
                 val index = viewModel.lifeStyleReferredList.value?.indexOfFirst { it._id == null }
-                if (index ?: -1 >= 0) {
+                if ((index ?: -1) >= 0) {
                     val list = viewModel.lifeStyleReferredList.value
                     list?.removeAt(index!!)
                     viewModel.lifeStyleReferredList.value = list

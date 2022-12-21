@@ -135,7 +135,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun apiCalls() {
-        if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) > 0) {
+        if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) <= 0) {
             (context as BaseActivity).showAlertWith(
                 getString(R.string.pull_down_refresh_message),
                 getString(R.string.refresh),
@@ -159,7 +159,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         val selectedList = comorbidityTagListCustomView.getSelectedTags()
         val updatedList = ArrayList<InitialComorbidities>()
         viewModel.initialEncounterRequest.comorbidities?.forEach { commorbidity ->
-            selectedList.find { it is ComorbidityEntity && it._id.toString() == commorbidity.comorbidityId }
+            selectedList.find { it is ComorbidityEntity && it._id == commorbidity.comorbidityId }
                 ?.let {
                     updatedList.add(commorbidity)
                 }
@@ -172,7 +172,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         val updateList = ArrayList<InitialComplications>()
         viewModel.initialEncounterRequest.complications?.forEach { complications ->
             selectedList.find {
-                it is ComplicationEntity && it._id.toString() == complications.complicationId
+                it is ComplicationEntity && it._id == complications.complicationId
             }
                 ?.let {
                     updateList.add(complications)
@@ -185,7 +185,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         val selectedList = currentMedicationTagListCustomView.getSelectedTags()
         val updateList = ArrayList<CurrentMedicationRequest>()
         viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.forEach { currentMedication ->
-            selectedList.find { it is CurrentMedicationEntity && it._id.toString() == currentMedication.currentmedicationId }
+            selectedList.find { it is CurrentMedicationEntity && it._id == currentMedication.currentmedicationId }
                 ?.let {
                     updateList.add(currentMedication)
                 }
@@ -198,7 +198,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         list?.forEach { model ->
             lifeStyle.add(
                 LifeStyleUIModel(
-                    model._id.toString(),
+                    model._id,
                     model.displayOrder,
                     model.lifestyle,
                     getAnswerLifeStyle(model.lifestyleAnswer),
@@ -435,7 +435,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                             it.medicationName.lowercase() == selectedName.lowercase()
                         }?.let { medications ->
                             item = CurrentMedicationRequest(
-                                currentmedicationId = medications._id.toString(),
+                                currentmedicationId = medications._id,
                                 name = medications.medicationName,
                                 type = medications.type
                             )
@@ -473,7 +473,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         viewModel.complicationListResponse.value?.find { it.complication.lowercase() == selectedName.lowercase() }
                             ?.let { complications ->
                                 item = InitialComplications(
-                                    complications._id.toString(),
+                                    complications._id,
                                     name = complications.complication
                                 )
                                 viewModel.initialEncounterRequest.complications?.add(item!!)
@@ -507,7 +507,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                         viewModel.comorbidityListResponse.value?.find { it.comorbidity.lowercase() == selectedName.lowercase() }
                             ?.let { comorbidity ->
                                 item = InitialComorbidities(
-                                    comorbidity._id.toString(),
+                                    comorbidity._id,
                                     name = comorbidity.comorbidity
                                 )
                                 viewModel.initialEncounterRequest.comorbidities?.add(item!!)

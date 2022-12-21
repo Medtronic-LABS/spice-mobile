@@ -76,7 +76,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         intent?.getLongExtra(IntentConstants.IntentPatientID, -1)?.let {
             viewModel.patientTrackId = it
         }
-        intent?.getStringExtra(IntentConstants.IntentVisitId)?.let {
+        intent?.getLongExtra(IntentConstants.IntentVisitId, -1L)?.let {
             viewModel.patientVisitId = it
         }
     }

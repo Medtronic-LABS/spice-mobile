@@ -6,7 +6,7 @@ data class MedicalReviewBaseRequest(
     val patientTrackId: Long,
     val tenantId: Long,
     @SerializedName("patient_visit_id")
-    val patientVisitId: String? = null,
+    val patientVisitId: Long? = null,
     @SerializedName("medical_review_id")
     var medicalReviewId: String? = null,
     @SerializedName("is_detailed_summary_required")
@@ -17,4 +17,4 @@ data class MedicalReviewBaseRequest(
     val isMedicalReviewSummary: Boolean? = null
 )
 
-class PatientDetails(val visitID: String, val isInitialReview: Boolean, val patientID: Long)
+class PatientDetails(val visitID: Long, @SerializedName("initialReview") val isInitialReview: Boolean, val patientID: Long)

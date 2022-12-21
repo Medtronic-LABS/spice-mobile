@@ -46,11 +46,17 @@ interface ApiService {
     @POST("/spice-service/patient/details")
     suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>>
 
-    @POST("spice-service/screeninglog/details")
+    @POST("/spice-service/screeninglog/details")
     suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
 
     @POST("/auth-service/logout")
     suspend fun userLogout(): Response<ResponseBody>
+
+    @POST("/spice-service/medical-review")
+    suspend fun createContinuousMedicalReview(@Body request: MedicalReviewEditModel): Response<InitialEncounterResponse>
+
+    @POST("/spice-service/medical-review/summary")
+    suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<SummaryResponse>
 
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
@@ -90,12 +96,6 @@ interface ApiService {
 
     @POST("/patient-bplog/create")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
-
-    @POST("/initial-medical-review/create")
-    suspend fun createFirstMedicalReview(@Body request: InitialEncounterRequest): Response<InitialEncounterResponse>
-
-    @POST("/medical-review/create")
-    suspend fun createContinuousMedicalReview(@Body request: MedicalReviewEditModel): Response<InitialEncounterResponse>
 
     @POST("/patient-glucoselog/list")
     suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
@@ -138,9 +138,6 @@ interface ApiService {
 
     @POST("/patient/lifestyle/details")
     suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
-
-    @POST("/medical-review/summary")
-    suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<SummaryResponse>
 
     @POST("/medical-review/update")
     suspend fun postMedicalReviewSignature(
@@ -199,7 +196,7 @@ interface ApiService {
     @POST("/patient-labtest-result/details")
     suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @POST("spice-service/medical-review/count")
+    @POST("/spice-service/medical-review/count")
     suspend fun getBadgeCount(@Body request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
 
     @POST("/patient-labtest/remove")

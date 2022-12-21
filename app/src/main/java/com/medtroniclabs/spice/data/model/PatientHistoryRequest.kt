@@ -12,7 +12,7 @@ data class PatientHistoryRequest(
     val limit: Int? = null,
     val skip: Int? = null,
     @SerializedName("patient_visit_id")
-    var patientVisitId: String? = null,
+    var patientVisitId: Long? = null,
     @SerializedName("prescription_id")
     var prescriptionId: String? = null
 )

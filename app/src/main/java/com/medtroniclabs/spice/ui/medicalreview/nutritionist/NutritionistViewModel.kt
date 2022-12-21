@@ -24,7 +24,7 @@ class NutritionistViewModel @Inject constructor(
 ) : ViewModel() {
 
     var patient_track_id: Long? = null
-    var patient_visit_id: String? = null
+    var patient_visit_id: Long? = null
     var tenant_id: Long? = null
 
     @Inject

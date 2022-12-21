@@ -214,7 +214,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
         return selectedIndex
     }
 
-    override fun onDateSelected(_id: String) {
+    override fun onDateSelected(_id: Long) {
         logFirebaseEvent(FirebaseEventConstants.mp_prescription_date_picker)
         SecuredPreference.getSelectedSiteEntity()?.let { site ->
             patientViewModel.patientDetailsResponse.value?.data?.let { patientInfo ->

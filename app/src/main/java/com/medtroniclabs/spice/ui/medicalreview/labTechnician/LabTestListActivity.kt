@@ -35,8 +35,8 @@ class LabTestListActivity: BaseActivity() {
     }
 
     private fun initView() {
-        viewModel.patientTrackId = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
-        viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId) ?: ""
+        viewModel.patientTrackId = intent.getLongExtra(IntentConstants.IntentPatientID, -1L)
+        viewModel.patientVisitId = intent.getLongExtra(IntentConstants.IntentVisitId, -1L)
         patientViewModel.patientId = viewModel.patientTrackId
         replaceFragmentInId<LabTestResultsFragment>(binding.labTestListFragment.id)
         patientViewModel.getPatientDetails(false)

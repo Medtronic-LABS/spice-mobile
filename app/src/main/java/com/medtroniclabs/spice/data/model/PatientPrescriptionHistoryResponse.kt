@@ -18,7 +18,7 @@ data class PatientPrescription(
     val unit: String?,
     val frequency: String?,
     @SerializedName("patient_visit_id")
-    val patientVisitId: String?,
+    val patientVisitId: Long?,
     @SerializedName("prescribed_at")
     val prescribedAt: String,
     @SerializedName("prescribed_since")

@@ -39,7 +39,7 @@ class PrescriptionCopyViewModel @Inject constructor(
     val disContinuedPrescriptionListLiveDate =
         MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()
     var patient_track_id: Long? = null
-    var patient_visit_id: String? = null
+    var patient_visit_id: Long? = null
     var tenant_id: Long? = null
     var prescriptionUIModel: ArrayList<PrescriptionModel>? = null
     val removePrescriptionLiveDate = MutableLiveData<Resource<ResponseDataModel>>()

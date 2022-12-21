@@ -30,11 +30,11 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
     val patientLabTestHistoryResponseByID =
         MutableLiveData<Resource<PatientLabTestHistoryResponse>>()
 
-    var SelectedPatientId: String? = null
+    var SelectedPatientId: Long? = null
 
-    var SelectedPatientMedicalReviewId: String? = null
+    var SelectedPatientMedicalReviewId: Long? = null
 
-    var SelectedPatientPrescription: String? = null
+    var SelectedPatientPrescription: Long? = null
 
     val patientMedicalHistoryListResponse = MutableLiveData<Resource<SummaryResponse>>()
 

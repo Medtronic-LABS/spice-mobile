@@ -15,5 +15,5 @@ data class LabTestHistory(
     @SerializedName("referred_date")
     val referredDate: String,
     @SerializedName("patient_visit_id")
-    val patientVisitId: String
+    val patientVisitId: Long
 )

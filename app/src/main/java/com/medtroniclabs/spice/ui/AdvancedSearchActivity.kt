@@ -166,16 +166,16 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     intent.putExtra(DefinedParams.patient_track_id, item.id)
                     startActivity(intent)
                 } else
-                    createPatientVisit(item.initialReview == true, item.id.toString())//todo
+                    createPatientVisit(item.initialReview == true, item.id)
             }
         }
     }
 
-    private fun createPatientVisit(isInitialReview: Boolean, id: String?) {
+    private fun createPatientVisit(isInitialReview: Boolean, id: Long?) {
         id?.let { patientTrackId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
-                    MedicalReviewBaseRequest(patientTrackId.toLong(), siteEntity.tenantId),
+                    MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId),
                     isInitialReview,
                     patientTrackId
                 )

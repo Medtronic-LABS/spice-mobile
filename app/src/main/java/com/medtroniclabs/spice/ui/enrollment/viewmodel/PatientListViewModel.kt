@@ -98,7 +98,7 @@ class PatientListViewModel @Inject constructor(
     fun createPatientVisit(
         request: MedicalReviewBaseRequest,
         isInitialReview: Boolean,
-        patientID: String
+        patientID: Long
     ) {
         if (connectivityManager.isNetworkAvailable()) {
             patientVisitResponse.postLoading()
@@ -111,7 +111,7 @@ class PatientListViewModel @Inject constructor(
                                 PatientDetails(
                                     it.id,
                                     isInitialReview,
-                                    patientID.toLong()
+                                    patientID
                                 )
                             )
                         }?:kotlin.run {

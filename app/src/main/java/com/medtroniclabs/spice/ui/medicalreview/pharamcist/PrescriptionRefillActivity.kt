@@ -181,8 +181,8 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        viewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
-        viewModel.patient_visit_id = intent.getStringExtra(IntentConstants.IntentVisitId)
+        viewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1L)
+        viewModel.patient_visit_id = intent.getLongExtra(IntentConstants.IntentVisitId, -1L)
         patientViewModel.patientId = viewModel.patient_track_id
         replaceFragmentInId<PrescriptionRefillFragment>(binding.prescriptionRefillFragment.id)
         binding.btnDone.safeClickListener(this)

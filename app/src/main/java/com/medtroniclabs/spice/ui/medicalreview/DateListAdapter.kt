@@ -11,7 +11,7 @@ import com.medtroniclabs.spice.databinding.LayoutDateListAdapterBinding
 
 class DateListAdapter(
     val list: ArrayList<VisitDateModel>,
-    var selectedPatientId: String?,
+    var selectedPatientId: Long?,
     val listener: DateSelectionListener
 ) :
     RecyclerView.Adapter<DateListAdapter.DateViewHolder>() {
