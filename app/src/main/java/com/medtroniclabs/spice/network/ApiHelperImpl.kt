@@ -156,7 +156,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
     }
 
 
-    override suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit> {
+    override suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>> {
         return apiService.createPatientVisit(request)
     }
 
@@ -252,7 +252,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getLabTestResultDetails(request)
     }
 
-    override suspend fun getBadgeCount(request: BadgeModel): Response<BadgeResponseModel> {
+    override suspend fun getBadgeCount(request: BadgeModel): Response<APIResponse<BadgeResponseModel>> {
         return apiService.getBadgeCount(request)
     }
 

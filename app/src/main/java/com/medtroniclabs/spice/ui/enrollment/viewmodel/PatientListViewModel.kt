@@ -106,14 +106,16 @@ class PatientListViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.createPatientVisit(request)
                     if (response.isSuccessful) {
-                        response.body()?.let {
+                        response.body()?.entity?.let {
                             patientVisitResponse.postSuccess(
                                 PatientDetails(
-                                    it._id,
+                                    it.id,
                                     isInitialReview,
                                     patientID.toLong()
                                 )
                             )
+                        }?:kotlin.run {
+                            patientVisitResponse.postError()
                         }
                     } else {
                         patientVisitResponse.postError()

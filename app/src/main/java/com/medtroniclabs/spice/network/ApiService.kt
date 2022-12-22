@@ -38,7 +38,7 @@ interface ApiService {
     suspend fun patientList(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
 
     @POST("/spice-service/patientvisit")
-    suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest): Response<PatientVisit>
+    suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
 
     @POST("/spice-service/devicedetails")
     suspend fun saveDeviceDetails(@Body deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>>
@@ -196,8 +196,8 @@ interface ApiService {
     @POST("/patient-labtest-result/details")
     suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @POST("/medical-review/count")
-    suspend fun getBadgeCount(@Body request: BadgeModel): Response<BadgeResponseModel>
+    @POST("spice-service/medical-review/count")
+    suspend fun getBadgeCount(@Body request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
 
     @POST("/patient-labtest/remove")
     suspend fun removeLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>

@@ -197,13 +197,14 @@ class MedicalReviewBaseViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getBadgeCount(
                     BadgeModel(
-                        patientTrackId,
-                        SecuredPreference.getSelectedSiteEntity()?.tenantId
+                        patientTrackId
                     )
                 )
                 if (response.isSuccessful) {
-                    response.body().let { list ->
+                    response.body()?.entity?.let { list ->
                         badgeCountResponse.postSuccess(list)
+                    }?:kotlin.run {
+                        badgeCountResponse.postError()
                     }
                 } else
                     badgeCountResponse.postError()

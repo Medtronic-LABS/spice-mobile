@@ -50,7 +50,7 @@ interface ApiHelper {
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
-    suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<PatientVisit>
+    suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<SummaryResponse>
     suspend fun postMedicalReviewSignature(
         token: String,
@@ -83,7 +83,7 @@ interface ApiHelper {
     suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
-    suspend fun getBadgeCount(request: BadgeModel): Response<BadgeResponseModel>
+    suspend fun getBadgeCount(request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
     suspend fun validateSession(): Response<ResponseBody>
     suspend fun removeLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
