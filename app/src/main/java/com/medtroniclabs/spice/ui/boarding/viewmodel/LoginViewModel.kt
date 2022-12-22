@@ -86,11 +86,12 @@ class LoginViewModel @Inject constructor(
                         }
                         else
                         {
-                            SecuredPreference.putBoolean(
-                                SecuredPreference.EnvironmentKey.ISMETALOADED.name,
-                                false
-                            )
-                            loginResponse.postError()
+                            loginResponse.postSuccess(loginResponseModel)
+                            /* SecuredPreference.putBoolean(
+                                 SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                                 false
+                             )
+                             loginResponse.postError()*/
                         }
                     } else {
                         loginResponse.postError(getErrorMessage(response.errorBody()))

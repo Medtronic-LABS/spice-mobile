@@ -208,7 +208,7 @@ interface ApiService {
     @GET("user-service/user/validate")
     suspend fun validateSession(): Response<ResponseBody>
 
-    @POST("/screening/details")
+    @POST("spice-service/screeninglog/details")
     suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
 
     @POST("/patient-lifestyle/create")

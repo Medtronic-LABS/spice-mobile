@@ -186,7 +186,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 patientDetailsViewModel.patientId?.let { patientId ->
                     if (patientId > 0) {
                         viewModel.screeningId?.let { screeningID ->
-                            val request = ScreeningDetail(patientId, screeningID, true)
+                            val request = ScreeningDetail(patientId.toLong(), screeningID.toLong(), true)
                             patientDetailsViewModel.getScreeningDetails(
                                 request
                             )
@@ -208,7 +208,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 patientDetailsViewModel.patientId?.let { patientId ->
                     if (patientId > 0) {
                         viewModel.screeningId?.let { screeningID ->
-                            val request = ScreeningDetail(patientId, screeningID, true)
+                            val request = ScreeningDetail(patientId.toLong(), screeningID.toLong(), true)
                             patientDetailsViewModel.getScreeningDetails(
                                 request
                             )

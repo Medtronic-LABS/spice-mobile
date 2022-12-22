@@ -363,6 +363,7 @@ object DefinedParams {
     const val Refresh_Token = "RefreshToken"
     const val Username = "username"
     const val Password = "password"
+    const val Entity = "entity"
     const val Questions = "questions"
     const val Answer = "answer"
     const val ModelAnswers = "modelAnswers"
