@@ -111,7 +111,7 @@ class PatientListViewModel @Inject constructor(
                                 PatientDetails(
                                     it._id,
                                     isInitialReview,
-                                    patientID
+                                    patientID.toLong()
                                 )
                             )
                         }

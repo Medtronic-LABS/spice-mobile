@@ -110,16 +110,14 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         viewModel.ShowContinuousMedicalReview =
             intent.getBooleanExtra(IntentConstants.ShowContinuousMedicalReview, false)
         viewModel.origin = intent.getStringExtra(DefinedParams.Origin)
-        val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
+        val patientId = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         patientViewModel.patientId = patientId
         val visitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         patientViewModel.patientVisitId = visitId
         replaceFragmentInId<FirstContinuousMedicalReviewFragment>(id = binding.firstContinuousContainer.id)
-        patientId?.let {
-            viewModel.patientTrackId = it
-        }
+        viewModel.patientTrackId = patientId
         val bundle = Bundle().apply {
-            putString(PatientInfoFragment.PATIENT_ID, patientId)
+            putLong(PatientInfoFragment.PATIENT_ID, patientId)
             if (viewModel.ShowContinuousMedicalReview)
                 putBoolean(
                     PatientInfoFragment.SHOW_MENTAL_HEALTH_CARD,
@@ -364,7 +362,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun checkIfPatientEnrolled(): Boolean {
-        return !patientViewModel.patientDetailsResponse.value?.data?.patientId.isNullOrBlank()
+        return (patientViewModel.patientDetailsResponse.value?.data?.patientId ?: 0) >= 0
     }
 
     private fun checkIfFirstContinuous(fragment: Fragment?): Boolean {

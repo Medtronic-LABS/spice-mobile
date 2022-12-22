@@ -30,7 +30,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
         intent?.getStringExtra(IntentConstants.IntentPatientInitial)?.let {
             viewModel.patientInitial = it
         }
-        viewModel.screeningId = intent.getStringExtra(DefinedParams.Screening_Id)
+        viewModel.screeningId = intent.getLongExtra(DefinedParams.Screening_Id, -1L)
         setMainContentView(
             binding.root,
             true,
@@ -52,7 +52,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
     }
 
     private fun getIntentValues() {
-        patientDetailsViewModel.patientId = intent.getStringExtra(DefinedParams.Patient_Id) ?: ""
+        patientDetailsViewModel.patientId = intent.getLongExtra(DefinedParams.Patient_Id, -1L)
         viewModel.isFromDirectEnrollment =
             intent.getBooleanExtra(IntentConstants.isFromDirectEnrollment, false)
     }

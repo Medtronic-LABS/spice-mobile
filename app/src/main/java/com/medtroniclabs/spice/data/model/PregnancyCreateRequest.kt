@@ -9,7 +9,7 @@ data class PregnancyCreateRequest(
     @SerializedName("patient_track_id")
     var patientTrackId: String?,
     @SerializedName("tenant_id")
-    var tenantId: String?,
+    var tenantId: Long?,
     var gravida: Int? = null,
     var parity: Int? = null,
     var temperature: Double? = null,

@@ -292,7 +292,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             viewModel.selectedSiteEntity = it
             val deviceDetails = DeviceInformation.getDeviceDetails(this)
             viewModel.switchOrganization(
-                SwitchOrganizationRequest(it.tenantId.toString(), deviceDetails)
+                SwitchOrganizationRequest(it.tenantId, deviceDetails)
             )
         }
     }

@@ -25,7 +25,7 @@ data class FillPrescriptionListResponse(
     @SerializedName("prescription_filled_days")
     var prescriptionFilledDays: Int? = null,
     @SerializedName("tenant_id")
-    val tenantId: String,
+    val tenantId: Long,
     var reason: String? = null,
     @SerializedName("other_reason_detail")
     var otherReasonDetail: String? = null,

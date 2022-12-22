@@ -204,7 +204,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent?.getStringExtra(IntentConstants.IntentPatientID)
+        intent?.getLongExtra(IntentConstants.IntentPatientID, -1)
             ?.let { viewModel.patientTrackId = it }
         intent?.getStringExtra(IntentConstants.IntentVisitId)?.let { viewModel.patientVisitId = it }
     }

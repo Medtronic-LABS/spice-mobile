@@ -8,7 +8,7 @@ data class ConfirmDiagnosesRequest(
     @SerializedName("diagnosis_comments")
     var diagnosisComments: String? = null,
     @SerializedName("tenant_id")
-    var tenantId: String? = null,
+    var tenantId: Long? = null,
     @SerializedName("patient_track_id")
-    var patientTrackId: String? = null
+    var patientTrackId: Long? = null
 )

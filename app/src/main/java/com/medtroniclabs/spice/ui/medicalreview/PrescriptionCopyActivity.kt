@@ -67,11 +67,10 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
     }
 
     private fun getIntentValues() {
-        prescriptionViewModel.patient_track_id =
-            intent.getStringExtra(IntentConstants.IntentPatientID)
+        prescriptionViewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         prescriptionViewModel.patient_visit_id =
             intent.getStringExtra(IntentConstants.IntentVisitId)
-        prescriptionViewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId.toString()
+        prescriptionViewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId
         isFromSummaryPage = intent.getBooleanExtra(IntentConstants.isFromSummaryPage, false)
     }
 

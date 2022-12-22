@@ -54,7 +54,7 @@ class AssessmentHolderActivity : BaseActivity() {
     }
 
     private fun getIntentValues() {
-        patientDetailViewModel.patientId = intent.getStringExtra(DefinedParams.Patient_Id)
+        patientDetailViewModel.patientId = intent.getLongExtra(DefinedParams.Patient_Id, -1L)
     }
 
     private fun initializeView() {

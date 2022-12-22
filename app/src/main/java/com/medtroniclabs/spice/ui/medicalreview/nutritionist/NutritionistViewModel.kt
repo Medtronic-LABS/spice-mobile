@@ -23,9 +23,9 @@ class NutritionistViewModel @Inject constructor(
     @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
 
-    var patient_track_id: String? = null
+    var patient_track_id: Long? = null
     var patient_visit_id: String? = null
-    var tenant_id: String? = null
+    var tenant_id: Long? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager

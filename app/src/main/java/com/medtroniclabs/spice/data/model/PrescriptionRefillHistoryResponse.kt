@@ -28,7 +28,7 @@ data class PrescriptionRefillHistoryResponse (
     @SerializedName("prescription_filled_days")
     val prescriptionFilledDays: Int?,
     @SerializedName("tenant_id")
-    val tenantId: String?,
+    val tenantId: Long?,
     val prescription: String?,
     @SerializedName("created_at")
     val createdAt: String,

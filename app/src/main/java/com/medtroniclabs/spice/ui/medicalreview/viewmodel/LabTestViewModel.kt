@@ -36,7 +36,7 @@ class LabTestViewModel @Inject constructor(
     val removeLabTestResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val reviewResultResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var selectedLabTest: LabTestSearchResponse? = null
-    var patientTrackId: String = ""
+    var patientTrackId: Long = -1
     var patientVisitId: String = ""
     val isToRefer = MutableLiveData(false)
     var labTestLists = ArrayList<LabTestModel>()

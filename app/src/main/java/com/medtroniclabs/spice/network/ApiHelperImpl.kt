@@ -77,7 +77,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatients()
     }
 
-    override suspend fun getPatientDetails(request: PatientDetailsModel): Response<PatientDetailsModel> =
+    override suspend fun getPatientDetails(request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>> =
         apiService.getPatientDetails(request)
 
     override suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>> {

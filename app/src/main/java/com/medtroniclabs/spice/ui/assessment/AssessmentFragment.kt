@@ -659,7 +659,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun fetchPatientDetails() {
         patientDetailViewModel.patientId?.let {
-            if (it.isNotEmpty())
+            if (it > 0)
                 patientDetailViewModel.getPatientDetails(false)
         }
     }

@@ -36,7 +36,7 @@ class PatientDetailViewModel @Inject constructor(
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBPLogGraphListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
-    var patientId: String? = null
+    var patientId: Long? = null
     var patientVisitId: String? = null
     var origin: String? = null
     var patientPregnancyId: String? = null
@@ -47,7 +47,7 @@ class PatientDetailViewModel @Inject constructor(
     val medicalReviewSummaryResponse = MutableLiveData<Resource<SummaryResponse>>()
     val pregnancyDetails = MutableLiveData<String>()
     var allowDismiss: Boolean = true
-    var patientTrackId: String = ""
+    var patientTrackId: Long = -1
     var mentalHealthQuestions = MutableLiveData<Resource<LocalSpinnerResponse>>()
     var mentalHealthCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var pregnancyCreateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -68,7 +68,7 @@ class PatientDetailViewModel @Inject constructor(
     var totalBGCount: Int = 0
     var totalBPCount: Int = 0
     var selectedBGDropDown = MutableLiveData<Int>()
-    var screening_id: String? = null
+    var screening_id: Long? = null
     var patientTrackerID:String? = null
     var patientDetails: PatientDetailsModel? = null
     val createBPvitalResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -116,9 +116,12 @@ class PatientDetailViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getPatientDetails(request)
                 if (response.isSuccessful) {
-                    response.body().let {
-                        screening_id = it?.screeningId
-                        patientDetailsResponse.postSuccess(data = it)
+                    val entity = response.body()?.entity
+                    if (entity == null)
+                        patientDetailsResponse.postError()
+                    else {
+                        screening_id = entity.screeningLogId
+                        patientDetailsResponse.postSuccess(data = entity)
                     }
                 } else if (showLoader)
                     patientDetailsResponse.postError()
@@ -469,8 +472,8 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun getPatientTenantId(): String {
-        return (patientDetailsResponse.value?.data?.tenantId) ?: ""
+    fun getPatientTenantId(): Long {
+        return (patientDetailsResponse.value?.data?.tenantId) ?: -1
     }
 
     fun createBPvitals(request: HashMap<String, Any>) {

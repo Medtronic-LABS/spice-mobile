@@ -43,11 +43,11 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         attachObserver()
         viewModel.patient_track_id?.let { patientTrackerId ->
             SecuredPreference.getSelectedSiteEntity()?.let {
-                viewModel.tenant_id = it.tenantId.toString()
+                viewModel.tenant_id = it.tenantId
                 viewModel.getPatientRefillMedicationList(
                     FillPrescriptionRequest(
                         patientTrackerId,
-                        it.tenantId.toString()
+                        it.tenantId
                     )
                 )
             }
@@ -129,7 +129,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
         data?.let {
-            binding.tvProgramId.text = it.programId ?: "-"
+            binding.tvProgramId.text = it.programId?.toString() ?: "-"
             binding.tvNationalId.text = it.nationalId ?: "-"
             data.firstName?.let {
                 val text = StringConverter.appendTexts(firstText = it, data.lastName)
@@ -181,7 +181,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun initView() {
-        viewModel.patient_track_id = intent.getStringExtra(IntentConstants.IntentPatientID)
+        viewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         viewModel.patient_visit_id = intent.getStringExtra(IntentConstants.IntentVisitId)
         patientViewModel.patientId = viewModel.patient_track_id
         replaceFragmentInId<PrescriptionRefillFragment>(binding.prescriptionRefillFragment.id)
@@ -229,7 +229,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                             SecuredPreference.getSelectedSiteEntity()?.let {
                                 viewModel.fillPrescriptionUpdate(
                                     patientId,
-                                    it.tenantId.toString(),
+                                    it.tenantId,
                                     patientVisitId,
                                     viewModel.getFillPrescriptionList()
                                 )

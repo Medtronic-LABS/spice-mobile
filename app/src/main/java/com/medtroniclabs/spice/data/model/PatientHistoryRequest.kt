@@ -6,9 +6,9 @@ data class PatientHistoryRequest(
     @SerializedName("is_latest_required")
     val isLatestRequired: Boolean,
     @SerializedName("patient_track_id")
-    val patientTrackId: String,
+    val patientTrackId: Long,
     @SerializedName("tenant_id")
-    val tenantId: String,
+    val tenantId: Long,
     val limit: Int? = null,
     val skip: Int? = null,
     @SerializedName("patient_visit_id")

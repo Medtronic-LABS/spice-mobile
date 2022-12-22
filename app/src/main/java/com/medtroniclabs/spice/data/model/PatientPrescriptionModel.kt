@@ -5,11 +5,11 @@ import com.google.gson.annotations.SerializedName
 data class PatientPrescriptionModel(
     var _id: String? = null,
     @SerializedName("tenant_id")
-    var tenantId: String? = null,
+    var tenantId: Long? = null,
     @SerializedName("patient_visit_id")
     var patientVisitId: String? = null,
     @SerializedName("patient_track_id")
-    var patientTrackId: String? = null,
+    var patientTrackId: Long? = null,
     @SerializedName("is_deleted")
     var isDeleted: Boolean? = null,
     var prescription: ArrayList<PrescriptionModel>? = null,

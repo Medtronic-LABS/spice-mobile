@@ -181,10 +181,10 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                             this@TermsAndConditionActivity,
                             EnrollmentFormBuilderActivity::class.java
                         ).apply {
-                            putExtra(DefinedParams.Patient_Id, intent.getStringExtra(DefinedParams.Patient_Id))
+                            putExtra(DefinedParams.Patient_Id, intent.getLongExtra(DefinedParams.Patient_Id, -1L))
                             putExtra(IntentConstants.IntentPatientInitial, binding.etUserInitial.text?.toString())
                             putExtra(IntentConstants.isFromDirectEnrollment, viewModel.isFromDirectEnrollment)
-                            putExtra(DefinedParams.Screening_Id,intent.getStringExtra(DefinedParams.Screening_Id))
+                            putExtra(DefinedParams.Screening_Id,intent.getLongExtra(DefinedParams.Screening_Id, -1L))
                         }
                     )
 

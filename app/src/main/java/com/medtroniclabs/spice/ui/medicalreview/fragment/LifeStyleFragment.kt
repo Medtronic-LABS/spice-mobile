@@ -63,7 +63,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                 viewModel.getPatientLifeStyleDetails(
                     PatientLifeStyleRequest(
                         patient._id,
-                        siteEntity.tenantId.toString()
+                        siteEntity.tenantId
                     )
                 )
             }
@@ -158,7 +158,7 @@ class LifeStyleFragment : BaseFragment(), View.OnClickListener {
                         viewModel.getPatientLifeStyleDetails(
                             PatientLifeStyleRequest(
                                 patient._id,
-                                siteEntity.tenantId.toString()
+                                siteEntity.tenantId
                             )
                         )
                     }

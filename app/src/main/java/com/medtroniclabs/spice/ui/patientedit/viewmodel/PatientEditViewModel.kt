@@ -28,10 +28,10 @@ class PatientEditViewModel @Inject constructor(
 
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var patientDetailMap = MutableLiveData<Resource<HashMap<String, Any>>>()
-    var patientID: String? = null
+    var patientID: Long? = null
     var currentFragment = 1
     var updatePatientMap = MutableLiveData<Resource<HashMap<String, Any>>>()
-    var patient_tracker_id:String? = null
+    var patient_tracker_id:Long? = null
     var fromMedicalReview = false
 
     @Inject
@@ -50,7 +50,7 @@ class PatientEditViewModel @Inject constructor(
         }
     }
 
-    fun getPatientBasicDetail(id: String) {
+    fun getPatientBasicDetail(id: Long) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 patientDetailMap.postLoading()

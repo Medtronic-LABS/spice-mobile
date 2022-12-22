@@ -102,7 +102,7 @@ class PregnantDetailsDialogFragment() :
     private fun apiCalls() {
         patientDetails?.let {
             val tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId
-            viewModel.getPatientPregnancyDetails(PatientPregnancyModel(it._id, tenantId.toString()))
+            viewModel.getPatientPregnancyDetails(PatientPregnancyModel(it._id, tenantId))
         }
     }
 

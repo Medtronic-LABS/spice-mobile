@@ -27,7 +27,7 @@ data class LifeStyleManagement(
     @SerializedName("patient_visit_id")
     var patientVisitId: String? = null,
     @SerializedName("patient_track_id")
-    var patientTrackId: String? = null,
+    var patientTrackId: Long? = null,
     var lifestyle: List<Any>? = null,
     @SerializedName("is_expanded")
     var isExpanded: Boolean = false,

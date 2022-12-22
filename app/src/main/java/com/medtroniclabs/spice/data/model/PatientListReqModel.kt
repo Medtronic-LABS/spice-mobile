@@ -6,7 +6,7 @@ data class PatientListReqModel(
     var skip: Int,
     var limit: Int,
     @SerializedName("tenant_id")
-    var tenantId: String? = null,
+    var tenantId: Long? = null,
     @SerializedName("first_name")
     var firstName: String? = null,
     @SerializedName("last_name")

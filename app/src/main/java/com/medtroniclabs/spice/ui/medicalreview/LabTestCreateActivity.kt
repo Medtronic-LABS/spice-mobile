@@ -73,7 +73,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        intent?.getStringExtra(IntentConstants.IntentPatientID)?.let {
+        intent?.getLongExtra(IntentConstants.IntentPatientID, -1)?.let {
             viewModel.patientTrackId = it
         }
         intent?.getStringExtra(IntentConstants.IntentVisitId)?.let {

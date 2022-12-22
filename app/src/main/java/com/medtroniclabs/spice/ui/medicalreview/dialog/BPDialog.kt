@@ -116,7 +116,7 @@ class BPDialog : DialogFragment(), View.OnClickListener {
         super.onResume()
         patientDetails?.let { patientDetails ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-                val request = AssessmentListRequest(patientDetails._id, siteEntity.tenantId.toString(), false)
+                val request = AssessmentListRequest(patientDetails._id, siteEntity.tenantId, false)
                 viewModel.getPatientBPLogList(request)
             }
         }

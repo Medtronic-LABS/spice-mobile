@@ -135,7 +135,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun apiCalls() {
-        if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
+        if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) > 0) {
             (context as BaseActivity).showAlertWith(
                 getString(R.string.pull_down_refresh_message),
                 getString(R.string.refresh),
@@ -1381,7 +1381,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
             //Show Patient Edit Icon
             if (activity is MedicalReviewBaseActivity && (activity as MedicalReviewBaseActivity).isInitialFragmentVisible()) {
-                val isPatientEnrolled = !data.patientId.isNullOrBlank()
+                val isPatientEnrolled = (data.patientId ?: 0) <= 0
                 (context as BaseActivity).showVerticalMoreIcon(
                     isPatientEnrolled,
                     callback = { view ->

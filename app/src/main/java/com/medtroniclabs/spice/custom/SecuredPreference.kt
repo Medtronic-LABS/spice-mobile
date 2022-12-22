@@ -524,9 +524,9 @@ object SecuredPreference {
         return getString(EnvironmentKey.REFRESH_TOKEN.toString()) ?: ""
     }
 
-    fun changeTenantId(tenantId: String) {
+    fun changeTenantId(tenantId: Long) {
         val userDetails = getUserDetails()
-        userDetails.tenantId = tenantId.toLong()
+        userDetails.tenantId = tenantId
         putUserResponse(userDetails)
     }
 

@@ -4,9 +4,9 @@ import com.google.gson.annotations.SerializedName
 
 data class FillPrescriptionUpdateRequest(
     @SerializedName("patient_track_id")
-    val patientTrackId: String,
+    val patientTrackId: Long,
     @SerializedName("tenant_id")
-    val tenantId: String,
+    val tenantId: Long,
     @SerializedName("patient_visit_id")
     val patientVisitId: String,
     val fillprescriptions: ArrayList<FillPrescription>

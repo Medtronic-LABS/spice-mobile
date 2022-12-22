@@ -3,8 +3,8 @@ package com.medtroniclabs.spice.data.model
 import com.google.gson.annotations.SerializedName
 
 data class MedicalReviewBaseRequest(
-    val patientTrackId: String,
-    val tenantId: String,
+    val patientTrackId: Long,
+    val tenantId: Long,
     @SerializedName("patient_visit_id")
     val patientVisitId: String? = null,
     @SerializedName("medical_review_id")
@@ -17,4 +17,4 @@ data class MedicalReviewBaseRequest(
     val isMedicalReviewSummary: Boolean? = null
 )
 
-class PatientDetails(val visitID: String, val isInitialReview: Boolean, val patientID: String)
+class PatientDetails(val visitID: String, val isInitialReview: Boolean, val patientID: Long)

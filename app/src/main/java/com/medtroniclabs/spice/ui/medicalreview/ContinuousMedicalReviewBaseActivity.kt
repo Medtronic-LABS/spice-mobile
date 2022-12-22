@@ -96,7 +96,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     setRedRiskPatient(resourceState.data?.isRedRiskPatient)
                     viewModel.patientDetails = resourceState.data
-                    val isPatientEnrolled = !resourceState.data?.patientId.isNullOrBlank()
+                    val isPatientEnrolled = (resourceState.data?.patientId ?: 0) <= 0
                     showVerticalMoreIcon(
                         isPatientEnrolled,
                         callback = { view ->
@@ -143,15 +143,13 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     }
 
     private fun initializeView() {
-        val patientId = intent.getStringExtra(IntentConstants.IntentPatientID)
+        val patientId = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         viewModel.origin = intent.getStringExtra(DefinedParams.Origin)
         viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId)
         viewModel.patientId = patientId
-        patientId?.let {
-            medicalReviewBaseViewModel.patientTrackId = it
-        }
+        medicalReviewBaseViewModel.patientTrackId = patientId
         val bundle = Bundle().apply {
-            putString(PatientInfoFragment.PATIENT_ID, patientId)
+            putLong(PatientInfoFragment.PATIENT_ID, patientId)
             putBoolean(PatientInfoFragment.SHOW_TOP_CARD, false)
             putBoolean(PatientInfoFragment.IS_FROM_CMR, true)
         }

@@ -99,7 +99,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
     private fun statusCodeValidation() {
         if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
             binding.tvClinicalNoteErrorMessage.visibility = View.GONE
-            if (viewModel.medicalReviewEditModel.patientTrackId.isNullOrBlank()) {
+            if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) > 0) {
                 (context as BaseActivity).showAlertWith(
                     getString(R.string.pull_down_refresh_message),
                     getString(R.string.refresh),
@@ -179,7 +179,7 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         data?.apply {
             viewModel.medicalReviewEditModel.patientTrackId = _id
             SecuredPreference.getSelectedSiteEntity()?.apply {
-                viewModel.medicalReviewEditModel.tenantId = tenantId.toString()
+                viewModel.medicalReviewEditModel.tenantId = tenantId
             }
             patientViewModel.patientVisitId?.let {
                 viewModel.medicalReviewEditModel.patientVisitId = it

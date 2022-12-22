@@ -150,7 +150,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     val intent = Intent(this, TermsAndConditionActivity::class.java)
                     intent.putExtra(IntentConstants.IntentEnrollment, true)
                     intent.putExtra(DefinedParams.Patient_Id, item.id)
-                    intent.putExtra(DefinedParams.Screening_Id, item.id) //screeningId
+                    intent.putExtra(DefinedParams.Screening_Id, item.id) //TODO - change to screeningId
                     startActivity(intent)
                 }
             }
@@ -166,7 +166,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     intent.putExtra(DefinedParams.patient_track_id, item.id)
                     startActivity(intent)
                 } else
-                    createPatientVisit(item.initialReview == true, item.id.toString())
+                    createPatientVisit(item.initialReview == true, item.id.toString())//todo
             }
         }
     }
@@ -175,7 +175,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         id?.let { patientTrackId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
-                    MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId.toString()),
+                    MedicalReviewBaseRequest(patientTrackId.toLong(), siteEntity.tenantId),
                     isInitialReview,
                     patientTrackId
                 )

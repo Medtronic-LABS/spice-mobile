@@ -4,9 +4,9 @@ import com.google.gson.annotations.SerializedName
 
 data class ScreeningDetail(
     @SerializedName("patient_track_id")
-    val patientTrackId: String,
+    val patientTrackId: Long,
     @SerializedName("screening_id")
-    val screeningId: String,
+    val screeningId: Long,
     @SerializedName("is_assessment_data_required")
     val isAssessmentDataRequired: Boolean
 )

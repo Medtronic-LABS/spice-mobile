@@ -56,7 +56,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
     val medicalReviewEditModel : MedicalReviewEditModel = MedicalReviewEditModel()
     var complaintsList: ArrayList<String> = ArrayList()
     var physicalExamsList: ArrayList<String> = ArrayList()
-    var patientTrackId = ""
+    var patientTrackId: Long = -1
 
     fun getComorbidityList() {
         viewModelScope.launch(dispatcherIO) {
@@ -198,7 +198,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 val response = medicalReviewRepo.getBadgeCount(
                     BadgeModel(
                         patientTrackId,
-                        SecuredPreference.getSelectedSiteEntity()?.tenantId.toString()
+                        SecuredPreference.getSelectedSiteEntity()?.tenantId
                     )
                 )
                 if (response.isSuccessful) {

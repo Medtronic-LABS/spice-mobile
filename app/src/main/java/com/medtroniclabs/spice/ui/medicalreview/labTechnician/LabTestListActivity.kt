@@ -35,7 +35,7 @@ class LabTestListActivity: BaseActivity() {
     }
 
     private fun initView() {
-        viewModel.patientTrackId = intent.getStringExtra(IntentConstants.IntentPatientID) ?: ""
+        viewModel.patientTrackId = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         viewModel.patientVisitId = intent.getStringExtra(IntentConstants.IntentVisitId) ?: ""
         patientViewModel.patientId = viewModel.patientTrackId
         replaceFragmentInId<LabTestResultsFragment>(binding.labTestListFragment.id)
@@ -59,7 +59,7 @@ class LabTestListActivity: BaseActivity() {
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
         data?.let {
-            binding.tvProgramId.text = it.programId ?: "-"
+            binding.tvProgramId.text = it.programId?.toString() ?: "-"
             binding.tvNationalId.text = it.nationalId ?: "-"
 
             binding.tvDiagnoses.text = getString(R.string.separator_hyphen)
@@ -79,7 +79,7 @@ class LabTestListActivity: BaseActivity() {
                     "${score}%",
                     it.cvdRiskLevel, separator = "-"
                 )
-                val textColor = CommonUtils.cvdRiskColorCode(score.toDouble(), this)
+                val textColor = CommonUtils.cvdRiskColorCode(score, this)
                 binding.tvCVD.setTextColor(textColor)
             }
             data.firstName?.let { firstName ->

@@ -184,7 +184,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
     private fun getPrescriptionHistory(data: PatientDetailsModel?) {
         data?.let { patient ->
             SecuredPreference.getSelectedSiteEntity()?.let {
-                val request = PatientHistoryRequest(true, patient._id, it.tenantId.toString())
+                val request = PatientHistoryRequest(true, patient._id, it.tenantId)
                 viewModel.getPatientPrescriptionHistory(request)
             }
         }
@@ -221,7 +221,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                 val request = PatientHistoryRequest(
                     false,
                     patientInfo._id,
-                    site.tenantId.toString(),
+                    site.tenantId,
                     patientVisitId = _id
                 )
                 viewModel.getPatientPrescriptionHistoryById(request)
@@ -249,13 +249,13 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                 patientViewModel.patientDetailsResponse.value?.data?.let { patient ->
                     SecuredPreference.getSelectedSiteEntity()?.let {
                         if (viewModel.SelectedPatientPrescription == null) {
-                            val request = PatientHistoryRequest(true, patient._id, it.tenantId.toString())
+                            val request = PatientHistoryRequest(true, patient._id, it.tenantId)
                             viewModel.getPatientPrescriptionHistory(request)
                         } else {
                             val request = PatientHistoryRequest(
                                 false,
                                 patient._id,
-                                it.tenantId.toString(),
+                                it.tenantId,
                                 patientVisitId = viewModel.SelectedPatientPrescription
                             )
                             viewModel.getPatientPrescriptionHistoryById(request)
@@ -275,7 +275,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                         val request = PatientHistoryRequest(
                             false,
                             patientInfo._id,
-                            site.tenantId.toString(),
+                            site.tenantId,
                             patientVisitId = prescriptionHistoryDates[selectedIndex]._id
                         )
                         viewModel.getPatientPrescriptionHistoryById(request)
@@ -294,7 +294,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                         val request = PatientHistoryRequest(
                             false,
                             patientInfo._id,
-                            site.tenantId.toString(),
+                            site.tenantId,
                             patientVisitId = prescriptionHistoryDates[selectedIndex]._id
                         )
                         viewModel.getPatientPrescriptionHistoryById(request)

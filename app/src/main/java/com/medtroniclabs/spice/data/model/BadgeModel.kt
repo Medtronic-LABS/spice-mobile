@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class BadgeModel(
     @SerializedName("patient_track_id")
-    var patientTrackId: String?,
+    var patientTrackId: Long?,
     @SerializedName("tenant_id")
-    var tenantId: String?
+    var tenantId: Long?
 )

@@ -179,7 +179,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     private fun getMedicalReview(data: PatientDetailsModel?) {
         data?.let { patient ->
             SecuredPreference.getSelectedSiteEntity()?.let {
-                val request = PatientHistoryRequest(true, patient._id, it.tenantId.toString())
+                val request = PatientHistoryRequest(true, patient._id, it.tenantId)
                 viewModel.getPatientLabTestHistory(request)
             }
         }
@@ -204,13 +204,13 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                 patientViewModel.patientDetailsResponse.value?.data?.let { patient ->
                     SecuredPreference.getSelectedSiteEntity()?.let {
                         if (viewModel.SelectedPatientId == null) {
-                            val request = PatientHistoryRequest(true, patient._id, it.tenantId.toString())
+                            val request = PatientHistoryRequest(true, patient._id, it.tenantId)
                             viewModel.getPatientLabTestHistory(request)
                         } else {
                             val request = PatientHistoryRequest(
                                 false,
                                 patient._id,
-                                it.tenantId.toString(),
+                                it.tenantId,
                                 patientVisitId = viewModel.SelectedPatientId
                             )
                             viewModel.getPatientLabTestHistoryById(request)
@@ -230,7 +230,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                         val request = PatientHistoryRequest(
                             false,
                             patientInfo._id,
-                            site.tenantId.toString(),
+                            site.tenantId,
                             patientVisitId = patientLabtestDates[selectedIndex]._id
                         )
                         viewModel.getPatientLabTestHistoryById(request)
@@ -249,7 +249,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                         val request = PatientHistoryRequest(
                             false,
                             patientInfo._id,
-                            site.tenantId.toString(),
+                            site.tenantId,
                             patientVisitId = patientLabtestDates[selectedIndex]._id
                         )
                         viewModel.getPatientLabTestHistoryById(request)
@@ -290,7 +290,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
                 val request = PatientHistoryRequest(
                     false,
                     patientInfo._id,
-                    site.tenantId.toString(),
+                    site.tenantId,
                     patientVisitId = _id
                 )
                 viewModel.getPatientLabTestHistoryById(request)

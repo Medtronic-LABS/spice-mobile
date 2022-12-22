@@ -184,7 +184,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 formGenerator.changeButtonTitle(viewModel.assessment_required)
             } else {
                 patientDetailsViewModel.patientId?.let { patientId ->
-                    if (patientId.isNotEmpty()) {
+                    if (patientId > 0) {
                         viewModel.screeningId?.let { screeningID ->
                             val request = ScreeningDetail(patientId, screeningID, true)
                             patientDetailsViewModel.getScreeningDetails(
@@ -206,7 +206,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 formGenerator.changeButtonTitle(viewModel.assessment_required)
             } else {
                 patientDetailsViewModel.patientId?.let { patientId ->
-                    if (patientId.isNotEmpty()) {
+                    if (patientId > 0) {
                         viewModel.screeningId?.let { screeningID ->
                             val request = ScreeningDetail(patientId, screeningID, true)
                             patientDetailsViewModel.getScreeningDetails(

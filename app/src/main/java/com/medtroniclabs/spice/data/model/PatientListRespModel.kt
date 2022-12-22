@@ -10,7 +10,7 @@ data class PatientListRespModel(
     val age: Int? = null,
     val patientStatus: String? = null,
     val enrollmentAt: String? = null,
-    val patientId: String? = null,
+    val patientId: Long? = null,
     val initialReview: Boolean? = null,
     val redRiskPatient: Boolean? = null
 )

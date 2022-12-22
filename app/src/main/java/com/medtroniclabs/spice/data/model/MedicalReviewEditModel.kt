@@ -8,9 +8,9 @@ data class MedicalReviewEditModel(
     @SerializedName("continuous_medical_review")
     var continuousMedicalReview: CreateContinuousMedicalRequest? = null,
     @SerializedName("patient_track_id")
-    var patientTrackId: String? = null,
+    var patientTrackId: Long? = -1,
     @SerializedName("patient_visit_id")
     var patientVisitId: String? = null,
     @SerializedName("tenant_id")
-    var tenantId: String? = null
+    var tenantId: Long? = -1
 )

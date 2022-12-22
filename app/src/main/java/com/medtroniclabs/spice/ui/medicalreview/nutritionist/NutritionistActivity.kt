@@ -116,7 +116,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
     private fun loadPatientInfo(data: PatientDetailsModel?) {
         data?.let { it ->
-            binding.tvProgramId.text = it.programId ?: "-"
+            binding.tvProgramId.text = it.programId?.toString() ?: "-"
             binding.tvNationalId.text = it.nationalId ?: "-"
             binding.tvPatientRisk.text = it.cvdRiskLevel ?: "-"
             it.bmi?.let { bmi ->
@@ -144,11 +144,10 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
     }
 
     private fun initView() {
-        viewModel.patient_track_id = intent.getStringExtra(IntentConstants.IntentPatientID)
+        viewModel.patient_track_id = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
         viewModel.patient_visit_id = intent.getStringExtra(IntentConstants.IntentVisitId)
-        viewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId.toString()
+        viewModel.tenant_id = SecuredPreference.getSelectedSiteEntity()?.tenantId
         patientViewModel.patientId = viewModel.patient_track_id
-
         binding.btnDone.safeClickListener(this)
         binding.tvViewHistory.safeClickListener(this)
         binding.btnAddLifestyle.safeClickListener(this)

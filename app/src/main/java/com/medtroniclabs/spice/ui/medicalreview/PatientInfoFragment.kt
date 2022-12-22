@@ -34,7 +34,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
-            viewModel.patientId = it.getString(PATIENT_ID)
+            viewModel.patientId = it.getLong(PATIENT_ID)
             viewModel.topCardShow = it.getBoolean(SHOW_TOP_CARD, true)
             viewModel.showMentalHealthCard = it.getBoolean(SHOW_MENTAL_HEALTH_CARD, false)
             viewModel.isFromCMR = it.getBoolean(IS_FROM_CMR, false)
@@ -142,7 +142,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             )
         } ?: getString(R.string.pending_enrollment)
 
-        binding.tvProgramId.text = response.programId ?: "-"
+        binding.tvProgramId.text = response.programId?.toString() ?: "-"
         binding.tvNationalId.text = response.nationalId ?: "-"
         response.phoneNumber?.let {
             var number = ""
@@ -319,10 +319,10 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         const val IS_FROM_CMR = "is_from_cmr"
 
         @JvmStatic
-        fun newInstance(patientId: String? = null, showTopCard: Boolean = true) =
+        fun newInstance(patientId: Long? = null, showTopCard: Boolean = true) =
             PatientInfoFragment().apply {
                 arguments = Bundle().apply {
-                    putString(PATIENT_ID, patientId)
+                    putLong(PATIENT_ID, patientId ?: -1)
                     putBoolean(SHOW_TOP_CARD, showTopCard)
                 }
             }

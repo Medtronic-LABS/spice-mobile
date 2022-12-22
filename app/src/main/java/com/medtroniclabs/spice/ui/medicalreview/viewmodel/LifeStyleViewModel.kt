@@ -25,7 +25,7 @@ class LifeStyleViewModel @Inject constructor(
     ) :
     ViewModel() {
 
-    var patientTrackId: String = ""
+    var patientTrackId: Long = -1
     var patientVisitId: String = ""
     val patientLifeStyleResponse = MutableLiveData<Resource<ArrayList<PatientLifeStyle>>>()
     val createLifestyleResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
@@ -80,7 +80,7 @@ class LifeStyleViewModel @Inject constructor(
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
-                    tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId.toString(),
+                    tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
                     isNutritionist = false
                 )
                 patientLifestyleList.postLoading()

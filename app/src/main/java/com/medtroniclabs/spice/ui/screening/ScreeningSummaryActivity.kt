@@ -192,8 +192,8 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                             list.indexOfFirst {
                                 it.containsKey(DefinedParams.id) && it[DefinedParams.id] != null && convertID(
                                     it[DefinedParams.id]
-                                ) == siteId?.toLong()
-                            }//TODO
+                                ) == siteId
+                            }
                         if (index >= 0) {
                             binding.etSiteChange.setSelection(index, true)
                         }

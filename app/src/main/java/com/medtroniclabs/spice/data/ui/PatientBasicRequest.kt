@@ -1,3 +1,8 @@
 package com.medtroniclabs.spice.data.ui
 
-data class PatientBasicRequest(var _id:String)
+import com.google.gson.annotations.SerializedName
+
+data class PatientBasicRequest(
+    @SerializedName("id")
+    var _id: Long
+)
