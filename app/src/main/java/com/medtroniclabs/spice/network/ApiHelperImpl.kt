@@ -84,7 +84,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getMedicalReviewStaticData()
     }
 
-    override suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<InitialEncounterResponse> {
+    override suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>> {
         return apiService.createContinuousMedicalReview(request)
     }
 
@@ -153,7 +153,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createPatientVisit(request)
     }
 
-    override suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<SummaryResponse> {
+    override suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<APIResponse<SummaryResponse>> {
         return apiService.getPatientMedicalReviewSummary(request)
     }
 

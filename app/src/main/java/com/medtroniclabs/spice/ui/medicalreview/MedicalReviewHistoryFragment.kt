@@ -269,7 +269,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
             else {
                 binding.tvMedication.visibility = View.VISIBLE
                 binding.tvMedication.adapter =
-                    BulletPointPrescriptionAdapter(summaryResponse.prescriptions)
+                    BulletPointPrescriptionAdapter(summaryResponse.prescriptions!!)
             }
         }
     }
@@ -398,7 +398,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     val request = MedicalReviewBaseRequest(
                         patientTrackId = patient._id,
                         tenantId = it.tenantId,
-                        viewModel.SelectedPatientMedicalReviewId
+                        patientVisitId = viewModel.SelectedPatientMedicalReviewId
                     )
                     if (viewModel.isMedicalReviewSummary)
                         viewModel.getPatientMedicalReviewHistoryList(request)

@@ -10,10 +10,9 @@ data class PatientLabTestHistoryResponse(
 )
 
 data class LabTestHistory(
-    @SerializedName("labtest_name")
+    @SerializedName("labTestName")
     val labtestName: String,
-    @SerializedName("referred_date")
+    @SerializedName("createdAt")
     val referredDate: String,
-    @SerializedName("patient_visit_id")
     val patientVisitId: Long
 )

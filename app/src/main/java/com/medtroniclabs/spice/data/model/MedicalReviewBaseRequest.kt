@@ -5,15 +5,13 @@ import com.google.gson.annotations.SerializedName
 data class MedicalReviewBaseRequest(
     val patientTrackId: Long,
     val tenantId: Long,
-    @SerializedName("patient_visit_id")
     val patientVisitId: Long? = null,
-    @SerializedName("medical_review_id")
-    var medicalReviewId: String? = null,
-    @SerializedName("is_detailed_summary_required")
+    var medicalReviewId: Long? = null,
+    @SerializedName("detailedSummaryRequired")
     var isDetailedSummaryRequired: Boolean? = null,
-    @SerializedName("is_latest_required")
+    @SerializedName("latestRequired")
     val isLatestRequired: Boolean? = null,
-    @SerializedName("is_medical_review_summary")
+    @SerializedName("medicalReviewSummary")
     val isMedicalReviewSummary: Boolean? = null
 )
 

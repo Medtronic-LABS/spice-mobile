@@ -56,10 +56,10 @@ interface ApiService {
     suspend fun userLogout(): Response<ResponseBody>
 
     @POST("/spice-service/medical-review")
-    suspend fun createContinuousMedicalReview(@Body request: MedicalReviewEditModel): Response<InitialEncounterResponse>
+    suspend fun createContinuousMedicalReview(@Body request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>>
 
     @POST("/spice-service/medical-review/summary")
-    suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<SummaryResponse>
+    suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<APIResponse<SummaryResponse>>
 
     @POST("/spice-service/patient/enrollment")
     suspend fun createPatient(@Body request: JsonObject): Response<APIResponse<PatientCreateResponse>>

@@ -35,7 +35,7 @@ interface ApiHelper {
     suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
     suspend fun getPatientBPLogList(request: AssessmentListRequest): Response<APIResponse<BPLogListResponse>>
     suspend fun createPatientBPLog(createRequest: JsonObject): Response<APIResponse<BPLogModel>>
-    suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<InitialEncounterResponse>
+    suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>>
     suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<APIResponse<BloodGlucoseListResponse>>
     suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>
     suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
@@ -50,7 +50,7 @@ interface ApiHelper {
     suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
-    suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<SummaryResponse>
+    suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<APIResponse<SummaryResponse>>
     suspend fun postMedicalReviewSignature(
         token: String,
         body: RequestBody

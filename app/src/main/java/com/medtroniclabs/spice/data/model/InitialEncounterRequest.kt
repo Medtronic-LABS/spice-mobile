@@ -20,7 +20,6 @@ data class InitialDiagnosis(
     var htnYearOfDiagnosis: String? = null,
     var htnPatientType: String? = null,
     var diabetesDiagControlledType: String? = null,
-    @SerializedName("diabDiagnosis")
     var diabetesDiagnosis: String? = null
 )
 

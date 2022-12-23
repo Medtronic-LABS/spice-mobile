@@ -393,7 +393,7 @@ class PatientDetailViewModel @Inject constructor(
                     medicalReviewSummaryResponse.postLoading()
                     val response = medicalReviewRepo.getPatientMedicalReviewSummary(request)
                     if (response.isSuccessful) {
-                        val res = response.body()
+                        val res = response.body()?.entity
                         res?.refreshPatientDetails = refreshPatientDetails
                         medicalReviewSummaryResponse.postSuccess(res)
                     } else {

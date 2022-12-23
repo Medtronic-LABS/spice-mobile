@@ -275,8 +275,8 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         }
     }
 
-    private fun renderPrescriptionsDetails(prescriptions: ArrayList<SummaryPrescription>) {
-        if (prescriptions.isEmpty()) {
+    private fun renderPrescriptionsDetails(prescriptions: ArrayList<SummaryPrescription>?) {
+        if (prescriptions.isNullOrEmpty()) {
             binding.summaryDetails.tvMedicationPrescribed.visibility = View.VISIBLE
             binding.summaryDetails.rvPrescription.visibility = View.GONE
             binding.summaryDetails.btnMedicationPrescribed.visibility = View.VISIBLE

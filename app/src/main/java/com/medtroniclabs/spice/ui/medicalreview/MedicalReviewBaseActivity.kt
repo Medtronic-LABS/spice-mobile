@@ -110,7 +110,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         viewModel.ShowContinuousMedicalReview =
             intent.getBooleanExtra(IntentConstants.ShowContinuousMedicalReview, false)
         viewModel.origin = intent.getStringExtra(DefinedParams.Origin)
-        val patientId = intent.getLongExtra(IntentConstants.IntentPatientID, -1)
+        val patientId = intent.getLongExtra(IntentConstants.IntentPatientID, -1L)
         patientViewModel.patientId = patientId
         val visitId = intent.getLongExtra(IntentConstants.IntentVisitId, -1L)
         patientViewModel.patientVisitId = visitId

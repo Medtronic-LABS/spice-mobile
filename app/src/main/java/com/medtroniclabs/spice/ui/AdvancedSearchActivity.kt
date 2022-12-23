@@ -156,7 +156,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             DefinedParams.Assessment -> {
                 val intent = Intent(this, AssessmentHolderActivity::class.java)
-                intent.putExtra(DefinedParams.Patient_Id, item.patientId)
+                intent.putExtra(DefinedParams.Patient_Id, item.id)
                 startActivity(intent)
             }
             else -> {
@@ -166,7 +166,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     intent.putExtra(DefinedParams.patient_track_id, item.id)
                     startActivity(intent)
                 } else
-                    createPatientVisit(item.initialReview == true, item.id)
+                    createPatientVisit(item.initialReview, item.id)
             }
         }
     }
@@ -224,6 +224,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
                 intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
+                intent.putExtra(IntentConstants.ShowContinuousMedicalReview, details.isInitialReview)
                 startActivity(intent)
             }
         }

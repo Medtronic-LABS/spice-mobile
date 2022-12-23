@@ -112,7 +112,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.createContinuousMedicalReview(request)
                     if (response.isSuccessful) {
-                        continuousMedicalReviewResponse.postSuccess(response.body())
+                        val res = response.body()
+                        if (res?.status == true)
+                            continuousMedicalReviewResponse.postSuccess(res.entity)
+                        else
+                            continuousMedicalReviewResponse.postError()
                     } else {
                         continuousMedicalReviewResponse.postError()
                     }

@@ -259,7 +259,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             viewModel.treatmentPlanResultMap[DefinedParams.patient_track_id] =
                 viewModel.patientTrackId
             viewModel.treatmentPlanResultMap[DefinedParams.Patient_Visit_Id] =
-                viewModel.patientVisitId ?: ""
+                viewModel.patientVisitId ?: -1
             viewModel.treatmentPlanResultMap[DefinedParams.Is_Provisional] = false
             viewModel.treatmentPlanDetailsResponse.value?.data?.let { map ->
                 if (map.containsKey(DefinedParams.Primary_Id)) {
