@@ -200,7 +200,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
         }
     }
 
-    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: Long?) {
         /**
          * this method is not used
          */

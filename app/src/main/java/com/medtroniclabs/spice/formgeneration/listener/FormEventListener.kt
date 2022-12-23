@@ -11,7 +11,7 @@ interface FormEventListener {
         description: String? = null
     )
     fun onRenderingComplete()
-    fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String? = null)
+    fun loadLocalCache(id: String, localDataCache: Any, selectedParent: Long? = null)
     fun onFormError()
     fun onJsonMismatchError()
 }

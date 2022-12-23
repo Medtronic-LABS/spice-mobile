@@ -478,7 +478,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         loadSymptomsAndCompliance()
     }
 
-    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: Long?) {
         if (localDataCache is String) {
             when (localDataCache) {
                 DefinedParams.PHQ4, DefinedParams.PHQ9 -> {

@@ -146,7 +146,6 @@ object DefinedParams {
     const val Patient_Id = "patient_id"
     const val Phone_Number_Category = "phoneNumberCategory"
     const val Landmark = "landmark"
-    const val Sub_County = "sub_county"
     const val DoorToDoor = "Door to Door"
     const val outpatient = "Outpatient"
     const val inpatient = "Inpatient"
@@ -190,7 +189,7 @@ object DefinedParams {
     const val RBSMaximumMGDlValue = 140
 
     const val country = "country"
-    const val sub_county = "sub_county"
+    const val subCounty = "subCounty"
     const val county = "county"
     const val program = "program"
     const val Provisional_Diagnosis = "provisional_diagnosis"

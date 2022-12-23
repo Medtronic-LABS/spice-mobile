@@ -189,7 +189,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
          */
     }
 
-    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: Long?) {
         /**
          * this method is not used
          */

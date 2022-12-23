@@ -94,7 +94,7 @@ class OnBoardingRepository @Inject constructor(
         return roomHelper.getCountryList()
     }
 
-    suspend fun getCountyList(selectedParent: String?): Any {
+    suspend fun getCountyList(selectedParent: Long?): Any {
         return if (selectedParent == null) {
             roomHelper.getCountyList()
         } else {
@@ -102,7 +102,7 @@ class OnBoardingRepository @Inject constructor(
         }
     }
 
-    suspend fun getSubCountyList(selectedParent: String?): Any {
+    suspend fun getSubCountyList(selectedParent: Long?): Any {
         return if (selectedParent == null) {
             roomHelper.getSubCountyList()
         } else {

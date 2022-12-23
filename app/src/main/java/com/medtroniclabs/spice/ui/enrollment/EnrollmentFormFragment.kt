@@ -300,7 +300,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         }
     }
 
-    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: String?) {
+    override fun loadLocalCache(id: String, localDataCache: Any, selectedParent: Long?) {
         if (localDataCache is String) {
             viewModel.loadDataCacheByType(id, localDataCache, selectedParent)
         }

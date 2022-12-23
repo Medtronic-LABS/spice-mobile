@@ -1586,7 +1586,7 @@ class FormGenerator(
                     listener.loadLocalCache(
                         deptId,
                         deptId,
-                        it[DefinedParams.id] as String
+                        it[DefinedParams.id] as Long
                     )
                 }
             }

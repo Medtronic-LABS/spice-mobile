@@ -46,9 +46,9 @@ interface RoomHelper {
     suspend fun saveSubCountyList(subCountyEntity: List<SubCountyEntity>)
     suspend fun getCountryList(): Any
     suspend fun getCountyList(): Any
-    suspend fun getCountyList(selectedParent: String): Any
+    suspend fun getCountyList(selectedParent: Long): Any
     suspend fun getSubCountyList(): Any
-    suspend fun getSubCountyList(selectedParent: String): Any
+    suspend fun getSubCountyList(selectedParent: Long): Any
     suspend fun deleteCountryList()
     suspend fun deleteCountyList()
     suspend fun deleteSubCountyList()

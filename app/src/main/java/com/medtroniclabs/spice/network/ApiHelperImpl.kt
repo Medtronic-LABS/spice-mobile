@@ -49,7 +49,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getScreeningDetails(request)
     }
 
-    override suspend fun createPatient(request: JsonObject): Response<PatientCreateResponse> {
+    override suspend fun createPatient(request: JsonObject): Response<APIResponse<PatientCreateResponse>> {
         return apiService.createPatient(request)
     }
 

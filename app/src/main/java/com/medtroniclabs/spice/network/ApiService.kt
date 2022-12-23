@@ -58,6 +58,9 @@ interface ApiService {
     @POST("/spice-service/medical-review/summary")
     suspend fun getPatientMedicalReviewSummary(@Body request: MedicalReviewBaseRequest): Response<SummaryResponse>
 
+    @POST("/spice-service/patient/enrollment")
+    suspend fun createPatient(@Body request: JsonObject): Response<APIResponse<PatientCreateResponse>>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -81,9 +84,6 @@ interface ApiService {
 
     @POST("/screening/search")
     suspend fun getScreeningDetails(@Body request: ScreeningRequestModel): Response<SearchResponse>
-
-    @POST("/patient/create")
-    suspend fun createPatient(@Body request: JsonObject): Response<PatientCreateResponse>
 
     @POST("/patient/search")
     suspend fun searchPatient(@Body request: SearchRequest): Response<PatientDetailsModel>

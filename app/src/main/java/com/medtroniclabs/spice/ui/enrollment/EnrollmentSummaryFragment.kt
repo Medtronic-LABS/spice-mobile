@@ -288,7 +288,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         llFamilyRoot.let { layout ->
             responseModel.treatmentPlan?.let { treatmentPlans ->
                 treatmentPlans.forEach { treatmentPlanResponse ->
-                    treatmentPlanResponse.labelName?.let { frequencyType ->
+                    treatmentPlanResponse.label?.let { frequencyType ->
                         val frequencyValue = treatmentPlanResponse.value ?: "-"
                         layout.addView(
                             inflateChildView(

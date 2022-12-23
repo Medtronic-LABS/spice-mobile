@@ -171,7 +171,7 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getCountyList()
     }
 
-    override suspend fun getCountyList(selectedParent: String): Any {
+    override suspend fun getCountyList(selectedParent: Long): Any {
         return metaDataDAO.getCountyList(selectedParent)
     }
 
@@ -179,7 +179,7 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getSubCountyList()
     }
 
-    override suspend fun getSubCountyList(selectedParent: String): Any {
+    override suspend fun getSubCountyList(selectedParent: Long): Any {
         return metaDataDAO.getSubCountyList(selectedParent)
     }
 

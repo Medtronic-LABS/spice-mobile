@@ -149,8 +149,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 } else {
                     val intent = Intent(this, TermsAndConditionActivity::class.java)
                     intent.putExtra(IntentConstants.IntentEnrollment, true)
-                    intent.putExtra(DefinedParams.Patient_Id, item.id.toString())
-                    intent.putExtra(DefinedParams.Screening_Id, item.screeningLogId.toString()) //screeningId
+                    intent.putExtra(DefinedParams.Patient_Id, item.id ?: -1L)
+                    intent.putExtra(DefinedParams.Screening_Id, item.screeningLogId ?: -1L)
                     startActivity(intent)
                 }
             }

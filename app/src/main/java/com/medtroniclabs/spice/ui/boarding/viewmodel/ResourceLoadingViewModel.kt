@@ -37,7 +37,7 @@ class ResourceLoadingViewModel @Inject constructor(
     private val translationComplete = MutableLiveData<Boolean>()
 
     val metaDataComplete = MutableLiveData<Resource<Boolean>>()
-    val medicalReviewStaticDataResponse = MutableLiveData<Resource<APIResponse<MedicalReviewStaticResponse>>>()
+    val medicalReviewStaticDataResponse = MutableLiveData<Resource<MedicalReviewStaticResponse>>()
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
 
@@ -330,8 +330,8 @@ class ResourceLoadingViewModel @Inject constructor(
                     try {
                         val response = onBoardingRepo.getMedicalReviewStaticData()
                         if (response.isSuccessful) {
-                            val data = response.body()
-                            data?.entity?.let { medicalReviewStaticData ->
+                            val data = response.body()?.entity
+                            data?.let { medicalReviewStaticData ->
                                 onBoardingRepo.deleteComorbidity()
                                 onBoardingRepo.saveComorbidity(medicalReviewStaticData.comorbidity)
                                 onBoardingRepo.deleteCurrentMedication()
@@ -362,9 +362,9 @@ class ResourceLoadingViewModel @Inject constructor(
                                         }
                                     }
                                 }
-                                medicalReviewStaticDataResponse.postSuccess(response.body())
+                                medicalReviewStaticDataResponse.postSuccess(data)
                             } ?: kotlin.run {
-                                medicalReviewStaticDataResponse.postSuccess(response.body())
+                                medicalReviewStaticDataResponse.postSuccess(data)
                             }
                         } else {
                             medicalReviewStaticDataResponse.postError()

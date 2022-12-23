@@ -133,7 +133,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         enrollPatientLiveData.postLoading()
                         val response = onBoardingRepo.createPatient(it)
                         if (response.isSuccessful) {
-                            response.body()?.let {
+                            response.body()?.entity.let {
                                 enrollPatientLiveData.postSuccess(it)
                             }
                         } else
@@ -148,7 +148,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         }
     }
 
-    fun loadDataCacheByType(type: String, tag: String, selectedParent: String?) {
+    fun loadDataCacheByType(type: String, tag: String, selectedParent: Long?) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 when (type) {
@@ -162,7 +162,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                             )
                         )
                     }
-                    DefinedParams.sub_county -> {
+                    DefinedParams.subCounty -> {
                         localDataCacheResponse.postLoading()
                         val response = onBoardingRepo.getSubCountyList(selectedParent)
                         localDataCacheResponse.postValue(
@@ -184,7 +184,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     }
                     DefinedParams.program -> {
                         programListResponse.postLoading()
-                        val response = onBoardingRepo.getProgramList(selectedParent?.toLong())
+                        val response = onBoardingRepo.getProgramList(selectedParent)
                         programListResponse.postValue(
                             Resource(
                                 ResourceState.SUCCESS,

@@ -79,7 +79,7 @@ interface MetaDataDAO {
     suspend fun deleteCountyList()
 
     @Query("SELECT * FROM County where country =:selectedParent")
-    suspend fun getCountyList(selectedParent: String): List<CountyEntity>
+    suspend fun getCountyList(selectedParent: Long): List<CountyEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSubCounty(subCountyEntity: List<SubCountyEntity>)
@@ -88,7 +88,7 @@ interface MetaDataDAO {
     suspend fun getSubCountyList(): List<SubCountyEntity>
 
     @Query("SELECT * FROM SubCounty where county=:selectedParent")
-    suspend fun getSubCountyList(selectedParent: String): List<SubCountyEntity>
+    suspend fun getSubCountyList(selectedParent: Long): List<SubCountyEntity>
 
     @Query("DELETE FROM SubCounty")
     suspend fun deleteSubCountyList()
