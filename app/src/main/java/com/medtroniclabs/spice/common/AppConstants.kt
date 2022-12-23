@@ -18,4 +18,5 @@ object AppConstants {
     const val DecryptionKey = "REMOVED"
     const val VerificationKey =
         "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEeKeugqQ6CChjbmeAflr4v+UQwr+VIP33U4MFi8UB9d+XaCzSh85zRAY921lJhbySbJlN2w0DwOaycIT0cuBDlw=="
+    const val SPICE_MOBILE = "spice mobile"
 }

@@ -80,17 +80,11 @@ object AppModule {
                     SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
                         ?: ""
                 )
-                .header(
-                    "App-Version",
-                    getAppPackageInfo()
-                )
+                .header("App-Version", getAppPackageInfo())
+                .header("Client", AppConstants.SPICE_MOBILE)
 
             SecuredPreference.getLoginTenantId()?.toString()?.let {
-                requestBuilder
-                    .header(
-                        "TenantId",
-                        it
-                    )
+                requestBuilder.header("TenantId", it)
             }
             request = requestBuilder.build()
             val response = chain.proceed(request)
