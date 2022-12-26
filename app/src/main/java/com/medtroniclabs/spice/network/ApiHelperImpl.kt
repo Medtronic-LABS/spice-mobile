@@ -69,7 +69,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createBloodGlucoseBPLog(createRequest)
     }
 
-    override suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun createMentalHealth(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.createMentalHealth(request)
     }
 
@@ -123,18 +123,11 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientMedicalReviewSummary(request)
     }
 
-    override suspend fun postMedicalReviewSignature(
-        token: String,
-        body: RequestBody
-    ): Response<Map<String, Any>> {
-        return apiService.postMedicalReviewSignature(token, body)
-    }
-
     override suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.getMentalHealthDetails(request)
     }
 
-    override suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.updateMentalHealth(request)
     }
 

@@ -27,7 +27,7 @@ interface ApiHelper {
     suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>>
     suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<APIResponse<BloodGlucoseListResponse>>
     suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>
-    suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun createMentalHealth(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun searchLabTest(request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>
     suspend fun getLabTestResult(labTestId: Long): Response<APIResponse<ArrayList<HashMap<String, Any>>>>
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<APIResponse<PatientLabTestHistoryResponse>>
@@ -40,13 +40,8 @@ interface ApiHelper {
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<APIResponse<SummaryResponse>>
-    suspend fun postMedicalReviewSignature(
-        token: String,
-        body: RequestBody
-    ): Response<Map<String, Any>>
-
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
-    suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<APIResponse<ArrayList<FillPrescriptionListResponse>>>
     suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<APIResponse<HashMap<String, Any>>>
     suspend fun searchMedication(request: MedicationSearchReqModel): Response<APIResponse<ArrayList<PrescriptionModel>>>

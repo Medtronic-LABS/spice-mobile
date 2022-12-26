@@ -50,7 +50,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
     val diagnosisListResponse = MutableLiveData<List<DiagnosisEntity>>()
     var ShowContinuousMedicalReview: Boolean = false
     var medicalReViewRequest: MedicalReviewBaseRequest? = null
-    val postSignatureSuccessResponse = MutableLiveData<Resource<Map<String, Any>>>()
     val badgeCountResponse = MutableLiveData<Resource<BadgeResponseModel>>()
     val medicalReviewEditModel : MedicalReviewEditModel = MedicalReviewEditModel()
     var complaintsList: ArrayList<String> = ArrayList()
@@ -126,51 +125,6 @@ class MedicalReviewBaseViewModel @Inject constructor(
             }
         } else {
             continuousMedicalReviewResponse.postError(UIConstants.noInternetMessage)
-        }
-    }
-
-    fun uploadSignature(
-        signatureBitmap: Bitmap,
-        filePath: File,
-        request: MedicalReviewBaseRequest
-    ) {
-        try {
-            viewModelScope.launch(dispatcherIO) {
-                postSignatureSuccessResponse.postLoading()
-                filePath.mkdirs()
-                val signature = "${request.patientVisitId}$SIGN_SUFFIX.jpeg"
-                val file = File(filePath, signature)
-                if (file.exists()) file.delete()
-                try {
-                    val out = FileOutputStream(file)
-                    signatureBitmap.compress(Bitmap.CompressFormat.JPEG, 20, out)
-                    out.flush()
-                    out.close()
-                    val builder = MultipartBody.Builder()
-                    builder.setType(MultipartBody.FORM)
-                    builder.addFormDataPart(
-                        "uri",
-                        file.name,
-                        file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                    )
-                    val dataRequest = Gson().toJson(request)
-                    builder.addFormDataPart("data", dataRequest)
-                    val requestBody = builder.build()
-                    val token =
-                        SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
-                            ?: ""
-                    val response = medicalReviewRepo.postMedicalReviewSignature(token, requestBody)
-                    if (response.isSuccessful) {
-                        postSignatureSuccessResponse.postSuccess(response.body())
-                    } else {
-                        postSignatureSuccessResponse.postError()
-                    }
-                } catch (e: Exception) {
-                    postSignatureSuccessResponse.postError()
-                }
-            }
-        } catch (e: Exception) {
-            postSignatureSuccessResponse.postError()
         }
     }
 

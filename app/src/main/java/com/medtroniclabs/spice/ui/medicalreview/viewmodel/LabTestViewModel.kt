@@ -112,7 +112,7 @@ class LabTestViewModel @Inject constructor(
 
     fun getLabTestList(isFromTechnicianLogin: Boolean = false) {
         val request = HashMap<String, Any?>()
-        request[DefinedParams.Patient_Track_Id] = patientTrackId
+        request[DefinedParams.PatientTrackId] = patientTrackId
         SecuredPreference.getSelectedSiteEntity()?.let {
             request[DefinedParams.TenantId] = it.tenantId
             if (isFromTechnicianLogin) {
@@ -141,7 +141,7 @@ class LabTestViewModel @Inject constructor(
     fun referLabTest(labTestList: ArrayList<LabTestModel>) {
         val request = HashMap<String, Any>()
         request[DefinedParams.Lab_Test] = labTestList
-        request[DefinedParams.Patient_Track_Id] = patientTrackId
+        request[DefinedParams.PatientTrackId] = patientTrackId
         request[DefinedParams.Patient_Visit_Id] = patientVisitId
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             request[DefinedParams.TenantId] = it

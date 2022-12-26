@@ -111,7 +111,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                         getValue(responseData, DefinedParams.assessment_required)?.let {
                             viewModel.assessment_required = it as Boolean
                         }
-                        getValue(responseData, DefinedParams.Patient_Track_Id)?.let {
+                        getValue(responseData, DefinedParams.PatientTrackId)?.let {
                             viewModel.patient_track_id = it as String
                         }
                     }

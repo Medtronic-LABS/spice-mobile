@@ -164,7 +164,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 if (SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.HRIO && patientListViewModel.origin == UIConstants.myPatientsUniqueID) {
                     val intent = Intent(this, PatientEditActivity::class.java)
                     intent.putExtra(DefinedParams.Patient_Id, item.patientId)
-                    intent.putExtra(DefinedParams.patient_track_id, item.id)
+                    intent.putExtra(DefinedParams.PatientTrackId, item.id)
                     startActivity(intent)
                 } else
                     createPatientVisit(item.initialReview, item.id)

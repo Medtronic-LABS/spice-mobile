@@ -374,7 +374,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         }
         patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseID] = binding.etBloodGlucose.text.toString().toDouble()
         patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Value] = binding.etBloodGlucose.text.toString().toDouble()
-        patientDetailViewModel.bgResultHashMap[DefinedParams.patient_track_id] = patientDetailViewModel.patientTrackId
+        patientDetailViewModel.bgResultHashMap[DefinedParams.PatientTrackId] = patientDetailViewModel.patientTrackId
         patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Type] = tagListCustomView.getSelectedTags()[0]
         if(!binding.etHbA1c.text.isNullOrBlank())
         {

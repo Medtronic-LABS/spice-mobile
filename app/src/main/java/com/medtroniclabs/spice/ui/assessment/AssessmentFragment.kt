@@ -738,7 +738,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             viewModel.bioDataMap!![DefinedParams.is_regular_smoker] = it
         }
         screeningDetailsModel._id.let {
-            viewModel.bioDataMap!![DefinedParams.patient_track_id] = it
+            viewModel.bioDataMap!![DefinedParams.PatientTrackId] = it
         }
 
         binding.dobAge.tvValue.text = date

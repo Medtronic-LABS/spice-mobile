@@ -162,7 +162,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
             viewModel.patientID?.let { patientId ->
                 map[DefinedParams.ID] = patientId
             }
-            map[DefinedParams.patient_track_id] = patientTrackerId
+            map[DefinedParams.PatientTrackId] = patientTrackerId
             viewModel.updatePatientDetail(map)
         }
     }

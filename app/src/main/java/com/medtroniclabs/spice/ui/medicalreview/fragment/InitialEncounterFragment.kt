@@ -1381,7 +1381,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
             //Show Patient Edit Icon
             if (activity is MedicalReviewBaseActivity && (activity as MedicalReviewBaseActivity).isInitialFragmentVisible()) {
-                val isPatientEnrolled = (data.patientId ?: 0) <= 0
+                val isPatientEnrolled = (data.patientId ?: 0) > 0
                 (context as BaseActivity).showVerticalMoreIcon(
                     isPatientEnrolled,
                     callback = { view ->
@@ -1412,8 +1412,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun renderMentalHealthCardDetails(data: PatientDetailsModel) {
-        binding.tvNoAssessmentLabel.visibility = View.GONE
-        if ((SecuredPreference.isPHQ4Enabled())) {
+        if (SecuredPreference.isPHQ4Enabled()) {
+            binding.phq4Holder.visibility = View.GONE
+            binding.phq9Holder.visibility = View.GONE
+            binding.gad7Holder.visibility = View.GONE
             when {
                 data.isPhq9 && data.isGad7 -> {
                     binding.phq9Holder.visibility = View.VISIBLE
@@ -1421,16 +1423,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
                 data.isPhq9 -> binding.phq9Holder.visibility = View.VISIBLE
                 data.isGad7 -> binding.gad7Holder.visibility = View.VISIBLE
-                else -> {
-                    if (data.phq4Score == null)
-                        binding.phq4Holder.visibility = View.VISIBLE
-                    else
-                        binding.tvNoAssessmentLabel.visibility = View.VISIBLE
-                }
+                else -> binding.phq4Holder.visibility = View.VISIBLE
             }
-            binding.tvPHQ4Score.visibility = View.GONE
-            binding.tvPHQ9Score.visibility = View.GONE
-            binding.tvGAD7Score.visibility = View.GONE
             val phq9Score = CommonUtils.getMentalHealthScoreWithRisk(data, DefinedParams.PHQ9)
             if (phq9Score != getString(R.string.separator_hyphen)) {
                 binding.tvPHQ9Score.visibility = View.VISIBLE

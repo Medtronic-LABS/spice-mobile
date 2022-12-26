@@ -155,8 +155,8 @@ class MentalHealthAdapter(
         editList?.forEach edit@{ editMap ->
             if (editMap.containsKey(DefinedParams.Question_Id)
                 && editMap.containsKey(DefinedParams.Answer_Id)
-                && (editMap[DefinedParams.Question_Id] as Long?) == questionId
-                && (editMap[DefinedParams.Answer_Id] as Long?) == id
+                && (editMap[DefinedParams.Question_Id] as Double?)?.toLong() == questionId
+                && (editMap[DefinedParams.Answer_Id] as Double?)?.toLong() == id
             ) {
                 answerMap = editMap
                 model.selectedOption = getAnswerName(name)

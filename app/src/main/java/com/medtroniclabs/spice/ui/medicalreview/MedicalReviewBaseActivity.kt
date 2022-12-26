@@ -433,7 +433,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     val intent =
                         Intent(this@MedicalReviewBaseActivity, PatientEditActivity::class.java)
                     intent.putExtra(DefinedParams.Patient_Id, model.patientId)
-                    intent.putExtra(DefinedParams.patient_track_id, model._id)
+                    intent.putExtra(DefinedParams.PatientTrackId, model._id)
                     intent.putExtra(DefinedParams.fromMedicalReview, true)
                     startActivity(intent)
                 }

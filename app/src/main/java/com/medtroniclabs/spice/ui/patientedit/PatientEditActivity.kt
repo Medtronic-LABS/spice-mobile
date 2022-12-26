@@ -67,7 +67,7 @@ class PatientEditActivity : BaseActivity() {
 
     private fun initializeView() {
         viewModel.patientID = intent.getLongExtra(DefinedParams.Patient_Id, -1L)
-        viewModel.patient_tracker_id = intent.getLongExtra(DefinedParams.patient_track_id, -1L)
+        viewModel.patient_tracker_id = intent.getLongExtra(DefinedParams.PatientTrackId, -1L)
         viewModel.fromMedicalReview = intent.getBooleanExtra(DefinedParams.fromMedicalReview,false)
         if (viewModel.fromMedicalReview){
             viewModel.currentFragment = 2

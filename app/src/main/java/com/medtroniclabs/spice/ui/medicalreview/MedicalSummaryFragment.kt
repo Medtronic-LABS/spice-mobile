@@ -153,21 +153,6 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 }
             }
         }
-        medicalReviewBaseViewModel.postSignatureSuccessResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    ReviewStatusDialog.newInstance()
-                        .show(childFragmentManager, ReviewStatusDialog.TAG)
-                }
-            }
-        }
     }
 
     private fun handleValues() {

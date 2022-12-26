@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
+import com.medtroniclabs.spice.network.resource.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -224,18 +225,22 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean, type: String) {
+    fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 mentalHealthCreateResponse.postLoading()
                 try {
-                    val response: Response<HashMap<String, Any>> = if (isUpdate)
+                    val response: Response<APIResponse<HashMap<String, Any>>> = if (isUpdate)
                         medicalReviewRepo.updateMentalHealth(request)
                     else
                         medicalReviewRepo.createMentalHealth(request)
                     if (response.isSuccessful) {
                         isMentalHealthUpdated.postValue(true)
-                        mentalHealthCreateResponse.postSuccess(response.body())
+                        response.body()?.entity?.let {
+                            mentalHealthCreateResponse.postSuccess(it)
+                        } ?: kotlin.run {
+                            mentalHealthCreateResponse.postError()
+                        }
                     } else
                         mentalHealthCreateResponse.postError()
                 } catch (e: Exception) {
@@ -418,7 +423,7 @@ class PatientDetailViewModel @Inject constructor(
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                 request[DefinedParams.TenantId] = it
             }
-            request[DefinedParams.patient_track_id] = patientTrackId
+            request[DefinedParams.PatientTrackId] = patientTrackId
 
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(dispatcherIO) {

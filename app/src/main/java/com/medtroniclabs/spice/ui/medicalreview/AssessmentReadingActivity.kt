@@ -118,7 +118,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
         when (formTypeId) {
             DefinedParams.bp_log -> { // Add new BP log
                 logFirebaseEvent(FirebaseEventConstants.mr_bp_submit)
-                map[DefinedParams.patient_track_id] = patientDetails._id
+                map[DefinedParams.PatientTrackId] = patientDetails._id
                 CommonUtils.processHeightMap(map, unitGenericType)
                 CommonUtils.calculateBMI(map, unitGenericType)
                 CommonUtils.calculateAverageBloodPressure(this, map)
@@ -156,7 +156,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 if (map.isNullOrEmpty()) {
                     showErrorDialogue(getString(R.string.error),getString(R.string.default_user_input_error), false){}
                 } else if(map.containsKey(DefinedParams.BloodGlucoseID) || map.containsKey(DefinedParams.Hemoglobin)) {
-                    map[DefinedParams.patient_track_id] = patientDetails._id
+                    map[DefinedParams.PatientTrackId] = patientDetails._id
                     CommonUtils.processHeightMap(map, unitGenericType)
                     CommonUtils.processLastMealTime(map)
                     CommonUtils.calculateBloodGlucose(map, formGenerator)

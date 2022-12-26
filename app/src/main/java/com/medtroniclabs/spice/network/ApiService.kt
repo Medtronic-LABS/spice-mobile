@@ -142,11 +142,14 @@ interface ApiService {
     @POST("/spice-service/medical-review/list")
     suspend fun getPatientMedicalReviewHistoryList(@Body request: MedicalReviewBaseRequest): Response<APIResponse<PatientMedicalReviewHistoryResponse>>
 
+    @POST("/spice-service/mentalhealth/create")
+    suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
+
+    @POST("/spice-service/mentalhealth/update")
+    suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
+
     @POST("/user/forgot-password")
     suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
-
-    @POST("/patient/mental-health/create")
-    suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
     @POST("/spice-service/patient-labtest/search")
     suspend fun searchLabTest(@Body request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>
@@ -157,20 +160,8 @@ interface ApiService {
     @POST("/spice-service/patient-labtest/list")
     suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<APIResponse<PatientLabTestHistoryResponse>>
 
-    @POST("/patient/lifestyle/details")
-    suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
-
-    @POST("/medical-review/update")
-    suspend fun postMedicalReviewSignature(
-        @Header("Authorization") token: String,
-        @Body body: RequestBody
-    ): Response<Map<String, Any>>
-
     @POST("/mental-health/details")
     suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-
-    @POST("/patient/mental-health/update")
-    suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
     @POST("/spice-service/patient-labtest/list")
     suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<APIResponse<LabTestListResponse>>
@@ -204,4 +195,7 @@ interface ApiService {
 
     @PUT("/spice-service/patient-lifestyle/update-view-status")
     suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<APIResponse<ResponseDataModel>>
+
+    @POST("/patient/lifestyle/details")
+    suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
 }

@@ -2851,7 +2851,7 @@ class FormGenerator(
                         }
                     }
 
-                    screeningDetails[DefinedParams.patient_track_id].let {
+                    screeningDetails[DefinedParams.PatientTrackId].let {
                         if (it is String) {
                             resultHashMap[DefinedParams.PatientTrackId] = it
                         }

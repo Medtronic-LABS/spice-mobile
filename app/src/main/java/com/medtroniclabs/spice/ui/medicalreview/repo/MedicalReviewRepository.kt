@@ -124,9 +124,6 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest) =
         apiHelper.createPatientVisit(request)
 
-    suspend fun postMedicalReviewSignature(token: String, body: RequestBody) =
-        apiHelper.postMedicalReviewSignature(token, body)
-
     suspend fun updateTreatmentPlan(request: HashMap<String, Any>) =
         apiHelper.updateTreatmentPlan(request)
 

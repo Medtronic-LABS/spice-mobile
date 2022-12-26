@@ -468,7 +468,7 @@ class PregnantDetailsDialogFragment() :
                 resultHashMap.remove(DefinedParams.diagnosis_time)
             }
             patientDetails?.let { patientDetails ->
-                resultHashMap[DefinedParams.patient_track_id] = patientDetails._id
+                resultHashMap[DefinedParams.PatientTrackId] = patientDetails._id
                 SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                     resultHashMap[DefinedParams.TenantId] = siteEntity.tenantId
                 }

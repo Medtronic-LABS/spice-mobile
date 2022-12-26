@@ -499,7 +499,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         bpVitalsViewModel.resultHashMap[DefinedParams.Height] = binding.etHeight.text.toString().toDouble()
         bpVitalsViewModel.resultHashMap[DefinedParams.Weight] = binding.etWeight.text.toString().toDouble()
         bpVitalsViewModel.resultHashMap[DefinedParams.Unit_Measurement] = SecuredPreference.getUnitMeasurementType()
-        bpVitalsViewModel.resultHashMap[DefinedParams.patient_track_id] = bpVitalsViewModel.patientTrackId
+        bpVitalsViewModel.resultHashMap[DefinedParams.PatientTrackId] = bpVitalsViewModel.patientTrackId
         bpVitalsViewModel.resultHashMap[DefinedParams.BPTakenOn] = DateUtils.getDateStringInFormat(
             binding.etAssessmentDate.text.toString(),
             DateUtils.DATE_ddMMyyyy,

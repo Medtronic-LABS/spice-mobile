@@ -49,21 +49,15 @@ data class PatientDetailsModel(
     var isPrescriberRequired: Boolean = false,
     @SerializedName("prescriberDTO")
     var prescriberDetails: PrescriberModel? = null,
-    @SerializedName("gad7_score")
     val gad7Score: Int? = null,
-    @SerializedName("phq9")
     val isPhq9: Boolean = false,
-    @SerializedName("gad7")
     val isGad7: Boolean = false,
     @SerializedName("redRiskPatient")
     var isRedRiskPatient: Boolean = false,
     var phq4RiskLevel: String? = null,
     var phq9RiskLevel: String? = null,
-    @SerializedName("gad7_risk_level")
     var gad7RiskLevel: String? = null,
-    @SerializedName("pregnant")
     var isPregnant: Boolean = false,
-    @SerializedName("pregnancy_details")
     var pregnancyDetails: PregnancyDetails? = null,
     var diagnosisComments: String? = null,
     @SerializedName("lifeStyleRequired")
@@ -75,7 +69,6 @@ data class PatientDetailsModel(
     var patientId:Long? = null,
     @SerializedName("isBeforeDiabetesDiagnosis")
     val isDiabetesDiagnosis: Boolean = false,
-    @SerializedName("is_htn_diagnosis")
     val isHTNDiagnosis: Boolean = false
 ) : Serializable
 

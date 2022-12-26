@@ -109,7 +109,7 @@ object DefinedParams {
     const val FBS = "fbs"
     const val PHQ4_Score = "phq4Score"
     const val PHQ4_Risk_Level = "phq4RiskLevel"
-    const val PHQ9_Score = "phq9_score"
+    const val PHQ9_Score = "phq9Score"
     const val PHQ9_Risk_Level = "phq9RiskLevel"
     const val GAD7_Score = "gad7Score"
     const val GAD7_Risk_Level = "gad7RiskLevel"
@@ -153,7 +153,6 @@ object DefinedParams {
     const val OPDTriage = "OPD"
     const val Camp = "camp"
     const val Pharmacy = "pharmacy"
-    const val patient_track_id = "patientTrackId"
     val Normal: String = "Normal"
     val Mild: String = "Mild"
     val Moderate = "Moderate"
@@ -175,7 +174,6 @@ object DefinedParams {
     const val DOB_Details = "dob_details"
     const val Temperature = "temperature"
     const val Bio_Metrics = "bioMetrics"
-    const val Patient_Track_Id = "patientTrackId"
     const val Patient_Visit_Id = "patientVisitId"
     const val btnSubmit = "btnSubmit"
 
@@ -291,7 +289,7 @@ object DefinedParams {
 
     const val ShowErrorHide= "errorViewShowHideInvestigation"
 
-    const val PatientTrackId = "patient_track_id"
+    const val PatientTrackId = "patientTrackId"
     const val Screening_Id = "screening_id"
     const val PageLimit = 15
     const val glucoselog_details = "glucoselog_details"

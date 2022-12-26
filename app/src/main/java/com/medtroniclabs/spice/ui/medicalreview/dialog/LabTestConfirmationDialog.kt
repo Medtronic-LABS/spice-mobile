@@ -105,7 +105,7 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
                     SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                         request[DefinedParams.TenantId] = it
                     }
-                    request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
+                    request[DefinedParams.PatientTrackId] = viewModel.patientTrackId
                     request[DefinedParams.ID] = model._id ?: -1
                     viewModel.reviewLabTestResult(request)
                     dismiss()

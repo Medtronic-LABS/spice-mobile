@@ -256,7 +256,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                 viewModel.treatmentPlanResultMap[DefinedParams.TenantId] = it
             }
-            viewModel.treatmentPlanResultMap[DefinedParams.patient_track_id] =
+            viewModel.treatmentPlanResultMap[DefinedParams.PatientTrackId] =
                 viewModel.patientTrackId
             viewModel.treatmentPlanResultMap[DefinedParams.Patient_Visit_Id] =
                 viewModel.patientVisitId ?: -1

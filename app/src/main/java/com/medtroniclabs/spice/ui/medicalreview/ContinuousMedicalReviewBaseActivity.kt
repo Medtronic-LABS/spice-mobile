@@ -74,7 +74,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 viewModel.patientDetails?.let { model ->
                     val intent = Intent(this@ContinuousMedicalReviewBaseActivity, PatientEditActivity::class.java)
                     intent.putExtra(DefinedParams.Patient_Id, model.patientId)
-                    intent.putExtra(DefinedParams.patient_track_id, model._id)
+                    intent.putExtra(DefinedParams.PatientTrackId, model._id)
                     intent.putExtra(DefinedParams.fromMedicalReview,true)
                     startActivity(intent)
                 }
@@ -96,7 +96,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     setRedRiskPatient(resourceState.data?.isRedRiskPatient)
                     viewModel.patientDetails = resourceState.data
-                    val isPatientEnrolled = (resourceState.data?.patientId ?: 0) >= 0
+                    val isPatientEnrolled = (resourceState.data?.patientId ?: 0) > 0
                     showVerticalMoreIcon(
                         isPatientEnrolled,
                         callback = { view ->

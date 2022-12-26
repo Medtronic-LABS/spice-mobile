@@ -137,7 +137,7 @@ class MentalHealthAssessmentDialog : DialogFragment(),
                     hideLoading()
                     if (isViewOnly) {
                         val request = HashMap<String, Any>()
-                        request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
+                        request[DefinedParams.PatientTrackId] = viewModel.patientTrackId
                         request[DefinedParams.Type] = assessmentType
                         viewModel.getMentalHealthDetails(request)
                     } else {
@@ -280,18 +280,18 @@ class MentalHealthAssessmentDialog : DialogFragment(),
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             resultMap[DefinedParams.TenantId] = it
         }
-        resultMap[DefinedParams.patient_track_id] = viewModel.patientTrackId
+        resultMap[DefinedParams.PatientTrackId] = viewModel.patientTrackId
         val id = viewModel.mentalHealthDetails.value?.data?.let { detailsMap ->
-            if (detailsMap.containsKey(DefinedParams.Primary_Id)) {
-                val value = detailsMap[DefinedParams.Primary_Id] as String?
-                resultMap[DefinedParams.Primary_Id] = value ?: ""
+            if (detailsMap.containsKey(DefinedParams.ID)) {
+                val value = detailsMap[DefinedParams.ID] as Long?
+                resultMap[DefinedParams.ID] = value
             }
 
             val key =
                 if (assessmentType == DefinedParams.PHQ9) DefinedParams.PHQ9_Mental_Health else null
             if (key != null && detailsMap.containsKey(key)) {
                 val map = detailsMap[key] as List<*>
-                if (!map.isNullOrEmpty())
+                if (!map.isEmpty())
                     return@let key
             }
 
@@ -299,8 +299,7 @@ class MentalHealthAssessmentDialog : DialogFragment(),
         }
         viewModel.createOrUpdateMentalHealth(
             resultMap,
-            isUpdate = id != null,
-            type = assessmentType
+            isUpdate = id != null
         )
     }
 
