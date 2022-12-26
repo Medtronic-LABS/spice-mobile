@@ -123,7 +123,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientMedicalReviewSummary(request)
     }
 
-    override suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.getMentalHealthDetails(request)
     }
 

@@ -148,6 +148,9 @@ interface ApiService {
     @POST("/spice-service/mentalhealth/update")
     suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
+    @POST("/spice-service/mentalhealth/details")
+    suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
+
     @POST("/user/forgot-password")
     suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 
@@ -159,9 +162,6 @@ interface ApiService {
 
     @POST("/spice-service/patient-labtest/list")
     suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<APIResponse<PatientLabTestHistoryResponse>>
-
-    @POST("/mental-health/details")
-    suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
     @POST("/spice-service/patient-labtest/list")
     suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<APIResponse<LabTestListResponse>>

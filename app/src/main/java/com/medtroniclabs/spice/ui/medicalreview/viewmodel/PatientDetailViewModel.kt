@@ -379,7 +379,11 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getMentalHealthDetails(request)
                     if (response.isSuccessful) {
-                        mentalHealthDetails.postSuccess(response.body())
+                        response.body()?.entity?.let {
+                            mentalHealthDetails.postSuccess(it)
+                        } ?: kotlin.run {
+                            mentalHealthDetails.postError()
+                        }
                     } else {
                         mentalHealthDetails.postError()
                     }
