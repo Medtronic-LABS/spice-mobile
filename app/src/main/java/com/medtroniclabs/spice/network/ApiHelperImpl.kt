@@ -61,9 +61,9 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.searchPatient(request)
     }
 
-    override suspend fun createPatientAssessment(createRequest: JsonObject): Response<AssessmentPatientResponse> {
-        return apiService.createPatientAssessment(createRequest)
-    }
+    override suspend fun createPatientAssessment(createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>  =
+        apiService.createPatientAssessment(createRequest)
+
 
     override suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>> {
         return apiService.getMetaData()

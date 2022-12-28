@@ -235,7 +235,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         )
                     }
 
-                    data.medicalCompliances?.apply {
+                    data.medicalCompliance?.apply {
                         addView(
                             inflateChildView(
                                 getString(R.string.medical_adherence),

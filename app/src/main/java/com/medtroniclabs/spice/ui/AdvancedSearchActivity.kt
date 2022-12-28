@@ -156,7 +156,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             DefinedParams.Assessment -> {
                 val intent = Intent(this, AssessmentHolderActivity::class.java)
-                intent.putExtra(DefinedParams.Patient_Id, item.id)
+                intent.putExtra(DefinedParams.Patient_Id, item.patientId)
                 startActivity(intent)
             }
             else -> {

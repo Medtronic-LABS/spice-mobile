@@ -121,7 +121,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     binding.symptomCard.complianceSpinner.etUserInput.adapter?.let { adapter ->
                         adapter as ComplianceSpinnerAdapter
                         adapter.getData(pos)?.let {
-                            viewModel.selectedMedication.value = if (it._id < (-1).toLong()) it else null
+                            viewModel.selectedMedication.value = if (it._id > 0) it else null
                         }
                     }
                 }

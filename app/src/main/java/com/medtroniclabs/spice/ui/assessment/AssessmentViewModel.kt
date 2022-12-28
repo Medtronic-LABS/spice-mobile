@@ -129,7 +129,12 @@ class AssessmentViewModel @Inject constructor(
                 assessmentResponse.postLoading()
                 val response = assessmentRepository.createPatientAssessment(createRequest)
                 if (response.isSuccessful) {
-                    assessmentResponse.postSuccess(response.body())
+                    val entity = response.body()?.entity
+                    if(entity == null)
+                        assessmentResponse.postError()
+                    else {
+                        assessmentResponse.postSuccess(data = entity)
+                    }
                 } else {
                     assessmentResponse.postError()
                 }

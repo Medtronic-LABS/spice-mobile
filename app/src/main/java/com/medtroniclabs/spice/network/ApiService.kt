@@ -88,8 +88,8 @@ interface ApiService {
     @POST("/patient/search")
     suspend fun searchPatient(@Body request: SearchRequest): Response<PatientDetailsModel>
 
-    @POST("/assessment/create")
-    suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<AssessmentPatientResponse>
+    @POST("/spice-service/assessment")
+    suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>
 
     @POST("/patient-bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<BPLogListResponse>
