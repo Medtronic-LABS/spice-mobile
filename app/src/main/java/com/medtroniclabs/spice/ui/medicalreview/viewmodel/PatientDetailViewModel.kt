@@ -39,7 +39,7 @@ class PatientDetailViewModel @Inject constructor(
     var patientId: Long? = null
     var patientVisitId: Long? = null
     var origin: String? = null
-    var patientPregnancyId: String? = null
+    var patientPregnancyId: Long? = null
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()
     var selectedLabTest: LabTestSearchResponse? = null
     val medicationSearchResponse = MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()
@@ -290,17 +290,28 @@ class PatientDetailViewModel @Inject constructor(
 
     private suspend fun pregnancyUpdate(pregnancyCreateRequest: PregnancyCreateRequest) {
         val response = medicalReviewRepo.updatePregnancy(pregnancyCreateRequest)
-        if (response.isSuccessful)
-            pregnancyCreateResponse.postSuccess(response.body())
+        if (response.isSuccessful) {
+            val entity = response.body()?.entity
+            if (entity == null) {
+                pregnancyCreateResponse.postError()
+            } else {
+                pregnancyCreateResponse.postSuccess(data= entity)
+            }
+        }
         else
             pregnancyCreateResponse.postError()
     }
 
     private suspend fun pregnancyCreate(pregnancyCreateRequest: PregnancyCreateRequest) {
         val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
-        if (response.isSuccessful)
-            pregnancyCreateResponse.postSuccess(response.body())
-        else
+        if (response.isSuccessful) {
+            val entity = response.body()?.entity
+            if (entity == null) {
+                pregnancyCreateResponse.postError()
+            } else {
+                pregnancyCreateResponse.postSuccess(data = entity)
+            }
+        } else
             pregnancyCreateResponse.postError()
     }
 
@@ -310,9 +321,14 @@ class PatientDetailViewModel @Inject constructor(
                 patientPregnancyDetailResponse.postLoading()
                 try {
                     val response = medicalReviewRepo.getPatientPregnancyDetails(request)
-                    if (response.isSuccessful)
-                        patientPregnancyDetailResponse.postSuccess(response.body())
-                    else
+                    if (response.isSuccessful) {
+                        val entity = response.body()?.entity
+                        if (entity == null) {
+                            patientPregnancyDetailResponse.postError()
+                        } else {
+                            patientPregnancyDetailResponse.postSuccess(data= entity)
+                        }
+                    }else
                         patientPregnancyDetailResponse.postError()
                 } catch (e: Exception) {
                     patientPregnancyDetailResponse.postError()

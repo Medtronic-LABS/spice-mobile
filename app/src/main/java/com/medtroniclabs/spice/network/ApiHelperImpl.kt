@@ -123,17 +123,14 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.searchMedication(request)
     }
 
-    override suspend fun createPregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>> {
-        return apiService.createPregnancy(request)
-    }
+    override suspend fun createPregnancy(request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>> =
+        apiService.createPregnancy(request)
 
-    override suspend fun updatePregnancy(request: PregnancyCreateRequest): Response<HashMap<String, Any>> {
-        return apiService.updatePregnancy(request)
-    }
+    override suspend fun updatePregnancy(request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>> =
+         apiService.updatePregnancy(request)
 
-    override suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel): Response<PregnancyCreateRequest> {
-        return apiService.getPatientPregnancyDetails(request)
-    }
+    override suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel): Response<APIResponse<PregnancyCreateRequest>> =
+        apiService.getPatientPregnancyDetails(request)
 
     override suspend fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest): Response<PatientMedicalReviewHistoryResponse> {
         return apiService.getPatientMedicalReviewHistoryList(request)

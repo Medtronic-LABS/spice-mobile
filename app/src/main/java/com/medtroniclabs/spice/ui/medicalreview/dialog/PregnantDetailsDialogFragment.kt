@@ -101,8 +101,7 @@ class PregnantDetailsDialogFragment() :
 
     private fun apiCalls() {
         patientDetails?.let {
-            val tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId
-            viewModel.getPatientPregnancyDetails(PatientPregnancyModel(it._id, tenantId))
+            viewModel.getPatientPregnancyDetails(PatientPregnancyModel(it._id, patientPregnancyId = viewModel.patientPregnancyId))
         }
     }
 
@@ -215,7 +214,7 @@ class PregnantDetailsDialogFragment() :
 
     private fun populateData(data: PregnancyCreateRequest?) {
         data?.let {
-            viewModel.patientPregnancyId = it._id
+            viewModel.patientPregnancyId = it.id
             binding.apply {
                 etGravida.setText(it.gravida?.toString() ?: "")
                 etParity.setText(it.parity?.toString() ?: "")

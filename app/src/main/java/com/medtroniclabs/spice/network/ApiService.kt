@@ -133,14 +133,14 @@ interface ApiService {
     @POST("/medication/search")
     suspend fun searchMedication(@Body request: MedicationSearchReqModel): Response<ArrayList<PrescriptionModel>>
 
-    @POST("/patient/pregnancy-details/create")
-    suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+    @POST("/spice-service/patient/pregnancy-details/create")
+    suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/patient/pregnancy-details/update")
-    suspend fun updatePregnancy(@Body request: PregnancyCreateRequest): Response<HashMap<String, Any>>
+    @POST("/spice-service/patient/pregnancy-details/update")
+    suspend fun updatePregnancy(@Body request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/patient/pregnancy-details")
-    suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<PregnancyCreateRequest>
+    @POST("/spice-service/patient/pregnancy-details")
+    suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<APIResponse<PregnancyCreateRequest>>
 
     @POST("/medical-review/list")
     suspend fun getPatientMedicalReviewHistoryList(@Body request: MedicalReviewBaseRequest): Response<PatientMedicalReviewHistoryResponse>

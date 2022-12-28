@@ -23,7 +23,6 @@ data class LoginResponse(
 data class TimeZoneModel(
     @SerializedName("id")
     val _id: Long,
-    @SerializedName("timezoneOffset")
     val offset: String? = null
 )
 
