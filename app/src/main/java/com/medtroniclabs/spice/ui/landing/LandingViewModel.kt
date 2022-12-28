@@ -9,8 +9,8 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.DeviceInfo
 import com.medtroniclabs.spice.data.model.LogoutResponse
-import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.di.IoDispatcher
@@ -34,7 +34,7 @@ class LandingViewModel @Inject constructor(
     val menuList = MutableLiveData<Resource<List<MenuEntity>>>()
     val userLogout = MutableLiveData<Resource<LogoutResponse>>()
     val dataCount = MutableLiveData<Long>()
-    val switchOrganizationResponse = MutableLiveData<Resource<Map<String, Any>>>()
+    val switchOrganizationResponse = MutableLiveData<Resource<DeviceInfo>>()
     var selectedSiteEntity: SiteEntity? = null
     val sessionResponse = MutableLiveData<Resource<ResponseBody>>()
     val offlineScreenedData = MutableLiveData<Long>()
@@ -98,14 +98,14 @@ class LandingViewModel @Inject constructor(
         }
     }
 
-    fun switchOrganization(request: SwitchOrganizationRequest) {
+    fun switchOrganization(request: DeviceInfo, newTenantId: Long) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 switchOrganizationResponse.postLoading()
-                val response = onBoardingRepo.switchOrganization(request)
+                val response = onBoardingRepo.saveDeviceDetails(newTenantId, request)
                 if (response.isSuccessful) {
-                    SecuredPreference.changeTenantId(request.tenantId)
-                    switchOrganizationResponse.postSuccess(response.body())
+                    SecuredPreference.changeTenantId(newTenantId)
+                    switchOrganizationResponse.postSuccess(response.body()?.entity)
                 } else {
                     switchOrganizationResponse.postError()
                 }

@@ -40,8 +40,11 @@ interface ApiService {
     @POST("/spice-service/patientvisit")
     suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
 
-    @POST("/spice-service/devicedetails")
-    suspend fun saveDeviceDetails(@Body deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>>
+    @POST("/spice-service/${NetworkConstants.DEVICE_DETAILS}")
+    suspend fun saveDeviceDetails(
+        @Header("TenantId") tenantId: Long,
+        @Body deviceInfo: DeviceInfo
+    ): Response<APIResponse<DeviceInfo>>
 
     @POST("/spice-service/patient/details")
     suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>>

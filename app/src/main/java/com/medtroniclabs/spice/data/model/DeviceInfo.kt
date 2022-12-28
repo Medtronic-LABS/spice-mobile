@@ -2,6 +2,10 @@ package com.medtroniclabs.spice.data.model
 
 import com.google.gson.annotations.SerializedName
 
+
+/**
+ * [tenantId] -> Should be passed in both request & header on changing facility
+ */
 data class DeviceInfo(
     val deviceId: String,
     val name: String,

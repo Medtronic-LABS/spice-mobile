@@ -23,6 +23,7 @@ import com.medtroniclabs.spice.db.local.RoomHelperImpl
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.ApiHelperImpl
 import com.medtroniclabs.spice.network.ApiService
+import com.medtroniclabs.spice.network.NetworkConstants
 import com.medtroniclabs.spice.network.NetworkConstants.BASE_URL
 import dagger.Module
 import dagger.Provides
@@ -83,8 +84,11 @@ object AppModule {
                 .header("App-Version", getAppPackageInfo())
                 .header("Client", AppConstants.SPICE_MOBILE)
 
-            SecuredPreference.getLoginTenantId()?.toString()?.let {
-                requestBuilder.header("TenantId", it)
+            if(!request.url.toString().endsWith(NetworkConstants.DEVICE_DETAILS))
+            {
+                SecuredPreference.getLoginTenantId()?.toString()?.let {
+                    requestBuilder.header("TenantId", it)
+                }
             }
             request = requestBuilder.build()
             val response = chain.proceed(request)

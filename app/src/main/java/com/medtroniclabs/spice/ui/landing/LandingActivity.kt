@@ -21,7 +21,6 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.SwitchOrganizationRequest
 import com.medtroniclabs.spice.databinding.LandingActivityBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagHomeScreen
@@ -291,9 +290,8 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         siteEntity.let {
             viewModel.selectedSiteEntity = it
             val deviceDetails = DeviceInformation.getDeviceDetails(this)
-            viewModel.switchOrganization(
-                SwitchOrganizationRequest(it.tenantId, deviceDetails)
-            )
+            deviceDetails.tenantId = it.tenantId
+            viewModel.switchOrganization(deviceDetails, it.tenantId)
         }
     }
 
