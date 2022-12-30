@@ -119,7 +119,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { bloodGlucose ->
-                        bloodGlucose.data?.let {
+                        bloodGlucose.glucoseLogList?.let {
                             setAdapter(it)
                         }
                     }

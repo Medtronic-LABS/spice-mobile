@@ -7,11 +7,10 @@ data class BloodGlucoseListResponse(
     var skip: Int,
     var limit: Int,
     var total: Int,
-    var data: ArrayList<BloodGlucose>?,
+    var glucoseLogList: ArrayList<BloodGlucose>?,
     @SerializedName("latest_glucoselog")
-    var latestGlucoselog: BloodGlucose?,
-    @SerializedName("glucose_thresholds")
-    var glucoseThresholds: List<GlucoseThreshold>? = null
+    var latestGlucoseLog: BloodGlucose?,
+    var glucoseThreshold: List<GlucoseThreshold>? = null
 ) : Serializable
 
 data class GlucoseThreshold(

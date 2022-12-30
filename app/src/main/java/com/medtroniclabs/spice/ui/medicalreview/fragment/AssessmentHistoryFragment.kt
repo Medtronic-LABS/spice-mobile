@@ -198,7 +198,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 binding.ivGraphPrevious.isEnabled =
                     viewModel.totalBGCount < (it.total / DefinedParams.PageLimit)
             }
-            renderLatestBGLogDetails(data.latestGlucoselog)
+            renderLatestBGLogDetails(data.latestGlucoseLog)
             renderBGLogsToGraph(it)
         }
     }
@@ -222,7 +222,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun renderBGLogsToGraph(log: BloodGlucoseListResponse) {
-        log.data?.let { bpLogs ->
+        log.glucoseLogList?.let { bpLogs ->
             val filteredValue = bpLogs.filter { it.glucoseType != null }
             if (filteredValue.isNotEmpty()) {
                 hideNoRecordView()

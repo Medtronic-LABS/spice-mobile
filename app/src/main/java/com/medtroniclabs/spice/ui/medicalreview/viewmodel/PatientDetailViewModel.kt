@@ -188,8 +188,10 @@ class PatientDetailViewModel @Inject constructor(
                     patientBloodGlucoseListResponse.postLoading()
                     val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
                     if (response.isSuccessful) {
-                        response.body().let {
+                        response.body()?.entity?.let {
                             patientBloodGlucoseListResponse.postSuccess(data = it)
+                        }?:kotlin.run {
+                            patientBloodGlucoseListResponse.postError()
                         }
                     } else
                         patientBloodGlucoseListResponse.postError()

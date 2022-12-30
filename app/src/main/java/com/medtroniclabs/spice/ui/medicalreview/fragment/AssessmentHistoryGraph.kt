@@ -237,8 +237,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             )
         }
 
-        bgDetails?.glucoseThresholds?.let { thresholdList ->
-            bgDetails.data?.find { it.glucoseUnit == DefinedParams.mmoll }?.let {
+        bgDetails?.glucoseThreshold?.let { thresholdList ->
+            bgDetails.glucoseLogList?.find { it.glucoseUnit == DefinedParams.mmoll }?.let {
                 thresholdList.find { it.unit == DefinedParams.mmoll }?.let { res ->
                     lineSetOneTitle = "(FBS: ${res.fbs}(${DefinedParams.mmoll}))"
                     lineSetTwoTitle = "(RBS: ${res.rbs}(${DefinedParams.mmoll}))"
@@ -264,7 +264,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                     )
                 }
             }
-            bgDetails.data?.find { it.glucoseUnit == mgdl }?.let {
+            bgDetails.glucoseLogList?.find { it.glucoseUnit == mgdl }?.let {
                 thresholdList.find { it.unit == mgdl }?.let { res ->
                     lineSetOneTitle = "(FBS: ${res.fbs}($mgdl))"
                     lineSetTwoTitle = "(RBS: ${res.rbs}($mgdl))"
@@ -297,7 +297,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         bpDetails?.bpLogList?.let {
             limit = it.size.toFloat()
         }
-        bgDetails?.data?.let {
+        bgDetails?.glucoseLogList?.let {
             limit = it.size.toFloat()
         }
         if (option == 1) {
@@ -331,7 +331,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         var upperLimit = 40f
         graphDetails?.let { graph ->
             (graph as? BloodGlucoseListResponse)?.let { data ->
-                data.data?.filter { it.glucoseUnit == mgdl }?.let {
+                data.glucoseLogList?.filter { it.glucoseUnit == mgdl }?.let {
                     if (it.isNotEmpty())
                         upperLimit = 600f
                 }
@@ -370,7 +370,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 dateList?.add(Triple(index + 1, date, true))
             }
         }
-        bgDetails?.data?.let { list ->
+        bgDetails?.glucoseLogList?.let { list ->
             list.forEachIndexed { index, bgResponse ->
                 bgResponse.glucoseValue?.let { glucoseValue ->
                     var isfbs = false
@@ -408,7 +408,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
             dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
         }
-        bgDetails?.glucoseThresholds?.get(0)?.let {
+        bgDetails?.glucoseThreshold?.get(0)?.let {
             dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
             dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
         }

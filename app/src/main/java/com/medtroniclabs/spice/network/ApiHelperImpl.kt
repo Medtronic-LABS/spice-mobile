@@ -95,7 +95,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createPatientBPLog(createRequest)
     }
 
-    override suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<BloodGlucoseListResponse> {
+    override suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<APIResponse<BloodGlucoseListResponse>> {
         return apiService.getPatientBloodGlucoseList(request)
     }
 

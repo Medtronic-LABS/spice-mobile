@@ -70,6 +70,12 @@ interface ApiService {
     @POST("/spice-service/bplog")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<APIResponse<BPLogModel>>
 
+    @POST("/spice-service/glucoselog/list")
+    suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<APIResponse<BloodGlucoseListResponse>>
+
+    @POST("/spice-service/glucoselog")
+    suspend fun createBloodGlucoseBPLog(@Body request: JsonObject): Response<BPLogModel>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -99,12 +105,6 @@ interface ApiService {
 
     @POST("/spice-service/assessment")
     suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>
-
-    @POST("/patient-glucoselog/list")
-    suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
-
-    @POST("/glucoselog/create")
-    suspend fun createBloodGlucoseBPLog(@Body request: JsonObject): Response<BPLogModel>
 
     @POST("/patient/mental-health/create")
     suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
@@ -240,5 +240,6 @@ interface ApiService {
 
     @POST("/assessment-glucoselog/create")
     suspend fun createBloodGlucose(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
 
 }
