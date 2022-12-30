@@ -196,7 +196,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         yAxisLeft.setDrawGridLines(false)
         yAxisLeft.setDrawAxisLine(true)
         yAxisLeft.axisMinimum = 0f
-        yAxisLeft.axisMaximum = if (isBPSummary) 300f else getUpperLimit()
+        yAxisLeft.axisMaximum = if (isBPSummary) 350f else getUpperLimit()
         yAxisLeft.yOffset = 1f
         yAxisLeft.isEnabled = true
         yAxisLeft.typeface = Typeface.SANS_SERIF

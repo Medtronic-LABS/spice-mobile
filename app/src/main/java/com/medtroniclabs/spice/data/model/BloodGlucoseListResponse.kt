@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.data.model
 
-import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 data class BloodGlucoseListResponse(
@@ -8,7 +7,6 @@ data class BloodGlucoseListResponse(
     var limit: Int,
     var total: Int,
     var glucoseLogList: ArrayList<BloodGlucose>?,
-    @SerializedName("latest_glucoselog")
     var latestGlucoseLog: BloodGlucose?,
     var glucoseThreshold: List<GlucoseThreshold>? = null
 ) : Serializable

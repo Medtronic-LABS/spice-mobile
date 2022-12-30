@@ -137,13 +137,17 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun loadBPValues(bpLog: BPLogListResponse?) {
         bpLog?.let {
+            it.total?.let {
+                viewModel.totalBPTotalCount = it
+            }
             if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
                 binding.ivGraphNext.isEnabled = bpLog.skip != 0
-                binding.ivGraphPrevious.isEnabled =
-                    viewModel.totalBPCount < (it.total / DefinedParams.PageLimit)
-
+                binding.ivGraphPrevious.isEnabled = viewModel.totalBPTotalCount != null && viewModel.totalBPCount < (viewModel.totalBPTotalCount!! / DefinedParams.PageLimit)
             }
-            renderLatestBPLogDetails(it.lastestBplog)
+            it.latestBpLog?.let {
+                viewModel.latestBpLogResponse = it
+            }
+            renderLatestBPLogDetails(viewModel.latestBpLogResponse)
             renderBPLogsToGraph(it)
         }
     }

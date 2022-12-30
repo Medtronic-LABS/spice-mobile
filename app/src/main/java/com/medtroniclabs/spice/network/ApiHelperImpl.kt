@@ -213,7 +213,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.updateTreatmentPlan(request)
     }
 
-    override suspend fun treatmentPlanDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun treatmentPlanDetails(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.treatmentPlanDetails(request)
     }
 

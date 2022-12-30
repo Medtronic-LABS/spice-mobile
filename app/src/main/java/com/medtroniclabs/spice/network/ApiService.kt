@@ -61,6 +61,18 @@ interface ApiService {
     @POST("/spice-service/patient/enrollment")
     suspend fun createPatient(@Body request: JsonObject): Response<APIResponse<PatientCreateResponse>>
 
+    @GET("/user-service/user/validate")
+    suspend fun validateSession(): Response<ResponseBody>
+
+    @POST("spice-service/medical-review/count")
+    suspend fun getBadgeCount(@Body request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
+
+    @PUT("/spice-service/patient-treatment-plan/update")
+    suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+
+    @POST("/spice-service/patient-treatment-plan/details")
+    suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
+
     @POST("/spice-service/screeninglog")
     suspend fun createScreeningLog(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 
@@ -181,12 +193,6 @@ interface ApiService {
     @POST("fill-prescription/update")
     suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
 
-    @POST("/patient-treatment-plan/update")
-    suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-
-    @POST("/patient-treatment-plan/details")
-    suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-
     @POST("/patient-labtest/list")
     suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<LabTestListResponse>
 
@@ -199,17 +205,11 @@ interface ApiService {
     @POST("/patient-labtest-result/details")
     suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @POST("/spice-service/medical-review/count")
-    suspend fun getBadgeCount(@Body request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
-
     @POST("/patient-labtest/remove")
     suspend fun removeLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
     @POST("/patient-labtest/review")
     suspend fun reviewLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-
-    @GET("user-service/user/validate")
-    suspend fun validateSession(): Response<ResponseBody>
 
     @POST("/patient-lifestyle/create")
     suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<HashMap<String, Any>>

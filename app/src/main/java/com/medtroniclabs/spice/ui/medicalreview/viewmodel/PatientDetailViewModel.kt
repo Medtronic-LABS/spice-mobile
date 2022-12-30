@@ -67,6 +67,8 @@ class PatientDetailViewModel @Inject constructor(
     val screeningDetailResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var totalBGCount: Int = 0
     var totalBPCount: Int = 0
+    var totalBPTotalCount: Int? = null
+    var latestBpLogResponse: BPResponse ? = null
     var selectedBGDropDown = MutableLiveData<Int>()
     var screening_id: Long? = null
     var patientTrackerID:String? = null
@@ -404,7 +406,11 @@ class PatientDetailViewModel @Inject constructor(
                         treatmentPlanDetailsResponse.postLoading()
                         val response = medicalReviewRepo.treatmentPlanDetails(request)
                         if (response.isSuccessful)
-                            treatmentPlanDetailsResponse.postSuccess(data = response.body())
+                            response.body()?.entity?.let { map ->
+                                treatmentPlanDetailsResponse.postSuccess(data = map)
+                            }?:kotlin.run {
+                                treatmentPlanDetailsResponse.postError()
+                            }
                         else
                             treatmentPlanDetailsResponse.postError()
                     } catch (e: Exception) {

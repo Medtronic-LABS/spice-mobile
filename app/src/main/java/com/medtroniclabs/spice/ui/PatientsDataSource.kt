@@ -83,7 +83,7 @@ class PatientsDataSource(
                     )
                 )
             }
-            val patientList: ArrayList<PatientListRespModel> = response.entity ?: ArrayList()
+            val patientList: ArrayList<PatientListRespModel> = response.entityList ?: ArrayList()
             response.totalCount?.let { count ->
                 totalCount = count
             }
