@@ -139,8 +139,10 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getPatientBPLogList(request)
                     if (response.isSuccessful) {
-                        response.body().let {
+                        response.body()?.entity?.let {
                             patientBPLogListResponse.postSuccess(data = it)
+                        }?:kotlin.run {
+                            patientBPLogListResponse.postError()
                         }
                     } else
                         patientBPLogListResponse.postError()
@@ -161,8 +163,10 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getPatientBPLogList(request)
                     if (response.isSuccessful) {
-                        response.body().let {
+                        response.body()?.entity?.let {
                             patientBPLogGraphListResponse.postSuccess(data = it, forward)
+                        }?: kotlin.run {
+                            patientBPLogGraphListResponse.postError()
                         }
                     } else
                         patientBPLogGraphListResponse.postError()

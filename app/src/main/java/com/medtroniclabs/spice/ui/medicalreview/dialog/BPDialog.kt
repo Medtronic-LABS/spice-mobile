@@ -9,11 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.AssessmentListRequest
 import com.medtroniclabs.spice.data.model.BPResponse
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
-import com.medtroniclabs.spice.data.model.SortRequestObject
 import com.medtroniclabs.spice.databinding.DialogBloodPressureBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -91,7 +89,7 @@ class BPDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { bpLogResponse ->
-                        bpLogResponse.data?.let {
+                        bpLogResponse.bpLogList?.let {
                             setAdapter(it)
                         }
                     }
@@ -115,10 +113,8 @@ class BPDialog : DialogFragment(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         patientDetails?.let { patientDetails ->
-            SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
-                val request = AssessmentListRequest(patientDetails._id, siteEntity.tenantId, false)
-                viewModel.getPatientBPLogList(request)
-            }
+            val request = AssessmentListRequest(patientDetails._id,  false)
+            viewModel.getPatientBPLogList(request)
         }
     }
 

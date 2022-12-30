@@ -16,7 +16,6 @@ import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.MedicalReviewConstant
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentAssessmentHistoryBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -168,7 +167,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun renderBPLogsToGraph(log: BPLogListResponse) {
-        log.data?.let { bpLogs ->
+        log.bpLogList?.let { bpLogs ->
             if (bpLogs.isNotEmpty()) {
                 hideNoRecordView()
                 val bundle = Bundle().apply {
@@ -243,10 +242,10 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun getValues(forward: Boolean? = null) {
-        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
+
             viewModel.patientId?.let {
                 val request = AssessmentListRequest(
-                    it, siteEntity.tenantId, true, limit = DefinedParams.PageLimit,
+                    it,  true, limit = DefinedParams.PageLimit,
                     if (isBPSummary) SortRequestObject(bpTakenOn = 1) else SortRequestObject(
                         bgTakenOn = 1
                     )
@@ -281,7 +280,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     viewModel.getPatientBloodGlucoseList(request)
                 }
             }
-        }
+
     }
 
     private fun initializeViews() {

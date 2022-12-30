@@ -88,7 +88,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createContinuousMedicalReview(request)
     }
 
-    override suspend fun getPatientBPLogList(request: AssessmentListRequest,): Response<BPLogListResponse> =
+    override suspend fun getPatientBPLogList(request: AssessmentListRequest,): Response<APIResponse<BPLogListResponse>> =
         apiService.getPatientBPLogList(request)
 
     override suspend fun createPatientBPLog(createRequest: JsonObject): Response<BPLogModel> {

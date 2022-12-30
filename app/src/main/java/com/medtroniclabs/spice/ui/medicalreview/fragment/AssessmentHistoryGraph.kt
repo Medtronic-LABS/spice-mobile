@@ -294,7 +294,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         //  ll1.setTypeface(tf);
 
         var limit = 0f
-        bpDetails?.data?.let {
+        bpDetails?.bpLogList?.let {
             limit = it.size.toFloat()
         }
         bgDetails?.data?.let {
@@ -349,7 +349,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         systolicXYValues = ArrayList()
         dateList = ArrayList()
         unitValue = ArrayList()
-        bpDetails?.data?.let { list ->
+        bpDetails?.bpLogList?.let { list ->
             list.forEachIndexed { index, bpResponse ->
                 systolicXYValues?.add(
                     Entry(

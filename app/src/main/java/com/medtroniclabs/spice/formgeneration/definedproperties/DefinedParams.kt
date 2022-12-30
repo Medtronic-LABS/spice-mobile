@@ -164,7 +164,7 @@ object DefinedParams {
     const val Avg_Pulse = "avg_pulse"
     const val BPLog_Details = "bpLogDetails"
     const val Glucose_Date_Time = "glucoseDateTime"
-    const val Is_Regular_Smoker = "is_regular_smoker"
+    const val Is_Regular_Smoker = "isRegularSmoker"
     const val PHQ4_Mental_Health = "phq4MentalHealth"
     const val PHQ9_Mental_Health = "phq9MentalHealth"
     const val GAD7_Mental_Health = "gad7MentalHealth"
@@ -239,8 +239,8 @@ object DefinedParams {
     const val Male = "Male"
 
     // Add new reading
-    const val bp_log = "bp_log"
-    const val glucose_log = "glucose_log"
+    const val bp_log = "bpLog"
+    const val glucose_log = "glucoseLog"
 
     const val MaximumAge = 130
     const val MinimumAge = 1
