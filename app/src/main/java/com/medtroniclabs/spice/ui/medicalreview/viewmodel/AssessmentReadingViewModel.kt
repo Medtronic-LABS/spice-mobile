@@ -70,7 +70,11 @@ class AssessmentReadingViewModel @Inject constructor(
                 BPLogResponseLiveData.postLoading()
                 val response = medicalReviewRepo.createPatientBPLog(createBPLog)
                 if (response.isSuccessful) {
-                    BPLogResponseLiveData.postSuccess(response.body())
+                    response.body()?.entity?.let {
+                        BPLogResponseLiveData.postSuccess(it)
+                    }?:kotlin.run { 
+                        BPLogResponseLiveData.postError()
+                    }
                 } else {
                     BPLogResponseLiveData.postError()
                 }

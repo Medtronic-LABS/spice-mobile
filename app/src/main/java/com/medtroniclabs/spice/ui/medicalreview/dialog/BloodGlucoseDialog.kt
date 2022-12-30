@@ -12,7 +12,6 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.data.model.AssessmentListRequest
 import com.medtroniclabs.spice.data.model.BloodGlucose
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
-import com.medtroniclabs.spice.data.model.SortRequestObject
 import com.medtroniclabs.spice.databinding.DialogBloodGlucoseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState

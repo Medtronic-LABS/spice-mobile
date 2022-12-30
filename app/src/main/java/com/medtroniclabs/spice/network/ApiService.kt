@@ -67,6 +67,9 @@ interface ApiService {
     @POST("/spice-service/bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<APIResponse<BPLogListResponse>>
 
+    @POST("/spice-service/bplog")
+    suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<APIResponse<BPLogModel>>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -96,9 +99,6 @@ interface ApiService {
 
     @POST("/spice-service/assessment")
     suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>
-
-    @POST("/patient-bplog/create")
-    suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<BPLogModel>
 
     @POST("/patient-glucoselog/list")
     suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<BloodGlucoseListResponse>
