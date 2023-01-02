@@ -520,11 +520,11 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun createBloodGlucose(request: HashMap<String, Any>) {
+    fun createGlucoseLog(request: HashMap<String, Any>) {
         viewModelScope.launch(dispatcherIO) {
             createBloodGlucoseResponse.postLoading()
             try {
-                val response = medicalReviewRepo.createBloodGlucose(request)
+                val response = medicalReviewRepo.createGlucoseLog(request)
                 if (response.isSuccessful) {
                     createBloodGlucoseResponse.postSuccess(response.body())
                 } else {

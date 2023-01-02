@@ -394,7 +394,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
         if(connectivityManager.isNetworkAvailable())
         {
-            patientDetailViewModel.createBloodGlucose(patientDetailViewModel.bgResultHashMap)
+            patientDetailViewModel.createGlucoseLog(patientDetailViewModel.bgResultHashMap)
         }else{
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.error),

@@ -96,6 +96,6 @@ interface ApiHelper {
     suspend fun getPatientBasicDetail(request:PatientBasicRequest): Response<HashMap<String,Any>>
     suspend fun updatePatient(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun createBPvitals(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
-    suspend fun createBloodGlucose(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
+    suspend fun createGlucoseLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
     suspend fun createScreeningLog(createRequest: JsonObject): Response<ScreeningPatientResponse>
 }
