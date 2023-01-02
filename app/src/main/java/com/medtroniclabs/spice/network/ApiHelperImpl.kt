@@ -297,8 +297,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.updatePatient(request)
     }
 
-    override suspend fun createBPvitals(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
-        return apiService.createBPvitals(request)
+    override suspend fun createBpLog(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+        return apiService.createBpLog(request)
     }
 
     override suspend fun createGlucoseLog(request: HashMap<String, Any>): Response<HashMap<String, Any>> {

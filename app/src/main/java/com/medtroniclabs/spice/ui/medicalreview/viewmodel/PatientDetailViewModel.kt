@@ -504,11 +504,11 @@ class PatientDetailViewModel @Inject constructor(
         return (patientDetailsResponse.value?.data?.tenantId) ?: -1
     }
 
-    fun createBPvitals(request: HashMap<String, Any>) {
+    fun createBpLog(request: HashMap<String, Any>) {
         viewModelScope.launch(dispatcherIO) {
             createBPvitalResponse.postLoading()
             try {
-                val response = medicalReviewRepo.createBPvitals(request)
+                val response = medicalReviewRepo.createBpLog(request)
                 if (response.isSuccessful) {
                     createBPvitalResponse.postSuccess(response.body())
                 } else {

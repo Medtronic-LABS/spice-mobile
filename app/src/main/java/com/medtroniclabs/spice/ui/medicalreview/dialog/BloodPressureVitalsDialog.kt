@@ -525,7 +525,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         )
         if(connectivityManager.isNetworkAvailable())
         {
-            bpVitalsViewModel.createBPvitals(bpVitalsViewModel.resultHashMap)
+            bpVitalsViewModel.createBpLog(bpVitalsViewModel.resultHashMap)
         }else{
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.error),

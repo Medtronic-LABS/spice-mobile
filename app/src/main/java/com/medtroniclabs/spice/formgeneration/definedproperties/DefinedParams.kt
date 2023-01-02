@@ -353,7 +353,7 @@ object DefinedParams {
     const val dmtOne = "Diabetes Mellitus Type 1"
     const val dmtTwo = "Diabetes Mellitus Type 2"
 
-    const val BPTakenOn = "bp_taken_on"
+    const val BPTakenOn = "bpTakenOn"
     const val BGTakenOn = "bgTakenOn"
     const val BloodGlucoseUnit = "glucoseUnit"
     const val HBA1CUnit = "hba1cUnit"
