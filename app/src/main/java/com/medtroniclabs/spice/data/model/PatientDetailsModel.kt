@@ -72,7 +72,6 @@ data class PatientDetailsModel(
     var lifestyle: LifestyleModel? = null,
     var screeningLogId: Long? = null,
     var screeningId: Long? = null,
-    @SerializedName("patient_id")
     var patientId:Long? = null,
     @SerializedName("isBeforeDiabetesDiagnosis")
     val isDiabetesDiagnosis: Boolean = false,

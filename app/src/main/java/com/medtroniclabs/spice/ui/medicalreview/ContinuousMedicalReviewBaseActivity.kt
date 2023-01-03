@@ -96,7 +96,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     setRedRiskPatient(resourceState.data?.isRedRiskPatient)
                     viewModel.patientDetails = resourceState.data
-                    val isPatientEnrolled = (resourceState.data?.patientId ?: 0) <= 0
+                    val isPatientEnrolled = (resourceState.data?.patientId ?: 0) >= 0
                     showVerticalMoreIcon(
                         isPatientEnrolled,
                         callback = { view ->

@@ -235,7 +235,7 @@ interface ApiService {
     @POST("/patient-lifestyle/update-view-status")
     suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<ResponseDataModel>
 
-    @POST("/patient/basic-details")
+    @POST("/spice-service/patient/basic-details")
     suspend fun getPatientBasicDetailEdit(@Body request:PatientBasicRequest):Response<HashMap<String,Any>>
 
     @POST("/patient/update")
