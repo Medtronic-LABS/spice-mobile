@@ -314,7 +314,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 override fun onItemSelected(p0: AdapterView<*>?, p1: View?, p2: Int, p3: Long) {
                     val selectedItem = dosageAdapter.getData(position = p2)
                     selectedItem?.let {
-                        model.dosage_unit_selected = it[DefinedParams.ID] as String
+                        model.dosage_unit_selected = it[DefinedParams.ID] as Long
                         model.dosage_unit_name_entered = it[DefinedParams.NAME] as String
                     }
                 }

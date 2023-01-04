@@ -7,14 +7,14 @@ import java.util.*
 
 @Parcelize
 data class PrescriptionModel(
+    @SerializedName("id")
     var _id: String? = null,
     @SerializedName("is_deleted")
     var isDeleted: Boolean? = null,
     var medication: String? = null,
     @SerializedName("dosage_form")
     var dosageForm: String? = null,
-    @SerializedName("dosage_unit")
-    var dosageUnit: String? = null,
+    var dosageUnit: Long? = null,
     @SerializedName("dosage_frequency")
     var dosageFrequency: String? = null,
     @SerializedName("prescribed_days")
@@ -25,14 +25,11 @@ data class PrescriptionModel(
     var prescribedSince: String? = null,
     @SerializedName("end_date")
     var endDate: String? = null,
-    @SerializedName("medication_name")
     var medicationName: String? = null,
     @SerializedName("dosage_name")
     var dosageName: String? = null,
     var classification: String? = null,
-    @SerializedName("classification_name")
     var classificationName: String? = null,
-    @SerializedName("brand_name")
     var brandName: String? = null,
     @SerializedName("dosage_unit_value")
     var dosageUnitValue: String? = null,
@@ -44,7 +41,6 @@ data class PrescriptionModel(
     var instructionNote: String? = null,
     @SerializedName("discontinued_on")
     var discontinuedOn: String? = null,
-    @SerializedName("dosage_form_name")
     var dosageFormName: String? = null,
 ) : Parcelable {
     var datetime :Long ?= null
@@ -57,7 +53,7 @@ data class PrescriptionModel(
     var isInstructionUpdated = false
     var enteredDosageUnitValue: String? = null
     var dosage_form_name_entered: String? = null
-    var dosage_unit_selected: String? = null
+    var dosage_unit_selected: Long? = null
     var dosage_unit_name_entered: String? = null
     var dosage_frequency_name_entered: String? = null
     var dosage_frequency_entered: String? = null

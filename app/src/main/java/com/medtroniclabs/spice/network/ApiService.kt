@@ -140,7 +140,7 @@ interface ApiService {
     suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>
 
     @POST("/medication/search")
-    suspend fun searchMedication(@Body request: MedicationSearchReqModel): Response<ArrayList<PrescriptionModel>>
+    suspend fun searchMedication(@Body request: MedicationSearchReqModel): Response<APIResponse<ArrayList<PrescriptionModel>>>
 
     @POST("/spice-service/patient/pregnancy-details/create")
     suspend fun createPregnancy(@Body request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>>

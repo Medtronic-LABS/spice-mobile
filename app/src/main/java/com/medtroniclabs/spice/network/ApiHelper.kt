@@ -61,7 +61,7 @@ interface ApiHelper {
     suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
     suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
-    suspend fun searchMedication(request: MedicationSearchReqModel): Response<ArrayList<PrescriptionModel>>
+    suspend fun searchMedication(request: MedicationSearchReqModel): Response<APIResponse<kotlin.collections.ArrayList<PrescriptionModel>>>
     suspend fun createPrescription(
         token: String,
         body: RequestBody
