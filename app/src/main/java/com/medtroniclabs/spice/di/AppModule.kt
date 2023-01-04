@@ -40,6 +40,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
@@ -92,6 +93,7 @@ object AppModule {
             }
             request = requestBuilder.build()
             val response = chain.proceed(request)
+            Timber.i("HEADERS ->\n${request.headers}")
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
                 redirectLogin(context)
             } else if (response.code == AppConstants.APP_UPDATE_ERROR_CODE) {

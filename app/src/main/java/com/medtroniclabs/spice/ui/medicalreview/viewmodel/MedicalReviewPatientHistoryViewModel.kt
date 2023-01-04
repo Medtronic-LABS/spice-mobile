@@ -126,15 +126,16 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
                 if (response.isSuccessful) {
-                    if (response.body() != null)
-                        response.body()?.let {
+                    val res = response.body()
+                    if (res != null && res.status)
+                        res.entity?.let {
                             if(!canUpdateDate)
                                 it.patientReviewDates = datesList ?: ArrayList()
                             it.canUpdateDate = canUpdateDate
                             reviewHistoryList.postSuccess(it)
                         }
                     else
-                        reviewHistoryList.postSuccess(response.body())
+                        reviewHistoryList.postSuccess(res?.entity)
                 } else {
                     reviewHistoryList.postError()
                 }

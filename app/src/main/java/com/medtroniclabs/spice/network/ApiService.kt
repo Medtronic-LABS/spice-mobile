@@ -154,8 +154,8 @@ interface ApiService {
     @PATCH("/spice-service/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
 
-    @POST("/medical-review/list")
-    suspend fun getPatientMedicalReviewHistoryList(@Body request: MedicalReviewBaseRequest): Response<PatientMedicalReviewHistoryResponse>
+    @POST("/spice-service/medical-review/list")
+    suspend fun getPatientMedicalReviewHistoryList(@Body request: MedicalReviewBaseRequest): Response<APIResponse<PatientMedicalReviewHistoryResponse>>
 
     @POST("/prescription-history/list")
     suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
