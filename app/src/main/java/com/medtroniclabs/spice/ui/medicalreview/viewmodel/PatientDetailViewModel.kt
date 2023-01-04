@@ -254,7 +254,7 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.searchMedication(requestModel)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let { list ->
+                        response.body()?.entityList?.let { list ->
                             medicationSearchResponse.postSuccess(data = list)
                         }?:kotlin.run {
                             medicationSearchResponse.postError()

@@ -13,7 +13,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
-import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -213,13 +212,6 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
             StringConverter.convertGivenMapToString(it)?.let { str ->
                 viewModel.enrollPatient(requireContext(), str)
             }
-        }
-    }
-
-    override fun fieldAction(id: String, value: Any) {
-        if (id.equals(DefinedParams.National_Id, ignoreCase = true)) {
-            val model = ScreeningRequestModel(nationalId = (value as String))
-            viewModel.getScreeningDetails(requireContext(), model)
         }
     }
 

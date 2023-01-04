@@ -357,7 +357,7 @@ object DefinedParams {
     const val BGTakenOn = "bgTakenOn"
     const val BloodGlucoseUnit = "glucoseUnit"
     const val HBA1CUnit = "hba1cUnit"
-    const val GestationalDiabetes = "Gestational Diabetes (GDM)"
+    const val GestationalDiabetes = "Gestational Diabetes(GDM)"
     const val Authorization = "Authorization"
     const val Refresh_Token = "RefreshToken"
     const val Username = "username"

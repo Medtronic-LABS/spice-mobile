@@ -65,77 +65,28 @@
                         app:layout_constraintTop_toBottomOf="@+id/divider">
 
                         <LinearLayout
+                            android:id="@+id/llPatientInfo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:paddingHorizontal="@dimen/_16sdp">
+                            android:paddingHorizontal="@dimen/_16sdp"
+                            android:visibility="gone">
 
-                            <TextView
-                                android:visibility="gone"
-                                android:id="@+id/tvNationIdTitle"
-                                style="@style/Form_Label_Style"
-                                android:paddingEnd="@dimen/_10sdp"
-                                android:text="@string/national_id_program_id"
-                                tools:ignore="RtlSymmetry" />
+                            <include
+                                android:id="@+id/nationalId"
+                                layout="@layout/summary_layout" />
 
-                            <LinearLayout
-                                android:visibility="gone"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginVertical="@dimen/_8sdp"
-                                android:background="@drawable/edittext_background"
-                                android:orientation="horizontal">
+                            <include
+                                android:id="@+id/patientName"
+                                layout="@layout/summary_layout" />
 
-                                <androidx.appcompat.widget.AppCompatEditText
-                                    android:id="@+id/etNationalIdUserInput"
-                                    style="@style/Form_Input_Style"
-                                    android:layout_width="@dimen/_0dp"
-                                    android:layout_height="wrap_content"
-                                    android:layout_weight="0.8"
-                                    android:paddingHorizontal="@dimen/_12sdp"
-                                    android:paddingVertical="@dimen/_10sdp" />
+                            <include
+                                android:id="@+id/gender"
+                                layout="@layout/summary_layout" />
 
-                                <androidx.appcompat.widget.AppCompatImageView
-                                    android:id="@+id/ivNationalIDConfirm"
-                                    android:layout_width="@dimen/_50sdp"
-                                    android:layout_height="match_parent"
-                                    android:background="@drawable/edit_text_action_selector"
-                                    android:src="@drawable/ic_tick_mark_24"
-                                    android:visibility="visible" />
-
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/tvNationalIdErrorMessage"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                style="@style/TextStyle_Error_14"
-                                android:visibility="gone" />
-
-                            <LinearLayout
-                                android:id="@+id/llPatientInfo"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:orientation="vertical"
-                                android:visibility="gone">
-
-                                <include
-                                    android:id="@+id/nationalId"
-                                    layout="@layout/summary_layout" />
-
-                                <include
-                                    android:id="@+id/patientName"
-                                    layout="@layout/summary_layout" />
-
-                                <include
-                                    android:id="@+id/gender"
-                                    layout="@layout/summary_layout" />
-
-                                <include
-                                    android:id="@+id/dobAge"
-                                    layout="@layout/summary_layout" />
-
-                            </LinearLayout>
+                            <include
+                                android:id="@+id/dobAge"
+                                layout="@layout/summary_layout" />
 
                         </LinearLayout>
 

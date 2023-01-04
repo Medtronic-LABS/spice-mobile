@@ -87,27 +87,27 @@ class BulletPointPrescriptionAdapter(
         holder: BulletPointViewHolder
     ) {
         with(model) {
-            if (form != null && form.isNotEmpty()) {
-                prescriptionDetail.append(form)
+            if (dosageFormName != null && dosageFormName.isNotEmpty()) {
+                prescriptionDetail.append(dosageFormName)
             }
-            if (dosage != null && dosage.isNotEmpty() && unit != null && unit.isNotEmpty()) {
-                val dosagePrescribed = "$dosage $unit"
+            if (dosageFormName != null && dosageFormName.isNotEmpty() && dosageUnitName != null && dosageUnitName.isNotEmpty()) {
+                val dosagePrescribed = "$dosageFormName $dosageUnitName"
                 prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
                 prescriptionDetail.append(dosagePrescribed)
 
             }
-            if (frequency != null && frequency.isNotEmpty()) {
+            if (dosageFrequencyName != null && dosageFrequencyName.isNotEmpty()) {
                 prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
-                prescriptionDetail.append(frequency)
+                prescriptionDetail.append(dosageFrequencyName)
             }
-            if (daysPrescribed != null && daysPrescribed.toString().isNotEmpty()) {
+            if (prescribedDays != null && prescribedDays.toString().isNotEmpty()) {
                 prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
-                val days = "$daysPrescribed days"
+                val days = "$prescribedDays days"
                 prescriptionDetail.append(days)
             }
-            if (instruction != null && instruction.isNotEmpty()) {
+            if (instructionNote != null && instructionNote.isNotEmpty()) {
                 prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
-                prescriptionDetail.append(instruction)
+                prescriptionDetail.append(instructionNote)
             }
         }
     }

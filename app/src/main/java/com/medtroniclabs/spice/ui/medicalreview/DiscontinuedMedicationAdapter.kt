@@ -23,7 +23,7 @@ class DiscontinuedMedicationAdapter(
             when (mView) {
 
                 binding.tvDaysPrescribed -> {
-                    medicationListener.openMedicalHistory(medicationLists[layoutPosition]._id ?: "")
+                    medicationListener.openMedicalHistory(medicationLists[layoutPosition].id)
                 }
             }
         }

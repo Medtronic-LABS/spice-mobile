@@ -74,11 +74,8 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest) =
         apiHelper.getPatientMedicalReviewSummary(request)
 
-    suspend fun createPrescription(token: String, body: RequestBody) =
-        apiHelper.createPrescription(token, body)
-
-    suspend fun updatePrescription(token: String, body: RequestBody) =
-        apiHelper.updatePrescription(token, body)
+    suspend fun updatePrescription(body: RequestBody) =
+        apiHelper.updatePrescription(body)
 
     suspend fun getPrescriptionList(request: PatientPrescriptionModel) =
         apiHelper.getPrescriptionList(request)

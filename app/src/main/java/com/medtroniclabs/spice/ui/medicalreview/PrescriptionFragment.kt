@@ -126,7 +126,7 @@ class PrescriptionFragment : BaseFragment(), DateSelectionListener, View.OnClick
                 binding.rvPrescription.adapter =
                     BulletPointPrescriptionAdapter(prescription.patientPrescription)
                 binding.tvDate.text = DateUtils.convertDateTimeToDate(
-                    prescription.patientPrescription[0].prescribedAt,
+                    prescription.patientPrescription[0].createdAt,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )

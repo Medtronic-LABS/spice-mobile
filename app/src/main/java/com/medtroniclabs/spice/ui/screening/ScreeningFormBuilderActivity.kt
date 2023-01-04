@@ -243,13 +243,6 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
     }
 
-
-    override fun fieldAction(id: String, value: Any) {
-        /**
-         * this method is not used
-         */
-    }
-
     override fun onStart() {
         super.onStart()
         val serviceIntent = Intent(this, ForegroundOnlyLocationService::class.java)

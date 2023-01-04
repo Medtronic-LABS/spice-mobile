@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
-import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
@@ -251,33 +250,15 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     }
 
     private fun initializeView() {
-        binding.tvNationIdTitle.markMandatory()
-        binding.ivNationalIDConfirm.isEnabled = false
-        binding.etNationalIdUserInput.hint = getString(R.string.enter_national_id)
-        binding.ivNationalIDConfirm.safeClickListener(this)
-        binding.llAge.etDateOfBirth.safeClickListener(this)
         binding.symptomCard.otherHypertensionSymptom.etUserInput.hint =
             getString(R.string.type_your_comments)
         binding.symptomCard.otherDiabetesSymptom.etUserInput.hint =
             getString(R.string.type_your_comments)
-        attachListeners()
         loadPatientEditView()
     }
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            R.id.ivNationalIDConfirm -> {
-                if (connectivityManager.isNetworkAvailable()) {
-                    binding.ivNationalIDConfirm.isEnabled = false
-                    fetchDataFromNationalId()
-                } else {
-                    (activity as BaseActivity).showErrorDialogue(
-                        getString(R.string.error),
-                        getString(R.string.no_internet_error),
-                        isNegativeButtonNeed = false,
-                        ){}
-                }
-            }
             binding.llAge.etDateOfBirth.id -> {
                 val yearMonthDate =
                     DateUtils.getYearMonthAndDate(binding.llAge.etDateOfBirth.text.toString())
@@ -294,19 +275,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     else
                         binding.llAge.etDateOfBirth.text = DateUtils.getDOBFromAge(age)
                 }
-            }
-        }
-    }
-
-    private fun attachListeners() {
-        binding.etNationalIdUserInput.addTextChangedListener { nationalID ->
-            binding.ivNationalIDConfirm.isEnabled = true
-            //formGenerator.hideFormSubmitButton(btnSubmit)
-            binding.tvNationalIdErrorMessage.visibility = View.GONE
-            if (nationalID.isNullOrBlank()) {
-                viewModel.nationalId.value = null
-            } else {
-                viewModel.nationalId.value = nationalID.toString()
             }
         }
     }
@@ -455,12 +423,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         return resultList
     }
 
-    override fun fieldAction(id: String, value: Any) {
-        /**
-         * this method is not used
-         */
-    }
-
     override fun onBPInstructionClicked(
         title: String,
         informationList: ArrayList<String>,
@@ -507,9 +469,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun attachObserver() {
         fetchPatientDetails()
-        viewModel.nationalId.observe(viewLifecycleOwner) { nationalID ->
-            handleConfirmAction(nationalID)
-        }
 
         viewModel.patientIdDetails.observe(viewLifecycleOwner) { resourceData ->
             when (resourceData.state) {
@@ -713,34 +672,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         return stringBuilder.toString()
     }
 
-    private fun handleConfirmAction(nationalID: String?) {
-        binding.ivNationalIDConfirm.isEnabled = !nationalID.isNullOrBlank()
-        binding.llPatientInfo.visibility = View.GONE
-        binding.llPatientEdit.visibility = View.GONE
-        //formGenerator.hideFormSubmitButton(btnSubmit)
-        binding.llForm.visibility = View.GONE
-        resetSelectionifAny()
-        binding.symptomCard.root.visibility = View.GONE
-        resetSymptomsAndCompliance()
-    }
-
-    private fun resetSymptomsAndCompliance() {
-        viewModel.selectedSymptoms.value = ArrayList()
-        viewModel.selectedMedication.value = null
-        hideComplianceOptions()
-        binding.symptomCard.otherComplianceReason.setText("")
-        binding.symptomCard.otherComplianceReason.visibility = View.GONE
-    }
-
-    private fun resetSelectionifAny() {
-        binding.llName.etUserInput.setText("")
-        binding.llLastName.etUserInput.setText("")
-        binding.llGender.rgGroup.clearCheck()
-        binding.llAge.etAgeInYears.setText("")
-        binding.llAge.etDateOfBirth.text = ""
-        binding.llTobacco.rgGroup.clearCheck()
-    }
-
     private fun autoPopulateDetails(
         data: PatientDetailsModel? = null,
     ) {
@@ -748,7 +679,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             hidePatientInfoCard()
             loadFormDataToScreen(viewModel.formResponseListLiveData.value?.data, View.VISIBLE)
             //formGenerator.showFormSubmitButton(btnSubmit)
-            displayNationalIdError(it)
         } ?: kotlin.run {
             data?.let {
                 loadFormDataToScreen(viewModel.formResponseListLiveData.value?.data, View.VISIBLE)
@@ -761,17 +691,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun hidePatientInfoCard() {
         binding.llPatientInfo.visibility = View.GONE
         viewModel.bioDataMap = null
-    }
-
-    private fun displayNationalIdError(errorText: String?) {
-        errorText?.let { _ ->
-            binding.tvNationalIdErrorMessage.visibility = View.VISIBLE
-            binding.tvNationalIdErrorMessage.text = errorText
-            binding.llPatientEdit.visibility = View.VISIBLE
-        } ?: run {
-            binding.tvNationalIdErrorMessage.visibility = View.GONE
-            binding.llPatientEdit.visibility = View.GONE
-        }
     }
 
     private fun showPatientInfoCard(screeningDetailsModel: PatientDetailsModel) {
@@ -837,14 +756,6 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                     child.typeface = ResourcesCompat.getFont(requireContext(), R.font.inter_regular)
                     child.setTextColor(requireContext().getColor(R.color.navy_blue))
                 }
-            }
-        }
-    }
-
-    private fun fetchDataFromNationalId() {
-        binding.etNationalIdUserInput.text?.toString()?.let {
-            if (it.isNotEmpty()) {
-                viewModel.searchPatient(it.trim())
             }
         }
     }

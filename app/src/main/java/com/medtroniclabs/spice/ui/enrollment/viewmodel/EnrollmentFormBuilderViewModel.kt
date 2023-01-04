@@ -40,11 +40,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     lateinit var connectivityManager: ConnectivityManager
     var formResponseLiveData = MutableLiveData<Resource<FormResponseRootModel>>()
     var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String,String>>>>()
-    var screeningDetailsLiveData = MutableLiveData<Resource<SearchResponse>>()
     var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
     var groupedEnrollmentHashMap = HashMap<String, Any>()
     var patient_track_id: String? = null
-    var patientNationalId: String = ""
     var assessment_required: Boolean = true
     var list = ArrayList<RiskClassificationModel>()
     var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
@@ -96,29 +94,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 )
                 list.clear()
                 list.addAll(resultList)
-            }
-        }
-    }
-
-    fun getScreeningDetails(context: Context, request: ScreeningRequestModel) {
-        viewModelScope.launch(dispatcherIO) {
-            try {
-                if(connectivityManager.isNetworkAvailable()) {
-                    screeningDetailsLiveData.postLoading()
-                    val response = onBoardingRepo.getScreeningDetails(request)
-                    if (response.isSuccessful) {
-                        response.body()?.let {
-                            screeningDetailsLiveData.postSuccess(it)
-                        }
-                    } else
-                        screeningDetailsLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
-                }
-                else
-                {
-                    screeningDetailsLiveData.postError(context.getString(R.string.no_internet_error))
-                }
-            } catch (e: Exception) {
-                screeningDetailsLiveData.postError()
             }
         }
     }

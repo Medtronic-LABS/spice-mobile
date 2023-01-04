@@ -1,47 +1,32 @@
 package com.medtroniclabs.spice.data.model
 
 import android.os.Parcelable
-import com.google.gson.annotations.SerializedName
 import kotlinx.android.parcel.Parcelize
 import java.util.*
 
 @Parcelize
 data class PrescriptionModel(
-    @SerializedName("id")
-    var _id: String? = null,
-    @SerializedName("is_deleted")
+    var id: Long? = null,
     var isDeleted: Boolean? = null,
-    var medication: String? = null,
-    @SerializedName("dosage_form")
+    var medicationId: Long? = null,
     var dosageForm: String? = null,
-    var dosageUnit: Long? = null,
-    @SerializedName("dosage_frequency")
-    var dosageFrequency: String? = null,
-    @SerializedName("prescribed_days")
+    var dosageUnitId: Long? = null,
+    var dosageFrequencyId: Long? = null,
     var prescribedDays: Int? = null,
-    @SerializedName("prescription_remaning_days")
-    var prescriptionRemaningDays: Int? = null,
-    @SerializedName("prescribed_since")
+    var prescriptionRemainingDays: Int? = null,
     var prescribedSince: String? = null,
-    @SerializedName("end_date")
     var endDate: String? = null,
     var medicationName: String? = null,
-    @SerializedName("dosage_name")
     var dosageName: String? = null,
     var classification: String? = null,
     var classificationName: String? = null,
     var brandName: String? = null,
-    @SerializedName("dosage_unit_value")
     var dosageUnitValue: String? = null,
-    @SerializedName("dosage_unit_name")
     var dosageUnitName: String? = null,
-    @SerializedName("dosage_frequency_name")
     var dosageFrequencyName: String? = null,
-    @SerializedName("instruction_note")
     var instructionNote: String? = null,
-    @SerializedName("discontinued_on")
     var discontinuedOn: String? = null,
-    var dosageFormName: String? = null,
+    var dosageFormName: String? = null
 ) : Parcelable {
     var datetime :Long ?= null
     init {
@@ -56,6 +41,6 @@ data class PrescriptionModel(
     var dosage_unit_selected: Long? = null
     var dosage_unit_name_entered: String? = null
     var dosage_frequency_name_entered: String? = null
-    var dosage_frequency_entered: String? = null
+    var dosage_frequency_entered: Long? = null
     var instruction_entered: String? = null
 }

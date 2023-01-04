@@ -1745,8 +1745,6 @@ class FormGenerator(
             binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.ivConfirm.tag = id + actionSuffix
-            binding.ivConfirm.visibility = View.GONE
             binding.tvNationalIdAction.visibility = View.GONE
             binding.tvKey.tag = id + tvKey
             binding.tvValue.tag = id + tvValue
@@ -1780,17 +1778,6 @@ class FormGenerator(
                         }
                         binding.tvNationalIdAction.text = getSpannableString(clickableSpan)
                         binding.tvNationalIdAction.movementMethod = LinkMovementMethod.getInstance()
-                    }
-                    else -> {
-                        binding.ivConfirm.visibility = View.VISIBLE
-                        binding.ivConfirm.safeClickListener { _ ->
-                            binding.etUserInput.text?.toString()?.let {
-                                if (it.isNotEmpty() && id.equals(DefinedParams.National_Id, true)) {
-                                    binding.ivConfirm.isEnabled = false
-                                    listener.fieldAction(id, it)
-                                }
-                            }
-                        }
                     }
                 }
             }
@@ -1879,8 +1866,6 @@ class FormGenerator(
                             resultHashMap.remove(id)
                         }
                         setConditionalVisibility(serverViewModel, null)
-                        if (id.equals(DefinedParams.National_Id, true))
-                            binding.ivConfirm.isEnabled = true
                     }
                     else -> {
                         if (id.equals(DefinedParams.BloodGlucoseID, true)) {
@@ -1891,9 +1876,6 @@ class FormGenerator(
                             if (resultHashMap.containsKey(DefinedParams.glucose_log)) {
                                 resultHashMap.remove(DefinedParams.glucose_log)
                             }
-                        }
-                        if (id.equals(DefinedParams.National_Id, true)) {
-                            binding.ivConfirm.isEnabled = true
                         }
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
                                 DefinedParams.Weight,
@@ -3001,9 +2983,6 @@ class FormGenerator(
         resetChildViews(parentLayout)
         errorText?.let {
             editTextView?.let { (it as AppCompatEditText).setText(nationalId) }
-            getViewByTag(DefinedParams.National_Id + actionSuffix)?.let { ivConfirm ->
-                ivConfirm.isEnabled = false
-            }
 
             getViewByTag(DefinedParams.National_Id + errorSuffix)?.let { tvError ->
                 (tvError as TextView).apply {

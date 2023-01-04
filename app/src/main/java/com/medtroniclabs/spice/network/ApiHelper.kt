@@ -16,20 +16,12 @@ import retrofit2.Response
 import retrofit2.http.Body
 
 interface ApiHelper {
-    suspend fun getCulture(): Response<CultureModel>
-    suspend fun getTranslation(): Response<HashMap<*, *>>
     suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse>
-    suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel>
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
     suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
     suspend fun saveDeviceDetails(tenantId: Long, deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>>
-    suspend fun getLabFactor(): Response<RiskFactorResponse>
-    suspend fun getPatients(): Response<ArrayList<PatientModel>>
-    suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>
-    suspend fun getScreeningDetails(request: ScreeningRequestModel): Response<SearchResponse>
     suspend fun createPatient(request: JsonObject): Response<APIResponse<PatientCreateResponse>>
     suspend fun userLogout(): Response<ResponseBody>
-    suspend fun searchPatient(request: SearchRequest): Response<PatientDetailsModel>
     suspend fun createPatientAssessment(createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>
     suspend fun getPatientDetails(request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>>
     suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
@@ -56,22 +48,14 @@ interface ApiHelper {
         body: RequestBody
     ): Response<Map<String, Any>>
 
-    suspend fun switchOrganization(@Body request: SwitchOrganizationRequest): Response<Map<String, Any>>
     suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun updateMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
     suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
-    suspend fun searchMedication(request: MedicationSearchReqModel): Response<APIResponse<kotlin.collections.ArrayList<PrescriptionModel>>>
-    suspend fun createPrescription(
-        token: String,
-        body: RequestBody
-    ): Response<ResponseDataModel>
-    suspend fun updatePrescription(
-        token: String,
-        body: RequestBody
-    ): Response<ResponseDataModel>
+    suspend fun searchMedication(request: MedicationSearchReqModel): Response<APIResponse<ArrayList<PrescriptionModel>>>
+    suspend fun updatePrescription(body: RequestBody): Response<APIResponse<ResponseDataModel>>
     suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>>
-    suspend fun removePrescription(request: PatientPrescriptionModel): Response<ResponseDataModel>
+    suspend fun removePrescription(request: PatientPrescriptionModel): Response<APIResponse<ResponseDataModel>>
     suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun searchPatientById(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>

@@ -1,30 +1,22 @@
 package com.medtroniclabs.spice.data.model
 
 import android.os.Parcelable
-import com.google.gson.annotations.SerializedName
 import kotlinx.android.parcel.Parcelize
 
 data class PatientPrescriptionHistoryResponse(
-    @SerializedName("patient_prescription")
     val patientPrescription: ArrayList<PatientPrescription>,
-    @SerializedName("prescription_history_dates")
     val prescriptionHistoryDates: ArrayList<VisitDateModel>
 )
 @Parcelize
 data class PatientPrescription(
-    @SerializedName("medication_name")
     val medicationName: String?,
-    val dosage: String?,
-    val unit: String?,
-    val frequency: String?,
-    @SerializedName("patient_visit_id")
+    val dosageUnitValue: String?,
+    val dosageUnitName: String?,
+    val dosageFrequencyName: String?,
     val patientVisitId: Long?,
-    @SerializedName("prescribed_at")
-    val prescribedAt: String,
-    @SerializedName("prescribed_since")
+    val createdAt: String,
     val prescribedSince: String?,
-    val form: String?,
-    @SerializedName("days_prescribed")
-    val daysPrescribed: Int?,
-    val instruction: String?,
+    val dosageFormName: String?,
+    val prescribedDays: Int?,
+    val instructionNote: String?,
 ) : Parcelable

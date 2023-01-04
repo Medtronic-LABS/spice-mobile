@@ -63,7 +63,7 @@ class PrescriptionRefillViewModel @Inject constructor(
         patientTrackId: Long,
         tenantId: Long,
         patientVisitId: Long,
-        fillPrescriptions: ArrayList<FillPrescription>
+        prescriptions: ArrayList<FillPrescription>
     ) {
         viewModelScope.launch(dispatcherIO) {
             try {
@@ -72,7 +72,7 @@ class PrescriptionRefillViewModel @Inject constructor(
                         patientTrackId,
                         tenantId,
                         patientVisitId,
-                        fillPrescriptions
+                        prescriptions
                     )
                     fillPrescriptionUpdateRequest.postLoading()
                     val response = medicalReviewRepo.fillPrescriptionUpdate(request)
@@ -98,8 +98,7 @@ class PrescriptionRefillViewModel @Inject constructor(
                 data.prescriptionFilledDays?.let { filledDays ->
                     list.add(
                         FillPrescription(
-                            data._id,
-                            data.prescription,
+                            data.id,
                             filledDays,
                             data.reason,
                             data.otherReasonDetail,

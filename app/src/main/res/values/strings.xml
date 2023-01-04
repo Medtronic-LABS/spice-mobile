@@ -161,7 +161,6 @@
     <string name="enrollment">Enrollment</string>
     <string name="enter_bool_glucose_reading">Enter Glucose Reading</string>
     <string name="enter_hbA1c_reading">Enter HbA1c Reading</string>
-    <string name="enter_national_id">Enter National ID</string>
     <string name="name">Name</string>
     <string name="dob_age">Age</string>
     <string name="gender">Gender</string>

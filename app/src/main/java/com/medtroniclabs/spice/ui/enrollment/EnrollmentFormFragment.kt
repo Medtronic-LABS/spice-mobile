@@ -14,7 +14,6 @@ import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.ScreeningDetail
-import com.medtroniclabs.spice.data.model.ScreeningRequestModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentFormBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -270,13 +269,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 (activity as EnrollmentFormBuilderActivity).replaceFragmentInId<EnrollmentAssessmentFragment>()
             } else
                 viewModel.enrollPatient(requireContext(), it)
-        }
-    }
-
-    override fun fieldAction(id: String, value: Any) {
-        if (id.equals(DefinedParams.National_Id, ignoreCase = true)) {
-            val model = ScreeningRequestModel(nationalId = (value as String))
-            viewModel.getScreeningDetails(requireContext(), model)
         }
     }
 

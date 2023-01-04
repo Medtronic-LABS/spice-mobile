@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.FrequencyEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -43,7 +44,7 @@ class PrescriptionCopyViewModel @Inject constructor(
     var tenant_id: Long? = null
     var prescriptionUIModel: ArrayList<PrescriptionModel>? = null
     val removePrescriptionLiveDate = MutableLiveData<Resource<ResponseDataModel>>()
-    var savePrescriptionList: ArrayList<PrescriptionModel>? = null
+    var savePrescriptionList: ArrayList<UpdateMedicationModel>? = null
     val updatePrescriptionLiveDate = MutableLiveData<Resource<ResponseDataModel>>()
     val frequencyList = MutableLiveData<List<FrequencyEntity>>()
     val medicationHistoryLiveData = MutableLiveData<Resource<PatientPrescriptionHistoryResponse>>()
@@ -101,14 +102,14 @@ class PrescriptionCopyViewModel @Inject constructor(
         }
     }
 
-    fun removePrescription(prescriptionId: String, discontinuedReason: String?) {
+    fun removePrescription(prescriptionId: Long, discontinuedReason: String?) {
         if (connectivityManager.isNetworkAvailable()) {
             removePrescriptionLiveDate.postLoading()
             viewModelScope.launch(dispatcherIO) {
                 try {
                     val response = medicalReviewRepo.removePrescription(
                         PatientPrescriptionModel(
-                            _id = prescriptionId,
+                            id = prescriptionId,
                             patientVisitId = patient_visit_id,
                             tenantId = tenant_id,
                             discontinuedReason = discontinuedReason,
@@ -116,7 +117,7 @@ class PrescriptionCopyViewModel @Inject constructor(
                         )
                     )
                     if (response.isSuccessful) {
-                        removePrescriptionLiveDate.postSuccess(response.body())
+                        removePrescriptionLiveDate.postSuccess(response.body()?.entity)
                     } else {
                         removePrescriptionLiveDate.postError()
                     }
@@ -151,20 +152,21 @@ class PrescriptionCopyViewModel @Inject constructor(
                         val builder = MultipartBody.Builder()
                         builder.setType(MultipartBody.FORM)
                         builder.addFormDataPart(
-                            "uri",
+                            "signatureFile",
                             file.name,
                             file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
                         )
                         val dataRequest = Gson().toJson(request)
-                        builder.addFormDataPart("data", dataRequest)
+                        builder.addFormDataPart("prescriptionRequest", dataRequest)
                         val requestBody = builder.build()
-                        val token =
-                            SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString())
-                                ?: ""
-                        val response: Response<ResponseDataModel> =
-                            medicalReviewRepo.updatePrescription(token, requestBody)
+                        val response: Response<APIResponse<ResponseDataModel>> =
+                            medicalReviewRepo.updatePrescription(requestBody)
                         if (response.isSuccessful) {
-                            updatePrescriptionLiveDate.postSuccess(response.body())
+                            response.body()?.entity?.let {
+                                updatePrescriptionLiveDate.postSuccess()
+                            } ?: kotlin.run {
+                                updatePrescriptionLiveDate.postError()
+                            }
                         } else {
                             updatePrescriptionLiveDate.postError()
                         }
@@ -186,7 +188,7 @@ class PrescriptionCopyViewModel @Inject constructor(
         }
     }
 
-    fun getMedicationHistory(prescriptionId: String) {
+    fun getMedicationHistory(prescriptionId: Long?) {
         medicationHistoryLiveData.postLoading()
         viewModelScope.launch(dispatcherIO) {
             try {

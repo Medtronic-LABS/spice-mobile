@@ -14,8 +14,6 @@ class OnBoardingRepository @Inject constructor(
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper
 ) {
-    suspend fun getTranslations() = apiHelper.getTranslation()
-
     suspend fun insertLanguage(
         languageEntity: LanguageEntity,
         callback: (onComplete: Boolean) -> Unit
@@ -30,8 +28,6 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest) =
         apiHelper.resetPassword(forgotPasswordRequest)
-
-    suspend fun getLabRiskFactor() = apiHelper.getLabFactor()
 
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) =
         roomHelper.insertRiskFactor(riskFactorEntity)
@@ -55,9 +51,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun getSelectedSiteEntity() =
         roomHelper.getSelectedSiteEntity()
 
-    suspend fun createPatientScreening(createPatientRequest: JsonObject) =
-        apiHelper.createPatientScreening(createPatientRequest)
-
     suspend fun deleteSiteCache() = roomHelper.deleteAllSiteCache()
 
 
@@ -66,9 +59,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun getMenuListByRole(role: String, userId: Long) =
         roomHelper.getMenuListByRole(role, userId)
 
-    suspend fun getScreeningDetails(request: ScreeningRequestModel) =
-        apiHelper.getScreeningDetails(request)
-
     suspend fun createPatient(request: JsonObject) = apiHelper.createPatient(request)
 
     suspend fun deleteConsentEntity() = roomHelper.deleteConsentEntry()
@@ -76,8 +66,6 @@ class OnBoardingRepository @Inject constructor(
     suspend fun deleteFormEntity() = roomHelper.deleteFormEntity()
 
     suspend fun deleteRiskFactor() = roomHelper.deleteRiskFactor()
-
-    suspend fun searchPatient(searchRequest: SearchRequest) = apiHelper.searchPatient(searchRequest)
 
     suspend fun userLogout() = apiHelper.userLogout()
 
@@ -210,9 +198,6 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.saveDiagnosis(list)
 
     suspend fun deleteDiagnosis() = roomHelper.deleteDiagnosis()
-
-    suspend fun switchOrganization(request: SwitchOrganizationRequest) =
-        apiHelper.switchOrganization(request)
 
     suspend fun deleteMHList() = roomHelper.deleteMHList()
 

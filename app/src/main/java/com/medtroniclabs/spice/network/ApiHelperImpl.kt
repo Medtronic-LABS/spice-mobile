@@ -4,10 +4,8 @@ import com.google.gson.JsonObject
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
 import com.medtroniclabs.spice.data.assesssment.BPLogModel
 import com.medtroniclabs.spice.data.assesssment.SearchRequest
-import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
-import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.APIResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -18,35 +16,12 @@ import javax.inject.Inject
 class ApiHelperImpl
 @Inject
 constructor(private val apiService: ApiService) : ApiHelper {
-    override suspend fun getCulture(): Response<CultureModel> {
-        return apiService.getCulture()
-    }
-
-    override suspend fun getTranslation(): Response<HashMap<*, *>> {
-        return apiService.getTranslations()
-    }
-
     override suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse> {
         return apiService.doLogin(loginRequest)
     }
 
-    override suspend fun getDynamicFormsRemote(workFlow: String): Response<FormResponseRootModel> =
-        apiService.getDynamicForms(workFlow)
-
     override suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse> {
         return apiService.resetPassword(forgotPasswordRequest)
-    }
-
-    override suspend fun getLabFactor(): Response<RiskFactorResponse> {
-        return apiService.getLabFactor()
-    }
-
-    override suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse> {
-        return apiService.createPatientScreening(createRequest)
-    }
-
-    override suspend fun getScreeningDetails(request: ScreeningRequestModel): Response<SearchResponse> {
-        return apiService.getScreeningDetails(request)
     }
 
     override suspend fun createPatient(request: JsonObject): Response<APIResponse<PatientCreateResponse>> {
@@ -55,10 +30,6 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun userLogout(): Response<ResponseBody> {
         return apiService.userLogout()
-    }
-
-    override suspend fun searchPatient(request: SearchRequest): Response<PatientDetailsModel> {
-        return apiService.searchPatient(request)
     }
 
     override suspend fun createPatientAssessment(createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>  =
@@ -71,10 +42,6 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun saveDeviceDetails(tenantId: Long, deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>> {
         return apiService.saveDeviceDetails(tenantId, deviceInfo)
-    }
-
-    override suspend fun getPatients(): Response<ArrayList<PatientModel>> {
-        return apiService.getPatients()
     }
 
     override suspend fun getPatientDetails(request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>> =
@@ -164,10 +131,6 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.postMedicalReviewSignature(token, body)
     }
 
-    override suspend fun switchOrganization(request: SwitchOrganizationRequest): Response<Map<String, Any>> {
-        return apiService.switchOrganization(request)
-    }
-
     override suspend fun getMentalHealthDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.getMentalHealthDetails(request)
     }
@@ -176,25 +139,15 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.updateMentalHealth(request)
     }
 
-    override suspend fun createPrescription(
-        token: String,
-        body: RequestBody
-    ): Response<ResponseDataModel> {
-        return apiService.createPrescription(token, body)
-    }
-
-    override suspend fun updatePrescription(
-        token: String,
-        body: RequestBody
-    ): Response<ResponseDataModel> {
-        return apiService.updatePrescription(token, body)
+    override suspend fun updatePrescription(body: RequestBody): Response<APIResponse<ResponseDataModel>> {
+        return apiService.updatePrescription(body)
     }
 
     override suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>> {
         return apiService.getPrescriptionList(request)
     }
 
-    override suspend fun removePrescription(request: PatientPrescriptionModel): Response<ResponseDataModel> {
+    override suspend fun removePrescription(request: PatientPrescriptionModel): Response<APIResponse<ResponseDataModel>> {
         return apiService.removePrescription(request)
     }
 

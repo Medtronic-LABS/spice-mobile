@@ -6,7 +6,7 @@ object MedicalReviewConstant {
 
     const val DiabetesType1 = "Type 1"
     const val DiabetesType2 = "Type 2"
-    const val DiabetesGestational = "Gestational Diabetes (GDM)"
+    const val DiabetesGestational = "Gestational Diabetes(GDM)"
     const val DefaultID = "-1"
     const val DefaultSelectID = -1L
     const val DefaultIDLabel = "--Select--"

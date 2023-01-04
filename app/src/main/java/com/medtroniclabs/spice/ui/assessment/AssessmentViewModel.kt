@@ -9,10 +9,8 @@ import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
-import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
-import com.medtroniclabs.spice.data.assesssment.SearchRequest
 import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
@@ -39,7 +37,6 @@ class AssessmentViewModel @Inject constructor(
     @IoDispatcher private val dispatcherIO: CoroutineDispatcher
 ) : ViewModel() {
     var list = ArrayList<RiskClassificationModel>()
-    var nationalId = MutableLiveData<String?>()
     var patientIdDetails = MutableLiveData<Resource<PatientDetailsModel>>()
     var bioDataMap: HashMap<String, Any>? = null
     val assessmentResponse = MutableLiveData<Resource<AssessmentPatientResponse>>()
@@ -81,29 +78,6 @@ class AssessmentViewModel @Inject constructor(
                 formResponseListLiveData.postSuccess(list)
             } catch (e: Exception) {
                 formResponseListLiveData.postError(e.message)
-            }
-        }
-    }
-
-    fun searchPatient(searchKey: String, isSearchUserOrgPatient: Boolean = false) {
-        viewModelScope.launch(dispatcherIO) {
-            try {
-                patientIdDetails.postLoading()
-                val response =
-                    onBoardingRepo.searchPatient(
-                        searchRequest = SearchRequest(
-                            searchKey,
-                            isSearchUserOrgPatient
-                        )
-                    )
-                if (response.isSuccessful) {
-                    response.body()?.let {
-                        patientIdDetails.postSuccess(it)
-                    }
-                } else
-                    patientIdDetails.postError(StringConverter.getErrorMessage(response.errorBody()))
-            } catch (e: Exception) {
-                patientIdDetails.postError()
             }
         }
     }

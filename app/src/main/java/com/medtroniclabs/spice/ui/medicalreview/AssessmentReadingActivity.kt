@@ -176,12 +176,6 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
         }
     }
 
-    override fun fieldAction(id: String, value: Any) {
-        /**
-         * this method is not used
-         */
-    }
-
     override fun onBPInstructionClicked(
         title: String,
         informationList: ArrayList<String>,
