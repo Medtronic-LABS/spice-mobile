@@ -118,6 +118,9 @@ interface ApiService {
     @POST("/spice-service/prescription/update")
     suspend fun updatePrescription(@Body body: RequestBody): Response<APIResponse<ResponseDataModel>>
 
+    @POST("/spice-service/prescription/list")
+    suspend fun getPrescriptionList(@Body request: PatientPrescriptionModel): Response<APIResponse<ArrayList<PrescriptionModel>>>
+
     @PUT("/spice-service/prescription/remove")
     suspend fun removePrescription(@Body request: PatientPrescriptionModel): Response<APIResponse<ResponseDataModel>>
 
@@ -159,9 +162,6 @@ interface ApiService {
 
     @POST("/patient/mental-health/update")
     suspend fun updateMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
-
-    @POST("/prescription/list")
-    suspend fun getPrescriptionList(@Body request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>>
 
     @POST("fill-prescription/list")
     suspend fun getPatientFillPrescriptionList(@Body request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>

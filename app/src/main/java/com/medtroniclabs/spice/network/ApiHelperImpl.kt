@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.network
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
 import com.medtroniclabs.spice.data.assesssment.BPLogModel
-import com.medtroniclabs.spice.data.assesssment.SearchRequest
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.network.resource.APIResponse
@@ -143,7 +142,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.updatePrescription(body)
     }
 
-    override suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<ArrayList<PrescriptionModel>> {
+    override suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<APIResponse<ArrayList<PrescriptionModel>>> {
         return apiService.getPrescriptionList(request)
     }
 

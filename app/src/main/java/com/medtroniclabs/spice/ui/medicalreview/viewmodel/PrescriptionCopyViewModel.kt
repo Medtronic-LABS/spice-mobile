@@ -68,7 +68,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    prescriptionListLiveDate.postSuccess(response.body())
+                    response.body()?.entityList?.let { resp ->
+                        prescriptionListLiveDate.postSuccess(resp)
+                    } ?: kotlin.run {
+                        prescriptionListLiveDate.postError()
+                    }
                 } else {
                     prescriptionListLiveDate.postError()
                 }
@@ -92,7 +96,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    disContinuedPrescriptionListLiveDate.postSuccess(response.body())
+                    response.body()?.entityList?.let {
+                        disContinuedPrescriptionListLiveDate.postSuccess(it)
+                    } ?: kotlin.run {
+                        disContinuedPrescriptionListLiveDate.postError()
+                    }
                 } else {
                     disContinuedPrescriptionListLiveDate.postError()
                 }
