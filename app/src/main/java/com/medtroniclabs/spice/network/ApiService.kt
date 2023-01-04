@@ -133,11 +133,11 @@ interface ApiService {
     @POST("/patient/mental-health/create")
     suspend fun createMentalHealth(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @POST("/labtest/search")
-    suspend fun searchLabTest(@Body request: SearchModel): Response<ArrayList<LabTestSearchResponse>>
+    @POST("/spice-service/patient-labtest/search")
+    suspend fun searchLabTest(@Body request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>
 
     @POST("/labtest-result/list")
-    suspend fun getLabTestResult(@Body request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>>
+    suspend fun getLabTestResult(@Body request: HashMap<String, Long>): Response<ArrayList<HashMap<String, Any>>>
 
     @POST("/patient-labtest/list")
     suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse>

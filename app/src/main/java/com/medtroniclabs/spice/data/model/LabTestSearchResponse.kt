@@ -1,7 +1,10 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class LabTestSearchResponse(
-    val _id: String? = null,
+    @SerializedName("id")
+    val _id: Long? = null,
     val name: String? = null,
     val country: String? = null
 )

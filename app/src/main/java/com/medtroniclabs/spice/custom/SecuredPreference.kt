@@ -444,8 +444,8 @@ object SecuredPreference {
         return getUserDetails().country.countryCode
     }
 
-    fun getCountryID(): String? {
-        return getUserDetails().country.id.toString()
+    fun getCountryID(): Long {
+        return getUserDetails().country.id
     }
 
     fun getDeviceID(): Long? {

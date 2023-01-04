@@ -47,7 +47,7 @@ class CustomSpinnerAdapter(context: Context) :
         return createView(position, parentGroup)
     }
 
-    fun getIndexOfItem(id: String): Int {
+    fun getIndexOfItem(id: Long): Int {
         itemList.forEachIndexed { index, map ->
             if (map[DefinedParams.ID] == id) {
                 return index

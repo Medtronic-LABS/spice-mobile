@@ -17,7 +17,7 @@ data class LabTestModel(
     @SerializedName("patient_labtest_results")
     var patientLabtestResults: ArrayList<HashMap<String, Any>>? = null,
     @SerializedName("labtest_id")
-    var labtestId: String? = null,
+    var labtestId: Long? = null,
     @SerializedName("labtest_name")
     var labtestName: String? = null,
     @SerializedName("referred_date")

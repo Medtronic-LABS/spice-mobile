@@ -107,11 +107,11 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.createMentalHealth(request)
     }
 
-    override suspend fun searchLabTest(request: SearchModel): Response<ArrayList<LabTestSearchResponse>> {
+    override suspend fun searchLabTest(request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>> {
         return apiService.searchLabTest(request)
     }
 
-    override suspend fun getLabTestResult(request: HashMap<String, String>): Response<ArrayList<HashMap<String, Any>>> {
+    override suspend fun getLabTestResult(request: HashMap<String, Long>): Response<ArrayList<HashMap<String, Any>>> {
         return apiService.getLabTestResult(request)
     }
 

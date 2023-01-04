@@ -336,8 +336,8 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
             if (it.referredDate == null) {
-                if (it.labtestId.isNullOrBlank())
-                    it.labtestId = DefinedParams.Other
+                if ((it.labtestId ?: 0) <= 0)
+                    it.labtestId = -1
                 labTests.add(it)
             }
         }
@@ -392,7 +392,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     private fun onEditClicked(model: LabTestModel?) {
         if (model?.labtestId != null) {
             viewModel.editModel = model
-            viewModel.getLabTestResults(model.labtestId ?: "", model.labtestName)
+            viewModel.getLabTestResults(model.labtestId!!, model.labtestName)
         }
     }
 

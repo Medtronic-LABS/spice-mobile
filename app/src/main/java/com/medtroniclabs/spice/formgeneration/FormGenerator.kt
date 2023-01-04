@@ -2731,7 +2731,7 @@ class FormGenerator(
                                 }
                             } else if (view is Spinner) {
                                 val adapter = view.adapter
-                                if (adapter != null && adapter is CustomSpinnerAdapter && value is String) {
+                                if (adapter != null && adapter is CustomSpinnerAdapter && value is Long) {
                                     val selectedIndex = adapter.getIndexOfItem(value)
                                     if (selectedIndex != -1) {
                                         view.setSelection(selectedIndex, true)
@@ -3051,7 +3051,7 @@ class FormGenerator(
                 }
                 (view.adapter as CustomSpinnerAdapter).setData(mapList)
                 if (data.response.size > 0 && data.response[0] is CountryEntity) {
-                    SecuredPreference.getCountryID()?.let {
+                    SecuredPreference.getCountryID().let {
                         val selectedIndex =
                             (view.adapter as CustomSpinnerAdapter).getIndexOfItem(it)
                         if (selectedIndex != -1) {

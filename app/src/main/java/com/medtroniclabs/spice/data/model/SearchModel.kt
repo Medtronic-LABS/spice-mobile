@@ -3,8 +3,9 @@ package com.medtroniclabs.spice.data.model
 import com.google.gson.annotations.SerializedName
 
 data class SearchModel(
+    @SerializedName("searchTerm")
     val searchValue: String? = null,
-    val country: String? = null,
-    @SerializedName("is_active")
+    @SerializedName("countryId")
+    val country: Long? = null,
     val isActive: Boolean? = null
 )

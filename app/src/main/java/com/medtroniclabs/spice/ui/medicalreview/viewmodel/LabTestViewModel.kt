@@ -56,7 +56,11 @@ class LabTestViewModel @Inject constructor(
                 val request = SearchModel(searchValue = searchValue, country = SecuredPreference.getCountryID(), isActive = true)
                 val response = medicalReviewRepo.searchLabTest(request)
                 if (response.isSuccessful) {
-                    searchResponse.postSuccess(data = response.body())
+                    val res = response.body()
+                    if(res?.status == true)
+                        searchResponse.postSuccess(data = res.entityList)
+                    else
+                        searchResponse.postError()
                 } else
                     searchResponse.postError()
             } catch (e: Exception) {
@@ -65,11 +69,11 @@ class LabTestViewModel @Inject constructor(
         }
     }
 
-    fun getLabTestResults(labTestId: String, labTestName: String?) {
-        val request = HashMap<String, String>()
+    fun getLabTestResults(labTestId: Long, labTestName: String?) {
+        val request = HashMap<String, Long>()
         request[DefinedParams.Labtest_Id] = labTestId
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
-            request[DefinedParams.TenantId] = it.toString()
+            request[DefinedParams.TenantId] = it
         }
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
