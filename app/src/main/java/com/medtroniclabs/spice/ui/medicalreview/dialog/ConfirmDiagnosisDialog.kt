@@ -229,10 +229,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         if (validateInputs()) {
             patientDetails?.let { patientDetails ->
                 viewModel.confirmDiagnosisRequestData.patientTrackId = patientDetails._id
-                SecuredPreference.getSelectedSiteEntity()?.let { _ ->
-                    viewModel.confirmDiagnosisRequestData.tenantId = patientDetails.tenantId
-                    viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
-                }
+                viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
             }
         }
     }
