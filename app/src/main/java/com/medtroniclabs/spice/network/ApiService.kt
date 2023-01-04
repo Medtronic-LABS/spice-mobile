@@ -133,6 +133,9 @@ interface ApiService {
     @POST("/spice-service/fill-prescription/list")
     suspend fun getPatientFillPrescriptionList(@Body request: FillPrescriptionRequest): Response<APIResponse<ArrayList<FillPrescriptionListResponse>>>
 
+    @POST("/spice-service/prescription/refill-history")
+    suspend fun getPrescriptionRefillHistory(@Body request: PatientPrescriptionModel): Response<APIResponse<ArrayList<PrescriptionRefillHistoryResponse>>>
+
     @PATCH("/spice-service/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
 
@@ -198,9 +201,6 @@ interface ApiService {
 
     @POST("/patient-lifestyle/remove")
     suspend fun removePatientLifestyle(@Body request: PatientLifestyleModel): Response<HashMap<String, Any>>
-
-    @POST("/prescription/refill-history")
-    suspend fun getPrescriptionRefillHistory(@Body request: PatientPrescriptionModel): Response<ArrayList<PrescriptionRefillHistoryResponse>>
 
     @POST("/patient-lifestyle/update-view-status")
     suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<ResponseDataModel>
