@@ -60,7 +60,12 @@ class LifeStyleViewModel @Inject constructor(
                 createLifestyleResponse.postLoading()
                 val response = medicalReviewRepo.createPatientLifestyle(requestPatient)
                 if (response.isSuccessful) {
-                    createLifestyleResponse.postSuccess(data = response.body())
+                    val body = response.body()
+                    if (body?.status == true) {
+                        createLifestyleResponse.postSuccess(data = body.entity)
+                    } else {
+                        createLifestyleResponse.postError()
+                    }
                 } else
                     createLifestyleResponse.postError()
             } catch (e: Exception) {

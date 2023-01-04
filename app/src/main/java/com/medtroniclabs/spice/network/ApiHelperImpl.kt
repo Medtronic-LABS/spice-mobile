@@ -257,9 +257,9 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.reviewLabTestResult(request)
     }
 
-    override suspend fun createPatientLifestyle(request: LifeStyleManagement): Response<HashMap<String, Any>> {
-        return apiService.createPatientLifestyle(request)
-    }
+    override suspend fun createPatientLifestyle(request: LifeStyleManagement): Response<APIResponse<HashMap<String, Any>>> =
+        apiService.createPatientLifestyle(request)
+
 
     override suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<HashMap<String, Any>> {
         return apiService.removePatientLifestyle(request)

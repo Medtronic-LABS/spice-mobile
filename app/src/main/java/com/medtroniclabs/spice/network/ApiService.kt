@@ -223,8 +223,8 @@ interface ApiService {
     @POST("/patient-labtest/review")
     suspend fun reviewLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @POST("/patient-lifestyle/create")
-    suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<HashMap<String, Any>>
+    @POST("/spice-service/patient-lifestyle")
+    suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/patient-lifestyle/update")
     suspend fun updatePatientLifestyle(@Body request: PatientLifestyleModel): Response<LifeStyleManagement>
