@@ -154,7 +154,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientFillPrescriptionList(request)
     }
 
-    override suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>> {
+    override suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.fillPrescriptionUpdate(request)
     }
 

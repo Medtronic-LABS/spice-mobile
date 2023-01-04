@@ -127,6 +127,9 @@ interface ApiService {
     @POST("/spice-service/prescription-history/list")
     suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<APIResponse<PatientPrescriptionHistoryResponse>>
 
+    @POST("/spice-service/fill-prescription/update")
+    suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<APIResponse<HashMap<String, Any>>>
+
     @PATCH("/spice-service/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
 
@@ -165,9 +168,6 @@ interface ApiService {
 
     @POST("fill-prescription/list")
     suspend fun getPatientFillPrescriptionList(@Body request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>>
-
-    @POST("fill-prescription/update")
-    suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<HashMap<String, Any>>
 
     @POST("/patient-labtest/list")
     suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<LabTestListResponse>
