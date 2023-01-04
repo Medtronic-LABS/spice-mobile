@@ -124,14 +124,14 @@ interface ApiService {
     @PUT("/spice-service/prescription/remove")
     suspend fun removePrescription(@Body request: PatientPrescriptionModel): Response<APIResponse<ResponseDataModel>>
 
+    @POST("/spice-service/prescription-history/list")
+    suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<APIResponse<PatientPrescriptionHistoryResponse>>
+
     @PATCH("/spice-service/patient/confirm-diagnosis/update")
     suspend fun confirmDiagnosis(@Body request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
 
     @POST("/spice-service/medical-review/list")
     suspend fun getPatientMedicalReviewHistoryList(@Body request: MedicalReviewBaseRequest): Response<APIResponse<PatientMedicalReviewHistoryResponse>>
-
-    @POST("/prescription-history/list")
-    suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<PatientPrescriptionHistoryResponse>
 
     @POST("/user/forgot-password")
     suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>

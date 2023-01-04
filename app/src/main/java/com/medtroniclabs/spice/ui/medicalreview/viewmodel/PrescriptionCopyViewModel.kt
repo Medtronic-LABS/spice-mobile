@@ -210,7 +210,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    medicationHistoryLiveData.postSuccess(response.body())
+                    response.body()?.entity?.let {
+                        medicationHistoryLiveData.postSuccess(it)
+                    } ?: kotlin.run {
+                        medicationHistoryLiveData.postError()
+                    }
                 } else {
                     medicationHistoryLiveData.postError()
                 }
