@@ -97,6 +97,9 @@ interface ApiService {
     @POST("/spice-service/assessment/glucoselog-create")
     suspend fun createGlucoseLog(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
+    @PUT("/spice-service/patient/update")
+    suspend fun updatePatient(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
+
     @GET("/culture")
     suspend fun getCulture(): Response<CultureModel>
 
@@ -241,6 +244,4 @@ interface ApiService {
     @POST("/spice-service/patient/basic-details")
     suspend fun getPatientBasicDetailEdit(@Body request:PatientBasicRequest):Response<HashMap<String,Any>>
 
-    @POST("/patient/update")
-    suspend fun updatePatient(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 }

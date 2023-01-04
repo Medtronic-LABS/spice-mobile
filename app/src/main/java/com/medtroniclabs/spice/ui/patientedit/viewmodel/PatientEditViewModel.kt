@@ -73,7 +73,12 @@ class PatientEditViewModel @Inject constructor(
                     updatePatientMap.postLoading()
                     val response = screeningRepository.updatePatient(request)
                     if (response.isSuccessful){
-                        updatePatientMap.postSuccess(response.body())
+                        val body = response.body()
+                        if (body?.status == true) {
+                            updatePatientMap.postSuccess(data = body.entity)
+                        } else {
+                            updatePatientMap.postError()
+                        }
                     }else {
                         updatePatientMap.postError()
                     }

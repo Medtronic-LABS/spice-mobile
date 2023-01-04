@@ -293,9 +293,9 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientBasicDetailEdit(request)
     }
 
-    override suspend fun updatePatient(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
-        return apiService.updatePatient(request)
-    }
+    override suspend fun updatePatient(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> =
+        apiService.updatePatient(request)
+
 
     override suspend fun createBpLog(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
         return apiService.createBpLog(request)

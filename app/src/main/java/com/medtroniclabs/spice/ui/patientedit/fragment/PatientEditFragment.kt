@@ -160,7 +160,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
             val map = HashMap<String,Any>()
             map.putAll(resultHashMap)
             viewModel.patientID?.let { patientId ->
-                map[DefinedParams.Primary_Id] = patientId
+                map[DefinedParams.ID] = patientId
             }
             map[DefinedParams.patient_track_id] = patientTrackerId
             viewModel.updatePatientDetail(map)
