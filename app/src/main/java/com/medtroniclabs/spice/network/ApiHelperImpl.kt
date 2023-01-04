@@ -150,7 +150,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.removePrescription(request)
     }
 
-    override suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<ArrayList<FillPrescriptionListResponse>> {
+    override suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<APIResponse<ArrayList<FillPrescriptionListResponse>>> {
         return apiService.getPatientFillPrescriptionList(request)
     }
 
