@@ -36,7 +36,7 @@ class LabTestViewModel @Inject constructor(
     val removeLabTestResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val reviewResultResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var selectedLabTest: LabTestSearchResponse? = null
-    var patientTrackId: Long = -1
+    var patientTrackId: Long = -1L
     var patientVisitId: Long = -1L
     val isToRefer = MutableLiveData(false)
     var labTestLists = ArrayList<LabTestModel>()
@@ -184,7 +184,7 @@ class LabTestViewModel @Inject constructor(
         }
     }
 
-    fun getResultDetails(labTestId: String) {
+    fun getResultDetails(labTestId: Long) {
         val request = HashMap<String, Any>()
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             request[DefinedParams.TenantId] = it

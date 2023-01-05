@@ -30,7 +30,7 @@ class LabTestResultsAdapter(
 
     override fun onBindViewHolder(holder: LabTestResultsViewHolder, position: Int) {
         val model = list[position]
-        holder.binding.tvTestName.text = model.labtestName
+        holder.binding.tvTestName.text = model.labTestName
         val referredBy = model.referredBy as? LinkedTreeMap<String, String>
         referredBy?.let { referred ->
             val referredByStr =

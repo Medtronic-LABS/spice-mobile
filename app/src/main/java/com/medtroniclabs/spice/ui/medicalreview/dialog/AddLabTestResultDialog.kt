@@ -149,11 +149,11 @@ class AddLabTestResultDialog() : DialogFragment(),
     }
 
     private fun initializeViews() {
-        resultsAdapter = LabTestResultsAdapter(labTestModel.labtestName)
+        resultsAdapter = LabTestResultsAdapter(labTestModel.labTestName)
         labTestModel.patientLabtestResults?.let {
             resultsAdapter.setData(it, viewModel.labTestUnitList)
         }
-        binding.titleCard.titleView.text = labTestModel.labtestName ?: "-"
+        binding.titleCard.titleView.text = labTestModel.labTestName ?: "-"
         binding.tvTestedOnLbl.markMandatory()
     }
 
@@ -223,7 +223,7 @@ class AddLabTestResultDialog() : DialogFragment(),
             resultMap.remove(DefinedParams.Lab_Result_Range)
         }
         request[DefinedParams.Patient_LabTest_Results] = labResults
-        request[DefinedParams.Patient_LabTest_Id] = labTestModel._id ?: ""
+        request[DefinedParams.Patient_LabTest_Id] = labTestModel._id ?: -1
         SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
             request[DefinedParams.TenantId] = it
         }

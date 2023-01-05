@@ -156,17 +156,17 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
-    private fun isLabTestReferred(): Boolean {
+    private fun isLabTestReferred(): Boolean? {
         return when (origin) {
             UIConstants.investigation -> true
-            else -> false
+            else -> null
         }
     }
 
-    private fun isMedicationPrescribed(): Boolean {
+    private fun isMedicationPrescribed(): Boolean? {
         return when (origin) {
             UIConstants.PrescriptionUniqueID -> true
-            else -> false
+            else -> null
         }
     }
 

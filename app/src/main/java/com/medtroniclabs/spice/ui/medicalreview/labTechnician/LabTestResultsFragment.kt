@@ -112,9 +112,9 @@ class LabTestResultsFragment : BaseFragment(), LabResultInterface {
     }
 
     override fun selectedLabResult(result: LabTestModel) {
-        result.labtestId?.let { id ->
+        result.labTestId?.let { id ->
             viewModel.editModel = result
-            viewModel.getLabTestResults(id, result.labtestName)
+            viewModel.getLabTestResults(id, result.labTestName)
         }
     }
 }

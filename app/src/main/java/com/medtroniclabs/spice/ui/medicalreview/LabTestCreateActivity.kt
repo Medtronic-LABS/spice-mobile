@@ -310,7 +310,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     }
 
     private fun fetchResults(model: LabTestModel) {
-        viewModel.getResultDetails(model._id ?: "")
+        viewModel.getResultDetails(model._id ?: -1L)
     }
 
     override fun onClick(mView: View?) {
@@ -336,8 +336,8 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         val labTests = ArrayList<LabTestModel>()
         adapterList.forEach {
             if (it.referredDate == null) {
-                if ((it.labtestId ?: 0) <= 0)
-                    it.labtestId = -1
+                if ((it.labTestId ?: 0) <= 0)
+                    it.labTestId = -1
                 labTests.add(it)
             }
         }
@@ -366,10 +366,10 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                     DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
 
                 if (viewModel.selectedLabTest != null) {
-                    model.labtestName = viewModel.selectedLabTest?.name
-                    model.labtestId = viewModel.selectedLabTest?._id
+                    model.labTestName = viewModel.selectedLabTest?.name
+                    model.labTestId = viewModel.selectedLabTest?._id
                 } else {
-                    model.labtestName = it
+                    model.labTestName = it
                 }
                 viewModel.isToRefer.value = true
                 viewModel.labTestLists.add(model)
@@ -390,9 +390,9 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     }
 
     private fun onEditClicked(model: LabTestModel?) {
-        if (model?.labtestId != null) {
+        if (model?.labTestId != null) {
             viewModel.editModel = model
-            viewModel.getLabTestResults(model.labtestId!!, model.labtestName)
+            viewModel.getLabTestResults(model.labTestId!!, model.labTestName)
         }
     }
 
@@ -414,14 +414,14 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
 
         if (model._id != null) {
             val request = HashMap<String, Any>()
-            request[DefinedParams.Primary_Id] = model._id
+            request[DefinedParams.ID] = model._id
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                 request[DefinedParams.TenantId] = it
             }
             viewModel.removeLabTest(request, model)
         } else {
             val index =
-                viewModel.labTestLists.indexOfFirst { it.labtestName == model.labtestName }
+                viewModel.labTestLists.indexOfFirst { it.labTestName == model.labTestName }
             if (index >= 0)
                 viewModel.labTestLists.removeAt(index)
             enableOrDisableSubmit()

@@ -175,7 +175,7 @@ object DefinedParams {
     const val DOB_Details = "dob_details"
     const val Temperature = "temperature"
     const val Bio_Metrics = "bioMetrics"
-    const val Patient_Track_Id = "patient_track_id"
+    const val Patient_Track_Id = "patientTrackId"
     const val Patient_Visit_Id = "patientVisitId"
     const val btnSubmit = "btnSubmit"
 
@@ -215,7 +215,7 @@ object DefinedParams {
     const val Unit = "unit"
     const val Labtest_Id = "labtest_id"
     const val Display_Order = "displayOrder"
-    const val Lab_Test = "lab_test"
+    const val Lab_Test = "labTest"
     const val Lab_Result_Range = "labtest_result_range"
     const val Is_Empty_Ranges = "is_empty_ranges"
     const val Minimum_Value = "minimum_value"

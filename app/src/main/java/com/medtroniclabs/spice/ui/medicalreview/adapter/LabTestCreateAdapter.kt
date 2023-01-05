@@ -25,7 +25,7 @@ class LabTestCreateAdapter(
     RecyclerView.Adapter<LabTestCreateAdapter.ViewHolder>() {
 
     private var adapterList = ArrayList<LabTestModel>()
-    private var selectedItem: String = ""
+    private var selectedItem: Long = -1L
 
     inner class ViewHolder(val binding: InvestigationAdapterBinding) :
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
@@ -33,7 +33,7 @@ class LabTestCreateAdapter(
 
         fun bind(position: Int, item: LabTestModel) {
 
-            binding.tvTestName.text = item.labtestName ?: "-"
+            binding.tvTestName.text = item.labTestName ?: "-"
             binding.tvRefOn.text = "-"
             binding.tvTestedOn.text = "-"
 
@@ -136,7 +136,7 @@ class LabTestCreateAdapter(
                 binding.ivDropDown.id -> {
                     if (binding.resultsLayout.visibility == View.GONE) {
                         if (layoutPosition < adapterList.size) {
-                            selectedItem = adapterList[layoutPosition]._id ?: ""
+                            selectedItem = adapterList[layoutPosition]._id ?: -1L
                             adapterList[layoutPosition].let {
                                 anInterface.onItemSelected(
                                     it,
@@ -153,7 +153,7 @@ class LabTestCreateAdapter(
 
                 binding.btnReview.id -> {
                     if (layoutPosition < adapterList.size) {
-                        selectedItem = adapterList[layoutPosition]._id ?: ""
+                        selectedItem = adapterList[layoutPosition]._id ?: -1L
                         adapterList[layoutPosition].let {
                             anInterface.reviewResults(it)
                         }
@@ -222,7 +222,7 @@ class LabTestCreateAdapter(
                 }
             } else
                 binding.resultsLayout.visibility = View.GONE
-            selectedItem = ""
+            selectedItem = -1L
         } else {
             binding.resultsLayout.visibility = View.GONE
             item.resultDetails = null

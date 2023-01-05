@@ -106,7 +106,7 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
                         request[DefinedParams.TenantId] = it
                     }
                     request[DefinedParams.Patient_Track_Id] = viewModel.patientTrackId
-                    request[DefinedParams.Primary_Id] = model._id ?: ""
+                    request[DefinedParams.ID] = model._id ?: -1
                     viewModel.reviewLabTestResult(request)
                     dismiss()
                 } else {
