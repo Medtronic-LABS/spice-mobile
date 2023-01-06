@@ -5,7 +5,6 @@ import com.google.gson.annotations.SerializedName
 data class PatientLabTestHistoryResponse(
     val total: Int,
     val patientLabTest: ArrayList<LabTestHistory>,
-    @SerializedName("patient_labtest_dates")
     val patientLabtestDates: ArrayList<VisitDateModel>
 )
 

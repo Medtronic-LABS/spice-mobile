@@ -213,7 +213,7 @@ object DefinedParams {
     const val Result_Name = "result_name"
     const val Result_Value = "result_value"
     const val Unit = "unit"
-    const val Labtest_Id = "labtest_id"
+    const val Labtest_Id = "labTestId"
     const val Display_Order = "displayOrder"
     const val Lab_Test = "labTest"
     const val Lab_Result_Range = "labtest_result_range"

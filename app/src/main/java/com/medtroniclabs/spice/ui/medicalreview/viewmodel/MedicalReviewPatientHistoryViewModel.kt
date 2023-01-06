@@ -53,7 +53,11 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getPatientLabTestHistory(request)
                 if (response.isSuccessful) {
-                    patientLabTestHistoryResponse.postSuccess(response.body())
+                    val res = response.body()
+                    if(res?.status == true)
+                        patientLabTestHistoryResponse.postSuccess(res.entity)
+                    else
+                        patientLabTestHistoryResponse.postError()
                 } else {
                     patientLabTestHistoryResponse.postError()
                 }
@@ -69,7 +73,11 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getPatientLabTestHistory(request)
                 if (response.isSuccessful) {
-                    patientLabTestHistoryResponseByID.postSuccess(response.body())
+                    val res = response.body()
+                    if(res?.status == true)
+                        patientLabTestHistoryResponseByID.postSuccess(res.entity)
+                    else
+                        patientLabTestHistoryResponseByID.postError()
                 } else {
                     patientLabTestHistoryResponseByID.postError()
                 }

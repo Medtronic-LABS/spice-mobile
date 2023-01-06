@@ -81,7 +81,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getLabTestResult(request)
     }
 
-    override suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<PatientLabTestHistoryResponse> {
+    override suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<APIResponse<PatientLabTestHistoryResponse>> {
         return apiService.getPatientLabTestHistory(request)
     }
 
@@ -182,7 +182,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.patientList(request)
     }
 
-    override suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<LabTestListResponse> {
+    override suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<APIResponse<LabTestListResponse>> {
         return apiService.getPatientLabTests(request)
     }
 
