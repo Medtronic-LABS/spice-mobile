@@ -140,7 +140,7 @@ class LifeStyleViewModel @Inject constructor(
                 )
                 clearBadgeNotificationResponse.postLoading()
                 val response = medicalReviewRepo.clearBadgeNotification(request)
-                if (response.isSuccessful) {
+                if (response.isSuccessful && response.body()?.status == true) {
                     clearBadgeNotificationResponse.postSuccess()
                 } else {
                     clearBadgeNotificationResponse.postError()

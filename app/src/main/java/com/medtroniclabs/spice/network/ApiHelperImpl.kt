@@ -237,7 +237,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPrescriptionRefillHistory(request)
     }
 
-    override suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<ResponseDataModel> {
+    override suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<APIResponse<ResponseDataModel>> {
         return apiService.clearBadgeNotification(request)
     }
 
