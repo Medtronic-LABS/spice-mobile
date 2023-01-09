@@ -56,7 +56,11 @@ class NutritionistViewModel @Inject constructor(
                 updatePatientLifestyle.postLoading()
                 val response = medicalReviewRepo.updatePatientLifestyle(request)
                 if (response.isSuccessful) {
-                    updatePatientLifestyle.postSuccess(response.body())
+                    response.body()?.entity?.let {
+                        updatePatientLifestyle.postSuccess(it)
+                    } ?: kotlin.run {
+                        updatePatientLifestyle.postError()
+                    }
                 } else {
                     updatePatientLifestyle.postError()
                 }

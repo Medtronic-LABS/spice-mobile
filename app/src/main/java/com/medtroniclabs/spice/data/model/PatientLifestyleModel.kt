@@ -1,26 +1,17 @@
 package com.medtroniclabs.spice.data.model
 
-import com.google.gson.annotations.SerializedName
-
 data class PatientLifestyleModel(
-    var _id: String? = null,
-    @SerializedName("tenant_id")
+    var id: Long? = null,
     var tenantId: Long? = null,
-    @SerializedName("patient_visit_id")
     var patientVisitId: Long? = null,
-    @SerializedName("patient_track_id")
     var patientTrackId: Long? = null,
-    @SerializedName("is_nutritionist")
-    var isNutritionist: Boolean? = null,
-    var lifestyle: ArrayList<Lifestyle>? = null,
-    @SerializedName("is_nutrition_history_required")
-    var isNutritionHistoryRequired: Boolean? = null
+    var nutritionist: Boolean? = null,
+    var lifestyles: ArrayList<Lifestyle>? = null,
+    var nutritionHistoryRequired: Boolean? = null
 )
 
 data class Lifestyle(
-    var _id: String? = null,
-    @SerializedName("lifestyle_assessment")
+    var id: Long? = null,
     var lifestyleAssessment: String? = null,
-    @SerializedName("other_note")
     var otherNote: String? = null,
 )

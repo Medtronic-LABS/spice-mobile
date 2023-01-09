@@ -22,7 +22,7 @@ class LifeStyleManagementAdapter(
     RecyclerView.Adapter<LifeStyleManagementAdapter.ViewHolder>() {
 
     private var adapterList = ArrayList<LifeStyleManagement>()
-    private var selectedItem: String = ""
+    private var selectedItem: Long = -1L
 
     inner class ViewHolder(val binding: LifestyleManagementAdapterBinding) :
         RecyclerView.ViewHolder(binding.root), View.OnClickListener {
@@ -32,9 +32,7 @@ class LifeStyleManagementAdapter(
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
             binding.tvRefferedFor.text =
-                item.referredFor
-                    ?: item.lifestyle?.mapNotNull { if (it is Map<*, *>) it[DefinedParams.NAME] as String else null }
-                        ?.joinToString(separator = ", ") ?: "-"
+                item.referredFor ?: item.lifestyle?.joinToString(separator = ", ")
             binding.tvRefDate.text = "-"
             binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
             binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessedDate))
@@ -66,10 +64,10 @@ class LifeStyleManagementAdapter(
             }
             binding.tvAssessedBy.setTextColor(getTextColor(context, item.assessedBy))
 
-            viewVisibility(item._id, binding)
+            viewVisibility(item.id, binding)
 
             binding.ivDelete.visibility =
-                if (item._id != null && item.assessedDate == null) View.VISIBLE else View.GONE
+                if (item.id != null && item.assessedDate == null) View.VISIBLE else View.GONE
 
             binding.clinicianNotesLayout.root.visibility = View.VISIBLE
             binding.clinicianNotesLayout.tvKey.text = context.getString(R.string.clinician_notes)
@@ -84,10 +82,10 @@ class LifeStyleManagementAdapter(
             binding.ivDelete.safeClickListener(this)
             binding.root.safeClickListener(this)
 
-            if (item._id == selectedItem) {
+            if (item.id == selectedItem) {
                 binding.resultsLayout.visibility = View.VISIBLE
                 rotateArrow180f(binding.ivDropDown)
-                selectedItem = ""
+                selectedItem = -1L
                 updateResultLayout(context, binding, item.assessedDate, item)
             } else
                 binding.resultsLayout.visibility = View.GONE
@@ -98,7 +96,7 @@ class LifeStyleManagementAdapter(
                 binding.ivRemove.id -> {
                     if (layoutPosition < adapterList.size) {
                         adapterList[layoutPosition].let { item ->
-                            if (item._id == null)
+                            if (item.id == null)
                                 lifeStyleInterface.removeElement(item)
                             else
                                 showMessage(context, item)
@@ -118,7 +116,7 @@ class LifeStyleManagementAdapter(
                 binding.ivDropDown.id -> {
                     if (binding.resultsLayout.visibility == View.GONE) {
                         if (layoutPosition < adapterList.size) {
-                            selectedItem = adapterList[layoutPosition]._id ?: ""
+                            selectedItem = adapterList[layoutPosition].id ?: -1L
                             notifyItemChanged(layoutPosition)
                         }
                     } else {
@@ -130,7 +128,7 @@ class LifeStyleManagementAdapter(
         }
     }
 
-    private fun viewVisibility(_id: String?, binding: LifestyleManagementAdapterBinding) {
+    private fun viewVisibility(_id: Long?, binding: LifestyleManagementAdapterBinding) {
         if (_id != null) {
             binding.ivDropDown.visibility = View.VISIBLE
             binding.ivRemove.visibility = View.GONE

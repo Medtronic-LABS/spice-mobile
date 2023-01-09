@@ -86,7 +86,7 @@ class LifeStyleViewModel @Inject constructor(
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
                     tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
-                    isNutritionist = false
+                    nutritionist = false
                 )
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
@@ -101,20 +101,23 @@ class LifeStyleViewModel @Inject constructor(
         }
     }
 
-    fun removePatientLifestyle(_id: String?) {
+    fun removePatientLifestyle(id: Long?) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
                     patientVisitId = patientVisitId,
-                    _id = _id
+                    id = id
                 )
                 removeLifestyleResponse.postLoading()
                 val response = medicalReviewRepo.removePatientLifestyle(request)
                 if (response.isSuccessful) {
-                    val res = response.body()
-                    res?.put(DefinedParams.ID, _id!!)
-                    removeLifestyleResponse.postSuccess(res)
+                    if (response.body()?.entity == true) {
+                        val hashMap = HashMap<String, Any>()
+                        hashMap[DefinedParams.ID] = id!!
+                        removeLifestyleResponse.postSuccess(hashMap)
+                    } else
+                        removeLifestyleResponse.postError()
                 } else {
                     removeLifestyleResponse.postError()
                 }

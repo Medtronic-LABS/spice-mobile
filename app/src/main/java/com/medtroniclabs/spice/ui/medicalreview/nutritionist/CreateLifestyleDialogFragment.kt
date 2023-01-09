@@ -147,7 +147,7 @@ class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) ->
                     requestModel.lifestyleAssessment = binding.etLifestyleAssessment.text.toString()
                 if (!binding.etOtherNotes.text.isNullOrBlank())
                     requestModel.otherNote = binding.etOtherNotes.text.toString()
-                requestModel.isNutritionist = true
+                requestModel.nutritionist = true
                 requestModel.lifestyle = tagListCustomView.getSelectedTags()
                     .map { mod -> (mod as NutritionLifeStyle)._id }
                     .toList()

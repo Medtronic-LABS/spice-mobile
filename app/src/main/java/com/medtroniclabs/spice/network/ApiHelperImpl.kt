@@ -213,7 +213,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         apiService.createPatientLifestyle(request)
 
 
-    override suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<HashMap<String, Any>> {
+    override suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<APIResponse<Boolean>> {
         return apiService.removePatientLifestyle(request)
     }
 
@@ -225,7 +225,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.validateSession()
     }
 
-    override suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<LifeStyleManagement> {
+    override suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<APIResponse<LifeStyleManagement>> {
         return apiService.updatePatientLifestyle(request)
     }
 

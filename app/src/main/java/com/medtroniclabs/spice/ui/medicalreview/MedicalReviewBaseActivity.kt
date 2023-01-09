@@ -86,12 +86,12 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                        val prescriptionCount: Int = it.prescriptionDayscompletedcount ?: 0
+                        val prescriptionCount: Int = it.prescriptionDaysCompletedCount ?: 0
                         binding.ivPBatchCount.text = prescriptionCount.toString()
                         binding.ivPBatchCount.visibility =
                             if (prescriptionCount > 0) View.VISIBLE else View.INVISIBLE
 
-                        val investigationCount: Int = it.nonreviewedTestcount ?: 0
+                        val investigationCount: Int = it.nonReviewedTestCount ?: 0
                         binding.ivIBatchCount.text = investigationCount.toString()
                         binding.ivIBatchCount.visibility =
                             if (investigationCount > 0) View.VISIBLE else View.INVISIBLE

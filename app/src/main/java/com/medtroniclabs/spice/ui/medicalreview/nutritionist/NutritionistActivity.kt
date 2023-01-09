@@ -169,8 +169,8 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
         val request = PatientLifestyleModel(
             patientTrackId = viewModel.patient_track_id,
             tenantId = viewModel.tenant_id,
-            isNutritionist = true,
-            isNutritionHistoryRequired = false
+            nutritionist = true,
+            nutritionHistoryRequired = false
         )
         viewModel.getPatientLifestyleList(request)
     }
@@ -199,7 +199,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
             if (!it.lifestyleAssessment.isNullOrBlank()) {
                 lifeStyleList.add(
                     Lifestyle(
-                        _id = it._id,
+                        id = it.id,
                         lifestyleAssessment = it.lifestyleAssessment,
                         otherNote = it.otherNote
                     )
@@ -211,7 +211,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
             val request = PatientLifestyleModel(
                 patientTrackId = viewModel.patient_track_id,
                 patientVisitId = viewModel.patient_visit_id,
-                lifestyle = lifeStyleList
+                lifestyles = lifeStyleList
             )
             viewModel.updatePatientLifestyle(request)
         } else {
@@ -223,8 +223,8 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
         val request = PatientLifestyleModel(
             patientTrackId = viewModel.patient_track_id,
             tenantId = viewModel.tenant_id,
-            isNutritionist = true,
-            isNutritionHistoryRequired = true
+            nutritionist = true,
+            nutritionHistoryRequired = true
         )
         viewModel.getHistoryLifestyleList(request)
     }

@@ -25,13 +25,7 @@ class NutritionistHistoryAdapter(val list: ArrayList<LifeStyleManagement>) :
 
         fun bind(model: LifeStyleManagement) {
             //Referred For
-            val clinicalProgramList = ArrayList<String>()
-            model.lifestyle?.forEach {
-                val program = (it as Map<*, *>)[DefinedParams.NAME]
-                if (program is String)
-                    clinicalProgramList.add(program)
-            }
-            binding.tvReferredFor.text = clinicalProgramList.joinToString(separator = ", ")
+            binding.tvReferredFor.text = model.lifestyle?.joinToString(separator = ", ")
 
             //Referred Date
             binding.tvReferredDate.text = DateUtils.convertDateTimeToDate(

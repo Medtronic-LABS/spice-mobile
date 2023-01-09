@@ -160,7 +160,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
     private fun removeLifeStyle(map: HashMap<String, Any>) {
         val list = viewModel.lifeStyleReferredList.value
         val index =
-            list?.indexOfFirst { (map[DefinedParams.ID] as String?) == it._id }
+            list?.indexOfFirst { (map[DefinedParams.ID] as Long?) == it.id }
         if (index != null && index >= 0) {
             list?.removeAt(index)
             viewModel.lifeStyleReferredList.value = list
@@ -183,7 +183,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             binding.bottomSheet.btnNext.isEnabled = model != null
             if (viewModel.lifeStyleReferredList.value != null) {
                 viewModel.lifeStyleReferredList.value!!.let {
-                    if (it.isNotEmpty() && it[0]._id == null)
+                    if (it.isNotEmpty() && it[0].id == null)
                         it.removeAt(0)
                     if (model != null)
                         it.add(0, model)
@@ -293,17 +293,17 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
 
     override fun removeElement(model: LifeStyleManagement) {
         try {
-            if (model._id == null) {
+            if (model.id == null) {
                 tagListCustomView.clearSelection()
                 binding.etClinicalNotes.setText("")
-                val index = viewModel.lifeStyleReferredList.value?.indexOfFirst { it._id == null }
+                val index = viewModel.lifeStyleReferredList.value?.indexOfFirst { it.id == null }
                 if ((index ?: -1) >= 0) {
                     val list = viewModel.lifeStyleReferredList.value
                     list?.removeAt(index!!)
                     viewModel.lifeStyleReferredList.value = list
                 }
             } else {
-                viewModel.removePatientLifestyle(model._id)
+                viewModel.removePatientLifestyle(model.id)
             }
         } catch (e: Exception) {
             //Exception - Catch block

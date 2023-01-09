@@ -193,14 +193,14 @@ interface ApiService {
     @POST("/spice-service/patient-lifestyle")
     suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/patient-lifestyle/update")
-    suspend fun updatePatientLifestyle(@Body request: PatientLifestyleModel): Response<LifeStyleManagement>
+    @PUT("/spice-service/patient-lifestyle/update")
+    suspend fun updatePatientLifestyle(@Body request: PatientLifestyleModel): Response<APIResponse<LifeStyleManagement>>
 
     @POST("/patient-lifestyle/list")
     suspend fun getPatientLifestyleList(@Body request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>>
 
-    @POST("/patient-lifestyle/remove")
-    suspend fun removePatientLifestyle(@Body request: PatientLifestyleModel): Response<HashMap<String, Any>>
+    @POST("/spice-service/patient-lifestyle/remove")
+    suspend fun removePatientLifestyle(@Body request: PatientLifestyleModel): Response<APIResponse<Boolean>>
 
     @POST("/patient-lifestyle/update-view-status")
     suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<ResponseDataModel>

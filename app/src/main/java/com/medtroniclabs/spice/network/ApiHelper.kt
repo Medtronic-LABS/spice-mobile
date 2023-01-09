@@ -69,9 +69,9 @@ interface ApiHelper {
     suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>>
     suspend fun createPatientLifestyle(request: LifeStyleManagement): Response<APIResponse<HashMap<String, Any>>>
-    suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<LifeStyleManagement>
+    suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<APIResponse<LifeStyleManagement>>
     suspend fun getPatientLifestyleList(request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>>
-    suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<HashMap<String, Any>>
+    suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<APIResponse<Boolean>>
     suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel): Response<APIResponse<ArrayList<PrescriptionRefillHistoryResponse>>>
     suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<ResponseDataModel>
     suspend fun getPatientBasicDetail(request:PatientBasicRequest): Response<HashMap<String,Any>>
