@@ -3,11 +3,8 @@ package com.medtroniclabs.spice.network
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
 import com.medtroniclabs.spice.data.assesssment.BPLogModel
-import com.medtroniclabs.spice.data.assesssment.SearchRequest
-import com.medtroniclabs.spice.data.enrollment.PatientModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
-import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.APIResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -32,7 +29,7 @@ interface ApiHelper {
     suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>
     suspend fun createMentalHealth(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun searchLabTest(request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>
-    suspend fun getLabTestResult(request: HashMap<String, Long>): Response<ArrayList<HashMap<String, Any>>>
+    suspend fun getLabTestResult(labTestId: Long): Response<APIResponse<ArrayList<HashMap<String, Any>>>>
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest): Response<APIResponse<PatientLabTestHistoryResponse>>
     suspend fun createPregnancy(request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>>
     suspend fun updatePregnancy(request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>>
@@ -64,7 +61,7 @@ interface ApiHelper {
     suspend fun patientsList(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
     suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<APIResponse<LabTestListResponse>>
     suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
-    suspend fun createLabTestResult(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun createLabTestResult(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<HashMap<String, Any>>
     suspend fun getBadgeCount(request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
     suspend fun validateSession(): Response<ResponseBody>

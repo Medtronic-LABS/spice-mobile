@@ -145,7 +145,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                 val selectedItem = adapter.getData(position = pos)
                 selectedItem?.let {
                     val selectedId = it[DefinedParams.ID]
-                    if ((selectedId is String && selectedId == "-1")) {
+                    if ((selectedId is Long && selectedId <=0 )) {
                         if (data.containsKey(DefinedParams.Unit)) {
                             data[DefinedParams.Is_Unit_Valid] = false
                             data.remove(DefinedParams.Unit)
@@ -212,7 +212,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                 list.forEach { range ->
                     if (range is LinkedTreeMap<*, *> && range.containsKey(DefinedParams.Unit)) {
                             val map = HashMap<String, Any>()
-                            map[DefinedParams.ID] = range[DefinedParams.Primary_Id] as String
+                            map[DefinedParams.ID] = (range[DefinedParams.ID] as Double).toLong()
                             map[DefinedParams.NAME] = range[DefinedParams.Unit] as String
                             unitList.add(map)
                     }
@@ -230,7 +230,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         }
 
         val hashMap = HashMap<String, Any>()
-        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultID
+        hashMap[DefinedParams.ID] = MedicalReviewConstant.DefaultSelectID
         hashMap[DefinedParams.NAME] = MedicalReviewConstant.DefaultIDLabel
         unitList.add(0, hashMap)
 
@@ -243,7 +243,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
 
     fun validateInputs(): Boolean {
         var isValid = true
-        resultsList.forEachIndexed { _, hashMap ->
+        resultsList.forEachIndexed { index, hashMap ->
             validateResultValue(hashMap)?.let {
                 isValid = it
             }
@@ -251,6 +251,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             validateUnitValue(hashMap)?.let {
                 isValid = it
             }
+            hashMap[DefinedParams.ID] = (hashMap[DefinedParams.ID] as Double).toLong()
         }
         return isValid
     }

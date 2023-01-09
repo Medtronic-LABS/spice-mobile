@@ -151,8 +151,8 @@ interface ApiService {
     @POST("/spice-service/patient-labtest/search")
     suspend fun searchLabTest(@Body request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>
 
-    @POST("/labtest-result/list")
-    suspend fun getLabTestResult(@Body request: HashMap<String, Long>): Response<ArrayList<HashMap<String, Any>>>
+    @GET("/spice-service/patient-labtest/result/list/{labTestId}")
+    suspend fun getLabTestResult(@Path("labTestId") labTestId: Long): Response<APIResponse<ArrayList<HashMap<String, Any>>>>
 
     @POST("/spice-service/patient-labtest/list")
     suspend fun getPatientLabTestHistory(@Body request: PatientHistoryRequest): Response<APIResponse<PatientLabTestHistoryResponse>>
@@ -178,8 +178,8 @@ interface ApiService {
     @POST("/spice-service/patient-labtest")
     suspend fun referLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
-    @POST("/patient-labtest-result/create")
-    suspend fun createLabTestResult(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    @POST("/spice-service/patient-labtest/result/create")
+    suspend fun createLabTestResult(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/patient-labtest-result/details")
     suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>

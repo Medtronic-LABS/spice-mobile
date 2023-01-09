@@ -70,18 +70,20 @@ class LabTestViewModel @Inject constructor(
     }
 
     fun getLabTestResults(labTestId: Long, labTestName: String?) {
-        val request = HashMap<String, Long>()
-        request[DefinedParams.Labtest_Id] = labTestId
-        SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
-            request[DefinedParams.TenantId] = it
-        }
+
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
                 labTestResultResponse.postLoading()
                 try {
-                    val response = medicalReviewRepo.getLabTestResult(request)
+                    val response = medicalReviewRepo.getLabTestResult(labTestId)
                     if (response.isSuccessful)
-                        handleResponseList(response.body(), labTestName)
+                    {
+                        val res = response.body()
+                        if(res?.status == true)
+                            handleResponseList(res.entityList, labTestName)
+                        else
+                            labTestResultResponse.postError()
+                    }
                     else
                         labTestResultResponse.postError()
                 } catch (e: Exception) {
@@ -172,9 +174,11 @@ class LabTestViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.createLabTestResult(request)
                     if (response.isSuccessful) {
-                        response.body().let { list ->
-                            createResultResponse.postSuccess(list)
-                        }
+                        val res = response.body()
+                        if(res?.status == true)
+                            createResultResponse.postSuccess(res.entity)
+                        else
+                            createResultResponse.postError()
                     } else
                         createResultResponse.postError()
                 } catch (e: Exception) {

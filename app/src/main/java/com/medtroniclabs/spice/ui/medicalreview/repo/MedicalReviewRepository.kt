@@ -35,8 +35,7 @@ class MedicalReviewRepository @Inject constructor(
         apiHelper.createMentalHealth(request)
 
     suspend fun searchLabTest(request: SearchModel) = apiHelper.searchLabTest(request)
-    suspend fun getLabTestResult(request: HashMap<String, Long>) =
-        apiHelper.getLabTestResult(request)
+    suspend fun getLabTestResult(labTestId: Long) = apiHelper.getLabTestResult(labTestId)
 
     suspend fun getPatientLabTestHistory(request: PatientHistoryRequest) =
         apiHelper.getPatientLabTestHistory(request)

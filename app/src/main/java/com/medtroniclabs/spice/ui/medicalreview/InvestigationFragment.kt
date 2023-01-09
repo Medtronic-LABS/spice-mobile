@@ -262,7 +262,7 @@ class InvestigationFragment : BaseFragment(), View.OnClickListener, DateSelectio
     private fun checkForPreviousItem(): Int {
         var selectedIndex = -1
         viewModel.patientLabTestHistoryResponse.value?.data?.apply {
-            patientLabtestDates.forEachIndexed { index, labTestDateModel ->
+            patientLabtestDates?.forEachIndexed { index, labTestDateModel ->
                 if (labTestDateModel._id == viewModel.SelectedPatientId) {
                     selectedIndex = index - 1
                 }

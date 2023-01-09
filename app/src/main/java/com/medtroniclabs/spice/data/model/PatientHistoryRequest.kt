@@ -1,6 +1,9 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class PatientHistoryRequest(
+    @SerializedName("latestRequired")
     val isLatestRequired: Boolean,
     val patientTrackId: Long,
     val tenantId: Long,
