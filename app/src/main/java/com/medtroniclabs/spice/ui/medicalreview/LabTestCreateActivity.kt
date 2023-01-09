@@ -195,9 +195,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.let {
-                        labTestCreateAdapter.updateReviewCommentsView()
-                    }
+                    labTestCreateAdapter.updateReviewCommentsView()
                 }
             }
         }

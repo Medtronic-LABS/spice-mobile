@@ -236,10 +236,15 @@ class LabTestViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.removeLabTest(request)
                     if (response.isSuccessful) {
-                        response.body().let { list ->
-                            list?.set(DefinedParams.Other, model)
-                            removeLabTestResponse.postSuccess(list)
+                        val res = response.body()
+                        if(res?.status == true)
+                        {
+                            val entity = res.entity ?: HashMap()
+                            entity[DefinedParams.Other] = model
+                            removeLabTestResponse.postSuccess(entity)
                         }
+                        else
+                            removeLabTestResponse.postError()
                     } else
                         removeLabTestResponse.postError()
                 } catch (e: Exception) {
@@ -259,9 +264,11 @@ class LabTestViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.reviewLabTestResult(request)
                     if (response.isSuccessful) {
-                        response.body().let { list ->
-                            reviewResultResponse.postSuccess(list)
-                        }
+                        val res = response.body()
+                        if(res?.status == true)
+                            reviewResultResponse.postSuccess(res.entity)
+                        else
+                            reviewResultResponse.postError()
                     } else
                         reviewResultResponse.postError()
                 } catch (e: Exception) {
