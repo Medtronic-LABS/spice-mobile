@@ -201,9 +201,11 @@ class LabTestViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getLabTestResultDetails(request)
                 if (response.isSuccessful) {
-                    response.body().let { list ->
-                        resultDetailsResponse.postSuccess(list)
-                    }
+                    val res = response.body()
+                    if(res?.status == true)
+                        resultDetailsResponse.postSuccess(res.entity)
+                    else
+                        resultDetailsResponse.postError()
                 } else
                     resultDetailsResponse.postError()
             } catch (e: Exception) {

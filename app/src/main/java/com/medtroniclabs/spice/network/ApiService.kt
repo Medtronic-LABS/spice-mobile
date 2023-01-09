@@ -181,8 +181,8 @@ interface ApiService {
     @POST("/spice-service/patient-labtest/result/create")
     suspend fun createLabTestResult(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/patient-labtest-result/details")
-    suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    @POST("/spice-service/patient-labtest/result/details")
+    suspend fun getLabTestResultDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/patient-labtest/remove")
     suspend fun removeLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>

@@ -33,6 +33,7 @@ import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewBaseActivity
 import com.medtroniclabs.spice.ui.medicalreview.PatientSelectionListener
 import com.medtroniclabs.spice.ui.medicalreview.adapter.PatientsListAdapter
 import com.medtroniclabs.spice.ui.medicalreview.dialog.FilterDialogFragment
+import com.medtroniclabs.spice.ui.medicalreview.labTechnician.LabTestListActivity
 import com.medtroniclabs.spice.ui.medicalreview.nutritionist.NutritionistActivity
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.PrescriptionRefillActivity
 import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
@@ -191,9 +192,13 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
                 startActivity(intent)
             }
-            /*
-            UIConstants.investigation { SearchPatientPortraitActivity }
-             */
+            UIConstants.investigation -> {
+                patientListViewModel.spanCount = DefinedParams.span_count_2
+                val intent = Intent(this, LabTestListActivity::class.java)
+                intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
+                intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
+                startActivity(intent)
+            }
             UIConstants.lifestyle -> {
                 val intent = Intent(this, NutritionistActivity::class.java)
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)

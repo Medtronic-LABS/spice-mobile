@@ -161,7 +161,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 response.cvdRiskLevel, separator = "-"
             )
 
-            val textColor = CommonUtils.cvdRiskColorCode(it.toDouble(), requireContext())
+            val textColor = CommonUtils.cvdRiskColorCode(it, requireContext())
             binding.tvCVD.setTextColor(textColor)
         }
         response.bmi?.let {

@@ -210,7 +210,7 @@ object DefinedParams {
     const val other_symptom = "otherSymptom"
     const val type = "type"
     const val Fetch_MH_Questions = "Fetch_MH_Questions"
-    const val Result_Name = "result_name"
+    const val Result_Name = "resultName"
     const val Result_Value = "resultValue"
     const val Unit = "unit"
     const val Labtest_Id = "labTestId"

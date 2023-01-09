@@ -11,23 +11,21 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.analytics.FirebaseEventConstants
-import com.medtroniclabs.spice.common.IntentConstants
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentHomeScreenBinding
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.*
+import com.medtroniclabs.spice.ui.AdvancedSearchActivity
+import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.home.adapter.ActivitiesAdapter
 import com.medtroniclabs.spice.ui.landing.LandingViewModel
-import com.medtroniclabs.spice.ui.medicalreview.SearchPatientPortraitActivity
 import com.medtroniclabs.spice.ui.screening.GeneralDetailsActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
-import com.medtroniclabs.spice.ui.RoleConstant
 
 
 @AndroidEntryPoint
