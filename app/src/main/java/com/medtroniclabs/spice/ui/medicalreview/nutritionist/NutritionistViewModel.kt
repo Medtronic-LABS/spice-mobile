@@ -40,7 +40,11 @@ class NutritionistViewModel @Inject constructor(
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
                 if (response.isSuccessful) {
-                    patientLifestyleList.postSuccess(response.body())
+                    response.body()?.entityList?.let {
+                        patientLifestyleList.postSuccess(it)
+                    } ?: kotlin.run {
+                        patientLifestyleList.postError()
+                    }
                 } else {
                     patientLifestyleList.postError()
                 }
@@ -76,7 +80,11 @@ class NutritionistViewModel @Inject constructor(
                 historyLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
                 if (response.isSuccessful) {
-                    historyLifestyleList.postSuccess(response.body())
+                    response.body()?.entityList?.let {
+                        historyLifestyleList.postSuccess(it)
+                    } ?: kotlin.run {
+                        historyLifestyleList.postError()
+                    }
                 } else {
                     historyLifestyleList.postError()
                 }

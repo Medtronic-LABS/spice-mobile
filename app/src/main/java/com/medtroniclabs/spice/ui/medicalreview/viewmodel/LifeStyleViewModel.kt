@@ -91,7 +91,11 @@ class LifeStyleViewModel @Inject constructor(
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
                 if (response.isSuccessful) {
-                    patientLifestyleList.postSuccess(response.body())
+                    response.body()?.entityList?.let {
+                        patientLifestyleList.postSuccess(it)
+                    } ?: kotlin.run {
+                        patientLifestyleList.postError()
+                    }
                 } else {
                     patientLifestyleList.postError()
                 }

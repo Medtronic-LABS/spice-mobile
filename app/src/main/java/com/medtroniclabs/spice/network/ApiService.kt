@@ -196,8 +196,8 @@ interface ApiService {
     @PUT("/spice-service/patient-lifestyle/update")
     suspend fun updatePatientLifestyle(@Body request: PatientLifestyleModel): Response<APIResponse<LifeStyleManagement>>
 
-    @POST("/patient-lifestyle/list")
-    suspend fun getPatientLifestyleList(@Body request: PatientLifestyleModel): Response<ArrayList<LifeStyleManagement>>
+    @POST("/spice-service/patient-lifestyle/list")
+    suspend fun getPatientLifestyleList(@Body request: PatientLifestyleModel): Response<APIResponse<ArrayList<LifeStyleManagement>>>
 
     @POST("/spice-service/patient-lifestyle/remove")
     suspend fun removePatientLifestyle(@Body request: PatientLifestyleModel): Response<APIResponse<Boolean>>
