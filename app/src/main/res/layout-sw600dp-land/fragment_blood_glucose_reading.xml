@@ -206,7 +206,7 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
                 <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/btnAddNew"
+                    android:id="@+id/btnCancel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginVertical="@dimen/_15sdp"
@@ -217,7 +217,7 @@
                     android:gravity="center"
                     android:paddingHorizontal="@dimen/_16sdp"
                     android:paddingVertical="@dimen/_12sdp"
-                    android:text="@string/submit_add_reading"
+                    android:text="@string/cancel"
                     android:textColor="@color/cobalt_blue"
                     android:textSize="@dimen/_15ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -242,7 +242,7 @@
                     android:textSize="@dimen/_15ssp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/btnAddNew"
+                    app:layout_constraintStart_toEndOf="@id/btnCancel"
                     app:layout_constraintTop_toTopOf="parent" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>

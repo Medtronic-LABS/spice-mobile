@@ -6,5 +6,7 @@ data class FilterModel(
     var isRedRiskPatient: Boolean? = null,
     var patientStatus: String? = null,
     var cvdRiskLevel: String? = null,
-    var assessmentDate: String? = null
+    var assessmentDate: String? = null,
+    var labTestReferredDate: String? = null,
+    var medicationPrescribedDate: String? = null
 )

@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.FilterEnum
 import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.databinding.FilterDialogBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.UIConstants
@@ -32,8 +33,12 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
 
     companion object {
         const val TAG = "FilterDialogFragment"
-        fun newInstance(): FilterDialogFragment {
-            return FilterDialogFragment()
+        fun newInstance(origin: String): FilterDialogFragment {
+            val args = Bundle()
+            args.putString(DefinedParams.Origin, origin)
+            val fragment = FilterDialogFragment()
+            fragment.arguments = args
+            return fragment
         }
     }
 
@@ -105,6 +110,22 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                         true
                 }
             }
+
+            filter.labTestReferredDate?.lowercase()?.let { date ->
+                when (date) {
+                    FilterEnum.TODAY.title.lowercase() -> binding.todayLabTestChip.isChecked = true
+                    FilterEnum.YESTERDAY.title.lowercase() -> binding.yesterDayLabTestChip.isChecked =
+                        true
+                }
+            }
+
+            filter.medicationPrescribedDate?.lowercase()?.let { date ->
+                when (date) {
+                    FilterEnum.TODAY.title.lowercase() -> binding.todayLabTestChip.isChecked = true
+                    FilterEnum.YESTERDAY.title.lowercase() -> binding.yesterDayLabTestChip.isChecked =
+                        true
+                }
+            }
         }
         enableResetOption()
     }
@@ -133,6 +154,8 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
         binding.btnReset.safeClickListener(this)
         binding.btnApply.safeClickListener(this)
         binding.titleCard.ivClose.safeClickListener(this)
+        binding.todayLabTestChip.setOnCheckedChangeListener(this)
+        binding.yesterDayLabTestChip.setOnCheckedChangeListener(this)
     }
 
     override fun onClick(mView: View?) {
@@ -179,12 +202,26 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                 else -> null
             }
 
+            val medicationPrescribedDate : String? = when {
+                binding.todayLabTestChip.isChecked -> FilterEnum.TODAY.title
+                binding.yesterDayLabTestChip.isChecked -> FilterEnum.YESTERDAY.title
+                else -> null
+            }
+
+            val labTestReferredDate : String? = when {
+                binding.todayLabTestChip.isChecked -> FilterEnum.TODAY.title
+                binding.yesterDayLabTestChip.isChecked -> FilterEnum.YESTERDAY.title
+                else -> null
+            }
+
             patientListViewModel.filter = FilterModel(
                 medicalReviewDate = medicalReviewDate,
                 isRedRiskPatient = isRedRiskPatient,
                 patientStatus = patientStatus,
                 cvdRiskLevel = cvdRiskLevel,
-                assessmentDate = assessmentDate
+                assessmentDate = assessmentDate,
+                medicationPrescribedDate = medicationPrescribedDate,
+                labTestReferredDate = labTestReferredDate
             )
             patientListViewModel.applySortFilter.postValue(true)
             dismiss()
@@ -202,11 +239,22 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
         binding.enrollChipGroup.clearCheck()
         binding.cvdChipGroup.clearCheck()
         binding.assessmentChipGroup.clearCheck()
+        binding.LabTestChipGroup.clearCheck()
 
         patientListViewModel.isFilterReset = true
     }
 
     private fun initializeViews() {
+        val origin = arguments?.getString(DefinedParams.Origin)
+
+        if (origin == UIConstants.myPatientsUniqueID) {
+            binding.clfilterPatient.visibility = View.VISIBLE
+            binding.clfilterPrescriptionInvestigation.visibility = View.GONE
+        } else {
+            binding.clfilterPrescriptionInvestigation.visibility = View.VISIBLE
+            binding.clfilterPatient.visibility = View.INVISIBLE
+        }
+
         //Medical Review Date
         initializeChipView(binding.todayChip)
         initializeChipView(binding.tomorrowChip)
@@ -226,6 +274,9 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
         //Assessment Date
         initializeChipView(binding.assessmentTodayChip)
         initializeChipView(binding.assessmentTomorrowChip)
+
+        initializeChipView(binding.todayLabTestChip)
+        initializeChipView(binding.yesterDayLabTestChip)
     }
 
     private fun initializeChipView(chip: Chip) {
@@ -284,6 +335,8 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                 binding.assessmentTomorrowChip,
                 isChecked
             )
+            binding.yesterDayLabTestChip.id -> changeView(binding.yesterDayLabTestChip, isChecked)
+            binding.todayLabTestChip.id -> changeView(binding.todayLabTestChip, isChecked)
         }
     }
 
@@ -303,6 +356,7 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                 binding.riskChipGroup.checkedChipId > 0 ||
                 binding.enrollChipGroup.checkedChipId > 0 ||
                 binding.cvdChipGroup.checkedChipId > 0 ||
-                binding.assessmentChipGroup.checkedChipId > 0
+                binding.assessmentChipGroup.checkedChipId > 0 ||
+                binding.LabTestChipGroup.checkedChipId > 0
     }
 }

@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safePopupMenuClickListener
 import com.medtroniclabs.spice.databinding.ActivityPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -45,7 +46,7 @@ class PatientEditActivity : BaseActivity() {
     private fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@PatientEditActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
-        popupMenu.setOnMenuItemClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
+        popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
                 onPatientEditMenuItemClick(menuItem.itemId)

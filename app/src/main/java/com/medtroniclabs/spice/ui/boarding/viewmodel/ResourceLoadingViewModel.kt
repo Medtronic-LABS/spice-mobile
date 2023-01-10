@@ -364,7 +364,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                 }
                                 medicalReviewStaticDataResponse.postSuccess(data)
                             } ?: kotlin.run {
-                                medicalReviewStaticDataResponse.postSuccess(data)
+                                medicalReviewStaticDataResponse.postError()
                             }
                         } else {
                             medicalReviewStaticDataResponse.postError()

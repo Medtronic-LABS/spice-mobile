@@ -1,10 +1,17 @@
 package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.os.Bundle
+import android.os.SystemClock
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.AdapterView
+import android.widget.TextView
+import androidx.core.text.HtmlCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
@@ -16,6 +23,7 @@ import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.MedicalReviewConstant
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentAssessmentHistoryBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -23,8 +31,10 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.MySpannable
 import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodGlucoseReadingDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.BloodPressureVitalsDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.SymptomsDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
@@ -164,10 +174,62 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 CommonUtils.getDecimalFormatted(avgSystolic),
                 CommonUtils.getDecimalFormatted(avgDiastolic)
             )
-
-            val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
-            binding.llSymptoms.tvValue.text = if (symptoms.isNotBlank()) symptoms else "-"
+            setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
         }
+    }
+
+    private fun setSymptoms(symptoms: String) {
+        val expandText = getString(R.string.see_more)
+
+        val tv = binding.llSymptoms.tvValue
+        tv.text = symptoms.ifEmpty { "-" }
+
+        val vto = tv.viewTreeObserver
+        vto.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                val obs = tv.viewTreeObserver
+                obs.removeOnGlobalLayoutListener(this)
+                if (tv.lineCount >= 2) {
+                    val lineEndIndex = tv.layout.getLineEnd(1)
+                    val actualText = tv.text.subSequence(0, lineEndIndex - (expandText.length + 8))
+                        .toString() + expandText
+                    tv.movementMethod = LinkMovementMethod.getInstance()
+                    tv.setText(
+                        getSpannableString(
+                            symptoms,
+                            HtmlCompat.fromHtml(
+                                actualText,
+                                HtmlCompat.FROM_HTML_MODE_LEGACY
+                            ),
+                            expandText
+                        ), TextView.BufferType.SPANNABLE
+                    )
+                }
+            }
+        })
+    }
+
+    private fun getSpannableString(
+        symptoms: String,
+        strSpanned: Spanned,
+        spannableText: String
+    ): SpannableStringBuilder {
+        val str = strSpanned.toString()
+        val ssb = SpannableStringBuilder(strSpanned)
+        if (str.contains(spannableText)) {
+            ssb.setSpan(object : MySpannable(requireContext(), false) {
+                private var lastTimeClicked: Long = 0
+                override fun onClick(p0: View) {
+                    if (SystemClock.elapsedRealtime() - lastTimeClicked < 1000) {
+                        return
+                    }
+                    lastTimeClicked = SystemClock.elapsedRealtime()
+                    SymptomsDialog.newInstance(symptoms)
+                        .show(childFragmentManager, SymptomsDialog.TAG)
+                }
+            }, str.indexOf(spannableText), str.indexOf(spannableText) + spannableText.length, 0)
+        }
+        return ssb
     }
 
     private fun renderBPLogsToGraph(log: BPLogListResponse) {
@@ -219,9 +281,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
             binding.llValue.tvValue.text =
                 if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(glucoseUnit, false)}" else "-"
-
-            val symptoms = symptoms?.joinToString(separator = ", ") ?: ""
-            binding.llSymptoms.tvValue.text = if (symptoms.isNotBlank()) symptoms else "-"
+            setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
         }
     }
 
@@ -246,13 +306,13 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun getValues(forward: Boolean? = null) {
-
+        SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             viewModel.patientId?.let {
                 val request = AssessmentListRequest(
                     it,  true, limit = DefinedParams.PageLimit,
                     if (isBPSummary) SortRequestObject(bpTakenOn = 1) else SortRequestObject(
                         bgTakenOn = 1
-                    )
+                    ), tenantId = siteEntity.tenantId
                 )
                 if (isBPSummary) {
                     when {
@@ -284,7 +344,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     viewModel.getPatientBloodGlucoseList(request)
                 }
             }
-
+        }
     }
 
     private fun initializeViews() {
@@ -392,7 +452,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun showNoRecordView() {
-        binding.llGraph.visibility = View.INVISIBLE
+        binding.llGraph.visibility = View.GONE
         binding.tvNoData.visibility = View.VISIBLE
         binding.llSummaryHolder.visibility = View.INVISIBLE
     }

@@ -1047,7 +1047,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         formGenerator.setPhQ4Score(CommonUtils.calculatePHQScore(map))
         SecuredPreference.getSelectedSiteEntity()?.apply {
             id.let {
-                map[DefinedParams.Site] = it
+                map[DefinedParams.SiteId] = it
                 calculateCVDRiskFactor(map)
                 map[DefinedParams.UnitMeasurement] = getUnitMeasurementType()
                 try {

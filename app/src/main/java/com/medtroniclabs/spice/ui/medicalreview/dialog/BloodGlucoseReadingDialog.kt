@@ -111,11 +111,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                         ), needHomeNav = false
                     )
                         .show(parentFragmentManager, GeneralSuccessDialog.TAG)
-                    if (patientDetailViewModel.isSubmitAndAdd) {
-                        clearValues()
-                    } else {
-                        closeDialog()
-                    }
+                    closeDialog()
                 }
             }
         }
@@ -172,7 +168,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     private fun setClickListeners() {
         binding.labelHeader.ivClose.safeClickListener(this)
-        binding.btnAddNew.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
         binding.btnAddReading.safeClickListener(this)
         binding.etAssessmentDate.safeClickListener(this)
     }
@@ -192,37 +188,16 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnAddNew.id -> {
-                patientDetailViewModel.isSubmitAndAdd = true
-                validateInputs()
-            }
 
             binding.btnAddReading.id -> {
-                patientDetailViewModel.isSubmitAndAdd = false
                 validateInputs()
             }
 
-            binding.labelHeader.ivClose.id -> {
-                if(patientDetailViewModel.isSubmitAndAdd)
-                {
-                    patientDetailViewModel.isSubmitAndAdd = false
-                    closeDialog()
-                }
-                else {
-                    dismiss()
-                }
+            binding.btnCancel.id, binding.labelHeader.ivClose.id -> {
+                dismiss()
             }
 
             binding.etAssessmentDate.id -> showDatePickerDialog()
-        }
-    }
-
-    private fun clearValues() {
-        binding.apply {
-            etBloodGlucose.text?.clear()
-            etHbA1c.text?.clear()
-            tagListCustomView.clearSelection()
-            etAssessmentDate.text = ""
         }
     }
 

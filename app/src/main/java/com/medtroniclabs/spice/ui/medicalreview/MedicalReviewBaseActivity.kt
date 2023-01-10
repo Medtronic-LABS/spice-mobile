@@ -16,6 +16,7 @@ import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.appextensions.safePopupMenuClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityMedicalReviewBaseBinding
@@ -415,7 +416,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@MedicalReviewBaseActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
-        popupMenu.setOnMenuItemClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
+        popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
                 onPatientEditMenuItemClick(menuItem.itemId)

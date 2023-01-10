@@ -82,8 +82,8 @@ class PatientListViewModel @Inject constructor(
                         ?.toLong() else null,
                     isLabtestReferred = isLabTestReferred(),
                     isMedicationPrescribed = isMedicationPrescribed(),
-                    patientSortDTO = getSortBy(),
-                    patientFilterDTO = getFilterBy()
+                    patientSort = getSortBy(),
+                    patientFilter = getFilterBy()
                 ),
                 apiHelper = apiHelper,
                 getPatientsCount = this
@@ -96,7 +96,7 @@ class PatientListViewModel @Inject constructor(
 
     fun createPatientVisit(
         request: MedicalReviewBaseRequest,
-        isInitialReview: Boolean,
+        initialReview: Boolean,
         patientID: Long
     ) {
         if (connectivityManager.isNetworkAvailable()) {
@@ -109,11 +109,11 @@ class PatientListViewModel @Inject constructor(
                             patientVisitResponse.postSuccess(
                                 PatientDetails(
                                     it.id,
-                                    isInitialReview,
+                                    initialReview,
                                     patientID
                                 )
                             )
-                        }?:kotlin.run {
+                        } ?: kotlin.run {
                             patientVisitResponse.postError()
                         }
                     } else {
@@ -129,6 +129,17 @@ class PatientListViewModel @Inject constructor(
     }
 
     private fun getSortBy(): SortModel? {
+        val sortBy: SortModel = sort ?: SortModel()
+
+        sortBy.apply {
+            when {
+                origin == UIConstants.myPatientsUniqueID -> this.isRedRisk = true
+                origin == UIConstants.investigation || origin == DefinedParams.LifeStyle || origin == DefinedParams.Refill -> this.isUpdated =
+                    true
+                else -> this.isCVDRisk = true
+            }
+        }
+
         return sort
     }
 
@@ -190,6 +201,10 @@ class PatientListViewModel @Inject constructor(
             if (filter.cvdRiskLevel != null)
                 count++
             if (filter.assessmentDate != null)
+                count++
+            if (filter.labTestReferredDate != null)
+                count++
+            if (filter.medicationPrescribedDate != null)
                 count++
         }
         return count

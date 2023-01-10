@@ -199,6 +199,6 @@ interface ApiService {
     @PUT("/spice-service/patient-lifestyle/update-view-status")
     suspend fun clearBadgeNotification(@Body request: PatientLifestyleModel): Response<APIResponse<ResponseDataModel>>
 
-    @POST("/patient/lifestyle/details")
-    suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>>
+    @POST("/spice-service/patient/lifestyle/details")
+    suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<APIResponse<ArrayList<PatientLifeStyle>>>
 }

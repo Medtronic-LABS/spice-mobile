@@ -42,7 +42,11 @@ class LifeStyleViewModel @Inject constructor(
                 patientLifeStyleResponse.postLoading()
                 val response = medicalReviewRepo.getPatientLifeStyleDetails(requestPatient)
                 if (response.isSuccessful) {
-                    patientLifeStyleResponse.postSuccess(data = response.body())
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientLifeStyleResponse.postSuccess(res.entityList ?: ArrayList())
+                    else
+                        patientLifeStyleResponse.postError()
                 } else
                     patientLifeStyleResponse.postError()
             } catch (e: Exception) {
@@ -91,11 +95,11 @@ class LifeStyleViewModel @Inject constructor(
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
                 if (response.isSuccessful) {
-                    response.body()?.entityList?.let {
-                        patientLifestyleList.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientLifestyleList.postSuccess(res.entityList ?: ArrayList())
+                    else
                         patientLifestyleList.postError()
-                    }
                 } else {
                     patientLifestyleList.postError()
                 }
@@ -116,7 +120,7 @@ class LifeStyleViewModel @Inject constructor(
                 removeLifestyleResponse.postLoading()
                 val response = medicalReviewRepo.removePatientLifestyle(request)
                 if (response.isSuccessful) {
-                    if (response.body()?.entity == true) {
+                    if (response.body()?.status == true) {
                         val hashMap = HashMap<String, Any>()
                         hashMap[DefinedParams.ID] = id!!
                         removeLifestyleResponse.postSuccess(hashMap)
@@ -136,7 +140,8 @@ class LifeStyleViewModel @Inject constructor(
             try {
                 val request = PatientLifestyleModel(
                     patientTrackId = patientTrackId,
-                    patientVisitId = patientVisitId
+                    patientVisitId = patientVisitId,
+                    tenantId = SecuredPreference.getLoginTenantId()
                 )
                 clearBadgeNotificationResponse.postLoading()
                 val response = medicalReviewRepo.clearBadgeNotification(request)

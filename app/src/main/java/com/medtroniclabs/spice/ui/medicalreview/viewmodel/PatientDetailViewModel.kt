@@ -76,7 +76,6 @@ class PatientDetailViewModel @Inject constructor(
     var patientDetails: PatientDetailsModel? = null
     val createBPvitalResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val createBloodGlucoseResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
-    var isSubmitAndAdd : Boolean = false
     var height: FormLayout? = null
     var weight: FormLayout? = null
     var bpLog: FormLayout? = null
@@ -259,11 +258,11 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.searchMedication(requestModel)
                     if (response.isSuccessful) {
-                        response.body()?.entityList?.let { list ->
-                            medicationSearchResponse.postSuccess(data = list)
-                        }?:kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            medicationSearchResponse.postSuccess(res.entityList ?: ArrayList())
+                        else
                             medicationSearchResponse.postError()
-                        }
                     } else
                         medicationSearchResponse.postError()
                 } catch (e: Exception) {

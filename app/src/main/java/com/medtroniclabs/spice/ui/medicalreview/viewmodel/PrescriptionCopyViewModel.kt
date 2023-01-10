@@ -68,11 +68,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    response.body()?.entityList?.let { resp ->
-                        prescriptionListLiveDate.postSuccess(resp)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        prescriptionListLiveDate.postSuccess(res.entityList ?: ArrayList())
+                    else
                         prescriptionListLiveDate.postError()
-                    }
                 } else {
                     prescriptionListLiveDate.postError()
                 }
@@ -96,11 +96,13 @@ class PrescriptionCopyViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    response.body()?.entityList?.let {
-                        disContinuedPrescriptionListLiveDate.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        disContinuedPrescriptionListLiveDate.postSuccess(
+                            res.entityList ?: ArrayList()
+                        )
+                    else
                         disContinuedPrescriptionListLiveDate.postError()
-                    }
                 } else {
                     disContinuedPrescriptionListLiveDate.postError()
                 }
@@ -170,11 +172,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                         val response: Response<APIResponse<ResponseDataModel>> =
                             medicalReviewRepo.updatePrescription(requestBody)
                         if (response.isSuccessful) {
-                            response.body()?.entity?.let {
+                            val res = response.body()
+                            if (res?.status == true)
                                 updatePrescriptionLiveDate.postSuccess()
-                            } ?: kotlin.run {
+                            else
                                 updatePrescriptionLiveDate.postError()
-                            }
                         } else {
                             updatePrescriptionLiveDate.postError()
                         }

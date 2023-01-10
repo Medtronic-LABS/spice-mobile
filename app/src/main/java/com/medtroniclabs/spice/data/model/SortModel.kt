@@ -6,5 +6,7 @@ data class SortModel(
     var isMedicalReviewDueDate: Boolean? = null,
     var isHighLowBp: Boolean? = null,
     var isHighLowBg: Boolean? = null,
-    var isAssessmentDueDate: Boolean? = null
+    var isAssessmentDueDate: Boolean? = null,
+    var isUpdated: Boolean? = null,
+    var isCVDRisk: Boolean? = null
 )

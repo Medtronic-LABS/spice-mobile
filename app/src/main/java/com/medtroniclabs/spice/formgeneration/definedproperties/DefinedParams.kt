@@ -66,8 +66,6 @@ object DefinedParams {
     const val CategoryType = "category_type"
     const val Type = "type"
     const val TenantId = "tenantId"
-    const val Country = "country"
-    const val County = "county"
 
     const val Ward = "Ward"
     const val Diagnosis = "Diagnosis"
@@ -122,7 +120,6 @@ object DefinedParams {
     const val Latitude = "latitude"
     const val Longitude = "longitude"
     const val DBKEY = "%42#94$5K"
-    const val Site = "site"
     const val Site_Id = "site_id"
     const val SiteId = "siteId"
     const val First_Name = "firstName"

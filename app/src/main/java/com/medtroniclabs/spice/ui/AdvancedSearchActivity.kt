@@ -172,12 +172,12 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
     }
 
-    private fun createPatientVisit(isInitialReview: Boolean, id: Long?) {
+    private fun createPatientVisit(initialReview: Boolean, id: Long?) {
         id?.let { patientTrackId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
                     MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId),
-                    isInitialReview,
+                    initialReview,
                     patientTrackId
                 )
             }
@@ -207,7 +207,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             UIConstants.myPatientsUniqueID -> {
                 when {
-                    CommonUtils.isNurse() || details.isInitialReview -> {
+                    CommonUtils.isNurse() || details.initialReview -> {
                         val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
                         intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                         intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
@@ -229,7 +229,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 intent.putExtra(IntentConstants.IntentPatientID, details.patientID)
                 intent.putExtra(IntentConstants.IntentVisitId, details.visitID)
                 intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
-                intent.putExtra(IntentConstants.ShowContinuousMedicalReview, details.isInitialReview)
+                intent.putExtra(IntentConstants.ShowContinuousMedicalReview, details.initialReview)
                 startActivity(intent)
             }
         }
@@ -296,8 +296,17 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             if (hasPatients) View.GONE else View.VISIBLE
         binding.rvPatientsList.visibility =
             if (hasPatients) View.VISIBLE else View.GONE
-        binding.llSortFilter.root.visibility =
-            if (showSortFilter(hasPatients)) View.VISIBLE else View.GONE
+        if (showSortFilter(hasPatients)) {
+            binding.llSortFilter.root.visibility = View.VISIBLE
+            binding.llSortFilter.btnSort.visibility = View.VISIBLE
+            binding.llSortFilter.btnFilter.visibility = View.VISIBLE
+        } else if (showSortPharmacistLabTestFilter(hasPatients)) {
+            binding.llSortFilter.root.visibility = View.VISIBLE
+            binding.llSortFilter.btnSort.visibility = View.GONE
+            binding.llSortFilter.btnFilter.visibility = View.VISIBLE
+        } else {
+            binding.llSortFilter.root.visibility = View.GONE
+        }
 
         if (hasPatients) {
             binding.clAdvancedSearch.visibility = View.GONE
@@ -383,7 +392,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 startActivity(intent)
             }
             binding.llSortFilter.btnFilter -> {
-                FilterDialogFragment.newInstance()
+                FilterDialogFragment.newInstance(patientListViewModel.origin)
                     .show(supportFragmentManager, FilterDialogFragment.TAG)
             }
             binding.llSortFilter.btnSort -> {
@@ -502,6 +511,20 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         val role = SecuredPreference.getSelectedSiteEntity()?.role
         val havePermission = patientListViewModel.origin == UIConstants.myPatientsUniqueID &&
                 (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        return if (havePermission) {
+            val hasSortFilter =
+                patientListViewModel.sortCount() > 0 || patientListViewModel.filterCount() > 0
+            val isSearch = binding.btnSearch.isEnabled || binding.btnAdvancedSearch.isEnabled
+            val hideSortFilterLayout = isSearch && !hasSortFilter && !hasPatients
+            !hideSortFilterLayout
+        } else
+            false
+    }
+
+    private fun showSortPharmacistLabTestFilter(hasPatients: Boolean): Boolean {
+        val role = SecuredPreference.getSelectedSiteEntity()?.role
+        val havePermission =
+            (patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == UIConstants.investigation) && (role == RoleConstant.PHARMACIST || role == RoleConstant.LAB_TECHNICIAN)
         return if (havePermission) {
             val hasSortFilter =
                 patientListViewModel.sortCount() > 0 || patientListViewModel.filterCount() > 0

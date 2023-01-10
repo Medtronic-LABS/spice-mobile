@@ -11,6 +11,6 @@ data class PatientsDataModel(
     val phoneNumber: String? = null,
     val isLabtestReferred: Boolean? = null,
     val isMedicationPrescribed: Boolean? = null,
-    var patientSortDTO: SortModel? = null,
-    var patientFilterDTO: FilterModel? = null
+    var patientSort: SortModel? = null,
+    var patientFilter: FilterModel? = null
 )

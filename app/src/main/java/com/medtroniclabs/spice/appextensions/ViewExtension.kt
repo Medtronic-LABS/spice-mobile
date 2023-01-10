@@ -19,6 +19,7 @@ import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.SafeClickListener
+import com.medtroniclabs.spice.common.SafePopupMenuClickListener
 import com.medtroniclabs.spice.common.ViewUtil.getResId
 import java.io.Serializable
 import java.util.*
@@ -106,6 +107,11 @@ fun Location?.toText(): String {
 fun View.safeClickListener(clickListener: View.OnClickListener) {
     val safeClickListener = SafeClickListener(clickListener)
     setOnClickListener(safeClickListener)
+}
+
+fun androidx.appcompat.widget.PopupMenu.safePopupMenuClickListener(clickListener: androidx.appcompat.widget.PopupMenu.OnMenuItemClickListener){
+    val safePopupMenuClickListener = SafePopupMenuClickListener(clickListener)
+    setOnMenuItemClickListener(safePopupMenuClickListener)
 }
 
 @Suppress("DEPRECATION")

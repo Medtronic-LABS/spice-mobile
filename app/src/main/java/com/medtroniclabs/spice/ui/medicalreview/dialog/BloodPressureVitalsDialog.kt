@@ -110,11 +110,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                     GeneralSuccessDialog.newInstance(requireContext(), getString(R.string.blood_pressure), getString(
                         R.string.blood_pressure_saved_successfully), needHomeNav = false)
                         .show(parentFragmentManager, GeneralSuccessDialog.TAG)
-                    if (bpVitalsViewModel.isSubmitAndAdd) {
-                        clearValues()
-                    } else {
-                        closeDialog()
-                    }
+                    closeDialog()
                 }
             }
         }
@@ -148,23 +144,6 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         dismiss()
     }
 
-    private fun clearValues() {
-        binding.apply {
-            etHeight.text?.clear()
-            etWeight.text?.clear()
-            etAssessmentDate.text = ""
-            llBpReading.etDiastolicOne.text?.clear()
-            llBpReading.etDiastolicTwo.text?.clear()
-            llBpReading.etDiastolicThree.text?.clear()
-            llBpReading.etSystolicOne.text?.clear()
-            llBpReading.etSystolicTwo.text?.clear()
-            llBpReading.etSystolicThree.text?.clear()
-            llBpReading.etPulseOne.text?.clear()
-            llBpReading.etPulseTwo.text?.clear()
-            llBpReading.etPulseThree.text?.clear()
-        }
-    }
-
     private fun populateFields() {
         bpVitalsViewModel.height?.let { height ->
             binding.tvHeight.text = height.title
@@ -185,7 +164,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     private fun setClickListeners() {
         binding.labelHeader.ivClose.safeClickListener(this)
         binding.etAssessmentDate.safeClickListener(this)
-        binding.btnAddNew.safeClickListener(this)
+        binding.btnCancel.safeClickListener(this)
         binding.btnAddReading.safeClickListener(this)
     }
 
@@ -314,21 +293,12 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
     override fun onClick(mView: View?) {
         when(mView?.id) {
-            binding.btnAddNew.id -> {
-                bpVitalsViewModel.isSubmitAndAdd = true
-                validateInputs()
-            }
-
             binding.btnAddReading.id -> {
-                bpVitalsViewModel.isSubmitAndAdd = false
                 validateInputs()
             }
 
-            binding.labelHeader.ivClose.id -> {
-                if (bpVitalsViewModel.isSubmitAndAdd) {
-                    bpVitalsViewModel.isSubmitAndAdd = false
-                    closeDialog()
-                } else dismiss()
+            binding.btnCancel.id, binding.labelHeader.ivClose.id -> {
+                dismiss()
             }
 
             binding.etAssessmentDate.id -> showDatePickerDialog()

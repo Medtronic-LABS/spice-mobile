@@ -110,7 +110,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.confirmDiagnosis(request)
     }
 
-    override suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<ArrayList<PatientLifeStyle>> {
+    override suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<APIResponse<ArrayList<PatientLifeStyle>>> {
         return apiService.getPatientLifeStyleDetails(requestPatient)
     }
 

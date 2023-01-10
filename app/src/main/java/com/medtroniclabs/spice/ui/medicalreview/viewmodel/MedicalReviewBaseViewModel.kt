@@ -138,9 +138,9 @@ class MedicalReviewBaseViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let { list ->
-                        badgeCountResponse.postSuccess(list)
-                    }?:kotlin.run {
+                    response.body()?.entity?.let { badgeResponseModel ->
+                        badgeCountResponse.postSuccess(badgeResponseModel)
+                    } ?: kotlin.run {
                         badgeCountResponse.postError()
                     }
                 } else

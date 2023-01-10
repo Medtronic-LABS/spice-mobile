@@ -2157,6 +2157,13 @@ class FormGenerator(
                         }
                     }
                 }
+                 if (visibility == GONE && targetId != null){
+                     val view = getViewByTag(targetId)
+                     if (view is RadioGroup && targetedView.isEnabled){
+                         view.clearCheck()
+                         resultHashMap.remove(targetId)
+                     }
+                 }
                 setViewVisibility(visibility, targetedView, false)
             } else {
                 visibility = targetModel?.visibility

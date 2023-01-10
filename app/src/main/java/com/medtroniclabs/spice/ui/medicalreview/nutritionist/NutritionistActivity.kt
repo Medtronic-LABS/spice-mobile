@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.data.model.PatientLifestyleModel
 import com.medtroniclabs.spice.databinding.ActivityNutritionistBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.medicalreview.LifeStyleConstants
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import java.util.*
@@ -62,13 +63,9 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
                 ResourceState.ERROR -> hideLoading()
                 ResourceState.SUCCESS -> {
                     hideLoading()
-
-                    val message = resourceState.data?.message
-                        ?: getString(R.string.life_style_saved_successfully)
-
                     GeneralSuccessDialog.newInstance(
                         this,
-                        getString(R.string.life_style), message,
+                        getString(R.string.life_style), getString(R.string.life_style_saved_successfully),
                         needHomeNav = false, callback = {
                             if (it)
                                 getLifestyleList()
@@ -122,11 +119,17 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
             it.bmi?.let { bmi ->
                 binding.tvBMI.text = String.format(Locale.US, "%.2f", bmi)
             }
-            it.lifestyle?.let {
-                binding.tvSmokingStatus.text = it.smokingStatus ?: "-"
-                binding.tvAlcoholStatus.text = it.alcoholStatus ?: "-"
-                binding.tvDietNutrition.text = it.nutrition ?: "-"
-                binding.tvPhysicalActivity.text = it.physicalActivity ?: "-"
+            it.patientLifestyles?.forEach {
+                when (it.lifestyleType) {
+                    LifeStyleConstants.SMOKING -> binding.tvSmokingStatus.text =
+                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer
+                    LifeStyleConstants.ALCOHOL -> binding.tvAlcoholStatus.text =
+                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer
+                    LifeStyleConstants.DIET_NUTRITION -> binding.tvDietNutrition.text =
+                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer
+                    LifeStyleConstants.PHYSICAL_ACTIVITY -> binding.tvPhysicalActivity.text =
+                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer + " hrs/week"
+                }
             }
 
             it.firstName?.let { firstName ->

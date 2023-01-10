@@ -67,7 +67,8 @@ class LoginViewModel @Inject constructor(
                             securePassword
                         )
                         deviceInfo.tenantId = loginResponseModel?.tenantId
-                        val deviceDetailsCall = onBoardingRepo.saveDeviceDetails(deviceInfo.tenantId?: 0, deviceInfo)
+                        val deviceDetailsCall =
+                            onBoardingRepo.saveDeviceDetails(deviceInfo.tenantId ?: 0, deviceInfo)
                         if(deviceDetailsCall.isSuccessful)
                         {
                             val responseBody = deviceDetailsCall.body()?.entity

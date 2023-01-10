@@ -108,9 +108,10 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         enrollPatientLiveData.postLoading()
                         val response = onBoardingRepo.createPatient(it)
                         if (response.isSuccessful) {
-                            response.body()?.entity.let {
-                                enrollPatientLiveData.postSuccess(it)
-                            }
+                            if (response.body()?.status == true)
+                                enrollPatientLiveData.postSuccess(response.body()?.entity)
+                            else
+                                enrollPatientLiveData.postError()
                         } else
                             enrollPatientLiveData.postError(StringConverter.getErrorMessage(response.errorBody()))
                     }

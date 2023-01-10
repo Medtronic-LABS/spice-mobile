@@ -49,11 +49,11 @@ class PrescriptionRefillViewModel @Inject constructor(
                 patientRefillMedicationList.postLoading()
                 val response = medicalReviewRepo.getPatientFillPrescriptionList(request)
                 if (response.isSuccessful) {
-                    response.body()?.entityList?.let {
-                        patientRefillMedicationList.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientRefillMedicationList.postSuccess(res.entityList ?: ArrayList())
+                    else
                         patientRefillMedicationList.postError()
-                    }
                 } else {
                     patientRefillMedicationList.postError()
                 }
@@ -137,11 +137,11 @@ class PrescriptionRefillViewModel @Inject constructor(
                     patientRefillHistoryList.postLoading()
                     val response = medicalReviewRepo.getPrescriptionRefillHistory(request)
                     if (response.isSuccessful) {
-                        response.body()?.entityList?.let {
-                            patientRefillHistoryList.postSuccess(it)
-                        } ?: kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            patientRefillHistoryList.postSuccess(res.entityList ?: ArrayList())
+                        else
                             patientRefillHistoryList.postError()
-                        }
                     } else {
                         patientRefillHistoryList.postError()
                     }

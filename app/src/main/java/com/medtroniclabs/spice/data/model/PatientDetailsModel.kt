@@ -62,8 +62,7 @@ data class PatientDetailsModel(
     var diagnosisComments: String? = null,
     @SerializedName("lifeStyleRequired")
     var isLifestyleRequired: Boolean = false,
-    @SerializedName("patientLifestyleDTO")
-    var lifestyle: LifestyleModel? = null,
+    var patientLifestyles: ArrayList<LifestyleModel>? = null,
     var screeningLogId: Long? = null,
     var screeningId: Long? = null,
     var patientId:Long? = null,
@@ -78,8 +77,8 @@ data class PregnancyDetails(
 ): Serializable
 
 data class LifestyleModel(
-    var smokingStatus: String? = null,
-    var alcoholStatus: String? = null,
-    var nutrition: String? = null,
-    var physicalActivity: String? = null
-): Serializable
+    var comments: String? = null,
+    var lifestyleAnswer: String? = null,
+    var lifestyle: String? = null,
+    var lifestyleType: String? = null
+) : Serializable

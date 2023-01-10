@@ -40,11 +40,11 @@ class NutritionistViewModel @Inject constructor(
                 patientLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
                 if (response.isSuccessful) {
-                    response.body()?.entityList?.let {
-                        patientLifestyleList.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientLifestyleList.postSuccess(res.entityList ?: ArrayList())
+                    else
                         patientLifestyleList.postError()
-                    }
                 } else {
                     patientLifestyleList.postError()
                 }
@@ -60,11 +60,10 @@ class NutritionistViewModel @Inject constructor(
                 updatePatientLifestyle.postLoading()
                 val response = medicalReviewRepo.updatePatientLifestyle(request)
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let {
-                        updatePatientLifestyle.postSuccess(it)
-                    } ?: kotlin.run {
+                    if (response.body()?.status == true)
+                        updatePatientLifestyle.postSuccess()
+                    else
                         updatePatientLifestyle.postError()
-                    }
                 } else {
                     updatePatientLifestyle.postError()
                 }
@@ -80,11 +79,11 @@ class NutritionistViewModel @Inject constructor(
                 historyLifestyleList.postLoading()
                 val response = medicalReviewRepo.getPatientLifestyleList(request)
                 if (response.isSuccessful) {
-                    response.body()?.entityList?.let {
-                        historyLifestyleList.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        historyLifestyleList.postSuccess(res.entityList ?: ArrayList())
+                    else
                         historyLifestyleList.postError()
-                    }
                 } else {
                     historyLifestyleList.postError()
                 }

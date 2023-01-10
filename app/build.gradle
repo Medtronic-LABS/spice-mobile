@@ -15,8 +15,8 @@ android {
         applicationId "com.medtroniclabs.spice"
         minSdk 23
         targetSdk 33
-        versionCode 5
-        versionName "1.0.3.1"
+        versionCode 6
+        versionName "1.0.4"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -121,7 +121,7 @@ android {
 dependencies {
 
     implementation 'androidx.core:core-ktx:1.9.0'
-    implementation 'androidx.appcompat:appcompat:1.5.1'
+    implementation 'androidx.appcompat:appcompat:1.6.0'
     implementation 'com.google.android.material:material:1.7.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
 
@@ -137,7 +137,7 @@ dependencies {
     implementation 'androidx.preference:preference-ktx:1.2.0'
     kapt "com.google.dagger:hilt-compiler:$hilt_version"
 
-    def room_version = '2.4.3'
+    def room_version = '2.5.0'
 
     implementation "androidx.room:room-runtime:$room_version"
     annotationProcessor "androidx.room:room-compiler:$room_version"
@@ -146,7 +146,7 @@ dependencies {
     implementation "androidx.room:room-ktx:$room_version"
 
     // Kotlin coroutine dependencies
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.5.1'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.5.1'
 
@@ -176,7 +176,7 @@ dependencies {
 
 
     implementation 'net.zetetic:android-database-sqlcipher:4.5.2'
-    implementation 'androidx.sqlite:sqlite-ktx:2.2.0'
+    implementation 'androidx.sqlite:sqlite-ktx:2.3.0'
     implementation 'com.github.jeffreyliu8:FlexBoxRadioGroup:0.0.8'
 
     // Import the BoM for the Firebase platform

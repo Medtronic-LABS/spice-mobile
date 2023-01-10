@@ -248,7 +248,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     override fun onFormSubmit(resultHashMap: HashMap<String, Any>, serverData: List<FormLayout?>?) {
         val map = HashMap<String, Any>(resultHashMap)
         SecuredPreference.getSelectedSiteEntity()?.let {
-            map.put(DefinedParams.Site, it.id)
+            map.put(DefinedParams.SiteId, it.id)
         }
         map[DefinedParams.Initial] = viewModel.patientInitial
         CommonUtils.calculateHtnDiabetesDiagnosis(map)

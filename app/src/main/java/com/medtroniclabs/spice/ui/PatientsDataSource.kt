@@ -46,8 +46,8 @@ class PatientsDataSource(
                         operatingUnitId = searchModel.operatingUnitId,
                         isLabtestReferred = searchModel.isLabtestReferred,
                         isMedicationPrescribed = searchModel.isMedicationPrescribed,
-                        patientSortDTO = searchModel.patientSortDTO,
-                        patientFilterDTO = searchModel.patientFilterDTO
+                        patientSort = searchModel.patientSort,
+                        patientFilter = searchModel.patientFilter
                     )
                     response =
                         if (isSiteBasedSearch) apiHelper.advancedSearchSite(request) else apiHelper.advancedSearchCountry(
@@ -64,8 +64,8 @@ class PatientsDataSource(
                             operatingUnitId = searchModel.operatingUnitId,
                             isLabtestReferred = searchModel.isLabtestReferred,
                             isMedicationPrescribed = searchModel.isMedicationPrescribed,
-                            patientSortDTO = searchModel.patientSortDTO,
-                            patientFilterDTO = searchModel.patientFilterDTO
+                            patientSort = searchModel.patientSort,
+                            patientFilter = searchModel.patientFilter
                         )
                     )
                 }
@@ -78,8 +78,8 @@ class PatientsDataSource(
                         operatingUnitId = searchModel.operatingUnitId,
                         isLabtestReferred = searchModel.isLabtestReferred,
                         isMedicationPrescribed = searchModel.isMedicationPrescribed,
-                        patientSortDTO = searchModel.patientSortDTO,
-                        patientFilterDTO = searchModel.patientFilterDTO
+                        patientSort = searchModel.patientSort,
+                        patientFilter = searchModel.patientFilter
                     )
                 )
             }

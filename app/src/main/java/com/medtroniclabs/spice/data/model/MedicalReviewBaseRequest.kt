@@ -15,4 +15,4 @@ data class MedicalReviewBaseRequest(
     val isMedicalReviewSummary: Boolean? = null
 )
 
-class PatientDetails(val visitID: Long, @SerializedName("initialReview") val isInitialReview: Boolean, val patientID: Long)
+class PatientDetails(val visitID: Long, val initialReview: Boolean, val patientID: Long)

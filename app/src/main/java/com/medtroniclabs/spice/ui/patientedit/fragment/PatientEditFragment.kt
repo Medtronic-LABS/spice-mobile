@@ -78,6 +78,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                     val formList = resourceState.data?.formLayout
                     formList?.let { list ->
                         val data = list.filter { it.viewType != ViewType.VIEW_TYPE_FORM_CARD_FAMILY && it.isEditable }
+                        binding.actionButton.visibility = View.VISIBLE
                         binding.actionButton.isEnabled = data.isNotEmpty()
                         formGenerator.populateEditableViews(list)
                         viewModel.patientID?.let { detail ->

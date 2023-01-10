@@ -177,8 +177,9 @@
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:id="@+id/llGraphHolder"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="@dimen/_284sdp"
                     android:orientation="vertical"
+                    android:gravity="center"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/llSummaryHolder">
@@ -186,7 +187,8 @@
                     <LinearLayout
                         android:id="@+id/llGraph"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
                         android:orientation="vertical"
                         android:paddingHorizontal="@dimen/_8sdp"
                         android:visibility="visible" />
@@ -195,7 +197,6 @@
                         android:id="@+id/tvNoData"
                         style="@style/MR_NoData_Style"
                         android:layout_gravity="center"
-                        android:layout_marginTop="@dimen/_50sdp"
                         android:gravity="center"
                         android:paddingHorizontal="@dimen/_8sdp"
                         android:text="@string/no_data_dound"
@@ -226,7 +227,7 @@
 
                 <include
                     android:id="@+id/llSymptoms"
-                    layout="@layout/summary_layout"
+                    layout="@layout/symptoms_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/_8sdp"
