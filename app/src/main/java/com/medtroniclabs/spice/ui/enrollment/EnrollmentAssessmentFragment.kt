@@ -171,9 +171,9 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
 
         val unitGenericType = getUnitMeasurementType()
         val map = HashMap<String, Any>(resultHashMap)
-        if (!map.containsKey(DefinedParams.glucose_log)) {
-            if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.glucose_log)) {
-                viewModel.groupedEnrollmentHashMap.remove(DefinedParams.glucose_log)
+        if (!map.containsKey(DefinedParams.GlucoseLog)) {
+            if (viewModel.groupedEnrollmentHashMap.containsKey(DefinedParams.GlucoseLog)) {
+                viewModel.groupedEnrollmentHashMap.remove(DefinedParams.GlucoseLog)
             }
             CommonUtils.processLastMealTime(map)
             CommonUtils.calculateBloodGlucose(map, formGenerator)
@@ -198,7 +198,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
         val bioMetricMap = enrollmentMap[DefinedParams.Bio_Metrics] as HashMap<String, Any>
         map.putAll(bioMetricMap)
         calculateCVDRiskFactor(map, viewModel.list, formGenerator.getSystolicAverage())
-        map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
+        map[DefinedParams.UnitMeasurement] = getUnitMeasurementType()
         val result = serverData?.let {
             FormResultGenerator().groupValues(
                 context = requireContext(),

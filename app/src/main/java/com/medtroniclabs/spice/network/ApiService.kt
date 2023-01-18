@@ -13,7 +13,7 @@ import retrofit2.http.*
 
 interface ApiService {
 
-    @POST("/auth-service/session")
+    @POST("/auth-service/${NetworkConstants.LOGIN}")
     suspend fun doLogin(@Body request: RequestBody): Response<LoginResponse>
 
     @GET("/spice-service/static-data")
@@ -75,6 +75,9 @@ interface ApiService {
 
     @POST("/spice-service/screeninglog")
     suspend fun createScreeningLog(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
+
+    @POST("/screening/create")
+    suspend fun createPatientScreening(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 
     @POST("/spice-service/bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<APIResponse<BPLogListResponse>>
@@ -151,8 +154,8 @@ interface ApiService {
     @POST("/spice-service/mentalhealth/details")
     suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/user/forgot-password")
-    suspend fun resetPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
+    @GET("/user-service/user/${NetworkConstants.FORGOT_PASSWORD}/{username}")
+    suspend fun resetPassword(@Path("username") userName: String): Response<APIResponse<Boolean>>
 
     @POST("/spice-service/patient-labtest/search")
     suspend fun searchLabTest(@Body request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>

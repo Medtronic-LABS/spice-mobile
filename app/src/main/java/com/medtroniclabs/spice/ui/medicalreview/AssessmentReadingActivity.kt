@@ -140,7 +140,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                 // Removed after calculation
                 map.remove(DefinedParams.Age)
                 map.remove(DefinedParams.Gender)
-                map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
+                map[DefinedParams.UnitMeasurement] = getUnitMeasurementType()
                 StringConverter.convertGivenMapToString(map)?.let {
                     if (connectivityManager.isNetworkAvailable()) {
                         val rootJson: JsonObject = StringConverter.getJsonObject(it)
@@ -150,7 +150,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     }
                 }
             }
-            DefinedParams.glucose_log -> {
+            DefinedParams.GlucoseLog -> {
                 logFirebaseEvent(FirebaseEventConstants.mr_bg_submit)
                 // Add new Glucose log
                 if (map.isNullOrEmpty()) {

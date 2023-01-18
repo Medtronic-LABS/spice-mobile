@@ -238,7 +238,8 @@ object DefinedParams {
 
     // Add new reading
     const val bp_log = "bpLog"
-    const val glucose_log = "glucoseLog"
+    const val GlucoseLog = "glucoseLog"
+    const val glucose_log = "glucose_log"
 
     const val MaximumAge = 130
     const val MinimumAge = 1
@@ -299,7 +300,8 @@ object DefinedParams {
 
     const val Is_Result_Value_Valid = "isResultValueValid"
     const val Is_Unit_Valid = "isUnitValid"
-    const val Unit_Measurement = "unitMeasurement"
+    const val UnitMeasurement = "unitMeasurement"
+    const val Unit_Measurement = "unit_measurement"
     const val Nutrition = "Nutrition"
 
     const val Unit_Measurement_Metric_Type = "metric"

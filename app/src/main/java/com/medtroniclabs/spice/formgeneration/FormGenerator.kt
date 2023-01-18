@@ -729,7 +729,7 @@ class FormGenerator(
                             }
                         }
                         VIEW_TYPE_TIME -> {
-                            if (!resultHashMap.containsKey(DefinedParams.glucose_log)) {
+                            if (!resultHashMap.containsKey(DefinedParams.GlucoseLog)) {
                                 if (isViewEnabled(id)) {
                                     if (resultHashMap.containsKey(DefinedParams.BloodGlucoseID)) {
                                         if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
@@ -1873,8 +1873,8 @@ class FormGenerator(
                                 View.VISIBLE
                             getViewByTag(DefinedParams.BloodGlucoseID + rootSummary)?.visibility =
                                 View.GONE
-                            if (resultHashMap.containsKey(DefinedParams.glucose_log)) {
-                                resultHashMap.remove(DefinedParams.glucose_log)
+                            if (resultHashMap.containsKey(DefinedParams.GlucoseLog)) {
+                                resultHashMap.remove(DefinedParams.GlucoseLog)
                             }
                         }
                         if (id.contains(DefinedParams.Height, ignoreCase = true) || id.contains(
@@ -2845,7 +2845,7 @@ class FormGenerator(
                                             }
                                         }
                                     }
-                                    resultHashMap[DefinedParams.glucose_log] = map
+                                    resultHashMap[DefinedParams.GlucoseLog] = map
                                 }
                             }
                         }

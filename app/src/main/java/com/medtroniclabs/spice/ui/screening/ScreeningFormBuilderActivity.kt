@@ -220,7 +220,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         }
 
 
-        map[DefinedParams.Unit_Measurement] = getUnitMeasurementType()
+        map[DefinedParams.UnitMeasurement] = getUnitMeasurementType()
 
 
         val result = screeningJSON?.let {

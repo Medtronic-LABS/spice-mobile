@@ -64,7 +64,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
         viewModel.validateSession()
 
-        SecuredPreference.getUserId().let {
+        SecuredPreference.getUserId().toString().let {
             firebaseAnalytics.setUserId(it)
         }
     }

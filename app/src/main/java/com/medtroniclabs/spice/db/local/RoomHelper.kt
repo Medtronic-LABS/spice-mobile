@@ -13,22 +13,22 @@ interface RoomHelper {
     suspend fun getRiskFactorEntity(): List<RiskFactorEntity>
     suspend fun saveFormEntry(formEntity: FormEntity)
     suspend fun saveConsentEntry(consentEntity: ConsentEntity)
-    suspend fun getFormEntity(formType: String, userId: String): FormEntity
-    suspend fun getConsentEntity(formType: String, userId: String): ConsentEntity
-    suspend fun getSiteEntity(userSite: Boolean, userId: String): List<SiteEntity>
+    suspend fun getFormEntity(formType: String, userId: Long): FormEntity
+    suspend fun getConsentEntity(formType: String, userId: Long): ConsentEntity
+    suspend fun getSiteEntity(userSite: Boolean, userId: Long): List<SiteEntity>
     suspend fun saveSiteList(siteEntity: List<SiteEntity>)
     suspend fun saveSelectedSiteEntity(siteEntity: SiteEntity)
     suspend fun getSelectedSiteEntity(): SiteEntity?
     suspend fun saveChosenSiteDetail(siteDetail: SiteDetails)
-    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String): Long
+    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: Long): Long
     suspend fun getScreenedPatientReferredCount(
         startDate: Long,
         endDate: Long,
-        userId: String,
+        userId: Long,
         isReferred: Boolean
     ): Long
 
-    suspend fun getAccountSiteList(userId: String): List<SiteEntity>
+    suspend fun getAccountSiteList(userId: Long): List<SiteEntity>
     suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>?
     suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long)
     suspend fun updateScreeningRecordById(id: Long, uploadStatus: Boolean)
@@ -103,5 +103,5 @@ interface RoomHelper {
     suspend fun deleteTreatmentPlan()
     suspend fun getLifestyleList() : List<NutritionLifeStyle>
     suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>)
-    suspend fun getFormEntity(formTypeOne: String,formTypeTwo:String, userId: String): List<FormEntity>
+    suspend fun getFormEntity(formTypeOne: String,formTypeTwo:String, userId: Long): List<FormEntity>
 }

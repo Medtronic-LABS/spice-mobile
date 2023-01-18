@@ -7,8 +7,8 @@ import androidx.room.PrimaryKey
 data class ConsentEntity(
     @PrimaryKey
     var formType: String,
-    var consentHtmlRaw:String,
+    var consentHtmlRaw: String,
     var uploadStatus: Boolean = false,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId:String
+    var userId: Long
 )

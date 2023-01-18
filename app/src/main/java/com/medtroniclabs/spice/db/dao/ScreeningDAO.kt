@@ -29,14 +29,14 @@ interface ScreeningDAO {
     suspend fun getScreenedPatientCount(
         startDate: Long,
         endDate: Long,
-        userId: String
+        userId: Long
     ): Long
 
     @Query("SELECT count(id) FROM ScreeningEntity WHERE userId=:userId AND isReferred = :isReferred AND createdAt BETWEEN :startDate AND :endDate")
     suspend fun getScreenedPatientReferredCount(
         startDate: Long,
         endDate: Long,
-        userId: String,
+        userId: Long,
         isReferred: Boolean
     ): Long
 

@@ -1,10 +1,10 @@
 package com.medtroniclabs.spice.ui.screening.repo
 
+import com.medtroniclabs.spice.data.screening.SiteDetails
+import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.ScreeningEntity
 import com.medtroniclabs.spice.network.ApiHelper
-import com.medtroniclabs.spice.data.screening.SiteDetails
-import com.medtroniclabs.spice.data.ui.PatientBasicRequest
 import javax.inject.Inject
 
 class ScreeningRepository @Inject constructor(
@@ -13,13 +13,13 @@ class ScreeningRepository @Inject constructor(
 ) {
 
 
-    suspend fun getFormBasedOnType(formType: String, userId: String) =
+    suspend fun getFormBasedOnType(formType: String, userId: Long) =
         roomHelper.getFormEntity(formType, userId)
 
-    suspend fun getFormBasedOnType(formTypeOne: String,formTypeTwo: String, userId: String) =
+    suspend fun getFormBasedOnType(formTypeOne: String,formTypeTwo: String, userId: Long) =
         roomHelper.getFormEntity(formTypeOne,formTypeTwo,userId)
 
-    suspend fun getConsentHtmlRawString(formType: String, userId: String) =
+    suspend fun getConsentHtmlRawString(formType: String, userId: Long) =
         roomHelper.getConsentEntity(formType, userId)
 
     suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity): Long =
@@ -30,13 +30,13 @@ class ScreeningRepository @Inject constructor(
     suspend fun saveChosenSiteDetail(siteDetail: SiteDetails) =
         roomHelper.saveChosenSiteDetail(siteDetail)
 
-    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: String) =
+    suspend fun getScreenedPatientCount(startDate: Long, endDate: Long, userId: Long) =
         roomHelper.getScreenedPatientCount(startDate, endDate, userId)
 
-    suspend fun getScreenedPatientReferredCount(startDate: Long, endDate: Long, userId: String, isReferred: Boolean) =
+    suspend fun getScreenedPatientReferredCount(startDate: Long, endDate: Long, userId: Long, isReferred: Boolean) =
         roomHelper.getScreenedPatientReferredCount(startDate, endDate, userId,isReferred)
 
-    suspend fun getAccountSiteList(userId: String) = roomHelper.getAccountSiteList(userId)
+    suspend fun getAccountSiteList(userId: Long) = roomHelper.getAccountSiteList(userId)
 
     suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>? =
         roomHelper.getAllScreeningRecords(uploadStatus)

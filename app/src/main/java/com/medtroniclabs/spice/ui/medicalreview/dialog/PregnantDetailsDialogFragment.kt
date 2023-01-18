@@ -497,7 +497,7 @@ class PregnantDetailsDialogFragment() :
         binding.etTemperature.text?.let {
             if (it.isNotEmpty()) {
                 resultHashMap[DefinedParams.Temperature] = it.toString()
-                resultHashMap[DefinedParams.Unit_Measurement] =
+                resultHashMap[DefinedParams.UnitMeasurement] =
                     SecuredPreference.getUnitMeasurementType()
             }
         }

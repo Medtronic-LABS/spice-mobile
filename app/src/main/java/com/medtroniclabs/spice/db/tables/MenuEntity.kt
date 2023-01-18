@@ -12,5 +12,5 @@ data class MenuEntity(
     var role: String,
     var menuId:String,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId: String
+    var userId: Long
 ) : Serializable

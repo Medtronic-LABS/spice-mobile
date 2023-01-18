@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
-import com.medtroniclabs.spice.data.model.ForgotPasswordRequest
 import com.medtroniclabs.spice.data.model.ForgotPasswordResponse
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.network.NetworkConstants
@@ -36,13 +35,12 @@ class ForgotPasswordViewModel @Inject constructor(
             if (connectivityManager.isNetworkAvailable()) {
                 try {
                     forgotPasswordResponse.postLoading()
-                    val response = onBoardingRepo.resetPassword(
-                        ForgotPasswordRequest(username)
-                    )
-                    if (response.isSuccessful) {
-                        forgotPasswordResponse.postSuccess(response.body())
+                    val response = onBoardingRepo.resetPassword(username)
+                    val res = response.body()
+                    if (response.isSuccessful && res?.entity == true) {
+                        forgotPasswordResponse.postSuccess(ForgotPasswordResponse(message = res.message ?: ""))
                     } else {
-                        forgotPasswordResponse.postError()
+                        forgotPasswordResponse.postError(res?.message)
                     }
                 } catch (e: Exception) {
                     forgotPasswordResponse.postError()

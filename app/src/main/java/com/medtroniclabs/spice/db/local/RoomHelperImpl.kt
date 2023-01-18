@@ -42,23 +42,23 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.insertConsentFormHTMLRaw(consentEntity)
     }
 
-    override suspend fun getFormEntity(formType: String, userId: String): FormEntity {
+    override suspend fun getFormEntity(formType: String, userId: Long): FormEntity {
         return metaDataDAO.getFormBasedOnType(formType, userId)
     }
 
     override suspend fun getFormEntity(
         formTypeOne: String,
         formTypeTwo: String,
-        userId: String
+        userId: Long
     ): List<FormEntity> {
         return metaDataDAO.getFormBasedOnType(formTypeOne,formTypeTwo,userId)
     }
 
-    override suspend fun getConsentEntity(formType: String, userId: String): ConsentEntity {
+    override suspend fun getConsentEntity(formType: String, userId: Long): ConsentEntity {
         return metaDataDAO.getConsentHTMLRawString(formType, userId)
     }
 
-    override suspend fun getSiteEntity(userSite: Boolean, userId: String): List<SiteEntity> {
+    override suspend fun getSiteEntity(userSite: Boolean, userId: Long): List<SiteEntity> {
         return metaDataDAO.getSiteEntityList(userSite, userId)
     }
 
@@ -84,7 +84,7 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getScreenedPatientCount(
         startDate: Long,
         endDate: Long,
-        userId: String
+        userId: Long
     ): Long {
         return screeningDAO.getScreenedPatientCount(startDate, endDate, userId)
     }
@@ -92,13 +92,13 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getScreenedPatientReferredCount(
         startDate: Long,
         endDate: Long,
-        userId: String,
+        userId: Long,
         isReferred: Boolean
     ): Long {
         return screeningDAO.getScreenedPatientReferredCount(startDate, endDate, userId, isReferred)
     }
 
-    override suspend fun getAccountSiteList(userId: String): List<SiteEntity> {
+    override suspend fun getAccountSiteList(userId: Long): List<SiteEntity> {
         return metaDataDAO.getAccountSiteList(userId)
     }
 

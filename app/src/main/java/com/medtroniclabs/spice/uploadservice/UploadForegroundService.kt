@@ -12,7 +12,6 @@ import android.provider.ContactsContract
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
@@ -154,9 +153,14 @@ class UploadForegroundService : Service() {
             if (index < size) {
                 get(index).apply {
                     try {
-                        val request = parseRequest(generalDetails, screeningDetails)
-                        if (request != null) {
-                            val response = onBoardingRepo.createScreeningLog(request)
+                        val requestJson = parseRequest(generalDetails, screeningDetails)
+                        if (requestJson != null) {
+                            val request = StringConverter.getJsonObject(Gson().toJson(requestJson))
+                            val response = if(requestJson.containsKey("bio_metrics"))
+                                onBoardingRepo.createPatientScreening(request)
+                            else
+                                onBoardingRepo.createScreeningLog(request)
+
                             handleScreeningResponse(
                                 response,
                                 id,
@@ -199,7 +203,10 @@ class UploadForegroundService : Service() {
             )
     }
 
-    private fun parseRequest(generalDetails: String, screeningDetails: String): JsonObject? {
+    private fun parseRequest(
+        generalDetails: String,
+        screeningDetails: String
+    ): HashMap<String, Any>? {
         val generalData: Map<String, Any>? =
             StringConverter.convertStringToMap(generalDetails)
         (StringConverter.convertStringToMap(screeningDetails))?.let { map ->
@@ -208,15 +215,21 @@ class UploadForegroundService : Service() {
 
                 if (!it.containsKey(DefinedParams.Unit_Measurement)) {
                     it[DefinedParams.Unit_Measurement] = DefinedParams.Unit_Measurement_Metric_Type
+                } else if (!it.containsKey(DefinedParams.UnitMeasurement)) {
+                    it[DefinedParams.UnitMeasurement] = DefinedParams.Unit_Measurement_Metric_Type
                 }
 
                 if (it.containsKey(DefinedParams.glucose_log) && it[DefinedParams.glucose_log] is Map<*, *>) {
                     (it[DefinedParams.glucose_log] as Map<*, *>?)?.let { map ->
                         updateGlucoseLog(it, map)
                     }
+                } else if (it.containsKey(DefinedParams.GlucoseLog) && it[DefinedParams.GlucoseLog] is Map<*, *>) {
+                    (it[DefinedParams.GlucoseLog] as Map<*, *>?)?.let { map ->
+                        updateGlucoseLog(it, map)
+                    }
                 }
 
-                return StringConverter.getJsonObject(Gson().toJson(it))
+                return it
             }
         }
 
@@ -254,7 +267,7 @@ class UploadForegroundService : Service() {
                 DefinedParams.mmoll
         }
         if (isChanged) {
-            hashMap[DefinedParams.glucose_log] = subMap
+            hashMap[DefinedParams.GlucoseLog] = subMap
         }
     }
 

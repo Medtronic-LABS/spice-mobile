@@ -2,8 +2,8 @@ package com.medtroniclabs.spice.ui.boarding.repo
 
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.assesssment.SearchRequest
-import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.data.model.DeviceInfo
+import com.medtroniclabs.spice.data.model.UnitMetricEntity
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.network.ApiHelper
@@ -26,8 +26,8 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun doLogin(loginRequest: MultipartBody) = apiHelper.doLogin(loginRequest)
 
-    suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest) =
-        apiHelper.resetPassword(forgotPasswordRequest)
+    suspend fun resetPassword(userName: String) =
+        apiHelper.resetPassword(userName)
 
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) =
         roomHelper.insertRiskFactor(riskFactorEntity)
@@ -42,7 +42,7 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun saveSiteEntities(list: List<SiteEntity>) = roomHelper.saveSiteList(list)
 
-    suspend fun getSiteList(userSite: Boolean, userId: String) =
+    suspend fun getSiteList(userSite: Boolean, userId: Long) =
         roomHelper.getSiteEntity(userSite, userId)
 
     suspend fun storeSelectedSiteEntity(siteEntity: SiteEntity) =
@@ -225,4 +225,7 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun createScreeningLog(createPatientRequest: JsonObject) =
         apiHelper.createScreeningLog(createPatientRequest)
+
+    suspend fun createPatientScreening(createPatientRequest: JsonObject) =
+        apiHelper.createPatientScreening(createPatientRequest)
 }

@@ -9,5 +9,5 @@ data class TreatmentPlanEntity(
     var frequencyKey: String,
     var value: String,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId:String
+    var userId: Long
 )

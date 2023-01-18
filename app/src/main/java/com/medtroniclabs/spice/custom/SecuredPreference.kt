@@ -432,8 +432,8 @@ object SecuredPreference {
         putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
     }
 
-    fun getUserId(): String {
-        return getUserDetails()._id.toString()
+    fun getUserId(): Long {
+        return getUserDetails()._id
     }
 
     fun getUserName(): String {

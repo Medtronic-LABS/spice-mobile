@@ -85,7 +85,9 @@ object AppModule {
                 .header("App-Version", getAppPackageInfo())
                 .header("Client", AppConstants.SPICE_MOBILE)
 
-            if(!request.url.toString().endsWith(NetworkConstants.DEVICE_DETAILS))
+            if(!request.url.toString().endsWith(NetworkConstants.DEVICE_DETAILS)
+                && !request.url.toString().endsWith(NetworkConstants.LOGIN)
+                && !request.url.toString().contains(NetworkConstants.FORGOT_PASSWORD))
             {
                 SecuredPreference.getLoginTenantId()?.toString()?.let {
                     requestBuilder.header("TenantId", it)

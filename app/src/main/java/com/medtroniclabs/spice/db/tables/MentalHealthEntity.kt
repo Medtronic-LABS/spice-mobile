@@ -9,5 +9,5 @@ data class MentalHealthEntity(
     var formType: String,
     var formString: String?,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId: String
+    var userId: Long
 )

@@ -67,7 +67,7 @@ class LandingViewModel @Inject constructor(
             try {
                 menuList.postLoading()
                 val menuListData =
-                    onBoardingRepo.getMenuListByRole(role, SecuredPreference.getUserId().toLong())
+                    onBoardingRepo.getMenuListByRole(role, SecuredPreference.getUserId())
                 menuList.postSuccess(menuListData)
             } catch (e: Exception) {
                 menuList.postError()

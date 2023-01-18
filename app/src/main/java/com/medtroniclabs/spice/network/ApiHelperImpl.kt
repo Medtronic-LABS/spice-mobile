@@ -19,8 +19,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.doLogin(loginRequest)
     }
 
-    override suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse> {
-        return apiService.resetPassword(forgotPasswordRequest)
+    override suspend fun resetPassword(userName: String): Response<APIResponse<Boolean>> {
+        return apiService.resetPassword(userName)
     }
 
     override suspend fun createPatient(request: JsonObject): Response<APIResponse<PatientCreateResponse>> {
@@ -252,5 +252,9 @@ constructor(private val apiService: ApiService) : ApiHelper {
 
     override suspend fun createScreeningLog(createRequest: JsonObject): Response<ScreeningPatientResponse> {
         return apiService.createScreeningLog(createRequest)
+    }
+
+    override suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse> {
+        return apiService.createPatientScreening(createRequest)
     }
 }

@@ -14,7 +14,7 @@ import retrofit2.http.Body
 
 interface ApiHelper {
     suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse>
-    suspend fun resetPassword(forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
+    suspend fun resetPassword(userName: String): Response<APIResponse<Boolean>>
     suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
     suspend fun saveDeviceDetails(tenantId: Long, deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>>
     suspend fun createPatient(request: JsonObject): Response<APIResponse<PatientCreateResponse>>
@@ -74,4 +74,5 @@ interface ApiHelper {
     suspend fun createBpLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
     suspend fun createGlucoseLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
     suspend fun createScreeningLog(createRequest: JsonObject): Response<ScreeningPatientResponse>
+    suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>
 }

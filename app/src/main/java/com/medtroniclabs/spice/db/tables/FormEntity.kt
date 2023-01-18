@@ -10,5 +10,5 @@ data class FormEntity(
     var formString: String,
     var uploadStatus: Boolean = false,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId:String
+    var userId: Long
 )

@@ -139,7 +139,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     private fun showGlucoseView() {
         patientDetails?.let {
             val intent = Intent(context, AssessmentReadingActivity::class.java)
-            intent.putExtra(IntentConstants.INTENT_FORM_ID, DefinedParams.glucose_log)
+            intent.putExtra(IntentConstants.INTENT_FORM_ID, DefinedParams.GlucoseLog)
             intent.putExtra(IntentConstants.IntentPatientDetails, it)
             context?.startActivity(intent)
         }

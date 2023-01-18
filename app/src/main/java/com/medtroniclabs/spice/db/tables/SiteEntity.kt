@@ -13,7 +13,7 @@ data class SiteEntity(
     var role: String? = null,
     var roleName:String?=null,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId: String,
+    var userId: Long,
     var tenantId: Long,
     var isDefault: Boolean = false,
 ) : Serializable
