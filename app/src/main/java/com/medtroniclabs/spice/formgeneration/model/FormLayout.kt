@@ -47,5 +47,6 @@ data class FormLayout(
     var endValue: Double? = null,
     var interval: Double? = null,
     var isAboveUpperLimit: Boolean = false,
-    var optionType:String?= null
+    var optionType:String?= null,
+    var mandatoryCount: Int? = null
 ) : BaseViewParams

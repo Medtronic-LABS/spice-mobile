@@ -36,36 +36,70 @@ object Validator {
         list: ArrayList<BPModel>,
         model: FormLayout? = null
     ): ValidationUIModel {
+        var validEntries = 0
         list.forEach {
-            val check = it.diastolic == null || it.systolic == null
-            if (check)
-                return ValidationUIModel(false)
-            else {
-                it.diastolic?.let { diastolic ->
-                    it.systolic?.let { systolic ->
-                        val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
-                        val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
-                        val pulseMinValue = model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
-                        val pulseMaxValue = model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
+            var optionalBPSatisfied: Boolean? = null
+            val mandatoryCount = model?.mandatoryCount ?: 0
+            if (mandatoryCount > 0) {
+                optionalBPSatisfied =
+                    it.diastolic == null && it.systolic == null && validEntries == mandatoryCount
+            }
+            when {
+                optionalBPSatisfied == true && it.pulse == null -> return ValidationUIModel(true)
+                optionalBPSatisfied == true && it.pulse != null -> {
+                    val pulseMinValue =
+                        model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
+                    val pulseMaxValue =
+                        model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
 
-                        var errorMessage =
-                            getDiaSysErrorMsg(context, minValue, maxValue, diastolic, systolic)
+                    var errorMessage: String?
+
+                    it.pulse?.let { pulseVal ->
+                        errorMessage = getPulseErrorMsg(
+                            context,
+                            pulseVal,
+                            pulseMinValue,
+                            pulseMaxValue
+                        )
 
                         errorMessage?.let {
                             return ValidationUIModel(false, it)
                         } ?: kotlin.run {
-                            it.pulse?.let { pulseVal ->
-                                errorMessage = getPulseErrorMsg(
-                                    context,
-                                    pulseVal,
-                                    pulseMinValue,
-                                    pulseMaxValue
-                                )
+                            return ValidationUIModel(true)
+                        }
+                    }
+                }
+                it.diastolic == null || it.systolic == null -> return ValidationUIModel(false)
+                else -> {
+                    it.diastolic?.let { diastolic ->
+                        it.systolic?.let { systolic ->
+                            val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
+                            val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
+                            val pulseMinValue =
+                                model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
+                            val pulseMaxValue =
+                                model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
 
-                                errorMessage?.let {
-                                    return ValidationUIModel(false, it)
+                            var errorMessage =
+                                getDiaSysErrorMsg(context, minValue, maxValue, diastolic, systolic)
+
+                            errorMessage?.let {
+                                return ValidationUIModel(false, it)
+                            } ?: kotlin.run {
+                                it.pulse?.let { pulseVal ->
+                                    errorMessage = getPulseErrorMsg(
+                                        context,
+                                        pulseVal,
+                                        pulseMinValue,
+                                        pulseMaxValue
+                                    )
+
+                                    errorMessage?.let {
+                                        return ValidationUIModel(false, it)
+                                    }
                                 }
                             }
+                            validEntries++
                         }
                     }
                 }
