@@ -76,7 +76,7 @@ interface ApiService {
     @POST("/spice-service/screeninglog")
     suspend fun createScreeningLog(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 
-    @POST("/screening/create")
+    @POST("/spice-service/screeninglog/old-data")
     suspend fun createPatientScreening(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 
     @POST("/spice-service/bplog/list")
