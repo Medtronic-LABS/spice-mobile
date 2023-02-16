@@ -9,8 +9,7 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.DeviceInfo
-import com.medtroniclabs.spice.data.model.LogoutResponse
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.di.IoDispatcher
@@ -26,9 +25,10 @@ import javax.inject.Inject
 class LandingViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
     @IoDispatcher private val dispatcherIO: CoroutineDispatcher
-    ) :
+) :
     ViewModel() {
 
+    var transferPatientViewId: Long? = null
     val siteListLiveData = MutableLiveData<Resource<List<SiteEntity>>>()
     val siteStoredLiveData = MutableLiveData<Boolean>()
     val menuList = MutableLiveData<Resource<List<MenuEntity>>>()
@@ -38,6 +38,10 @@ class LandingViewModel @Inject constructor(
     var selectedSiteEntity: SiteEntity? = null
     val sessionResponse = MutableLiveData<Resource<ResponseBody>>()
     val offlineScreenedData = MutableLiveData<Long>()
+    val patientTransferNotificationCountResponse =
+        MutableLiveData<Resource<PatientTransferNotificationCountResponse>>()
+    val patientListResponse = MutableLiveData<Resource<PatientTransferListResponse>>()
+    val patientUpdateResponse = MutableLiveData<Resource<PatientTransferUpdateResponse>>()
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(dispatcherIO) {
@@ -130,6 +134,59 @@ class LandingViewModel @Inject constructor(
     fun fetchOfflineScreenedCount() {
         viewModelScope.launch(dispatcherIO) {
             offlineScreenedData.postValue(onBoardingRepo.getUnSyncedDataCount())
+        }
+    }
+
+    fun patientTransferNotificationCount(request: PatientTransferNotificationCountRequest) {
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                patientTransferNotificationCountResponse.postLoading()
+                val response = onBoardingRepo.patientTransferNotificationCount(request)
+                if (response.isSuccessful && response.body() != null && response.body()?.status == true) {
+                    patientTransferNotificationCountResponse.postSuccess(response.body()?.entity)
+                } else {
+                    patientTransferNotificationCountResponse.postError()
+                }
+            } catch (e: Exception) {
+                patientTransferNotificationCountResponse.postError()
+            }
+        }
+    }
+
+    fun getPatientListTransfer(request: PatientTransferNotificationCountRequest) {
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                patientListResponse.postLoading()
+                val response = onBoardingRepo.patientTransferListResponse(request)
+                if (response.isSuccessful) {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientListResponse.postSuccess(res.entity)
+                    else
+                        patientListResponse.postError()
+                } else {
+                    patientListResponse.postError()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                patientListResponse.postError()
+            }
+        }
+    }
+
+    fun patientTransferUpdate(request: PatientTransferUpdateRequest) {
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                patientUpdateResponse.postLoading()
+                val response = onBoardingRepo.patientTransferUpdate(request)
+                if (response.isSuccessful) {
+                    patientUpdateResponse.postSuccess(response.body())
+                } else {
+                    patientUpdateResponse.postError()
+                }
+            } catch (e: Exception) {
+                patientUpdateResponse.postError()
+            }
         }
     }
 }

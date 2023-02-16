@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.db.tables
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
@@ -11,5 +12,8 @@ data class ShortageReasonEntity(
     val _id: Long,
     @SerializedName("name")
     val reason: String,
-    val type: String
+    val type: String,
+    @ColumnInfo(name = "culture_value")
+    @SerializedName("culture_value")
+    val cultureValue: String ?= null
 )

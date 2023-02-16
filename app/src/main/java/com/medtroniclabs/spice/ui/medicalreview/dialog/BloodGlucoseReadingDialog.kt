@@ -175,10 +175,10 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     private fun initializeTagView() {
         tagListCustomView = TagListCustomView(requireContext(), binding.cgSelectType) {}
-        val bgChipList = mutableListOf("FBS", "RBS")
+        val bgChipList = mutableListOf(DefinedParams.FBS, DefinedParams.RBS)
         val hm: HashMap<String, MutableList<String>> = HashMap()
         hm[DefinedParams.BloodGlucoseID] = bgChipList
-        tagListCustomView.addChipItemList(bgChipList,null,hm)
+        tagListCustomView.addChipItemList(bgChipList, null, hm)
     }
 
     private fun setupView() {
@@ -188,7 +188,6 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-
             binding.btnAddReading.id -> {
                 validateInputs()
             }
@@ -231,6 +230,8 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         if (binding.etBloodGlucose.text.isNullOrBlank()) {
             isValid = false
             binding.tvBloodGlucoseErrorMessage.visibility = View.VISIBLE
+            binding.tvBloodGlucoseErrorMessage.text = getString(R.string.validation_error, getString(
+                            R.string.glucose_value))
         } else {
             isValid = setErrorView(
                 binding.etBloodGlucose.text.toString().toDouble(),
@@ -254,12 +255,14 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         if (binding.etAssessmentDate.text.isNullOrBlank()) {
             isValid = false
             binding.tvAssessmentDateErrorMessage.visibility = View.VISIBLE
+            binding.tvAssessmentDateErrorMessage.text = getString(R.string.valid_assessment_date)
         } else
             binding.tvAssessmentDateErrorMessage.visibility = View.GONE
 
         if(tagListCustomView.getSelectedTags().isEmpty()){
             isValid = false
             binding.tvSelectTypeErrorMessage.visibility = View.VISIBLE
+            binding.tvSelectTypeErrorMessage.text = getString(R.string.bg_select_type)
         }else{
             binding.tvSelectTypeErrorMessage.visibility = View.GONE
         }
@@ -350,7 +353,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseID] = binding.etBloodGlucose.text.toString().toDouble()
         patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Value] = binding.etBloodGlucose.text.toString().toDouble()
         patientDetailViewModel.bgResultHashMap[DefinedParams.PatientTrackId] = patientDetailViewModel.patientTrackId
-        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Type] = tagListCustomView.getSelectedTags()[0]
+        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Type] = (tagListCustomView.getSelectedTags()[0] as String).lowercase()
         if(!binding.etHbA1c.text.isNullOrBlank())
         {
             patientDetailViewModel.bgResultHashMap[DefinedParams.Hemoglobin] = binding.etHbA1c.text.toString().toDouble()

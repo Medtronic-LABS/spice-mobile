@@ -8,17 +8,13 @@ import com.google.firebase.crashlytics.ktx.crashlytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
-import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants.TenantID
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityResourceLoadingScreenBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
-import com.medtroniclabs.spice.ui.AdvancedSearchActivity
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.listener.SiteSelectionListener
 import com.medtroniclabs.spice.ui.boarding.viewmodel.ResourceLoadingViewModel
 import com.medtroniclabs.spice.ui.landing.LandingActivity
@@ -125,7 +121,9 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private fun checkNavigation() {
         chooseSiteDialogueFragment?.dismiss()
         if (hasProviderRole()) {
-            viewModel.getMedicalReviewStaticData()
+            SecuredPreference.getLong(SecuredPreference.EnvironmentKey.CULTURE.name,-1).let { cultureId ->
+                viewModel.getMedicalReviewStaticData(cultureId)
+            }
         } else {
             showDashBoard()
         }

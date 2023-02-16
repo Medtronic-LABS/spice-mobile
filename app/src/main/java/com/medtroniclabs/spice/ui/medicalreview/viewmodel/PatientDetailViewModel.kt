@@ -34,6 +34,7 @@ class PatientDetailViewModel @Inject constructor(
     ViewModel() {
 
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
+    val assessmentPatientDetails = MutableLiveData<Resource<PatientDetailsModel>>()
     val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBPLogGraphListResponse = MutableLiveData<Resource<BPLogListResponse>>()
     val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
@@ -85,6 +86,7 @@ class PatientDetailViewModel @Inject constructor(
     val resultHashMap = HashMap<String, Any>()
     var isSummaryDetailsLoaded = false
     val refreshGraphDetails = MutableLiveData<Resource<Boolean>>()
+    val patientRemoveResponse = MutableLiveData<Resource<HashMap<String,Any>>>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -476,6 +478,127 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
+    fun canShowDiagnosisAlert(
+        data: InitialDiagnosis?,
+        confirmedList: ArrayList<String>?
+    ): Pair<Int, Boolean> {
+        val confirmedDiagnosisList = if(confirmedList.isNullOrEmpty()) ArrayList<String>() else ArrayList(confirmedList)
+        var statusCode = -1
+        var showDiagnosis = false
+        data?.apply {
+            if (!diabetesPatientType.equals(
+                    DefinedParams.KNOWN,
+                    ignoreCase = true
+                ) && !htnPatientType.equals(DefinedParams.KNOWN, ignoreCase = true)
+            ) {
+                return Pair(statusCode, false)
+            }
+
+            if(confirmedDiagnosisList.isEmpty())
+                return Pair(statusCode, true)
+
+            if (diabetesPatientType == DefinedParams.KNOWN) {
+                if (diabetesDiagControlledType == DefinedParams.PreDiabetic) {
+                    statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.PreDiabetic)
+                    showDiagnosis = confirmedDiagnosisList.contains(DefinedParams.PreDiabetic) == false
+                } else {
+                    when (diabetesDiagnosis) {
+                        DefinedParams.typeOne -> {
+                            statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.typeOne)
+                            showDiagnosis = confirmedDiagnosisList.contains(DefinedParams.dmtOne) == false
+                        }
+                        DefinedParams.typeTwo -> {
+                            statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.typeTwo)
+
+                            showDiagnosis =
+                                confirmedDiagnosisList.contains(DefinedParams.dmtTwo) == false
+                        }
+                        DefinedParams.GestationalDiabetes -> {
+                            statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.GestationalDiabetes)
+                            showDiagnosis =
+                                confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes) == false
+                        }
+                    }
+                }
+            }
+            if (!showDiagnosis && htnPatientType == DefinedParams.KNOWN) {
+                showDiagnosis =
+                    (confirmedDiagnosisList.contains(DefinedParams.Pre_Hypertension) || confirmedDiagnosisList.contains(DefinedParams.Hypertension)) == false
+                if (showDiagnosis)
+                    statusCode = 1
+            }
+        }
+
+        return Pair(statusCode, showDiagnosis)
+    }
+
+    private fun updateListItem(confirmedDiagnosisList: ArrayList<String>, type: String): Int {
+        when(type)
+        {
+            DefinedParams.PreDiabetic -> {
+                if (confirmedDiagnosisList.contains(DefinedParams.dmtOne))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.dmtOne)
+                    return 1
+                }
+                else if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
+                    return 1
+                }
+                else if(!confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
+                    return 1
+            }
+
+            DefinedParams.typeOne -> {
+                if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
+                    return 1
+                }
+                else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
+                    return 1
+                }
+                else if(!confirmedDiagnosisList.contains(DefinedParams.dmtOne))
+                    return 1
+            }
+
+            DefinedParams.typeTwo -> {
+                if (confirmedDiagnosisList.contains(DefinedParams.dmtOne))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.dmtOne)
+                    return 1
+                }
+                else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
+                    return 1
+                }
+                else if(!confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
+                    return 1
+            }
+
+            DefinedParams.GestationalDiabetes -> {
+                if (confirmedDiagnosisList.contains(DefinedParams.dmtOne))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.dmtOne)
+                    return 1
+                }
+                else if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
+                    return 1
+                }
+                else if(!confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
+                    return 1
+            }
+        }
+
+        return -1
+    }
+
     fun getTreatmentPlanData() {
         try {
             if (connectivityManager.isNetworkAvailable()) {
@@ -545,6 +668,58 @@ class PatientDetailViewModel @Inject constructor(
             } catch (e: Exception) {
                 createBloodGlucoseResponse.postError()
             }
+        }
+    }
+
+    fun patientRemove(request:PatientRemoveRequest) {
+        viewModelScope.launch(dispatcherIO) {
+            patientRemoveResponse.postLoading()
+            try {
+                if (connectivityManager.isNetworkAvailable()) {
+                    val response = medicalReviewRepo.patientRemove(request)
+                    if (response.isSuccessful){
+                        patientRemoveResponse.postSuccess(response.body())
+                    }else {
+                        patientRemoveResponse.postError()
+                    }
+                } else {
+                    patientRemoveResponse.postError(UIConstants.noInternetMessage)
+                }
+            }catch (e:Exception){
+                patientRemoveResponse.postError()
+            }
+        }
+    }
+
+    fun getAssessmentPatientDetails() {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                try {
+                    patientId?.let {
+                        assessmentPatientDetails.postLoading()
+                        val apiRequest =
+                            PatientDetailsModel(
+                                it,
+                                isAssessmentDataRequired = false,
+                                isPrescriberRequired = false,
+                                isLifestyleRequired = false
+                            )
+                        val response = medicalReviewRepo.getPatientDetails(apiRequest)
+                        if (response.isSuccessful) {
+                            val entity = response.body()?.entity
+                            if (entity == null)
+                                assessmentPatientDetails.postError()
+                            else
+                                assessmentPatientDetails.postSuccess(data = entity)
+                        } else
+                            assessmentPatientDetails.postError()
+                    }
+                } catch (e: Exception) {
+                    assessmentPatientDetails.postError()
+                }
+            }
+        } else {
+            assessmentPatientDetails.setError(UIConstants.noInternetMessage)
         }
     }
 }

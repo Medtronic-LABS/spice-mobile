@@ -99,7 +99,7 @@ interface MetaDataDAO {
     @Query("DELETE FROM SymptomEntity")
     suspend fun deleteSymptomList()
 
-    @Query("SELECT * FROM SymptomEntity")
+    @Query("SELECT * FROM SymptomEntity ORDER BY display_order")
     suspend fun getSymptomList(): List<SymptomEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

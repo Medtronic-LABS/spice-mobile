@@ -2,14 +2,19 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.graphics.Point
 import android.os.Bundle
-import android.view.*
-import android.widget.EditText
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewParent
 import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.add
+import androidx.fragment.app.commit
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
+import com.medtroniclabs.spice.appextensions.touchObserver
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentFirstMedicalReviewBinding
@@ -53,18 +58,6 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         }
     }
 
-    private fun EditText.touchObserver() {
-        setOnTouchListener { view, event ->
-            view.parent.requestDisallowInterceptTouchEvent(true)
-            if ((event.action and MotionEvent.ACTION_MASK) == MotionEvent.ACTION_SCROLL) {
-                view.parent.requestDisallowInterceptTouchEvent(false)
-            } else {
-                performClick()
-            }
-            return@setOnTouchListener false
-        }
-    }
-
     private fun attachObserver() {
         viewModel.physicalExaminationResponse.observe(viewLifecycleOwner) { list ->
             list?.let { examinations ->
@@ -97,7 +90,25 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
     }
 
     private fun statusCodeValidation() {
-        if (!binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
+        var errorView: View? = null
+        childFragmentManager.findFragmentById(binding.comorbidityContainer.id)?.let { fragment ->
+            if(fragment is ComorbiditiesAndComplicationsFragment)
+            {
+                val isValid = fragment.validateInputs()
+                if(!isValid)
+                    errorView = binding.comorbidityContainer
+            }
+        }
+        if (binding.etClinicalNotes.text?.trim().isNullOrEmpty()) {
+            binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
+            binding.tvClinicalNoteErrorMessage.text =
+                getString(R.string.please_check_your_inputs)
+            if(errorView == null)
+                errorView = binding.cardClinicalNote
+        }
+
+        if(errorView == null)
+        {
             binding.tvClinicalNoteErrorMessage.visibility = View.GONE
             if ((viewModel.medicalReviewEditModel.patientTrackId ?: 0) <= 0) {
                 (context as BaseActivity).showAlertWith(
@@ -108,16 +119,21 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                     doRefresh()
                 }
             } else {
+                if(viewModel.ShowContinuousMedicalReview) {
+                    viewModel.continuousMedicalRequest.comorbidities =
+                        viewModel.initialEncounterRequest.comorbidities
+                    viewModel.continuousMedicalRequest.complications =
+                        viewModel.initialEncounterRequest.complications
+                } else {
+                    viewModel.continuousMedicalRequest.comorbidities = null
+                    viewModel.continuousMedicalRequest.complications = null
+                }
                 viewModel.medicalReviewEditModel.continuousMedicalReview =
                     viewModel.continuousMedicalRequest
                 (activity as MedicalReviewBaseActivity).showHideContainer(true)
             }
-        } else {
-            binding.tvClinicalNoteErrorMessage.visibility = View.VISIBLE
-            binding.tvClinicalNoteErrorMessage.text =
-                getString(R.string.please_check_your_inputs)
-            scrollToView()
         }
+        else scrollToView(errorView!!)
     }
 
     private fun doRefresh() {
@@ -126,11 +142,11 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
         }
     }
 
-    private fun scrollToView() {
+    private fun scrollToView(view: View) {
         if (activity is MedicalReviewBaseActivity) {
             val baseActivity = (activity as MedicalReviewBaseActivity)
             val scrollView = baseActivity.getScrollview()
-            scrollToView(scrollView, binding.cardClinicalNote)
+            scrollToView(scrollView, view)
         }
     }
 
@@ -188,6 +204,19 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
     }
 
     private fun initializeView() {
+        if(viewModel.ShowContinuousMedicalReview)
+        {
+            binding.comorbidityContainer.visibility = View.VISIBLE
+            childFragmentManager.commit {
+                setReorderingAllowed(true)
+                add<ComorbiditiesAndComplicationsFragment>(
+                    binding.comorbidityContainer.id,
+                    tag = ComorbiditiesAndComplicationsFragment.TAG
+                )
+            }
+        }
+        else
+            binding.comorbidityContainer.visibility = View.GONE
         chiefComplaintsTagListCustomView =
             TagListCustomView(requireContext(), binding.tagviewChiefComplaints) { _ ->
                 setSelectedComplaint()

@@ -20,7 +20,7 @@ interface ApiService {
     suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
 
     @GET("/spice-service/static-data/medical-review")
-    suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>>
+    suspend fun getMedicalReviewStaticData(@Query("cultureId") cultureId: Long): Response<APIResponse<MedicalReviewStaticResponse>>
 
     @POST("/spice-service/patient/search")
     suspend fun searchPatientById(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
@@ -34,7 +34,7 @@ interface ApiService {
     @POST("/spice-service/patient/list")
     suspend fun patientList(@Body request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
 
-    @POST("/spice-service/patientvisit")
+    @POST("/spice-service/patientvisit/create")
     suspend fun createPatientVisit(@Body request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
 
     @POST("/spice-service/${NetworkConstants.DEVICE_DETAILS}")
@@ -52,7 +52,7 @@ interface ApiService {
     @POST("/auth-service/logout")
     suspend fun userLogout(): Response<ResponseBody>
 
-    @POST("/spice-service/medical-review")
+    @POST("/spice-service/medical-review/create")
     suspend fun createContinuousMedicalReview(@Body request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>>
 
     @POST("/spice-service/medical-review/summary")
@@ -64,7 +64,7 @@ interface ApiService {
     @GET("/user-service/user/validate")
     suspend fun validateSession(): Response<ResponseBody>
 
-    @POST("spice-service/medical-review/count")
+    @POST("/spice-service/medical-review/count")
     suspend fun getBadgeCount(@Body request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
 
     @PUT("/spice-service/patient-treatment-plan/update")
@@ -73,7 +73,7 @@ interface ApiService {
     @POST("/spice-service/patient-treatment-plan/details")
     suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/spice-service/screeninglog")
+    @POST("/spice-service/screeninglog/create")
     suspend fun createScreeningLog(@Body createRequest: JsonObject): Response<ScreeningPatientResponse>
 
     @POST("/spice-service/screeninglog/old-data")
@@ -82,13 +82,13 @@ interface ApiService {
     @POST("/spice-service/bplog/list")
     suspend fun getPatientBPLogList(@Body request: AssessmentListRequest): Response<APIResponse<BPLogListResponse>>
 
-    @POST("/spice-service/bplog")
+    @POST("/spice-service/bplog/create")
     suspend fun createPatientBPLog(@Body createRequest: JsonObject): Response<APIResponse<BPLogModel>>
 
     @POST("/spice-service/glucoselog/list")
     suspend fun getPatientBloodGlucoseList(@Body request: AssessmentListRequest): Response<APIResponse<BloodGlucoseListResponse>>
 
-    @POST("/spice-service/glucoselog")
+    @POST("/spice-service/glucoselog/create")
     suspend fun createBloodGlucoseBPLog(@Body request: JsonObject): Response<BPLogModel>
 
     @POST("/spice-service/assessment/bplog-create")
@@ -100,7 +100,7 @@ interface ApiService {
     @PUT("/spice-service/patient/update")
     suspend fun updatePatient(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/spice-service/assessment")
+    @POST("/spice-service/assessment/create")
     suspend fun createPatientAssessment(@Body createRequest: JsonObject): Response<APIResponse<AssessmentPatientResponse>>
 
     @POST("/spice-service/patient/pregnancy-details/create")
@@ -109,7 +109,7 @@ interface ApiService {
     @POST("/spice-service/patient/pregnancy-details/update")
     suspend fun updatePregnancy(@Body request: PregnancyCreateRequest): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/spice-service/patient/pregnancy-details")
+    @POST("/spice-service/patient/pregnancy-details/info")
     suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<APIResponse<PregnancyCreateRequest>>
 
     @POST("/spice-service/patient/basic-details")
@@ -131,7 +131,7 @@ interface ApiService {
     suspend fun getPatientPrescriptionHistoryList(@Body request: PatientHistoryRequest): Response<APIResponse<PatientPrescriptionHistoryResponse>>
 
     @POST("/spice-service/fill-prescription/update")
-    suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<APIResponse<HashMap<String, Any>>>
+    suspend fun fillPrescriptionUpdate(@Body request: FillPrescriptionUpdateRequest): Response<APIResponse<FillPrescriptionResponse>>
 
     @POST("/spice-service/fill-prescription/list")
     suspend fun getPatientFillPrescriptionList(@Body request: FillPrescriptionRequest): Response<APIResponse<ArrayList<FillPrescriptionListResponse>>>
@@ -169,7 +169,7 @@ interface ApiService {
     @POST("/spice-service/patient-labtest/list")
     suspend fun getPatientLabTests(@Body request: HashMap<String, Any?>): Response<APIResponse<LabTestListResponse>>
 
-    @POST("/spice-service/patient-labtest")
+    @POST("/spice-service/patient-labtest/create")
     suspend fun referLabTest(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
 
     @POST("/spice-service/patient-labtest/result/create")
@@ -184,7 +184,7 @@ interface ApiService {
     @POST("/spice-service/patient-labtest/review")
     suspend fun reviewLabTestResult(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/spice-service/patient-lifestyle")
+    @POST("/spice-service/patient-lifestyle/create")
     suspend fun createPatientLifestyle(@Body request: LifeStyleManagement): Response<APIResponse<HashMap<String, Any>>>
 
     @PUT("/spice-service/patient-lifestyle/update")
@@ -201,4 +201,30 @@ interface ApiService {
 
     @POST("/spice-service/patient/lifestyle/details")
     suspend fun getPatientLifeStyleDetails(@Body requestPatient: PatientLifeStyleRequest): Response<APIResponse<ArrayList<PatientLifeStyle>>>
+
+
+    @POST("/admin-service/site/country/site-list")
+    suspend fun searchSite(@Body request: RegionSiteModel): Response<APIResponse<ArrayList<RegionSiteResponse>>>
+
+    @POST("/user-service/user/role-user-list")
+    suspend fun searchRoleUser(@Body request: SiteRoleModel): Response<APIResponse<ArrayList<SiteRoleResponse>>>
+
+    @POST("/spice-service/patient-transfer/create")
+    suspend fun createPatientTransfer(@Body request: TransferCreateRequest): Response<HashMap<String, Any>>
+
+    @POST("/spice-service/patient-transfer/notification-count")
+    suspend fun patientTransferNotificationCount(@Body request: PatientTransferNotificationCountRequest):Response<APIResponse<PatientTransferNotificationCountResponse>>
+
+    @POST("/spice-service/patient/remove")
+    suspend fun patientRemove(@Body request: PatientRemoveRequest):Response<HashMap<String,Any>>
+
+    @POST("/spice-service/patient-transfer/validate")
+    suspend fun validatePatientTransfer(@Body request: FillPrescriptionRequest): Response<HashMap<String, Any>>
+
+    @POST("/spice-service/patient-transfer/list")
+    suspend fun getPatientTransferList(@Body request: PatientTransferNotificationCountRequest):Response<APIResponse<PatientTransferListResponse>>
+
+    @POST("/spice-service/patient-transfer/update")
+    suspend fun patientTransferUpdate(@Body request: PatientTransferUpdateRequest):Response<PatientTransferUpdateResponse>
+
 }

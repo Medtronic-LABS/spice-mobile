@@ -1,5 +1,7 @@
 package com.medtroniclabs.spice.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class FillPrescriptionListResponse(
     val id: Long,
     val medicationName: String,
@@ -16,10 +18,13 @@ data class FillPrescriptionListResponse(
     var reason: String? = null,
     var otherReasonDetail: String? = null,
     var instructionUpdated: Boolean = false,
+    var prescription: String,
     var createdAt: String,
     var classificationName: String,
     var brandName: String,
     var instructionModified: String?,
+    @SerializedName("product_number")
+    var productNumber:String? = null,
 ) {
     var isSelected: Boolean = false
 }

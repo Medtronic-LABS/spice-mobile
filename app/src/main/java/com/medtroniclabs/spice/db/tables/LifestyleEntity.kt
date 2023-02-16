@@ -19,10 +19,15 @@ data class LifestyleEntity(
     val lifestyleAnswer: ArrayList<LifeStyleAnswer>,
     @ColumnInfo(name = "lifestyle_type")
     @SerializedName("type")
-    val lifestyleType: String
+    val lifestyleType: String,
+    @ColumnInfo(name = "culture_question_value")
+    @SerializedName("culture_question_value")
+    val cultureQuestionValue: String ?= null
 )
 
 data class LifeStyleAnswer(
     val name: String,
-    @SerializedName("is_answer_dependent") val isAnswerDependent: Boolean
+    @SerializedName("is_answer_dependent") val isAnswerDependent: Boolean,
+    @SerializedName("culture_answer_value")
+    val cultureAnswerValue:String
 )

@@ -78,7 +78,8 @@
                 style="@style/RadioButton_General"
                 android:fontFamily="@font/inter_regular"
                 android:text="@string/am"
-                android:textColor="@color/enabled_disbled_color" />
+                android:textColor="@color/enabled_disbled_color"
+                android:textSize="@dimen/_14ssp" />
 
             <RadioButton
                 android:id="@+id/pmBtn"

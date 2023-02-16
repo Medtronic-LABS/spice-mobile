@@ -707,7 +707,7 @@ class FormGenerator(
         serverData?.forEach { serverViewModel ->
             serverViewModel.apply {
                 if ((isMandatory && !resultHashMap.containsKey(id)
-                            && isViewVisible(id) && isViewEnabled(id) )
+                            && isViewVisible(id) && isViewEnabled(id, viewType) )
                             ||
                             (isMandatory && resultHashMap.containsKey(id)
                                     && resultHashMap[id] is String && (resultHashMap[id] as String).isEmpty())
@@ -866,7 +866,7 @@ class FormGenerator(
                                         ) {
                                             val feet = heightMap[DefinedParams.Feet] as Double
                                             val inches = heightMap[DefinedParams.Inches] as Double
-                                            if (feet <= 1 || feet > 10 || inches > 11) {
+                                            if (CommonUtils.validateFeetAndInches(feet, inches)) {
                                                 isValid = false
                                                 requestFocusView(
                                                     serverViewModel
@@ -1154,9 +1154,18 @@ class FormGenerator(
         return null
     }
 
-    private fun isViewEnabled(id: String): Boolean {
-        val view = getViewByTag(id)
-        return view != null && view.isEnabled
+    private fun isViewEnabled(id: String, viewType: String? = null): Boolean {
+        return when(viewType) {
+            VIEW_TYPE_HEIGHT -> {
+                val feetView = getViewByTag(id + DefinedParams.Feet)
+                val inchesView = getViewByTag(id + DefinedParams.Inches)
+                (feetView != null && feetView.isEnabled && inchesView != null && inchesView.isEnabled)
+            }
+            else -> {
+                val view = getViewByTag(id)
+                view != null && view.isEnabled
+            }
+        }
     }
 
     private fun isViewVisible(id: String): Boolean {
@@ -3053,20 +3062,20 @@ class FormGenerator(
     private fun mapsIdName(properties: Any?, map: HashMap<String, Any>) {
         when (properties) {
             is CountryEntity -> {
-                map[DefinedParams.id] = (properties as CountryEntity)._id
-                map[DefinedParams.NAME] = (properties as CountryEntity).name
+                map[DefinedParams.id] = properties._id
+                map[DefinedParams.NAME] = properties.name
             }
             is CountyEntity -> {
-                map[DefinedParams.id] = (properties as CountyEntity)._id
-                map[DefinedParams.NAME] = (properties as CountyEntity).name
+                map[DefinedParams.id] = properties._id
+                map[DefinedParams.NAME] = properties.name
             }
             is SubCountyEntity -> {
-                map[DefinedParams.id] = (properties as SubCountyEntity)._id
-                map[DefinedParams.NAME] = (properties as SubCountyEntity).name
+                map[DefinedParams.id] = properties._id
+                map[DefinedParams.NAME] = properties.name
             }
             is ProgramEntity -> {
-                map[DefinedParams.id] = (properties as ProgramEntity)._id
-                map[DefinedParams.NAME] = (properties as ProgramEntity).name
+                map[DefinedParams.id] = properties._id
+                map[DefinedParams.NAME] = properties.name
             }
         }
     }
@@ -3172,8 +3181,8 @@ class FormGenerator(
 
     private fun showImperialHeight(height: Double?) {
         height?.let { heightValue ->
-            val feet: Int = heightValue.roundToInt() / 12
-            val inches: Int = heightValue.roundToInt() % 12
+            val feet: Int = CommonUtils.getFeetFromHeight(heightValue)
+            val inches: Int = CommonUtils.getInchesFromHeight(heightValue)
             getViewByTag(DefinedParams.Height + DefinedParams.Feet)?.let { view ->
                 if (view is EditText) {
                     val feetText = CommonUtils.getDecimalFormatted(feet)

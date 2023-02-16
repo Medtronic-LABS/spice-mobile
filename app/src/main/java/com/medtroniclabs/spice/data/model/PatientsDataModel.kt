@@ -3,6 +3,7 @@ package com.medtroniclabs.spice.data.model
 data class PatientsDataModel(
     var skip: Int? = null,
     var limit: Int? = null,
+    var tenantId: Long? = null,
     val searchId: String? = null,
     val isSearchUserOrgPatient: Boolean? = null,
     val operatingUnitId: Long? = null,

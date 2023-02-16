@@ -26,6 +26,7 @@ class GeneralErrorDialog() : DialogFragment() {
         private const val KEY_OKAY_BUTTON = "KEY_OKAY_BUTTON"
         private const val KEY_CANCEL_BUTTON = "KEY_CANCEL_BUTTON"
         private const val IS_NEGATIVE_BUTTON_NEEDED = "IS_NEGATIVE_BUTTON_NEEDED"
+        private const val KEY_OKAY_ENABLE = "KEY_OKAY_ENABLE"
 
         fun newInstance(
             title: String,
@@ -34,7 +35,8 @@ class GeneralErrorDialog() : DialogFragment() {
             context: Context,
             isNegativeButtonNeed: Boolean,
             okayButton: String = context.getString(R.string.ok),
-            cancelButton: String = context.getString(R.string.cancel)
+            cancelButton: String = context.getString(R.string.cancel),
+            okayBtnEnable: Boolean
         ): GeneralErrorDialog {
 
             val args = Bundle()
@@ -43,6 +45,7 @@ class GeneralErrorDialog() : DialogFragment() {
             args.putString(KEY_OKAY_BUTTON, okayButton)
             args.putString(KEY_CANCEL_BUTTON, cancelButton)
             args.putBoolean(IS_NEGATIVE_BUTTON_NEEDED, isNegativeButtonNeed)
+            args.putBoolean(KEY_OKAY_ENABLE, okayBtnEnable)
             val fragment = GeneralErrorDialog(callback)
             fragment.arguments = args
             return fragment
@@ -88,6 +91,7 @@ class GeneralErrorDialog() : DialogFragment() {
         } else {
             binding.btnCancel.visibility = View.GONE
         }
+        binding.btnOkay.isEnabled = requireArguments().getBoolean(KEY_OKAY_ENABLE)
     }
 
     private fun setupClickListeners() {

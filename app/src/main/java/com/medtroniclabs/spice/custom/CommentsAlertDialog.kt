@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.fetchString
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.databinding.CommentsAlertDialogBinding
@@ -30,6 +31,7 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
         private const val KEY_CANCEL_BUTTON = "KEY_CANCEL_BUTTON"
         private const val KEY_SHOW_COMMENT = "KEY_SHOW_COMMENT"
         private const val IS_NEGATIVE_BUTTON_NEEDED = "IS_NEGATIVE_BUTTON_NEEDED"
+        private const val ERROR_MESSAGE = "ERROR_MESSAGE"
 
         fun newInstance(
             context: Context,
@@ -42,6 +44,7 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
             ),
             showComment: Boolean = true,
             callback: ((isPositiveResult: Boolean, comments: String?) -> Unit),
+            errorMessage: String,
         ): CommentsAlertDialog {
 
             val args = Bundle()
@@ -51,6 +54,7 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
             args.putString(KEY_CANCEL_BUTTON, buttonText.second)
             args.putBoolean(KEY_SHOW_COMMENT, showComment)
             args.putBoolean(IS_NEGATIVE_BUTTON_NEEDED, isNegativeButtonNeed)
+            args.putString(ERROR_MESSAGE, errorMessage)
             val fragment = CommentsAlertDialog(callback)
             fragment.arguments = args
             return fragment
@@ -106,6 +110,7 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
         binding.tvSubTitle.text = requireArguments().getString(KEY_MESSAGE)
         binding.btnOkay.text = requireArguments().getString(KEY_OKAY_BUTTON)
         binding.btnCancel.text = requireArguments().getString(KEY_CANCEL_BUTTON)
+        binding.tvErrorMessage.text = requireArguments().getString(ERROR_MESSAGE)
         arguments?.getBoolean(KEY_SHOW_COMMENT)?.let {
             binding.commentsGroup.visibility = if (it) View.VISIBLE else View.GONE
         }
@@ -133,14 +138,14 @@ class CommentsAlertDialog() : DialogFragment(), View.OnClickListener {
                 {
                     if (!binding.etComments.text?.toString().isNullOrBlank()) {
                         binding.tvErrorMessage.visibility = View.GONE
-                        callback?.invoke(true, binding.etComments.text.toString())
+                        callback?.invoke(true, binding.etComments.fetchString())
                         dismiss()
                     } else
                         binding.tvErrorMessage.visibility = View.VISIBLE
                 }
                 else
                 {
-                    callback?.invoke(true, binding.etComments.text.toString())
+                    callback?.invoke(true, binding.etComments.fetchString())
                     dismiss()
                 }
 

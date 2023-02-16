@@ -6,4 +6,6 @@ data class CreateContinuousMedicalRequest(
     var physicalExamComments: String? = null,
     var clinicalNote: String? = null,
     var complaintComments: String? = null,
+    var comorbidities: ArrayList<InitialComorbidities>? = null,
+    var complications: ArrayList<InitialComplications>? = null
 )

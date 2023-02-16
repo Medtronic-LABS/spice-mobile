@@ -8,6 +8,12 @@ data class SiteResponse(
     val _id: Long,
     val roleName: List<String>,
     @SerializedName("displayName")
-    val roleDisplayName: List<String>?=null,
-    val tenantId: Long
+    val roleDisplayName: List<String>? = null,
+    val tenantId: Long,
+    @SerializedName("culture")
+    val culture: Culture,
+    @SerializedName("is_qualipharm_enabled_site")
+    val isQualipharmEnabledSite: Boolean? = null
 )
+
+data class Culture(val id: Long)

@@ -519,11 +519,6 @@ object SecuredPreference {
         }
     }
 
-    fun getRefreshToken() : String
-    {
-        return getString(EnvironmentKey.REFRESH_TOKEN.toString()) ?: ""
-    }
-
     fun changeTenantId(tenantId: Long) {
         val userDetails = getUserDetails()
         userDetails.tenantId = tenantId
@@ -535,7 +530,6 @@ object SecuredPreference {
         KEY_FOREGROUND_ENABLED,
         SITE_DETAIL,
         TOKEN,
-        REFRESH_TOKEN,
         SELECTED_SITE,
         USERNAME,
         PASSWORD,
@@ -546,7 +540,8 @@ object SecuredPreference {
         ISOFFLINELOGIN,
         MEASUREMENT_TYPE_KEY,
         ACCOUNT,
-        OPERATING_UNIT
+        OPERATING_UNIT,
+        CULTURE
     }
 
 }

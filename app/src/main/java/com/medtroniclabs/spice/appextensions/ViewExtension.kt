@@ -9,11 +9,14 @@ import android.location.Location
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.text.Editable
 import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.TextView
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
@@ -140,4 +143,24 @@ inline fun <reified T : Parcelable> Bundle.parcelableArrayList(key: String): Arr
 inline fun <reified T : Serializable> Intent.customSerializableExtra(key: String): T? = when {
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> getSerializableExtra(key, T::class.java)
     else -> @Suppress("DEPRECATION") getSerializableExtra(key) as? T
+}
+
+fun EditText.touchObserver() {
+    setOnTouchListener { view, event ->
+        view.parent.requestDisallowInterceptTouchEvent(true)
+        if ((event.action and MotionEvent.ACTION_MASK) == MotionEvent.ACTION_SCROLL) {
+            view.parent.requestDisallowInterceptTouchEvent(false)
+        } else {
+            performClick()
+        }
+        return@setOnTouchListener false
+    }
+}
+
+fun EditText.fetchString(): String {
+    return text.toString().trim()
+}
+
+fun Editable.fetchString(): String {
+    return toString().trim()
 }

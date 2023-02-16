@@ -443,19 +443,19 @@
                         app:layout_constraintTop_toBottomOf="@+id/tvTitleDiagnosis">
 
                         <RadioButton
-                            android:id="@+id/rbNo"
+                            android:id="@+id/rbYes"
                             style="@style/RadioButton_General"
                             android:fontFamily="@font/inter_regular"
-                            android:text="@string/no"
+                            android:text="@string/yes"
                             android:textColor="@color/enabled_disbled_color"
                             android:textSize="@dimen/_14ssp" />
 
                         <RadioButton
-                            android:id="@+id/rbYes"
+                            android:id="@+id/rbNo"
                             style="@style/RadioButton_General"
                             android:layout_marginStart="@dimen/_20sdp"
                             android:fontFamily="@font/inter_regular"
-                            android:text="@string/yes"
+                            android:text="@string/no"
                             android:textColor="@color/enabled_disbled_color"
                             android:textSize="@dimen/_14ssp" />
 

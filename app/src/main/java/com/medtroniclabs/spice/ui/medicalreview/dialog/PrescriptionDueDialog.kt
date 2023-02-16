@@ -23,12 +23,15 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
     companion object {
         const val TAG = "PrescriptionDueDialog"
         private const val KEY_MESSAGE = "KEY_MESSAGE"
+        private const val KEY_DIAGNOSIS = "KEY_DIAGNOSIS"
         fun newInstance(
             message: String,
-            listener: PrescriptionDueListener
+            listener: PrescriptionDueListener,
+            diagnosis: Boolean = false
         ): PrescriptionDueDialog {
             val args = Bundle()
             args.putString(KEY_MESSAGE, message)
+            args.putBoolean(KEY_DIAGNOSIS,diagnosis)
             val fragment =  PrescriptionDueDialog(listener)
             fragment.arguments = args
             return fragment
@@ -50,19 +53,24 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable = false
-        readArguments()
         setupView()
         binding.labelHeader.ivClose.safeClickListener(this)
         binding.btnYes.safeClickListener(this)
         binding.btnNo.safeClickListener(this)
+        binding.btnConfirmDiagnosis.safeClickListener(this)
     }
 
     private fun setupView() {
         binding.tvContent.text = requireArguments().getString(KEY_MESSAGE)
-    }
-
-    private fun readArguments() {
-        arguments ?.let { }
+        if (requireArguments().getBoolean(KEY_DIAGNOSIS,false)){
+            binding.btnYes.visibility = View.GONE
+            binding.btnNo.visibility = View.GONE
+            binding.btnConfirmDiagnosis.visibility = View.VISIBLE
+        }else {
+            binding.btnConfirmDiagnosis.visibility = View.GONE
+            binding.btnYes.visibility = View.VISIBLE
+            binding.btnNo.visibility = View.VISIBLE
+        }
     }
 
     /**
@@ -78,10 +86,15 @@ class PrescriptionDueDialog() : DialogFragment(), View.OnClickListener {
                 dismiss()
                 listener?.submitMedicalReview()
             }
+            R.id.btnConfirmDiagnosis -> {
+                dismiss()
+                listener?.performConfirmDiagnosis()
+            }
         }
     }
 }
 
 interface PrescriptionDueListener {
     fun submitMedicalReview()
+    fun performConfirmDiagnosis()
 }

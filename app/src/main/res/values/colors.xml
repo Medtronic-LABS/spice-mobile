@@ -91,4 +91,5 @@
     <color name="red_risk_moderate">#EB956A</color>
     <color name="red_risk_safe">#54CC90</color>
     <color name="graph_marker_bg">#FAFAFA</color>
+    <color name="site_notification">#848ae0</color>
 </resources>

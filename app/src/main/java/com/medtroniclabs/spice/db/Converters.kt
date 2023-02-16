@@ -35,13 +35,13 @@ class Converters {
     }
 
     @TypeConverter
-    fun fromProgramSitesListToString(list: ArrayList<ProgramSites>?): String? {
+    fun fromProgramSitesListToString(list: ArrayList<ProgramSites>?): String {
         return Gson().toJson(list)
     }
 
     @TypeConverter
-    fun fromStringProgramSitesList(value: String?): ArrayList<ProgramSites>? {
-        val listType = object : TypeToken<ArrayList<ProgramSites>?>() {}.type
+    fun fromStringToProgramSitesList(value: String): ArrayList<ProgramSites> {
+        val listType = object : TypeToken<ArrayList<ProgramSites?>?>() {}.type
         return Gson().fromJson(value, listType)
     }
 

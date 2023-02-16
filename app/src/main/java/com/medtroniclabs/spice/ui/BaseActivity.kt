@@ -280,6 +280,7 @@ open class BaseActivity : AppCompatActivity() {
         positiveButtonName: String = getString(R.string.ok),
         isNegativeButtonNeed: Boolean = false,
         negativeButtonName: String = getString(R.string.cancel),
+        okayBtnEnable: Boolean = true,
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
         val generalErrorDialog = GeneralErrorDialog.newInstance(
@@ -289,7 +290,8 @@ open class BaseActivity : AppCompatActivity() {
             this,
             isNegativeButtonNeed,
             okayButton = positiveButtonName,
-            cancelButton = negativeButtonName
+            cancelButton = negativeButtonName,
+            okayBtnEnable = okayBtnEnable
         )
         generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
@@ -301,6 +303,7 @@ open class BaseActivity : AppCompatActivity() {
         isNegativeButtonNeed: Boolean = false,
         negativeButtonName: String = getString(R.string.cancel),
         showComment: Boolean = true,
+        errorMessage: String = getString(R.string.default_user_input_error),
         callback: ((isPositiveResult: Boolean, reason: String?) -> Unit)
     ) {
         val dialog = CommentsAlertDialog.newInstance(
@@ -310,7 +313,8 @@ open class BaseActivity : AppCompatActivity() {
             isNegativeButtonNeed,
             Pair(positiveButtonName, negativeButtonName),
             callback = callback,
-            showComment = showComment
+            showComment = showComment,
+            errorMessage = errorMessage
         )
         dialog.show(supportFragmentManager, CommentsAlertDialog.TAG)
     }
@@ -321,6 +325,7 @@ open class BaseActivity : AppCompatActivity() {
         message: String,
         isNegativeButtonNeed: Boolean? = null,
         positiveButtonName: String? = null,
+        okayBtnEnable: Boolean? = null,
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
         val generalErrorDialog =
@@ -330,7 +335,8 @@ open class BaseActivity : AppCompatActivity() {
                 callback,
                 this,
                 isNegativeButtonNeed ?: false,
-                okayButton = positiveButtonName ?: getString(R.string.ok)
+                okayButton = positiveButtonName ?: getString(R.string.ok),
+                okayBtnEnable = okayBtnEnable ?: true
             )
         val errorFragment = supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG)
         if (errorFragment == null)
@@ -451,7 +457,8 @@ open class BaseActivity : AppCompatActivity() {
                     getString(R.string.alert),
                     errorMessage,
                     positiveButtonName = getString(R.string.open_play_store),
-                    isNegativeButtonNeed = false
+                    isNegativeButtonNeed = false,
+                    okayBtnEnable = CommonUtils.isGooglePlayServiceInstalled(context) && BuildConfig.FLAVOR == DefinedParams.Build_Type_Production
                 ) { status ->
                     if (status) {
                         startActivity(Intent(Intent.ACTION_VIEW).apply {

@@ -7,6 +7,7 @@ import com.github.mikephil.charting.components.MarkerView
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.highlight.Highlight
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 
 class AssessmentMarkerView(
@@ -39,7 +40,7 @@ class AssessmentMarkerView(
     private fun setSystolicValue(entry: Entry, unitSuffix: String?) {
         val systolicValue = systolicXYValues?.filter { entry.x == it.x }
         if (systolicValue != null && systolicValue.isNotEmpty()) {
-            val title = if (isBPSummary) "Sys" else "RBS"
+            val title = if (isBPSummary) "Sys" else DefinedParams.RBS
             tvSystolic.text =
                 "$title: ${CommonUtils.getDecimalFormatted(systolicValue[0].y)} ${unitSuffix ?: ""}"
         }
@@ -48,7 +49,7 @@ class AssessmentMarkerView(
     private fun setDiastolicValue(entry: Entry, unitSuffix: String?) {
         val diastolicValue = diastolicXYValues?.filter { entry.x == it.x }
         if (diastolicValue != null && diastolicValue.isNotEmpty()) {
-            val title = if (isBPSummary) "Dia" else "FBS"
+            val title = if (isBPSummary) "Dia" else DefinedParams.FBS
             tvDiastolic.text =
                 "$title: ${CommonUtils.getDecimalFormatted(diastolicValue[0].y)} ${unitSuffix ?: ""}"
         }

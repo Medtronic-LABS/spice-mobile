@@ -187,6 +187,7 @@ class AddLabTestResultDialog() : DialogFragment(),
         if (binding.tvTestedOn.text.isNullOrBlank()) {
             isValid = false
             binding.tvTestedOnError.visibility = View.VISIBLE
+            binding.tvTestedOnError.text = getString(R.string.select_tested_on_date)
         } else
             binding.tvTestedOnError.visibility = View.GONE
 
@@ -238,7 +239,8 @@ class AddLabTestResultDialog() : DialogFragment(),
             it.role?.let { role ->
                 request[DefinedParams.RoleName] = role
             }
-            request[DefinedParams.Is_Reviewed] = (it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
+            if(it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
+                request[DefinedParams.Is_Reviewed] = true
         }
         viewModel.createLabTestResult(request)
     }

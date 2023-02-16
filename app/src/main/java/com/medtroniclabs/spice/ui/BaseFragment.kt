@@ -45,13 +45,15 @@ open class BaseFragment : Fragment() {
         positiveButtonName: String = getString(R.string.ok),
         isNegativeButtonNeed: Boolean = false,
         negativeButtonName: String = getString(R.string.cancel),
+        okayBtnEnable: Boolean = true,
         callback: ((isPositiveResult: Boolean) -> Unit)
     ) {
         (requireActivity() as BaseActivity).showAlertWith(
             message,
-            positiveButtonName,
-            isNegativeButtonNeed,
-            negativeButtonName,
+            positiveButtonName = positiveButtonName,
+            isNegativeButtonNeed = isNegativeButtonNeed,
+            negativeButtonName = negativeButtonName,
+            okayBtnEnable = okayBtnEnable,
             callback
         )
     }

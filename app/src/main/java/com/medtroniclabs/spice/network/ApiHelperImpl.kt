@@ -46,8 +46,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun getPatientDetails(request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>> =
         apiService.getPatientDetails(request)
 
-    override suspend fun getMedicalReviewStaticData(): Response<APIResponse<MedicalReviewStaticResponse>> {
-        return apiService.getMedicalReviewStaticData()
+    override suspend fun getMedicalReviewStaticData(cultureId:Long): Response<APIResponse<MedicalReviewStaticResponse>> {
+        return apiService.getMedicalReviewStaticData(cultureId)
     }
 
     override suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>> {
@@ -147,7 +147,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientFillPrescriptionList(request)
     }
 
-    override suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<APIResponse<HashMap<String, Any>>> {
+    override suspend fun fillPrescriptionUpdate(request: FillPrescriptionUpdateRequest): Response<APIResponse<FillPrescriptionResponse>> {
         return apiService.fillPrescriptionUpdate(request)
     }
 
@@ -257,4 +257,39 @@ constructor(private val apiService: ApiService) : ApiHelper {
     override suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse> {
         return apiService.createPatientScreening(createRequest)
     }
+
+    override suspend fun searchSite(request: RegionSiteModel): Response<APIResponse<ArrayList<RegionSiteResponse>>> {
+        return apiService.searchSite(request)
+    }
+
+    override suspend fun searchRoleUser(request: SiteRoleModel): Response<APIResponse<ArrayList<SiteRoleResponse>>> {
+        return apiService.searchRoleUser(request)
+    }
+
+    override suspend fun createPatientTransfer(request: TransferCreateRequest): Response<HashMap<String, Any>> {
+        return apiService.createPatientTransfer(request)
+    }
+
+    override suspend fun patientTransferNotificationCount(request: PatientTransferNotificationCountRequest): Response<APIResponse<PatientTransferNotificationCountResponse>> {
+        return apiService.patientTransferNotificationCount(request)
+    }
+
+    override suspend fun getPatientTransferList(request: PatientTransferNotificationCountRequest): Response<APIResponse<PatientTransferListResponse>> {
+        return apiService.getPatientTransferList(request)
+    }
+
+    override suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<PatientTransferUpdateResponse> {
+        return apiService.patientTransferUpdate(request)
+    }
+
+
+    override suspend fun patientRemove(request: PatientRemoveRequest): Response<HashMap<String, Any>> {
+        return apiService.patientRemove(request)
+    }
+
+    override suspend fun validatePatientTransfer(request: FillPrescriptionRequest): Response<HashMap<String, Any>> {
+        return apiService.validatePatientTransfer(request)
+    }
+
+
 }

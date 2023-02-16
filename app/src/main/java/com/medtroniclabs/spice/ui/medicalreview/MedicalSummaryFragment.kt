@@ -156,28 +156,45 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     }
 
     private fun handleValues() {
-        if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE && binding.summaryDetails.btnConfirmDiagnosis.visibility == View.VISIBLE) {
-            PrescriptionDueDialog.newInstance(
-                getString(R.string.no_confirm_diagnosis_prescribed_medication_warning),
-                this
-            )
-                .show(childFragmentManager, PrescriptionDueDialog.TAG)
-        } else if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
-            PrescriptionDueDialog.newInstance(
-                getString(R.string.no_new_medicines_prescribed_warning),
-                this
-            )
-                .show(childFragmentManager, PrescriptionDueDialog.TAG)
-        } else if (binding.summaryDetails.btnConfirmDiagnosis.visibility == View.VISIBLE) {
-            PrescriptionDueDialog.newInstance(
-                getString(R.string.no_confirm_diagnosis_warning),
-                this
-            )
-                .show(childFragmentManager, PrescriptionDueDialog.TAG)
-        } else {
-            uploadSignature()
+        val confirmedDiagnosisList =
+            if (viewModel.medicalReviewSummaryResponse.value?.data?.patientDetails?.isConfirmDiagnosis == true)
+                viewModel.medicalReviewSummaryResponse.value?.data?.patientDetails?.confirmDiagnosis
+            else viewModel.patientDetailsResponse.value?.data?.confirmDiagnosis
+
+        medicalReviewBaseViewModel.medicalReviewEditModel.let { data ->
+            val result = viewModel.canShowDiagnosisAlert(
+                data.initialMedicalReview?.diagnosis,
+                confirmedDiagnosisList)
+            if (result.second) {
+                PrescriptionDueDialog.newInstance(
+                    if (result.first == 1) getString(R.string.edit_confirm_diagnosis_mandatory_warning) else
+                        getString(R.string.no_confirm_diagnosis_mandatory_warning),
+                    this, true
+                ).show(childFragmentManager, PrescriptionDueDialog.TAG)
+            } else if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE && binding.summaryDetails.btnConfirmDiagnosis.visibility == View.VISIBLE) {
+                PrescriptionDueDialog.newInstance(
+                    getString(R.string.no_confirm_diagnosis_prescribed_medication_warning),
+                    this
+                )
+                    .show(childFragmentManager, PrescriptionDueDialog.TAG)
+            } else if (binding.summaryDetails.btnMedicationPrescribed.visibility == View.VISIBLE) {
+                PrescriptionDueDialog.newInstance(
+                    getString(R.string.no_new_medicines_prescribed_warning),
+                    this
+                )
+                    .show(childFragmentManager, PrescriptionDueDialog.TAG)
+            } else if (binding.summaryDetails.btnConfirmDiagnosis.visibility == View.VISIBLE) {
+                PrescriptionDueDialog.newInstance(
+                    getString(R.string.no_confirm_diagnosis_warning),
+                    this
+                )
+                    .show(childFragmentManager, PrescriptionDueDialog.TAG)
+            } else {
+                uploadSignature()
+            }
         }
     }
+
 
     private fun loadData(response: SummaryResponse) {
         viewModel.isSummaryDetailsLoaded = true
@@ -215,8 +232,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
     private fun renderFirstContinuousDetails() {
         binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
-            DateUtils.
-            getTodayDateDDMMYYYY(),
+            DateUtils.getTodayDateDDMMYYYY(),
             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )
@@ -283,8 +299,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
 
     private fun getListAsText(list: ArrayList<String>?, comments: String? = null): String {
         val resultStringBuilder = StringBuilder()
-        var localList = list
-        localList?.let { list ->
+        list?.let {
             if (list.isNotEmpty()) {
                 list.forEachIndexed { index, generalModel ->
                     resultStringBuilder.append(generalModel)
@@ -342,9 +357,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     override fun onClick(view: View) {
         when (view.id) {
             R.id.btnConfirmDiagnosis -> {
-                logFirebaseEvent(FirebaseEventConstants.mr_summary_diagnosis_confirm)
-                ConfirmDiagnosisDialog.newInstance(true)
-                    .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
+                performConfirmDiagnosis()
             }
             R.id.btnMedicationPrescribed -> {
                 logFirebaseEvent(FirebaseEventConstants.mr_summary_prescribe)
@@ -372,6 +385,12 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
      */
     override fun submitMedicalReview() {
         uploadSignature()
+    }
+
+    override fun performConfirmDiagnosis() {
+        logFirebaseEvent(FirebaseEventConstants.mr_summary_diagnosis_confirm)
+        ConfirmDiagnosisDialog.newInstance(true)
+            .show(childFragmentManager, ConfirmDiagnosisDialog.TAG)
     }
 
     fun validateValues() {

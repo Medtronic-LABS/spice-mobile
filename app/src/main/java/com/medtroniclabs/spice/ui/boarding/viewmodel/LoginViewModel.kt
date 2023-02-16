@@ -125,17 +125,6 @@ class LoginViewModel @Inject constructor(
             }
         }
 
-        if(headers.containsKey(DefinedParams.Refresh_Token)
-            && (headers[DefinedParams.Refresh_Token]?.size
-                ?: 0) > 0)
-        {
-            headers[DefinedParams.Refresh_Token]?.get(0)?.let { token ->
-                SecuredPreference.putString(
-                    SecuredPreference.EnvironmentKey.REFRESH_TOKEN.name,
-                    token
-                )
-            }
-        }
     }
 
 }

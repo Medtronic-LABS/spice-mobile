@@ -3,6 +3,8 @@ package com.medtroniclabs.spice.formgeneration.formsupport
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.medtroniclabs.spice.R
@@ -15,14 +17,12 @@ import com.medtroniclabs.spice.data.ui.BPModel
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.RoleConstant
-import timber.log.Timber
 import java.io.File
 import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.concurrent.TimeUnit
-import kotlin.collections.HashMap
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -179,10 +179,10 @@ object CommonUtils {
             if (bloodGlucoseValue != null) {
                 map[DefinedParams.Glucose_Value] = bloodGlucoseValue
                 if (checkFBS(map)) {
-                    map[DefinedParams.Glucose_Type] = "fbs"
+                    map[DefinedParams.Glucose_Type] = DefinedParams.fbs
                     formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
                 } else {
-                    map[DefinedParams.Glucose_Type] = "rbs"
+                    map[DefinedParams.Glucose_Type] = DefinedParams.rbs
                     formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
                 }
                 map[DefinedParams.lastMealTime] =
@@ -803,5 +803,16 @@ object CommonUtils {
             is Long -> input
             else -> input.toString().toLong()
         }
+    }
+
+    fun getFeetFromHeight(heightValue: Double) = heightValue.roundToInt() / 12
+
+    fun getInchesFromHeight(heightValue: Double) = heightValue.roundToInt() % 12
+
+    fun validateFeetAndInches(feet: Double, inches: Double) = (feet <= 1 || feet > 10 || inches > 11)
+
+    fun isGooglePlayServiceInstalled(context: Context): Boolean {
+        val googleApiAvailability = GoogleApiAvailability.getInstance()
+        return googleApiAvailability.isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
     }
 }

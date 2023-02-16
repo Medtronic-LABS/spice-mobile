@@ -3,6 +3,8 @@ package com.medtroniclabs.spice.ui.boarding.repo
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.DeviceInfo
+import com.medtroniclabs.spice.data.model.PatientTransferNotificationCountRequest
+import com.medtroniclabs.spice.data.model.PatientTransferUpdateRequest
 import com.medtroniclabs.spice.data.model.UnitMetricEntity
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.*
@@ -158,7 +160,8 @@ class OnBoardingRepository @Inject constructor(
         roomHelper.deleteProgramList()
     }
 
-    suspend fun getMedicalReviewStaticData() = apiHelper.getMedicalReviewStaticData()
+    suspend fun getMedicalReviewStaticData(cultureId: Long) =
+        apiHelper.getMedicalReviewStaticData(cultureId)
 
     suspend fun saveComorbidity(list: ArrayList<ComorbidityEntity>) =
         roomHelper.saveComorbidity(list)
@@ -228,4 +231,10 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun createPatientScreening(createPatientRequest: JsonObject) =
         apiHelper.createPatientScreening(createPatientRequest)
+
+    suspend fun patientTransferNotificationCount(request: PatientTransferNotificationCountRequest) = apiHelper.patientTransferNotificationCount(request)
+
+    suspend fun patientTransferListResponse(request: PatientTransferNotificationCountRequest) = apiHelper.getPatientTransferList(request)
+
+    suspend fun patientTransferUpdate(request:PatientTransferUpdateRequest) = apiHelper.patientTransferUpdate(request)
 }

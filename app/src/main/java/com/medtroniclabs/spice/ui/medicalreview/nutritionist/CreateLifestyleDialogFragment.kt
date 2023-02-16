@@ -183,6 +183,7 @@ class CreateLifestyleDialogFragment(val callback: (isPositiveResult: Boolean) ->
         if (binding.etOtherNotes.text.isNullOrBlank()) {
             isValidInput = false
             binding.tvOtherNotesError.visibility = View.VISIBLE
+            binding.tvOtherNotesError.text = getString(R.string.default_user_input_error)
         } else
             binding.tvOtherNotesError.visibility = View.GONE
         return isValidInput

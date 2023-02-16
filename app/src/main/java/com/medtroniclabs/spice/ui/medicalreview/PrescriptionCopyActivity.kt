@@ -763,7 +763,9 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                     if (canSearch) {
                         text?.toString()?.let {
                             if (it.isNotEmpty() && it.length > 1) {
-                                viewModel.searchMedication(MedicationSearchReqModel(it))
+                                SecuredPreference.getSelectedSiteEntity()?.let { site ->
+                                    viewModel.searchMedication(MedicationSearchReqModel(it,site.isQualipharmEnabledSite))
+                                }
                             }
                         }
                     } else

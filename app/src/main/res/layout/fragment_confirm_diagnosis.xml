@@ -70,7 +70,7 @@
                 android:layout_marginVertical="@dimen/_12sdp"
                 android:paddingHorizontal="@dimen/_24sdp"
                 android:textColor="@color/btn_disable_grey"
-                android:text="Comments on confirming the diagnosis"
+                android:text="@string/comments_on_diagnosis"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/cgDiagnosis" />
 
@@ -95,6 +95,7 @@
                 android:fontFamily="@font/inter_regular"
                 android:textColor="@color/a_red_error"
                 android:textSize="@dimen/_12ssp"
+                android:text="@string/default_user_input_error"
                 android:visibility="gone"
                 android:layout_marginTop="@dimen/_8sdp"
                 android:layout_marginStart="@dimen/_24sdp"

@@ -15,7 +15,6 @@ import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.NetworkConstants
-import com.medtroniclabs.spice.network.resource.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
@@ -160,11 +159,15 @@ class ResourceLoadingViewModel @Inject constructor(
                                                 roleName = siteResponse.roleDisplayName[0],
                                                 userId = SecuredPreference.getUserId(),
                                                 tenantId = siteResponse.tenantId,
-                                                isDefault = siteResponse._id == responseBody.defaultSite._id
+                                                isDefault = siteResponse._id == responseBody.defaultSite._id,
+                                                isQualipharmEnabledSite = siteResponse.isQualipharmEnabledSite
                                             )
                                         )
                                     }
                                 }
+                            }
+                            responseBody?.defaultSite?.culture?.id?.let { culture ->
+                                SecuredPreference.putLong(SecuredPreference.EnvironmentKey.CULTURE.name,culture)
                             }
                             onBoardingRepo.saveSiteEntities(list)
                             onBoardingRepo.deleteAllMenu()
@@ -323,12 +326,12 @@ class ResourceLoadingViewModel @Inject constructor(
         }
     }
 
-    fun getMedicalReviewStaticData() {
+    fun getMedicalReviewStaticData(cultureId: Long) {
         viewModelScope.launch(dispatcherIO) {
             when {
                 connectivityManager.isNetworkAvailable() -> {
                     try {
-                        val response = onBoardingRepo.getMedicalReviewStaticData()
+                        val response = onBoardingRepo.getMedicalReviewStaticData(cultureId)
                         if (response.isSuccessful) {
                             val data = response.body()?.entity
                             data?.let { medicalReviewStaticData ->
@@ -370,6 +373,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             medicalReviewStaticDataResponse.postError()
                         }
                     } catch (e: Exception) {
+                        e.printStackTrace()
                         medicalReviewStaticDataResponse.postError()
                     }
                 }

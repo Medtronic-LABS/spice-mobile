@@ -13,5 +13,8 @@ data class ComplicationEntity(
     @ColumnInfo(name = "display_order")
     val displayOrder: Int,
     @SerializedName("name")
-    val complication: String
+    val complication: String,
+    @ColumnInfo(name = "culture_value")
+    @SerializedName("culture_value")
+    val cultureValue: String ?= null
 )

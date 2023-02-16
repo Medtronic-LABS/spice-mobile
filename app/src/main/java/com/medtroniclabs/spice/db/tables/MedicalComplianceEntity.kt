@@ -17,5 +17,8 @@ data class MedicalComplianceEntity(
     @SerializedName("childExists")
     var isChildExists: Boolean = false,
     @ColumnInfo(name = "display_order")
-    val displayOrder : Int ?= null
+    val displayOrder : Int ?= null,
+    @ColumnInfo(name = "culture_value")
+    @SerializedName("culture_value")
+    val cultureValue: String ?= null
 )

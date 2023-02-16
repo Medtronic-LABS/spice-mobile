@@ -12,5 +12,8 @@ class ComplaintsEntity(
     val _id: Long,
     @ColumnInfo(name = "display_order")
     val displayOrder: Int,
-    val name: String
+    val name: String,
+    @ColumnInfo(name = "culture_value")
+    @SerializedName("culture_value")
+    val cultureValue: String ?= null
 )

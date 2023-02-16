@@ -251,7 +251,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             validateUnitValue(hashMap)?.let {
                 isValid = it
             }
-            hashMap[DefinedParams.ID] = (hashMap[DefinedParams.ID] as Double).toLong()
+            hashMap[DefinedParams.ID] = (hashMap[DefinedParams.ID] as Number).toLong()
         }
         return isValid
     }

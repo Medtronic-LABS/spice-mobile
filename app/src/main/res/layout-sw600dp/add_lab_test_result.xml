@@ -94,7 +94,6 @@
                         android:layout_height="wrap_content"
                         android:paddingStart="@dimen/_15sdp"
                         android:paddingEnd="@dimen/_0dp"
-                        android:text="@string/required"
                         android:visibility="gone"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="@id/tvTestedOn"

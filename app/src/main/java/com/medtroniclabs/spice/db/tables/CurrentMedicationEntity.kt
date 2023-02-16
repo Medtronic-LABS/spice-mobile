@@ -15,5 +15,8 @@ data class CurrentMedicationEntity(
     @ColumnInfo(name = "medication_name")
     @SerializedName("name")
     val medicationName: String,
-    val type: String
+    val type:String,
+    @ColumnInfo(name = "culture_value")
+    @SerializedName("culture_value")
+    val cultureValue: String ?= null
 )

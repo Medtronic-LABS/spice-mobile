@@ -12,5 +12,8 @@ data class NutritionLifeStyle(
     val _id: Long,
     var name: String? = null,
     @ColumnInfo(name = "display_order")
-    var displayOrder: Int? = null)
+    var displayOrder: Int? = null,
+    @ColumnInfo(name = "culture_value")
+    @SerializedName("culture_value")
+    val cultureValue: String ?= null)
 

@@ -1,18 +1,17 @@
 package com.medtroniclabs.spice.ui.medicalreview.viewmodel
 
-import android.graphics.Bitmap
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.gson.Gson
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
+import com.medtroniclabs.spice.appextensions.setError
+import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.di.IoDispatcher
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SIGN_SUFFIX
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -20,11 +19,6 @@ import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
-import java.io.File
-import java.io.FileOutputStream
 import javax.inject.Inject
 
 @HiltViewModel
@@ -55,7 +49,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
     var complaintsList: ArrayList<String> = ArrayList()
     var physicalExamsList: ArrayList<String> = ArrayList()
     var patientTrackId: Long = -1
-
+    val searchSiteResponse = MutableLiveData<Resource<ArrayList<RegionSiteResponse>>>()
+    val searchRoleUserResponse = MutableLiveData<Resource<ArrayList<SiteRoleResponse>>>()
+    val patientTransferResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val validateTransferResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
+    var isTransferDialogVisible = false
     fun getComorbidityList() {
         viewModelScope.launch(dispatcherIO) {
             comorbidityListResponse.postValue(medicalReviewRepo.getComorbidity())
@@ -148,6 +146,101 @@ class MedicalReviewBaseViewModel @Inject constructor(
             } catch (e: Exception) {
                 badgeCountResponse.postError()
             }
+        }
+    }
+
+    fun searchSite(searchValue: String) {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                try {
+                    searchSiteResponse.postLoading()
+                    val request = RegionSiteModel(
+                        searchTerm = searchValue,
+                        countryId = SecuredPreference.getCountryID(),
+                        tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId
+                    )
+                    val response = medicalReviewRepo.searchSite(request)
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res?.status == true)
+                            searchSiteResponse.postSuccess(res.entityList)
+                        else
+                            searchSiteResponse.postError()
+                    } else {
+                        searchSiteResponse.postError()
+                    }
+                } catch (e: Exception) {
+                    searchSiteResponse.postError()
+                }
+            }
+        } else {
+            searchSiteResponse.setError(UIConstants.noInternetMessage)
+        }
+    }
+
+    fun searchRoleUser(tenant: Long, searchValue: String) {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                try {
+                    searchRoleUserResponse.postLoading()
+                    val request = SiteRoleModel(tenantId = tenant, searchTerm = searchValue)
+                    val response = medicalReviewRepo.searchRoleUser(request)
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res?.status == true)
+                            searchRoleUserResponse.postSuccess(res.entityList)
+                        else
+                            searchRoleUserResponse.postError()
+                    } else {
+                        searchRoleUserResponse.postError()
+                    }
+                } catch (e: Exception) {
+                    searchRoleUserResponse.postError()
+                }
+            }
+        }else {
+            searchRoleUserResponse.setError(UIConstants.noInternetMessage)
+        }
+    }
+
+    fun createPatientTransfer(request: TransferCreateRequest) {
+        if(connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                try {
+                    patientTransferResponse.postLoading()
+                    val response = medicalReviewRepo.createPatientTransfer(request)
+                    if (response.isSuccessful) {
+                        isTransferDialogVisible = false
+                        patientTransferResponse.postSuccess(data = response.body())
+                    } else {
+                        patientTransferResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
+                    }
+                } catch (e: Exception) {
+                    patientTransferResponse.postError()
+                }
+            }
+        }else{
+            patientTransferResponse.setError(UIConstants.noInternetMessage)
+        }
+    }
+
+    fun validatePatientTransfer(request: FillPrescriptionRequest) {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                try {
+                    validateTransferResponse.postLoading()
+                    val response = medicalReviewRepo.validatePatientTransfer(request)
+                    if (response.isSuccessful) {
+                        validateTransferResponse.postSuccess(data = response.body())
+                    } else {
+                        validateTransferResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
+                    }
+                } catch (e: Exception) {
+                    validateTransferResponse.postError()
+                }
+            }
+        } else {
+            validateTransferResponse.setError(UIConstants.noInternetMessage)
         }
     }
 }

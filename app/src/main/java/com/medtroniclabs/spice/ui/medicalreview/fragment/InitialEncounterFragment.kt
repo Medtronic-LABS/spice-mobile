@@ -12,9 +12,12 @@ import androidx.core.widget.NestedScrollView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.add
+import androidx.fragment.app.commit
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.appextensions.touchObserver
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultID
@@ -31,7 +34,9 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.ChildViewLifeStyleBinding
 import com.medtroniclabs.spice.databinding.FragmentInitialEncounterBinding
 import com.medtroniclabs.spice.databinding.LayoutLifeStyleBinding
-import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.db.tables.CurrentMedicationEntity
+import com.medtroniclabs.spice.db.tables.LifeStyleAnswer
+import com.medtroniclabs.spice.db.tables.LifestyleEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.PreDiabetic
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
@@ -50,9 +55,6 @@ import java.util.*
 class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubmitListener {
 
     lateinit var binding: FragmentInitialEncounterBinding
-
-    private lateinit var comorbidityTagListCustomView: TagListCustomView
-    private lateinit var complicationTagListCustomView: TagListCustomView
     private lateinit var currentMedicationTagListCustomView: TagListCustomView
 
     private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
@@ -107,18 +109,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
         }
 
-        viewModel.comorbidityListResponse.observe(viewLifecycleOwner) { list ->
-            list?.let {
-                loadComorbidityList(it)
-            }
-        }
-
-        viewModel.complicationListResponse.observe(viewLifecycleOwner) { list ->
-            list?.let {
-                loadComplicationList(it)
-            }
-        }
-
         viewModel.lifeStyleListResponse.observe(viewLifecycleOwner) { list ->
             getLifeStyleUIModel(list).let { uiList ->
                 viewModel.lifeStyleListUIModel = uiList
@@ -146,9 +136,14 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
             }
         } else {
-            updateCommorbiditiesList()
+            childFragmentManager.findFragmentById(binding.comorbidityContainer.id)
+                ?.let { fragment ->
+                    if (fragment is ComorbiditiesAndComplicationsFragment) {
+                        fragment.updateCommorbiditiesList()
+                        fragment.updateComplications()
+                    }
+                }
             updateCurrentMedicationsList()
-            updateComplications()
             viewModel.medicalReviewEditModel.initialMedicalReview =
                 viewModel.initialEncounterRequest
             (activity as MedicalReviewBaseActivity).showHideContainer(false)
@@ -156,29 +151,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun updateCommorbiditiesList() {
-        val selectedList = comorbidityTagListCustomView.getSelectedTags()
-        val updatedList = ArrayList<InitialComorbidities>()
-        viewModel.initialEncounterRequest.comorbidities?.forEach { commorbidity ->
-            selectedList.find { it is ComorbidityEntity && it._id == commorbidity.comorbidityId }
-                ?.let {
-                    updatedList.add(commorbidity)
-                }
-        }
-        viewModel.initialEncounterRequest.comorbidities = updatedList
+
     }
 
     private fun updateComplications() {
-        val selectedList = complicationTagListCustomView.getSelectedTags()
-        val updateList = ArrayList<InitialComplications>()
-        viewModel.initialEncounterRequest.complications?.forEach { complications ->
-            selectedList.find {
-                it is ComplicationEntity && it._id == complications.complicationId
-            }
-                ?.let {
-                    updateList.add(complications)
-                }
-        }
-        viewModel.initialEncounterRequest.complications = updateList
+
     }
 
     private fun updateCurrentMedicationsList() {
@@ -370,40 +347,20 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         return view
     }
 
-    private fun loadComplicationList(list: List<Any>) {
-        var selectedComplications: List<String>? = null
-        viewModel.initialEncounterRequest.complications?.let { complications ->
-            selectedComplications = complications.map { it.name }.toList()
-            complications.find { it.name.startsWith(otherTypeText, true) }?.let {
-                binding.etOtherComplications.setText(it.otherComplication)
-            }
-        }
-        complicationTagListCustomView.addChipItemList(list, selectedComplications)
-    }
-
-    private fun loadComorbidityList(list: List<Any>) {
-        var selectedcomorbidities: List<String>? = null
-        viewModel.initialEncounterRequest.comorbidities?.let { comorbidities ->
-            selectedcomorbidities = comorbidities.map { it.name }.toList()
-            comorbidities.find { it.name.startsWith(otherTypeText, true) }?.let {
-                binding.etOtherComorbidity.setText(it.otherComorbidity)
-            }
-        }
-        comorbidityTagListCustomView.addChipItemList(list, selectedcomorbidities)
-    }
-
     private fun getDataList() {
-        viewModel.getComorbidityList()
-        viewModel.getComplicationList()
         viewModel.getLifeStyleList()
     }
 
     private fun initializeView() {
         markMandatoryTitles()
-        comorbidityView()
-        complicationView()
         currentMedicationView()
-
+        childFragmentManager.commit {
+            setReorderingAllowed(true)
+            add<ComorbiditiesAndComplicationsFragment>(
+                binding.comorbidityContainer.id,
+                tag = ComorbiditiesAndComplicationsFragment.TAG
+            )
+        }
         binding.tvYearOfDiabetesDiagnosisTitle.markMandatory()
         binding.tvYearOfHTNDiagnosisTitle.markMandatory()
         trackDiagnosisInformation()
@@ -413,6 +370,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     }
 
     private fun currentMedicationView() {
+        binding.etOtherCurrentMedication.touchObserver()
+        binding.etCommentCurrentMedication.touchObserver()
+        binding.etCommentAllergies.touchObserver()
         currentMedicationTagListCustomView =
             TagListCustomView(
                 requireContext(),
@@ -459,74 +419,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             )
     }
 
-    private fun complicationView() {
-        complicationTagListCustomView =
-            TagListCustomView(
-                requireContext(),
-                binding.llComplicationsRoot, otherCallBack = { selectedName, isChecked ->
-                    if (viewModel.initialEncounterRequest.complications == null)
-                        viewModel.initialEncounterRequest.complications = ArrayList()
-                    var item =
-                        viewModel.initialEncounterRequest.complications?.find { it.name == selectedName }
-
-                    if (isChecked && item == null) {
-                        viewModel.complicationListResponse.value?.find { it.complication.lowercase() == selectedName.lowercase() }
-                            ?.let { complications ->
-                                item = InitialComplications(
-                                    complications._id,
-                                    name = complications.complication
-                                )
-                                viewModel.initialEncounterRequest.complications?.add(item!!)
-                            }
-                    } else if (!isChecked && item != null)
-                        viewModel.initialEncounterRequest.complications?.remove(item)
-
-                    if (selectedName.startsWith(otherTypeText, ignoreCase = true)) {
-                        if (isChecked)
-                            binding.etOtherComplicationsHolder.visibility = View.VISIBLE
-                        else {
-                            binding.etOtherComplicationsHolder.visibility = View.GONE
-                            binding.etOtherComplications.setText("")
-                        }
-                    }
-                }
-            )
-    }
-
-    private fun comorbidityView() {
-        comorbidityTagListCustomView =
-            TagListCustomView(
-                requireContext(),
-                binding.llComorbidityRoot, otherCallBack = { selectedName, isChecked ->
-                    if (viewModel.initialEncounterRequest.comorbidities == null)
-                        viewModel.initialEncounterRequest.comorbidities = ArrayList()
-                    var item =
-                        viewModel.initialEncounterRequest.comorbidities?.find { it.name == selectedName }
-
-                    if (isChecked && item == null) {
-                        viewModel.comorbidityListResponse.value?.find { it.comorbidity.lowercase() == selectedName.lowercase() }
-                            ?.let { comorbidity ->
-                                item = InitialComorbidities(
-                                    comorbidity._id,
-                                    name = comorbidity.comorbidity
-                                )
-                                viewModel.initialEncounterRequest.comorbidities?.add(item!!)
-                            }
-                    } else if (!isChecked && item != null)
-                        viewModel.initialEncounterRequest.comorbidities?.remove(item)
-
-                    if (selectedName.startsWith(otherTypeText, ignoreCase = true)) {
-                        if (isChecked) {
-                            binding.etOtherComorbidityHolder.visibility = View.VISIBLE
-                        } else {
-                            binding.etOtherComorbidityHolder.visibility = View.GONE
-                            binding.etOtherComorbidity.setText("")
-                        }
-                    }
-                }
-            )
-    }
-
     private fun markMandatoryTitles() {
         binding.tvDiabetesRootTitle.markMandatory()
         binding.tvHypertensionLabel.markMandatory()
@@ -535,8 +427,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         binding.tvDiabetesControlledTypeTitle.markMandatory()
         binding.tvDiabetesTypeTitle.markMandatory()
         binding.tvPregnancyLabel.markMandatory()
-        binding.tvComplicationLbl.markMandatory()
-        binding.tvComorbidityLbl.markMandatory()
     }
 
     private fun loadDiabetesType(gender: String?) {
@@ -695,26 +585,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
-    private fun addOrUpdateOtherComplication(otherComplication: String?) {
-        val complicationList = viewModel.initialEncounterRequest.complications
-        if (!complicationList.isNullOrEmpty()) {
-            val otherModel = complicationList.find { it.name.startsWith(otherTypeText, true) }
-            otherModel?.let {
-                it.otherComplication = otherComplication
-            }
-        }
-    }
-
-    private fun addOrUpdateOtherComorbidity(otherComorbidity: String?) {
-        val comorbidityList = viewModel.initialEncounterRequest.comorbidities
-        if (!comorbidityList.isNullOrEmpty()) {
-            val otherModel = comorbidityList.find { it.name.startsWith(otherTypeText, true) }
-            otherModel?.let {
-                it.otherComorbidity = otherComorbidity
-            }
-        }
-    }
-
     private fun addCurrentMedicationListener() {
         binding.rgCurrentMedications.setOnCheckedChangeListener { _, _ ->
             when (binding.rgCurrentMedications.checkedRadioButtonId) {
@@ -819,18 +689,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 }
             }
         }
-        binding.etOtherComorbidity.addTextChangedListener { otherComorbidity ->
-            if (otherComorbidity.isNullOrBlank())
-                addOrUpdateOtherComorbidity(null)
-            else
-                addOrUpdateOtherComorbidity(otherComorbidity.trim().toString())
-        }
-        binding.etOtherComplications.addTextChangedListener { otherComplication ->
-            if (otherComplication.isNullOrBlank())
-                addOrUpdateOtherComplication(null)
-            else
-                addOrUpdateOtherComplication(otherComplication.trim().toString())
-        }
+
         binding.etOtherCurrentMedication.addTextChangedListener { otherCurrentMedication ->
             if (otherCurrentMedication.isNullOrBlank())
                 addOrUpdateOtherCurrentMedication(null)
@@ -1032,6 +891,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
     private fun validateValues(): Boolean {
         var isValid = true
         var errorView: TextView? = null
+        var focusComorbidityContainer = false
         val initialEncounterRequest = viewModel.initialEncounterRequest
 
         validateConfirmDiagnosis().let {
@@ -1067,23 +927,16 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
         }
 
-        validateComorbidity().let {
-            it.first?.let {
-                isValid = it
+        childFragmentManager.findFragmentById(binding.comorbidityContainer.id)
+            ?.let { fragment ->
+                if (fragment is ComorbiditiesAndComplicationsFragment) {
+                    fragment.validateInputs().let { validInput ->
+                        isValid = validInput
+                        if(errorView == null)
+                            focusComorbidityContainer = !validInput
+                    }
+                }
             }
-            it.second?.let { textView ->
-                errorView = errorView ?: textView
-            }
-        }
-
-        validateComplication().let {
-            it.first?.let {
-                isValid = it
-            }
-            it.second?.let { textView ->
-                errorView = errorView ?: textView
-            }
-        }
 
         viewModel.lifeStyleListUIModel?.let {
             viewModel.initialEncounterRequest.lifestyle = getSelectedLifeStyleList(it)
@@ -1094,17 +947,18 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 isValid = it
             }
             it.second?.let { textView ->
-                errorView = errorView ?: textView
+                if(errorView == null && !focusComorbidityContainer)
+                    errorView = errorView ?: textView
             }
         }
 
-        errorView?.let {
+        if(errorView != null || focusComorbidityContainer) {
             if (activity is MedicalReviewBaseActivity) {
                 val scrollView = (activity as MedicalReviewBaseActivity).getScrollview()
-                scrollToView(scrollView, it)
+                scrollToView(scrollView, errorView ?: binding.comorbidityContainer)
             }
         }
-        return isValid
+        return (errorView == null && !focusComorbidityContainer)
     }
 
     private fun validateLifeStyle(): Pair<Boolean?, TextView?> {
@@ -1142,59 +996,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 binding.tvErrorLifeStyle
             )
         }
-        return Pair(isValid, errorView)
-    }
-
-    private fun validateComplication(): Pair<Boolean?, TextView?> {
-        var isValid: Boolean? = null
-        var errorView: TextView? = null
-        if (viewModel.initialEncounterRequest.complications != null) {
-            viewModel.initialEncounterRequest.complications?.let {
-                val selectedOtherComplication =
-                    it.filter { it.name.startsWith(otherTypeText, true) }
-                if (selectedOtherComplication.isNotEmpty()) {
-                    if (selectedOtherComplication[0].otherComplication == null) {
-                        isValid = false
-                        if (errorView == null) {
-                            errorView = binding.tvComplicationsTitle
-                        }
-                        showErrorMessage(
-                            getString(R.string.default_user_input_error),
-                            binding.tvErrorOtherComplication
-                        )
-                    } else
-                        hideErrorMessage(binding.tvErrorOtherComplication)
-                } else
-                    hideErrorMessage(binding.tvErrorOtherComplication)
-            }
-        } else
-            hideErrorMessage(binding.tvErrorOtherComplication)
-        return Pair(isValid, errorView)
-    }
-
-    private fun validateComorbidity(): Pair<Boolean?, TextView?> {
-        var isValid: Boolean? = null
-        var errorView: TextView? = null
-        if (viewModel.initialEncounterRequest.comorbidities != null) {
-            viewModel.initialEncounterRequest.comorbidities?.let {
-                val selectedComorbidity =
-                    it.filter { it.name.startsWith(otherTypeText, true) }
-                if (selectedComorbidity.isNotEmpty()) {
-                    if (selectedComorbidity[0].otherComorbidity == null) {
-                        isValid = false
-                        if (errorView == null)
-                            errorView = binding.tvComorbidityTitle
-                        showErrorMessage(
-                            getString(R.string.default_user_input_error),
-                            binding.tvErrorOtherComorbidity
-                        )
-                    } else
-                        hideErrorMessage(binding.tvErrorOtherComorbidity)
-                } else
-                    hideErrorMessage(binding.tvErrorOtherComorbidity)
-            }
-        } else
-            hideErrorMessage(binding.tvErrorOtherComorbidity)
         return Pair(isValid, errorView)
     }
 
@@ -1280,6 +1081,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 getString(R.string.default_user_input_error),
                 binding.tvErrorOtherCurrentMedications
             )
+            errorView = errorView ?: binding.tvCurrentMedicationDetailsTitle
             isValid = false
         }
         return Pair(isValid, errorView)

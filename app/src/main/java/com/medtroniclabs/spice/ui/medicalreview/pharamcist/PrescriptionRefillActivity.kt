@@ -65,8 +65,19 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                     }
                 }
                 ResourceState.SUCCESS -> {
-                    GeneralSuccessDialog.newInstance(this, getString(R.string.prescription), getString(R.string.prescription_saved_successfully))
-                        .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                    resourceState.data?.let { fillPrescriptionResponse ->
+                          fillPrescriptionResponse.data?.let { list ->
+                              viewModel.shortageReasonMap  = list
+                              viewModel.shortageReasonMap?.let {
+                                  QualifyPharmStockAuditResponseDialogue.newInstance()
+                                      .show(supportFragmentManager, QualifyPharmStockAuditResponseDialogue.TAG)
+                              }
+                          }?:kotlin.run {
+                              GeneralSuccessDialog.newInstance(this, getString(R.string.prescription), getString(R.string.prescription_dispensed_successfully))
+                                  .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                          }
+                    }
+
                 }
             }
         }

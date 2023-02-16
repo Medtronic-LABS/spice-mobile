@@ -164,4 +164,14 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun createBpLog(request: HashMap<String, Any>) = apiHelper.createBpLog(request)
 
     suspend fun createGlucoseLog(request: HashMap<String, Any>) = apiHelper.createGlucoseLog(request)
+
+    suspend fun searchSite(request: RegionSiteModel) = apiHelper.searchSite(request)
+
+    suspend fun searchRoleUser(request: SiteRoleModel) = apiHelper.searchRoleUser(request)
+
+    suspend fun createPatientTransfer(request: TransferCreateRequest) = apiHelper.createPatientTransfer(request)
+
+    suspend fun patientRemove(request: PatientRemoveRequest) = apiHelper.patientRemove(request)
+
+    suspend fun validatePatientTransfer(request: FillPrescriptionRequest) = apiHelper.validatePatientTransfer(request)
 }

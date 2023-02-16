@@ -349,7 +349,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnSearch -> {
                 hideKeyboard(v)
-                logFbEvent()
+                logFbEvent(false)
                 if (connectivityManager.isNetworkAvailable()) {
                     if (binding.clAdvancedSearch.visibility == View.VISIBLE)
                         binding.btnCancel.performClick()
@@ -367,7 +367,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             }
             binding.btnAdvancedSearch -> {
                 hideKeyboard(v)
-                logFbEvent()
+                logFbEvent(true)
                 if (connectivityManager.isNetworkAvailable()) {
                     saveInputs()
                     clearIdSearch()
@@ -402,10 +402,10 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         }
     }
 
-    private fun logFbEvent() {
+    private fun logFbEvent(isAdvancedSearch: Boolean) {
         when (patientListViewModel.origin) {
-            DefinedParams.Patients -> logFirebaseEvent(FirebaseEventConstants.mp_search)
-            DefinedParams.MedicalReview -> logFirebaseEvent(FirebaseEventConstants.mr_search)
+            DefinedParams.Patients -> logFirebaseEvent(if (isAdvancedSearch) FirebaseEventConstants.mp_advanced_search else FirebaseEventConstants.mp_search)
+            DefinedParams.MedicalReview -> logFirebaseEvent(if (isAdvancedSearch) FirebaseEventConstants.mr_advanced_search else FirebaseEventConstants.mr_search)
         }
     }
 

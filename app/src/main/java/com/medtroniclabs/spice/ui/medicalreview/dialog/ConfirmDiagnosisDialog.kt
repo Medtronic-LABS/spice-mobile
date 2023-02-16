@@ -14,6 +14,8 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentConfirmDiagnosisBinding
 import com.medtroniclabs.spice.db.tables.DiagnosisEntity
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -175,12 +177,18 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
             }
         }
 
-        medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { list ->
+        medicalReviewBaseViewModel.diagnosisListResponse.observe(this) { responseList ->
+            val list = if(patientDetails?.gender?.lowercase() != DefinedParams.Female.lowercase()){
+                responseList.filter { !it.diagnosis.contains(DefinedParams.GestationalDiabetes) }
+            } else responseList
             val diagnosisMap:HashMap<String, MutableList<String>>? = diagnosisGrouping(list)
             val diagnosisList = list.map { it.diagnosis }
-            var selectedDiagnosis: ArrayList<String>? = null
-            patientDetails?.confirmDiagnosis?.let {
-                    selectedDiagnosis = it
+            val selectedDiagnosis = ArrayList<String>()
+            if (patientDetails?.confirmDiagnosis?.isNotEmpty() == true) {
+                selectedDiagnosis.addAll(patientDetails?.confirmDiagnosis!!)
+            }
+            autoPopulateDialogue(selectedDiagnosis)?.let {
+                selectedDiagnosis.addAll(it)
             }
             tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis, diagnosisMap)
             enableConfirm()
@@ -220,6 +228,67 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         }
     }
 
+    private fun autoPopulateDialogue(selectedDiagnosis: ArrayList<String>): ArrayList<String>? {
+        if (isSummary){
+            medicalReviewBaseViewModel.medicalReviewEditModel.initialMedicalReview?.diagnosis?.let { data ->
+                if ((data.htnPatientType == DefinedParams.KNOWN)) {
+                        selectedDiagnosis.add(Hypertension)
+                }
+                if (data.diabetesPatientType == DefinedParams.KNOWN) {
+                    if(data.diabetesDiagControlledType == DefinedParams.PreDiabetic)
+                    {
+                        if(selectedDiagnosis.contains(DefinedParams.dmtOne))
+                            selectedDiagnosis.remove(DefinedParams.dmtOne)
+                        else if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
+                            selectedDiagnosis.remove(DefinedParams.dmtTwo)
+
+                        selectedDiagnosis.add(DefinedParams.PreDiabetic)
+                    }
+                    else
+                    {
+                        when (data.diabetesDiagnosis) {
+                            DefinedParams.typeOne -> {
+                                if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
+                                    selectedDiagnosis.remove(DefinedParams.dmtTwo)
+                                else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
+                                    selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
+
+                                selectedDiagnosis.add(DefinedParams.dmtOne)
+                            }
+                            DefinedParams.typeTwo -> {
+                                if(selectedDiagnosis.contains(DefinedParams.dmtOne))
+                                    selectedDiagnosis.remove(DefinedParams.dmtOne)
+                                else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
+                                    selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
+
+                                selectedDiagnosis.add(DefinedParams.dmtTwo)
+                            }
+                            DefinedParams.GestationalDiabetes -> {
+                                if(selectedDiagnosis.contains(DefinedParams.dmtOne))
+                                    selectedDiagnosis.remove(DefinedParams.dmtOne)
+                                else if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
+                                    selectedDiagnosis.remove(DefinedParams.dmtTwo)
+
+                                selectedDiagnosis.add(DefinedParams.GestationalDiabetes)
+                            }
+                            else -> {
+                                data.diabetesDiagnosis?.let {
+                                    selectedDiagnosis.add(it)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (selectedDiagnosis.size > 0){
+            return selectedDiagnosis
+        }else{
+            return null
+        }
+    }
+
     private fun diagnosisGrouping(list: List<DiagnosisEntity>?): HashMap<String, MutableList<String>>? {
         var diagnosisTypeAndValues = HashMap<String, MutableList<String>>()
         return list?.groupByTo(diagnosisTypeAndValues, {it.type.toString() }, { it.diagnosis })
@@ -229,7 +298,10 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         if (validateInputs()) {
             patientDetails?.let { patientDetails ->
                 viewModel.confirmDiagnosisRequestData.patientTrackId = patientDetails._id
-                viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
+                SecuredPreference.getSelectedSiteEntity()?.let { _ ->
+                    viewModel.confirmDiagnosisRequestData.tenantId = patientDetails.tenantId
+                    viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
+                }
             }
         }
     }
@@ -237,7 +309,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
     private fun validateInputs(): Boolean {
         var isValidInput = true
         if (viewModel.confirmDiagnosisRequestData.confirmDiagnosis == null || (viewModel.confirmDiagnosisRequestData.confirmDiagnosis != null && viewModel.confirmDiagnosisRequestData.confirmDiagnosis!!.size <= 0)) {
-            (activity as BaseActivity).showErrorDialogue(getString(R.string.error),requireContext().getString(R.string.default_user_input_error),false){}
+            binding.tvErrorMessage.visibility = View.VISIBLE
             isValidInput = false
 
         }

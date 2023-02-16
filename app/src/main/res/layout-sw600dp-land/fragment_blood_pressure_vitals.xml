@@ -74,12 +74,70 @@
                     android:layout_marginStart="@dimen/_24sdp"
                     android:layout_marginTop="@dimen/_8sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
-                    android:hint="@string/enter_value"
+                    android:hint="@string/enter_height"
                     android:padding="@dimen/_8sdp"
                     android:inputType="numberDecimal"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/tvHeight" />
+
+                <LinearLayout
+                    android:id="@+id/imperialLayout"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="@dimen/_24sdp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/etHeight"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/llFeet"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.48"
+                        android:orientation="vertical">
+
+
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/etFeet"
+                            style="@style/Form_Input_Style_BG"
+                            android:layout_marginVertical="@dimen/_8sdp"
+                            android:hint="@string/enter_feet"
+                            android:inputType="number"
+                            android:maxLength="2"
+                            android:paddingHorizontal="@dimen/_12sdp"
+                            android:paddingVertical="@dimen/_10sdp" />
+
+
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/spaceView"
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="0.04" />
+
+                    <LinearLayout
+                        android:layout_width="@dimen/_0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.48"
+                        android:orientation="vertical">
+
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/etInches"
+                            style="@style/Form_Input_Style_BG"
+                            android:layout_marginVertical="@dimen/_8sdp"
+                            android:hint="@string/enter_inches"
+                            android:inputType="number"
+                            android:maxLength="2"
+                            android:paddingHorizontal="@dimen/_12sdp"
+                            android:paddingVertical="@dimen/_10sdp" />
+
+                    </LinearLayout>
+
+
+                </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/tvHeightErrorMessage"
@@ -87,9 +145,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/_20sdp"
-                    android:text="@string/required"
                     android:visibility="gone"
-                    app:layout_constraintTop_toBottomOf="@id/etHeight" />
+                    app:layout_constraintTop_toBottomOf="@id/imperialLayout" />
 
                 <TextView
                     android:id="@+id/tvWeight"
@@ -107,7 +164,7 @@
                     android:layout_marginStart="@dimen/_24sdp"
                     android:layout_marginTop="@dimen/_8sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
-                    android:hint="@string/enter_value"
+                    android:hint="@string/enter_weight"
                     android:padding="@dimen/_8sdp"
                     android:inputType="numberDecimal"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -120,7 +177,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/_20sdp"
-                    android:text="@string/required"
                     android:visibility="gone"
                     app:layout_constraintTop_toBottomOf="@id/etWeight" />
 
@@ -157,7 +213,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/_20sdp"
-                    android:text="@string/required"
                     android:visibility="gone"
                     app:layout_constraintTop_toBottomOf="@id/etAssessmentDate" />
 
@@ -177,7 +232,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="@dimen/_20sdp"
-                        android:text="@string/required"
                         android:visibility="gone"
                         app:layout_constraintTop_toBottomOf="@id/llBpReading" />
 

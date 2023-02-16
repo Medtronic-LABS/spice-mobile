@@ -67,6 +67,26 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun attachObservers() {
+        viewModel.selectedBGDropDown.observe(viewLifecycleOwner) { num ->
+            if (!isBPSummary) {
+                viewModel.patientBloodGlucoseListResponse.value?.data?.let { response ->
+                    response.glucoseLogList?.let { logList ->
+                        var type: String? = null
+                        if (num == 1) type = DefinedParams.fbs else if (num == 2) type =
+                            DefinedParams.rbs
+                        if (type != null) {
+                            val haveData = logList.firstOrNull { it.glucoseType == type }
+                            if (haveData != null)
+                                renderLatestBGLogDetails(response.latestGlucoseLog)
+                            else
+                                renderLatestBGLogDetails(null)
+                        } else
+                            renderLatestBGLogDetails(response.latestGlucoseLog)
+                    }
+                }
+            }
+        }
+
         viewModel.refreshGraphDetails.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
@@ -282,6 +302,10 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             binding.llValue.tvValue.text =
                 if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(glucoseUnit, false)}" else "-"
             setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
+        }?: kotlin.run {
+            binding.llLastAssessment.tvValue.text = getString(R.string.separator_hyphen)
+            binding.llValue.tvValue.text = getString(R.string.separator_hyphen)
+            binding.llSymptoms.tvValue.text = getString(R.string.separator_hyphen)
         }
     }
 
@@ -294,8 +318,8 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     putString(TAG, BG_TAG)
                     putSerializable(IntentConstants.graphDetails, log)
                 }
-                binding.tvLineOne.text = getString(R.string.rbs)
-                binding.tvLineTwo.text = getString(R.string.fbs)
+                binding.tvLineOne.text = DefinedParams.RBS
+                binding.tvLineTwo.text = DefinedParams.FBS
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
             } else {
                 showNoRecordView()
@@ -315,6 +339,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     ), tenantId = siteEntity.tenantId
                 )
                 if (isBPSummary) {
+                    viewModel.getAssessmentPatientDetails()
                     when {
                         forward == null -> {
                             viewModel.totalBPCount = 0
@@ -374,20 +399,20 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         val adapter = CustomSpinnerAdapter(requireContext())
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(
-            hashMapOf<String, Any>(
-                DefinedParams.NAME to MedicalReviewConstant.RBS_FBS,
+            hashMapOf(
+                DefinedParams.NAME to DefinedParams.RBS_FBS,
                 DefinedParams.ID to MedicalReviewConstant.fbs_rbs_code
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to MedicalReviewConstant.RBS,
+                DefinedParams.NAME to DefinedParams.RBS,
                 DefinedParams.ID to MedicalReviewConstant.rbs_code
             )
         )
         dropDownList.add(
             hashMapOf<String, Any>(
-                DefinedParams.NAME to MedicalReviewConstant.FBS,
+                DefinedParams.NAME to DefinedParams.FBS,
                 DefinedParams.ID to MedicalReviewConstant.fbs_code
             )
         )

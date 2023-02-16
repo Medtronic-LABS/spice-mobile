@@ -55,7 +55,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentBloodPressureVitalsBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -89,6 +89,33 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun attachObservers() {
+        bpVitalsViewModel.assessmentPatientDetails.value?.data?.let {
+            if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Metric_Type) {
+                it.height?.let { heightValue ->
+                    binding.etHeight.setText(CommonUtils.getDecimalFormatted(heightValue))
+                }
+            } else {
+                it.height?.let { heightValue ->
+                    binding.etFeet.setText(
+                        CommonUtils.getDecimalFormatted(
+                            CommonUtils.getFeetFromHeight(
+                                heightValue
+                            )
+                        )
+                    )
+                    binding.etInches.setText(
+                        CommonUtils.getDecimalFormatted(
+                            CommonUtils.getInchesFromHeight(
+                                heightValue
+                            )
+                        )
+                    )
+                }
+            }
+            it.weight?.let { weightValue ->
+                binding.etWeight.setText(CommonUtils.getDecimalFormatted(weightValue))
+            }
+        }
         bpVitalsViewModel.createBPvitalResponse.observe(this) { resourceState ->
             when(resourceState.state){
                 ResourceState.LOADING -> {
@@ -169,6 +196,13 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun setupView() {
+        if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Metric_Type) {
+            binding.imperialLayout.visibility = View.GONE
+            binding.etHeight.visibility = View.VISIBLE
+        } else {
+            binding.imperialLayout.visibility = View.VISIBLE
+            binding.etHeight.visibility = View.GONE
+        }
         binding.tvAssessmentDate.markMandatory()
         binding.llBpReading.instructionsLayout.visibility = View.GONE
         binding.llBpReading.bpReadingThree.visibility = View.VISIBLE
@@ -332,12 +366,42 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
     private fun validateInputs() {
         var isValid = true
-        isValid = validateHeightAndWeight(isValid, binding.etHeight, binding.tvHeightErrorMessage,bpVitalsViewModel.height)
-        isValid = validateHeightAndWeight(isValid, binding.etWeight, binding.tvWeightErrorMessage,bpVitalsViewModel.weight)
+        if(SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Metric_Type)
+            isValid = validateHeightAndWeight(isValid, binding.etHeight, binding.tvHeightErrorMessage,
+                bpVitalsViewModel.height, errorMessage = getString(R.string.validation_error,
+                    getString(R.string.height_value)))
+        else
+        {
+            binding.tvHeightErrorMessage.visibility = View.GONE
+            isValid =
+                validateHeightAndWeight(isValid, binding.etFeet, binding.tvHeightErrorMessage,
+                    bpVitalsViewModel.height,getString(R.string.validation_error, getString(R.string.feet_value)))
+            isValid = validateHeightAndWeight(
+                isValid,
+                binding.etInches,
+                binding.tvHeightErrorMessage,
+                bpVitalsViewModel.height,
+                getString(R.string.validation_error, getString(R.string.inches_value))
+            )
+
+            if(isValid)
+            {
+                isValid = !CommonUtils.validateFeetAndInches(binding.etFeet.text.toString().toDouble(),
+                    binding.etInches.text.toString().toDouble())
+                if(!isValid)
+                {
+                    binding.tvHeightErrorMessage.visibility = View.VISIBLE
+                    binding.tvHeightErrorMessage.text = getString(R.string.validation_error, getString(R.string.height_value))
+                }
+            }
+        }
+        isValid = validateHeightAndWeight(isValid, binding.etWeight, binding.tvWeightErrorMessage, bpVitalsViewModel.weight,
+            errorMessage = getString(R.string.validation_error, getString(R.string.weight_value)))
 
         if (binding.etAssessmentDate.text.isNullOrBlank()) {
             isValid = false
             binding.tvAssessmentDateErrorMessage.visibility = View.VISIBLE
+            binding.tvAssessmentDateErrorMessage.text = getString(R.string.valid_assessment_date)
         } else
             binding.tvAssessmentDateErrorMessage.visibility = View.GONE
 
@@ -376,12 +440,16 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         validOrNot: Boolean,
         etInput: AppCompatEditText,
         tvErrorMessage: AppCompatTextView,
-        formJson: FormLayout?
+        formJson: FormLayout?,
+        errorMessage: String? = null
     ):Boolean {
         var isValid= validOrNot
         if (etInput.text.isNullOrBlank()) {
             isValid = false
             tvErrorMessage.visibility = View.VISIBLE
+            errorMessage?.let {
+                tvErrorMessage.text = errorMessage
+            }
         } else {
             isValid = setErrorView(
                 etInput.text.toString().toDouble(),
@@ -466,7 +534,13 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun processResultandProceed() {
-        bpVitalsViewModel.resultHashMap[DefinedParams.Height] = binding.etHeight.text.toString().toDouble()
+        if (SecuredPreference.getUnitMeasurementType() == DefinedParams.Unit_Measurement_Metric_Type)
+            bpVitalsViewModel.resultHashMap[DefinedParams.Height] = binding.etHeight.text.toString().toDouble()
+        else
+        {
+            bpVitalsViewModel.resultHashMap[DefinedParams.Feet] = binding.etFeet.text.toString().toDouble()
+            bpVitalsViewModel.resultHashMap[DefinedParams.Inches] = binding.etInches.text.toString().toDouble()
+        }
         bpVitalsViewModel.resultHashMap[DefinedParams.Weight] = binding.etWeight.text.toString().toDouble()
         bpVitalsViewModel.resultHashMap[DefinedParams.UnitMeasurement] = SecuredPreference.getUnitMeasurementType()
         bpVitalsViewModel.resultHashMap[DefinedParams.PatientTrackId] = bpVitalsViewModel.patientTrackId

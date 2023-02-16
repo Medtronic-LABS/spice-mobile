@@ -110,6 +110,28 @@
                     app:layout_constraintEnd_toStartOf="@id/btnNo"
                     app:layout_constraintTop_toBottomOf="@id/bottomDivider" />
 
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/btnConfirmDiagnosis"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_16sdp"
+                    android:layout_marginRight="@dimen/_8sdp"
+                    android:minWidth="@dimen/_100sdp"
+                    android:background="@drawable/button_white_background"
+                    android:drawableStart="@drawable/ic_summary_warning"
+                    android:drawablePadding="@dimen/_8sdp"
+                    android:fontFamily="@font/inter_medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="@dimen/_21sdp"
+                    android:paddingVertical="@dimen/_8sdp"
+                    android:text="@string/confirm_provisional_diagnosis"
+                    android:textColor="@color/cobalt_blue"
+                    android:textSize="@dimen/_16ssp"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/bottomDivider" />
+
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </com.google.android.material.card.MaterialCardView>

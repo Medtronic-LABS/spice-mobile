@@ -24,16 +24,11 @@ object IntentConstants {
     const val INTENT_FORM_ID = "intent_form_id"
     const val IntentPatientDetails = "selectedPatientDetails"
     const val ShowContinuousMedicalReview = "showContinuousMedicalReview"
-    const val IntentCvdRiskScore = "cvdRiskScore"
-    const val IntentNextMedicalReviewDate = "next_medical_review_date"
     const val isFromCMR = "is_from_cmr"
     const val isFromSummaryPage = "is_from_summary_page"
     const val graphDetails = "history_graph_details"
     const val isMedicalReviewSummary = "is_medical_review_summary"
     const val IntentScreening = "screening_workflow"
-    const val IntentSelectedBGValue = "selected_bg_value"
-    const val ISREDRISKPATIENT = "is_red_risk_patient"
-    const val CVDRISKSCORE = "cvd_risk_score"
 
     // crashlytics related customKeys
     const val UserName = "User name"

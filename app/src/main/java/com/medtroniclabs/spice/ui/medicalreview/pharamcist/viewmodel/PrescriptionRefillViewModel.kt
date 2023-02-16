@@ -10,7 +10,9 @@ import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.ShortageReasonEntity
 import com.medtroniclabs.spice.di.IoDispatcher
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_DELETE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_REFILL
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_TRANSFER
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -37,11 +39,16 @@ class PrescriptionRefillViewModel @Inject constructor(
     val patientRefillMedicationList =
         MutableLiveData<Resource<ArrayList<FillPrescriptionListResponse>>>()
 
-    val fillPrescriptionUpdateRequest = MutableLiveData<Resource<HashMap<String, Any>>>()
+    val fillPrescriptionUpdateRequest = MutableLiveData<Resource<FillPrescriptionResponse>>()
 
     val shortageReasonList = MutableLiveData<Resource<List<ShortageReasonEntity>>>()
 
     val patientRefillHistoryList = MutableLiveData<Resource<ArrayList<PrescriptionRefillHistoryResponse>>>()
+
+    val transferReasonList = MutableLiveData<List<ShortageReasonEntity>>()
+    val deleteReasonList = MutableLiveData<List<ShortageReasonEntity>>()
+
+    var shortageReasonMap: ArrayList<FillMedicineResponse> ?=  null
 
     fun getPatientRefillMedicationList(request: FillPrescriptionRequest) {
         viewModelScope.launch(dispatcherIO) {
@@ -107,11 +114,15 @@ class PrescriptionRefillViewModel @Inject constructor(
                     list.add(
                         FillPrescription(
                             data.id,
+                            data.prescription,
                             filledDays,
                             data.reason,
                             data.otherReasonDetail,
                             data.instructionModified ?: data.instructionNote,
-                            data.instructionUpdated
+                            data.instructionUpdated,
+                            productNumber = data.productNumber,
+                            dosageFrequencyName = data.dosageFrequencyName,
+                            medicationName = data.medicationName
                         )
                     )
                 }
@@ -151,6 +162,18 @@ class PrescriptionRefillViewModel @Inject constructor(
             }catch (e: Exception){
                 patientRefillHistoryList.postError()
             }
+        }
+    }
+
+    fun getTransferReasonList() {
+        viewModelScope.launch(dispatcherIO) {
+            transferReasonList.postValue(medicalReviewRepo.getShortageReasonList(TYPE_TRANSFER))
+        }
+    }
+
+    fun getDeleteReasonList() {
+        viewModelScope.launch(dispatcherIO) {
+            deleteReasonList.postValue(medicalReviewRepo.getShortageReasonList(TYPE_DELETE))
         }
     }
 }

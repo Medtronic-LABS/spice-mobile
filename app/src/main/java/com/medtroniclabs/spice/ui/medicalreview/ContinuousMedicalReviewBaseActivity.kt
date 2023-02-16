@@ -14,14 +14,21 @@ import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.safePopupMenuClickListener
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.custom.DeleteConfirmationDialog
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.BadgeResponseModel
+import com.medtroniclabs.spice.data.model.FillPrescriptionRequest
+import com.medtroniclabs.spice.data.model.PatientRemoveRequest
 import com.medtroniclabs.spice.databinding.ActivityContinuousMedicalReviewBaseBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingActivity
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.TransferArchiveDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
 import com.medtroniclabs.spice.ui.medicalreview.fragment.PatientMedicalReviewHistory
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -58,6 +65,9 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     private fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@ContinuousMedicalReviewBaseActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
+        val role = SecuredPreference.getSelectedSiteEntity()?.role
+        popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || role == RoleConstant.NURSE || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -78,6 +88,40 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     intent.putExtra(DefinedParams.PatientTrackId, model._id)
                     intent.putExtra(DefinedParams.fromMedicalReview,true)
                     startActivity(intent)
+                }
+            }
+
+            R.id.transfer_patient -> {
+                if (medicalReviewBaseViewModel.validateTransferResponse.value?.state != ResourceState.LOADING
+                    && !medicalReviewBaseViewModel.isTransferDialogVisible) {
+                    SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
+                        val request = FillPrescriptionRequest(
+                            patientTrackId = viewModel.patientTrackId,
+                            tenantId = it
+                        )
+                        medicalReviewBaseViewModel.validatePatientTransfer(request)
+                    }
+                }
+            }
+
+            R.id.patient_delete -> {
+                viewModel.patientDetails?.let {  model ->
+                    val deleteConfirmationDialog = DeleteConfirmationDialog.newInstance(
+                        getString(R.string.alert),
+                        getString(R.string.patient_delete_confirmation,model.firstName,model.lastName),
+                        { status,reason,otherReason ->
+                            if (status) {
+                                SecuredPreference.getSelectedSiteEntity()?.apply {
+                                    viewModel.patientRemove(PatientRemoveRequest(model._id,tenantId,model.patientId,reason,otherReason))
+                                }
+                            }
+                        },
+                        this,
+                        true,
+                        okayButton = getString(R.string.yes),
+                        cancelButton = getString(R.string.no)
+                    )
+                    deleteConfirmationDialog.show(supportFragmentManager, DeleteConfirmationDialog.TAG)
                 }
             }
         }
@@ -118,6 +162,72 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     hideLoading()
                     resourceState.data?.let {
                         loadBadgeCount(it)
+                    }
+                }
+            }
+        }
+
+        viewModel.patientRemoveResponse.observe(this) { resourceState ->
+            when(resourceState.state){
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { map ->
+                        if (map.containsKey(DefinedParams.message)) {
+                            val message = map[DefinedParams.message]
+                            if (message is String) {
+                                GeneralSuccessDialog.newInstance(
+                                    this,
+                                    getString(R.string.delete),
+                                    message,
+                                    needHomeNav = false,
+                                    callback = {
+                                        if(it)
+                                            this.finish()
+                                    }
+                                )
+                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                            }
+                        }
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState.message?.let {
+                        showErrorDialogue(getString(R.string.error), it, false) {}
+                    }
+                }
+            }
+        }
+
+        medicalReviewBaseViewModel.validateTransferResponse.observe(this) { resourceState ->
+            when(resourceState.state)
+            {
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    medicalReviewBaseViewModel.isTransferDialogVisible = false
+                    resourceState?.message?.let { message ->
+                        val title = if (message.equals(
+                                UIConstants.noInternetMessage,
+                                true
+                            )
+                        ) getString(R.string.error) else getString(R.string.patient_transfer)
+                        showErrorDialogue(title,message, isNegativeButtonNeed = false){}
+                    }
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    if(!medicalReviewBaseViewModel.isTransferDialogVisible) {
+                        medicalReviewBaseViewModel.isTransferDialogVisible = true
+                        TransferArchiveDialog.newInstance().show(
+                            supportFragmentManager,
+                            TransferArchiveDialog.TAG
+                        )
                     }
                 }
             }

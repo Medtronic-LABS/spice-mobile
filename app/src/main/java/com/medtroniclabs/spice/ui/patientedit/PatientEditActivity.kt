@@ -11,9 +11,16 @@ import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safePopupMenuClickListener
+import com.medtroniclabs.spice.custom.DeleteConfirmationDialog
+import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.PatientRemoveRequest
 import com.medtroniclabs.spice.databinding.ActivityPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.RoleConstant
+import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import com.medtroniclabs.spice.ui.patientedit.fragment.PatientEditFragment
 import com.medtroniclabs.spice.ui.patientedit.fragment.PatientViewFragment
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
@@ -26,6 +33,7 @@ class PatientEditActivity : BaseActivity() {
     private lateinit var binding: ActivityPatientEditBinding
 
     private val viewModel: PatientEditViewModel by viewModels()
+    private val patientViewModel: PatientDetailViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,11 +49,52 @@ class PatientEditActivity : BaseActivity() {
             }
         )
         initializeView()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        patientViewModel.patientRemoveResponse.observe(this) { resourceState ->
+            when(resourceState.state){
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    resourceState.data?.let { map ->
+                        if (map.containsKey(DefinedParams.message)) {
+                            val message = map[DefinedParams.message]
+                            if (message is String) {
+                                GeneralSuccessDialog.newInstance(
+                                    this,
+                                    getString(R.string.delete),
+                                    message,
+                                    needHomeNav = false,
+                                    callback = {
+                                        if(it)
+                                            this.finish()
+                                    }
+                                )
+                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                            }
+                        }
+                    }
+                }
+                ResourceState.ERROR -> {
+                    hideLoading()
+                    resourceState.message?.let {
+                        showErrorDialogue(getString(R.string.error), it, false) {}
+                    }
+                }
+            }
+        }
     }
 
     private fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@PatientEditActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
+        val role = SecuredPreference.getSelectedSiteEntity()?.role
+        popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || role == RoleConstant.NURSE || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -62,6 +111,44 @@ class PatientEditActivity : BaseActivity() {
          R.id.patient_edit -> {
              viewModel.currentFragment = 2
              loadFragment()
+         }
+
+         R.id.patient_delete -> {
+             viewModel.patientDetailMap.value?.data?.let { map ->
+                 val deleteConfirmationDialog = DeleteConfirmationDialog.newInstance(
+                     getString(R.string.alert),
+                     getString(
+                         R.string.patient_delete_confirmation,
+                         map[DefinedParams.First_Name] as String,
+                         map[DefinedParams.Last_Name] as String
+                     ),
+                     { status, reason, otherReason ->
+                         if (status) {
+                             SecuredPreference.getSelectedSiteEntity()?.apply {
+                                 viewModel.patient_tracker_id?.let { id ->
+                                     patientViewModel.patientRemove(
+                                         PatientRemoveRequest(
+                                             id,
+                                             tenantId,
+                                             map[DefinedParams.Patient_Id] as Long,
+                                             reason,
+                                             otherReason
+                                         )
+                                     )
+                                 }
+                             }
+                         }
+                     },
+                     this,
+                     true,
+                     okayButton = getString(R.string.yes),
+                     cancelButton = getString(R.string.no)
+                 )
+                 deleteConfirmationDialog.show(
+                     supportFragmentManager,
+                     DeleteConfirmationDialog.TAG
+                 )
+             }
          }
      }
     }

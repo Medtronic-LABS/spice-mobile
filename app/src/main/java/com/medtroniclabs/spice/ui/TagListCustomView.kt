@@ -3,6 +3,7 @@ package com.medtroniclabs.spice.ui
 import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.LinearLayout
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
@@ -19,12 +20,15 @@ import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.BloodGlucoseID
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Diabetes
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_DELETE
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TransferPatient
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.diagnosisEnableDisable
 
 
 class TagListCustomView(
     val context: Context,
     private val chipGroup: ChipGroup,
+    val otherSingleSelect: Boolean? = null,
     val otherCallBack: ((name: String, isChecked: Boolean) -> Unit)? = null,
     val callBack: ((isEmpty: Boolean) -> Unit)? = null
 ) {
@@ -55,36 +59,7 @@ class TagListCustomView(
         binding.tvOther.text = chipText
         binding.tvOther.tag = data
         binding.tvOther.safeClickListener {
-            if (binding.tagView.tag == null) {
-                binding.tagView.tag = enabled
-                binding.tvOther.typeface =
-                    ResourcesCompat.getFont(context, R.font.inter_bold)
-                binding.tvOther.background =
-                    ContextCompat.getDrawable(context, R.drawable.other_button_enabled)
-                binding.tvOther.setTextColor(
-                    ContextCompat.getColor(
-                        context,
-                        R.color.white
-                    )
-                )
-                resetNone()
-            } else {
-                binding.tagView.tag = null
-                binding.tvOther.typeface =
-                    ResourcesCompat.getFont(context, R.font.inter_regular)
-                binding.tvOther.background =
-                    ContextCompat.getDrawable(context, R.drawable.other_view_background)
-                binding.tvOther.setTextColor(
-                    ContextCompat.getColor(
-                        context,
-                        R.color.primary_medium_blue
-                    )
-                )
-            }
-            if (otherCallBack != null)
-                otherCallBack.invoke(chipText, binding.tagView.tag != null)
-            else
-                callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
+            otherOnClick(binding.tvOther, binding.tagView)
         }
 
         chipGroup.addView(binding.root)
@@ -95,6 +70,46 @@ class TagListCustomView(
                 binding.tvOther.performClick()
             }
         }
+    }
+
+    private fun otherOnClick(tvOther: AppCompatTextView, tagView: View) {
+        if (tagView.tag == null) {
+            tagView.tag = enabled
+            tvOther.typeface =
+                ResourcesCompat.getFont(context, R.font.inter_bold)
+            tvOther.background =
+                ContextCompat.getDrawable(context, R.drawable.other_button_enabled)
+            tvOther.setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    R.color.white
+                )
+            )
+            resetNone()
+            if(otherSingleSelect == true)
+                resetOtherChip()
+        } else {
+            tagView.tag = null
+            tvOther.typeface =
+                ResourcesCompat.getFont(context, R.font.inter_regular)
+            tvOther.background =
+                ContextCompat.getDrawable(context, R.drawable.other_view_background)
+            tvOther.setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    R.color.primary_medium_blue
+                )
+            )
+        }
+        if (otherCallBack != null)
+            otherCallBack.invoke(tvOther.text.toString(), tagView.tag != null)
+        else
+            callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
+    }
+
+
+    private fun resetOtherChip() {
+        chipGroup.clearCheck()
     }
 
     private fun chipBinding(
@@ -127,6 +142,8 @@ class TagListCustomView(
         )
 
         chip.setOnCheckedChangeListener { _, isChecked ->
+            if(otherSingleSelect == true && isChecked)
+                uncheckOtherChip()
             if (otherCallBack != null)
                 otherCallBack.invoke(chipText, isChecked)
             else
@@ -138,7 +155,7 @@ class TagListCustomView(
                         diagnosisMap,
                         chipGroup,
                         chip.text.toString(),
-                        arrayListOf(Diabetes, Hypertension, BloodGlucoseID)
+                        arrayListOf(Diabetes, Hypertension, BloodGlucoseID, TransferPatient, TYPE_DELETE)
                     )
                 }
                 chip.typeface = ResourcesCompat.getFont(context, R.font.inter_bold)
@@ -153,7 +170,8 @@ class TagListCustomView(
             } else if (isChecked)
                 resetNone()
         }
-
+        if(otherSingleSelect == true)
+            chipGroup.isSingleSelection = true
         chipGroup.addView(binding.root)
 
         selectedChipItemList?.let { chipItemList ->
@@ -162,6 +180,18 @@ class TagListCustomView(
                 val isAlreadySelected = chipItemList.contains(chipItem)
                 if (isAlreadySelected) {
                     chip.isChecked = true
+                }
+            }
+        }
+    }
+
+    private fun uncheckOtherChip() {
+        chipGroup.findViewWithTag<LinearLayout>(otherTypeText)?.let { chipLayout ->
+            val tvOther = chipLayout.getChildAt(0)
+            val tagView = chipLayout.getChildAt(1)
+            tagView?.tag?.let {
+                if (tvOther != null && tvOther is AppCompatTextView) {
+                    otherOnClick(tvOther, tagView)
                 }
             }
         }
