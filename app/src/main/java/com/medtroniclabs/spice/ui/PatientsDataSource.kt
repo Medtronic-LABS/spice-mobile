@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientListRespModel
 import com.medtroniclabs.spice.data.model.PatientsDataModel
 import com.medtroniclabs.spice.network.ApiHelper
@@ -40,6 +41,7 @@ class PatientsDataSource(
                     val request = PatientsDataModel(
                         skip = loadedCount,
                         limit = LIST_LIMIT,
+                        tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
                         firstName = searchModel.firstName,
                         lastName = searchModel.lastName,
                         phoneNumber = searchModel.phoneNumber,
@@ -59,6 +61,7 @@ class PatientsDataSource(
                         PatientsDataModel(
                             skip = loadedCount,
                             limit = LIST_LIMIT,
+                            tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
                             isSearchUserOrgPatient = isSiteBasedSearch,
                             searchId = searchModel.searchId,
                             operatingUnitId = searchModel.operatingUnitId,
@@ -75,6 +78,7 @@ class PatientsDataSource(
                     PatientsDataModel(
                         skip = loadedCount,
                         limit = LIST_LIMIT,
+                        tenantId = SecuredPreference.getSelectedSiteEntity()?.tenantId,
                         operatingUnitId = searchModel.operatingUnitId,
                         isLabtestReferred = searchModel.isLabtestReferred,
                         isMedicationPrescribed = searchModel.isMedicationPrescribed,
