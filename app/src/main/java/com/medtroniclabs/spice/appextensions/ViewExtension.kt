@@ -164,3 +164,8 @@ fun EditText.fetchString(): String {
 fun Editable.fetchString(): String {
     return toString().trim()
 }
+
+fun String.stringCapitalize(delimiter: String = " "): String {
+    return toString().split(delimiter)
+        .joinToString(delimiter) { it.lowercase().replaceFirstChar { char -> char.uppercase() } }
+}

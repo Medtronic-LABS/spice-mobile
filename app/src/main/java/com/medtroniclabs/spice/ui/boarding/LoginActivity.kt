@@ -35,8 +35,6 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         attachObserver()
         checkDeviceDetails()
         disableCopyPaste()
-        binding.userName.setText("aonweke@gmail.com")
-        binding.password.setText("Spice123")
     }
 
 
