@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.internal.LinkedTreeMap
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.capitalizeFirstChar
+import com.medtroniclabs.spice.appextensions.fetchString
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.common.CustomSpinnerAdapter
 import com.medtroniclabs.spice.common.MedicalReviewConstant
@@ -118,7 +119,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
                     // holder.binding.tvError.visibility = View.VISIBLE
                 }
             } else {
-                data[DefinedParams.Result_Value] = editable.toString()
+                data[DefinedParams.Result_Value] = editable.fetchString()
                 //holder.binding.tvError.visibility = View.GONE
                 data[DefinedParams.Is_Result_Value_Valid] = true
             }

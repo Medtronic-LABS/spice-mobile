@@ -166,6 +166,6 @@ fun Editable.fetchString(): String {
 }
 
 fun String.stringCapitalize(delimiter: String = " "): String {
-    return toString().split(delimiter)
+    return toString().replace("_", " ").split(delimiter)
         .joinToString(delimiter) { it.lowercase().replaceFirstChar { char -> char.uppercase() } }
 }

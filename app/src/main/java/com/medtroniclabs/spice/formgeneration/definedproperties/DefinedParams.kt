@@ -81,7 +81,6 @@ object DefinedParams {
     const val estimated_delivery_date = "estimatedDeliveryDate"
     const val pregnancy_fetuses_number = "pregnancyFetusesNumber"
     const val diagnosis_time = "diagnosisTime"
-    const val gestational_age = "gestational_age"
 
     // MentalHealthFields
     const val NotAtAll = "Not At All"
@@ -218,8 +217,8 @@ object DefinedParams {
     const val Lab_Test = "labTest"
     const val Lab_Result_Range = "labTestResultRanges"
     const val Is_Empty_Ranges = "isEmptyRanges"
-    const val Minimum_Value = "minimum_value"
-    const val Maximum_Value = "maximum_value"
+    const val Minimum_Value = "minimumValue"
+    const val Maximum_Value = "maximumValue"
 
     // CVD Risks
     const val very_low_risk_limit = 5
@@ -273,8 +272,8 @@ object DefinedParams {
     const val Display_Name = "displayName"
     const val Result_Status = "resultStatus"
     const val Is_Abnormal = "isAbnormal"
-    const val Result_Positive = "result_positive"
-    const val Result_Negative = "result_negative"
+    const val Result_Positive = "resultPositive"
+    const val Result_Negative = "resultNegative"
     const val LABTEST = "LABTEST"
     const val RoleName = "roleName"
     const val is_latest_required = "isLatestRequired"
