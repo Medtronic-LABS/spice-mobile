@@ -269,7 +269,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         unitType = unitTypeKey
                     }
                 }
-                if (type.lowercase() == DefinedParams.RBS) {
+                if (type.lowercase() == DefinedParams.rbs) {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (RBS)",
@@ -280,7 +280,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                             )
                         }"
                     )
-                } else if (type.lowercase() == DefinedParams.FBS) {
+                } else if (type.lowercase() == DefinedParams.fbs) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
                         "Blood Glucose (FBS)",
