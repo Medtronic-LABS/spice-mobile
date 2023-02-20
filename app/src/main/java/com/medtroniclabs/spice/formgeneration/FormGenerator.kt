@@ -48,11 +48,11 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.ACTION_FORM_SUBMISSION
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.GONE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Gender
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.GlucoseId
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.INVISIBLE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP14
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP16
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.VISIBLE
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.glucose_log_id
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BUTTON
@@ -2806,14 +2806,14 @@ class FormGenerator(
                         }
                     }
 
-                    if (screeningDetails.containsKey(DefinedParams.glucoselog_details)) {
-                        screeningDetails[DefinedParams.glucoselog_details]?.let { details ->
+                    if (screeningDetails.containsKey(DefinedParams.GlucoseLog)) {
+                        screeningDetails[DefinedParams.GlucoseLog]?.let { details ->
                             if (details is Map<*, *>) {
                                 val map = HashMap(details)
-                                if (map.containsKey(glucose_log_id)) {
-                                    val glucoseId = map[glucose_log_id]
+                                if (map.containsKey(GlucoseId)) {
+                                    val glucoseId = map[GlucoseId]
                                     if (glucoseId is String) {
-                                        resultHashMap[glucose_log_id] = glucoseId
+                                        resultHashMap[GlucoseId] = glucoseId
                                     }
                                 }
                                 if (map.containsKey(DefinedParams.glucose_unit)) {
@@ -2823,8 +2823,8 @@ class FormGenerator(
                                 if (map.containsKey(DefinedParams.Glucose_Value)) {
                                     val view = getViewByTag(DefinedParams.BloodGlucoseID)
                                     if (view != null && view is EditText) {
-                                        map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let {
-                                            view.setText(CommonUtils.getDecimalFormatted(it))
+                                        map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let { glucoseVal ->
+                                            view.setText(CommonUtils.getDecimalFormatted(glucoseVal))
                                         }
                                     }
                                     getViewByTag(DefinedParams.lastMealTime + rootSuffix)?.visibility =
