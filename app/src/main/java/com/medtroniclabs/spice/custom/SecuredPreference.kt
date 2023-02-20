@@ -339,6 +339,7 @@ object SecuredPreference {
         val username = getString(EnvironmentKey.USERNAME.name)
         val password = getString(EnvironmentKey.PASSWORD.name)
         val unitMeasurement = getString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name)
+        val isMetaLoaded = getBoolean(EnvironmentKey.ISMETALOADED.name)
         val loginResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
         try {
             preferences.edit().clear().apply()
@@ -349,6 +350,7 @@ object SecuredPreference {
             putString(EnvironmentKey.USERNAME.name, username)
             putString(EnvironmentKey.PASSWORD.name, password)
             putString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name, unitMeasurement)
+            putBoolean(EnvironmentKey.ISMETALOADED.name, isMetaLoaded)
             putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
         }
     }
