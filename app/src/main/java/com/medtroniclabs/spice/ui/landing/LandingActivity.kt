@@ -388,11 +388,18 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 }
             }
             R.id.privacyPolicy -> {
-                binding.appBarMain.tvTitle.text = getString(R.string.privacy_policy)
-                binding.appBarMain.tvRole.visibility = View.GONE
-                supportFragmentManager.beginTransaction()
-                    .replace(R.id.relativelayout, PrivacyPolicyFragment(), TagPrivacyPolicy)
-                    .commit()
+                if (connectivityManager.isNetworkAvailable()) {
+                    binding.appBarMain.tvTitle.text = getString(R.string.privacy_policy)
+                    binding.appBarMain.tvRole.visibility = View.GONE
+                    supportFragmentManager.beginTransaction()
+                        .replace(R.id.relativelayout, PrivacyPolicyFragment(), TagPrivacyPolicy)
+                        .commit()
+                }else {
+                    showErrorDialogue(
+                        getString(R.string.error), getString(R.string.no_internet_error),
+                        false
+                    ) {}
+                }
             }
         }
     }
