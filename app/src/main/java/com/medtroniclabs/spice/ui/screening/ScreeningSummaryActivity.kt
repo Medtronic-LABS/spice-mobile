@@ -297,12 +297,14 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun showFurtherAssessment(unitGenericType: String?) {
-        binding.riskResultLayout.isEnabled = checkAssessmentCondition(unitGenericType)
-        if (checkAssessmentCondition(unitGenericType)) {
+        val assessmentCondition = checkAssessmentCondition(unitGenericType)
+        binding.riskResultLayout.isEnabled = assessmentCondition
+        if (assessmentCondition) {
             binding.riskResultLayout.text = getString(R.string.referred_for_nfurther_assessment)
         } else {
             binding.riskResultLayout.text = getString(R.string.no_assessment_required)
         }
+        binding.riskResultLayout.visibility = View.VISIBLE
     }
 
     private fun checkAssessmentCondition(unitGenericType: String?): Boolean {
