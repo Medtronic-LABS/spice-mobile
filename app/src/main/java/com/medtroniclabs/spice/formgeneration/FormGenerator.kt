@@ -2729,10 +2729,18 @@ class FormGenerator(
                                 }
                             } else if (view is Spinner) {
                                 val adapter = view.adapter
-                                if (adapter != null && adapter is CustomSpinnerAdapter && value is Long) {
-                                    val selectedIndex = adapter.getIndexOfItem(value)
-                                    if (selectedIndex != -1) {
-                                        view.setSelection(selectedIndex, true)
+                                if (adapter != null && adapter is CustomSpinnerAdapter) {
+                                    if(value is Long) {
+                                        val selectedIndex = adapter.getIndexOfItem(value)
+                                        if (selectedIndex != -1) {
+                                            view.setSelection(selectedIndex, true)
+                                        }
+                                    }
+                                    else if(value is String)
+                                    {
+                                        val selectedIndex = adapter.getIndexOfItemByName(value)
+                                        if(selectedIndex!= -1)
+                                            view.setSelection(selectedIndex, true)
                                     }
                                 }
                             }
