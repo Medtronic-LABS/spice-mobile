@@ -20,6 +20,7 @@ import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.FindHelpActivity
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 
@@ -61,6 +62,8 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun setListeners() {
+        binding.findHelpButton.visibility = if (CommonUtils.isUS()) View.VISIBLE else View.GONE
+        binding.findHelpButton.safeClickListener(this)
         binding.actionButton.safeClickListener(this)
     }
 
@@ -332,6 +335,9 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     override fun onClick(mView: View?) {
 
         when (mView) {
+            binding.findHelpButton -> {
+                startActivity(Intent(requireContext(), FindHelpActivity::class.java))
+            }
             binding.actionButton -> {
                 (activity as EnrollmentFormBuilderActivity).startAsNewActivity(
                     Intent(

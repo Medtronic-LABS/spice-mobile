@@ -287,6 +287,9 @@ object DefinedParams {
     const val Build_Type_Production = "production"
     const val Build_Type_BD_Production = "bangladeshProd"
     const val bp_log_id = "bpLogId"
+    const val Build_Type_US_Development = "usDevelopment"
+    const val Build_Type_US_Production = "usProduction"
+    const val Build_Type_US_Training = "usTraining"
     const val GlucoseId = "glucoseId"
     const val GlucoseLogId = "glucoseLogId"
 

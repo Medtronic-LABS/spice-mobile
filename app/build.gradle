@@ -84,6 +84,7 @@ android {
                 admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
         }
@@ -98,6 +99,7 @@ android {
                 admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
         }
@@ -111,10 +113,10 @@ android {
                 admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
             }
             signingConfig signingConfigs.bangladeshRelease
         }
-
         training {
             dimension "version"
             applicationIdSuffix ".training"
@@ -123,10 +125,10 @@ android {
                 admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
         }
-
         production {
             dimension "version"
             ext {
@@ -134,6 +136,49 @@ android {
                 admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
                 salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
+            }
+            signingConfig signingConfigs.release
+        }
+        usDevelopment {
+            dimension "version"
+            applicationIdSuffix ".us.dev"
+            versionCode 1
+            versionName "1.0.0"
+            ext {
+                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                admin = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
+            }
+            signingConfig signingConfigs.development
+        }
+        usTraining {
+            dimension "version"
+            applicationIdSuffix ".us.training"
+            versionCode 1
+            versionName "1.0.0"
+            ext {
+                server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                admin = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
+            }
+            signingConfig signingConfigs.development
+        }
+        usProduction {
+            dimension "version"
+            applicationIdSuffix ".us"
+            versionCode 1
+            versionName "1.0.0"
+            ext {
+                server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                admin = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
+                findHelp = [debug: "", release: ""]
             }
             signingConfig signingConfigs.release
         }
@@ -146,6 +191,7 @@ android {
         variant.buildConfigField "String", "ADMIN_URL", "\"${flavor.ext.admin[variant.buildType.name]}\""
         variant.buildConfigField "String", "SALT", "\"${flavor.ext.salt[variant.buildType.name]}\""
         variant.buildConfigField "String", "PLAY_INTEGRITY", "\"${flavor.ext.playIntegrity[variant.buildType.name]}\""
+        variant.buildConfigField "String", "FIND_HELP", "\"${flavor.ext.findHelp[variant.buildType.name]}\""
         variant.outputs.each {
             output ->
                 def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')

@@ -200,6 +200,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.medtroniclabs.spice.ui.FindHelpActivity"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:permission="${applicationId}.permission.INTERNAL_ACTIVITY"
+            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name="com.medtroniclabs.spice.location.ForegroundOnlyLocationService"
