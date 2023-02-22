@@ -296,7 +296,7 @@ object DefinedParams {
     const val PageLimit = 15
     const val _ID= "_id"
     const val assessment_required = "assessment_required"
-    const val is_confirm_diagnosis = "is_confirm_diagnosis"
+    const val is_confirm_diagnosis = "isConfirmDiagnosis"
 
     const val Is_Result_Value_Valid = "isResultValueValid"
     const val Is_Unit_Valid = "isUnitValid"

@@ -26,7 +26,6 @@ data class PatientDetailsModel(
     val glucoseValue: Double? = null,
     val glucoseUnit:String?= null,
     val provisionalDiagnosis: ArrayList<String>? = null,
-    @SerializedName("regularSmoker")
     val isRegularSmoker: Boolean? = null,
     val confirmDiagnosis: ArrayList<String>? = null,
     val isConfirmDiagnosis: Boolean = false,
@@ -66,7 +65,6 @@ data class PatientDetailsModel(
     var screeningLogId: Long? = null,
     var screeningId: Long? = null,
     var patientId:Long? = null,
-    @SerializedName("isBeforeDiabetesDiagnosis")
     val isDiabetesDiagnosis: Boolean = false,
     val isHTNDiagnosis: Boolean = false
 ) : Serializable
