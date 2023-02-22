@@ -199,7 +199,7 @@ interface MetaDataDAO {
     @Query("DELETE FROM diagnosis")
     suspend fun deleteDiagnosis()
 
-    @Query("SELECT * FROM diagnosis where (UPPER(gender) IN (:gender) OR UPPER(diagnosis) = 'OTHER') AND (UPPER(type) NOT IN (:type))")
+    @Query("SELECT * FROM diagnosis where (UPPER(gender) IN (:gender) OR UPPER(diagnosis) = 'OTHER') AND (UPPER(type) NOT IN (:type)) ORDER BY display_order ASC")
     suspend fun getDiagnosis(
         gender: ArrayList<String>,
         type: ArrayList<String>

@@ -153,6 +153,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 /*
                 id - String to Long
                 Added displayOrder Column in SymptomEntity
+                Added displayOrder Column in DiagnosisEntity
                  */
             }
         }

@@ -1,5 +1,6 @@
 package com.medtroniclabs.spice.db.tables
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
@@ -12,5 +13,7 @@ data class DiagnosisEntity(
     @SerializedName("name")
     val diagnosis: String,
     val type: String? = null,
-    val gender: String? = null
+    val gender: String? = null,
+    @ColumnInfo(name = "display_order")
+    var displayOrder: Int? = null
 )
