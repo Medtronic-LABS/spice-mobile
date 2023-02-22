@@ -46,7 +46,6 @@ data class PatientDetailsModel(
     var glucoselogDetails: Map<String, Any>? = null,
     @SerializedName("prescriberRequired")
     var isPrescriberRequired: Boolean = false,
-    @SerializedName("prescriberDTO")
     var prescriberDetails: PrescriberModel? = null,
     val gad7Score: Int? = null,
     val isPhq9: Boolean = false,

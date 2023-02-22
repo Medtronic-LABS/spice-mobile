@@ -88,11 +88,11 @@ class PrescriptionRefillViewModel @Inject constructor(
                     fillPrescriptionUpdateRequest.postLoading()
                     val response = medicalReviewRepo.fillPrescriptionUpdate(request)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let {
-                            fillPrescriptionUpdateRequest.postSuccess(it)
-                        } ?: kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            fillPrescriptionUpdateRequest.postSuccess(res.entity)
+                        else
                             fillPrescriptionUpdateRequest.postError()
-                        }
                     } else {
                         fillPrescriptionUpdateRequest.postError(StringConverter.getErrorMessage(response.errorBody()))
                     }

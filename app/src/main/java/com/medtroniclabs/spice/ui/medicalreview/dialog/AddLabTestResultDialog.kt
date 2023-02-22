@@ -239,8 +239,8 @@ class AddLabTestResultDialog() : DialogFragment(),
             it.role?.let { role ->
                 request[DefinedParams.RoleName] = role
             }
-            if(it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
-                request[DefinedParams.Is_Reviewed] = true
+            request[DefinedParams.Is_Reviewed] =
+                it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER
         }
         viewModel.createLabTestResult(request)
     }
