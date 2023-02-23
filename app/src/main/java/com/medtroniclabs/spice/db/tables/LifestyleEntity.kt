@@ -29,5 +29,5 @@ data class LifeStyleAnswer(
     val name: String,
     @SerializedName("is_answer_dependent") val isAnswerDependent: Boolean,
     @SerializedName("culture_answer_value")
-    val cultureAnswerValue:String
+    val cultureAnswerValue:String ? = null
 )

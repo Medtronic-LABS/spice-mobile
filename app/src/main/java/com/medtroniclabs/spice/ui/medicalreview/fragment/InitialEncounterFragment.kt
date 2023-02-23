@@ -179,7 +179,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     model.displayOrder,
                     model.lifestyle,
                     getAnswerLifeStyle(model.lifestyleAnswer),
-                    model.lifestyleType
+                    model.lifestyleType,
+                    model.cultureQuestionValue
                 )
             )
         }
@@ -192,7 +193,8 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             lifeStyleUIAnswer.add(
                 LifeStyleAnswerUIModel(
                     name = it.name,
-                    isAnswerDependent = it.isAnswerDependent
+                    isAnswerDependent = it.isAnswerDependent,
+                    cultureAnswerValue = it.cultureAnswerValue
                 )
             )
         }
@@ -215,10 +217,9 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         binding.llLifeStyleParentHolder.removeAllViews()
         list?.forEach { style ->
             val lifeStyleBinding = LayoutLifeStyleBinding.inflate(LayoutInflater.from(context))
-            lifeStyleBinding.tvTitle.text = style.lifestyle
+            lifeStyleBinding.tvTitle.text = style.cultureQuestionValue?:style.lifestyle
             lifeStyleBinding.tvTitle.markMandatory()
-            val selectedItem =
-                viewModel.medicalReviewEditModel.initialMedicalReview?.lifestyle?.find { it.lifestyleId == style._id }
+            val selectedItem = viewModel.medicalReviewEditModel.initialMedicalReview?.lifestyle?.find { it.lifestyleId == style._id }
             selectedItem?.let { style.lifestyleAnswer.find { it.name == selectedItem.lifestyleAnswer } }
                 ?.apply {
                     isSelected = true

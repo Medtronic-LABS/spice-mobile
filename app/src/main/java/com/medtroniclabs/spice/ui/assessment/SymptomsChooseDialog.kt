@@ -57,12 +57,12 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
             if (selectedSymptoms != null && selectedSymptoms.isNotEmpty()) {
                 val model = selectedSymptoms.find { it._id == symptom._id }
                 if (model != null) {
-                    tempList.add(SymptomModel(symptom._id, symptom.symptom, true,symptom.type))
+                    tempList.add(SymptomModel(symptom._id, symptom.symptom, true,symptom.type, cultureValue = symptom.cultureValue))
                 } else {
-                    tempList.add(SymptomModel(symptom._id, symptom.symptom, type = symptom.type))
+                    tempList.add(SymptomModel(symptom._id, symptom.symptom, type = symptom.type, cultureValue = symptom.cultureValue))
                 }
             } else {
-                tempList.add(SymptomModel(symptom._id, symptom.symptom, type = symptom.type))
+                tempList.add(SymptomModel(symptom._id, symptom.symptom, type = symptom.type, cultureValue = symptom.cultureValue))
             }
         }
 

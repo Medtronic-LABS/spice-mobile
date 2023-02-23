@@ -106,8 +106,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun loadSymptomsAndCompliance() {
         binding.symptomCard.root.visibility = View.VISIBLE
         binding.symptomCard.cardSymptomTitle.text = getString(R.string.symptoms)
-        binding.symptomCard.symptomsSpinner.tvTitle.text =
-            getString(R.string.since_the_last_assessment_symptom_info)
+        binding.symptomCard.symptomsSpinner.tvTitle.text = getString(R.string.since_the_last_assessment_symptom_info)
         binding.symptomCard.symptomsSpinner.etUserInput.setHintTextColor(requireContext().getColor(R.color.secondary_black))
         binding.symptomCard.symptomsSpinner.etUserInput.safeClickListener {
             SymptomsChooseDialog.newInstance()

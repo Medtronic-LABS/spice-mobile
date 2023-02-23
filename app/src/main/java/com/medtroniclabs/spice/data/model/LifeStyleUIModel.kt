@@ -2,7 +2,7 @@ package com.medtroniclabs.spice.data.model
 
 import com.google.gson.annotations.SerializedName
 
-data class LifeStyleUIModel(
+data class  LifeStyleUIModel(
     val _id: Long,
     @SerializedName("display_order")
     val displayOrder: Int,
@@ -10,7 +10,9 @@ data class LifeStyleUIModel(
     @SerializedName("lifestyle_answer")
     val lifestyleAnswer: ArrayList<LifeStyleAnswerUIModel>,
     @SerializedName("lifestyle_type")
-    val lifestyleType: String
+    val lifestyleType: String,
+    @SerializedName("culture_question_value")
+    val cultureQuestionValue:String ? = null
 )
 
 
@@ -19,5 +21,7 @@ data class LifeStyleAnswerUIModel(
     var isSelected: Boolean = false,
     @SerializedName("is_answer_dependent")
     val isAnswerDependent: Boolean,
-    var comments: String? = null
+    var comments: String? = null,
+    @SerializedName("culture_answer_value")
+    val cultureAnswerValue:String?= null
 )

@@ -40,7 +40,7 @@ class SymptomAdapter(val list: ArrayList<SymptomModel>) :
         val symptom = list[position]
         if (holder is SymptomViewHolder) {
             holder.binding.checkSymptom.isChecked = symptom.isSelected
-            holder.binding.checkSymptom.text = symptom.symptom
+            holder.binding.checkSymptom.text = symptom.cultureValue?:symptom.symptom
             holder.binding.root.safeClickListener {
                 if (symptom.symptom.startsWith("No symptoms", true)) {
                     if (!symptom.isSelected) {

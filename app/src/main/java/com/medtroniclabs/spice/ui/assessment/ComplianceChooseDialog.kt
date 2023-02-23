@@ -24,7 +24,7 @@ class ComplianceSpinnerAdapter(context: Context) :
         return if(position<itemList.size) itemList[position] else null
     }
 
-    override fun getItem(position: Int): String = itemList[position].name
+    override fun getItem(position: Int): String = itemList[position].cultureValue?:itemList[position].name
 
     override fun getItemId(position: Int): Long = position.toLong()
 
