@@ -8,7 +8,7 @@ import com.medtroniclabs.spice.data.ui.SymptomModel
 import com.medtroniclabs.spice.databinding.LayoutSymptomAdapterBinding
 import com.medtroniclabs.spice.databinding.LayoutSymptomTitleBinding
 
-class SymptomAdapter(val list: ArrayList<SymptomModel>) :
+class SymptomAdapter(val list: ArrayList<SymptomModel>, val translationToggle: Boolean) :
     RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     class SymptomViewHolder(val binding: LayoutSymptomAdapterBinding) :
@@ -40,7 +40,11 @@ class SymptomAdapter(val list: ArrayList<SymptomModel>) :
         val symptom = list[position]
         if (holder is SymptomViewHolder) {
             holder.binding.checkSymptom.isChecked = symptom.isSelected
-            holder.binding.checkSymptom.text = symptom.cultureValue?:symptom.symptom
+            if (translationToggle){
+                holder.binding.checkSymptom.text = symptom.cultureValue?:symptom.symptom
+            }else{
+                holder.binding.checkSymptom.text = symptom.symptom
+            }
             holder.binding.root.safeClickListener {
                 if (symptom.symptom.startsWith("No symptoms", true)) {
                     if (!symptom.isSelected) {

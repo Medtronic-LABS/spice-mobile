@@ -44,10 +44,12 @@ data class PHQ4Model(
 data class SymptomResponse(
     val otherSymptom: String? = null,
     val name: String,
-    val type: String? = null
+    val type: String? = null,
+    val cultureValue:String ?= null
 )
 
 data class MedicalComplianceResponse(
     val name: String,
-    val otherCompliance: String? = null
+    val otherCompliance: String? = null,
+    val cultureValue:String?= null
 )

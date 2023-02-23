@@ -23,7 +23,9 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Di
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_DELETE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TransferPatient
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.diagnosisEnableDisable
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getActualNameOfChip
 
 
 class TagListCustomView(
@@ -41,23 +43,27 @@ class TagListCustomView(
     ) {
         chipGroup.removeAllViews()
         chipItemList.forEach { data ->
-            getChipText(data)?.let { chipText ->
-                if (!chipText.startsWith(otherTypeText, ignoreCase = true))
-                    chipBinding(data, chipText, selectedChipItemList, diagnosisMap)
+            getChipText(data)?.let { chipData ->
+                if (!chipData.second.startsWith(otherTypeText, ignoreCase = true))
+                    chipBinding(data, chipData, selectedChipItemList, diagnosisMap)
                 else
-                    otherChipBinding(data, chipText, selectedChipItemList)
+                    otherChipBinding(data, chipData, selectedChipItemList)
             }
         }
     }
 
     private fun otherChipBinding(
         data: Any,
-        chipText: String,
+        chipData: Pair<String?, String>,
         selectedChipItemList: List<Any>?
     ) {
         val binding = OtherChipLayoutBinding.inflate(LayoutInflater.from(context))
         binding.root.tag = otherTypeText
-        binding.tvOther.text = chipText
+        if (TranslationEnabled){
+            binding.tvOther.text = chipData.first ?: chipData.second
+        }else{
+            binding.tvOther.text = chipData.second
+        }
         binding.tvOther.tag = data
         binding.tvOther.safeClickListener {
             otherOnClick(binding.tvOther, binding.tagView)
@@ -73,7 +79,10 @@ class TagListCustomView(
         }
     }
 
-    private fun otherOnClick(tvOther: AppCompatTextView, tagView: View) {
+    private fun otherOnClick(
+        tvOther: AppCompatTextView,
+        tagView: View
+    ) {
         if (tagView.tag == null) {
             tagView.tag = enabled
             tvOther.typeface =
@@ -103,7 +112,7 @@ class TagListCustomView(
             )
         }
         if (otherCallBack != null)
-            otherCallBack.invoke(tvOther.text.toString(), tagView.tag != null)
+            otherCallBack.invoke(otherTypeText, tagView.tag != null)
         else
             callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
     }
@@ -115,12 +124,11 @@ class TagListCustomView(
 
     private fun chipBinding(
         data: Any,
-        chipText: String,
+        chipData: Pair<String?, String>,
         selectedChipItemList: List<Any>?,
         diagnosisMap: HashMap<String, MutableList<String>>?
     ) {
-        val binding =
-            CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
+        val binding = CustomLayoutTagviewComponentBinding.inflate(LayoutInflater.from(context))
         val chip = binding.root
         chip.chipBackgroundColor =
             getColorStateList(
@@ -128,7 +136,11 @@ class TagListCustomView(
                 context.getColor(R.color.white)
             )
         chip.tag = data
-        chip.text = chipText
+         if (DefinedParams.TranslationEnabled){
+             chip.text = chipData.first?:chipData.second
+         }else{
+             chip.text = chipData.second
+         }
         chip.setChipBackgroundColorResource(R.color.diagnosis_confirmation_selector)
         chip.chipStrokeWidth = 3f
         chip.setTextColor(
@@ -146,7 +158,7 @@ class TagListCustomView(
             if(otherSingleSelect == true && isChecked)
                 uncheckOtherChip()
             if (otherCallBack != null)
-                otherCallBack.invoke(chipText, isChecked)
+                otherCallBack.invoke(chipData.second, isChecked)
             else
                 callBack?.invoke(chipGroup.checkedChipIds.isEmpty())
 
@@ -155,7 +167,7 @@ class TagListCustomView(
                     diagnosisEnableDisable(
                         diagnosisMap,
                         chipGroup,
-                        chip.text.toString(),
+                        chipData.second,
                         arrayListOf(Diabetes, Hypertension, BloodGlucoseID, TransferPatient, TYPE_DELETE)
                     )
                 }
@@ -165,7 +177,7 @@ class TagListCustomView(
                 chip.typeface = ResourcesCompat.getFont(context, R.font.inter_regular)
                 chip.chipStrokeWidth = 3f
             }
-            if (chip.text.toString().equals(context.getString(R.string.none), ignoreCase = true)) {
+            if (chipData.second.equals(context.getString(R.string.none), ignoreCase = true)) {
                 if (isChecked)
                     onNoneSelected()
             } else if (isChecked)
@@ -177,7 +189,7 @@ class TagListCustomView(
 
         selectedChipItemList?.let { chipItemList ->
             val dataValue = getChipText(data)
-            dataValue?.let { chipItem ->
+            dataValue?.second?.let { chipItem ->
                 val isAlreadySelected = chipItemList.contains(chipItem)
                 if (isAlreadySelected) {
                     chip.isChecked = true
@@ -198,28 +210,35 @@ class TagListCustomView(
         }
     }
 
-    private fun getChipText(data: Any): String? {
+    private fun getChipText(data: Any): Pair<String?,String>? {
         when (data) {
             is ComorbidityEntity -> {
-                return data.comorbidity
+                return Pair(data.cultureValue,data.comorbidity)
             }
             is ComplicationEntity -> {
-                return data.complication
+                return Pair(data.cultureValue,data.complication)
             }
             is CurrentMedicationEntity -> {
-                return data.medicationName
+                return Pair(data.cultureValue,data.medicationName)
             }
             is PhysicalExaminationEntity -> {
-                return data.name
+                return Pair(data.cultureValue,data.name)
             }
             is ComplaintsEntity -> {
-                return data.name
+                return Pair(data.cultureValue,data.name)
             }
             is NutritionLifeStyle -> {
-                return data.name
+                data.name?.let {
+                    return Pair(data.cultureValue,data.name!!)
+                }?:kotlin.run {
+                    return null
+                }
+            }
+            is DiagnosisEntity -> {
+                return Pair(data.cultureValue,data.diagnosis)
             }
             is String -> {
-                return data
+                return Pair(null,data)
             }
             else -> return null
         }
@@ -267,7 +286,8 @@ class TagListCustomView(
     private fun resetNone() {
         for (chipId in chipGroup.checkedChipIds) {
             val chip = chipGroup.findViewById<Chip>(chipId)
-            if (chip != null && chip.text.toString().equals(context.getString(R.string.none), true) && chip.isChecked) {
+            var chipActualText:String ?= getActualNameOfChip(chip.tag)
+            if (chip != null && chipActualText.equals(context.getString(R.string.none), true) && chip.isChecked) {
                 chip.isChecked = false
                 break
             }
@@ -281,7 +301,8 @@ class TagListCustomView(
     private fun onNoneSelected() {
         for (chipId in chipGroup.checkedChipIds) {
             chipGroup.findViewById<Chip>(chipId)?.let { chip ->
-                if (!chip.text.toString().equals(context.getString(R.string.none), true)) {
+                val actualText = getActualNameOfChip(chip)
+                if (!actualText.equals(context.getString(R.string.none), true)) {
                     chip.isChecked = false
                 }
             }

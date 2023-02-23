@@ -10,10 +10,12 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.ui.SymptomModel
 import com.medtroniclabs.spice.databinding.LayoutChooseSymptomsBinding
 import com.medtroniclabs.spice.db.tables.SymptomEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 
 class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
 
@@ -46,7 +48,7 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
 
     private fun attachObserver() {
         viewModel.symptomListResponse.observe(viewLifecycleOwner) {
-            binding.rvSymptom.adapter = SymptomAdapter(getSymptomModelList(it))
+            binding.rvSymptom.adapter = SymptomAdapter(getSymptomModelList(it),TranslationEnabled)
         }
     }
 

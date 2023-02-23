@@ -246,4 +246,7 @@ interface MetaDataDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>)
+
+    @Query("SELECT * FROM diagnosis")
+    suspend fun getDiagnosisList(): List<DiagnosisEntity>
 }

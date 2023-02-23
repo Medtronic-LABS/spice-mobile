@@ -21,7 +21,7 @@ data class LifestyleEntity(
     @SerializedName("type")
     val lifestyleType: String,
     @ColumnInfo(name = "culture_question_value")
-    @SerializedName("culture_question_value")
+    @SerializedName("cultureQuestionValue")
     val cultureQuestionValue: String ?= null
 )
 

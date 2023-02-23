@@ -370,4 +370,8 @@ object DefinedParams {
     const val TransferPatient = "transfer_patient"
     const val TYPE_TRANSFER = "TRANSFER"
     const val TYPE_DELETE = "PATIENT_DELETE"
+    const val cultureValue = "cultureValue"
+
+    const val TranslationEnabled = false
+
 }

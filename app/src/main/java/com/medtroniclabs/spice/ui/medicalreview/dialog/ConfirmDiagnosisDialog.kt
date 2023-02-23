@@ -155,8 +155,8 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         val selectedTag = tagListCustomView.getSelectedTags()
         val list: ArrayList<String> = ArrayList()
         selectedTag.forEach {
-            if (it is String) {
-                list.add(it)
+            if (it is DiagnosisEntity) {
+                list.add(it.diagnosis)
             }
         }
         viewModel.confirmDiagnosisRequestData.confirmDiagnosis = list
@@ -182,7 +182,6 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                 responseList.filter { !it.diagnosis.contains(DefinedParams.GestationalDiabetes) }
             } else responseList
             val diagnosisMap:HashMap<String, MutableList<String>>? = diagnosisGrouping(list)
-            val diagnosisList = list.map { it.diagnosis }
             val selectedDiagnosis = ArrayList<String>()
             if (patientDetails?.confirmDiagnosis?.isNotEmpty() == true) {
                 selectedDiagnosis.addAll(patientDetails?.confirmDiagnosis!!)
@@ -190,7 +189,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
             autoPopulateDialogue(selectedDiagnosis)?.let {
                 selectedDiagnosis.addAll(it)
             }
-            tagListCustomView.addChipItemList(diagnosisList, selectedDiagnosis, diagnosisMap)
+            tagListCustomView.addChipItemList(list, selectedDiagnosis, diagnosisMap)
             enableConfirm()
         }
 

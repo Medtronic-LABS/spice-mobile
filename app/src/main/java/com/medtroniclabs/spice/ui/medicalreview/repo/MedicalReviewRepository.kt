@@ -121,6 +121,8 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getDiagnosis(gender: ArrayList<String>, type: ArrayList<String>) = roomHelper.getDiagnosis(gender, type)
 
+    suspend fun getDiagnosisList() = roomHelper.getDiagnosisList()
+
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest) =
         apiHelper.createPatientVisit(request)
 

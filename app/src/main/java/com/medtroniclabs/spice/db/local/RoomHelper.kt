@@ -104,4 +104,5 @@ interface RoomHelper {
     suspend fun getLifestyleList() : List<NutritionLifeStyle>
     suspend fun saveNutritionLifeStyle(list: ArrayList<NutritionLifeStyle>)
     suspend fun getFormEntity(formTypeOne: String,formTypeTwo:String, userId: Long): List<FormEntity>
+    suspend fun getDiagnosisList():List<DiagnosisEntity>
 }

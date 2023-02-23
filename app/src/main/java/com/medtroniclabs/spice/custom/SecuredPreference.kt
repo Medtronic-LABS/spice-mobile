@@ -521,6 +521,10 @@ object SecuredPreference {
         }
     }
 
+    fun getTranslationToggle():Boolean {
+        return false
+    }
+
     fun changeTenantId(tenantId: Long) {
         val userDetails = getUserDetails()
         userDetails.tenantId = tenantId

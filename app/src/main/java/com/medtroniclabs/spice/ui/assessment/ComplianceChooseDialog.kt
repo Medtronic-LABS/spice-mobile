@@ -9,7 +9,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.SpinnerDropDownBinding
 import com.medtroniclabs.spice.db.tables.MedicalComplianceEntity
 
-class ComplianceSpinnerAdapter(context: Context) :
+class ComplianceSpinnerAdapter(context: Context, val translationToggle: Boolean) :
     ArrayAdapter<String>(context, R.layout.spinner_drop_down_item_compliance) {
 
     var itemList = ArrayList<MedicalComplianceEntity>()
@@ -24,7 +24,13 @@ class ComplianceSpinnerAdapter(context: Context) :
         return if(position<itemList.size) itemList[position] else null
     }
 
-    override fun getItem(position: Int): String = itemList[position].cultureValue?:itemList[position].name
+    override fun getItem(position: Int): String {
+        return if (translationToggle){
+            itemList[position].cultureValue?:itemList[position].name
+        }else{
+            itemList[position].name
+        }
+    }
 
     override fun getItemId(position: Int): Long = position.toLong()
 

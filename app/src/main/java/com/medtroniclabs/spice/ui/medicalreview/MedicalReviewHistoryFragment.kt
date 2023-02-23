@@ -281,10 +281,14 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         if (patientMedicalReview.isNotEmpty()) {
             patientMedicalReview.forEachIndexed { count, list ->
                 list.physicalExams?.let { physicalExams ->
-                    var localExams = physicalExams
+                    val localExams = physicalExams
                     if (localExams.isNotEmpty()) {
                         localExams.forEachIndexed { index, generalModel ->
-                            resultStringBuilder.append(generalModel)
+                            if (DefinedParams.TranslationEnabled){
+                                resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
+                            }else {
+                                resultStringBuilder.append(generalModel.name)
+                            }
                             getAppendString(index != localExams.size - 1)?.let { append ->
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
@@ -315,10 +319,14 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         if (patientMedicalReview.isNotEmpty()) {
             patientMedicalReview.forEachIndexed { count, list ->
                 list.complaints?.let { complaints ->
-                    var localComplaints = complaints
+                    val localComplaints = complaints
                     if (localComplaints.isNotEmpty()) {
                         localComplaints.forEachIndexed { index, generalModel ->
-                            resultStringBuilder.append(generalModel)
+                            if (DefinedParams.TranslationEnabled){
+                                resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
+                            }else{
+                                resultStringBuilder.append(generalModel.name)
+                            }
                             getAppendString(index != localComplaints.size - 1)?.let { append ->
                                 resultStringBuilder.append(append)
                             }

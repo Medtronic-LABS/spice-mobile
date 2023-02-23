@@ -54,6 +54,8 @@ class MedicalReviewBaseViewModel @Inject constructor(
     val patientTransferResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     val validateTransferResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
     var isTransferDialogVisible = false
+    var diagnosisList = MutableLiveData<List<DiagnosisEntity>>()
+
     fun getComorbidityList() {
         viewModelScope.launch(dispatcherIO) {
             comorbidityListResponse.postValue(medicalReviewRepo.getComorbidity())
@@ -241,6 +243,12 @@ class MedicalReviewBaseViewModel @Inject constructor(
             }
         } else {
             validateTransferResponse.setError(UIConstants.noInternetMessage)
+        }
+    }
+
+    fun getDiagnosisList() {
+        viewModelScope.launch(dispatcherIO) {
+            diagnosisList.postValue(medicalReviewRepo.getDiagnosisList())
         }
     }
 }

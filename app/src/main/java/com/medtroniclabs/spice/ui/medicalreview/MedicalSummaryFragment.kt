@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentMedicalSummaryBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -65,6 +66,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 getString(R.string.fp_submit), getString(R.string.fp_submit)
             )
         }
+        medicalReviewBaseViewModel.getDiagnosisList()
         setListeners()
         attachObserver()
     }
@@ -200,8 +202,13 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         viewModel.isSummaryDetailsLoaded = true
         response.patientDetails?.let { patient ->
             if (patient.isConfirmDiagnosis) {
-                binding.summaryDetails.tvDiagnosisDescription.text =
-                    getListAsText(patient.confirmDiagnosis)
+                if (DefinedParams.TranslationEnabled){
+                    binding.summaryDetails.tvDiagnosisDescription.text =
+                        getListAsText(getTranslatedDiagnosisList(patient.confirmDiagnosis))
+                }else{
+                    binding.summaryDetails.tvDiagnosisDescription.text =
+                        getListAsText(patient.confirmDiagnosis)
+                }
                 binding.summaryDetails.btnConfirmDiagnosis.visibility = View.INVISIBLE
             } else {
                 binding.summaryDetails.btnConfirmDiagnosis.visibility = View.VISIBLE
@@ -230,6 +237,22 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         }
     }
 
+    private fun getTranslatedDiagnosisList(confirmDiagnosis: ArrayList<String>?): ArrayList<String> {
+        val translatedList = ArrayList<String>()
+         confirmDiagnosis?.let { list ->
+             medicalReviewBaseViewModel.diagnosisList.value?.let { diagnosisListEntity ->
+                 list.forEach { diagnosisData ->
+                  val model = diagnosisListEntity.find { it.diagnosis.equals(diagnosisData) }
+                     if (model?.cultureValue != null)
+                         translatedList.add(model.cultureValue)
+                     else
+                         translatedList.add(diagnosisData)
+                 }
+             }
+         }
+        return translatedList
+    }
+
     private fun renderFirstContinuousDetails() {
         binding.tvDateOfReviewDescription.text = DateUtils.convertDateTimeToDate(
             DateUtils.getTodayDateDDMMYYYY(),
@@ -237,11 +260,19 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )
 
-        binding.summaryDetails.tvChiefComplaintsDescription.text =
-            getListAsText(
-                medicalReviewBaseViewModel.complaintsList,
-                medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.complaintComments
-            )
+        if (DefinedParams.TranslationEnabled){
+            binding.summaryDetails.tvChiefComplaintsDescription.text =
+                getListAsText(
+                    getTranslatedComplaintList(medicalReviewBaseViewModel.complaintsList),
+                    medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.complaintComments
+                )
+        }else{
+            binding.summaryDetails.tvChiefComplaintsDescription.text =
+                getListAsText(
+                    medicalReviewBaseViewModel.complaintsList,
+                    medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.complaintComments
+                )
+        }
 
         binding.summaryDetails.tvClinicalNotesDescription.text =
             requireContext().getString(R.string.separator_hyphen)
@@ -251,12 +282,49 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             }
         }
 
-        binding.summaryDetails.tvPhysicalDescription.text =
-            getListAsText(
-                medicalReviewBaseViewModel.physicalExamsList,
-                medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.physicalExamComments
-            )
+        if (DefinedParams.TranslationEnabled){
+            binding.summaryDetails.tvPhysicalDescription.text =
+                getListAsText(
+                    getTranslatedPhysicalExamList(medicalReviewBaseViewModel.physicalExamsList),
+                    medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.physicalExamComments
+                )
+        }else{
+            binding.summaryDetails.tvPhysicalDescription.text =
+                getListAsText(
+                    medicalReviewBaseViewModel.physicalExamsList,
+                    medicalReviewBaseViewModel.medicalReviewEditModel.continuousMedicalReview?.physicalExamComments
+                )
+        }
 
+    }
+
+    private fun getTranslatedPhysicalExamList(physicalExamsList: ArrayList<String>): ArrayList<String> {
+        val translatedList = ArrayList<String>()
+        medicalReviewBaseViewModel.physicalExaminationResponse.value?.let { exam ->
+            physicalExamsList.forEach { examName ->
+                val model =  exam.find { it.name.equals(examName,true) }
+                if (model?.cultureValue != null)
+                    translatedList.add(model.cultureValue)
+                else
+                    translatedList.add(examName)
+            }
+        }
+        return translatedList
+    }
+
+    private fun getTranslatedComplaintList(
+        complaintsList: ArrayList<String>): ArrayList<String> {
+        val translatedList = ArrayList<String>()
+        medicalReviewBaseViewModel.chiefCompliants.value?.let { chiefComplaints ->
+            complaintsList.forEach { complaints ->
+              val model =  chiefComplaints.find { it.name.equals(complaints,true) }
+              if (model?.cultureValue != null)
+                  translatedList.add(model.cultureValue)
+              else
+                  translatedList.add(complaints)
+            }
+        }
+        return translatedList
     }
 
     private fun renderLabTestDetails(investigations: ArrayList<LabTestHistory>) {

@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.data.model.RiskFactorModel
 import com.medtroniclabs.spice.data.ui.BPModel
+import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.RoleConstant
@@ -769,12 +770,51 @@ object CommonUtils {
         for (j in 0 until chipGroup.childCount) {
             for (i in diagnosisValues.indices) {
                 val chip = chipGroup.getChildAt(j)
-                if (chip is Chip && diagnosisValues[i] == chip.text && diagnosisValues[i] != selectedChip && chip.isChecked) {
+                val tag = chip.tag
+                val actualDiagnosisName: String? = getActualNameOfChip(tag)
+                if (chip is Chip && diagnosisValues[i] == actualDiagnosisName && diagnosisValues[i] != selectedChip && chip.isChecked) {
                     chip.isChecked = false
                     break
                 }
             }
         }
+    }
+
+    fun getActualNameOfChip(tag:Any?): String? {
+        var actualDiagnosisName:String ?= null
+        tag?.let {data ->
+            when (data) {
+                is ComorbidityEntity -> {
+                    actualDiagnosisName = data.comorbidity
+                }
+                is ComplicationEntity -> {
+                    actualDiagnosisName = data.complication
+                }
+                is CurrentMedicationEntity -> {
+                    actualDiagnosisName = data.medicationName
+                }
+                is PhysicalExaminationEntity -> {
+                    actualDiagnosisName = data.name
+                }
+                is ComplaintsEntity -> {
+                    actualDiagnosisName = data.name
+                }
+                is NutritionLifeStyle -> {
+                    actualDiagnosisName = data.name
+                }
+                is DiagnosisEntity -> {
+                    actualDiagnosisName = data.diagnosis
+                }
+                is String -> {
+                    actualDiagnosisName = data
+                }
+                else -> {
+                    actualDiagnosisName = null
+                }
+            }
+        }
+
+        return actualDiagnosisName
     }
 
     fun calculateHtnDiabetesDiagnosis(map: HashMap<String, Any>) {

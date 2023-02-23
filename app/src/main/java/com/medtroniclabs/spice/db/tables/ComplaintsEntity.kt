@@ -14,6 +14,6 @@ class ComplaintsEntity(
     val displayOrder: Int,
     val name: String,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("culture_value")
+    @SerializedName("cultureValue")
     val cultureValue: String ?= null
 )

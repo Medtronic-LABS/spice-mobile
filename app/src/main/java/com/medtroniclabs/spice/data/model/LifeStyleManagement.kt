@@ -18,5 +18,6 @@ data class LifeStyleManagement(
     var isExpanded: Boolean = false,
     var message: String? = null,
     var nutritionist: Boolean = false,
-    var roleName: String? = null
+    var roleName: String? = null,
+    var cultureValue:String? =null
 )

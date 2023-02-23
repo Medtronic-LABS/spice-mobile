@@ -10,6 +10,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.data.model.LifeStyleAnswerUIModel
 import com.medtroniclabs.spice.data.model.LifeStyleUIModel
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
 
 class LifeStyleCustomView : LinearLayout {
@@ -65,7 +66,11 @@ class LifeStyleCustomView : LinearLayout {
                 )
                 textView.isSelected = answerModel.isSelected
                 textView.layoutParams = param
-                textView.text = answerModel.cultureAnswerValue ?:answerModel.name
+                if (DefinedParams.TranslationEnabled){
+                    textView.text = answerModel.cultureAnswerValue ?:answerModel.name
+                }else{
+                    textView.text = answerModel.name
+                }
                 getBackgroundDrawable(index, lifeStyleUI.lifestyleAnswer)?.let {
                     textView.background = it
                 }

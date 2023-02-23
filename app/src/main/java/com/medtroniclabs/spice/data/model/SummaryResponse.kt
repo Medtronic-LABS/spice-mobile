@@ -32,8 +32,8 @@ data class MedicalReview(
     @SerializedName("id")
     var _id: Long,
     var patientVisitId: Long,
-    var complaints: ArrayList<String>? = null,
-    var physicalExams: ArrayList<String>? = null,
+    var complaints: ArrayList<CultureLanguageModel>? = null,
+    var physicalExams: ArrayList<CultureLanguageModel>? = null,
     var clinicalNote: String? = null,
     var reviewedAt: String? = null,
     var complaintComments: String? = null,

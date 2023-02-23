@@ -63,6 +63,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         changeMHCardVisibility(viewModel.showMentalHealthCard)
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.getDiagnosisList()
+    }
+
     private fun showDiagnosis() {
         binding.diagnosisGroup.visibility = if (viewModel.topCardShow) View.GONE else View.VISIBLE
     }
@@ -173,7 +178,11 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         var text: String? = null
 
         if (response.confirmDiagnosis?.size ?: 0 > 0) {
-            text = response.confirmDiagnosis?.joinToString(separator = ", ")
+            text = if (DefinedParams.TranslationEnabled){
+                getTranslatedDiagnosisList(response.confirmDiagnosis)?.joinToString(separator = ", ")
+            } else {
+                response.confirmDiagnosis?.joinToString(separator = ", ")
+            }
         } else if (response.provisionalDiagnosis?.size ?: 0 > 0) {
             text = response.provisionalDiagnosis?.joinToString(separator = ", ")
         }
@@ -397,5 +406,21 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         gestationalAge?.let { age ->
             renderPregnancyDetails(age = age)
         }
+    }
+
+    private fun getTranslatedDiagnosisList(confirmDiagnosis: ArrayList<String>?): ArrayList<String> {
+        val translatedList = ArrayList<String>()
+        confirmDiagnosis?.let { list ->
+            viewModel.diagnosisList.value?.let { diagnosisListEntity ->
+                list.forEach { diagnosisData ->
+                    val model = diagnosisListEntity.find { it.diagnosis.equals(diagnosisData) }
+                    if (model?.cultureValue != null)
+                        translatedList.add(model.cultureValue)
+                    else
+                        translatedList.add(diagnosisData)
+                }
+            }
+        }
+        return translatedList
     }
 }

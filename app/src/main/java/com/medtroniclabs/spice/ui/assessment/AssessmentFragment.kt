@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
-import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
@@ -37,6 +36,7 @@ import com.medtroniclabs.spice.databinding.FragmentAssessmentBinding
 import com.medtroniclabs.spice.db.tables.MedicalComplianceEntity
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateProvisionalDiagnosis
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
@@ -167,7 +167,11 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             radioButton.buttonTintList = colorStateList
             radioButton.invalidate()
             radioButton.textSizeSsp = DefinedParams.SSP16
-            radioButton.text = model.name
+            if (TranslationEnabled) {
+                radioButton.text = model.cultureValue ?: model.name
+            }else {
+                radioButton.text = model.name
+            }
             radioButton.layoutParams = RadioGroup.LayoutParams(
                 RadioGroup.LayoutParams.WRAP_CONTENT,
                 RadioGroup.LayoutParams.WRAP_CONTENT,
@@ -563,7 +567,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
 
         viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
-            val adapter = ComplianceSpinnerAdapter(requireContext())
+            val adapter = ComplianceSpinnerAdapter(requireContext(),TranslationEnabled)
             val complianceList = ArrayList(list)
             complianceList.add(0, MedicalComplianceEntity(_id = (-1).toLong(), name = getString(R.string.please_select)))
             adapter.setData(complianceList)

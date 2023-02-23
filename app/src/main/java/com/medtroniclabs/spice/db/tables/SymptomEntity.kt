@@ -14,7 +14,7 @@ class SymptomEntity(
     val symptom: String,
     val type: String? = null,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("culture_value")
+    @SerializedName("cultureValue")
     val cultureValue: String ?= null,
     @ColumnInfo(name = "display_order")
     var displayOrder: Int? = null

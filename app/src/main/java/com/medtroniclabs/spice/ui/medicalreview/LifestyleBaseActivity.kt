@@ -172,7 +172,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             hideRecyclerView()
         else {
             showRecyclerView()
-            adapter = LifeStyleManagementAdapter(this)
+            adapter = LifeStyleManagementAdapter(this,DefinedParams.TranslationEnabled)
             adapter.submitData(list)
             binding.rvList.adapter = adapter
         }
@@ -225,7 +225,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         }
         binding.bottomSheet.btnNext.text = getString(R.string.fp_submit)
         hideRecyclerView()
-        adapter = LifeStyleManagementAdapter(this)
+        adapter = LifeStyleManagementAdapter(this, DefinedParams.TranslationEnabled)
         binding.rvList.layoutManager = LinearLayoutManager(binding.rvList.context ?: this)
         binding.rvList.adapter = adapter
     }
@@ -238,6 +238,9 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         model.referredFor = tagListCustomView.getSelectedTags()
             .mapNotNull { mod -> (mod as NutritionLifeStyle).name }
             .joinToString(separator = ", ")
+        model.cultureValue = tagListCustomView.getSelectedTags().mapNotNull {
+            mod -> (mod as NutritionLifeStyle).cultureValue
+        }.joinToString (separator = ", ")
         model.patientVisitId = viewModel.patientVisitId
         model.patientTrackId = viewModel.patientTrackId
         if (model.referredBy == null || model.referredByDisplay == null) {

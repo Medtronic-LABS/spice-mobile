@@ -217,7 +217,11 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         binding.llLifeStyleParentHolder.removeAllViews()
         list?.forEach { style ->
             val lifeStyleBinding = LayoutLifeStyleBinding.inflate(LayoutInflater.from(context))
-            lifeStyleBinding.tvTitle.text = style.cultureQuestionValue?:style.lifestyle
+            if (DefinedParams.TranslationEnabled){
+                lifeStyleBinding.tvTitle.text = style.cultureQuestionValue?:style.lifestyle
+            }else{
+                lifeStyleBinding.tvTitle.text = style.lifestyle
+            }
             lifeStyleBinding.tvTitle.markMandatory()
             val selectedItem = viewModel.medicalReviewEditModel.initialMedicalReview?.lifestyle?.find { it.lifestyleId == style._id }
             selectedItem?.let { style.lifestyleAnswer.find { it.name == selectedItem.lifestyleAnswer } }
@@ -388,8 +392,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                     }
                     if (currentMedicationObject?.medications == null)
                         currentMedicationObject?.medications = ArrayList()
-                    var item =
-                        viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.find { it.name == selectedName }
+                    var item = viewModel.initialEncounterRequest.currentMedicationDetails?.medications?.find { it.name.equals(selectedName,true) }
 
                     if (isChecked && item == null) {
                         viewModel.currentMedicationResponse.value?.find {

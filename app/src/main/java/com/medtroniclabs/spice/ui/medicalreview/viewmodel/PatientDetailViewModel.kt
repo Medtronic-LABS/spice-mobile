@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.db.tables.DiagnosisEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -87,6 +88,7 @@ class PatientDetailViewModel @Inject constructor(
     var isSummaryDetailsLoaded = false
     val refreshGraphDetails = MutableLiveData<Resource<Boolean>>()
     val patientRemoveResponse = MutableLiveData<Resource<HashMap<String,Any>>>()
+    var diagnosisList = MutableLiveData<List<DiagnosisEntity>>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -727,6 +729,12 @@ class PatientDetailViewModel @Inject constructor(
             }
         } else {
             assessmentPatientDetails.setError(UIConstants.noInternetMessage)
+        }
+    }
+
+    fun getDiagnosisList() {
+        viewModelScope.launch(dispatcherIO) {
+            diagnosisList.postValue(medicalReviewRepo.getDiagnosisList())
         }
     }
 }

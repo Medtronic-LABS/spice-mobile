@@ -253,7 +253,11 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
     private fun getSelectedMedicalComplianceText(list: ArrayList<MedicalComplianceResponse>): String {
         val resultString = StringBuilder()
         list.forEachIndexed { index, medicalComplianceResponse ->
-            resultString.append(medicalComplianceResponse.name)
+            if (DefinedParams.TranslationEnabled){
+                resultString.append(translatedMedicalCompliance(medicalComplianceResponse.name))
+            }else {
+                resultString.append(medicalComplianceResponse.name)
+            }
             if (list.size > 1 && index == 0) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
@@ -273,10 +277,26 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         return resultString.toString()
     }
 
+    private fun translatedMedicalCompliance(name: String): String {
+        var model = viewModel.medicationParentComplianceResponse.value?.find { it.name == name }
+         if (model == null){
+             model = viewModel.medicationChildComplianceResponse.value?.find { it.name == name }
+         }
+         model?.cultureValue?.let { culture ->
+             return culture
+         }?:kotlin.run {
+             return name
+         }
+    }
+
     private fun getSelectedSymptomsText(list: ArrayList<SymptomResponse>): String {
         val resultString = StringBuilder()
         list.forEachIndexed { index, symptomResponse ->
-            resultString.append(symptomResponse.name)
+            if (DefinedParams.TranslationEnabled){
+                resultString.append(getTranslatedSymptomName(symptomResponse.name))
+            }else {
+                resultString.append(symptomResponse.name)
+            }
             if (!symptomResponse.otherSymptom.isNullOrBlank()) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
@@ -298,6 +318,15 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
             resultString.append(getString(R.string.empty_space))
         }
         return resultString.toString()
+    }
+
+    private fun getTranslatedSymptomName(name: String): String {
+      val model = viewModel.symptomListResponse.value?.find { it.symptom == name }
+        return if (model?.cultureValue != null&& model.cultureValue.isNotEmpty()){
+            model.cultureValue
+        }else{
+            name
+        }
     }
 
     private fun inflateChildView(

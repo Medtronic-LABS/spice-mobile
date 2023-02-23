@@ -15,7 +15,7 @@ data class ComorbidityEntity(
     @SerializedName("name")
     val comorbidity: String,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("culture_value")
+    @SerializedName("cultureValue")
     val cultureValue: String ?= null
 
 )

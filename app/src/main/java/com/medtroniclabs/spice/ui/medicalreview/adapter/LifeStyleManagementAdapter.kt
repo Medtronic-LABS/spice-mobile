@@ -17,7 +17,8 @@ import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleInterface
 
 class LifeStyleManagementAdapter(
-    private val lifeStyleInterface: LifeStyleInterface
+    private val lifeStyleInterface: LifeStyleInterface,
+    val translationEnabled: Boolean
 ) :
     RecyclerView.Adapter<LifeStyleManagementAdapter.ViewHolder>() {
 
@@ -31,8 +32,14 @@ class LifeStyleManagementAdapter(
         fun bind(position: Int, item: LifeStyleManagement) {
             binding.headerDivider.visibility =
                 if (position == adapterList.size - 1) View.GONE else View.VISIBLE
-            binding.tvRefferedFor.text =
-                item.referredFor ?: item.lifestyle?.joinToString(separator = ", ")
+            if (translationEnabled){
+                binding.tvRefferedFor.text = item.cultureValue ?: (item.referredFor?:getLifeStyleTranslatedName(item.lifestyle,translationEnabled))
+            }else{
+                binding.tvRefferedFor.text = item.referredFor?:getLifeStyleTranslatedName(
+                    item.lifestyle,
+                    translationEnabled
+                )
+            }
             binding.tvRefDate.text = "-"
             binding.tvAssessedDate.text = context.getString(R.string.not_assessed)
             binding.tvAssessedDate.setTextColor(getTextColor(context, item.assessedDate))
@@ -126,6 +133,23 @@ class LifeStyleManagementAdapter(
                 }
             }
         }
+    }
+
+    private fun getLifeStyleTranslatedName(lifestyle: List<Any>?, translationEnabled: Boolean): String {
+
+        val name = lifestyle?.mapNotNull { mod ->
+            if (mod is Map<*,*>){
+                if (translationEnabled){
+                    mod[DefinedParams.cultureValue] ?: mod[DefinedParams.NAME]
+                }else{
+                    mod[DefinedParams.NAME]
+                }
+            }else{
+                mod
+            }
+        }?.joinToString(separator = ", ")
+
+        return  name ?: lifestyle?.joinToString(separator = ", ")?:""
     }
 
     private fun viewVisibility(_id: Long?, binding: LifestyleManagementAdapterBinding) {

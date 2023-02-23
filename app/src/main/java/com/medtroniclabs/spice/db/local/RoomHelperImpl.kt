@@ -369,4 +369,8 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.saveNutritionLifeStyle(list = list)
     }
 
+    override suspend fun getDiagnosisList(): List<DiagnosisEntity> {
+        return metaDataDAO.getDiagnosisList()
+    }
+
 }

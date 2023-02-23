@@ -6,6 +6,7 @@ plugins {
     id 'com.google.firebase.crashlytics'
     id 'kotlin-parcelize'
     id "org.sonarqube" version "3.4.0.2513"
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -135,6 +136,7 @@ dependencies {
     implementation "com.google.dagger:hilt-android:$hilt_version"
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.preference:preference-ktx:1.2.0'
+    implementation 'androidx.core:core-ktx:+'
     kapt "com.google.dagger:hilt-compiler:$hilt_version"
 
     def room_version = '2.5.0'
