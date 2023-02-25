@@ -10,7 +10,6 @@ data class SiteResponse(
     @SerializedName("displayName")
     val roleDisplayName: List<String>? = null,
     val tenantId: Long,
-    @SerializedName("culture")
     val culture: Culture,
     @SerializedName("is_qualipharm_enabled_site")
     val isQualipharmEnabledSite: Boolean? = null

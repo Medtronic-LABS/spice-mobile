@@ -67,8 +67,6 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 val type: Type = object : TypeToken<TreatmentPlanModel>() {}.type
                 val treatmentPlanModel =
                     Gson().fromJson<TreatmentPlanModel>(map.value as String, type)
-                if (prefillMap?.containsKey(map.key) == true)
-                    validationIDs.add(map.key)
                 createSpinner(
                     map.key,
                     treatmentPlanModel,
@@ -126,9 +124,19 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     dismiss()
-                    resourceState.data?.let {
-                        (activity as BaseActivity).showErrorDialogue(getString(R.string.success),getString(R.string.treatment_plan_success_message),false) {
-                            viewModel.refreshMedicalReview.setSuccess()
+                    resourceState.data?.let { map ->
+                        if (map.containsKey(DefinedParams.message)) {
+                            val message = map[DefinedParams.message]
+                            if (message is String) {
+                                GeneralSuccessDialog.newInstance(
+                                    requireContext(),
+                                    getString(R.string.treatment_plan),
+                                    message,
+                                    needHomeNav = false
+                                ) {
+                                    viewModel.refreshMedicalReview.setSuccess()
+                                }.show(parentFragmentManager, GeneralSuccessDialog.TAG)
+                            }
                         }
                     }
                     viewModel.updateTreatmentPlanResponse.setError()
@@ -157,6 +165,9 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
             ) || treatmentPlanModel.labelName.equals(getString(R.string.bg_check_frequency), true)
         ) {
             spinnerBinding.tvTitle.markMandatory()
+            treatmentPlanModel.frequencyKey?.let { key ->
+                validationIDs.add(key)
+            }
         }
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(

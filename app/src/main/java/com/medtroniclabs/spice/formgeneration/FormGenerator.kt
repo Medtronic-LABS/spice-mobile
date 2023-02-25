@@ -3277,7 +3277,10 @@ class FormGenerator(
         }
     }
 
-    fun combineAccountWorkflows(list: ArrayList<Pair<String, String>>, type:String): ArrayList<FormLayout> {
+    fun combineAccountWorkflows(
+        list: ArrayList<Pair<String, String>>,
+        type: String
+    ): ArrayList<FormLayout> {
         val serverCombinedData: ArrayList<FormLayout> = ArrayList()
         val screeningList = list.filter { it.first == type }
         val gson = Gson()
@@ -3290,14 +3293,18 @@ class FormGenerator(
         val itemType = object : TypeToken<List<AccountWorkflow>>() {}.type
         workflowList.forEach { pair ->
             val itemList = gson.fromJson<List<AccountWorkflow>>(pair.second, itemType)
-            val filteredList = itemList.filter { it.viewScreens.contains(type.replaceFirstChar(Char::titlecase)) }
+            val filteredList = itemList.filter {
+                it.viewScreens != null && it.viewScreens.contains(
+                    type.replaceFirstChar(Char::titlecase)
+                )
+            }
             filteredList.forEach { listItem ->
-                if (listItem.formInput.isNotBlank()) {
+                if (!listItem.formInput.isNullOrBlank()) {
                     val rootModel =
                         gson.fromJson(listItem.formInput, FormResponseRootModel::class.java)
                     rootModel.formLayout.filter { it.viewType == VIEW_TYPE_FORM_CARD_FAMILY }
                         .forEach { cardItem ->
-                            cardItem.customWorkflowId = (listItem._id).toString()
+                            cardItem.customWorkflowId = (listItem.id).toString()
                         }
                     serverCombinedData.addAll(rootModel.formLayout)
                 }

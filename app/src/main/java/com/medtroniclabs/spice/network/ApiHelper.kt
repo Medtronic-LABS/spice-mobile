@@ -16,7 +16,7 @@ import retrofit2.http.Query
 interface ApiHelper {
     suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse>
     suspend fun resetPassword(userName: String): Response<APIResponse<Boolean>>
-    suspend fun getMetaData(cultureId: Long): Response<APIResponse<MetaDataResponse>>
+    suspend fun getMetaData(cultureId: Long?): Response<APIResponse<MetaDataResponse>>
     suspend fun saveDeviceDetails(
         tenantId: Long,
         deviceInfo: DeviceInfo
@@ -31,7 +31,7 @@ interface ApiHelper {
     suspend fun createPatientBPLog(createRequest: JsonObject): Response<APIResponse<BPLogModel>>
     suspend fun createContinuousMedicalReview(request: MedicalReviewEditModel): Response<APIResponse<InitialEncounterResponse>>
     suspend fun getPatientBloodGlucoseList(request: AssessmentListRequest): Response<APIResponse<BloodGlucoseListResponse>>
-    suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel>
+    suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<APIResponse<BPLogModel>>
     suspend fun createMentalHealth(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun searchLabTest(request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>
     suspend fun getLabTestResult(labTestId: Long): Response<APIResponse<ArrayList<HashMap<String, Any>>>>
@@ -41,7 +41,7 @@ interface ApiHelper {
     suspend fun getPatientPregnancyDetails(request: PatientPregnancyModel): Response<APIResponse<PregnancyCreateRequest>>
     suspend fun getPatientMedicalReviewHistoryList(request: MedicalReviewBaseRequest): Response<APIResponse<PatientMedicalReviewHistoryResponse>>
     suspend fun getPatientPrescriptionHistoryList(request: PatientHistoryRequest): Response<APIResponse<PatientPrescriptionHistoryResponse>>
-    suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>>
+    suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<APIResponse<HashMap<String, Any>>>
     suspend fun getPatientLifeStyleDetails(requestPatient: PatientLifeStyleRequest): Response<APIResponse<ArrayList<PatientLifeStyle>>>
     suspend fun createPatientVisit(request: MedicalReviewBaseRequest): Response<APIResponse<PatientVisit>>
     suspend fun getPatientMedicalReviewSummary(request: MedicalReviewBaseRequest): Response<APIResponse<SummaryResponse>>
@@ -53,14 +53,14 @@ interface ApiHelper {
     suspend fun updatePrescription(body: RequestBody): Response<APIResponse<ResponseDataModel>>
     suspend fun getPrescriptionList(request: PatientPrescriptionModel): Response<APIResponse<ArrayList<PrescriptionModel>>>
     suspend fun removePrescription(request: PatientPrescriptionModel): Response<APIResponse<ResponseDataModel>>
-    suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun updateTreatmentPlan(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun treatmentPlanDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun searchPatientById(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
     suspend fun advancedSearchCountry(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
     suspend fun advancedSearchSite(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
     suspend fun patientsList(request: PatientsDataModel): APIResponse<ArrayList<PatientListRespModel>>
     suspend fun getPatientLabTests(request: HashMap<String, Any?>): Response<APIResponse<LabTestListResponse>>
-    suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>>
+    suspend fun referLabTest(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun createLabTestResult(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun getLabTestResultDetails(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun getBadgeCount(request: BadgeModel): Response<APIResponse<BadgeResponseModel>>
@@ -76,16 +76,16 @@ interface ApiHelper {
     suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<APIResponse<ResponseDataModel>>
     suspend fun getPatientBasicDetail(request: PatientBasicRequest): Response<APIResponse<HashMap<String, Any>>>
     suspend fun updatePatient(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
-    suspend fun createBpLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
-    suspend fun createGlucoseLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
+    suspend fun createBpLog(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
+    suspend fun createGlucoseLog(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun createScreeningLog(createRequest: JsonObject): Response<ScreeningPatientResponse>
     suspend fun createPatientScreening(createRequest: JsonObject): Response<ScreeningPatientResponse>
     suspend fun searchSite(request: RegionSiteModel): Response<APIResponse<ArrayList<RegionSiteResponse>>>
     suspend fun searchRoleUser(request: SiteRoleModel): Response<APIResponse<ArrayList<SiteRoleResponse>>>
-    suspend fun createPatientTransfer(request: TransferCreateRequest): Response<HashMap<String, Any>>
-    suspend fun patientRemove(request: PatientRemoveRequest): Response<HashMap<String, Any>>
-    suspend fun validatePatientTransfer(request: FillPrescriptionRequest): Response<HashMap<String, Any>>
+    suspend fun createPatientTransfer(request: TransferCreateRequest): Response<APIResponse<HashMap<String, Any>>>
+    suspend fun patientRemove(request: PatientRemoveRequest): Response<APIResponse<HashMap<String, Any>>>
+    suspend fun validatePatientTransfer(request: FillPrescriptionRequest): Response<APIResponse<HashMap<String, Any>>>
     suspend fun patientTransferNotificationCount(request: PatientTransferNotificationCountRequest): Response<APIResponse<PatientTransferNotificationCountResponse>>
     suspend fun getPatientTransferList(request: PatientTransferNotificationCountRequest): Response<APIResponse<PatientTransferListResponse>>
-    suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<PatientTransferUpdateResponse>
+    suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<APIResponse<PatientTransferUpdateResponse>>
 }

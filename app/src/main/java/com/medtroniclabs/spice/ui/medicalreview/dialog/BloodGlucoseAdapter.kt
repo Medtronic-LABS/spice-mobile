@@ -48,7 +48,7 @@ class BloodGlucoseAdapter(
             holder.binding.tvFastingBloodSugar.text = "-"
             holder.binding.tvHbA1c.text = "-"
             model.glucoseType?.let { glucoseType ->
-                if (glucoseType.lowercase() == DefinedParams.RBS) {
+                if (glucoseType.lowercase() == DefinedParams.rbs) {
                     holder.binding.tvRandomBloodSugar.text =
                         "${CommonUtils.getDecimalFormatted(model.glucoseValue)} ${getGlucoseUnit(model.glucoseUnit, false)}"
                 } else {

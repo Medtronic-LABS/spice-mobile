@@ -344,6 +344,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun processResultandProceed() {
+        patientDetailViewModel.bgResultHashMap.clear()
         patientDetailViewModel.bloodGlucose?.unitMeasurement?.let { bgUnit ->
             patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseUnit] = bgUnit
         }

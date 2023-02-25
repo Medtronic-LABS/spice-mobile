@@ -50,8 +50,8 @@ class ResourceLoadingViewModel @Inject constructor(
                 connectivityManager.isNetworkAvailable() -> {
                     metaDataComplete.postLoading()
                     try {
-                        val response = onBoardingRepo.getMetaDataResponse(2)
-                        if (response.isSuccessful) {
+                        val response = onBoardingRepo.getMetaDataResponse(null)
+                        if (response.isSuccessful && response.body()?.status == true) {
                             val responseBody = response.body()?.entity
                             onBoardingRepo.deleteConsentEntity()
                             onBoardingRepo.deleteFormEntity()
@@ -175,7 +175,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.menus?.forEach { menuObject ->
                                 menuObject.menus.keys.forEach { key ->
                                     val menuTitle = menuObject.menus[key]
-                                    val menuCultureValue = menuObject.cultureValues[key]
+                                    val menuCultureValue = null//menuObject.cultureValues[key]
                                     menuTitle?.let {
                                         menuList.add(
                                             MenuEntity(
@@ -334,7 +334,7 @@ class ResourceLoadingViewModel @Inject constructor(
                 connectivityManager.isNetworkAvailable() -> {
                     try {
                         val response = onBoardingRepo.getMedicalReviewStaticData(cultureId)
-                        if (response.isSuccessful) {
+                        if (response.isSuccessful && response.body()?.status == true) {
                             val data = response.body()?.entity
                             data?.let { medicalReviewStaticData ->
                                 onBoardingRepo.deleteComorbidity()

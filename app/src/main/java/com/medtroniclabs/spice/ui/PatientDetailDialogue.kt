@@ -118,13 +118,13 @@ class PatientDetailDialogue : DialogFragment() {
             patientModel.patient.phoneNumber.let {
                 binding.tvMobileNumberValue.text = it
             }
-            patientModel.patient.nationalID.let {
+            patientModel.patient.nationalId.let {
                 binding.tvNationalIdValue.text = it
             }
             patientModel.patient.programId.toString().let {
                 binding.tvProgramIdValue.text = it
             }
-            patientModel.patient.enrollment_at.let {
+            patientModel.patient.enrollmentAt.let {
                 binding.tvEnrollDateValue.text =  DateUtils.convertDateTimeToDate(
                     it,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
@@ -157,9 +157,9 @@ class PatientDetailDialogue : DialogFragment() {
                 }*/
             }
 
-            if(patientModel.patient.confirmDiagnosis.isNotEmpty()){
+            if(!patientModel.patient.confirmDiagnosis.isNullOrEmpty()){
                 binding.tvDiagnosisValue.text = getListAsText(patientModel.patient.confirmDiagnosis)
-            }else if(patientModel.patient.provisionalDiagnosis.isNotEmpty()){
+            }else if(!patientModel.patient.provisionalDiagnosis.isNullOrEmpty()){
                 binding.tvDiagnosisValue.text = "${getListAsText(patientModel.patient.provisionalDiagnosis)} ${getString(R.string.provisional_text)}"
             }else{
                 binding.tvDiagnosisValue.text = getString(R.string.separator_hyphen)

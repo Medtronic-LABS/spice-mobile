@@ -3,7 +3,6 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.method.LinkMovementMethod
 import android.view.LayoutInflater
 import android.view.View
@@ -11,7 +10,6 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.AdapterView
 import android.widget.TextView
-import androidx.core.text.HtmlCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
@@ -188,7 +186,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 bpTakenOn,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
-            )
+            ).ifEmpty { getString(R.string.separator_hyphen) }
             binding.llValue.tvValue.text = getString(
                 R.string.average_mmhg_string,
                 CommonUtils.getDecimalFormatted(avgSystolic),
@@ -210,20 +208,23 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 val obs = tv.viewTreeObserver
                 obs.removeOnGlobalLayoutListener(this)
                 if (tv.lineCount >= 2) {
-                    val lineEndIndex = tv.layout.getLineEnd(1)
-                    val actualText = tv.text.subSequence(0, lineEndIndex - (expandText.length + 8))
-                        .toString() + expandText
-                    tv.movementMethod = LinkMovementMethod.getInstance()
-                    tv.setText(
-                        getSpannableString(
-                            symptoms,
-                            HtmlCompat.fromHtml(
+                    val firstLineLength = tv.layout.getLineEnd(0)
+                    val secondLineLength = tv.layout.getLineEnd(1) - firstLineLength
+                    val minCharsToShow = 5
+                    if (secondLineLength > 1) {
+                        val shrinkLength =
+                            if (secondLineLength >= minCharsToShow) minCharsToShow else secondLineLength - 1
+                        val actualText = tv.text.subSequence(0, firstLineLength + shrinkLength)
+                            .toString() + expandText
+                        tv.movementMethod = LinkMovementMethod.getInstance()
+                        tv.setText(
+                            getSpannableString(
+                                symptoms,
                                 actualText,
-                                HtmlCompat.FROM_HTML_MODE_LEGACY
-                            ),
-                            expandText
-                        ), TextView.BufferType.SPANNABLE
-                    )
+                                expandText
+                            ), TextView.BufferType.SPANNABLE
+                        )
+                    }
                 }
             }
         })
@@ -231,11 +232,10 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun getSpannableString(
         symptoms: String,
-        strSpanned: Spanned,
+        str: String,
         spannableText: String
     ): SpannableStringBuilder {
-        val str = strSpanned.toString()
-        val ssb = SpannableStringBuilder(strSpanned)
+        val ssb = SpannableStringBuilder(str)
         if (str.contains(spannableText)) {
             ssb.setSpan(object : MySpannable(requireContext(), false) {
                 private var lastTimeClicked: Long = 0

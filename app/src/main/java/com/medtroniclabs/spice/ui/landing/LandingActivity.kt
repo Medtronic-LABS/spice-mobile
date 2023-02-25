@@ -22,7 +22,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
-import com.medtroniclabs.spice.appextensions.stringCapitalize
 import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.TransferStatusEnum
@@ -322,7 +321,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 binding.appBarMain.tvTitle.text = name
                 binding.appBarMain.tvRole.visibility = View.VISIBLE
                 binding.appBarMain.tvRole.text =
-                    if (roleName.isNullOrBlank()) getString(R.string.separator_hyphen) else roleName?.stringCapitalize()
+                    if (roleName.isNullOrBlank()) getString(R.string.separator_hyphen) else roleName
                 role?.let { role ->
                     fetchUserMenuList(role)
                 }

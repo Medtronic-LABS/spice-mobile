@@ -152,9 +152,15 @@ class LabTestViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.referLabTest(request)
                     if (response.isSuccessful) {
-                        response.body().let { list ->
-                            referLabTestResponse.postSuccess(list)
-                        }
+                        val res = response.body()
+                        if (res?.status == true) {
+                            val resultMap = HashMap<String, Any>()
+                            res.message?.let { successMessage ->
+                                resultMap[DefinedParams.message] = successMessage
+                            }
+                            referLabTestResponse.postSuccess(resultMap)
+                        } else
+                            referLabTestResponse.postError()
                     } else
                         referLabTestResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
                 } catch (e: Exception) {

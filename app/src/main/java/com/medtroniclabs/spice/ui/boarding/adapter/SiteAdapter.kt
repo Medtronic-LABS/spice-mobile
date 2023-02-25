@@ -8,7 +8,6 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
-import com.medtroniclabs.spice.appextensions.stringCapitalize
 import com.medtroniclabs.spice.databinding.RowSiteListBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
 
@@ -36,7 +35,7 @@ class SiteAdapter(
     override fun onBindViewHolder(holder: SiteViewHolder, position: Int) {
         val siteModel = siteList[position]
         holder.binding.tvSiteName.text = siteModel.name
-        holder.binding.tvRole.text = siteModel.roleName?.stringCapitalize()
+        holder.binding.tvRole.text = siteModel.roleName
 
         holder.binding.root.safeClickListener {
             siteSelected = siteModel

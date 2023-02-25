@@ -130,7 +130,7 @@ class PatientEditActivity : BaseActivity() {
                                          PatientRemoveRequest(
                                              id,
                                              tenantId,
-                                             map[DefinedParams.Patient_Id] as Long,
+                                             viewModel.patientID,
                                              reason,
                                              otherReason
                                          )

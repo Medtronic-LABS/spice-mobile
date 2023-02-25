@@ -135,15 +135,19 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                 val response = medicalReviewRepo.getPatientMedicalReviewHistoryList(request)
                 if (response.isSuccessful) {
                     val res = response.body()
-                    if (res != null && res.status)
-                        res.entity?.let {
-                            if(!canUpdateDate)
-                                it.patientReviewDates = datesList ?: ArrayList()
-                            it.canUpdateDate = canUpdateDate
-                            reviewHistoryList.postSuccess(it)
-                        }
-                    else
-                        reviewHistoryList.postSuccess(res?.entity)
+                    if (res?.status == true) {
+                        if (res.entity != null) {
+                            res.entity.let {
+                                if (!canUpdateDate)
+                                    it.patientReviewDates = datesList ?: ArrayList()
+                                it.canUpdateDate = canUpdateDate
+                                reviewHistoryList.postSuccess(it)
+                            }
+                        } else
+                            reviewHistoryList.postSuccess(null)
+                    } else {
+                        reviewHistoryList.postError()
+                    }
                 } else {
                     reviewHistoryList.postError()
                 }
@@ -159,11 +163,11 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getPatientPrescriptionHistoryList(request)
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let {
-                        patientPrescriptionHistoryResponse.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientPrescriptionHistoryResponse.postSuccess(res.entity)
+                    else
                         patientPrescriptionHistoryResponse.postError()
-                    }
                 } else {
                     patientPrescriptionHistoryResponse.postError()
                 }
@@ -179,11 +183,11 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.getPatientPrescriptionHistoryList(request)
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let {
-                        patientPrescriptionHistoryResponseBYID.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientPrescriptionHistoryResponseBYID.postSuccess(res.entity)
+                    else
                         patientPrescriptionHistoryResponseBYID.postError()
-                    }
                 } else {
                     patientPrescriptionHistoryResponseBYID.postError()
                 }

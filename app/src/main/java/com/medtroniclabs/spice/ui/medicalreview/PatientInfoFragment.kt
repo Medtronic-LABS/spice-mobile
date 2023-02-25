@@ -13,7 +13,6 @@ import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientDetailsModel
-import com.medtroniclabs.spice.data.model.PregnancyDetails
 import com.medtroniclabs.spice.databinding.FragmentPatientInfoBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
@@ -210,7 +209,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         }
 
         if (response.isPregnant) {
-            renderPregnancyDetails(response.pregnancyDetails)
+            renderPregnancyDetails()
         }
 
         mentalHealthCard(response)
@@ -278,7 +277,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
     }
 
     private fun renderPregnancyDetails(
-        pregnancyDetails: PregnancyDetails? = null,
         age: String? = null
     ) {
         patientDetails?.let { patientDetails ->
@@ -291,26 +289,24 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 binding.btnEditPregnancy.visibility =
                     if (CommonUtils.isNurse()) View.GONE else View.VISIBLE
                 binding.btnEditPregnancy.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-                pregnancyDetails?.let { pregnancy ->
-                    var menstrualDate: Date? = null
-                    pregnancy.lastMenstrualPeriodDate?.let {
-                        menstrualDate = SimpleDateFormat(
-                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                            Locale.ENGLISH
-                        )
-                            .parse(it)
-                    }
-                    var deliveryDate: Date? = null
-                    pregnancy.estimatedDeliveryDate?.let {
-                        deliveryDate = SimpleDateFormat(
-                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                            Locale.ENGLISH
-                        )
-                            .parse(it)
-                    }
-                    CommonUtils.calculateGestationalAge(menstrualDate, deliveryDate)?.let {
-                        binding.tvPregnancyId.text = it
-                    }
+                var menstrualDate: Date? = null
+                patientDetails.lastMenstrualPeriodDate?.let {
+                    menstrualDate = SimpleDateFormat(
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        Locale.ENGLISH
+                    )
+                        .parse(it)
+                }
+                var deliveryDate: Date? = null
+                patientDetails.estimatedDeliveryDate?.let {
+                    deliveryDate = SimpleDateFormat(
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        Locale.ENGLISH
+                    )
+                        .parse(it)
+                }
+                CommonUtils.calculateGestationalAge(menstrualDate, deliveryDate)?.let {
+                    binding.tvPregnancyId.text = it
                 }
                 age?.let {
                     binding.tvPregnancyId.text = it

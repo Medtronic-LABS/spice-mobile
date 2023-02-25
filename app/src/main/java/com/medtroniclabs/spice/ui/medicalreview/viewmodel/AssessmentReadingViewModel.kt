@@ -70,11 +70,11 @@ class AssessmentReadingViewModel @Inject constructor(
                 BPLogResponseLiveData.postLoading()
                 val response = medicalReviewRepo.createPatientBPLog(createBPLog)
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let {
-                        BPLogResponseLiveData.postSuccess(it)
-                    }?:kotlin.run { 
+                    val res = response.body()
+                    if (res?.status == true)
+                        BPLogResponseLiveData.postSuccess(res.entity)
+                    else
                         BPLogResponseLiveData.postError()
-                    }
                 } else {
                     BPLogResponseLiveData.postError()
                 }
@@ -90,7 +90,11 @@ class AssessmentReadingViewModel @Inject constructor(
                 BPLogResponseLiveData.postLoading()
                 val response = medicalReviewRepo.createBloodGlucoseBPLog(createBPLog)
                 if (response.isSuccessful) {
-                    BPLogResponseLiveData.postSuccess(response.body())
+                    val res = response.body()
+                    if (res?.status == true)
+                        BPLogResponseLiveData.postSuccess(res.entity)
+                    else
+                        BPLogResponseLiveData.postError()
                 } else {
                     BPLogResponseLiveData.postError()
                 }

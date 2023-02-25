@@ -165,11 +165,6 @@ fun Editable.fetchString(): String {
     return toString().trim()
 }
 
-fun String.stringCapitalize(delimiter: String = " "): String {
-    return toString().replace("_", " ").split(delimiter)
-        .joinToString(delimiter) { it.lowercase().replaceFirstChar { char -> char.uppercase() } }
-}
-
 fun String.capitalizeFirstChar(): String {
     return toString().replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 }

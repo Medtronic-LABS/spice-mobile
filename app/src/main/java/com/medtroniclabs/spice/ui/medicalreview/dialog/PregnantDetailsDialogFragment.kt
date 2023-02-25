@@ -479,6 +479,7 @@ class PregnantDetailsDialogFragment() :
                 resultHashMap[DefinedParams.patient_pregnancy_id] = it
             }
             viewModel.allowDismiss = true
+            resultHashMap[DefinedParams.UnitMeasurement] = SecuredPreference.getUnitMeasurementType()
             viewModel.createPregnancy(resultHashMap, isFromUpdate)
         }
     }

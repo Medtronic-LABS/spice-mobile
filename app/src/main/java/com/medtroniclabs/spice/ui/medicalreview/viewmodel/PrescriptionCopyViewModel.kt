@@ -127,7 +127,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                         )
                     )
                     if (response.isSuccessful) {
-                        removePrescriptionLiveDate.postSuccess(response.body()?.entity)
+                        val res = response.body()
+                        if (res?.status == true)
+                            removePrescriptionLiveDate.postSuccess(res.entity)
+                        else
+                            removePrescriptionLiveDate.postError()
                     } else {
                         removePrescriptionLiveDate.postError()
                     }
@@ -212,11 +216,11 @@ class PrescriptionCopyViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let {
-                        medicationHistoryLiveData.postSuccess(it)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        medicationHistoryLiveData.postSuccess(res.entity)
+                    else
                         medicationHistoryLiveData.postError()
-                    }
                 } else {
                     medicationHistoryLiveData.postError()
                 }

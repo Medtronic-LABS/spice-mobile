@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.di.IoDispatcher
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
@@ -138,11 +139,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
                     )
                 )
                 if (response.isSuccessful) {
-                    response.body()?.entity?.let { badgeResponseModel ->
-                        badgeCountResponse.postSuccess(badgeResponseModel)
-                    } ?: kotlin.run {
+                    val res = response.body()
+                    if (res?.status == true)
+                        badgeCountResponse.postSuccess(res.entity)
+                    else
                         badgeCountResponse.postError()
-                    }
                 } else
                     badgeCountResponse.postError()
             } catch (e: Exception) {
@@ -212,8 +213,16 @@ class MedicalReviewBaseViewModel @Inject constructor(
                     patientTransferResponse.postLoading()
                     val response = medicalReviewRepo.createPatientTransfer(request)
                     if (response.isSuccessful) {
-                        isTransferDialogVisible = false
-                        patientTransferResponse.postSuccess(data = response.body())
+                        val res = response.body()
+                        if (res?.status == true) {
+                            isTransferDialogVisible = false
+                            val resultMap = HashMap<String, Any>()
+                            res.message?.let { successMessage ->
+                                resultMap[DefinedParams.message] = successMessage
+                            }
+                            patientTransferResponse.postSuccess(resultMap)
+                        } else
+                            patientTransferResponse.postError()
                     } else {
                         patientTransferResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
                     }
@@ -233,7 +242,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
                     validateTransferResponse.postLoading()
                     val response = medicalReviewRepo.validatePatientTransfer(request)
                     if (response.isSuccessful) {
-                        validateTransferResponse.postSuccess(data = response.body())
+                        val res = response.body()
+                        if (res?.status == true)
+                            validateTransferResponse.postSuccess(res.entity)
+                        else
+                            validateTransferResponse.postError()
                     } else {
                         validateTransferResponse.postError(StringConverter.getErrorMessage(response.errorBody()))
                     }

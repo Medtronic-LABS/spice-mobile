@@ -110,14 +110,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 }
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    resourceState.data?.let { responseData ->
-                        getValue(responseData, DefinedParams.assessment_required)?.let {
-                            viewModel.assessment_required = it as Boolean
-                        }
-                        getValue(responseData, DefinedParams.PatientTrackId)?.let {
-                            viewModel.patient_track_id = it as String
-                        }
-                    }
+                    viewModel.assessment_required = true
                     formGenerator.onValidationCompleted(
                         screeningDetails = resourceState.data,
                         isAssessmentRequired = viewModel.assessment_required
@@ -210,7 +203,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 patientDetailsViewModel.patientId?.let { patientId ->
                     if (patientId > 0) {
                         viewModel.screeningId?.let { screeningID ->
-                            val request = ScreeningDetail(patientId.toLong(), screeningID.toLong(), true)
+                            val request = ScreeningDetail(patientId, screeningID, true)
                             patientDetailsViewModel.getScreeningDetails(
                                 request
                             )

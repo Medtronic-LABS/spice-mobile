@@ -12,7 +12,7 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 class SplashScreen : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        CommonUtils.localeCode = "bn" //SecuredPreference.getCurrentLocale()
+        CommonUtils.localeCode = "en" //SecuredPreference.getCurrentLocale()
         intent =
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)
                 && SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISMETALOADED.name)) {

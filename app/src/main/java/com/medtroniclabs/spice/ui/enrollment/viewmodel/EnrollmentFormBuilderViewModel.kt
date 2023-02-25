@@ -13,7 +13,9 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
+import com.medtroniclabs.spice.data.model.PatientCreateResponse
+import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
@@ -42,7 +44,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String,String>>>>()
     var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
     var groupedEnrollmentHashMap = HashMap<String, Any>()
-    var patient_track_id: String? = null
+    var patient_track_id: Long? = null
     var assessment_required: Boolean = true
     var list = ArrayList<RiskClassificationModel>()
     var localDataCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()

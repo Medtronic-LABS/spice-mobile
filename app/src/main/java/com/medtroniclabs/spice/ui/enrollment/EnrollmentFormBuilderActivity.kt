@@ -53,6 +53,7 @@ class EnrollmentFormBuilderActivity : BaseActivity() {
 
     private fun getIntentValues() {
         patientDetailsViewModel.patientId = intent.getLongExtra(DefinedParams.Patient_Id, -1L)
+        viewModel.patient_track_id = intent.getLongExtra(DefinedParams.Patient_Id, -1L)
         viewModel.isFromDirectEnrollment =
             intent.getBooleanExtra(IntentConstants.isFromDirectEnrollment, false)
     }

@@ -56,7 +56,6 @@ data class PatientDetailsModel(
     var phq9RiskLevel: String? = null,
     var gad7RiskLevel: String? = null,
     var isPregnant: Boolean = false,
-    var pregnancyDetails: PregnancyDetails? = null,
     var diagnosisComments: String? = null,
     @SerializedName("lifeStyleRequired")
     var isLifestyleRequired: Boolean = false,
@@ -65,7 +64,9 @@ data class PatientDetailsModel(
     var screeningId: Long? = null,
     var patientId:Long? = null,
     val isDiabetesDiagnosis: Boolean = false,
-    val isHtnDiagnosis: Boolean = false
+    val isHtnDiagnosis: Boolean = false,
+    var lastMenstrualPeriodDate: String? = null,
+    var estimatedDeliveryDate: String? = null
 ) : Serializable
 
 data class PregnancyDetails(

@@ -11,7 +11,6 @@ data class PatientLabTestHistoryResponse(
 data class LabTestHistory(
     @SerializedName("labTestName")
     val labtestName: String,
-    @SerializedName("createdAt")
     val referredDate: String,
     val patientVisitId: Long
 )

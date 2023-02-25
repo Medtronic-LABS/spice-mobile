@@ -23,14 +23,14 @@ data class PatientObject(
     val age: String,
     val gender: String,
     val phoneNumber: String,
-    val nationalID: String,
+    val nationalId: String,
     val programId: Long,
-    val provisionalDiagnosis: ArrayList<String>,
-    val confirmDiagnosis: ArrayList<String>,
+    val provisionalDiagnosis: ArrayList<String>?,
+    val confirmDiagnosis: ArrayList<String>?,
     val cvdRiskLevel: String,
     val cvdRiskScore: String,
     val isRedRiskPatient: Boolean,
-    val enrollment_at: String,
+    val enrollmentAt: String,
     val bmi: Double,
     val pregnancyDetails: Preganancy? = null
 )

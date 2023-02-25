@@ -105,17 +105,17 @@ class PatientListViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.createPatientVisit(request)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let {
+                        val res = response.body()
+                        if (res?.status == true && res.entity != null)
                             patientVisitResponse.postSuccess(
                                 PatientDetails(
-                                    it.id,
+                                    res.entity.id,
                                     initialReview,
                                     patientID
                                 )
                             )
-                        } ?: kotlin.run {
+                        else
                             patientVisitResponse.postError()
-                        }
                     } else {
                         patientVisitResponse.postError()
                     }
@@ -132,9 +132,9 @@ class PatientListViewModel @Inject constructor(
         val sortBy: SortModel = sort ?: SortModel()
 
         sortBy.apply {
-            when {
-                origin == UIConstants.myPatientsUniqueID -> this.isRedRisk = true
-                origin == UIConstants.investigation || origin == DefinedParams.LifeStyle || origin == DefinedParams.Refill -> this.isUpdated =
+            when (origin) {
+                UIConstants.myPatientsUniqueID -> this.isRedRisk = true
+                UIConstants.investigation, DefinedParams.LifeStyle, DefinedParams.Refill -> this.isUpdated =
                     true
                 else -> this.isCVDRisk = true
             }

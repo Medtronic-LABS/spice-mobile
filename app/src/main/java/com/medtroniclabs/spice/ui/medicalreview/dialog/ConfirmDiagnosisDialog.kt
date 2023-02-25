@@ -240,6 +240,8 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                             selectedDiagnosis.remove(DefinedParams.dmtOne)
                         else if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
                             selectedDiagnosis.remove(DefinedParams.dmtTwo)
+                        else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
+                            selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
 
                         selectedDiagnosis.add(DefinedParams.PreDiabetic)
                     }
@@ -251,6 +253,8 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                                     selectedDiagnosis.remove(DefinedParams.dmtTwo)
                                 else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
                                     selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
+                                else if(selectedDiagnosis.contains(DefinedParams.PreDiabetic))
+                                    selectedDiagnosis.remove(DefinedParams.PreDiabetic)
 
                                 selectedDiagnosis.add(DefinedParams.dmtOne)
                             }
@@ -259,6 +263,8 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                                     selectedDiagnosis.remove(DefinedParams.dmtOne)
                                 else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
                                     selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
+                                else if(selectedDiagnosis.contains(DefinedParams.PreDiabetic))
+                                    selectedDiagnosis.remove(DefinedParams.PreDiabetic)
 
                                 selectedDiagnosis.add(DefinedParams.dmtTwo)
                             }
@@ -267,6 +273,8 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                                     selectedDiagnosis.remove(DefinedParams.dmtOne)
                                 else if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
                                     selectedDiagnosis.remove(DefinedParams.dmtTwo)
+                                else if(selectedDiagnosis.contains(DefinedParams.PreDiabetic))
+                                    selectedDiagnosis.remove(DefinedParams.PreDiabetic)
 
                                 selectedDiagnosis.add(DefinedParams.GestationalDiabetes)
                             }

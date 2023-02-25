@@ -34,7 +34,7 @@ class OnBoardingRepository @Inject constructor(
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) =
         roomHelper.insertRiskFactor(riskFactorEntity)
 
-    suspend fun getMetaDataResponse(cultureId: Long) = apiHelper.getMetaData(cultureId)
+    suspend fun getMetaDataResponse(cultureId: Long?) = apiHelper.getMetaData(cultureId)
     suspend fun saveDeviceDetails(tenantId: Long, deviceInfo: DeviceInfo) = apiHelper.saveDeviceDetails(tenantId, deviceInfo)
 
     suspend fun saveFormEntity(formEntity: FormEntity) = roomHelper.saveFormEntry(formEntity)

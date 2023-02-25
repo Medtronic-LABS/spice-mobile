@@ -366,7 +366,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 val date = DateUtils.convertDateTimeToDate(
                     bpResponse.bpTakenOn,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                )
+                ).ifEmpty { getString(R.string.separator_hyphen) }
                 dateList?.add(Triple(index + 1, date, true))
             }
         }
@@ -374,7 +374,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             list.forEachIndexed { index, bgResponse ->
                 bgResponse.glucoseValue?.let { glucoseValue ->
                     var isfbs = false
-                    if (bgResponse.glucoseType?.lowercase() == DefinedParams.RBS) {
+                    if (bgResponse.glucoseType?.lowercase() == DefinedParams.rbs) {
                         systolicXYValues?.add(Entry((index + 1).toFloat(), glucoseValue.toFloat()))
                     } else {
                         isfbs = true

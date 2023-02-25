@@ -174,7 +174,7 @@ object DateUtils {
             }
 
         } catch (ex: Exception) {
-            ex.printStackTrace()
+            /* Catch block*/
         } finally {
             if (year > 0) year.toString() else "0"
         }

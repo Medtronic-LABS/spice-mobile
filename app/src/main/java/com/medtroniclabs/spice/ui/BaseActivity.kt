@@ -547,7 +547,7 @@ open class BaseActivity : AppCompatActivity() {
 
             checkPlayIntegrity(payload, isRootedDevice)
         } catch (e: Exception) {
-            e.printStackTrace()
+            /* Catch block */
         }
     }
 

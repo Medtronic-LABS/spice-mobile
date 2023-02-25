@@ -145,11 +145,11 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getPatientBPLogList(request)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let {
-                            patientBPLogListResponse.postSuccess(data = it)
-                        }?:kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            patientBPLogListResponse.postSuccess(res.entity)
+                        else
                             patientBPLogListResponse.postError()
-                        }
                     } else
                         patientBPLogListResponse.postError()
                 } catch (e: Exception) {
@@ -169,11 +169,11 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getPatientBPLogList(request)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let {
-                            patientBPLogGraphListResponse.postSuccess(data = it, forward)
-                        }?: kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            patientBPLogGraphListResponse.postSuccess(res.entity, forward)
+                        else
                             patientBPLogGraphListResponse.postError()
-                        }
                     } else
                         patientBPLogGraphListResponse.postError()
                 } catch (e: Exception) {
@@ -194,11 +194,11 @@ class PatientDetailViewModel @Inject constructor(
                     patientBloodGlucoseListResponse.postLoading()
                     val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let {
-                            patientBloodGlucoseListResponse.postSuccess(data = it)
-                        }?:kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            patientBloodGlucoseListResponse.postSuccess(res.entity)
+                        else
                             patientBloodGlucoseListResponse.postError()
-                        }
                     } else
                         patientBloodGlucoseListResponse.postError()
                 } catch (e: Exception) {
@@ -238,12 +238,12 @@ class PatientDetailViewModel @Inject constructor(
                     else
                         medicalReviewRepo.createMentalHealth(request)
                     if (response.isSuccessful) {
-                        isMentalHealthUpdated.postValue(true)
-                        response.body()?.entity?.let {
-                            mentalHealthCreateResponse.postSuccess(it)
-                        } ?: kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true) {
+                            isMentalHealthUpdated.postValue(true)
+                            mentalHealthCreateResponse.postSuccess(res.entity)
+                        } else
                             mentalHealthCreateResponse.postError()
-                        }
                     } else
                         mentalHealthCreateResponse.postError()
                 } catch (e: Exception) {
@@ -303,26 +303,23 @@ class PatientDetailViewModel @Inject constructor(
     private suspend fun pregnancyUpdate(pregnancyCreateRequest: PregnancyCreateRequest) {
         val response = medicalReviewRepo.updatePregnancy(pregnancyCreateRequest)
         if (response.isSuccessful) {
-            val entity = response.body()?.entity
-            if (entity == null) {
+            val res = response.body()
+            if (res?.status == true)
+                pregnancyCreateResponse.postSuccess(res.entity)
+            else
                 pregnancyCreateResponse.postError()
-            } else {
-                pregnancyCreateResponse.postSuccess(data= entity)
-            }
-        }
-        else
+        } else
             pregnancyCreateResponse.postError()
     }
 
     private suspend fun pregnancyCreate(pregnancyCreateRequest: PregnancyCreateRequest) {
         val response = medicalReviewRepo.createPregnancy(pregnancyCreateRequest)
         if (response.isSuccessful) {
-            val entity = response.body()?.entity
-            if (entity == null) {
+            val res = response.body()
+            if (res?.status == true)
+                pregnancyCreateResponse.postSuccess(res.entity)
+            else
                 pregnancyCreateResponse.postError()
-            } else {
-                pregnancyCreateResponse.postSuccess(data = entity)
-            }
         } else
             pregnancyCreateResponse.postError()
     }
@@ -334,13 +331,12 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getPatientPregnancyDetails(request)
                     if (response.isSuccessful) {
-                        val entity = response.body()?.entity
-                        if (entity == null) {
+                        val res = response.body()
+                        if (res?.status == true)
+                            patientPregnancyDetailResponse.postSuccess(res.entity)
+                        else
                             patientPregnancyDetailResponse.postError()
-                        } else {
-                            patientPregnancyDetailResponse.postSuccess(data= entity)
-                        }
-                    }else
+                    } else
                         patientPregnancyDetailResponse.postError()
                 } catch (e: Exception) {
                     patientPregnancyDetailResponse.postError()
@@ -359,7 +355,11 @@ class PatientDetailViewModel @Inject constructor(
                         confirmDiagnosisRequest.postLoading()
                         val response = medicalReviewRepo.confirmDiagnosis(request)
                         if (response.isSuccessful) {
-                            confirmDiagnosisRequest.postSuccess(response.body())
+                            val res = response.body()
+                            if (res?.status == true)
+                                confirmDiagnosisRequest.postSuccess(res.entity)
+                            else
+                                confirmDiagnosisRequest.postError()
                         } else {
                             confirmDiagnosisRequest.postError()
                         }
@@ -382,11 +382,11 @@ class PatientDetailViewModel @Inject constructor(
                 try {
                     val response = medicalReviewRepo.getMentalHealthDetails(request)
                     if (response.isSuccessful) {
-                        response.body()?.entity?.let {
-                            mentalHealthDetails.postSuccess(it)
-                        } ?: kotlin.run {
+                        val res = response.body()
+                        if (res?.status == true)
+                            mentalHealthDetails.postSuccess(res.entity)
+                        else
                             mentalHealthDetails.postError()
-                        }
                     } else {
                         mentalHealthDetails.postError()
                     }
@@ -437,13 +437,13 @@ class PatientDetailViewModel @Inject constructor(
                     try {
                         treatmentPlanDetailsResponse.postLoading()
                         val response = medicalReviewRepo.treatmentPlanDetails(request)
-                        if (response.isSuccessful)
-                            response.body()?.entity?.let { map ->
-                                treatmentPlanDetailsResponse.postSuccess(data = map)
-                            }?:kotlin.run {
+                        if (response.isSuccessful) {
+                            val res = response.body()
+                            if (res?.status == true)
+                                treatmentPlanDetailsResponse.postSuccess(res.entity)
+                            else
                                 treatmentPlanDetailsResponse.postError()
-                            }
-                        else
+                        } else
                             treatmentPlanDetailsResponse.postError()
                     } catch (e: Exception) {
                         treatmentPlanDetailsResponse.postError()
@@ -464,9 +464,18 @@ class PatientDetailViewModel @Inject constructor(
                     updateTreatmentPlanResponse.postLoading()
                     try {
                         val response = medicalReviewRepo.updateTreatmentPlan(treatmentPlanResultMap)
-                        if (response.isSuccessful)
-                            updateTreatmentPlanResponse.postSuccess(data = response.body())
-                        else
+                        if (response.isSuccessful) {
+                            val res = response.body()
+                            if (res?.status == true) {
+                                val resultMap = HashMap<String, Any>()
+                                res.message?.let { successMessage ->
+                                    resultMap[DefinedParams.message] = successMessage
+                                }
+                                updateTreatmentPlanResponse.postSuccess(resultMap)
+                            }
+                            else
+                                updateTreatmentPlanResponse.postError()
+                        } else
                             updateTreatmentPlanResponse.postError()
                     } catch (e: Exception) {
                         updateTreatmentPlanResponse.postError()
@@ -548,6 +557,11 @@ class PatientDetailViewModel @Inject constructor(
                     confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
                     return 1
                 }
+                else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
+                    return 1
+                }
                 else if(!confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
                     return 1
             }
@@ -561,6 +575,11 @@ class PatientDetailViewModel @Inject constructor(
                 else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
                 {
                     confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
+                    return 1
+                }
+                else if (confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.PreDiabetic)
                     return 1
                 }
                 else if(!confirmedDiagnosisList.contains(DefinedParams.dmtOne))
@@ -578,6 +597,11 @@ class PatientDetailViewModel @Inject constructor(
                     confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
                     return 1
                 }
+                else if (confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.PreDiabetic)
+                    return 1
+                }
                 else if(!confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
                     return 1
             }
@@ -591,6 +615,11 @@ class PatientDetailViewModel @Inject constructor(
                 else if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
                 {
                     confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
+                    return 1
+                }
+                else if (confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
+                {
+                    confirmedDiagnosisList.remove(DefinedParams.PreDiabetic)
                     return 1
                 }
                 else if(!confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
@@ -654,7 +683,11 @@ class PatientDetailViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.createBpLog(request)
                 if (response.isSuccessful) {
-                    createBPvitalResponse.postSuccess(response.body())
+                    val res = response.body()
+                    if (res?.status == true)
+                        createBPvitalResponse.postSuccess(res.entity)
+                    else
+                        createBPvitalResponse.postError()
                 } else {
                     createBPvitalResponse.postError()
                 }
@@ -670,7 +703,11 @@ class PatientDetailViewModel @Inject constructor(
             try {
                 val response = medicalReviewRepo.createGlucoseLog(request)
                 if (response.isSuccessful) {
-                    createBloodGlucoseResponse.postSuccess(response.body())
+                    val res = response.body()
+                    if (res?.status == true)
+                        createBloodGlucoseResponse.postSuccess(res.entity)
+                    else
+                        createBloodGlucoseResponse.postError()
                 } else {
                     createBloodGlucoseResponse.postError()
                 }
@@ -686,9 +723,17 @@ class PatientDetailViewModel @Inject constructor(
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     val response = medicalReviewRepo.patientRemove(request)
-                    if (response.isSuccessful){
-                        patientRemoveResponse.postSuccess(response.body())
-                    }else {
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res?.status == true) {
+                            val resultMap = HashMap<String, Any>()
+                            res.message?.let { successMessage ->
+                                resultMap[DefinedParams.message] = successMessage
+                            }
+                            patientRemoveResponse.postSuccess(resultMap)
+                        } else
+                            patientRemoveResponse.postError()
+                    } else {
                         patientRemoveResponse.postError()
                     }
                 } else {

@@ -35,8 +35,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         apiService.createPatientAssessment(createRequest)
 
 
-    override suspend fun getMetaData(cultureId: Long): Response<APIResponse<MetaDataResponse>> {
-        return apiService.getMetaData(cultureId)
+    override suspend fun getMetaData(cultureId: Long?): Response<APIResponse<MetaDataResponse>> {
+        return apiService.getMetaData()
     }
 
     override suspend fun saveDeviceDetails(tenantId: Long, deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>> {
@@ -65,7 +65,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientBloodGlucoseList(request)
     }
 
-    override suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<BPLogModel> {
+    override suspend fun createBloodGlucoseBPLog(createRequest: JsonObject): Response<APIResponse<BPLogModel>> {
         return apiService.createBloodGlucoseBPLog(createRequest)
     }
 
@@ -106,7 +106,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientPrescriptionHistoryList(request)
     }
 
-    override suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<HashMap<String, Any>> {
+    override suspend fun confirmDiagnosis(request: ConfirmDiagnosesRequest): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.confirmDiagnosis(request)
     }
 
@@ -151,7 +151,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.fillPrescriptionUpdate(request)
     }
 
-    override suspend fun updateTreatmentPlan(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun updateTreatmentPlan(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.updateTreatmentPlan(request)
     }
 
@@ -179,7 +179,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientLabTests(request)
     }
 
-    override suspend fun referLabTest(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun referLabTest(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.referLabTest(request)
     }
 
@@ -242,11 +242,11 @@ constructor(private val apiService: ApiService) : ApiHelper {
         apiService.updatePatient(request)
 
 
-    override suspend fun createBpLog(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun createBpLog(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.createBpLog(request)
     }
 
-    override suspend fun createGlucoseLog(request: HashMap<String, Any>): Response<HashMap<String, Any>> {
+    override suspend fun createGlucoseLog(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.createGlucoseLog(request)
     }
 
@@ -266,7 +266,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.searchRoleUser(request)
     }
 
-    override suspend fun createPatientTransfer(request: TransferCreateRequest): Response<HashMap<String, Any>> {
+    override suspend fun createPatientTransfer(request: TransferCreateRequest): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.createPatientTransfer(request)
     }
 
@@ -278,16 +278,16 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.getPatientTransferList(request)
     }
 
-    override suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<PatientTransferUpdateResponse> {
+    override suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<APIResponse<PatientTransferUpdateResponse>> {
         return apiService.patientTransferUpdate(request)
     }
 
 
-    override suspend fun patientRemove(request: PatientRemoveRequest): Response<HashMap<String, Any>> {
+    override suspend fun patientRemove(request: PatientRemoveRequest): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.patientRemove(request)
     }
 
-    override suspend fun validatePatientTransfer(request: FillPrescriptionRequest): Response<HashMap<String, Any>> {
+    override suspend fun validatePatientTransfer(request: FillPrescriptionRequest): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.validatePatientTransfer(request)
     }
 

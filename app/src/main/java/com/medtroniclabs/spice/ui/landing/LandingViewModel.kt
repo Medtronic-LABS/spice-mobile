@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.di.IoDispatcher
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -142,11 +143,14 @@ class LandingViewModel @Inject constructor(
             try {
                 patientTransferNotificationCountResponse.postLoading()
                 val response = onBoardingRepo.patientTransferNotificationCount(request)
-                if (response.isSuccessful && response.body() != null && response.body()?.status == true) {
-                    patientTransferNotificationCountResponse.postSuccess(response.body()?.entity)
-                } else {
+                if (response.isSuccessful) {
+                    val res = response.body()
+                    if (res?.status == true)
+                        patientTransferNotificationCountResponse.postSuccess(res.entity)
+                    else
+                        patientTransferNotificationCountResponse.postError()
+                } else
                     patientTransferNotificationCountResponse.postError()
-                }
             } catch (e: Exception) {
                 patientTransferNotificationCountResponse.postError()
             }
@@ -168,7 +172,6 @@ class LandingViewModel @Inject constructor(
                     patientListResponse.postError()
                 }
             } catch (e: Exception) {
-                e.printStackTrace()
                 patientListResponse.postError()
             }
         }
@@ -180,7 +183,15 @@ class LandingViewModel @Inject constructor(
                 patientUpdateResponse.postLoading()
                 val response = onBoardingRepo.patientTransferUpdate(request)
                 if (response.isSuccessful) {
-                    patientUpdateResponse.postSuccess(response.body())
+                    val res = response.body()
+                    if (res?.status == true) {
+                        var resultMap: PatientTransferUpdateResponse? = null
+                        res.message?.let { successMessage ->
+                            resultMap = PatientTransferUpdateResponse(successMessage)
+                        }
+                        patientUpdateResponse.postSuccess(resultMap)
+                    } else
+                        patientUpdateResponse.postError()
                 } else {
                     patientUpdateResponse.postError()
                 }
