@@ -527,6 +527,12 @@ object SecuredPreference {
         putUserResponse(userDetails)
     }
 
+    fun getCurrentLocale(): String {
+            return getString(EnvironmentKey.CURRENT_LOCALE.name, "en") ?: "en"
+    }
+
+    fun switchLocale(locale: String) = putString(EnvironmentKey.CURRENT_LOCALE.name, locale)
+
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
         KEY_FOREGROUND_ENABLED,
@@ -543,7 +549,8 @@ object SecuredPreference {
         MEASUREMENT_TYPE_KEY,
         ACCOUNT,
         OPERATING_UNIT,
-        CULTURE
+        CULTURE,
+        CURRENT_LOCALE
     }
 
 }

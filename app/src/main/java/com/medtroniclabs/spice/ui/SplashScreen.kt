@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 
@@ -11,6 +12,7 @@ import com.medtroniclabs.spice.ui.landing.LandingActivity
 class SplashScreen : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CommonUtils.localeCode = "bn"//SecuredPreference.getCurrentLocale()
         intent =
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name)
                 && SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISMETALOADED.name)) {

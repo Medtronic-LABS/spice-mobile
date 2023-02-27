@@ -71,6 +71,7 @@ class LoginViewModel @Inject constructor(
                             onBoardingRepo.saveDeviceDetails(deviceInfo.tenantId ?: 0, deviceInfo)
                         if(deviceDetailsCall.isSuccessful)
                         {
+                            SecuredPreference.switchLocale("bn")
                             val responseBody = deviceDetailsCall.body()?.entity
                             responseBody?.deviceInfoId?.let {
                                 SecuredPreference.saveDeviceDetails(it)

@@ -28,6 +28,8 @@ import kotlin.math.roundToInt
 
 object CommonUtils {
 
+    var localeCode = "en"
+
     fun checkAssessmentCondition(
         systolicAverage: Int? = null,
         diastolicAverage: Int? = null,

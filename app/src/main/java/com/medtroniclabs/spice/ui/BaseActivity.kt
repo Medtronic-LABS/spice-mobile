@@ -37,6 +37,7 @@ import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.AppConstants
 import com.medtroniclabs.spice.common.IntentConstants
+import com.medtroniclabs.spice.common.LocaleHelper
 import com.medtroniclabs.spice.custom.CommentsAlertDialog
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -734,6 +735,16 @@ open class BaseActivity : AppCompatActivity() {
                     showDeviceError()
                 }
             }
+        }
+    }
+
+    override fun attachBaseContext(newBase: Context?) {
+        try {
+            super.attachBaseContext(newBase?.let {
+                LocaleHelper.onAttach(it, CommonUtils.localeCode)
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }

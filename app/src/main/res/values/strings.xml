@@ -668,4 +668,5 @@
     <string name="enter_feet">Enter Feet</string>
     <string name="enter_inches">Enter Inches</string>
     <string name="sdk_key" />
+    <string name="switch_language">Switch Language</string>
 </resources>
