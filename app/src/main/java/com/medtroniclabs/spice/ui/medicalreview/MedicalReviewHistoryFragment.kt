@@ -180,6 +180,8 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                             DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                             DateUtils.DATE_FORMAT_ddMMMyyyy
                         )
+                    } else {
+                        binding.tvDate.text = getString(R.string.separator_hyphen)
                     }
                 }
 
