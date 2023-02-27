@@ -37,7 +37,7 @@ class BPAdapter(
             holder.binding.tvNoRecord.text = context.getString(R.string.no_record_blood_pressure)
         } else {
             val bpModel = bpList[position]
-            holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.createdAt,
+            holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(bpModel.bpTakenOn,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
             val avgBp = "${CommonUtils.getDecimalFormatted(bpModel.avgSystolic)}/${

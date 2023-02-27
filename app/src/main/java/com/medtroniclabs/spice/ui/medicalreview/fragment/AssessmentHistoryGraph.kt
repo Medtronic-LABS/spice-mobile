@@ -364,7 +364,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                     )
                 )
                 val date = DateUtils.convertDateTimeToDate(
-                    bpResponse.createdAt,
+                    bpResponse.bpTakenOn,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
                 )
                 dateList?.add(Triple(index + 1, date, true))
@@ -386,7 +386,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                         )
                     }
                     val date = DateUtils.convertDateTimeToDate(
-                        bgResponse.createdAt,
+                        bgResponse.glucoseDateTime,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMyy_GRAPH
                     )

@@ -9,6 +9,7 @@ data class BPResponse(
     val avgSystolic: Double,
     val avgDiastolic: Double,
     val avgPulse: Double?,
+    val bpTakenOn: String,
     val createdAt: String,
     val symptoms: ArrayList<String>? = null
 ): Serializable

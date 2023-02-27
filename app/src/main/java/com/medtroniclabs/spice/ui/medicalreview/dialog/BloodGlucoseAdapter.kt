@@ -41,7 +41,7 @@ class BloodGlucoseAdapter(
         } else {
             val model = bloodGlucoseList[position]
             holder.binding.tvAssessmentDate.text = DateUtils.convertDateTimeToDate(
-                model.createdAt,
+                model.glucoseDateTime,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMMyyyy
             )
             holder.binding.tvRandomBloodSugar.text = "-"

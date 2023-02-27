@@ -185,7 +185,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         latestBPLog?.apply {
             binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                createdAt,
+                bpTakenOn,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                 DateUtils.DATE_FORMAT_ddMMMyyyy
             )
@@ -291,9 +291,9 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun renderLatestBGLogDetails(latestGlucoseLog: BloodGlucose?) {
         latestGlucoseLog?.apply {
-            if (createdAt != null) {
+            if (glucoseDateTime != null) {
                 binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                    createdAt,
+                    glucoseDateTime,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 )
@@ -333,10 +333,11 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             viewModel.patientId?.let {
                 val request = AssessmentListRequest(
-                    it,  true, limit = DefinedParams.PageLimit,
-                    if (isBPSummary) SortRequestObject(bpTakenOn = 1) else SortRequestObject(
-                        bgTakenOn = 1
-                    ), tenantId = siteEntity.tenantId
+                    it,
+                    true,
+                    limit = DefinedParams.PageLimit,
+                    sortField = if (isBPSummary) DefinedParams.BPTakenOn else DefinedParams.BGTakenOn,
+                    tenantId = siteEntity.tenantId
                 )
                 if (isBPSummary) {
                     viewModel.getAssessmentPatientDetails()
