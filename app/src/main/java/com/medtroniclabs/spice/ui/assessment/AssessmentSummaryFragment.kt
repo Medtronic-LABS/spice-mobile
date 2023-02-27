@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.capitalizeFirstChar
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
@@ -262,9 +263,9 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(medicalComplianceResponse.otherCompliance.trim())
+                resultString.append(medicalComplianceResponse.otherCompliance.trim().capitalizeFirstChar())
             }
-            if (index > 0 && index < list.size - 1) {
+            if (list.size > 1 && index != list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
             }
             resultString.append(getString(R.string.empty_space))
@@ -280,7 +281,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(symptomResponse.otherSymptom.trim())
+                resultString.append(symptomResponse.otherSymptom.trim().capitalizeFirstChar())
             } else if (symptomResponse.name.startsWith(
                     "No Symptom",
                     true
@@ -289,7 +290,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(symptomResponse.type.trim())
+                resultString.append(symptomResponse.type.trim().capitalizeFirstChar())
             }
             if (index != list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
