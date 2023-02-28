@@ -1180,7 +1180,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
             loadDiabetesType(gender)
             renderMentalHealthCardDetails(this)
-            checkForConfirmDiagnosis(isHTNDiagnosis, isDiabetesDiagnosis)
+            checkForConfirmDiagnosis(isHtnDiagnosis, isDiabetesDiagnosis)
 
             //Show Patient Edit Icon
             if (activity is MedicalReviewBaseActivity && (activity as MedicalReviewBaseActivity).isInitialFragmentVisible()) {

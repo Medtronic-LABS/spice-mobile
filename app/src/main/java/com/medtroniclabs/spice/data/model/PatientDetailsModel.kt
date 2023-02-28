@@ -65,7 +65,7 @@ data class PatientDetailsModel(
     var screeningId: Long? = null,
     var patientId:Long? = null,
     val isDiabetesDiagnosis: Boolean = false,
-    val isHTNDiagnosis: Boolean = false
+    val isHtnDiagnosis: Boolean = false
 ) : Serializable
 
 data class PregnancyDetails(
