@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.common.MedicalReviewConstant.otherTypeText
 import com.medtroniclabs.spice.databinding.CustomLayoutTagviewComponentBinding
 import com.medtroniclabs.spice.databinding.OtherChipLayoutBinding
 import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.BloodGlucoseID
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Diabetes
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
@@ -65,7 +66,7 @@ class TagListCustomView(
         chipGroup.addView(binding.root)
         selectedChipItemList?.let { selectedChipItemList ->
             val isAlreadySelected =
-                selectedChipItemList.contains(context.getString(R.string.others))
+                selectedChipItemList.contains(DefinedParams.Compliance_Type_Other)
             if (isAlreadySelected) {
                 binding.tvOther.performClick()
             }

@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.boarding
 
-import ai.causalfoundry.android.sdk.core.event_types.IdentityAction
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -11,7 +10,6 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
-import com.medtroniclabs.spice.common.BenshiUtils
 import com.medtroniclabs.spice.common.DeviceInformation.getDeviceDetails
 import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -151,9 +149,6 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun handleLoginSuccess() {
-        viewModel.loginResponse.value?.data?.let { response ->
-            BenshiUtils.identityEvent(response._id, IdentityAction.login)
-        }
         startAsNewActivity(
             Intent(
                 this@LoginActivity,

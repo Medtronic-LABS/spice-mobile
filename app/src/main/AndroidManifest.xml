@@ -213,11 +213,6 @@
             android:exported="false"
             android:foregroundServiceType="dataSync"
             android:permission="${applicationId}.permission.INTERNAL_ACTIVITY" />
-
-        <meta-data
-            android:name="ai.causalfoundry.android.sdk.APPLICATION_KEY"
-            android:value="@string/sdk_key"/>
-
     </application>
 
 </manifest>

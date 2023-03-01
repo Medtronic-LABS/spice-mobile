@@ -565,7 +565,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
             val adapter = ComplianceSpinnerAdapter(requireContext())
             val complianceList = ArrayList(list)
-            complianceList.add(0, MedicalComplianceEntity(_id = (-1).toLong(), name = DefaultIDLabel))
+            complianceList.add(0, MedicalComplianceEntity(_id = (-1).toLong(), name = getString(R.string.please_select)))
             adapter.setData(complianceList)
             binding.symptomCard.complianceSpinner.etUserInput.adapter = adapter
         }

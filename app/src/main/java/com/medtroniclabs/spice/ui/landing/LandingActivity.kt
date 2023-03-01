@@ -1,6 +1,5 @@
 package com.medtroniclabs.spice.ui.landing
 
-import ai.causalfoundry.android.sdk.core.event_types.IdentityAction
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -24,7 +23,6 @@ import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.appextensions.stringCapitalize
-import com.medtroniclabs.spice.common.BenshiUtils
 import com.medtroniclabs.spice.common.DeviceInformation
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.TransferStatusEnum
@@ -143,7 +141,6 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             when (resourceState.state) {
                 ResourceState.SUCCESS -> {
                     hideLoading()
-                    BenshiUtils.identityEvent(SecuredPreference.getUserId(), IdentityAction.logout)
                     redirectToLogin()
                 }
                 ResourceState.ERROR -> {
