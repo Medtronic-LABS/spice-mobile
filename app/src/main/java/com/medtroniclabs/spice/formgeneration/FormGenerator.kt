@@ -2780,6 +2780,11 @@ class FormGenerator(
                                         if (radioBtn.text.toString().equals(value, ignoreCase = true)) {
                                             radioBtn.isChecked = true
                                             return@childLoop
+                                        } else if (radioBtn.tag != null && radioBtn.tag.toString()
+                                                .equals(value, ignoreCase = true)
+                                        ) {
+                                            radioBtn.isChecked = true
+                                            return@childLoop
                                         }
                                     } else if (value is Boolean && ((radioBtn.text.toString()
                                             .equals(DefinedParams.Yes, ignoreCase = true) && value)
