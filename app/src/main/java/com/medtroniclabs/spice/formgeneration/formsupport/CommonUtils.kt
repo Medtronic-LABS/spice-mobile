@@ -853,4 +853,8 @@ object CommonUtils {
         val googleApiAvailability = GoogleApiAvailability.getInstance()
         return googleApiAvailability.isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
     }
+
+    fun formatConsent(consent: String): String {
+        return consent.replace("\\\"", "\"").replace("contenteditable=\"true\"", "")
+    }
 }

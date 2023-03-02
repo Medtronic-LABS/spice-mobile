@@ -10,6 +10,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.db.tables.ConsentEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,7 +44,7 @@ class TermsAndConditionViewModel @Inject constructor(
                         SecuredPreference.getUserId()
                     )
                 }
-                consentDoneLiveDate.postSuccess(response.consentHtmlRaw)
+                consentDoneLiveDate.postSuccess(CommonUtils.formatConsent(response.consentHtmlRaw))
             } catch (e: Exception) {
                 consentDoneLiveDate.postError(e.message)
             }
