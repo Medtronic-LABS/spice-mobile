@@ -128,7 +128,7 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
-    private fun getSortBy(): SortModel? {
+    private fun getSortBy(): SortModel {
         val sortBy: SortModel = sort ?: SortModel()
 
         sortBy.apply {
@@ -140,7 +140,7 @@ class PatientListViewModel @Inject constructor(
             }
         }
 
-        return sort
+        return sortBy
     }
 
     private fun getFilterBy(): FilterModel? {
