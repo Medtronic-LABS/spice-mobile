@@ -443,7 +443,7 @@ object SecuredPreference {
     }
 
     fun getCountryCode(): String? {
-        return getUserDetails().country.countryCode
+        return getUserDetails().countryCode
     }
 
     fun getCountryID(): Long {

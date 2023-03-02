@@ -15,6 +15,7 @@ data class LoginResponse(
     @SerializedName("id")
     val _id: Long,
     var deviceInfoId: Long?,
+    val countryCode: String?,
     val country: CountryModel,
     var timezone: TimeZoneModel? = null,
     var tenantId: Long
