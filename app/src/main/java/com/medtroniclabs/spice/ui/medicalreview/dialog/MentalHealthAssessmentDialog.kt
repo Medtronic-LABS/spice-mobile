@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentDialogMentalHealthAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
@@ -109,7 +110,8 @@ class MentalHealthAssessmentDialog : DialogFragment(),
                 mentalHealthAssessmentBinding.llAssessments,
                 resultLauncher,
                 this,
-                mentalHealthAssessmentBinding.nslAssessments
+                mentalHealthAssessmentBinding.nslAssessments,
+                TranslationEnabled
             )
         populateViews()
     }

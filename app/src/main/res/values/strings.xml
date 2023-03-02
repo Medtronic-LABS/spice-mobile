@@ -667,5 +667,8 @@
     <string name="enter_weight">Enter Weight</string>
     <string name="enter_feet">Enter Feet</string>
     <string name="enter_inches">Enter Inches</string>
+    <string name="sdk_key" translatable="false" />
+    <string name="hyphen_symbol" translatable="false">-</string>
     <string name="switch_language">Switch Language</string>
+    <string name="blood_glucose_fbs">Blood Glucose (FBS)</string>
 </resources>

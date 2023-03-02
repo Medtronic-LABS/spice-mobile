@@ -14,7 +14,6 @@ data class DiagnosisEntity(
     val diagnosis: String,
     val type: String? = null,
     val gender: String? = null,
-    @SerializedName("cultureValue")
     @ColumnInfo("culture_value")
     val cultureValue:String?= null,
     @ColumnInfo(name = "display_order")

@@ -50,7 +50,7 @@ class ResourceLoadingViewModel @Inject constructor(
                 connectivityManager.isNetworkAvailable() -> {
                     metaDataComplete.postLoading()
                     try {
-                        val response = onBoardingRepo.getMetaDataResponse()
+                        val response = onBoardingRepo.getMetaDataResponse(2)
                         if (response.isSuccessful) {
                             val responseBody = response.body()?.entity
                             onBoardingRepo.deleteConsentEntity()
@@ -175,6 +175,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.menus?.forEach { menuObject ->
                                 menuObject.menus.keys.forEach { key ->
                                     val menuTitle = menuObject.menus[key]
+                                    val menuCultureValue = menuObject.cultureValues[key]
                                     menuTitle?.let {
                                         menuList.add(
                                             MenuEntity(
@@ -182,7 +183,8 @@ class ResourceLoadingViewModel @Inject constructor(
                                                 name = menuTitle,
                                                 role = menuObject.roleName,
                                                 userId = SecuredPreference.getUserId(),
-                                                menuId = key
+                                                menuId = key,
+                                                cultureValue = menuCultureValue
                                             )
                                         )
                                     }

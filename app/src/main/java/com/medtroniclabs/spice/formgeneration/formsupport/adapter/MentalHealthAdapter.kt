@@ -14,8 +14,8 @@ class MentalHealthAdapter(
     val baseId: String,
     val editList: ArrayList<Map<String, Any>>? = null,
     val isViewOnly: Boolean = false,
-    private val callback: ((question: String, questionId: Long, option: String, id: String, answerId: Long, displayOrder: Long) -> Unit?)? = null
-) :
+    val translate: Boolean = false,
+    private val callback: ((question: String, questionId: Long, option: String, id: String, answerId: Long, displayOrder: Long) -> Unit?)? = null) :
     RecyclerView.Adapter<MentalHealthAdapter.MentalHealthViewHolder>() {
 
     class MentalHealthViewHolder(val binding: RowMentalHealthBinding) :
@@ -34,10 +34,19 @@ class MentalHealthAdapter(
     override fun onBindViewHolder(holder: MentalHealthViewHolder, position: Int) {
         val model = list[position]
         val question = (model.map[DefinedParams.Questions] as String?) ?: ""
+        val questionCulture = (model.map[DefinedParams.cultureValue] as String?)?:""
         val questionId = (model.map[DefinedParams.ID] as Double?)?.toLong() ?: 0L
         val displayOrder = (model.map[DefinedParams.Display_Order] as? Number)?.toLong() ?: -1
         setOptionsTagId(holder, model, question, questionId, displayOrder)
-        holder.binding.tvQuestion.text = question
+        if (translate){
+             if (questionCulture.isNotBlank()){
+                 holder.binding.tvQuestion.text = questionCulture
+             } else{
+                 holder.binding.tvQuestion.text = question
+             }
+        }else {
+            holder.binding.tvQuestion.text = question
+        }
         val isMandatory = (model.map[DefinedParams.Mandatory] as Boolean?) ?: false
         if (isMandatory) {
             holder.binding.tvQuestion.markMandatory()

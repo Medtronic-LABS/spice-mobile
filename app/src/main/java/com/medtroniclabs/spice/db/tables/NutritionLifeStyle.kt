@@ -14,6 +14,5 @@ data class NutritionLifeStyle(
     @ColumnInfo(name = "display_order")
     var displayOrder: Int? = null,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("cultureValue")
     val cultureValue: String ?= null)
 

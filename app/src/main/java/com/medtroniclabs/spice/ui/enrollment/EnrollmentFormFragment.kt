@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.data.model.ScreeningDetail
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentFormBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -65,7 +66,9 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 binding.llForm,
                 resultLauncher,
                 this,
-                binding.scrollView
+                binding.scrollView,
+                TranslationEnabled
+
             )
         viewModel.fetchWorkFlow(DefinedParams.Enrollment,DefinedParams.Workflow)
         attachObservers()

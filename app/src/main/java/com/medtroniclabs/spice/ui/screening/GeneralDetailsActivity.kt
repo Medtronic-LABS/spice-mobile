@@ -10,10 +10,7 @@ import com.askjeffreyliu.flexboxradiogroup.FlexBoxRadioGroup
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
-import com.medtroniclabs.spice.common.CustomSpinnerAdapter
-import com.medtroniclabs.spice.common.IntentConstants
-import com.medtroniclabs.spice.common.MedicalReviewConstant
-import com.medtroniclabs.spice.common.StringConverter
+import com.medtroniclabs.spice.common.*
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityGeneralDetailsBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -186,11 +183,13 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
             R.id.rgCategoryRow -> {
                 when (radioButton) {
                     R.id.rbFacility -> {
-                        viewModel.siteDetail.category = getString(R.string.clinic)
+                        viewModel.siteDetail.category = TranslatedStaticStrings.Facility
+                        viewModel.siteDetail.categoryDisplayName = getString(R.string.clinic)
                         changeScreenTypeDetails(radioButton)
                     }
                     R.id.rbCommunity -> {
-                        viewModel.siteDetail.category = getString(R.string.community)
+                        viewModel.siteDetail.category = TranslatedStaticStrings.Community
+                        viewModel.siteDetail.categoryDisplayName = getString(R.string.community)
                         changeScreenTypeDetails(radioButton)
                     }
                 }
@@ -202,7 +201,7 @@ class GeneralDetailsActivity : BaseActivity(), View.OnClickListener,
     }
 
     override fun onCheckedChanged(group: FlexBoxRadioGroup?, checkedId: Int) {
-        val isFacilitySelected = viewModel.siteDetail.category == getString(R.string.clinic)
+        val isFacilitySelected = viewModel.siteDetail.category == TranslatedStaticStrings.Facility
         when (group?.checkedRadioButtonId) {
             R.id.rbTypeBtn1 -> {
                 binding.etOthers.visibility = View.GONE

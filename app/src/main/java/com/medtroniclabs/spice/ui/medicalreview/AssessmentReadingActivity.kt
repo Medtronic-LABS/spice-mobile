@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.data.model.PatientDetailsModel
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -50,7 +51,8 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
 
     private fun initializeFormGenerator() {
         formGenerator =
-            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
+            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView,
+                TranslationEnabled)
         viewModel.fetchWorkFlow(DefinedParams.Assessment)
         viewModel.getRiskEntityList()
         attachObservers()

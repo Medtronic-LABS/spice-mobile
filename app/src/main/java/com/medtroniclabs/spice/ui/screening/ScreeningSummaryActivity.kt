@@ -21,6 +21,7 @@ import com.medtroniclabs.spice.databinding.ActivityScreeningSummaryBinding
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.FormSummaryReporter
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -112,7 +113,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         entity.screeningDetails.let { screeningDetails ->
                             StringConverter.convertStringToMap(screeningDetails)?.let { map ->
                                 viewModel.formResponseLiveData.value?.data?.let {
-                                    formSummaryReporter.populateSummary(it.formLayout, map)
+                                    formSummaryReporter.populateSummary(it.formLayout, map,TranslationEnabled)
                                     calculateOtherMetrics(it.formLayout, map)
                                 }
                             }
@@ -272,7 +273,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 if (type.lowercase() == DefinedParams.rbs) {
                     formSummaryReporter.setRBSBloodGlucose(glucoseValue)
                     showBindingValue(
-                        "Blood Glucose (RBS)",
+                        getString(R.string.blood_glucose_rbs),
                         "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
                             getGlucoseUnit(
                                 unitType,
@@ -283,7 +284,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                 } else if (type.lowercase() == DefinedParams.fbs) {
                     formSummaryReporter.setFBSBloodGlucose(glucoseValue)
                     showBindingValue(
-                        "Blood Glucose (FBS)",
+                        getString(R.string.blood_glucose_fbs),
                         "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
                             getGlucoseUnit(
                                 unitType,

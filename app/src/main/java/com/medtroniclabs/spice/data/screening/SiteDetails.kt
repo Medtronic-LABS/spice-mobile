@@ -14,4 +14,5 @@ data class SiteDetails(
     var tenantId: Long? = null,
     @SerializedName("category_display_type")
     var categoryDisplayType: String? = null,
+    var categoryDisplayName:String ?= null
 )

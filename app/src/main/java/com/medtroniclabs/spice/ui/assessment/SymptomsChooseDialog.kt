@@ -74,7 +74,7 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
                 (-1).toLong(),
                 "",
                 false,
-                DefinedParams.Compliance_Type_Hypertension,
+                getString(R.string.hypertension),
                 viewType = 1
             )
         )
@@ -89,7 +89,7 @@ class SymptomsChooseDialog : DialogFragment(), View.OnClickListener {
                 (-1).toLong(),
                 "",
                 false,
-                DefinedParams.Compliance_Type_Diabetes,
+                getString(R.string.diabetes),
                 viewType = 1
             )
         )

@@ -71,8 +71,7 @@ class TagListCustomView(
 
         chipGroup.addView(binding.root)
         selectedChipItemList?.let { selectedChipItemList ->
-            val isAlreadySelected =
-                selectedChipItemList.contains(DefinedParams.Compliance_Type_Other)
+            val isAlreadySelected = selectedChipItemList.contains(DefinedParams.Compliance_Type_Other)
             if (isAlreadySelected) {
                 binding.tvOther.performClick()
             }
@@ -136,7 +135,7 @@ class TagListCustomView(
                 context.getColor(R.color.white)
             )
         chip.tag = data
-         if (DefinedParams.TranslationEnabled){
+         if (TranslationEnabled){
              chip.text = chipData.first?:chipData.second
          }else{
              chip.text = chipData.second

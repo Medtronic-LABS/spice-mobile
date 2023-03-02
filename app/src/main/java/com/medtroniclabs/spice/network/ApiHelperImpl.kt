@@ -35,8 +35,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         apiService.createPatientAssessment(createRequest)
 
 
-    override suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>> {
-        return apiService.getMetaData()
+    override suspend fun getMetaData(cultureId: Long): Response<APIResponse<MetaDataResponse>> {
+        return apiService.getMetaData(cultureId)
     }
 
     override suspend fun saveDeviceDetails(tenantId: Long, deviceInfo: DeviceInfo): Response<APIResponse<DeviceInfo>> {

@@ -1,7 +1,9 @@
 package com.medtroniclabs.spice.db.tables
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 @Entity(tableName = "MenuEntity")
@@ -12,5 +14,7 @@ data class MenuEntity(
     var role: String,
     var menuId:String,
     var createdAt: Long = System.currentTimeMillis(),
-    var userId: Long
+    var userId: Long,
+    @ColumnInfo(name = "culture_value")
+    val cultureValue: String ?= null
 ) : Serializable

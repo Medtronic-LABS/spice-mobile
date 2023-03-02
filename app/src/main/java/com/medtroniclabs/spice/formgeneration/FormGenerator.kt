@@ -52,6 +52,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Gl
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.INVISIBLE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP14
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP16
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.VISIBLE
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
@@ -94,6 +95,7 @@ class FormGenerator(
     private val resultLauncher: ActivityResultLauncher<Intent>,
     private val listener: FormEventListener,
     var scrollView: NestedScrollView? = null,
+    val translate:Boolean = false
 ) : ContextWrapper(context) {
 
     private val rootSuffix = "rootView"
@@ -213,7 +215,11 @@ class FormGenerator(
                 val binding = InstructionLayoutBinding.inflate(LayoutInflater.from(context))
                 binding.root.tag = id + rootSuffix
                 binding.tvTitle.tag = id
-                binding.tvTitle.text = title
+                if (translate){
+                    binding.tvTitle.text = (titleCulture?:title)
+                }else{
+                    binding.tvTitle.text = title
+                }
                 binding.clInstructionRoot.safeClickListener {
                     instructions?.let {
                         listener.onBPInstructionClicked(title, it)
@@ -289,7 +295,8 @@ class FormGenerator(
                     MentalHealthAdapter(
                         getUIModel(it),
                         id,
-                        editList = mentalHealthEditList
+                        editList = mentalHealthEditList,
+                        translate = TranslationEnabled
                     ) { question, questionId, option, id, answerId, displayOrder ->
                         processMentalHealthResult(
                             id,
@@ -374,9 +381,12 @@ class FormGenerator(
             binding.rbToday.tag = binding.rbToday.id
             binding.rbYesterday.tag = binding.rbYesterday.id
 
-            if (title.isNotEmpty()) {
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
                 binding.tvTitle.text = title
             }
+
             if (isMandatory) {
                 binding.tvTitle.markMandatory()
             }
@@ -560,7 +570,7 @@ class FormGenerator(
         binding: BpReadingLayoutBinding,
         list: ArrayList<BPModel>
     ) {
-        if (text == getString(R.string.sno_1)) {
+      if (text == getString(R.string.sno_1)) {
             val systolicReadingOne = binding.etSystolicOne.text?.toString()
             val diastolicReadingOne = binding.etDiastolicOne.text?.toString()
             val pulseReadingOne = binding.etPulseOne.text?.toString()
@@ -611,7 +621,11 @@ class FormGenerator(
         val binding = TagviewLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
             binding.root.tag = id + rootSuffix
-            binding.tvTitle.text = title
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
+                binding.tvTitle.text = title
+            }
             binding.tvTitle.tag = id + titleSuffix
             binding.ivAdd.safeClickListener {
                 val userInput = binding.etUserInput.text
@@ -670,7 +684,11 @@ class FormGenerator(
         serverViewModel.apply {
             binding.root.tag = id + rootSuffix
             binding.actionButton.tag = id
-            binding.actionButton.text = title
+            if (translate){
+                binding.actionButton.text = titleCulture?:title
+            }else{
+                binding.actionButton.text = title
+            }
             binding.actionButton.safeClickListener {
                 when (action) {
                     ACTION_FORM_SUBMISSION -> {
@@ -1220,7 +1238,11 @@ class FormGenerator(
             binding.checkBoxRoot.tag = id
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvTitle.text = title
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
+                binding.tvTitle.text = title
+            }
             optionsList?.forEachIndexed { index, map ->
                 val name = map[DefinedParams.NAME]
                 if (name != null && name is String) {
@@ -1463,7 +1485,11 @@ class FormGenerator(
         serverViewModel.apply {
             binding.root.tag = id + rootSuffix
             binding.tvTitle.tag = id
-            binding.tvTitle.text = title
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
+                binding.tvTitle.text = title
+            }
             getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
                 parentLayout.addView(binding.root)
             }
@@ -1500,7 +1526,11 @@ class FormGenerator(
             binding.etUserInput.tag = id
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvTitle.text = title
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
+                binding.tvTitle.text = title
+            }
             val dropDownList = ArrayList<Map<String, Any>>()
             dropDownList.add(
                 hashMapOf<String, Any>(
@@ -1511,7 +1541,7 @@ class FormGenerator(
             if (isMandatory) {
                 binding.tvTitle.markMandatory()
             }
-            val adapter = CustomSpinnerAdapter(context)
+            val adapter = CustomSpinnerAdapter(context,translate)
             optionsList?.let { list ->
                 if (list.isNotEmpty()) {
                     dropDownList.addAll(list)
@@ -1618,7 +1648,11 @@ class FormGenerator(
             binding.root.tag = id + rootSuffix
             binding.etUserInput.tag = id
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvTitle.text = title
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
+                binding.tvTitle.text = title
+            }
             binding.tvTitle.tag = id + titleSuffix
             binding.etUserInput.safeClickListener {
                 openDatePicker(serverViewModel, binding.etUserInput)
@@ -1653,7 +1687,11 @@ class FormGenerator(
             binding.rgGroup.tag = id
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            binding.tvTitle.text = title
+            if (translate){
+                binding.tvTitle.text = titleCulture?:title
+            }else{
+                binding.tvTitle.text = title
+            }
             optionsList?.forEachIndexed { index, map ->
                 val name = map[DefinedParams.NAME]
                 if (name != null && name is String) {
@@ -1687,7 +1725,16 @@ class FormGenerator(
                     radioButton.buttonTintList = colorStateList
                     radioButton.invalidate()
                     radioButton.textSizeSsp = SSP16
-                    radioButton.text = name
+                    if (translate){
+                        val translatedName = map[DefinedParams.cultureValue]
+                        if (translatedName is String?){
+                            radioButton.text = translatedName?:name
+                        }else {
+                            radioButton.text = name
+                        }
+                    }else{
+                        radioButton.text = name
+                    }
                     val optionVisibility  = map[DefinedParams.VISIBILITY]
                     if (optionVisibility is String){
                         setViewVisibility(optionVisibility,radioButton)
@@ -1790,14 +1837,25 @@ class FormGenerator(
                     }
                 }
             }
-            if (title.isNotEmpty()) {
+            if (title.isNotEmpty() && !translate) {
+                var titleText = title
+                unitMeasurement?.let { measurementType ->
+                    "$titleText (${measurementType})".also { text -> titleText = text }
+                }
+                binding.tvTitle.text = titleText
+            }else if (titleCulture!= null && titleCulture!!.isNotBlank() && translate) {
+                var titleText = titleCulture
+                unitMeasurement?.let { measurementType ->
+                    "$titleText (${measurementType})".also { text -> titleText = text }
+                }
+                binding.tvTitle.text = titleText
+            }else {
                 var titleText = title
                 unitMeasurement?.let { measurementType ->
                     "$titleText (${measurementType})".also { text -> titleText = text }
                 }
                 binding.tvTitle.text = titleText
             }
-
             maxLines?.let { binding.etUserInput.setLines(it) }
                 ?: binding.etUserInput.setSingleLine()
 
@@ -1811,7 +1869,11 @@ class FormGenerator(
             }
 
             hint?.let {
-                binding.etUserInput.hint = it
+                if (translate){
+                    binding.etUserInput.hint = hintCulture?:it
+                }else{
+                    binding.etUserInput.hint = it
+                }
             }
 
             isEnabled?.let {
@@ -1911,11 +1973,10 @@ class FormGenerator(
     private fun getSpannableString(clickableSpan: ClickableSpan): CharSequence {
         val spannableString =
             SpannableString(context.getString(R.string.don_t_have_id_generate_id))
-        val index = spannableString.indexOf("Generate")
 
         spannableString.setSpan(
             clickableSpan,
-            index,
+            0,
             spannableString.length,
             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
         )
@@ -2287,7 +2348,11 @@ class FormGenerator(
             setViewVisibility(visibility, binding.root)
             binding.root.tag = id + rootSuffix
             binding.llFamilyRoot.tag = id
-            binding.cardTitle.text = title
+            if (translate){
+                binding.cardTitle.text = titleCulture?:title
+            }else{
+                binding.cardTitle.text = title
+            }
             if (parentLayout.findViewWithTag<LinearLayout>(id) == null) {
                 parentLayout.addView(binding.root)
             }
@@ -3140,7 +3205,8 @@ class FormGenerator(
                             model,
                             response.tag,
                             isViewOnly = isViewOnly,
-                            editList = this.mentalHealthEditList
+                            editList = this.mentalHealthEditList,
+                            translate = TranslationEnabled
                         ) { question, questionId, option, id, answerId, displayOrder ->
                             processMentalHealthResult(
                                 id,

@@ -349,7 +349,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 binding.llForm,
                 resultLauncher,
                 this,
-                binding.scrollView
+                binding.scrollView,
+                TranslationEnabled
             )
         viewModel.fetchWorkFlow(DefinedParams.Assessment,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
@@ -637,7 +638,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun getSelectedSymptomsText(selectedSymptoms: List<SymptomModel>): String {
         val otherSelected =
-            selectedSymptoms.filter { it.symptom.startsWith(getString(R.string.Other), true) }
+            selectedSymptoms.filter { it.symptom.startsWith(DefinedParams.Other, true) }
         val noSymptomsCount =
             selectedSymptoms.filter { it.symptom.startsWith("No symptoms", true) }.size
         val stringBuilder: StringBuilder = StringBuilder()
@@ -1088,7 +1089,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 if (!selectedSymptom.isNullOrEmpty()) {
                     val other = selectedSymptom.filter {
                         it.symptom.startsWith(
-                            getString(R.string.Other),
+                            DefinedParams.Other,
                             true
                         )
                     }

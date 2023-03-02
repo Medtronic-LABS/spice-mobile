@@ -30,7 +30,7 @@ class FormSummaryReporter(
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
 
-    fun populateSummary(serverData: List<FormLayout>, resultMap: Map<String, Any>) {
+    fun populateSummary(serverData: List<FormLayout>, resultMap: Map<String, Any>,translate: Boolean = false) {
         parentLayout.removeAllViews()
         parentLayout.addView(initialCardLayout(getString(R.string.bio_data), bioDataRootSuffix))
         parentLayout.addView(initialCardLayout(getString(R.string.result), resultRootSuffix))
@@ -40,9 +40,9 @@ class FormSummaryReporter(
                     if(it)
                     {
                         when (viewType) {
-                            VIEW_TYPE_FORM_AGE -> createAgeSummaryView(serverData, formLayout, resultMap)
-                            VIEW_TYPE_FORM_BP -> createBPSummaryView(serverData, formLayout, resultMap)
-                            else -> createSummaryView(formLayout, resultMap)
+                            VIEW_TYPE_FORM_AGE -> createAgeSummaryView(serverData, formLayout, resultMap,translate)
+                            VIEW_TYPE_FORM_BP -> createBPSummaryView(serverData, formLayout, resultMap,translate)
+                            else -> createSummaryView(formLayout, resultMap,translate)
                         }
                     }
                 }
@@ -56,7 +56,12 @@ class FormSummaryReporter(
         return parentLayout.findViewWithTag(family)
     }
 
-    private fun createBPSummaryView(serverData: List<FormLayout>, formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createBPSummaryView(
+        serverData: List<FormLayout>,
+        formLayout: FormLayout,
+        resultMap: Map<String, Any>,
+        translate: Boolean
+    ) {
         formLayout.apply {
             calculateAverageBloodPressure(serverData, id, resultMap)
             val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
@@ -99,7 +104,12 @@ class FormSummaryReporter(
         return d
     }
 
-    private fun createAgeSummaryView(serverData: List<FormLayout>, formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createAgeSummaryView(
+        serverData: List<FormLayout>,
+        formLayout: FormLayout,
+        resultMap: Map<String, Any>,
+        translate: Boolean
+    ) {
         formLayout.apply {
             FormResultGenerator.findGroupId(serverData, id)?.let {
                 val subMap = resultMap[it] as Map<String, Any>
@@ -129,14 +139,22 @@ class FormSummaryReporter(
     }
 
 
-    private fun createSummaryView(formLayout: FormLayout, resultMap: Map<String, Any>) {
+    private fun createSummaryView(
+        formLayout: FormLayout,
+        resultMap: Map<String, Any>,
+        translate: Boolean
+    ) {
         formLayout.apply {
             if (resultMap.containsKey(family)) {
                 val subMap = resultMap[family] as Map<String, Any>
                 if (subMap.containsKey(id)) {
                     val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
                     binding.root.tag = id + rootSuffix
-                    binding.tvKey.text = title
+                    if (translate){
+                        binding.tvKey.text = titleCulture?:title
+                    }else{
+                        binding.tvKey.text = title
+                    }
                     binding.tvValue.text = getActualValue(subMap[id], optionsList)
                     getFamilyView(bioDataRootSuffix)?.addView(binding.root)
                 }

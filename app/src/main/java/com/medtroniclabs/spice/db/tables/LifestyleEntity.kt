@@ -21,13 +21,13 @@ data class LifestyleEntity(
     @SerializedName("type")
     val lifestyleType: String,
     @ColumnInfo(name = "culture_question_value")
-    @SerializedName("cultureQuestionValue")
+    @SerializedName("cultureValue")
     val cultureQuestionValue: String ?= null
 )
 
 data class LifeStyleAnswer(
     val name: String,
     @SerializedName("is_answer_dependent") val isAnswerDependent: Boolean,
-    @SerializedName("culture_answer_value")
+    @SerializedName("cultureValueAnswers")
     val cultureAnswerValue:String ? = null
 )

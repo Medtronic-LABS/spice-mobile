@@ -14,6 +14,5 @@ data class ShortageReasonEntity(
     val reason: String,
     val type: String,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("cultureValue")
     val cultureValue: String ?= null
 )

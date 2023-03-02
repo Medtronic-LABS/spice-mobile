@@ -151,6 +151,7 @@ abstract class NCDMergerDatabase : RoomDatabase() {
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("ALTER TABLE 'diagnosis' ADD COLUMN 'culture_value' TEXT ")
+                database.execSQL("ALTER TABLE 'MenuEntity' ADD COLUMN 'culture_value' TEXT ")
                 /*
                 id - String to Long
                 Added displayOrder Column in SymptomEntity

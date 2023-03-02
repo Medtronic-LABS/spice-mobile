@@ -372,6 +372,6 @@ object DefinedParams {
     const val TYPE_DELETE = "PATIENT_DELETE"
     const val cultureValue = "cultureValue"
 
-    const val TranslationEnabled = false
+    const val TranslationEnabled = true
 
 }

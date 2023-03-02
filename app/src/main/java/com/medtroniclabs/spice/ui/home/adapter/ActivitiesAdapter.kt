@@ -16,7 +16,8 @@ import com.medtroniclabs.spice.ui.home.MenuSelectionListener
 
 class ActivitiesAdapter(
     private val roleBasedActivitiesList: List<MenuEntity>,
-    private val listener: MenuSelectionListener
+    private val listener: MenuSelectionListener,
+    val translate: Boolean = false
 ) :
     RecyclerView.Adapter<ActivitiesAdapter.ActivitiesViewHolder>() {
 
@@ -37,7 +38,11 @@ class ActivitiesAdapter(
 
     override fun onBindViewHolder(holder: ActivitiesViewHolder, position: Int) {
         val model = roleBasedActivitiesList[position]
-        holder.binding.tvTitle.text = model.name
+        if (translate){
+            holder.binding.tvTitle.text = model.cultureValue?:model.name
+        }else{
+            holder.binding.tvTitle.text = model.name
+        }
         val imageModel = getResourceActivityId(
             model.menuId,
             holder.context

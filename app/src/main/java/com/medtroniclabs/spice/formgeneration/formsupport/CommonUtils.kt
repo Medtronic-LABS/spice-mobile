@@ -235,11 +235,7 @@ object CommonUtils {
                 resultMap[DefinedParams.Avg_Systolic] = (systolic / actualMapList.size).roundToInt()
                 resultMap[DefinedParams.Avg_Diastolic] =
                     (diastolic / actualMapList.size).roundToInt()
-                resultMap[DefinedParams.Avg_Blood_pressure] = context.getString(
-                    R.string.average_bp,
-                    (systolic / actualMapList.size).roundToInt(),
-                    (diastolic / actualMapList.size).roundToInt()
-                )
+                resultMap[DefinedParams.Avg_Blood_pressure] = ("${(systolic / actualMapList.size).roundToInt()}/ ${(diastolic / actualMapList.size).roundToInt()}")
             }
         }
     }

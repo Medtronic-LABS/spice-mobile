@@ -19,6 +19,5 @@ data class MedicalComplianceEntity(
     @ColumnInfo(name = "display_order")
     val displayOrder : Int ?= null,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("cultureValue")
     val cultureValue: String ?= null
 )

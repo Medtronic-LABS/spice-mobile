@@ -56,7 +56,7 @@ class StatsActivity : BaseActivity(), View.OnClickListener {
         viewModel.isStatsFromSummary = intent.getBooleanExtra(IntentConstants.IntentStatsFromSummary, false)
         SecuredPreference.getChosenSiteEntity()?.let { siteDetails ->
             binding.tvSiteName.text = siteDetails.siteName
-            binding.tvScreeningCategory.text = siteDetails.category
+            binding.tvScreeningCategory.text = siteDetails.categoryDisplayName
             if (!siteDetails.categoryDisplayType.isNullOrBlank()) {
                 binding.tvScreeningType.text = siteDetails.categoryDisplayType
                 binding.clScreeningTypeHolder.visibility = View.VISIBLE

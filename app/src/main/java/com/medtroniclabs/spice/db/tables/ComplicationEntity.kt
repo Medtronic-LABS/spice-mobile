@@ -15,6 +15,5 @@ data class ComplicationEntity(
     @SerializedName("name")
     val complication: String,
     @ColumnInfo(name = "culture_value")
-    @SerializedName("cultureValue")
     val cultureValue: String ?= null
 )

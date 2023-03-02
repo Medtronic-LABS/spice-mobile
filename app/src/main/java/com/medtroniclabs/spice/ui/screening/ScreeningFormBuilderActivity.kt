@@ -24,6 +24,7 @@ import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.databinding.ActivityScreeningFormBuilderBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateAverageBloodPressure
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
@@ -104,7 +105,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
 
     private fun initializeFormGenerator() {
         formGenerator =
-            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView)
+            FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView, translate = TranslationEnabled)
         viewModel.fetchWorkFlow(DefinedParams.Screening,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
         attachObservers()

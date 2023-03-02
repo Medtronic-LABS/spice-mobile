@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
@@ -68,7 +69,8 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 binding.llForm,
                 resultLauncher,
                 this,
-                binding.scrollView
+                binding.scrollView,
+                TranslationEnabled
             )
         viewModel.fetchWorkFlow(DefinedParams.Assessment)
         attachObservers()

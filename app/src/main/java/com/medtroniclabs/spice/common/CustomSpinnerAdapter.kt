@@ -8,9 +8,10 @@ import android.widget.ArrayAdapter
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.databinding.SpinnerDropDownBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.cultureValue
 
 
-class CustomSpinnerAdapter(context: Context) :
+class CustomSpinnerAdapter(context: Context,val translate:Boolean =false) :
     ArrayAdapter<String>(context, R.layout.spinner_drop_down_item) {
 
     var itemList = ArrayList<Map<String, Any>>()
@@ -25,7 +26,13 @@ class CustomSpinnerAdapter(context: Context) :
         return if(position<itemList.size) itemList[position] else null
     }
 
-    override fun getItem(position: Int): String = itemList[position]["name"] as String
+    override fun getItem(position: Int): String {
+        return if (translate) {
+            (itemList[position][cultureValue] as String?)?:(itemList[position]["name"] as String)
+        }else {
+            itemList[position]["name"] as String
+        }
+    }
 
     override fun getItemId(position: Int): Long = position.toLong()
 
