@@ -210,7 +210,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.removePatientLifestyle(request)
     }
 
-    override suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>> {
+    override suspend fun getScreeningDetails(request: ScreeningDetail): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.getScreeningDetails(request)
     }
 
@@ -234,7 +234,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.clearBadgeNotification(request)
     }
 
-    override suspend fun getPatientBasicDetail(request: PatientBasicRequest): Response<HashMap<String, Any>> {
+    override suspend fun getPatientBasicDetail(request: PatientBasicRequest): Response<APIResponse<HashMap<String, Any>>> {
         return apiService.getPatientBasicDetailEdit(request)
     }
 

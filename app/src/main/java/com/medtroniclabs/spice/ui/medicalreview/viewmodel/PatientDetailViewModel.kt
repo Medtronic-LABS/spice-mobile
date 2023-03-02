@@ -625,7 +625,14 @@ class PatientDetailViewModel @Inject constructor(
                 viewModelScope.launch(dispatcherIO) {
                     screeningDetailResponse.postLoading()
                     val response = medicalReviewRepo.getScreeningDetails(request)
-                    screeningDetailResponse.postSuccess(response.body())
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res?.status == true)
+                            screeningDetailResponse.postSuccess(res.entity)
+                        else
+                            screeningDetailResponse.postError()
+                    } else
+                        screeningDetailResponse.postError()
                 }
             } else {
                 screeningDetailResponse.postError()

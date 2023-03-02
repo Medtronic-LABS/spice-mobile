@@ -66,14 +66,14 @@ interface ApiHelper {
     suspend fun validateSession(): Response<ResponseBody>
     suspend fun removeLabTest(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
-    suspend fun getScreeningDetails(request: ScreeningDetail): Response<HashMap<String, Any>>
+    suspend fun getScreeningDetails(request: ScreeningDetail): Response<APIResponse<HashMap<String, Any>>>
     suspend fun createPatientLifestyle(request: LifeStyleManagement): Response<APIResponse<HashMap<String, Any>>>
     suspend fun updatePatientLifestyle(request: PatientLifestyleModel): Response<APIResponse<LifeStyleManagement>>
     suspend fun getPatientLifestyleList(request: PatientLifestyleModel): Response<APIResponse<ArrayList<LifeStyleManagement>>>
     suspend fun removePatientLifestyle(request: PatientLifestyleModel): Response<APIResponse<Boolean>>
     suspend fun getPrescriptionRefillHistory(request: PatientPrescriptionModel): Response<APIResponse<ArrayList<PrescriptionRefillHistoryResponse>>>
     suspend fun clearBadgeNotification(request: PatientLifestyleModel): Response<APIResponse<ResponseDataModel>>
-    suspend fun getPatientBasicDetail(request:PatientBasicRequest): Response<HashMap<String,Any>>
+    suspend fun getPatientBasicDetail(request: PatientBasicRequest): Response<APIResponse<HashMap<String, Any>>>
     suspend fun updatePatient(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
     suspend fun createBpLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>
     suspend fun createGlucoseLog(request: HashMap<String, Any>) : Response<HashMap<String,Any>>

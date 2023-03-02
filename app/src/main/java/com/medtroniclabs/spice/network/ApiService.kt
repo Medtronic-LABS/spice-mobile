@@ -47,7 +47,7 @@ interface ApiService {
     suspend fun getPatientDetails(@Body request: PatientDetailsModel): Response<APIResponse<PatientDetailsModel>>
 
     @POST("/spice-service/screeninglog/details")
-    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<HashMap<String, Any>>
+    suspend fun getScreeningDetails(@Body request: ScreeningDetail): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/auth-service/logout")
     suspend fun userLogout(): Response<ResponseBody>
@@ -113,7 +113,7 @@ interface ApiService {
     suspend fun getPatientPregnancyDetails(@Body request: PatientPregnancyModel): Response<APIResponse<PregnancyCreateRequest>>
 
     @POST("/spice-service/patient/basic-details")
-    suspend fun getPatientBasicDetailEdit(@Body request: PatientBasicRequest): Response<HashMap<String, Any>>
+    suspend fun getPatientBasicDetailEdit(@Body request: PatientBasicRequest): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/admin-service/medication/search")
     suspend fun searchMedication(@Body request: MedicationSearchReqModel): Response<APIResponse<ArrayList<PrescriptionModel>>>

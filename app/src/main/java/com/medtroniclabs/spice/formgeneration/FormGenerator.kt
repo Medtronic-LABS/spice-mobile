@@ -2696,10 +2696,8 @@ class FormGenerator(
     }
 
 
-    private fun autoPopulateFields(screeningDetailsMap: HashMap<*, *>?) {
-        if (screeningDetailsMap != null && screeningDetailsMap.containsKey(DefinedParams.Entity)){
-            val screeningDetails = screeningDetailsMap[DefinedParams.Entity]
-            if (screeningDetails is Map<*,*> ){
+    private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
+        if (screeningDetails != null) {
                 screeningDetails.keys.forEach { key ->
                     if (key is String) {
                         getViewByTag(key)?.let { view ->
@@ -2966,7 +2964,6 @@ class FormGenerator(
                         }
                     }
                 }
-            }
         }
         showFormSubmitButton(DefinedParams.btnSubmit)
     }
