@@ -133,7 +133,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     override fun onSelectedPatient(item: PatientListRespModel) {
         when (patientListViewModel.origin) {
-            DefinedParams.Enrollment -> {
+            UIConstants.enrollmentUniqueID -> {
                 if (item.patientStatus.equals(DefinedParams.ENROLLED, true)) {
                     val programId = if (item.programId == null) "-" else item.programId.toString()
                     val errorMsg: String = if (programId.isNotEmpty())
@@ -155,7 +155,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     startActivity(intent)
                 }
             }
-            DefinedParams.Assessment -> {
+            UIConstants.AssessmentUniqueID -> {
                 val intent = Intent(this, AssessmentHolderActivity::class.java)
                 intent.putExtra(DefinedParams.Patient_Id, item.id)
                 startActivity(intent)
@@ -312,14 +312,14 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             binding.clAdvancedSearch.visibility = View.GONE
             rotateArrow0f()
         } else {
-            if (patientListViewModel.origin == DefinedParams.Enrollment) {
+            if (patientListViewModel.origin == UIConstants.enrollmentUniqueID) {
                 binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
                 binding.btnEnrol.visibility = View.VISIBLE
                 binding.btnEnrol.safeClickListener(this)
                 binding.btnScreening.visibility = View.GONE
             } else {
                 binding.tvNoPatientsFound.text = getString(R.string.screening_after_search)
-                if (patientListViewModel.origin == DefinedParams.Assessment) {
+                if (patientListViewModel.origin == UIConstants.AssessmentUniqueID) {
                     binding.btnScreening.visibility = View.VISIBLE
                     binding.btnScreening.safeClickListener(this)
                     binding.btnEnrol.visibility = View.GONE
@@ -404,8 +404,8 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
 
     private fun logFbEvent(isAdvancedSearch: Boolean) {
         when (patientListViewModel.origin) {
-            DefinedParams.Patients -> logFirebaseEvent(if (isAdvancedSearch) FirebaseEventConstants.mp_advanced_search else FirebaseEventConstants.mp_search)
-            DefinedParams.MedicalReview -> logFirebaseEvent(if (isAdvancedSearch) FirebaseEventConstants.mr_advanced_search else FirebaseEventConstants.mr_search)
+            UIConstants.myPatientsUniqueID -> logFirebaseEvent(if (isAdvancedSearch) FirebaseEventConstants.mp_advanced_search else FirebaseEventConstants.mp_search)
+            UIConstants.MedicalReviewUniqueID -> logFirebaseEvent(if (isAdvancedSearch) FirebaseEventConstants.mr_advanced_search else FirebaseEventConstants.mr_search)
         }
     }
 
@@ -524,7 +524,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
     private fun showSortPharmacistLabTestFilter(hasPatients: Boolean): Boolean {
         val role = SecuredPreference.getSelectedSiteEntity()?.role
         val havePermission =
-            (patientListViewModel.origin == DefinedParams.Refill || patientListViewModel.origin == UIConstants.investigation) && (role == RoleConstant.PHARMACIST || role == RoleConstant.LAB_TECHNICIAN)
+            (patientListViewModel.origin == UIConstants.PrescriptionUniqueID || patientListViewModel.origin == UIConstants.investigation) && (role == RoleConstant.PHARMACIST || role == RoleConstant.LAB_TECHNICIAN)
         return if (havePermission) {
             val hasSortFilter =
                 patientListViewModel.sortCount() > 0 || patientListViewModel.filterCount() > 0

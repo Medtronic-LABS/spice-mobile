@@ -47,6 +47,7 @@ import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -352,7 +353,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 binding.scrollView,
                 TranslationEnabled
             )
-        viewModel.fetchWorkFlow(DefinedParams.Assessment,DefinedParams.Workflow)
+        viewModel.fetchWorkFlow(UIConstants.AssessmentUniqueID,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
     }
 
@@ -632,7 +633,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llForm.visibility = visibility
         val formList = data
         formList?.let {
-            formGenerator.combineAccountWorkflows(it,DefinedParams.Assessment)
+            formGenerator.combineAccountWorkflows(it,UIConstants.AssessmentUniqueID)
         }
     }
 

@@ -533,7 +533,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="@dimen/_20sdp"
-                    android:text="@string/separator_hyphen"/>
+                    android:text="@string/separator_hyphen"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvMentalHealthErrorMessage"

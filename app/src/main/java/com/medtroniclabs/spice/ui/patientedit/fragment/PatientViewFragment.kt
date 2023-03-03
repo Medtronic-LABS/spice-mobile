@@ -13,6 +13,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
 
@@ -106,7 +107,7 @@ class PatientViewFragment: BaseFragment() {
 
     private fun initializeViews() {
         formResultViewer = FormResultViewer(requireContext(),binding.llForm)
-        viewModel.fetchWorkFlow(DefinedParams.Enrollment)
+        viewModel.fetchWorkFlow(UIConstants.enrollmentUniqueID)
     }
 
     companion object {

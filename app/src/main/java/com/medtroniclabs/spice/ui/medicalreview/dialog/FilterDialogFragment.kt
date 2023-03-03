@@ -11,11 +11,13 @@ import com.google.android.material.chip.Chip
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.FilterEnum
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.FilterModel
 import com.medtroniclabs.spice.databinding.FilterDialogBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.PatientListViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -214,14 +216,16 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                 else -> null
             }
 
+            val role = SecuredPreference.getSelectedSiteEntity()?.role
+
             patientListViewModel.filter = FilterModel(
                 medicalReviewDate = medicalReviewDate,
                 isRedRiskPatient = isRedRiskPatient,
                 patientStatus = patientStatus,
                 cvdRiskLevel = cvdRiskLevel,
                 assessmentDate = assessmentDate,
-                medicationPrescribedDate = medicationPrescribedDate,
-                labTestReferredDate = labTestReferredDate
+                medicationPrescribedDate = if (role == RoleConstant.PHARMACIST) medicationPrescribedDate else null,
+                labTestReferredDate = if (role == RoleConstant.LAB_TECHNICIAN) labTestReferredDate else null
             )
             patientListViewModel.applySortFilter.postValue(true)
             dismiss()

@@ -269,7 +269,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(medicalComplianceResponse.otherCompliance.trim().capitalizeFirstChar())
             }
-            if (list.size > 1 && index != list.size - 1) {
+            if (index > 0 && index != list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
             }
             resultString.append(getString(R.string.empty_space))

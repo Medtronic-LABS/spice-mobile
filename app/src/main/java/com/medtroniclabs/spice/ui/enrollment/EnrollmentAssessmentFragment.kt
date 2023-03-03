@@ -26,6 +26,7 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
@@ -72,7 +73,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 binding.scrollView,
                 TranslationEnabled
             )
-        viewModel.fetchWorkFlow(DefinedParams.Assessment)
+        viewModel.fetchWorkFlow(UIConstants.AssessmentUniqueID)
         attachObservers()
     }
 
@@ -209,7 +210,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 context = requireContext(),
                 serverData = it,
                 map,
-                requestFrom = DefinedParams.Enrollment
+                requestFrom = UIConstants.enrollmentUniqueID
             )
         }
         result?.second?.let {

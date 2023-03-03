@@ -71,7 +71,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     private fun backNavigation(isBack: Boolean) {
 
         val event = if (isBack) {
-            if (viewModel.origin == DefinedParams.Patients)
+            if (viewModel.origin == UIConstants.myPatientsUniqueID)
                 FirebaseEventConstants.mp_back_button
             else
                 FirebaseEventConstants.mr_back_button
@@ -334,7 +334,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     }
 
     fun showHideContainer(showSummaryFragment: Boolean) {
-        changeMoreIconVisibility(View.GONE)
+        showVerticalMoreIcon(false)
         if (showSummaryFragment) {
             replaceFragmentInId<MedicalSummaryFragment>(id = binding.firstContinuousContainer.id)
             if (viewModel.ShowContinuousMedicalReview) {
@@ -424,7 +424,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 replaceFragmentInId<FirstContinuousMedicalReviewFragment>(id = R.id.firstContinuousContainer)
             }
             checkIfFirstContinuous(fragment) -> {
-                changeMoreIconVisibility(if (checkIfPatientEnrolled()) View.VISIBLE else View.GONE)
+                showVerticalMoreIcon(
+                    (patientViewModel.patientDetailsResponse.value?.data?.patientId ?: 0) > 0
+                )
                 binding.firstContinuousContainer.visibility = View.GONE
                 binding.fragmentContainer.visibility = View.VISIBLE
                 hideLoading()
@@ -432,10 +434,6 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             else -> showAlertOnBackPress(true)
 
         }
-    }
-
-    private fun checkIfPatientEnrolled(): Boolean {
-        return (patientViewModel.patientDetailsResponse.value?.data?.patientId ?: 0) >= 0
     }
 
     private fun checkIfFirstContinuous(fragment: Fragment?): Boolean {

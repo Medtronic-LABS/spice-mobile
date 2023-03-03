@@ -23,6 +23,7 @@ import com.medtroniclabs.spice.databinding.FragmentMedicalReviewHistoryBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.BulletPointsAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewPatientHistoryViewModel
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -327,6 +328,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                             }else{
                                 resultStringBuilder.append(generalModel.name)
                             }
+                            resultStringBuilder.append(generalModel)
                             getAppendString(index != localComplaints.size - 1)?.let { append ->
                                 resultStringBuilder.append(append)
                             }
@@ -383,14 +385,14 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
             }
             binding.ivNext -> {
                 logFirebaseEvent(
-                    if (viewModel.origin == DefinedParams.Patients)
+                    if (viewModel.origin == UIConstants.myPatientsUniqueID)
                         FirebaseEventConstants.mp_medical_history_right else FirebaseEventConstants.mr_medical_history_right
                 )
                 getNextItemToCurrent()
             }
             binding.ivPrevious -> {
                 logFirebaseEvent(
-                    if (viewModel.origin == DefinedParams.Patients)
+                    if (viewModel.origin == UIConstants.myPatientsUniqueID)
                         FirebaseEventConstants.mp_medical_history_left else FirebaseEventConstants.mr_medical_history_left
                 )
                 getPreviousItemToCurrent()
@@ -453,7 +455,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
 
     override fun onDateSelected(_id: Long) {
         logFirebaseEvent(
-            if (viewModel.origin == DefinedParams.Patients)
+            if (viewModel.origin == UIConstants.myPatientsUniqueID)
                 FirebaseEventConstants.mp_medical_history_date_picker else FirebaseEventConstants.mr_medical_history_date_picker
         )
         SecuredPreference.getSelectedSiteEntity()?.let { site ->

@@ -31,22 +31,12 @@ object DefinedParams {
 
     const val ID = "id"
 
-    const val Screening = "screening"
-    const val Enrollment = "enrollment"
-    const val Assessment = "assessment"
-    const val MedicalReview = "MR"
-    const val Patients = "patientsID"
-    const val Refill = "Refill"
-    const val Investigation = "investigation"
-    const val LifeStyle = "lifeStyle"
-    const val PatientEdit = "patientEdit"
     const val Workflow = "workflow"
 
     // Risk Calculation factors
     const val Height = "height"
     const val Weight = "weight"
     const val Gender = "gender"
-    const val Smoker = "smoker"
     const val Age = "age"
     const val Yes = "yes"
     const val No = "no"
@@ -67,8 +57,6 @@ object DefinedParams {
     const val Type = "type"
     const val TenantId = "tenantId"
 
-    const val Ward = "Ward"
-    const val Diagnosis = "Diagnosis"
     const val isMandatory = "isMandatory"
     const val Mandatory = "mandatory"
     const val patient_pregnancy_id = "patientPregnancyId"
@@ -122,12 +110,10 @@ object DefinedParams {
     const val Latitude = "latitude"
     const val Longitude = "longitude"
     const val DBKEY = "%42#94$5K"
-    const val Site = "site"
     const val Site_Id = "site_id"
     const val SiteId = "siteId"
     const val First_Name = "firstName"
     const val Last_Name = "lastName"
-    const val Middle_Name = "middleName"
     const val Phone_Number = "phoneNumber"
     const val is_regular_smoker = "isRegularSmoker"
     const val Question_Id = "questionId"
@@ -144,9 +130,6 @@ object DefinedParams {
     const val Yesterday = "Yesterday"
     const val National_Id = "nationalId"
     const val Patient_Id = "patientId"
-    const val Phone_Number_Category = "phoneNumberCategory"
-    const val Landmark = "landmark"
-    const val Sub_County = "sub_county"
     const val DoorToDoor = "Door to Door"
     const val outpatient = "Outpatient"
     const val inpatient = "Inpatient"
@@ -194,7 +177,6 @@ object DefinedParams {
     const val Provisional_Diagnosis = "provisionalDiagnosis"
     const val HTN_Diagnosis = "HTN"
     const val DM_Diagnosis = "DM"
-    const val Primary_Id = "_id"
 
 
     const val compliance_id: String = "complianceId"
@@ -212,7 +194,6 @@ object DefinedParams {
     const val Result_Name = "resultName"
     const val Result_Value = "resultValue"
     const val Unit = "unit"
-    const val Labtest_Id = "labTestId"
     const val Display_Order = "displayOrder"
     const val Lab_Test = "labTest"
     const val Lab_Result_Range = "labTestResultRanges"
@@ -289,27 +270,21 @@ object DefinedParams {
     const val Red_Risk_Moderate = "Moderate"
     const val Red_Risk_High = "High"
 
-    const val ShowErrorHide= "errorViewShowHideInvestigation"
-
     const val PatientTrackId = "patientTrackId"
     const val Screening_Id = "screening_id"
     const val PageLimit = 15
-    const val _ID= "_id"
-    const val assessment_required = "assessment_required"
     const val is_confirm_diagnosis = "isConfirmDiagnosis"
 
     const val Is_Result_Value_Valid = "isResultValueValid"
     const val Is_Unit_Valid = "isUnitValid"
     const val UnitMeasurement = "unitMeasurement"
     const val Unit_Measurement = "unit_measurement"
-    const val Nutrition = "Nutrition"
 
     const val Unit_Measurement_Metric_Type = "metric"
     const val Unit_Measurement_Imperial_Type = "imperial"
 
     const val Build_Type_Development = "development"
     const val Build_Type_Production = "production"
-    const val Build_Type_UAT = "uat"
     const val Build_Type_Training = "training"
     const val bp_log_id = "bp_log_id"
     const val GlucoseId = "glucoseId"
@@ -323,7 +298,6 @@ object DefinedParams {
 
     const val operating_unit = "operating_unit"
     const val account = "account"
-    const val fromAssessment = "fromAssessment"
 
     const val TagPrivacyPolicy = "privacy"
     const val TagHomeScreen = "home_screen"
@@ -360,7 +334,6 @@ object DefinedParams {
     const val HBA1CUnit = "hba1cUnit"
     const val GestationalDiabetes = "Gestational Diabetes(GDM)"
     const val Authorization = "Authorization"
-    const val Refresh_Token = "RefreshToken"
     const val Username = "username"
     const val Password = "password"
     const val Entity = "entity"
@@ -372,6 +345,6 @@ object DefinedParams {
     const val TYPE_DELETE = "PATIENT_DELETE"
     const val cultureValue = "cultureValue"
 
-    const val TranslationEnabled = true
+    const val TranslationEnabled = false
 
 }

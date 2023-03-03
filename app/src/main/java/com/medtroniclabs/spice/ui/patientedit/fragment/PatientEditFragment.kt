@@ -20,6 +20,7 @@ import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.patientedit.PatientEditActivity
 import com.medtroniclabs.spice.ui.patientedit.viewmodel.PatientEditViewModel
@@ -63,7 +64,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
             binding.scrollView,
             TranslationEnabled
         )
-        viewModel.fetchWorkFlow(DefinedParams.Enrollment)
+        viewModel.fetchWorkFlow(UIConstants.enrollmentUniqueID)
     }
 
     private fun attachObserver() {

@@ -17,6 +17,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.NetworkConstants
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -50,7 +51,7 @@ class ResourceLoadingViewModel @Inject constructor(
                 connectivityManager.isNetworkAvailable() -> {
                     metaDataComplete.postLoading()
                     try {
-                        val response = onBoardingRepo.getMetaDataResponse(null)
+                        val response = onBoardingRepo.getMetaDataResponse(1)
                         if (response.isSuccessful && response.body()?.status == true) {
                             val responseBody = response.body()?.entity
                             onBoardingRepo.deleteConsentEntity()
@@ -62,7 +63,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.screening?.let { screening ->
                                 screening.consentForm.let { consentHTMLRawString ->
                                     val consentEntity = ConsentEntity(
-                                        formType = DefinedParams.Screening,
+                                        formType = UIConstants.screeningUniqueID,
                                         consentHtmlRaw = consentHTMLRawString,
                                         userId = SecuredPreference.getUserId()
                                     )
@@ -71,7 +72,7 @@ class ResourceLoadingViewModel @Inject constructor(
                                 screening.inputForm.let { screeningForm ->
                                     onBoardingRepo.saveFormEntity(
                                         FormEntity(
-                                            formType = DefinedParams.Screening,
+                                            formType = UIConstants.screeningUniqueID,
                                             formString = screeningForm,
                                             userId = SecuredPreference.getUserId()
                                         )
@@ -81,14 +82,14 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.enrollment?.let { enrollment ->
                                 onBoardingRepo.saveConsentEntity(
                                     ConsentEntity(
-                                        formType = DefinedParams.Enrollment,
+                                        formType = UIConstants.enrollmentUniqueID,
                                         consentHtmlRaw = enrollment.consentForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
-                                        formType = DefinedParams.Enrollment,
+                                        formType = UIConstants.enrollmentUniqueID,
                                         formString = enrollment.inputForm,
                                         userId = SecuredPreference.getUserId()
                                     )
@@ -97,14 +98,14 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.assessment?.let { assessment ->
                                 onBoardingRepo.saveConsentEntity(
                                     ConsentEntity(
-                                        formType = DefinedParams.Assessment,
+                                        formType = UIConstants.AssessmentUniqueID,
                                         consentHtmlRaw = assessment.consentForm,
                                         userId = SecuredPreference.getUserId()
                                     )
                                 )
                                 onBoardingRepo.saveFormEntity(
                                     FormEntity(
-                                        formType = DefinedParams.Assessment,
+                                        formType = UIConstants.AssessmentUniqueID,
                                         formString = assessment.inputForm,
                                         userId = SecuredPreference.getUserId()
                                     )

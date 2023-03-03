@@ -41,6 +41,7 @@ import com.medtroniclabs.spice.location.LocationConstant
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.FormResultGenerator
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -106,7 +107,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
     private fun initializeFormGenerator() {
         formGenerator =
             FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView, translate = TranslationEnabled)
-        viewModel.fetchWorkFlow(DefinedParams.Screening,DefinedParams.Workflow)
+        viewModel.fetchWorkFlow(UIConstants.screeningUniqueID,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
         attachObservers()
     }
@@ -125,7 +126,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                       screeningJSON = formGenerator.combineAccountWorkflows(it,DefinedParams.Screening)
+                       screeningJSON = formGenerator.combineAccountWorkflows(it,UIConstants.screeningUniqueID)
                     }
                 }
             }

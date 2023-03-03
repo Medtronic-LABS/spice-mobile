@@ -134,7 +134,7 @@ class PatientListViewModel @Inject constructor(
         sortBy.apply {
             when (origin) {
                 UIConstants.myPatientsUniqueID -> this.isRedRisk = true
-                UIConstants.investigation, DefinedParams.LifeStyle, DefinedParams.Refill -> this.isUpdated =
+                UIConstants.investigation, UIConstants.lifestyle, UIConstants.PrescriptionUniqueID -> this.isUpdated =
                     true
                 else -> this.isCVDRisk = true
             }

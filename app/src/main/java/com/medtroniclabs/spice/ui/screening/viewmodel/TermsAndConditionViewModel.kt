@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.Resource
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,10 +38,10 @@ class TermsAndConditionViewModel @Inject constructor(
             try {
                 consentDoneLiveDate.postLoading()
                 val response:ConsentEntity = if (enrollmentConsent){
-                    screeningRepository.getConsentHtmlRawString(DefinedParams.Enrollment,SecuredPreference.getUserId())
+                    screeningRepository.getConsentHtmlRawString(UIConstants.enrollmentUniqueID,SecuredPreference.getUserId())
                 }else{
                     screeningRepository.getConsentHtmlRawString(
-                        DefinedParams.Screening,
+                        UIConstants.screeningUniqueID,
                         SecuredPreference.getUserId()
                     )
                 }

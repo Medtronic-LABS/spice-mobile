@@ -273,9 +273,9 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                 viewModel.patientVisitId ?: -1
             viewModel.treatmentPlanResultMap[DefinedParams.Is_Provisional] = false
             viewModel.treatmentPlanDetailsResponse.value?.data?.let { map ->
-                if (map.containsKey(DefinedParams.Primary_Id)) {
-                    viewModel.treatmentPlanResultMap[DefinedParams.Primary_Id] =
-                        map[DefinedParams.Primary_Id] as String? ?: ""
+                if (map.containsKey(DefinedParams.ID)) {
+                    viewModel.treatmentPlanResultMap[DefinedParams.ID] =
+                        (map[DefinedParams.ID] as Double).toLong()
                 }
             }
             viewModel.updateTreatmentPlan()

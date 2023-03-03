@@ -16,9 +16,8 @@ interface ApiService {
     @POST("/auth-service/${NetworkConstants.LOGIN}")
     suspend fun doLogin(@Body request: RequestBody): Response<LoginResponse>
 
-    @GET("/spice-service/static-data")
-//    suspend fun getMetaData(@Query("cultureId") cultureId: Long?): Response<APIResponse<MetaDataResponse>>
-    suspend fun getMetaData(): Response<APIResponse<MetaDataResponse>>
+    @GET("/spice-service/static-data/details")
+    suspend fun getMetaData(@Query("cultureId") cultureId: Long): Response<APIResponse<MetaDataResponse>>
 
     @GET("/spice-service/static-data/medical-review")
     suspend fun getMedicalReviewStaticData(@Query("cultureId") cultureId: Long): Response<APIResponse<MedicalReviewStaticResponse>>

@@ -25,6 +25,7 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.FormResultGenerator
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.enrollment.viewmodel.EnrollmentFormBuilderViewModel
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
@@ -70,7 +71,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
                 TranslationEnabled
 
             )
-        viewModel.fetchWorkFlow(DefinedParams.Enrollment,DefinedParams.Workflow)
+        viewModel.fetchWorkFlow(UIConstants.enrollmentUniqueID,DefinedParams.Workflow)
         attachObservers()
     }
 
@@ -194,7 +195,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     private fun formRepsonseList(formList: ArrayList<Pair<String, String>>?) {
         formList?.let {
-            formGenerator.combineAccountWorkflows(it, DefinedParams.Enrollment)
+            formGenerator.combineAccountWorkflows(it, UIConstants.enrollmentUniqueID)
             if (viewModel.isFromDirectEnrollment) {
                 viewModel.assessment_required = true
                 viewModel.patient_track_id = null

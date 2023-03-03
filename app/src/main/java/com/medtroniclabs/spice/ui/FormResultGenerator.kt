@@ -43,7 +43,7 @@ class FormResultGenerator {
                 if (groupedResultMap.containsKey(entryMap.key)) {
                     groupedResultMap.remove(entryMap.key)?.let {
                         val map = HashMap<String, Any>()
-                        map[DefinedParams.Primary_Id] = entryMap.value
+                        map[DefinedParams.ID] = entryMap.value
                         map[entryMap.key] = it
                         list.add(map)
                     }

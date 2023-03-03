@@ -23,6 +23,7 @@ import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.AssessmentReadingViewModel
 
 class AssessmentReadingActivity : BaseActivity(), FormEventListener {
@@ -53,7 +54,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
         formGenerator =
             FormGenerator(this, binding.llForm, resultLauncher, this, binding.scrollView,
                 TranslationEnabled)
-        viewModel.fetchWorkFlow(DefinedParams.Assessment)
+        viewModel.fetchWorkFlow(UIConstants.AssessmentUniqueID)
         viewModel.getRiskEntityList()
         attachObservers()
     }

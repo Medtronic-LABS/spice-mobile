@@ -6,7 +6,6 @@ object UIConstants {
     const val AssessmentUniqueID = "assessment"
     const val MedicalReviewUniqueID = "medical review"
     const val PrescriptionUniqueID = "prescription"
-    const val OptionsList = "optionsList"
     const val myPatientsUniqueID = "my patients"
     const val investigation = "investigation"
     const val lifestyle = "lifestyle"

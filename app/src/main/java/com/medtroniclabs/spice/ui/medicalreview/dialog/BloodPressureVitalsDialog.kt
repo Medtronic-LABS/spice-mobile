@@ -81,7 +81,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         isCancelable =false
-        viewModel.fetchWorkFlow(DefinedParams.Assessment)
+        viewModel.fetchWorkFlow(UIConstants.AssessmentUniqueID)
         viewModel.getRiskEntityList()
         setupView()
         attachObservers()

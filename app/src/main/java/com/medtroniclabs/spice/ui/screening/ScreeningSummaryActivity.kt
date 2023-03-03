@@ -28,6 +28,7 @@ import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.FormResultGenerator
+import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 import com.medtroniclabs.spice.ui.screening.viewmodel.ScreeningFormBuilderViewModel
 import com.medtroniclabs.spice.uploadservice.UploadForegroundService
@@ -381,7 +382,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
     private fun initializeFormSummaryView() {
         binding.labelSiteChange.markMandatory()
         formSummaryReporter = FormSummaryReporter(this, binding.llFamilyRoot)
-        viewModel.fetchWorkFlow(DefinedParams.Screening)
+        viewModel.fetchWorkFlow(UIConstants.screeningUniqueID)
         viewModel.fetchAccountSiteList()
     }
 
