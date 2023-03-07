@@ -341,6 +341,7 @@ object SecuredPreference {
         val unitMeasurement = getString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name)
         val isMetaLoaded = getBoolean(EnvironmentKey.ISMETALOADED.name)
         val loginResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
+        val cultureLocale = getLong(EnvironmentKey.CULTURE.name)
         try {
             preferences.edit().clear().apply()
         } catch (e: Exception) {
@@ -352,6 +353,7 @@ object SecuredPreference {
             putString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name, unitMeasurement)
             putBoolean(EnvironmentKey.ISMETALOADED.name, isMetaLoaded)
             putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
+            putLong(EnvironmentKey.CULTURE.name, cultureLocale)
         }
     }
 
@@ -536,6 +538,12 @@ object SecuredPreference {
     }
 
     fun switchLocale(locale: String) = putString(EnvironmentKey.CURRENT_LOCALE.name, locale)
+
+    fun getUserLocale(): Long {
+        return getLong(EnvironmentKey.CULTURE.name, 0)
+    }
+
+    fun setUserLocale(locale: Long) = putLong(EnvironmentKey.CULTURE.name, locale)
 
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,

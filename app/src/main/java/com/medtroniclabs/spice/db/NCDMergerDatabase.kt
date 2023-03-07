@@ -46,8 +46,9 @@ import net.sqlcipher.database.SupportFactory
         ShortageReasonEntity::class,
         UnitMetricEntity::class,
         TreatmentPlanEntity::class,
-        NutritionLifeStyle::class
-    ], version = 5
+        NutritionLifeStyle::class,
+        CulturesEntity::class
+    ], version = 6
 )
 @TypeConverters(Converters::class)
 abstract class NCDMergerDatabase : RoomDatabase() {
@@ -82,7 +83,8 @@ abstract class NCDMergerDatabase : RoomDatabase() {
                 MIGRATION_2_4,
                 MIGRATION_4_5,
                 MIGRATION_3_5,
-                MIGRATION_2_5
+                MIGRATION_2_5,
+                MIGRATION_5_6
             )
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(addEncryption())
@@ -169,6 +171,12 @@ abstract class NCDMergerDatabase : RoomDatabase() {
         private val MIGRATION_2_5 = object : Migration(2, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 //MIGRATION_2_3 + MIGRATION_3_4 + MIGRATION_4_5
+            }
+        }
+
+        private val MIGRATION_5_6 = object : Migration(5,6) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE TABLE IF NOT EXISTS 'Cultures' ('id' TEXT NOT NULL, 'name' TEXT NOT NULL, PRIMARY KEY('id'))")
             }
         }
 

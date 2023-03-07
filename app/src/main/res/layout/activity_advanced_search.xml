@@ -233,7 +233,7 @@
         app:layout_constraintEnd_toStartOf="@id/llSortFilter"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/llSortFilter"
-        tools:text="Patients Found" />
+        tools:text="@string/patients_found" />
 
     <include
         android:id="@+id/llSortFilter"

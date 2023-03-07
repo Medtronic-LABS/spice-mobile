@@ -46,6 +46,7 @@ import com.medtroniclabs.spice.ui.home.HomeScreenFragment
 import com.medtroniclabs.spice.ui.home.adapter.IncomingRequestAdapter
 import com.medtroniclabs.spice.ui.home.adapter.InformationMessageAdapter
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
+import com.medtroniclabs.spice.ui.screening.TranslationDialogueFragment
 import com.medtroniclabs.spice.uploadservice.UploadForegroundService
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -234,6 +235,33 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             }
         }
 
+        viewModel.culturesListLiveData.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
+                ResourceState.SUCCESS -> hideLoading()
+            }
+        }
+
+        viewModel.cultureUpdateResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> hideLoading()
+                ResourceState.SUCCESS -> {
+                    hideLoading()
+                    showAlertWith(
+                        message = getString(R.string.language_change_alert),
+                        isNegativeButtonNeed = true,
+                        negativeButtonName = getString(R.string.no),
+                        positiveButtonName = getString(R.string.yes)
+                    ){callBack ->
+                        if(callBack)
+                            viewModel.userLogout(this)
+                    }
+                }
+            }
+        }
+
     }
 
     private fun showHideList(status: Boolean) {
@@ -302,6 +330,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
      */
     private fun initializeHomeViews() {
         viewModel.getSiteList(true)
+        viewModel.getCulturesList()
         applyUserData()
         binding.appBarMain.ivNotification.safeClickListener(this)
         binding.appBarMain.tvNotificationCount.safeClickListener(this)
@@ -384,6 +413,11 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 logFirebaseEvent(FirebaseEventConstants.change_facility_menu)
                 viewModel.siteListLiveData.value?.data?.let {
                     showSiteDialogue(it)
+                }
+            }
+            R.id.selectCulture -> {
+                viewModel.culturesListLiveData.value?.data?.let {
+                    TranslationDialogueFragment.newInstance(ArrayList(it)).show(supportFragmentManager, TranslationDialogueFragment.TAG)
                 }
             }
             R.id.privacyPolicy -> {

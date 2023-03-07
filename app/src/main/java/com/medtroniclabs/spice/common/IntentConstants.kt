@@ -39,4 +39,7 @@ object IntentConstants {
     const val APP_UPDATE_REQUEST_CODE = 258
     const val UPDATE_REQUIRED = "update_required"
     const val INTENT_MESSAGE = "inten_message"
+
+    const val CulturesList = "cutures_list"
+    const val SelectedCuture = "selected_culture"
 }

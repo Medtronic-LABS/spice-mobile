@@ -110,7 +110,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
             } else {
                 visibility = View.VISIBLE
                 text =
-                    if (totPatients > 1) "$totPatients Patients Found" else getString(R.string.one_patient_found)
+                    if (totPatients > 1) "$totPatients ${getString(R.string.patients_found)}" else getString(R.string.one_patient_found)
                 checkListSize(true)
             }
         }

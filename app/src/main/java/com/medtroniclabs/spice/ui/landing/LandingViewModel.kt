@@ -10,6 +10,7 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
+import com.medtroniclabs.spice.db.tables.CulturesEntity
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.di.IoDispatcher
@@ -43,6 +44,8 @@ class LandingViewModel @Inject constructor(
         MutableLiveData<Resource<PatientTransferNotificationCountResponse>>()
     val patientListResponse = MutableLiveData<Resource<PatientTransferListResponse>>()
     val patientUpdateResponse = MutableLiveData<Resource<PatientTransferUpdateResponse>>()
+    val culturesListLiveData = MutableLiveData<Resource<List<CulturesEntity>>>()
+    val cultureUpdateResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
 
     fun getSiteList(userSite: Boolean) {
         viewModelScope.launch(dispatcherIO) {
@@ -197,6 +200,39 @@ class LandingViewModel @Inject constructor(
                 }
             } catch (e: Exception) {
                 patientUpdateResponse.postError()
+            }
+        }
+    }
+
+    fun getCulturesList() {
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                culturesListLiveData.postLoading()
+                val culturesList = onBoardingRepo.getCulturesList()
+                culturesListLiveData.postSuccess(culturesList)
+            } catch (e: Exception) {
+                culturesListLiveData.postError()
+            }
+        }
+    }
+
+    fun cultureLocaleUpdate(request: CultureLocaleModel) {
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                cultureUpdateResponse.postLoading()
+                val response = onBoardingRepo.cultureLocaleUpdate(request)
+                if (response.isSuccessful) {
+                    val res  = response.body()
+                    if(res?.status == true){
+                        cultureUpdateResponse.postSuccess(res.entityList)
+                    }else{
+                        cultureUpdateResponse.postError()
+                    }
+                } else {
+                    cultureUpdateResponse.postError()
+                }
+            } catch (e: Exception) {
+                cultureUpdateResponse.postError()
             }
         }
     }

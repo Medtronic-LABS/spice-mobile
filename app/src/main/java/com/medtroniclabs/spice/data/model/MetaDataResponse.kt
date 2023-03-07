@@ -34,5 +34,6 @@ data class MetaDataResponse(
     var account: Long,
     val nutritionLifestyle: ArrayList<NutritionLifeStyle>? = null,
     @SerializedName("customizedWorkflow")
-    val customizedWorkflows: ArrayList<AccountWorkflow>? = null
+    val customizedWorkflows: ArrayList<AccountWorkflow>? = null,
+    val cultures: ArrayList<CulturesEntity>? = null
 )

@@ -88,4 +88,5 @@ interface ApiHelper {
     suspend fun patientTransferNotificationCount(request: PatientTransferNotificationCountRequest): Response<APIResponse<PatientTransferNotificationCountResponse>>
     suspend fun getPatientTransferList(request: PatientTransferNotificationCountRequest): Response<APIResponse<PatientTransferListResponse>>
     suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<APIResponse<PatientTransferUpdateResponse>>
+    suspend fun cultureLocaleUpdate(request: CultureLocaleModel): Response<APIResponse<HashMap<String, Any>>>
 }

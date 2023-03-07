@@ -346,5 +346,5 @@ object DefinedParams {
     const val cultureValue = "cultureValue"
 
     const val TranslationEnabled = false
-
+    const val EN_Locale = "English"
 }

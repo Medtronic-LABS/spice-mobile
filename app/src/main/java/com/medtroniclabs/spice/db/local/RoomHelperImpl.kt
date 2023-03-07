@@ -373,4 +373,15 @@ class RoomHelperImpl @Inject constructor(
         return metaDataDAO.getDiagnosisList()
     }
 
+    override suspend fun saveCulturesList(culturesEntity: List<CulturesEntity>) {
+        return metaDataDAO.insertCultures(culturesEntity)
+    }
+
+    override suspend fun getCulturesList(): List<CulturesEntity> {
+        return metaDataDAO.getCulturesList()
+    }
+
+    override suspend fun deleteCulturesList() {
+        metaDataDAO.deleteCulturesList()
+    }
 }

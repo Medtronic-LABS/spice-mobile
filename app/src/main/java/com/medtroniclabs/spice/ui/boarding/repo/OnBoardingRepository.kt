@@ -2,10 +2,7 @@ package com.medtroniclabs.spice.ui.boarding.repo
 
 import com.google.gson.JsonObject
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.DeviceInfo
-import com.medtroniclabs.spice.data.model.PatientTransferNotificationCountRequest
-import com.medtroniclabs.spice.data.model.PatientTransferUpdateRequest
-import com.medtroniclabs.spice.data.model.UnitMetricEntity
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.network.ApiHelper
@@ -237,4 +234,17 @@ class OnBoardingRepository @Inject constructor(
     suspend fun patientTransferListResponse(request: PatientTransferNotificationCountRequest) = apiHelper.getPatientTransferList(request)
 
     suspend fun patientTransferUpdate(request:PatientTransferUpdateRequest) = apiHelper.patientTransferUpdate(request)
+
+    suspend fun getCulturesList(): List<CulturesEntity> {
+        return roomHelper.getCulturesList()
+    }
+
+    suspend fun saveCulturesList(culturesEntity: List<CulturesEntity>) =
+        roomHelper.saveCulturesList(culturesEntity)
+
+    suspend fun deleteCulturesList() {
+        roomHelper.deleteCulturesList()
+    }
+
+    suspend fun cultureLocaleUpdate(localeRequest: CultureLocaleModel) = apiHelper.cultureLocaleUpdate(localeRequest)
 }

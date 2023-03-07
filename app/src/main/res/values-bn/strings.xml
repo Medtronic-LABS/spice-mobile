@@ -72,7 +72,7 @@
     <!--    // Mental Health related strings-->
     <string name="not_at_all">না\nমোটেও</string>
     <string name="several_days">বেশ কিছু\nদিন</string>
-    <string name="more_than_half_day">অধিক\nঅর্ধেক দিন</string>
+    <string name="more_than_half_day">অর্ধেকেরও\nবেশি দিন</string>
     <string name="nearly_every_day">প্রায়\nপ্রতিদিন</string>
     <!--    // General Details related strings-->
     <string name="screening_catagory">স্ক্রিনিং শ্রেণী</string>
@@ -140,7 +140,7 @@
     <string name="screening_type">বিভাগ/স্ক্রিনিং টাইপ</string>
     <string name="no_assessment_required">কোন মূল্যায়ন প্রয়োজন</string>
     <string name="phq4_score">PHQ 4 স্কোর</string>
-    <string name="referred_for_nfurther_assessment">জন্য উল্লেখ করা হয়েছে\nআরও মূল্যায়ন</string>
+    <string name="referred_for_nfurther_assessment">এর জন্য উল্লেখ করা হয়েছে\nআরও মূল্যায়ন</string>
     <string name="bp_measure">রক্তচাপ পরিমাপ করার সময়:</string>
     <string name="facility_referred_to">নিকটতম সুবিধা উল্লেখ করা হয়েছে</string>
     <string name="average_bp_">গড় রক্তচাপ</string>
@@ -651,14 +651,14 @@
     <string name="accepted_message_format">%1$s এর %2$s-এ স্থানান্তরের অনুরোধ গৃহীত হয়েছে।</string>
     <string name="valid_reason">কারণ প্রয়োজন</string>
     <string name="notification_plus">99+</string>
-    <string name="validation_error">একটি বৈধ লিখুন%1$s</string>
+    <string name="validation_error">একটি বৈধ নাম লিখুন%1$s</string>
     <string name="height_value">উচ্চতা মান</string>
     <string name="feet_value">পায়ের মান</string>
     <string name="inches_value">ইঞ্চি মান</string>
     <string name="weight_value">ওজন মান</string>
     <string name="valid_assessment_date">অনুগ্রহ করে মূল্যায়নের তারিখ নির্বাচন করুন</string>
     <string name="bg_select_type">অনুগ্রহ করে একটি প্রকার নির্বাচন করুন</string>
-    <string name="glucose_value">গ্লুকোজ মান</string>
+    <string name="glucose_value">গগ্লুকোজ মান</string>
     <string name="select_tested_on_date">তারিখে পরীক্ষিত নির্বাচন করুন</string>
     <string name="comments_on_diagnosis">রোগ নির্ণয় নিশ্চিত করার মন্তব্য</string>
     <string name="no_notifications_found">কোন বিজ্ঞপ্তি পাওয়া যায়নি</string>
@@ -667,4 +667,5 @@
     <string name="enter_feet">ফুটে প্রবেশ করুন</string>
     <string name="enter_inches">ইঞ্চি লিখুন</string>
     <string name="switch_language">ভাষা পরিবর্তন করুন</string>
+    <string name="patients_found">রোগী পাওয়া গেছে</string>
 </resources>

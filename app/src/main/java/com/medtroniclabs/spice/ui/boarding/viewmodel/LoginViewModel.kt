@@ -57,6 +57,17 @@ class LoginViewModel @Inject constructor(
                         saveTokenInformation(headers)
                         loginResponseModel?.let { userResponse ->
                             SecuredPreference.putUserResponse(userResponse)
+                            userResponse.cultureId?.let {
+                                SecuredPreference.putLong(
+                                    SecuredPreference.EnvironmentKey.CULTURE.name,
+                                    it
+                                )
+                            }?: kotlin.run {
+                                SecuredPreference.putLong(
+                                    SecuredPreference.EnvironmentKey.CULTURE.name,
+                                    0L
+                                )
+                            }
                         }
                         SecuredPreference.putString(
                             SecuredPreference.EnvironmentKey.USERNAME.name,

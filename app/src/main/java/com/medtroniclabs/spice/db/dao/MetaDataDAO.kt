@@ -249,4 +249,13 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM diagnosis")
     suspend fun getDiagnosisList(): List<DiagnosisEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCultures(culturesEntity: List<CulturesEntity>)
+
+    @Query("SELECT * FROM Cultures")
+    suspend fun getCulturesList(): List<CulturesEntity>
+
+    @Query("DELETE FROM Cultures")
+    suspend fun deleteCulturesList()
 }

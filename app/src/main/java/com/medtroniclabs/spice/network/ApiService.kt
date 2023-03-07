@@ -227,4 +227,6 @@ interface ApiService {
     @POST("/spice-service/patient-transfer/update")
     suspend fun patientTransferUpdate(@Body request: PatientTransferUpdateRequest):Response<APIResponse<PatientTransferUpdateResponse>>
 
+    @POST("/user-service/user/update-culture")
+    suspend fun cultureLocaleUpdate(@Body request: CultureLocaleModel) : Response<APIResponse<HashMap<String, Any>>>
 }

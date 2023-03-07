@@ -291,5 +291,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.validatePatientTransfer(request)
     }
 
+    override suspend fun cultureLocaleUpdate(request: CultureLocaleModel): Response<APIResponse<HashMap<String, Any>>> {
+        return apiService.cultureLocaleUpdate(request)
+    }
 
 }

@@ -167,9 +167,6 @@ class ResourceLoadingViewModel @Inject constructor(
                                     }
                                 }
                             }
-                            responseBody?.defaultSite?.culture?.id?.let { culture ->
-                                SecuredPreference.putLong(SecuredPreference.EnvironmentKey.CULTURE.name,culture)
-                            }
                             onBoardingRepo.saveSiteEntities(list)
                             onBoardingRepo.deleteAllMenu()
                             val menuList: ArrayList<MenuEntity> = ArrayList()
@@ -264,6 +261,18 @@ class ResourceLoadingViewModel @Inject constructor(
                                     formString = moduleString,
                                     userId = SecuredPreference.getUserId()
                                 ))
+                            }
+                            responseBody?.cultures?.let { list->
+                                onBoardingRepo.deleteCulturesList()
+                                onBoardingRepo.saveCulturesList(list)
+                                if(SecuredPreference.getUserLocale()== 0L){
+                                    for (i in 0 until list.size) {
+                                        if ((list[i].name).contains(DefinedParams.EN_Locale)) {
+                                            SecuredPreference.setUserLocale(list[i].id)
+                                            break
+                                        }
+                                    }
+                                }
                             }
                             metaDataComplete.postSuccess()
                         } else {

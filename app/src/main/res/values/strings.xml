@@ -671,4 +671,6 @@
     <string name="hyphen_symbol" translatable="false">-</string>
     <string name="switch_language">Switch Language</string>
     <string name="blood_glucose_fbs">Blood Glucose (FBS)</string>
+    <string name="language_change_alert" translatable="false">Relogin is required, Do you want to continue ?</string>
+    <string name="patients_found">Patients Found</string>
 </resources>

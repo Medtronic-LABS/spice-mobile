@@ -20,6 +20,11 @@
             android:title="@string/change_facility" />
 
         <item
+            android:id="@+id/selectCulture"
+            android:icon="@drawable/ic_translate"
+            android:title="@string/switch_language" />
+
+        <item
             android:id="@+id/privacyPolicy"
             android:icon="@drawable/ic_privacy_policy"
             android:title="@string/privacy_policy" />
