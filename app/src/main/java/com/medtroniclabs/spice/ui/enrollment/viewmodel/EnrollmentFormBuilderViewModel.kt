@@ -166,7 +166,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         programListResponse.postValue(
                             Resource(
                                 ResourceState.SUCCESS,
-                                LocalSpinnerResponse(tag, response)
+                                LocalSpinnerResponse(DefinedParams.program, response)
                             )
                         )
                     }

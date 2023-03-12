@@ -173,7 +173,7 @@ object DefinedParams {
     const val country = "country"
     const val subCounty = "subCounty"
     const val county = "county"
-    const val program = "program"
+    const val program = "programId"
     const val Provisional_Diagnosis = "provisionalDiagnosis"
     const val HTN_Diagnosis = "HTN"
     const val DM_Diagnosis = "DM"

@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.ShortageReasonEntity
 import com.medtroniclabs.spice.di.IoDispatcher
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_DELETE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_REFILL
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_TRANSFER
@@ -180,7 +181,17 @@ class PrescriptionRefillViewModel @Inject constructor(
 
     fun getDeleteReasonList() {
         viewModelScope.launch(dispatcherIO) {
-            deleteReasonList.postValue(medicalReviewRepo.getShortageReasonList(TYPE_DELETE))
+            val deleteList = medicalReviewRepo.getShortageReasonList(TYPE_DELETE)
+            val list = ArrayList(deleteList)
+            if (list.isNotEmpty()) {
+                val itemIndex =
+                    list.indexOfFirst { it.reason.contains(DefinedParams.Other, ignoreCase = true) }
+                if (itemIndex >= 0 && (itemIndex+1) != list.size) {
+                    val item = list.removeAt(itemIndex)
+                    list.add(item)
+                }
+            }
+            deleteReasonList.postValue(list)
         }
     }
 }
