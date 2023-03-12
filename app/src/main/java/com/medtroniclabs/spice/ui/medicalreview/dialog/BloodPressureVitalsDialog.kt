@@ -173,19 +173,29 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
 
     private fun populateFields() {
         bpVitalsViewModel.height?.let { height ->
-            binding.tvHeight.text = height.title
-            height.hint?.let { hint ->
-                binding.tvHeight.hint = hint
-            }
+            binding.tvHeight.text = setTitle(height)
+            binding.tvHeight.hint = setHint(height)
         }
         bpVitalsViewModel.weight?.let { weight->
-            binding.tvWeight.text = weight.title
-            weight.hint?.let {hint ->
-                binding.tvWeight.hint = hint
-            }
+            binding.tvWeight.text = setTitle(weight)
+            binding.tvWeight.hint = setHint(weight)
         }
         binding.tvHeight.markMandatory()
         binding.tvWeight.markMandatory()
+    }
+
+    private fun setHint(formData: FormLayout): CharSequence? {
+        if (SecuredPreference.getIsTranslationEnabled()) {
+            return (formData.hintCulture ?: formData.hint)
+        }
+        return (formData.hint)
+    }
+
+    private fun setTitle(formData: FormLayout): CharSequence {
+        if (SecuredPreference.getIsTranslationEnabled()) {
+            return (formData.titleCulture ?: formData.title)
+        }
+        return (formData.title)
     }
 
     private fun setClickListeners() {
@@ -409,7 +419,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 binding.llBpReading.etDiastolicOne.text.isNullOrBlank())
         {
             isValid = false
-            binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLog?.errorMessage
+            binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLog?.cultureErrorMessage ?: bpVitalsViewModel.bpLog?.errorMessage
             binding.tvBpLogErrorMessage.visibility = View.VISIBLE
         }else{
             val list = ArrayList<BPModel>()
@@ -573,7 +583,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         }else{
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.error),
-                UIConstants.noInternetMessage, false
+                getString(R.string.no_internet_error), false
             ) {}
         }
     }

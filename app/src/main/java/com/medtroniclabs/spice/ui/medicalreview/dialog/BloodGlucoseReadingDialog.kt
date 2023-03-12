@@ -14,9 +14,11 @@ import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.appextensions.setSuccess
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.ViewUtil
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentBloodGlucoseReadingBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -144,19 +146,30 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     private fun populateFields() {
         patientDetailViewModel.bloodGlucose?.let { bloodGlucose->
-            binding.tvBloodGlucoseTitle.text = bloodGlucose.title+" (${bloodGlucose.unitMeasurement})"
-            bloodGlucose.hint?.let { hint ->
-                binding.etBloodGlucose.hint = hint
-            }
+            binding.tvBloodGlucoseTitle.text = setTitle(bloodGlucose)
+            binding.etBloodGlucose.hint = setHint(bloodGlucose)
         }
         patientDetailViewModel.hbA1c?.let { hbA1c->
-            binding.tvHbA1c.text = hbA1c.title+" (${hbA1c.unitMeasurement})"
-            hbA1c.hint?.let {hint ->
-                binding.etHbA1c.hint = hint
-            }
+            binding.tvHbA1c.text = setTitle(hbA1c)
+            binding.etHbA1c.hint = setHint(hbA1c)
         }
         binding.tvBloodGlucoseTitle.markMandatory()
     }
+
+    private fun setHint(formData: FormLayout): CharSequence? {
+        if (SecuredPreference.getIsTranslationEnabled()) {
+            return (formData.hintCulture ?: formData.hint)
+        }
+        return (formData.hint)
+    }
+
+    private fun setTitle(formData: FormLayout): CharSequence {
+        if (SecuredPreference.getIsTranslationEnabled()) {
+            return (formData.titleCulture ?: formData.title) + " (${formData.unitMeasurement})"
+        }
+        return (formData.title) + " (${formData.unitMeasurement})"
+    }
+
 
     private fun showLoading() {
         binding.loadingProgress.visibility = View.VISIBLE
@@ -377,7 +390,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         }else{
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.error),
-                UIConstants.noInternetMessage, false
+                getString(R.string.no_internet_error), false
             ) {}
         }
     }
