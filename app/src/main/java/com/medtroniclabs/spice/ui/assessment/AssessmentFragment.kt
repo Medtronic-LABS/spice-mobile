@@ -24,7 +24,6 @@ import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.appextensions.textSizeSsp
 import com.medtroniclabs.spice.common.DateUtils
-import com.medtroniclabs.spice.common.MedicalReviewConstant.DefaultIDLabel
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.common.ViewUtil
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
@@ -36,7 +35,6 @@ import com.medtroniclabs.spice.databinding.FragmentAssessmentBinding
 import com.medtroniclabs.spice.db.tables.MedicalComplianceEntity
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateProvisionalDiagnosis
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
@@ -168,7 +166,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             radioButton.buttonTintList = colorStateList
             radioButton.invalidate()
             radioButton.textSizeSsp = DefinedParams.SSP16
-            if (TranslationEnabled) {
+            if (SecuredPreference.getIsTranslationEnabled()) {
                 radioButton.text = model.cultureValue ?: model.name
             }else {
                 radioButton.text = model.name
@@ -351,7 +349,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 resultLauncher,
                 this,
                 binding.scrollView,
-                TranslationEnabled
+                SecuredPreference.getIsTranslationEnabled()
             )
         viewModel.fetchWorkFlow(UIConstants.AssessmentUniqueID,DefinedParams.Workflow)
         viewModel.getRiskEntityList()
@@ -569,7 +567,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         }
 
         viewModel.medicationParentComplianceResponse.observe(viewLifecycleOwner) { list ->
-            val adapter = ComplianceSpinnerAdapter(requireContext(),TranslationEnabled)
+            val adapter = ComplianceSpinnerAdapter(requireContext(),SecuredPreference.getIsTranslationEnabled())
             val complianceList = ArrayList(list)
             complianceList.add(0, MedicalComplianceEntity(_id = (-1).toLong(), name = getString(R.string.please_select)))
             adapter.setData(complianceList)
@@ -625,7 +623,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
     private fun fetchPatientDetails() {
         patientDetailViewModel.patientId?.let {
             if (it > 0)
-                patientDetailViewModel.getPatientDetails(false)
+                patientDetailViewModel.getPatientDetails(context = requireContext(),false)
         }
     }
 
@@ -661,11 +659,13 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.VISIBLE
             } else {
                 binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.otherDiabetesSymptom.etUserInput.setText("")
             }
             if (otherSelected.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
                 binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.VISIBLE
             } else {
                 binding.symptomCard.otherHypertensionSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.otherHypertensionSymptom.etUserInput.setText("")
             }
         } else {
             binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE

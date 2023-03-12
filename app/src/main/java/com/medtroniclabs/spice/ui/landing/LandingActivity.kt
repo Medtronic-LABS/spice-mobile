@@ -242,26 +242,6 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 ResourceState.SUCCESS -> hideLoading()
             }
         }
-
-        viewModel.cultureUpdateResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    showAlertWith(
-                        message = getString(R.string.language_change_alert),
-                        isNegativeButtonNeed = true,
-                        negativeButtonName = getString(R.string.no),
-                        positiveButtonName = getString(R.string.yes)
-                    ){callBack ->
-                        if(callBack)
-                            viewModel.userLogout(this)
-                    }
-                }
-            }
-        }
-
     }
 
     private fun showHideList(status: Boolean) {
@@ -402,7 +382,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                         else
                             showErrorDialogue(
                                 getString(R.string.error),
-                                UIConstants.noInternetMessage,
+                                getString(R.string.no_internet_error),
                                 isNegativeButtonNeed = false
                             ) {}
                     }

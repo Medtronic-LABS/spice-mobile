@@ -158,7 +158,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     viewModel.isTransferDialogVisible = false
                     resourceState?.message?.let { message ->
                         val title = if (message.equals(
-                                UIConstants.noInternetMessage,
+                                getString(R.string.no_internet_error),
                                 true
                             )
                         ) getString(R.string.error) else getString(R.string.patient_transfer)
@@ -232,7 +232,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             if (currentFragment is MedicalSummaryFragment)
                 currentFragment.apiCalls()
             else {
-                patientViewModel.getPatientDetails(false)
+                patientViewModel.getPatientDetails(this,false)
                 if (!onlyPatientDetails)
                     fetchBadgeCount()
             }
@@ -292,7 +292,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 else
                     showErrorDialogue(
                         getString(R.string.error),
-                        UIConstants.noInternetMessage,
+                        getString(R.string.no_internet_error),
                         false){}
             }
             binding.ivLifestyle.id -> {
@@ -521,7 +521,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                             patientTrackId = viewModel.patientTrackId,
                             tenantId = it
                         )
-                        viewModel.validatePatientTransfer(request)
+                        viewModel.validatePatientTransfer(this,request)
                     }
                 }
             }
@@ -539,6 +539,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                             if (status) {
                                 SecuredPreference.getSelectedSiteEntity()?.apply {
                                     patientViewModel.patientRemove(
+                                        this@MedicalReviewBaseActivity,
                                         PatientRemoveRequest(
                                             model._id,
                                             tenantId,

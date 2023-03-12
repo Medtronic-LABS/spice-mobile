@@ -68,7 +68,7 @@ class FormSummaryReporter(
             binding.root.tag = id + rootSuffix
             binding.tvKey.text = getString(R.string.average_blood_pressure)
             binding.tvValue.text =
-                getString(R.string.average_mmhg, systolicAverageSummary, diastolicAverageSummary)
+                getString(R.string.average_mmhg_string, systolicAverageSummary.toString(), diastolicAverageSummary.toString())
             parentLayout.findViewWithTag<LinearLayout>(getFormResultView())
                 ?.addView(binding.root)
         }
@@ -77,6 +77,7 @@ class FormSummaryReporter(
     private fun calculateAverageBloodPressure(serverData: List<FormLayout>, id: String, resultMap: Map<String, Any>) {
         var systolic = 0.0
         var diastolic = 0.0
+        var enteredCount = 0
         systolicAverageSummary = systolic.toInt()
         diastolicAverageSummary = diastolic.toInt()
         FormResultGenerator.findGroupId(serverData, id)?.let {
@@ -85,11 +86,16 @@ class FormSummaryReporter(
                 val actualMapList = subMap[id]
                 if (actualMapList is ArrayList<*>) {
                     actualMapList.forEach { map ->
-                        systolic += getMapValue(map, DefinedParams.Systolic)
-                        diastolic += getMapValue(map, DefinedParams.Diastolic)
+                        val sys = getMapValue(map, DefinedParams.Systolic)
+                        val dia = getMapValue(map, DefinedParams.Diastolic)
+                        if (sys > 0 && dia > 0) {
+                            enteredCount++
+                            systolic += sys
+                            diastolic += dia
+                        }
                     }
-                    systolicAverageSummary = (systolic / actualMapList.size).roundToInt()
-                    diastolicAverageSummary = (diastolic / actualMapList.size).roundToInt()
+                    systolicAverageSummary = (systolic / enteredCount).roundToInt()
+                    diastolicAverageSummary = (diastolic / enteredCount).roundToInt()
                 }
             }
         }

@@ -19,7 +19,7 @@ data class LoginResponse(
     val country: CountryModel,
     var timezone: TimeZoneModel? = null,
     var tenantId: Long,
-    val cultureId: Long?
+    var cultureId: Long? = null
 )
 
 data class TimeZoneModel(

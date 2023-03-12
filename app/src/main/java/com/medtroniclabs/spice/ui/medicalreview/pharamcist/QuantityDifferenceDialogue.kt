@@ -145,6 +145,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                             viewModel.patient_track_id?.let { patientId ->
                                 SecuredPreference.getSelectedSiteEntity()?.let {
                                     viewModel.fillPrescriptionUpdate(
+                                        requireContext(),
                                         patientId,
                                         it.tenantId,
                                         patientVisitId,

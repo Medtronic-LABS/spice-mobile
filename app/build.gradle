@@ -35,6 +35,12 @@ android {
             storeFile file('REMOVED.jks')
             storePassword 'REMOVED'
         }
+        bangladeshRelease {
+            keyAlias 'medtronic'
+            keyPassword 'REMOVED'
+            storeFile file('REMOVED.jks')
+            storePassword 'REMOVED'
+        }
     }
 
     buildTypes {
@@ -79,6 +85,33 @@ android {
                 playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
+        }
+        bangladeshDev {
+            dimension "version"
+            applicationIdSuffix ".bangladeshDev"
+            versionCode 1
+            versionName "1.0.0"
+            ext {
+                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
+            }
+            signingConfig signingConfigs.development
+        }
+
+        bangladeshProd {
+            dimension "version"
+            applicationIdSuffix ".bangladesh"
+            versionCode 1
+            versionName "1.0.0"
+            ext {
+                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
+                playIntegrity = [debug: "", release: ""]
+            }
+            signingConfig signingConfigs.bangladeshRelease
         }
         training {
             dimension "version"

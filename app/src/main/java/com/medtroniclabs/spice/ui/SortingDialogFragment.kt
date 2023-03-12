@@ -102,7 +102,7 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                 dismiss()
                 (activity as BaseActivity).showErrorDialogue(
                     getString(R.string.error),
-                    UIConstants.noInternetMessage, false
+                    getString(R.string.no_internet_error), false
                 ) {}
             }
         }

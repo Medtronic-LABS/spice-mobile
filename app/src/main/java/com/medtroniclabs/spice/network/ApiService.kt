@@ -5,7 +5,7 @@ import com.medtroniclabs.spice.data.assesssment.AssessmentPatientResponse
 import com.medtroniclabs.spice.data.assesssment.BPLogModel
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.data.ui.PatientBasicRequest
-import com.medtroniclabs.spice.network.resource.APIResponse
+import com.medtroniclabs.spice.data.model.APIResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -216,7 +216,7 @@ interface ApiService {
     suspend fun patientTransferNotificationCount(@Body request: PatientTransferNotificationCountRequest):Response<APIResponse<PatientTransferNotificationCountResponse>>
 
     @POST("/spice-service/patient/remove")
-    suspend fun patientRemove(@Body request: PatientRemoveRequest):Response<APIResponse<HashMap<String,Any>>>
+    suspend fun patientRemove(@Body request: PatientRemoveRequest):Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/spice-service/patient-transfer/validate")
     suspend fun validatePatientTransfer(@Body request: FillPrescriptionRequest): Response<APIResponse<HashMap<String, Any>>>

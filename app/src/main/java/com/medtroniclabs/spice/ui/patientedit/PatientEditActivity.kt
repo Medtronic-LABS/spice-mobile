@@ -127,6 +127,7 @@ class PatientEditActivity : BaseActivity() {
                              SecuredPreference.getSelectedSiteEntity()?.apply {
                                  viewModel.patient_tracker_id?.let { id ->
                                      patientViewModel.patientRemove(
+                                         this@PatientEditActivity,
                                          PatientRemoveRequest(
                                              id,
                                              tenantId,

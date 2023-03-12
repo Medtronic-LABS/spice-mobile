@@ -176,6 +176,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
         id?.let { patientTrackId ->
             SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
                 patientListViewModel.createPatientVisit(
+                    this,
                     MedicalReviewBaseRequest(patientTrackId, siteEntity.tenantId),
                     initialReview,
                     patientTrackId
@@ -360,7 +361,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 } else {
                     showErrorDialogue(
                         getString(R.string.error),
-                        UIConstants.noInternetMessage,
+                        getString(R.string.no_internet_error),
                         isNegativeButtonNeed = false,
                     ) {}
                 }
@@ -375,7 +376,7 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                 } else {
                     showErrorDialogue(
                         getString(R.string.error),
-                        UIConstants.noInternetMessage,
+                        getString(R.string.no_internet_error),
                         isNegativeButtonNeed = false,
                     ) {}
                 }

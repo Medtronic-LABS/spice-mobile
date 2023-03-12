@@ -57,7 +57,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
         super.onViewCreated(view, savedInstanceState)
         setListeners()
         attachObservers()
-        viewModel.getTreatmentPlanData()
+        viewModel.getTreatmentPlanData(requireContext())
     }
 
     private fun loadSpinnerValues(prefillMap: HashMap<String, Any>?) {
@@ -89,7 +89,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                     hideLoading()
                 }
                 ResourceState.SUCCESS -> {
-                    viewModel.treatmentPlanDetails()
+                    viewModel.treatmentPlanDetails(requireContext())
                 }
             }
         }
@@ -278,7 +278,7 @@ class TreatmentPlanDialog : DialogFragment(), View.OnClickListener {
                         (map[DefinedParams.ID] as Double).toLong()
                 }
             }
-            viewModel.updateTreatmentPlan()
+            viewModel.updateTreatmentPlan(requireContext())
         } else
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.alert),

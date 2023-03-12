@@ -14,7 +14,6 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentDialogMentalHealthAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
@@ -111,7 +110,7 @@ class MentalHealthAssessmentDialog : DialogFragment(),
                 resultLauncher,
                 this,
                 mentalHealthAssessmentBinding.nslAssessments,
-                TranslationEnabled
+                SecuredPreference.getIsTranslationEnabled()
             )
         populateViews()
     }
@@ -141,7 +140,7 @@ class MentalHealthAssessmentDialog : DialogFragment(),
                         val request = HashMap<String, Any>()
                         request[DefinedParams.PatientTrackId] = viewModel.patientTrackId
                         request[DefinedParams.Type] = assessmentType
-                        viewModel.getMentalHealthDetails(request)
+                        viewModel.getMentalHealthDetails(requireContext(),request)
                     } else {
                         formGenerator.loadMentalHealthQuestions(
                             viewModel.mentalHealthQuestions.value?.data,
@@ -300,6 +299,7 @@ class MentalHealthAssessmentDialog : DialogFragment(),
             return@let null
         }
         viewModel.createOrUpdateMentalHealth(
+            requireContext(),
             resultMap,
             isUpdate = id != null
         )

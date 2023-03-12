@@ -52,7 +52,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Gl
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.INVISIBLE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP14
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.SSP16
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.VISIBLE
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_AGE
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType.VIEW_TYPE_FORM_BP
@@ -211,7 +210,11 @@ class FormGenerator(
 
     private fun createInstructionView(serverViewModel: FormLayout) {
         serverViewModel.apply {
-            if (!instructions.isNullOrEmpty()) {
+            var instructionsList = instructions
+            if(translate && !instructionsCulture.isNullOrEmpty())
+                instructionsList = instructionsCulture
+
+            if (!instructionsList.isNullOrEmpty()) {
                 val binding = InstructionLayoutBinding.inflate(LayoutInflater.from(context))
                 binding.root.tag = id + rootSuffix
                 binding.tvTitle.tag = id
@@ -221,8 +224,11 @@ class FormGenerator(
                     binding.tvTitle.text = title
                 }
                 binding.clInstructionRoot.safeClickListener {
-                    instructions?.let {
-                        listener.onBPInstructionClicked(title, it)
+                    val content = if(translate) instructionsCulture else instructions
+                    content?.let {
+                        listener.onBPInstructionClicked(
+                            if (translate) (titleCulture ?: title) else title, it
+                        )
                     }
                 }
                 getFamilyView(family)?.addView(binding.root) ?: kotlin.run {
@@ -296,7 +302,7 @@ class FormGenerator(
                         getUIModel(it),
                         id,
                         editList = mentalHealthEditList,
-                        translate = TranslationEnabled
+                        translate = SecuredPreference.getIsTranslationEnabled()
                     ) { question, questionId, option, id, answerId, displayOrder ->
                         processMentalHealthResult(
                             id,
@@ -460,10 +466,17 @@ class FormGenerator(
 
     private fun storeTimeValue(key: String, value: String?, id: String) {
         if (resultHashMap.containsKey(id)) {
-            if (!value.isNullOrBlank()) {
-                (resultHashMap[id] as HashMap<String, String>)[key] = value
-            } else {
-                (resultHashMap[id] as HashMap<String, String>).remove(key)
+            if(resultHashMap[id] is Map<*,*>) {
+                if (!value.isNullOrBlank()) {
+                    (resultHashMap[id] as HashMap<String, String>)[key] = value
+                } else {
+                    (resultHashMap[id] as HashMap<String, String>).remove(key)
+                }
+            }
+            else if(resultHashMap[id] is String)
+            {
+                resultHashMap.remove(id)
+                storeTimeValue(key, value, id)
             }
         } else {
             if (!value.isNullOrBlank()) {
@@ -502,8 +515,15 @@ class FormGenerator(
             val list = DefinedParams.getEmptyBPReading(totalCount ?: 2)
             resultHashMap[id] = list
             binding.instructionsLayout.safeClickListener {
-                instructions?.let {
-                    listener.onBPInstructionClicked(title, it, getString(R.string.bp_measure))
+                var instructionsList = instructions
+                if(translate && !instructionsCulture.isNullOrEmpty())
+                    instructionsList = instructionsCulture
+                instructionsList?.let {
+                    listener.onBPInstructionClicked(
+                        if (translate) (titleCulture ?: title) else title,
+                        it,
+                        getString(R.string.bp_measure)
+                    )
                 }
             }
             if (list.size > 2) {
@@ -750,55 +770,60 @@ class FormGenerator(
                             if (!resultHashMap.containsKey(DefinedParams.GlucoseLog)) {
                                 if (isViewEnabled(id)) {
                                     if (resultHashMap.containsKey(DefinedParams.BloodGlucoseID)) {
-                                        if (resultHashMap.containsKey(id) && resultHashMap[id] is HashMap<*, *>) {
-                                            val map = resultHashMap[id] as HashMap<*, *>
-                                            if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
-                                                    DefinedParams.Minute
-                                                ) && map.containsKey(DefinedParams.Hour)
-                                            ) {
-                                                if ((map[DefinedParams.Hour] is String && ((map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit || (map[DefinedParams.Hour] as String).toInt() == 0)) ||
-                                                    (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                        if (resultHashMap.containsKey(id)) {
+                                            if(resultHashMap[id] is HashMap<*, *>){
+                                                val map = resultHashMap[id] as HashMap<*, *>
+                                                if (map.containsKey(DefinedParams.AM_PM) && map.containsKey(
+                                                        DefinedParams.Minute
+                                                    ) && map.containsKey(DefinedParams.Hour)
                                                 ) {
-                                                    isValid = false
-                                                    requestFocusView(serverViewModel)
-                                                } else {
-                                                    if (!map.containsKey(DefinedParams.Last_Meal_Date)) {
+                                                    if ((map[DefinedParams.Hour] is String && ((map[DefinedParams.Hour] as String).toInt() > DefinedParams.MaxHourLimit || (map[DefinedParams.Hour] as String).toInt() == 0)) ||
+                                                        (map[DefinedParams.Minute] is String && (map[DefinedParams.Minute] as String).toInt() > DefinedParams.MaxMinutesLimit)
+                                                    ) {
                                                         isValid = false
                                                         requestFocusView(serverViewModel)
                                                     } else {
-                                                        if (id == DefinedParams.lastMealTime) {
-                                                            CommonUtils.processLastMealTime(
-                                                                resultHashMap,
-                                                                isFromValidation = true
-                                                            )?.let {
-                                                                val firstDate = Date(it)
-                                                                val secondDate =
-                                                                    Date(System.currentTimeMillis())
-                                                                when {
-                                                                    firstDate.after(secondDate) -> {
-                                                                        isValid = false
-                                                                        requestFocusView(
-                                                                            serverViewModel
-                                                                        )
+                                                        if (!map.containsKey(DefinedParams.Last_Meal_Date)) {
+                                                            isValid = false
+                                                            requestFocusView(serverViewModel)
+                                                        } else {
+                                                            if (id == DefinedParams.lastMealTime) {
+                                                                CommonUtils.processLastMealTime(
+                                                                    resultHashMap,
+                                                                    isFromValidation = true
+                                                                )?.let {
+                                                                    val firstDate = Date(it)
+                                                                    val secondDate =
+                                                                        Date(System.currentTimeMillis())
+                                                                    when {
+                                                                        firstDate.after(secondDate) -> {
+                                                                            isValid = false
+                                                                            requestFocusView(
+                                                                                serverViewModel
+                                                                            )
+                                                                        }
+                                                                        (firstDate.before(secondDate) || firstDate == secondDate) -> {
+                                                                            hideValidationField(
+                                                                                serverViewModel
+                                                                            )
+                                                                        }
                                                                     }
-                                                                    (firstDate.before(secondDate) || firstDate == secondDate) -> {
-                                                                        hideValidationField(
-                                                                            serverViewModel
-                                                                        )
-                                                                    }
+                                                                } ?: kotlin.run {
+                                                                    hideValidationField(
+                                                                        serverViewModel
+                                                                    )
                                                                 }
-                                                            } ?: kotlin.run {
+                                                            } else {
                                                                 hideValidationField(serverViewModel)
                                                             }
-                                                        } else {
-                                                            hideValidationField(serverViewModel)
                                                         }
                                                     }
+                                                } else {
+                                                    isValid = false
+                                                    requestFocusView(serverViewModel)
                                                 }
-                                            } else {
-                                                isValid = false
-                                                requestFocusView(serverViewModel)
                                             }
+                                            else hideValidationField(serverViewModel)
                                         } else {
                                             isValid = false
                                             requestFocusView(serverViewModel)
@@ -1208,13 +1233,24 @@ class FormGenerator(
                 if (message != null) {
                     view.text = message
                 } else {
-                    view.text =
-                        if (errorMessage.isNullOrBlank()) getString(R.string.default_user_input_error) else errorMessage
+                    view.text = getErrorMessageFromJSON(errorMessage, cultureErrorMessage)
                 }
                 return getViewByTag(serverViewModel.id + titleSuffix)
             }
         }
         return null
+    }
+
+    private fun getErrorMessageFromJSON(
+        errorMessage: String?,
+        cultureErrorMessage: String?
+    ): String {
+
+        return if (translate && !(cultureErrorMessage.isNullOrEmpty() || cultureErrorMessage.isBlank()))
+            cultureErrorMessage
+        else if (!(errorMessage.isNullOrEmpty() || errorMessage.isBlank()))
+            errorMessage
+        else getString(R.string.default_user_input_error)
     }
 
     private fun showValidationMessageBasedOnId(id: String, message: String? = null): View? {
@@ -1935,6 +1971,11 @@ class FormGenerator(
                             }
                         } else {
                             resultHashMap.remove(id)
+                            if(id == DefinedParams.BloodGlucoseID)
+                            {
+                                if(resultHashMap.containsKey(DefinedParams.Glucose_Type))
+                                    resultHashMap.remove(DefinedParams.Glucose_Type)
+                            }
                         }
                         setConditionalVisibility(serverViewModel, null)
                     }
@@ -1973,10 +2014,11 @@ class FormGenerator(
     private fun getSpannableString(clickableSpan: ClickableSpan): CharSequence {
         val spannableString =
             SpannableString(context.getString(R.string.don_t_have_id_generate_id))
+        val index = spannableString.indexOf("?")
 
         spannableString.setSpan(
             clickableSpan,
-            0,
+            if (index >= 0) index + 1 else 0,
             spannableString.length,
             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
         )
@@ -2767,7 +2809,7 @@ class FormGenerator(
                     if (key is String) {
                         getViewByTag(key)?.let { view ->
                             val value = screeningDetails[key]
-                            if (view is AppCompatEditText) {
+                            if (view is AppCompatEditText && !key.equals(DefinedParams.lastMealTime,ignoreCase = true)) {
                                 if (value is String) {
                                     view.setText(value)
                                 } else if (value is Number) {
@@ -2888,13 +2930,12 @@ class FormGenerator(
                                 val map = HashMap(details)
                                 if (map.containsKey(GlucoseId)) {
                                     val glucoseId = map[GlucoseId]
-                                    if (glucoseId is String) {
+                                    if (glucoseId is String || glucoseId is Long) {
                                         resultHashMap[GlucoseId] = glucoseId
                                     }
                                 }
                                 if (map.containsKey(DefinedParams.glucose_unit)) {
-                                    map[DefinedParams.BloodGlucoseID + DefinedParams.unitMeasurement_KEY] =
-                                        map[DefinedParams.glucose_unit]
+                                    resultHashMap[DefinedParams.glucose_unit] = map[DefinedParams.glucose_unit] as String
                                 }
                                 if (map.containsKey(DefinedParams.Glucose_Value)) {
                                     val view = getViewByTag(DefinedParams.BloodGlucoseID)
@@ -2937,15 +2978,17 @@ class FormGenerator(
                                             }
                                         }
                                     }
-                                    resultHashMap[DefinedParams.GlucoseLog] = map
+                                    resultHashMap[DefinedParams.lastMealTime] = map[DefinedParams.lastMealTime] as String? ?: ""
+                                    resultHashMap[DefinedParams.GlucoseLogId] = (map[DefinedParams.GlucoseLogId] as Double? ?: 0).toLong()
+                                    resultHashMap[DefinedParams.Glucose_Type] = map[DefinedParams.Glucose_Type] as String? ?: ""
                                 }
                             }
                         }
                     }
 
-                    screeningDetails[DefinedParams.PatientTrackId].let {
-                        if (it is String) {
-                            resultHashMap[DefinedParams.PatientTrackId] = it
+                    screeningDetails[DefinedParams.PatientTrackId].let {trackId ->
+                        if (trackId is String) {
+                            resultHashMap[DefinedParams.PatientTrackId] = trackId
                         }
                     }
                     if (screeningDetails.containsKey(DefinedParams.diagnosis)) {
@@ -3211,7 +3254,7 @@ class FormGenerator(
                             response.tag,
                             isViewOnly = isViewOnly,
                             editList = this.mentalHealthEditList,
-                            translate = TranslationEnabled
+                            translate = SecuredPreference.getIsTranslationEnabled()
                         ) { question, questionId, option, id, answerId, displayOrder ->
                             processMentalHealthResult(
                                 id,

@@ -11,10 +11,10 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentHomeScreenBinding
 import com.medtroniclabs.spice.db.tables.MenuEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
@@ -81,7 +81,8 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             binding.rvActivitiesList.layoutManager = layoutManager
         }
 
-        binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this,TranslationEnabled)
+        binding.rvActivitiesList.adapter = ActivitiesAdapter(menuList, this,
+            SecuredPreference.getIsTranslationEnabled())
     }
 
     override fun onMenuSelected(name: String) {

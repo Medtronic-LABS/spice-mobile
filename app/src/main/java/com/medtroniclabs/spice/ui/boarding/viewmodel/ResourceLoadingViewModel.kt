@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.NetworkConstants
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
@@ -51,7 +52,7 @@ class ResourceLoadingViewModel @Inject constructor(
                 connectivityManager.isNetworkAvailable() -> {
                     metaDataComplete.postLoading()
                     try {
-                        val response = onBoardingRepo.getMetaDataResponse(1)
+                        val response = onBoardingRepo.getMetaDataResponse(SecuredPreference.getCultureId())
                         if (response.isSuccessful && response.body()?.status == true) {
                             val responseBody = response.body()?.entity
                             onBoardingRepo.deleteConsentEntity()
@@ -173,7 +174,7 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.menus?.forEach { menuObject ->
                                 menuObject.menus.keys.forEach { key ->
                                     val menuTitle = menuObject.menus[key]
-                                    val menuCultureValue = null//menuObject.cultureValues[key]
+                                    val menuCultureValue = menuObject.cultureValues[key]
                                     menuTitle?.let {
                                         menuList.add(
                                             MenuEntity(
@@ -262,15 +263,23 @@ class ResourceLoadingViewModel @Inject constructor(
                                     userId = SecuredPreference.getUserId()
                                 ))
                             }
-                            responseBody?.cultures?.let { list->
+                            responseBody?.cultures?.let { cultureList->
                                 onBoardingRepo.deleteCulturesList()
-                                onBoardingRepo.saveCulturesList(list)
-                                if(SecuredPreference.getUserLocale()== 0L){
-                                    for (i in 0 until list.size) {
-                                        if ((list[i].name).contains(DefinedParams.EN_Locale)) {
-                                            SecuredPreference.setUserLocale(list[i].id)
+                                onBoardingRepo.saveCulturesList(cultureList)
+                                val currentLocaleId = SecuredPreference.getCultureId()
+                                for (i in 0 until cultureList.size) {
+                                    if(currentLocaleId <= 0)
+                                    {
+                                        if(cultureList[i].name.contains(DefinedParams.EN_Locale, ignoreCase = true))
+                                        {
+                                            SecuredPreference.setUserPreference(cultureList[i].id, cultureList[i].name, false)
                                             break
                                         }
+                                    }
+                                    else if (cultureList[i].id == currentLocaleId) {
+                                        val isEnabled = CommonUtils.checkIfTranslationEnabled(cultureList[i].name)
+                                        SecuredPreference.setUserPreference(cultureList[i].id, cultureList[i].name, isEnabled)
+                                        break
                                     }
                                 }
                             }

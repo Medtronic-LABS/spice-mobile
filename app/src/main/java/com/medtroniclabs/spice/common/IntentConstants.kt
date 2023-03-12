@@ -41,5 +41,4 @@ object IntentConstants {
     const val INTENT_MESSAGE = "inten_message"
 
     const val CulturesList = "cutures_list"
-    const val SelectedCuture = "selected_culture"
 }

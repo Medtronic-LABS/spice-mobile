@@ -37,75 +37,56 @@ object Validator {
         model: FormLayout? = null
     ): ValidationUIModel {
         var validEntries = 0
-        list.forEach {
-            var optionalBPSatisfied: Boolean? = null
-            val mandatoryCount = model?.mandatoryCount ?: 0
-            if (mandatoryCount > 0) {
-                optionalBPSatisfied =
-                    it.diastolic == null && it.systolic == null && validEntries == mandatoryCount
-            }
-            when {
-                optionalBPSatisfied == true && it.pulse == null -> return ValidationUIModel(true)
-                optionalBPSatisfied == true && it.pulse != null -> {
-                    val pulseMinValue =
-                        model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
-                    val pulseMaxValue =
-                        model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
+        var validationModel = ValidationUIModel(true)
 
-                    var errorMessage: String?
+        val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
+        val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
+        val pulseMinValue =
+            model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
+        val pulseMaxValue =
+            model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
+        val mandatoryCount = model?.mandatoryCount ?: 1
 
-                    it.pulse?.let { pulseVal ->
-                        errorMessage = getPulseErrorMsg(
-                            context,
-                            pulseVal,
-                            pulseMinValue,
-                            pulseMaxValue
-                        )
+        list.forEach { bp ->
 
+            if ((bp.systolic == null && bp.diastolic == null)) {
+                if (bp.pulse != null && validationModel.status)
+                    validationModel = ValidationUIModel(false)
+                //else if all 3 is null then VALID & so continue
+            } else if (bp.systolic == null || bp.diastolic == null) {
+                if (validationModel.status)
+                    validationModel = ValidationUIModel(false)
+            } else {
+                bp.diastolic?.let { diastolic ->
+                    bp.systolic?.let { systolic ->
+                        var errorMessage =
+                            getDiaSysErrorMsg(context, minValue, maxValue, diastolic, systolic)
                         errorMessage?.let {
-                            return ValidationUIModel(false, it)
+                            if (validationModel.status)
+                                validationModel = ValidationUIModel(false, it)
                         } ?: kotlin.run {
-                            return ValidationUIModel(true)
-                        }
-                    }
-                }
-                it.diastolic == null || it.systolic == null -> return ValidationUIModel(false)
-                else -> {
-                    it.diastolic?.let { diastolic ->
-                        it.systolic?.let { systolic ->
-                            val minValue = model?.minValue ?: DefinedParams.BPAverageMinimumValue
-                            val maxValue = model?.maxValue ?: DefinedParams.BPAverageMaximumValue
-                            val pulseMinValue =
-                                model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
-                            val pulseMaxValue =
-                                model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
+                            bp.pulse?.let { pulseVal ->
+                                errorMessage = getPulseErrorMsg(
+                                    context,
+                                    pulseVal,
+                                    pulseMinValue,
+                                    pulseMaxValue
+                                )
 
-                            var errorMessage =
-                                getDiaSysErrorMsg(context, minValue, maxValue, diastolic, systolic)
-
-                            errorMessage?.let {
-                                return ValidationUIModel(false, it)
-                            } ?: kotlin.run {
-                                it.pulse?.let { pulseVal ->
-                                    errorMessage = getPulseErrorMsg(
-                                        context,
-                                        pulseVal,
-                                        pulseMinValue,
-                                        pulseMaxValue
-                                    )
-
-                                    errorMessage?.let {
-                                        return ValidationUIModel(false, it)
-                                    }
+                                errorMessage?.let {
+                                    if (validationModel.status)
+                                        validationModel = ValidationUIModel(false, it)
                                 }
                             }
-                            validEntries++
                         }
+                        if (errorMessage == null && validationModel.status)
+                            validEntries++
                     }
                 }
             }
         }
-        return ValidationUIModel(true)
+
+        return if (validEntries < mandatoryCount) ValidationUIModel(false, validationModel.message) else validationModel
     }
 
     private fun getPulseErrorMsg(
@@ -133,14 +114,9 @@ object Validator {
     ): String? {
         var errorMessage: String? = null
         when {
-            diastolic < minValue || systolic < minValue -> errorMessage = context.getString(
-                R.string.systolic_diastolic_min_validation,
-                CommonUtils.getDecimalFormatted(minValue)
-            )
-            diastolic > maxValue || systolic > maxValue -> errorMessage = context.getString(
-                R.string.systolic_diastolic_max_validation,
-                CommonUtils.getDecimalFormatted(maxValue)
-            )
+            diastolic < minValue || systolic < minValue -> errorMessage = context.getString(R.string.systolic_diastolic_min_validation, CommonUtils.getDecimalFormatted(minValue))
+            diastolic > maxValue || systolic > maxValue ->
+                errorMessage = context.getString(R.string.systolic_diastolic_max_validation, CommonUtils.getDecimalFormatted(maxValue))
             diastolic > systolic -> errorMessage =
                 context.getString(R.string.systolic_greater_than_diastolic)
         }

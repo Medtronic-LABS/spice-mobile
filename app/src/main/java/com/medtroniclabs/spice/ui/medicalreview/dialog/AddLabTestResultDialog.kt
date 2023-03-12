@@ -241,7 +241,7 @@ class AddLabTestResultDialog() : DialogFragment(),
             }
             request[DefinedParams.Is_Reviewed] = (it.role == RoleConstant.PROVIDER || it.role == RoleConstant.PHYSICIAN_PRESCRIBER)
         }
-        viewModel.createLabTestResult(request)
+        viewModel.createLabTestResult(requireContext(),request)
     }
 
     private fun handleRangeList(

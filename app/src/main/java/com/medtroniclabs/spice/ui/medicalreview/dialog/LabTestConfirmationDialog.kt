@@ -107,10 +107,10 @@ class LabTestConfirmationDialog() : DialogFragment(), View.OnClickListener {
                     }
                     request[DefinedParams.PatientTrackId] = viewModel.patientTrackId
                     request[DefinedParams.ID] = model._id ?: -1
-                    viewModel.reviewLabTestResult(request)
+                    viewModel.reviewLabTestResult(requireContext(),request)
                     dismiss()
                 } else {
-                    (activity as BaseActivity).showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false){}
+                    (activity as BaseActivity).showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false){}
                 }
             }
         }

@@ -166,7 +166,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun loadBPValues(bpLog: BPLogListResponse?) {
         bpLog?.let {
             it.total?.let {
-                viewModel.totalBPTotalCount = it
+                viewModel.totalBPTotalCount = it//7
             }
             if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
                 binding.ivGraphNext.isEnabled = bpLog.skip != 0
@@ -340,7 +340,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                     tenantId = siteEntity.tenantId
                 )
                 if (isBPSummary) {
-                    viewModel.getAssessmentPatientDetails()
+                    viewModel.getAssessmentPatientDetails(requireContext())
                     when {
                         forward == null -> {
                             viewModel.totalBPCount = 0
@@ -353,7 +353,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                         }
                     }
                     request.skip = viewModel.totalBPCount * DefinedParams.PageLimit
-                    viewModel.getPatientBPLogList(request, forward)
+                    viewModel.getPatientBPLogList(requireContext(),request, forward)
                 } else {
                     when {
                         forward == null -> {
@@ -367,7 +367,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                         }
                     }
                     request.skip = viewModel.totalBGCount * DefinedParams.PageLimit
-                    viewModel.getPatientBloodGlucoseList(request)
+                    viewModel.getPatientBloodGlucoseList(requireContext(),request)
                 }
             }
         }

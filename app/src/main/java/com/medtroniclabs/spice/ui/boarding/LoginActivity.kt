@@ -212,6 +212,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
             binding.tvUserEmailError.visibility = View.GONE
             binding.tvUserPasswordError.visibility = View.GONE
             viewModel.doLogin(
+                this,
                 userName.toString(),
                 password.toString(),
                 getDeviceDetails(this)

@@ -101,7 +101,7 @@ class BPDialog : DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             R.id.ivClose -> {
-                viewModel.getPatientDetails(false)
+                viewModel.getPatientDetails(requireContext(),false)
                 dismiss()
             }
             R.id.btnAddNew -> {
@@ -114,7 +114,7 @@ class BPDialog : DialogFragment(), View.OnClickListener {
         super.onResume()
         patientDetails?.let { patientDetails ->
             val request = AssessmentListRequest(patientDetails._id,  false)
-            viewModel.getPatientBPLogList(request)
+            viewModel.getPatientBPLogList(requireContext(),request)
         }
     }
 

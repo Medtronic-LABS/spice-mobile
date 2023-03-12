@@ -286,8 +286,9 @@ object DefinedParams {
     const val Build_Type_Development = "development"
     const val Build_Type_Production = "production"
     const val Build_Type_Training = "training"
-    const val bp_log_id = "bp_log_id"
+    const val bp_log_id = "bpLogId"
     const val GlucoseId = "glucoseId"
+    const val GlucoseLogId = "glucoseLogId"
 
     const val Feet = "feet"
     const val Inches = "inches"
@@ -347,4 +348,7 @@ object DefinedParams {
 
     const val TranslationEnabled = false
     const val EN_Locale = "English"
+    const val BN_Locale = "Bengali"
+    const val EN = "en"
+    const val BN = "bn"
 }

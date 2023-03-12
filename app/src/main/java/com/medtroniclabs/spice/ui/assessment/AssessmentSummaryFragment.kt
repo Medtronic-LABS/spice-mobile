@@ -252,8 +252,9 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun getSelectedMedicalComplianceText(list: ArrayList<MedicalComplianceResponse>): String {
         val resultString = StringBuilder()
+        val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
         list.forEachIndexed { index, medicalComplianceResponse ->
-            if (DefinedParams.TranslationEnabled){
+            if (isTranslationEnabled){
                 resultString.append(translatedMedicalCompliance(medicalComplianceResponse.name))
             }else {
                 resultString.append(medicalComplianceResponse.name)
@@ -291,8 +292,9 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun getSelectedSymptomsText(list: ArrayList<SymptomResponse>): String {
         val resultString = StringBuilder()
+        val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
         list.forEachIndexed { index, symptomResponse ->
-            if (DefinedParams.TranslationEnabled){
+            if (isTranslationEnabled){
                 resultString.append(getTranslatedSymptomName(symptomResponse.name))
             }else {
                 resultString.append(symptomResponse.name)

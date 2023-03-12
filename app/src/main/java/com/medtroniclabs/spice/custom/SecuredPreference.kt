@@ -7,11 +7,13 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.medtroniclabs.spice.data.model.CulturePreference
 import com.medtroniclabs.spice.data.model.LoginResponse
 import com.medtroniclabs.spice.data.model.WorkflowModel
 import com.medtroniclabs.spice.data.screening.SiteDetails
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import timber.log.Timber
 import java.lang.reflect.Type
 
@@ -341,26 +343,26 @@ object SecuredPreference {
         val unitMeasurement = getString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name)
         val isMetaLoaded = getBoolean(EnvironmentKey.ISMETALOADED.name)
         val loginResponseString = getString(EnvironmentKey.USER_RESPONSE.name)
-        val cultureLocale = getLong(EnvironmentKey.CULTURE.name)
+        val culture = getString(EnvironmentKey.USER_CULTURE.name)
         try {
             preferences.edit().clear().apply()
         } catch (e: Exception) {
             PreferenceManager.getDefaultSharedPreferences(context).edit().clear().apply()
-        }
-        finally {
+        } finally {
             putString(EnvironmentKey.USERNAME.name, username)
             putString(EnvironmentKey.PASSWORD.name, password)
             putString(EnvironmentKey.MEASUREMENT_TYPE_KEY.name, unitMeasurement)
             putBoolean(EnvironmentKey.ISMETALOADED.name, isMetaLoaded)
             putString(EnvironmentKey.USER_RESPONSE.name, loginResponseString)
-            putLong(EnvironmentKey.CULTURE.name, cultureLocale)
+            putString(EnvironmentKey.USER_CULTURE.name, culture)
         }
     }
 
     class Builder {
         fun build(
             mKey: String,
-            context: Context) {
+            context: Context
+        ) {
             initPrefs(context, mKey + DEFAULT_SUFFIX)
         }
     }
@@ -482,8 +484,7 @@ object SecuredPreference {
             putString(EnvironmentKey.CLINICAL_WORKFLOW.name, null)
     }
 
-    fun saveDeviceDetails(deviceInfo: Long?)
-    {
+    fun saveDeviceDetails(deviceInfo: Long?) {
         val userDetails = getUserDetails()
         userDetails.deviceInfoId = deviceInfo
         putUserResponse(userDetails)
@@ -523,7 +524,7 @@ object SecuredPreference {
         }
     }
 
-    fun getTranslationToggle():Boolean {
+    fun getTranslationToggle(): Boolean {
         return false
     }
 
@@ -532,18 +533,34 @@ object SecuredPreference {
         userDetails.tenantId = tenantId
         putUserResponse(userDetails)
     }
-
-    fun getCurrentLocale(): String {
-            return getString(EnvironmentKey.CURRENT_LOCALE.name, "en") ?: "en"
+    fun setUserPreference(locale: Long, name: String, enabled: Boolean) {
+        val culture = getCulturePreference()
+        if (culture == null)
+            saveCulturePreference(CulturePreference(locale, name, enabled))
+        else {
+            culture.cultureId = locale
+            culture.name = name
+            culture.isTranslationEnabled = enabled
+            saveCulturePreference(culture)
+        }
+        CommonUtils.localeCode = CommonUtils.parseUserLocale()
     }
 
-    fun switchLocale(locale: String) = putString(EnvironmentKey.CURRENT_LOCALE.name, locale)
+    fun getIsTranslationEnabled() = getCulturePreference()?.isTranslationEnabled ?: false
+    fun getCultureName() = getCulturePreference()?.name ?: DefinedParams.EN_Locale
 
-    fun getUserLocale(): Long {
-        return getLong(EnvironmentKey.CULTURE.name, 0)
+    private fun saveCulturePreference(model: CulturePreference) {
+        val culture = Gson().toJson(model)
+        putString(EnvironmentKey.USER_CULTURE.name, culture)
     }
 
-    fun setUserLocale(locale: Long) = putLong(EnvironmentKey.CULTURE.name, locale)
+    private fun getCulturePreference(): CulturePreference? {
+        val userResponseString = getString(EnvironmentKey.USER_CULTURE.name)
+        val type: Type = object : TypeToken<CulturePreference>() {}.type
+        return Gson().fromJson(userResponseString, type)
+    }
+
+    fun getCultureId() = getCulturePreference()?.cultureId ?: 0
 
     enum class EnvironmentKey {
         CURRENT_PATIENT_SCREENING,
@@ -561,8 +578,7 @@ object SecuredPreference {
         MEASUREMENT_TYPE_KEY,
         ACCOUNT,
         OPERATING_UNIT,
-        CULTURE,
-        CURRENT_LOCALE
+        USER_CULTURE
     }
 
 }

@@ -1,10 +1,12 @@
 package com.medtroniclabs.spice.ui.enrollment.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -95,6 +97,7 @@ class PatientListViewModel @Inject constructor(
     }
 
     fun createPatientVisit(
+        context: Context,
         request: MedicalReviewBaseRequest,
         initialReview: Boolean,
         patientID: Long
@@ -124,7 +127,7 @@ class PatientListViewModel @Inject constructor(
                 }
             }
         } else {
-            patientVisitResponse.postError(UIConstants.noInternetMessage)
+            patientVisitResponse.postError(context.getString(R.string.no_internet_error))
         }
     }
 

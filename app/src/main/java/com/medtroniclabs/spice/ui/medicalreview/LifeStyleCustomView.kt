@@ -8,9 +8,9 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LifeStyleAnswerUIModel
 import com.medtroniclabs.spice.data.model.LifeStyleUIModel
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 
 
 class LifeStyleCustomView : LinearLayout {
@@ -56,6 +56,7 @@ class LifeStyleCustomView : LinearLayout {
     ) {
         removeAllViews()
         answerList = lifeStyleUI.lifestyleAnswer
+        val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
         answerList?.apply {
             forEachIndexed { index, answerModel ->
                 val textView = TextView(viewContext, null, 0, R.style.Form_MH_Style_with_padding)
@@ -66,7 +67,7 @@ class LifeStyleCustomView : LinearLayout {
                 )
                 textView.isSelected = answerModel.isSelected
                 textView.layoutParams = param
-                if (DefinedParams.TranslationEnabled){
+                if (isTranslationEnabled){
                     textView.text = answerModel.cultureAnswerValue ?:answerModel.name
                 }else{
                     textView.text = answerModel.name

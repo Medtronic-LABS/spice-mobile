@@ -18,12 +18,10 @@ import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.FragmentMedicalSummaryBinding
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.BulletPointsAdapter
 import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -93,7 +91,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                             isDetailedSummaryRequired = true
                         )
                     medicalReviewBaseViewModel.medicalReViewRequest?.let {
-                        viewModel.getPatientMedicalReviewSummary(it)
+                        viewModel.getPatientMedicalReviewSummary(requireContext(),it)
                     }
                 }
             }
@@ -149,7 +147,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                     resourceState.data?.let {
                         loadData(it)
                         if (it.refreshPatientDetails)
-                            viewModel.getPatientDetails(false, showLoader = false)
+                            viewModel.getPatientDetails(requireContext(),false, showLoader = false)
                         it.refreshPatientDetails = false
                     }
                 }
@@ -202,7 +200,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         viewModel.isSummaryDetailsLoaded = true
         response.patientDetails?.let { patient ->
             if (patient.isConfirmDiagnosis) {
-                if (DefinedParams.TranslationEnabled){
+                if (SecuredPreference.getIsTranslationEnabled()){
                     binding.summaryDetails.tvDiagnosisDescription.text =
                         getListAsText(getTranslatedDiagnosisList(patient.confirmDiagnosis))
                 }else{
@@ -260,7 +258,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             DateUtils.DATE_FORMAT_ddMMMyyyy
         )
 
-        if (DefinedParams.TranslationEnabled){
+        if (SecuredPreference.getIsTranslationEnabled()){
             binding.summaryDetails.tvChiefComplaintsDescription.text =
                 getListAsText(
                     getTranslatedComplaintList(medicalReviewBaseViewModel.complaintsList),
@@ -282,7 +280,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
             }
         }
 
-        if (DefinedParams.TranslationEnabled){
+        if (SecuredPreference.getIsTranslationEnabled()){
             binding.summaryDetails.tvPhysicalDescription.text =
                 getListAsText(
                     getTranslatedPhysicalExamList(medicalReviewBaseViewModel.physicalExamsList),
@@ -388,7 +386,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
     private fun uploadSignature() {
         if (connectivityManager.isNetworkAvailable()) {
             if (viewModel.isSummaryDetailsLoaded)
-                medicalReviewBaseViewModel.createContinuousMedicalReview(medicalReviewBaseViewModel.medicalReviewEditModel)
+                medicalReviewBaseViewModel.createContinuousMedicalReview(requireContext(),medicalReviewBaseViewModel.medicalReviewEditModel)
             else {
                 (activity as BaseActivity).showAlertWith(
                     getString(R.string.pull_down_refresh_message),
@@ -402,7 +400,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
         } else {
             (activity as BaseActivity).showErrorDialogue(
                 getString(R.string.error),
-                UIConstants.noInternetMessage,
+                getString(R.string.no_internet_error),
                 false
             ) {}
         }
@@ -441,7 +439,7 @@ class MedicalSummaryFragment : BaseFragment(), View.OnClickListener, Prescriptio
                 else
                     (context as BaseActivity).showErrorDialogue(
                         getString(R.string.error),
-                        UIConstants.noInternetMessage,
+                        getString(R.string.no_internet_error),
                         false,
                         ){}
             }

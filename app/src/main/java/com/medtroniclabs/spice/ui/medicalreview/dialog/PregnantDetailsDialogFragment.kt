@@ -101,7 +101,7 @@ class PregnantDetailsDialogFragment() :
 
     private fun apiCalls() {
         patientDetails?.let {
-            viewModel.getPatientPregnancyDetails(PatientPregnancyModel(it._id, patientPregnancyId = viewModel.patientPregnancyId))
+            viewModel.getPatientPregnancyDetails(requireContext(),PatientPregnancyModel(it._id, patientPregnancyId = viewModel.patientPregnancyId))
         }
     }
 
@@ -480,7 +480,7 @@ class PregnantDetailsDialogFragment() :
             }
             viewModel.allowDismiss = true
             resultHashMap[DefinedParams.UnitMeasurement] = SecuredPreference.getUnitMeasurementType()
-            viewModel.createPregnancy(resultHashMap, isFromUpdate)
+            viewModel.createPregnancy(requireContext(),resultHashMap, isFromUpdate)
         }
     }
 

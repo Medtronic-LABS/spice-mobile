@@ -10,10 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.FragmentPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.definedproperties.ViewType
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -62,7 +62,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
             resultLauncher,
             this,
             binding.scrollView,
-            TranslationEnabled
+            SecuredPreference.getIsTranslationEnabled()
         )
         viewModel.fetchWorkFlow(UIConstants.enrollmentUniqueID)
     }
@@ -167,7 +167,7 @@ class PatientEditFragment : BaseFragment(), FormEventListener, View.OnClickListe
                 map[DefinedParams.ID] = patientId
             }
             map[DefinedParams.PatientTrackId] = patientTrackerId
-            viewModel.updatePatientDetail(map)
+            viewModel.updatePatientDetail(requireContext(),map)
         }
     }
 

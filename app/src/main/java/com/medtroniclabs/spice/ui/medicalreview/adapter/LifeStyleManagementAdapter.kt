@@ -181,7 +181,7 @@ class LifeStyleManagementAdapter(
         } else {
             context.showErrorDialogue(
                 context.getString(R.string.error),
-                UIConstants.noInternetMessage,
+                context.getString(R.string.no_internet_error),
                 false,
                 ){}
         }

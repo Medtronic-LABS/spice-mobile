@@ -41,7 +41,7 @@ class SymptomAdapter(val list: ArrayList<SymptomModel>, val translationToggle: B
         if (holder is SymptomViewHolder) {
             holder.binding.checkSymptom.isChecked = symptom.isSelected
             if (translationToggle){
-                holder.binding.checkSymptom.text = symptom.cultureValue?:symptom.symptom
+                holder.binding.checkSymptom.text = symptom.cultureValue ?: symptom.symptom
             }else{
                 holder.binding.checkSymptom.text = symptom.symptom
             }

@@ -1,4 +1,4 @@
-package com.medtroniclabs.spice.network.resource
+package com.medtroniclabs.spice.data.model
 
 data class APIResponse<out T> constructor(
     val status: Boolean,

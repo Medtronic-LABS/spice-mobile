@@ -237,7 +237,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
                         ) getString(R.string.error) else getString(R.string.patient_transfer)
                         (activity as BaseActivity).showErrorDialogue(
                             title,
-                            message,
+                            getString(R.string.no_internet_error),
                             false
                         ) {}
                     }
@@ -299,7 +299,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
                 oldSite = site.id,
                 transferReason = transferReason
             )
-            medicalReviewViewModel.createPatientTransfer(transferRequest)
+            medicalReviewViewModel.createPatientTransfer(requireContext(),transferRequest)
         }
     }
 
@@ -347,7 +347,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
             if (canSearch) {
                 text?.toString()?.let {
                     if (it.isNotBlank() && it.length > 1) {
-                        medicalReviewViewModel.searchSite(it)
+                        medicalReviewViewModel.searchSite(requireContext(),it)
                     }
                 }
             } else
@@ -384,7 +384,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
                 text?.toString()?.let {
                     if (it.isNotBlank() && it.length > 1) {
                         selectedSite?.tenantId?.let { site ->
-                            medicalReviewViewModel.searchRoleUser(site, it)
+                            medicalReviewViewModel.searchRoleUser(requireContext(),site, it)
                         }
                     }
                 }

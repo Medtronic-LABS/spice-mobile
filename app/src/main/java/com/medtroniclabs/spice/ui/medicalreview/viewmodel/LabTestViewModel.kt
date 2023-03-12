@@ -1,8 +1,10 @@
 package com.medtroniclabs.spice.ui.medicalreview.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -14,6 +16,7 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.UIConstants
+import com.medtroniclabs.spice.ui.medicalreview.LabTestCreateActivity
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -69,7 +72,7 @@ class LabTestViewModel @Inject constructor(
         }
     }
 
-    fun getLabTestResults(labTestId: Long, labTestName: String?) {
+    fun getLabTestResults(context: Context,labTestId: Long, labTestName: String?) {
 
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
@@ -90,7 +93,7 @@ class LabTestViewModel @Inject constructor(
                     labTestResultResponse.postError()
                 }
             } else
-                labTestResultResponse.postError(UIConstants.noInternetMessage)
+                labTestResultResponse.postError(context.getString(R.string.no_internet_error))
         }
     }
 
@@ -138,7 +141,7 @@ class LabTestViewModel @Inject constructor(
         }
     }
 
-    fun referLabTest(labTestList: ArrayList<LabTestModel>) {
+    fun referLabTest(context: Context, labTestList: ArrayList<LabTestModel>) {
         val request = HashMap<String, Any>()
         request[DefinedParams.Lab_Test] = labTestList
         request[DefinedParams.PatientTrackId] = patientTrackId
@@ -167,12 +170,12 @@ class LabTestViewModel @Inject constructor(
                     referLabTestResponse.postError()
                 }
             } else {
-                referLabTestResponse.postError(UIConstants.noInternetMessage)
+                referLabTestResponse.postError(context.getString(R.string.no_internet_error))
             }
         }
     }
 
-    fun createLabTestResult(request: HashMap<String, Any>) {
+    fun createLabTestResult(context: Context, request: HashMap<String, Any>) {
 
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
@@ -191,7 +194,7 @@ class LabTestViewModel @Inject constructor(
                     createResultResponse.postError()
                 }
             } else {
-                createResultResponse.postError(UIConstants.noInternetMessage)
+                createResultResponse.postError(context.getString(R.string.no_internet_error))
             }
         }
     }
@@ -234,7 +237,7 @@ class LabTestViewModel @Inject constructor(
         }
     }
 
-    fun removeLabTest(request: HashMap<String, Any>, model: LabTestModel) {
+    fun removeLabTest(context: Context,request: HashMap<String, Any>, model: LabTestModel) {
 
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
@@ -257,12 +260,12 @@ class LabTestViewModel @Inject constructor(
                     removeLabTestResponse.postError()
                 }
             } else {
-                removeLabTestResponse.postError(UIConstants.noInternetMessage)
+                removeLabTestResponse.postError(context.getString(R.string.no_internet_error))
             }
         }
     }
 
-    fun reviewLabTestResult(request: HashMap<String, Any>) {
+    fun reviewLabTestResult(context: Context,request: HashMap<String, Any>) {
 
         viewModelScope.launch(dispatcherIO) {
             if (connectivityManager.isNetworkAvailable()) {
@@ -281,7 +284,7 @@ class LabTestViewModel @Inject constructor(
                     reviewResultResponse.postError()
                 }
             } else {
-                reviewResultResponse.postError(UIConstants.noInternetMessage)
+                reviewResultResponse.postError(context.getString(R.string.no_internet_error))
             }
         }
     }

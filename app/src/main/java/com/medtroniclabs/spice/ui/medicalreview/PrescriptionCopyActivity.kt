@@ -668,7 +668,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 true) { isPositiveResult, discontinuedReason ->
                 if (isPositiveResult) {
                     model.id?.let {
-                        prescriptionViewModel.removePrescription(it, discontinuedReason)
+                        prescriptionViewModel.removePrescription(this,it, discontinuedReason)
                     }
                 }
             }
@@ -764,7 +764,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                         text?.toString()?.let {
                             if (it.isNotEmpty() && it.length > 1) {
                                 SecuredPreference.getSelectedSiteEntity()?.let { site ->
-                                    viewModel.searchMedication(MedicationSearchReqModel(it,site.isQualipharmEnabledSite))
+                                    viewModel.searchMedication(this@PrescriptionCopyActivity, MedicationSearchReqModel(it,site.isQualipharmEnabledSite))
                                 }
                             }
                         }
@@ -1089,6 +1089,7 @@ class PrescriptionCopyActivity : BaseActivity(), View.OnClickListener, Signature
                 prescriptionList = prescriptionViewModel.savePrescriptionList
             )
             prescriptionViewModel.createOrUpdatePrescription(
+                this,
                 signature,
                 CommonUtils.getFilePath(prescriptionViewModel.patient_visit_id!!.toString(), context = this),
                 request

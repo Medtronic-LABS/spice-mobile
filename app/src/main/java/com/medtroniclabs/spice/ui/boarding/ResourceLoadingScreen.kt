@@ -121,9 +121,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
     private fun checkNavigation() {
         chooseSiteDialogueFragment?.dismiss()
         if (hasProviderRole()) {
-            SecuredPreference.getLong(SecuredPreference.EnvironmentKey.CULTURE.name,-1).let { cultureId ->
-                viewModel.getMedicalReviewStaticData(cultureId)
-            }
+            viewModel.getMedicalReviewStaticData(SecuredPreference.getCultureId())
         } else {
             showDashBoard()
         }

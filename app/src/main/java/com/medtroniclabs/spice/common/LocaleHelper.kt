@@ -3,7 +3,7 @@ package com.medtroniclabs.spice.common
 import android.annotation.TargetApi
 import android.content.Context
 import android.os.Build
-import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import java.util.*
 
 class LocaleHelper {
@@ -11,27 +11,19 @@ class LocaleHelper {
     companion object {
 
         fun onAttach(ctx: Context): Context {
-            val lang = SecuredPreference.getCurrentLocale()
-            return setLocale(ctx, lang, false)
+            return setLocale(ctx, DefinedParams.EN)
         }
 
         fun onAttach(context: Context, defaultLanguage: String): Context {
-            return setLocale(context, defaultLanguage, false)
+            return setLocale(context, defaultLanguage)
         }
 
-        fun setLocale(context: Context, language: String, setPreference:Boolean): Context {
-            if(setPreference)
-                persist(language)
+        fun setLocale(context: Context, language: String): Context {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 return updateResources(context, language)
             }
             return updateResourcesLegacy(context, language)
         }
-
-        fun persist(language: String) {
-            SecuredPreference.switchLocale(language)
-        }
-
         @TargetApi(Build.VERSION_CODES.N)
         fun updateResources(context: Context, language: String): Context {
             val locale = Locale(language)

@@ -2,32 +2,31 @@ package com.medtroniclabs.spice.ui.screening
 
 import android.os.Bundle
 import android.view.*
+import android.widget.RadioButton
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.customGetSerializable
 import com.medtroniclabs.spice.appextensions.safeClickListener
+import com.medtroniclabs.spice.appextensions.setError
 import com.medtroniclabs.spice.common.IntentConstants.CulturesList
-import com.medtroniclabs.spice.common.IntentConstants.SelectedCuture
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.CultureLocaleModel
 import com.medtroniclabs.spice.databinding.ActivityTranslationBinding
 import com.medtroniclabs.spice.db.tables.CulturesEntity
+import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingViewModel
-import com.medtroniclabs.spice.ui.screening.adapter.TranslationAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class TranslationDialogueFragment(): DialogFragment(),
+class TranslationDialogueFragment() : DialogFragment(),
     View.OnClickListener {
 
     private var selectedCultureId: Long? = null
-    lateinit var binding : ActivityTranslationBinding
+    lateinit var binding: ActivityTranslationBinding
     private val viewModel: LandingViewModel by activityViewModels()
 
     @Inject
@@ -59,7 +58,32 @@ class TranslationDialogueFragment(): DialogFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        isCancelable = false
         initializeView()
+        attachObserver()
+    }
+
+    private fun attachObserver() {
+        viewModel.cultureUpdateResponse.observe(this) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    viewModel.cultureUpdateResponse.setError()
+                    dismiss()
+                    (activity as BaseActivity).showAlertWith(
+                        message = getString(R.string.language_change_alert),
+                        isNegativeButtonNeed = true,
+                        negativeButtonName = getString(R.string.no),
+                        positiveButtonName = getString(R.string.yes)
+                    ) { callBack ->
+                        if (callBack)
+                            viewModel.userLogout(requireContext())
+                    }
+                }
+                else -> {
+                    //Nothing to invoke
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -71,27 +95,35 @@ class TranslationDialogueFragment(): DialogFragment(),
     }
 
     private fun initializeView() {
-        arguments?.let { args->
-                initializeDialogue(args, SecuredPreference.getUserLocale())
+        arguments?.let { args ->
+            initializeDialogue(args, SecuredPreference.getCultureId())
         }
         binding.labelHeader.ivClose.safeClickListener(this)
         binding.btnCancel.safeClickListener(this)
         binding.btnConfirm.safeClickListener(this)
     }
 
-    private fun initializeDialogue(arguments: Bundle, cultureSelected: Long?) {
+    private fun initializeDialogue(arguments: Bundle, cultureSelected: Long) {
         val list = arguments.customGetSerializable(CulturesList) as ArrayList<CulturesEntity>?
-        list?.let { initializeAdapter(it, cultureSelected) }
+        list?.let { initializeRadioGroup(it, cultureSelected) }
     }
 
-    private fun initializeAdapter(langList: ArrayList<CulturesEntity>, cultureSelected: Long?) {
-        binding.rvLanguageList.layoutManager =
-            LinearLayoutManager(binding.rvLanguageList.context)
-        binding.rvLanguageList.adapter = TranslationAdapter(langList, cultureSelected, object : TranslationAdapter.OnItemClickListener{
-            override fun onItemClick(selectedCulture: CulturesEntity) {
-                selectedCultureId = selectedCulture.id
+    private fun initializeRadioGroup(langList: ArrayList<CulturesEntity>, cultureSelected: Long) {
+        for (i in langList.indices) {
+            val radioButton = RadioButton(requireContext())
+            radioButton.text = langList[i].name
+            radioButton.tag = langList[i].id
+            radioButton.textSize = 16f
+            radioButton.setPadding(16, 15, 0, 15)
+            binding.radioGroup.addView(radioButton)
+
+            if (langList[i].id == cultureSelected) {
+                binding.radioGroup.check(radioButton.id)
             }
-        })
+        }
+        binding.radioGroup.setOnCheckedChangeListener { group, checkedId ->
+            selectedCultureId = group.findViewById<RadioButton>(checkedId).tag as Long
+        }
     }
 
     private fun updateUserLocale(selectedCultureId: Long?) {
@@ -106,20 +138,18 @@ class TranslationDialogueFragment(): DialogFragment(),
     }
 
     override fun onClick(view: View) {
-        when(view.id)
-        {
-            binding.labelHeader.ivClose.id , binding.btnCancel.id->{
+        when (view.id) {
+            binding.labelHeader.ivClose.id, binding.btnCancel.id -> {
                 dismiss()
             }
 
             binding.btnConfirm.id -> {
                 if (connectivityManager.isNetworkAvailable()) {
                     updateUserLocale(selectedCultureId)
-                    dismiss()
                 } else {
                     (activity as BaseActivity).showErrorDialogue(
                         getString(R.string.error),
-                        UIConstants.noInternetMessage,
+                        getString(R.string.no_internet_error),
                         isNegativeButtonNeed = false,
                     ) {}
                 }

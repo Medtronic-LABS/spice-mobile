@@ -55,7 +55,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
         super.onResume()
         patientDetails?.let { patientDetails ->
             val request = AssessmentListRequest(patientDetails._id,  false)
-            viewModel.getPatientBloodGlucoseList(request)
+            viewModel.getPatientBloodGlucoseList(requireContext(),request)
         }
     }
 
@@ -70,7 +70,7 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onClick(view: View) {
         when (view.id) {
             R.id.ivClose -> {
-                viewModel.getPatientDetails(false)
+                viewModel.getPatientDetails(requireContext(),false)
                 dismiss()
             }
             R.id.btnAddNew -> {

@@ -201,10 +201,10 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                     dismiss()
                     if (isSummary) {
                         medicalReviewBaseViewModel.medicalReViewRequest?.let {
-                            viewModel.getPatientMedicalReviewSummary(it, true)
+                            viewModel.getPatientMedicalReviewSummary(requireContext(),it, true)
                         }
                     } else {
-                        viewModel.getPatientDetails(false)
+                        viewModel.getPatientDetails(requireContext(),false)
                     }
                     viewModel.confirmDiagnosisRequest.value = Resource(ResourceState.ERROR)
                 }
@@ -307,7 +307,7 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                 viewModel.confirmDiagnosisRequestData.patientTrackId = patientDetails._id
                 SecuredPreference.getSelectedSiteEntity()?.let { _ ->
                     viewModel.confirmDiagnosisRequestData.tenantId = patientDetails.tenantId
-                    viewModel.confirmDiagnosis(viewModel.confirmDiagnosisRequestData)
+                    viewModel.confirmDiagnosis(requireContext(),viewModel.confirmDiagnosisRequestData)
                 }
             }
         }

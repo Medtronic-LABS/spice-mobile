@@ -21,7 +21,6 @@ import com.medtroniclabs.spice.databinding.ActivityScreeningSummaryBinding
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.FormSummaryReporter
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -114,7 +113,7 @@ class ScreeningSummaryActivity : BaseActivity(), View.OnClickListener {
                         entity.screeningDetails.let { screeningDetails ->
                             StringConverter.convertStringToMap(screeningDetails)?.let { map ->
                                 viewModel.formResponseLiveData.value?.data?.let {
-                                    formSummaryReporter.populateSummary(it.formLayout, map,TranslationEnabled)
+                                    formSummaryReporter.populateSummary(it.formLayout, map,SecuredPreference.getIsTranslationEnabled())
                                     calculateOtherMetrics(it.formLayout, map)
                                 }
                             }

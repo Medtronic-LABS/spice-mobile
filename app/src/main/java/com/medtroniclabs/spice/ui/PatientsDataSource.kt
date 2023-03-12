@@ -6,7 +6,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientListRespModel
 import com.medtroniclabs.spice.data.model.PatientsDataModel
 import com.medtroniclabs.spice.network.ApiHelper
-import com.medtroniclabs.spice.network.resource.APIResponse
+import com.medtroniclabs.spice.data.model.APIResponse
 import com.medtroniclabs.spice.ui.medicalreview.GetPatientsCount
 
 private const val PAGE_INDEX = 0

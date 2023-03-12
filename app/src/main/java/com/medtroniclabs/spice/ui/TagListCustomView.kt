@@ -14,6 +14,7 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.MedicalReviewConstant.enabled
 import com.medtroniclabs.spice.common.MedicalReviewConstant.otherTypeText
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.CustomLayoutTagviewComponentBinding
 import com.medtroniclabs.spice.databinding.OtherChipLayoutBinding
 import com.medtroniclabs.spice.db.tables.*
@@ -23,7 +24,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Di
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.Hypertension
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_DELETE
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TransferPatient
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.diagnosisEnableDisable
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getActualNameOfChip
 
@@ -59,7 +59,7 @@ class TagListCustomView(
     ) {
         val binding = OtherChipLayoutBinding.inflate(LayoutInflater.from(context))
         binding.root.tag = otherTypeText
-        if (TranslationEnabled){
+        if (SecuredPreference.getIsTranslationEnabled()){
             binding.tvOther.text = chipData.first ?: chipData.second
         }else{
             binding.tvOther.text = chipData.second
@@ -135,7 +135,7 @@ class TagListCustomView(
                 context.getColor(R.color.white)
             )
         chip.tag = data
-         if (TranslationEnabled){
+         if (SecuredPreference.getIsTranslationEnabled()){
              chip.text = chipData.first?:chipData.second
          }else{
              chip.text = chipData.second

@@ -1,8 +1,10 @@
 package com.medtroniclabs.spice.ui.medicalreview.pharamcist.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -15,7 +17,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TY
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TYPE_TRANSFER
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -31,7 +32,7 @@ class PrescriptionRefillViewModel @Inject constructor(
     var patient_track_id: Long? = null
     var patient_visit_id: Long? = null
     var last_refill_visit_id: String? = null
-    var tenant_id:Long? = null
+    var tenant_id: Long? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -43,12 +44,13 @@ class PrescriptionRefillViewModel @Inject constructor(
 
     val shortageReasonList = MutableLiveData<Resource<List<ShortageReasonEntity>>>()
 
-    val patientRefillHistoryList = MutableLiveData<Resource<ArrayList<PrescriptionRefillHistoryResponse>>>()
+    val patientRefillHistoryList =
+        MutableLiveData<Resource<ArrayList<PrescriptionRefillHistoryResponse>>>()
 
     val transferReasonList = MutableLiveData<List<ShortageReasonEntity>>()
     val deleteReasonList = MutableLiveData<List<ShortageReasonEntity>>()
 
-    var shortageReasonMap: ArrayList<FillMedicineResponse> ?=  null
+    var shortageReasonMap: ArrayList<FillMedicineResponse>? = null
 
     fun getPatientRefillMedicationList(request: FillPrescriptionRequest) {
         viewModelScope.launch(dispatcherIO) {
@@ -71,6 +73,7 @@ class PrescriptionRefillViewModel @Inject constructor(
     }
 
     fun fillPrescriptionUpdate(
+        context: Context,
         patientTrackId: Long,
         tenantId: Long,
         patientVisitId: Long,
@@ -94,10 +97,14 @@ class PrescriptionRefillViewModel @Inject constructor(
                         else
                             fillPrescriptionUpdateRequest.postError()
                     } else {
-                        fillPrescriptionUpdateRequest.postError(StringConverter.getErrorMessage(response.errorBody()))
+                        fillPrescriptionUpdateRequest.postError(
+                            StringConverter.getErrorMessage(
+                                response.errorBody()
+                            )
+                        )
                     }
                 } else {
-                    fillPrescriptionUpdateRequest.postError(UIConstants.noInternetMessage)
+                    fillPrescriptionUpdateRequest.postError(context.getString(R.string.no_internet_error))
                 }
             } catch (e: Exception) {
                 fillPrescriptionUpdateRequest.postError()
@@ -141,7 +148,7 @@ class PrescriptionRefillViewModel @Inject constructor(
         }
     }
 
-    fun getPrescriptionRefillHistory(request: PatientPrescriptionModel){
+    fun getPrescriptionRefillHistory(context: Context, request: PatientPrescriptionModel) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
@@ -156,10 +163,10 @@ class PrescriptionRefillViewModel @Inject constructor(
                     } else {
                         patientRefillHistoryList.postError()
                     }
-                }else{
-                    patientRefillHistoryList.postError(UIConstants.noInternetMessage)
+                } else {
+                    patientRefillHistoryList.postError(context.getString(R.string.no_internet_error))
                 }
-            }catch (e: Exception){
+            } catch (e: Exception) {
                 patientRefillHistoryList.postError()
             }
         }

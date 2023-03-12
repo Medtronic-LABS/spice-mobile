@@ -19,7 +19,6 @@ import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.TagListCustomView
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.LifeStyleManagementAdapter
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LifeStyleViewModel
 
@@ -172,7 +171,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
             hideRecyclerView()
         else {
             showRecyclerView()
-            adapter = LifeStyleManagementAdapter(this,DefinedParams.TranslationEnabled)
+            adapter = LifeStyleManagementAdapter(this,SecuredPreference.getIsTranslationEnabled())
             adapter.submitData(list)
             binding.rvList.adapter = adapter
         }
@@ -225,7 +224,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
         }
         binding.bottomSheet.btnNext.text = getString(R.string.fp_submit)
         hideRecyclerView()
-        adapter = LifeStyleManagementAdapter(this, DefinedParams.TranslationEnabled)
+        adapter = LifeStyleManagementAdapter(this, SecuredPreference.getIsTranslationEnabled())
         binding.rvList.layoutManager = LinearLayoutManager(binding.rvList.context ?: this)
         binding.rvList.adapter = adapter
     }
@@ -273,7 +272,7 @@ class LifestyleBaseActivity : BaseActivity(), View.OnClickListener, LifeStyleInt
                 } else {
                     showErrorDialogue(
                         getString(R.string.error),
-                        UIConstants.noInternetMessage, false
+                        getString(R.string.no_internet_error), false
                     ) {}
                 }
             }

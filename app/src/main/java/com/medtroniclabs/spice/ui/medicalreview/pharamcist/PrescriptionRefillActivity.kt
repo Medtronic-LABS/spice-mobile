@@ -181,6 +181,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         binding.tvLastRefillDate.setTextColor(this.getColor(R.color.cobalt_blue))
                         binding.tvLastRefillDate.safeClickListener {
                             viewModel.getPrescriptionRefillHistory(
+                                this,
                                 PatientPrescriptionModel(
                                     patientTrackId = viewModel.patient_track_id,
                                     tenantId = viewModel.tenant_id,
@@ -204,7 +205,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
         replaceFragmentInId<PrescriptionRefillFragment>(binding.prescriptionRefillFragment.id)
         binding.btnDone.safeClickListener(this)
         binding.btnCancel.safeClickListener(this)
-        patientViewModel.getPatientDetails(false, true)
+        patientViewModel.getPatientDetails(this,false, true)
     }
 
 
@@ -245,6 +246,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         viewModel.patient_track_id?.let { patientId ->
                             SecuredPreference.getSelectedSiteEntity()?.let {
                                 viewModel.fillPrescriptionUpdate(
+                                    this,
                                     patientId,
                                     it.tenantId,
                                     patientVisitId,

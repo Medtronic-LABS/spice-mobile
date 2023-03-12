@@ -1,8 +1,10 @@
 package com.medtroniclabs.spice.ui.medicalreview.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -105,7 +107,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
         }
     }
 
-    fun createContinuousMedicalReview(request: MedicalReviewEditModel) {
+    fun createContinuousMedicalReview(context: Context,request: MedicalReviewEditModel) {
         if (connectivityManager.isNetworkAvailable()) {
             continuousMedicalReviewResponse.postLoading()
             viewModelScope.launch(dispatcherIO) {
@@ -125,7 +127,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 }
             }
         } else {
-            continuousMedicalReviewResponse.postError(UIConstants.noInternetMessage)
+            continuousMedicalReviewResponse.postError(context.getString(R.string.no_internet_error))
         }
     }
 
@@ -152,7 +154,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
         }
     }
 
-    fun searchSite(searchValue: String) {
+    fun searchSite(context: Context, searchValue: String) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -177,11 +179,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 }
             }
         } else {
-            searchSiteResponse.setError(UIConstants.noInternetMessage)
+            searchSiteResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
-    fun searchRoleUser(tenant: Long, searchValue: String) {
+    fun searchRoleUser(context: Context,tenant: Long, searchValue: String) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -202,11 +204,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 }
             }
         }else {
-            searchRoleUserResponse.setError(UIConstants.noInternetMessage)
+            searchRoleUserResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
-    fun createPatientTransfer(request: TransferCreateRequest) {
+    fun createPatientTransfer(context: Context,request: TransferCreateRequest) {
         if(connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -231,11 +233,11 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 }
             }
         }else{
-            patientTransferResponse.setError(UIConstants.noInternetMessage)
+            patientTransferResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
-    fun validatePatientTransfer(request: FillPrescriptionRequest) {
+    fun validatePatientTransfer(context: Context,request: FillPrescriptionRequest) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -255,7 +257,7 @@ class MedicalReviewBaseViewModel @Inject constructor(
                 }
             }
         } else {
-            validateTransferResponse.setError(UIConstants.noInternetMessage)
+            validateTransferResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 

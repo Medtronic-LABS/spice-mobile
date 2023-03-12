@@ -1,8 +1,10 @@
 package com.medtroniclabs.spice.ui.boarding.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -15,7 +17,6 @@ import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -38,7 +39,7 @@ class LoginViewModel @Inject constructor(
 
     var loginResponse = MutableLiveData<Resource<LoginResponse>>()
 
-    fun doLogin(username: String, password: String, deviceInfo: DeviceInfo) {
+    fun doLogin(context: Context,username: String, password: String, deviceInfo: DeviceInfo) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 val securePassword = getSecurePassword(password)
@@ -58,15 +59,7 @@ class LoginViewModel @Inject constructor(
                         loginResponseModel?.let { userResponse ->
                             SecuredPreference.putUserResponse(userResponse)
                             userResponse.cultureId?.let {
-                                SecuredPreference.putLong(
-                                    SecuredPreference.EnvironmentKey.CULTURE.name,
-                                    it
-                                )
-                            }?: kotlin.run {
-                                SecuredPreference.putLong(
-                                    SecuredPreference.EnvironmentKey.CULTURE.name,
-                                    0L
-                                )
+                                SecuredPreference.setUserPreference(it, DefinedParams.EN_Locale, false)
                             }
                         }
                         SecuredPreference.putString(
@@ -82,7 +75,6 @@ class LoginViewModel @Inject constructor(
                             onBoardingRepo.saveDeviceDetails(deviceInfo.tenantId ?: 0, deviceInfo)
                         if(deviceDetailsCall.isSuccessful)
                         {
-                            SecuredPreference.switchLocale("bn")
                             val responseBody = deviceDetailsCall.body()?.entity
                             responseBody?.deviceInfoId?.let {
                                 SecuredPreference.saveDeviceDetails(it)
@@ -116,7 +108,7 @@ class LoginViewModel @Inject constructor(
                     if (isToShowAlert)
                         noInternetResponse.postValue(isToShowAlert)
                     else
-                        loginResponse.postError(UIConstants.noInternetMessage)
+                        loginResponse.postError(context.getString(R.string.no_internet_error))
                 }
             } catch (e: Exception) {
                 loginResponse.postError()

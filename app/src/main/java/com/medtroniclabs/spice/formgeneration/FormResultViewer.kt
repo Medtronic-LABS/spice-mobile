@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.CardLayoutBinding
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -21,17 +22,25 @@ class FormResultViewer(
     fun populateResultViews(serverData: List<FormLayout>, resultMap: HashMap<String, Any>) {
         parentLayout.removeAllViews()
         createCardViewFamily()
+        val isTranslate = SecuredPreference.getIsTranslationEnabled()
         serverData.forEach {
             if (it.isEditable && resultMap.containsKey(it.id)) {
-                createSummaryLayout(it.title, resultMap[it.id],it.id,it)
+                createSummaryLayout(it.title, it.titleCulture, resultMap[it.id],it.id,it,isTranslate)
             }
         }
         setConditionalElementsVisible(serverData,resultMap)
     }
 
-    private fun createSummaryLayout(title: String, any: Any?, id: String, formLayout: FormLayout) {
+    private fun createSummaryLayout(
+        title: String,
+        titleCulture: String?,
+        any: Any?,
+        id: String,
+        formLayout: FormLayout,
+        isTranslate: Boolean
+    ) {
         val binding = SummaryLayoutBinding.inflate(LayoutInflater.from(context))
-        binding.tvKey.text = title
+        binding.tvKey.text = if(isTranslate) (titleCulture ?: title) else title
         if (any is String && any.isNotBlank()) {
             binding.tvValue.text = any
         } else if (any is Boolean) {

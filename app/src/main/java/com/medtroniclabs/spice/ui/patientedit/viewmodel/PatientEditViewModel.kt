@@ -1,9 +1,11 @@
 package com.medtroniclabs.spice.ui.patientedit.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -70,7 +72,7 @@ class PatientEditViewModel @Inject constructor(
         }
     }
 
-    fun updatePatientDetail(request: HashMap<String, Any>) {
+    fun updatePatientDetail(context: Context,request: HashMap<String, Any>) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
@@ -87,7 +89,7 @@ class PatientEditViewModel @Inject constructor(
                         updatePatientMap.postError()
                     }
                 } else {
-                    updatePatientMap.postError(UIConstants.noInternetMessage)
+                    updatePatientMap.postError(context.getString(R.string.no_internet_error))
                 }
             } catch (e: Exception) {
                 updatePatientMap.postError()

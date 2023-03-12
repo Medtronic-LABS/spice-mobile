@@ -162,6 +162,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
 
     private fun getPatientDetails() {
         patientViewModel.getPatientDetails(
+            context = this,
             isAssessmentDataRequired = false,
             isPrescriberRequired = false,
             isLifestyleRequired = true

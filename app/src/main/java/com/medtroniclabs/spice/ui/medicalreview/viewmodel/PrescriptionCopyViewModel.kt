@@ -1,22 +1,22 @@
 package com.medtroniclabs.spice.ui.medicalreview.viewmodel
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.FrequencyEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.network.resource.APIResponse
+import com.medtroniclabs.spice.data.model.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -112,7 +112,7 @@ class PrescriptionCopyViewModel @Inject constructor(
         }
     }
 
-    fun removePrescription(prescriptionId: Long, discontinuedReason: String?) {
+    fun removePrescription(context: Context,prescriptionId: Long, discontinuedReason: String?) {
         if (connectivityManager.isNetworkAvailable()) {
             removePrescriptionLiveDate.postLoading()
             viewModelScope.launch(dispatcherIO) {
@@ -140,12 +140,13 @@ class PrescriptionCopyViewModel @Inject constructor(
                 }
             }
         } else {
-            removePrescriptionLiveDate.postError(UIConstants.noInternetMessage)
+            removePrescriptionLiveDate.postError(context.getString(R.string.no_internet_error))
         }
     }
 
 
     fun createOrUpdatePrescription(
+        context: Context,
         signatureBitmap: Bitmap,
         filePath: File,
         request: PatientPrescriptionModel
@@ -192,7 +193,7 @@ class PrescriptionCopyViewModel @Inject constructor(
                 }
             }
         } else {
-            updatePrescriptionLiveDate.postError(UIConstants.noInternetMessage)
+            updatePrescriptionLiveDate.postError(context.getString(R.string.no_internet_error))
         }
     }
 

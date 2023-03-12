@@ -284,8 +284,9 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 list.physicalExams?.let { physicalExams ->
                     val localExams = physicalExams
                     if (localExams.isNotEmpty()) {
+                        val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
                         localExams.forEachIndexed { index, generalModel ->
-                            if (DefinedParams.TranslationEnabled){
+                            if (isTranslationEnabled){
                                 resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
                             }else {
                                 resultStringBuilder.append(generalModel.name)
@@ -322,13 +323,13 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                 list.complaints?.let { complaints ->
                     val localComplaints = complaints
                     if (localComplaints.isNotEmpty()) {
+                        val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
                         localComplaints.forEachIndexed { index, generalModel ->
-                            if (DefinedParams.TranslationEnabled){
+                            if (isTranslationEnabled){
                                 resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
                             }else{
                                 resultStringBuilder.append(generalModel.name)
                             }
-                            resultStringBuilder.append(generalModel)
                             getAppendString(index != localComplaints.size - 1)?.let { append ->
                                 resultStringBuilder.append(append)
                             }
@@ -560,7 +561,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
     }
 
     private fun apiCalls() {
-        patientViewModel.getPatientDetails(false)
+        patientViewModel.getPatientDetails(requireContext(),false)
     }
 
     fun getMedicalReviewHistoryModifiedResponse(): SummaryResponse? {

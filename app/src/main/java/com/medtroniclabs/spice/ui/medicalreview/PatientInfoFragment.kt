@@ -52,7 +52,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         super.onViewCreated(view, savedInstanceState)
         initializeViews()
         attachListeners()
-        viewModel.getPatientDetails(false)
+        viewModel.getDiagnosisList()
+        viewModel.getPatientDetails(requireContext(),false)
         if (viewModel.topCardShow) {
             showAssessmentCard()
         } else {
@@ -112,7 +113,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         }
 
         viewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) {
-            viewModel.getPatientDetails(false)
+            viewModel.getPatientDetails(requireContext(),false)
         }
 
         viewModel.pregnancyDetails.observe(viewLifecycleOwner) {
@@ -121,100 +122,113 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
     }
 
     private fun loadDetails(response: PatientDetailsModel?) {
-        if (response == null) {
-            return
-        }
-        patientDetails = response
-        viewModel.patientTrackId = response._id
-        response.firstName?.let {
-            val text = StringConverter.appendTexts(firstText = it, response.lastName)
-            setTitle(
-                StringConverter.appendTexts(
-                    firstText = text,
-                    response.age?.toInt().toString(),
-                    response.gender,
-                    separator = "-"
+        try{
+            if (response == null) {
+                return
+            }
+            patientDetails = response
+            viewModel.patientTrackId = response._id
+            response.firstName?.let {
+                val text = StringConverter.appendTexts(firstText = it, response.lastName)
+                setTitle(
+                    StringConverter.appendTexts(
+                        firstText = text,
+                        response.age?.toInt().toString(),
+                        response.gender,
+                        separator = "-"
+                    )
                 )
-            )
-        }
-
-        binding.tvEnrollDate.text = response.enrollmentAt?.let {
-            DateUtils.convertDateTimeToDate(
-                it,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                DateUtils.DATE_FORMAT_ddMMMyyyy
-            )
-        } ?: getString(R.string.pending_enrollment)
-
-        binding.tvProgramId.text = response.programId?.toString() ?: "-"
-        binding.tvNationalId.text = response.nationalId ?: "-"
-        response.phoneNumber?.let {
-            var number = ""
-            SecuredPreference.getCountryCode()?.let { code ->
-                number = "+${code} "
             }
-            number += it
-            binding.tvContact.text = number
-        } ?: kotlin.run {
-            binding.tvContact.text = "-"
-        }
-        binding.tvCVD.text = "-"
-        response.cvdRiskScore?.let {
-            binding.tvCVD.text = StringConverter.appendTexts(
-                "${it}%",
-                response.cvdRiskLevel, separator = "-"
-            )
 
-            val textColor = CommonUtils.cvdRiskColorCode(it, requireContext())
-            binding.tvCVD.setTextColor(textColor)
-        }
-        response.bmi?.let {
-            binding.tvBMI.text = CommonUtils.getDecimalFormatted(it)
-        } ?: kotlin.run {
-            binding.tvBMI.text = "-"
-        }
+            binding.tvEnrollDate.text = response.enrollmentAt?.let {
+                DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            } ?: getString(R.string.pending_enrollment)
 
-        var text: String? = null
+            binding.tvProgramId.text = response.programId?.toString() ?: "-"
+            binding.tvNationalId.text = response.nationalId ?: "-"
+            response.phoneNumber?.let {
+                var number = ""
+                SecuredPreference.getCountryCode()?.let { code ->
+                    number = "+${code} "
+                }
+                number += it
+                binding.tvContact.text = number
+            } ?: kotlin.run {
+                binding.tvContact.text = "-"
+            }
+            binding.tvCVD.text = "-"
+            response.cvdRiskScore?.let {
+                binding.tvCVD.text = StringConverter.appendTexts(
+                    "${it}%",
+                    response.cvdRiskLevel, separator = "-"
+                )
 
-        if (response.confirmDiagnosis?.size ?: 0 > 0) {
-            text = if (DefinedParams.TranslationEnabled){
-                getTranslatedDiagnosisList(response.confirmDiagnosis)?.joinToString(separator = ", ")
+                val textColor = CommonUtils.cvdRiskColorCode(it, requireContext())
+                binding.tvCVD.setTextColor(textColor)
+            }
+            response.bmi?.let {
+                binding.tvBMI.text = CommonUtils.getDecimalFormatted(it)
+            } ?: kotlin.run {
+                binding.tvBMI.text = "-"
+            }
+
+            var text: String? = null
+
+            if ((response.confirmDiagnosis?.size ?: 0) > 0) {
+                text =
+                    if (SecuredPreference.getIsTranslationEnabled()) {
+                        getTranslatedDiagnosisList(response.confirmDiagnosis)?.joinToString(
+                            separator = ", "
+                        )
+                    } else {
+                        response.confirmDiagnosis?.joinToString(separator = ", ")
+                    }
+            } else if ((response.provisionalDiagnosis?.size ?: 0) > 0) {
+                text = response.provisionalDiagnosis?.joinToString(separator = ", ")
+            }
+            if (response.isConfirmDiagnosis) {
+                binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.edit_diagnosis)
+                binding.assessmentCard.tvDiagnosis.text = text ?: "-"
             } else {
-                response.confirmDiagnosis?.joinToString(separator = ", ")
+                binding.assessmentCard.tvDiagnosisConfirm.text =
+                    getString(R.string.confirm_diagnoses)
+                binding.assessmentCard.tvDiagnosis.text =
+                    text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
             }
-        } else if (response.provisionalDiagnosis?.size ?: 0 > 0) {
-            text = response.provisionalDiagnosis?.joinToString(separator = ", ")
-        }
-        if (response.isConfirmDiagnosis) {
-            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.edit_diagnosis)
-            binding.assessmentCard.tvDiagnosis.text = text ?: "-"
-        } else {
-            binding.assessmentCard.tvDiagnosisConfirm.text = getString(R.string.confirm_diagnoses)
-            binding.assessmentCard.tvDiagnosis.text =
-                text?.let { "$it ${getString(R.string.provisional_text)}" } ?: "-"
-        }
 
-        binding.assessmentCard.tvBPValue.text = "-"
-        response.avgSystolic?.toInt()?.let { systolic ->
-            response.avgDiastolic?.toInt()?.let { diastolic ->
-                binding.assessmentCard.tvBPValue.text =
-                    getString(R.string.average_mmhg, systolic, diastolic)
+            binding.assessmentCard.tvBPValue.text = "-"
+            response.avgSystolic?.toInt()?.let { systolic ->
+                response.avgDiastolic?.toInt()?.let { diastolic ->
+                    binding.assessmentCard.tvBPValue.text =
+                        getString(R.string.average_mmhg, systolic, diastolic)
+                }
             }
+
+            binding.assessmentCard.tvBGValue.text = "-"
+            response.glucoseValue?.let {
+                binding.assessmentCard.tvBGValue.text =
+                    "${CommonUtils.getDecimalFormatted(it)} ${
+                        getGlucoseUnit(
+                            response.glucoseUnit,
+                            false
+                        )
+                    }"
+            }
+
+            if (response.isPregnant) {
+                renderPregnancyDetails()
+            }
+
+            mentalHealthCard(response)
+
+            topCard(response)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-
-        binding.assessmentCard.tvBGValue.text = "-"
-        response.glucoseValue?.let {
-            binding.assessmentCard.tvBGValue.text =
-                "${CommonUtils.getDecimalFormatted(it)} ${getGlucoseUnit(response.glucoseUnit, false)}"
-        }
-
-        if (response.isPregnant) {
-            renderPregnancyDetails()
-        }
-
-        mentalHealthCard(response)
-
-        topCard(response)
     }
 
     private fun topCard(response: PatientDetailsModel) {

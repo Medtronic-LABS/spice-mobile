@@ -1,10 +1,12 @@
 package com.medtroniclabs.spice.ui.medicalreview.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
@@ -15,10 +17,9 @@ import com.medtroniclabs.spice.db.tables.DiagnosisEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
-import com.medtroniclabs.spice.network.resource.APIResponse
+import com.medtroniclabs.spice.data.model.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -94,6 +95,7 @@ class PatientDetailViewModel @Inject constructor(
     lateinit var connectivityManager: ConnectivityManager
 
     fun getPatientDetails(
+        context: Context,
         isAssessmentDataRequired: Boolean,
         isPrescriberRequired: Boolean = false,
         isLifestyleRequired: Boolean = false,
@@ -110,7 +112,7 @@ class PatientDetailViewModel @Inject constructor(
             if (connectivityManager.isNetworkAvailable())
                 fetchPatientDetails(request, showLoader)
             else if (showLoader)
-                patientDetailsResponse.setError(UIConstants.noInternetMessage)
+                patientDetailsResponse.setError(context.getString(R.string.no_internet_error))
             ""
         }
     }
@@ -137,32 +139,7 @@ class PatientDetailViewModel @Inject constructor(
             }
         }
     }
-
-    fun getPatientBPLogList(request: AssessmentListRequest) {
-        if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(dispatcherIO) {
-                patientBPLogListResponse.postLoading()
-                try {
-                    val response = medicalReviewRepo.getPatientBPLogList(request)
-                    if (response.isSuccessful) {
-                        val res = response.body()
-                        if (res?.status == true)
-                            patientBPLogListResponse.postSuccess(res.entity)
-                        else
-                            patientBPLogListResponse.postError()
-                    } else
-                        patientBPLogListResponse.postError()
-                } catch (e: Exception) {
-                    patientBPLogListResponse.postError()
-                }
-            }
-        } else {
-            patientBPLogListResponse.setError(UIConstants.noInternetMessage)
-        }
-    }
-
-
-    fun getPatientBPLogList(request: AssessmentListRequest, forward: Boolean? = null) {
+    fun getPatientBPLogList(context: Context, request: AssessmentListRequest, forward: Boolean? = null) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 patientBPLogGraphListResponse.postLoading()
@@ -181,11 +158,12 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            patientBPLogGraphListResponse.setError(UIConstants.noInternetMessage)
+            patientBPLogGraphListResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
     fun getPatientBloodGlucoseList(
+        context: Context,
         request: AssessmentListRequest
     ) {
         if (connectivityManager.isNetworkAvailable()) {
@@ -206,7 +184,7 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            patientBloodGlucoseListResponse.setError(UIConstants.noInternetMessage)
+            patientBloodGlucoseListResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
@@ -228,7 +206,7 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun createOrUpdateMentalHealth(request: HashMap<String, Any>, isUpdate: Boolean) {
+    fun createOrUpdateMentalHealth(context: Context,request: HashMap<String, Any>, isUpdate: Boolean) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 mentalHealthCreateResponse.postLoading()
@@ -251,11 +229,11 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            mentalHealthCreateResponse.setError(UIConstants.noInternetMessage)
+            mentalHealthCreateResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
-    fun searchMedication(requestModel: MedicationSearchReqModel) {
+    fun searchMedication(context: Context, requestModel: MedicationSearchReqModel) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 medicationSearchResponse.postLoading()
@@ -274,12 +252,12 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            medicationSearchResponse.setError(UIConstants.noInternetMessage)
+            medicationSearchResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
 
-    fun createPregnancy(request: HashMap<String, Any>, isFromUpdate: Boolean) {
+    fun createPregnancy(context: Context,request: HashMap<String, Any>, isFromUpdate: Boolean) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 pregnancyCreateResponse.postLoading()
@@ -297,7 +275,7 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else
-            pregnancyCreateResponse.setError(UIConstants.noInternetMessage)
+            pregnancyCreateResponse.setError(context.getString(R.string.no_internet_error))
     }
 
     private suspend fun pregnancyUpdate(pregnancyCreateRequest: PregnancyCreateRequest) {
@@ -324,7 +302,7 @@ class PatientDetailViewModel @Inject constructor(
             pregnancyCreateResponse.postError()
     }
 
-    fun getPatientPregnancyDetails(request: PatientPregnancyModel) {
+    fun getPatientPregnancyDetails(context: Context,request: PatientPregnancyModel) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 patientPregnancyDetailResponse.postLoading()
@@ -343,11 +321,11 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            patientPregnancyDetailResponse.setError(UIConstants.noInternetMessage)
+            patientPregnancyDetailResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
-    fun confirmDiagnosis(request: ConfirmDiagnosesRequest) {
+    fun confirmDiagnosis(context: Context,request: ConfirmDiagnosesRequest) {
         try {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -364,7 +342,7 @@ class PatientDetailViewModel @Inject constructor(
                             confirmDiagnosisRequest.postError()
                         }
                     } else {
-                        confirmDiagnosisRequest.postError(UIConstants.noInternetMessage)
+                        confirmDiagnosisRequest.postError(context.getString(R.string.no_internet_error))
                     }
                 } catch (e: Exception) {
                     confirmDiagnosisRequest.postError()
@@ -375,7 +353,7 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun getMentalHealthDetails(request: HashMap<String, Any>) {
+    fun getMentalHealthDetails(context: Context,request: HashMap<String, Any>) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 mentalHealthDetails.postLoading()
@@ -395,11 +373,12 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            mentalHealthDetails.setError(UIConstants.noInternetMessage)
+            mentalHealthDetails.setError(context.getString(R.string.no_internet_error))
         }
     }
 
     fun getPatientMedicalReviewSummary(
+        context: Context,
         request: MedicalReviewBaseRequest,
         refreshPatientDetails: Boolean = false
     ) {
@@ -420,11 +399,11 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            medicalReviewSummaryResponse.setError(UIConstants.noInternetMessage)
+            medicalReviewSummaryResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 
-    fun treatmentPlanDetails() {
+    fun treatmentPlanDetails(context: Context) {
         try {
             val request = HashMap<String, Any>()
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
@@ -450,14 +429,14 @@ class PatientDetailViewModel @Inject constructor(
                     }
                 }
             } else {
-                treatmentPlanDetailsResponse.setError(UIConstants.noInternetMessage)
+                treatmentPlanDetailsResponse.setError(context.getString(R.string.no_internet_error))
             }
         } catch (e: Exception) {
             treatmentPlanDetailsResponse.postError()
         }
     }
 
-    fun updateTreatmentPlan() {
+    fun updateTreatmentPlan(context: Context) {
         try {
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(dispatcherIO) {
@@ -482,7 +461,7 @@ class PatientDetailViewModel @Inject constructor(
                     }
                 }
             } else {
-                updateTreatmentPlanResponse.setError(UIConstants.noInternetMessage)
+                updateTreatmentPlanResponse.setError(context.getString(R.string.no_internet_error))
             }
         } catch (e: Exception) {
             updateTreatmentPlanResponse.postError()
@@ -630,7 +609,7 @@ class PatientDetailViewModel @Inject constructor(
         return -1
     }
 
-    fun getTreatmentPlanData() {
+    fun getTreatmentPlanData(context: Context) {
         try {
             if (connectivityManager.isNetworkAvailable()) {
                 viewModelScope.launch(dispatcherIO) {
@@ -643,7 +622,7 @@ class PatientDetailViewModel @Inject constructor(
                     treatmentPlanData.postSuccess(data = map)
                 }
             } else {
-                treatmentPlanData.setError(UIConstants.noInternetMessage)
+                treatmentPlanData.setError(context.getString(R.string.no_internet_error))
             }
         } catch (e: Exception) {
             treatmentPlanData.postError()
@@ -717,7 +696,7 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun patientRemove(request:PatientRemoveRequest) {
+    fun patientRemove(context: Context,request:PatientRemoveRequest) {
         viewModelScope.launch(dispatcherIO) {
             patientRemoveResponse.postLoading()
             try {
@@ -737,7 +716,7 @@ class PatientDetailViewModel @Inject constructor(
                         patientRemoveResponse.postError()
                     }
                 } else {
-                    patientRemoveResponse.postError(UIConstants.noInternetMessage)
+                    patientRemoveResponse.postError(context.getString(R.string.no_internet_error))
                 }
             }catch (e:Exception){
                 patientRemoveResponse.postError()
@@ -745,7 +724,7 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun getAssessmentPatientDetails() {
+    fun getAssessmentPatientDetails(context: Context) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -773,13 +752,17 @@ class PatientDetailViewModel @Inject constructor(
                 }
             }
         } else {
-            assessmentPatientDetails.setError(UIConstants.noInternetMessage)
+            assessmentPatientDetails.setError(context.getString(R.string.no_internet_error))
         }
     }
 
     fun getDiagnosisList() {
-        viewModelScope.launch(dispatcherIO) {
-            diagnosisList.postValue(medicalReviewRepo.getDiagnosisList())
+        try {
+            viewModelScope.launch(dispatcherIO) {
+                diagnosisList.postValue(medicalReviewRepo.getDiagnosisList())
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }

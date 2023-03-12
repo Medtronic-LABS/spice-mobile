@@ -12,11 +12,11 @@ import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.GeneralInfoDialog
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.custom.SecuredPreference.getUnitMeasurementType
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentAssessmentBinding
 import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TranslationEnabled
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
@@ -71,7 +71,7 @@ class EnrollmentAssessmentFragment : BaseFragment(), FormEventListener {
                 resultLauncher,
                 this,
                 binding.scrollView,
-                TranslationEnabled
+                SecuredPreference.getIsTranslationEnabled()
             )
         viewModel.fetchWorkFlow(UIConstants.AssessmentUniqueID)
         attachObservers()

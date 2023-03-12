@@ -29,7 +29,7 @@
     <string name="next">পরবর্তি</string>
     <string name="bp_check_instructions">রক্ত চাপ মাপার যন্ত্র</string>
     <!--    // Bp reading layout related strings-->
-    <string name="blood_pressure_instructions">রক্ত চাপ মাপার যন্ত্র</string>
+    <string name="blood_pressure_instructions">রক্তচাপ নির্দেশাবলী</string>
     <string name="sys">সিস</string>
     <string name="dis">ডায়া</string>
     <string name="reading_nno">রিডিং\nনো</string>
@@ -70,8 +70,8 @@
     <!--    // Home Page related strings-->
     <string name="my_activities">আমার কার্যকলাপ</string>
     <!--    // Mental Health related strings-->
-    <string name="not_at_all">না\nমোটেও</string>
-    <string name="several_days">বেশ কিছু\nদিন</string>
+    <string name="not_at_all">একদম\nনয়</string>
+    <string name="several_days">অনেক\n দিন</string>
     <string name="more_than_half_day">অর্ধেকেরও\nবেশি দিন</string>
     <string name="nearly_every_day">প্রায়\nপ্রতিদিন</string>
     <!--    // General Details related strings-->
@@ -129,8 +129,6 @@
     <string name="sno_3">3</string>
     <string name="sno_1">1</string>
     <string name="bmi">বিএমআই</string>
-    <string name="average_mmhg">%1$d/%2$d mmHg</string>
-    <string name="average_mmhg_string">%1$s/%2$s mmHg</string>
     <string name="screening_summary">স্ক্রীনিং সারাংশ</string>
     <string name="enrollment_summary">তালিকাভুক্তির সারাংশ</string>
     <string name="average_blood_pressure">গড় রক্তচাপ</string>
@@ -152,7 +150,7 @@
     <string name="pulse_min_validation">পালস মান %1$s এর চেয়ে বেশি হওয়া উচিত</string>
     <string name="pulse_max_validation">পালস মান %1$s এর থেকে কম হওয়া উচিত</string>
     <string name="blood_pressure">রক্তচাপ</string>
-    <string name="blood_glucose">রক্তে গ্লুকোজ</string>
+    <string name="blood_glucose">ব্লাড গ্লুকোজ </string>
     <string name="blood_glucose_with_unit">রক্তের গ্লুকোজ (mg/dL)</string>
     <string name="hba1c">HbA1c (mmol/mo)</string>
     <string name="time_last_meal">শেষ খাবারের সময়</string>
@@ -240,9 +238,9 @@
     <string name="tobacoo_question">আপনি কি একজন নিয়মিত ধূমপায়ী নাকি গত 12 মাসে আপনি নিয়মিত ধূমপায়ী ছিলেন?</string>
     <string name="first_name"> প্রথম নাম</string>
     <string name="enter_first_name">প্রথম নাম লিখুন</string>
-    <string name="last_name">নামের শেষাংশ</string>
+    <string name="last_name">শেষ নাম</string>
     <string name="error">ত্রুটি</string>
-    <string name="enter_last_name">পদবি লিখুন</string>
+    <string name="enter_last_name">শেষ নাম লিখুন</string>
     <string name="prescription_delete_confirmation">তুমি কি নিশ্চিত! আপনি ঔষধ মুছে ফেলতে চান?</string>
     <string name="lab_test_delete_confirmation">তুমি কি নিশ্চিত! আপনি তদন্ত মুছে ফেলতে চান?</string>
     <string name="delete_confirmation">আপনি এটি মুছে ফেলতে চান আপনি কি নিশ্চিত?</string>
@@ -668,4 +666,8 @@
     <string name="enter_inches">ইঞ্চি লিখুন</string>
     <string name="switch_language">ভাষা পরিবর্তন করুন</string>
     <string name="patients_found">রোগী পাওয়া গেছে</string>
+    <string name="blood_glucose_fbs">রক্তে গ্লুকোজ (FBS)</string>
+    <string name="choose_language">একটি ভাষা চয়ন করুন</string>
+    <string name="language_change_alert">পুনরায় লগইন প্রয়োজন, আপনি কি চালিয়ে যেতে চান?</string>
+    <!--    todo-->
 </resources>

@@ -100,7 +100,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
 
         patientViewModel.isMentalHealthUpdated.observe(viewLifecycleOwner) { _ ->
-            patientViewModel.getPatientDetails(false)
+            patientViewModel.getPatientDetails(requireContext(),false)
         }
 
         viewModel.currentMedicationResponse.observe(viewLifecycleOwner) { list ->
@@ -215,9 +215,10 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
 
     private fun loadLifeStyle(list: List<LifeStyleUIModel>?) {
         binding.llLifeStyleParentHolder.removeAllViews()
+        val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
         list?.forEach { style ->
             val lifeStyleBinding = LayoutLifeStyleBinding.inflate(LayoutInflater.from(context))
-            if (DefinedParams.TranslationEnabled){
+            if (isTranslationEnabled){
                 lifeStyleBinding.tvTitle.text = style.cultureQuestionValue?:style.lifestyle
             }else{
                 lifeStyleBinding.tvTitle.text = style.lifestyle

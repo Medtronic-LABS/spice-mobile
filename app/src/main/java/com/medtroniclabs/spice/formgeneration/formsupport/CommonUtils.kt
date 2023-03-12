@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 
 object CommonUtils {
 
-    var localeCode = "en"
+    var localeCode = DefinedParams.EN
 
     fun checkAssessmentCondition(
         systolicAverage: Int? = null,
@@ -91,7 +91,7 @@ object CommonUtils {
     }
 
     fun processLastMealTime(map: HashMap<String, Any>, isFromValidation: Boolean = false): Long? {
-        if (map.containsKey(DefinedParams.lastMealTime)) {
+        if (map.containsKey(DefinedParams.lastMealTime) && map[DefinedParams.lastMealTime] is Map<*,*>) {
             val lastMealTimeMap = map[DefinedParams.lastMealTime] as Map<*, *>
             if (lastMealTimeMap.containsKey(DefinedParams.Hour) &&
                 lastMealTimeMap.containsKey(DefinedParams.Minute) &&
@@ -181,15 +181,32 @@ object CommonUtils {
             }
             if (bloodGlucoseValue != null) {
                 map[DefinedParams.Glucose_Value] = bloodGlucoseValue
-                if (checkFBS(map)) {
-                    map[DefinedParams.Glucose_Type] = DefinedParams.fbs
-                    formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
-                } else {
-                    map[DefinedParams.Glucose_Type] = DefinedParams.rbs
-                    formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
+                if(map.containsKey(DefinedParams.lastMealTime) && map[DefinedParams.lastMealTime] is Number) {
+                    if (checkFBS(map)) {
+                        map[DefinedParams.Glucose_Type] = DefinedParams.fbs
+                        formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
+                    } else {
+                        map[DefinedParams.Glucose_Type] = DefinedParams.rbs
+                        formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
+                    }
                 }
-                map[DefinedParams.lastMealTime] =
-                    DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
+                else{
+                    if(map.containsKey(DefinedParams.Glucose_Type))
+                    {
+                        when((map[DefinedParams.Glucose_Type] as String).lowercase())
+                        {
+                            DefinedParams.rbs -> {
+                                formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
+                            }
+                            DefinedParams.fbs -> {
+                                formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
+                            }
+                        }
+
+                    }
+                }
+                if(map[DefinedParams.lastMealTime] is Number)
+                    map[DefinedParams.lastMealTime] = DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
                 map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDateDDMMYYYY()
             }
         } else {
@@ -201,7 +218,7 @@ object CommonUtils {
     }
 
     private fun checkFBS(map: HashMap<String, Any>): Boolean {
-        if (map.containsKey(DefinedParams.lastMealTime)) {
+        if (map.containsKey(DefinedParams.lastMealTime) && map[DefinedParams.lastMealTime] is Number) {
             val lastMealCalendar = Calendar.getInstance()
             lastMealCalendar.timeInMillis = map[DefinedParams.lastMealTime] as Long
             val calendar = Calendar.getInstance()
@@ -228,14 +245,21 @@ object CommonUtils {
             if (actualMapList is ArrayList<*>) {
                 var systolic = 0.0
                 var diastolic = 0.0
+                var enteredBGCount = 0
                 actualMapList.forEach { map ->
-                    systolic += getSystolicValue(map)
-                    diastolic += getDiastolicValue(map)
+                    val sys = getSystolicValue(map)
+                    val dia = getDiastolicValue(map)
+                    if (sys > 0 && dia > 0) {
+                        enteredBGCount++
+                        systolic += sys
+                        diastolic += dia
+                    }
                 }
-                resultMap[DefinedParams.Avg_Systolic] = (systolic / actualMapList.size).roundToInt()
-                resultMap[DefinedParams.Avg_Diastolic] =
-                    (diastolic / actualMapList.size).roundToInt()
-                resultMap[DefinedParams.Avg_Blood_pressure] = ("${(systolic / actualMapList.size).roundToInt()}/ ${(diastolic / actualMapList.size).roundToInt()}")
+                val finalSys = (systolic / enteredBGCount).roundToInt()
+                val finalDia = (diastolic / enteredBGCount).roundToInt()
+                resultMap[DefinedParams.Avg_Systolic] = finalSys
+                resultMap[DefinedParams.Avg_Diastolic] = finalDia
+                resultMap[DefinedParams.Avg_Blood_pressure] = ("$finalSys/$finalDia")
             }
         }
     }
@@ -856,5 +880,19 @@ object CommonUtils {
 
     fun formatConsent(consent: String): String {
         return consent.replace("\\\"", "\"").replace("contenteditable=\"true\"", "")
+    }
+
+    fun parseUserLocale(): String {
+        val preference = SecuredPreference.getCultureName()
+        return when {
+            preference.contains(DefinedParams.EN_Locale, ignoreCase = true) ->
+                DefinedParams.EN
+            preference.contains(DefinedParams.BN_Locale, ignoreCase = true) ->
+                DefinedParams.BN
+            else -> DefinedParams.EN
+        }
+    }
+    fun checkIfTranslationEnabled(name: String): Boolean {
+        return name.contains(DefinedParams.BN_Locale, ignoreCase = true)
     }
 }

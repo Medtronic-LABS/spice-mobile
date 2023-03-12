@@ -341,7 +341,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
         }
         if (labTests.size > 0) {
             viewModel.isToRefer.value = false
-            viewModel.referLabTest(labTests)
+            viewModel.referLabTest(this,labTests)
         } else
             showErrorDialogue(getString(R.string.alert),getString(R.string.no_lab_test_to_refer),false){}
     }
@@ -390,7 +390,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
     private fun onEditClicked(model: LabTestModel?) {
         if (model?.labTestId != null) {
             viewModel.editModel = model
-            viewModel.getLabTestResults(model.labTestId!!, model.labTestName)
+            viewModel.getLabTestResults(this,model.labTestId!!, model.labTestName)
         }
     }
 
@@ -416,7 +416,7 @@ class LabTestCreateActivity : BaseActivity(), View.OnClickListener, LabTestInter
             SecuredPreference.getSelectedSiteEntity()?.tenantId?.let {
                 request[DefinedParams.TenantId] = it
             }
-            viewModel.removeLabTest(request, model)
+            viewModel.removeLabTest(this,request, model)
         } else {
             val index =
                 viewModel.labTestLists.indexOfFirst { it.labTestName == model.labTestName }

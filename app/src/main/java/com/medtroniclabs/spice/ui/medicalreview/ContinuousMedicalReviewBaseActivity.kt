@@ -99,7 +99,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                             patientTrackId = viewModel.patientTrackId,
                             tenantId = it
                         )
-                        medicalReviewBaseViewModel.validatePatientTransfer(request)
+                        medicalReviewBaseViewModel.validatePatientTransfer(this,request)
                     }
                 }
             }
@@ -112,7 +112,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                         { status,reason,otherReason ->
                             if (status) {
                                 SecuredPreference.getSelectedSiteEntity()?.apply {
-                                    viewModel.patientRemove(PatientRemoveRequest(model._id,tenantId,model.patientId,reason,otherReason))
+                                    viewModel.patientRemove(this@ContinuousMedicalReviewBaseActivity, PatientRemoveRequest(model._id,tenantId,model.patientId,reason,otherReason))
                                 }
                             }
                         },
@@ -213,7 +213,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     medicalReviewBaseViewModel.isTransferDialogVisible = false
                     resourceState?.message?.let { message ->
                         val title = if (message.equals(
-                                UIConstants.noInternetMessage,
+                                getString(R.string.no_internet_error),
                                 true
                             )
                         ) getString(R.string.error) else getString(R.string.patient_transfer)
@@ -292,7 +292,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     }
 
     private fun swipeRefresh() {
-        viewModel.getPatientDetails(false)
+        viewModel.getPatientDetails(this,false)
         if (!CommonUtils.isNurse())
             medicalReviewBaseViewModel.getBadgeCount()
         binding.refreshLayout.isRefreshing = false
@@ -346,7 +346,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 if(connectivityManager.isNetworkAvailable())
                     TreatmentPlanDialog().show(supportFragmentManager, TreatmentPlanDialog.TAG)
                 else
-                    showErrorDialogue(getString(R.string.error),UIConstants.noInternetMessage, false){}
+                    showErrorDialogue(getString(R.string.error),getString(R.string.no_internet_error), false){}
             }
 
             binding.ivLifestyle.id -> {

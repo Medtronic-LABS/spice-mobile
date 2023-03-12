@@ -704,4 +704,5 @@
         <dimen name="_100ssp">100.00sp</dimen>
     <dimen name="_minus5sdp">-5dp</dimen>
     <dimen name="_minus10sdp">-10dp</dimen>
+    <dimen name="terms_and_condition_button_width">200dp</dimen>
 </resources>
