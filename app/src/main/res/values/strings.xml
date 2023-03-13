@@ -107,7 +107,7 @@
     <string name="accept_terms_condition"><![CDATA[Accept Terms & Conditions]]></string>
     <!--    // Spinner related strings-->
     <string name="choose_option">Select option</string>
-    <string name="please_select">--Select--</string>
+    <string name="please_select" translatable="false">--Select--</string>
     <!--Form related-->
     <string name="result">Result</string>
     <string name="done">Done</string>

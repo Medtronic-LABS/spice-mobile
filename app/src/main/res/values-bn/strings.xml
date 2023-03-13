@@ -107,7 +107,6 @@
     <string name="accept_terms_condition"><![CDATA[শর্তাবলী গ্রহণ]]></string>
     <!--    // Spinner related strings-->
     <string name="choose_option">বিকল্প নির্বাচন করুন</string>
-    <string name="please_select">নির্বাচন</string>
     <!--Form related-->
     <string name ="result">ফলাফল</string>
     <string name="done">হয়ে গেছে</string>
