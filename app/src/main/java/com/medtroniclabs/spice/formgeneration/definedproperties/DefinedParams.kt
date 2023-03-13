@@ -351,4 +351,7 @@ object DefinedParams {
     const val BN_Locale = "Bengali"
     const val EN = "en"
     const val BN = "bn"
+    const val InsuranceStatus = "insuranceStatus"
+    const val InsuranceType = "insuranceType"
+    const val OtherInsurance = "otherInsurance"
 }

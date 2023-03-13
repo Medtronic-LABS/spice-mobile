@@ -2858,6 +2858,27 @@ class FormGenerator(
                     }
                 }
 
+                screeningDetails.let{
+                    if(it.containsKey(DefinedParams.InsuranceStatus) &&
+                        it.containsKey(DefinedParams.InsuranceType))
+                    {
+                        if (it[DefinedParams.InsuranceStatus] == "true" &&
+                            it[DefinedParams.InsuranceType] == DefinedParams.Compliance_Type_Other) {
+                            getViewByTag(DefinedParams.OtherInsurance)?.let { view ->
+                                val value =
+                                    it[DefinedParams.OtherInsurance]
+                                if (view is AppCompatEditText) {
+                                    if (value is String) {
+                                        view.setText(value)
+                                    } else {
+                                        view.setText("")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 screeningDetails.let {
                     if (it.containsKey(DefinedParams.DateOfBirth)) {
                         getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
