@@ -7,6 +7,7 @@ import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.custom.SecuredPreference
@@ -894,5 +895,9 @@ object CommonUtils {
     }
     fun checkIfTranslationEnabled(name: String): Boolean {
         return name.contains(DefinedParams.BN_Locale, ignoreCase = true)
+    }
+
+    fun isProduction(): Boolean {
+        return BuildConfig.FLAVOR == DefinedParams.Build_Type_Production || BuildConfig.FLAVOR == DefinedParams.Build_Type_BD_Production
     }
 }

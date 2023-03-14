@@ -283,9 +283,8 @@ object DefinedParams {
     const val Unit_Measurement_Metric_Type = "metric"
     const val Unit_Measurement_Imperial_Type = "imperial"
 
-    const val Build_Type_Development = "development"
     const val Build_Type_Production = "production"
-    const val Build_Type_Training = "training"
+    const val Build_Type_BD_Production = "bangladeshProd"
     const val bp_log_id = "bpLogId"
     const val GlucoseId = "glucoseId"
     const val GlucoseLogId = "glucoseLogId"

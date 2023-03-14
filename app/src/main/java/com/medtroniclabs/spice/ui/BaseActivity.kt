@@ -93,7 +93,7 @@ open class BaseActivity : AppCompatActivity() {
         sessionExpiredBroadcastReceiver = SessionExpiredBroadcastReceiver()
         updateAppReceiver = UpdateAppReceiver()
         setListener()
-        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
+        if (CommonUtils.isProduction()) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_SECURE,
                 WindowManager.LayoutParams.FLAG_SECURE
@@ -459,13 +459,13 @@ open class BaseActivity : AppCompatActivity() {
                     errorMessage,
                     positiveButtonName = getString(R.string.open_play_store),
                     isNegativeButtonNeed = false,
-                    okayBtnEnable = CommonUtils.isGooglePlayServiceInstalled(context) && BuildConfig.FLAVOR == DefinedParams.Build_Type_Production
+                    okayBtnEnable = CommonUtils.isGooglePlayServiceInstalled(context) && CommonUtils.isProduction()
                 ) { status ->
                     if (status) {
                         startActivity(Intent(Intent.ACTION_VIEW).apply {
                             data = Uri.parse(
                                 "https://play.google.com/store/apps/details?id=" +
-                                        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) BuildConfig.APPLICATION_ID
+                                        if (CommonUtils.isProduction()) BuildConfig.APPLICATION_ID
                                         else "com.medtroniclabs.spice"
 
                             )
@@ -719,7 +719,7 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     fun checkDeviceDetails() {
-        if (BuildConfig.FLAVOR == DefinedParams.Build_Type_Production) {
+        if (CommonUtils.isProduction()) {
             if (CommonUtils.isEmulator() || isDeviceRooted()) {
                 showDeviceError()
             } else {
