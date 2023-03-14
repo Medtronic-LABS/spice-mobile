@@ -3038,24 +3038,24 @@ class FormGenerator(
 
                             val diagnosisDiabetes = diagnosis[DefinedParams.diagnosisDiabetes]
                             if (diagnosisDiabetes is String && diagnosisDiabetes.isNotEmpty()) {
-                                selectRadioButton(diabetesPatientType, diagnosisDiabetes,DefinedParams.diagnosisDiabetes)
+                                selectRadioButton(diabetesPatientType, diagnosisDiabetes,DefinedParams.diabetesDiagnosis)
                             }else {
                                 if (diabetesPatientType == DefinedParams.KnownPatient) {
                                     val diabetesDiagnosisControlledType = diagnosis[DefinedParams.diabetesDiagControlledType]
                                     if (diabetesDiagnosisControlledType is String && diabetesDiagnosisControlledType.isNotEmpty() && diabetesDiagnosisControlledType == DefinedParams.PreDiabetic ){
-                                        selectRadioButton(diabetesPatientType,DefinedParams.PreDiabetic,DefinedParams.diagnosisDiabetes)
+                                        selectRadioButton(diabetesPatientType,DefinedParams.PreDiabetic,DefinedParams.diabetesDiagnosis)
                                     } else {
                                         val diabetesType = diagnosis[DefinedParams.diabetesDiagnosis]
                                         if (diabetesType is String && diabetesType.isNotEmpty()){
                                             when (diabetesType) {
                                                 DefinedParams.typeOne -> {
-                                                    selectRadioButton(diabetesPatientType,DefinedParams.dmtOne,DefinedParams.diagnosisDiabetes)
+                                                    selectRadioButton(diabetesPatientType,DefinedParams.dmtOne,DefinedParams.diabetesDiagnosis)
                                                 }
                                                 DefinedParams.typeTwo -> {
-                                                    selectRadioButton(diabetesPatientType,DefinedParams.dmtTwo,DefinedParams.diagnosisDiabetes)
+                                                    selectRadioButton(diabetesPatientType,DefinedParams.dmtTwo,DefinedParams.diabetesDiagnosis)
                                                 }
                                                 DefinedParams.GestationalDiabetes -> {
-                                                    selectRadioButton(diabetesPatientType,DefinedParams.GestationalDiabetes,DefinedParams.diagnosisDiabetes)
+                                                    selectRadioButton(diabetesPatientType,DefinedParams.GestationalDiabetes,DefinedParams.diabetesDiagnosis)
                                                     val genderView = getViewByTag(Gender)
                                                     genderView?.let { view ->
                                                         setViewEnableDisable(false,view,false)
@@ -3089,10 +3089,10 @@ class FormGenerator(
 
                             val diagnosisHypertension = diagnosis[DefinedParams.diagnosisHypertension]
                             if (diagnosisHypertension is String && diagnosisHypertension.isNotEmpty()) {
-                                selectRadioButton(htnPatientType,diagnosisHypertension,DefinedParams.diagnosisHypertension)
+                                selectRadioButton(htnPatientType,diagnosisHypertension,DefinedParams.htnDiagnosis)
                             } else {
                                 if (htnPatientType == DefinedParams.KnownPatient){
-                                    selectRadioButton(htnPatientType,DefinedParams.Hypertension,DefinedParams.diagnosisHypertension)
+                                    selectRadioButton(htnPatientType,DefinedParams.Hypertension,DefinedParams.htnDiagnosis)
                                 }
                             }
                         }

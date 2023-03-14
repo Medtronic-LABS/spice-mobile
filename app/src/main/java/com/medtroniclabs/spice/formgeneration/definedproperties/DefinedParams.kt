@@ -320,6 +320,7 @@ object DefinedParams {
     const val htnYearOfDiagnosis = "htnYearOfDiagnosis"
     const val diagnosisDiabetes = "diagnosisDiabetes"
     const val diagnosisHypertension = "diagnosisHypertension"
+    const val htnDiagnosis = "htnDiagnosis"
     const val diabetesDiagControlledType = "diabetesDiagControlledType"
     const val diabetesDiagnosis = "diabetesDiagnosis"
     const val PreDiabetic = "Pre-Diabetes"
