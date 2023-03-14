@@ -59,12 +59,12 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
     private fun prefillValues() {
         patientListViewModel.sort?.let { sort ->
             binding.apply {
-                rbRedRisk.isChecked = sort.isRedRisk == true
-                rbLatestAssesment.isChecked = sort.isLatestAssessment == true
-                rbMedReview.isChecked = sort.isMedicalReviewDueDate == true
-                rbBP.isChecked = sort.isHighLowBp == true
-                rbBG.isChecked = sort.isHighLowBg == true
-                rbAssessmentDueDate.isChecked = sort.isAssessmentDueDate == true
+                rbRedRisk.isChecked = sort.isRedRisk != null
+                rbLatestAssesment.isChecked = sort.isLatestAssessment != null
+                rbMedReview.isChecked = sort.isMedicalReviewDueDate != null
+                rbBP.isChecked = sort.isHighLowBp != null
+                rbBG.isChecked = sort.isHighLowBg != null
+                rbAssessmentDueDate.isChecked = sort.isAssessmentDueDate != null
             }
             binding.let {
                 enableResetBtn(
@@ -86,14 +86,22 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
                 if (radioButton != null && radioButton.isChecked) {
                     applySort(
                         SortModel(
-                            isRedRisk = value(checkedId, binding.rbRedRisk.id),
-                            isLatestAssessment = value(checkedId, binding.rbLatestAssesment.id),
-                            isMedicalReviewDueDate = value(checkedId, binding.rbMedReview.id),
-                            isHighLowBp = value(checkedId, binding.rbBP.id),
-                            isHighLowBg = value(checkedId, binding.rbBG.id),
+                            isRedRisk = value(checkedId, binding.rbRedRisk.id, true),
+                            isLatestAssessment = value(
+                                checkedId,
+                                binding.rbLatestAssesment.id,
+                                true
+                            ),
+                            isMedicalReviewDueDate = value(
+                                checkedId,
+                                binding.rbMedReview.id,
+                                false
+                            ),
+                            isHighLowBp = value(checkedId, binding.rbBP.id, true),
+                            isHighLowBg = value(checkedId, binding.rbBG.id, true),
                             isAssessmentDueDate = value(
                                 checkedId,
-                                binding.rbAssessmentDueDate.id
+                                binding.rbAssessmentDueDate.id, false
                             )
                         )
                     )
@@ -111,13 +119,14 @@ class SortingDialogFragment : DialogFragment(), View.OnClickListener {
         binding.labelHeader.ivClose.safeClickListener(this)
     }
 
-    private fun value(checkedId: Int, id: Int): Boolean? {
-        return if (checkedId == id) true else null
+    private fun value(checkedId: Int, id: Int, isDec: Boolean): Boolean? {
+        return if (checkedId == id) isDec else null
     }
 
     override fun onClick(view: View) {
         when (view.id) {
-            binding.labelHeader.ivClose.id, binding.btnDone.id -> applySort(null)
+            binding.btnDone.id -> applySort(null)
+            binding.labelHeader.ivClose.id -> if (binding.btnDone.isEnabled) applySort(null) else dismiss()
             binding.btnReset.id -> doReset()
         }
     }

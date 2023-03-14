@@ -132,9 +132,7 @@ class PatientListViewModel @Inject constructor(
     }
 
     private fun getSortBy(): SortModel {
-        val sortBy: SortModel = sort ?: SortModel()
-
-        sortBy.apply {
+        return sort ?: SortModel().apply {
             when (origin) {
                 UIConstants.myPatientsUniqueID -> this.isRedRisk = true
                 UIConstants.investigation, UIConstants.lifestyle, UIConstants.PrescriptionUniqueID -> this.isUpdated =
@@ -142,8 +140,6 @@ class PatientListViewModel @Inject constructor(
                 else -> this.isCVDRisk = true
             }
         }
-
-        return sortBy
     }
 
     private fun getFilterBy(): FilterModel? {
@@ -216,12 +212,12 @@ class PatientListViewModel @Inject constructor(
     fun sortCount(): Int {
         var isSortApplied = false
         sort?.let { sort ->
-            isSortApplied = sort.isRedRisk == true ||
-                    sort.isLatestAssessment == true ||
-                    sort.isMedicalReviewDueDate == true ||
-                    sort.isHighLowBp == true ||
-                    sort.isHighLowBg == true ||
-                    sort.isAssessmentDueDate == true
+            isSortApplied = sort.isRedRisk != null ||
+                    sort.isLatestAssessment != null ||
+                    sort.isMedicalReviewDueDate != null ||
+                    sort.isHighLowBp != null ||
+                    sort.isHighLowBg != null ||
+                    sort.isAssessmentDueDate != null
         }
         return if (isSortApplied) 1 else 0
     }
