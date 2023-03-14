@@ -46,9 +46,7 @@ object StringConverter {
         return try {
             val errorResponse =
                 Gson().fromJson(responseBody, HashMap::class.java)
-            if (errorResponse.containsKey(DefinedParams.NAME)
-                && (errorResponse[DefinedParams.NAME] as String?) == AppConstants.APP_UPDATE
-                && errorResponse.containsKey(DefinedParams.Message))
+            if (errorResponse.containsKey(DefinedParams.Message))
                 (errorResponse[DefinedParams.Message] as String?)
             else null
         } catch (e: Exception) {

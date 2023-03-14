@@ -71,29 +71,32 @@ class LoginViewModel @Inject constructor(
                             securePassword
                         )
                         deviceInfo.tenantId = loginResponseModel?.tenantId
-                        val deviceDetailsCall =
-                            onBoardingRepo.saveDeviceDetails(deviceInfo.tenantId ?: 0, deviceInfo)
-                        if(deviceDetailsCall.isSuccessful)
-                        {
-                            val responseBody = deviceDetailsCall.body()?.entity
-                            responseBody?.deviceInfoId?.let {
-                                SecuredPreference.saveDeviceDetails(it)
-                                loginResponse.postSuccess(loginResponseModel)
-                            } ?: kotlin.run {
+                        val versionCheck = onBoardingRepo.versionCheck()
+                        if (versionCheck.isSuccessful) {
+                            val deviceDetailsCall =
+                                onBoardingRepo.saveDeviceDetails(
+                                    deviceInfo.tenantId ?: 0,
+                                    deviceInfo
+                                )
+                            if (deviceDetailsCall.isSuccessful) {
+                                val responseBody = deviceDetailsCall.body()?.entity
+                                responseBody?.deviceInfoId?.let {
+                                    SecuredPreference.saveDeviceDetails(it)
+                                    loginResponse.postSuccess(loginResponseModel)
+                                } ?: kotlin.run {
+                                    SecuredPreference.putBoolean(
+                                        SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                                        false
+                                    )
+                                    loginResponse.postError()
+                                }
+                            } else {
                                 SecuredPreference.putBoolean(
                                     SecuredPreference.EnvironmentKey.ISMETALOADED.name,
                                     false
                                 )
                                 loginResponse.postError()
                             }
-                        }
-                        else
-                        {
-                            SecuredPreference.putBoolean(
-                                SecuredPreference.EnvironmentKey.ISMETALOADED.name,
-                                false
-                            )
-                            loginResponse.postError()
                         }
                     } else {
                         loginResponse.postError(getErrorMessage(response.errorBody()))

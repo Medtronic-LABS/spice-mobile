@@ -229,4 +229,7 @@ interface ApiService {
 
     @POST("/user-service/user/update-culture")
     suspend fun cultureLocaleUpdate(@Body request: CultureLocaleModel) : Response<APIResponse<HashMap<String, Any>>>
+
+    @POST("/user-service/user/app-version")
+    suspend fun versionCheck(): Response<APIResponse<HashMap<String, Any>>>
 }

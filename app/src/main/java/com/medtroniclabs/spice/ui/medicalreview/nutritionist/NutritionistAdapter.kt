@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
+import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.LayoutNutritionistAdapterBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -26,7 +27,7 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
 
         fun bind(model: LifeStyleManagement) {
             //Referred For
-            binding.tvReferredFor.text = model.lifestyle?.joinToString(separator = ", ")
+            binding.tvReferredFor.text = getLifeStyleTranslatedName(model.lifestyle,SecuredPreference.getIsTranslationEnabled())
 
             //Referred Date
             binding.tvReferredDate.text = DateUtils.convertDateTimeToDate(
@@ -97,6 +98,22 @@ class NutritionistAdapter(val list: ArrayList<LifeStyleManagement>, val listener
                 }
             }
         }
+    }
+
+    private fun getLifeStyleTranslatedName(lifestyle: List<Any>?, isTranslationEnabled: Boolean): String {
+        val name = lifestyle?.mapNotNull { mod ->
+            if (mod is Map<*,*>){
+                if (isTranslationEnabled){
+                    mod[DefinedParams.cultureValue] ?: mod[DefinedParams.NAME]
+                }else{
+                    mod[DefinedParams.NAME]
+                }
+            }else{
+                mod
+            }
+        }?.joinToString(separator = ", ")
+
+        return  name ?: lifestyle?.joinToString(separator = ", ")?:""
     }
 
     override fun onCreateViewHolder(

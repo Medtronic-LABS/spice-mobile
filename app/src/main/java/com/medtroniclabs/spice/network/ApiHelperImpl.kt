@@ -295,4 +295,8 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.cultureLocaleUpdate(request)
     }
 
+    override suspend fun versionCheck(): Response<APIResponse<HashMap<String, Any>>> {
+        return apiService.versionCheck()
+    }
+
 }

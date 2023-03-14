@@ -247,4 +247,6 @@ class OnBoardingRepository @Inject constructor(
     }
 
     suspend fun cultureLocaleUpdate(localeRequest: CultureLocaleModel) = apiHelper.cultureLocaleUpdate(localeRequest)
+
+    suspend fun versionCheck() = apiHelper.versionCheck()
 }

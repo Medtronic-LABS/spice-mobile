@@ -10,7 +10,7 @@ object AppConstants {
     val SHA_MAC = "HmacSHA512"
 
     val ANDROID = "Android"
-    val APP_UPDATE_ERROR_CODE = 444
+    val APP_UPDATE_ERROR_CODE = 400
     val APP_UPDATE = "AppUpdate"
     const val National_Id_Char_Length = 4
     const val National_Id_Phone_Length = 5
