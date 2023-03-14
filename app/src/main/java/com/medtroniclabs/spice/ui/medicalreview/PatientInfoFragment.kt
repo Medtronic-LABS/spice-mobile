@@ -97,6 +97,17 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
 
     private fun attachListeners() {
 
+        viewModel.refreshGraphDetails.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.SUCCESS -> {
+                    viewModel.getPatientDetails(requireContext(),false)
+                }
+                else -> {
+                    //Invoked if response state is not success
+                }
+            }
+        }
+
         viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {

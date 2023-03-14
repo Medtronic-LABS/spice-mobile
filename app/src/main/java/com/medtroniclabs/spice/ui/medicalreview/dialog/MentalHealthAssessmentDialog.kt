@@ -284,7 +284,7 @@ class MentalHealthAssessmentDialog : DialogFragment(),
         resultMap[DefinedParams.PatientTrackId] = viewModel.patientTrackId
         val id = viewModel.mentalHealthDetails.value?.data?.let { detailsMap ->
             if (detailsMap.containsKey(DefinedParams.ID)) {
-                val value = detailsMap[DefinedParams.ID] as Long?
+                val value = (detailsMap[DefinedParams.ID] as Double?)?.toLong()
                 resultMap[DefinedParams.ID] = value
             }
 
