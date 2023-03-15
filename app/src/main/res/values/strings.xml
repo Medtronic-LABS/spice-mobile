@@ -672,5 +672,5 @@
     <string name="blood_glucose_fbs">Blood Glucose (FBS)</string>
     <string name="language_change_alert">Re-login is required, Do you want to continue?</string>
     <string name="patients_found">Patients Found</string>
-    <string name="choose_language">Choose a Language</string>
+    <string name="language_preference">Language Preference</string>
 </resources>

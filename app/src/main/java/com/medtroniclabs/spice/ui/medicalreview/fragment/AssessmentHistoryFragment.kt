@@ -353,7 +353,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                         }
                     }
                     request.skip = viewModel.totalBPCount * DefinedParams.PageLimit
-                    viewModel.getPatientBPLogList(requireContext(),request, forward)
+                    viewModel.getPatientBPLogListForGraph(requireContext(),request, forward)
                 } else {
                     when {
                         forward == null -> {

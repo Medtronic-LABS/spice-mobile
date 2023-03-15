@@ -757,7 +757,7 @@ class FormGenerator(
                         VIEW_TYPE_FORM_BP -> {
                             val list = resultHashMap[id] as ArrayList<BPModel>
                             val validationBPResultModel =
-                                Validator.checkValidBPInput(context, list, serverViewModel)
+                                Validator.checkValidBPInput(context, list, serverViewModel, translate)
                             if (validationBPResultModel.status) {
                                 calculateBPValues(formLayout = serverViewModel, resultHashMap)
                                 hideValidationField(serverViewModel)

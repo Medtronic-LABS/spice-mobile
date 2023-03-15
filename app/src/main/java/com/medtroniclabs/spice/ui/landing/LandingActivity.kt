@@ -37,7 +37,6 @@ import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.PatientDetailDialogue
 import com.medtroniclabs.spice.ui.RoleConstant
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.boarding.ChooseSiteDialogueFragment
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
 import com.medtroniclabs.spice.ui.boarding.listener.SiteSelectionListener
@@ -81,6 +80,27 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
         SecuredPreference.getUserId().toString().let {
             firebaseAnalytics.setUserId(it)
+        }
+
+        hideCultureMenu()
+    }
+
+    private fun hideCultureMenu() {
+        val list = arrayListOf(
+            RoleConstant.PROVIDER,
+            RoleConstant.PHYSICIAN_PRESCRIBER,
+            RoleConstant.LAB_TECHNICIAN,
+            RoleConstant.PHARMACIST,
+            RoleConstant.NUTRITIONIST,
+        )
+        if (list.contains(SecuredPreference.getSelectedSiteEntity()?.role) && binding.navView.menu.size() > 0) {
+            binding.navView.menu.forEach { menuItem ->
+                if(menuItem.itemId == R.id.selectCulture)
+                {
+                    menuItem.isVisible = false
+                    return@forEach
+                }
+            }
         }
     }
 

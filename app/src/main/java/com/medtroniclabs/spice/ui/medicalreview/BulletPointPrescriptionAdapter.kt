@@ -90,8 +90,8 @@ class BulletPointPrescriptionAdapter(
             if (dosageFormName != null && dosageFormName.isNotEmpty()) {
                 prescriptionDetail.append(dosageFormName)
             }
-            if (dosageFormName != null && dosageFormName.isNotEmpty() && dosageUnitName != null && dosageUnitName.isNotEmpty()) {
-                val dosagePrescribed = "$dosageFormName $dosageUnitName"
+            if (dosageUnitValue != null && dosageUnitValue.isNotEmpty() && dosageUnitName != null && dosageUnitName.isNotEmpty()) {
+                val dosagePrescribed = "$dosageUnitValue $dosageUnitName"
                 prescriptionDetail.append(holder.context.getString(com.medtroniclabs.spice.R.string.forward_slash))
                 prescriptionDetail.append(dosagePrescribed)
 

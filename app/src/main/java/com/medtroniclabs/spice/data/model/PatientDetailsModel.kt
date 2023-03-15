@@ -40,10 +40,6 @@ data class PatientDetailsModel(
     val phoneNumberCategory: String? = null,
     @SerializedName("assessmentDataRequired")
     var isAssessmentDataRequired: Boolean = false,
-    @SerializedName("bpLogDetails")
-    var bplogDetails: ArrayList<Map<String, Any>>? = null,
-    @SerializedName("glucoseLogDetails")
-    var glucoselogDetails: Map<String, Any>? = null,
     @SerializedName("prescriberRequired")
     var isPrescriberRequired: Boolean = false,
     var prescriberDetails: PrescriberModel? = null,

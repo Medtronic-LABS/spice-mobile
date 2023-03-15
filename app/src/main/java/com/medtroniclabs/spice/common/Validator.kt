@@ -34,7 +34,8 @@ object Validator {
     fun checkValidBPInput(
         context: Context,
         list: ArrayList<BPModel>,
-        model: FormLayout? = null
+        model: FormLayout? = null,
+        isTranslationEnabled: Boolean
     ): ValidationUIModel {
         var validEntries = 0
         var validationModel = ValidationUIModel(true)
@@ -45,7 +46,7 @@ object Validator {
             model?.pulseMinValue ?: DefinedParams.PulseMinimumValue
         val pulseMaxValue =
             model?.pulseMaxValue ?: DefinedParams.PulseMaximumValue
-        val mandatoryCount = model?.mandatoryCount ?: 1
+        val mandatoryCount = model?.mandatoryCount ?: model?.totalCount ?: 0
 
         list.forEach { bp ->
 
@@ -55,7 +56,7 @@ object Validator {
                 //else if all 3 is null then VALID & so continue
             } else if (bp.systolic == null || bp.diastolic == null) {
                 if (validationModel.status)
-                    validationModel = ValidationUIModel(false)
+                    validationModel = ValidationUIModel(false, getBPErrorMessage(context,isTranslationEnabled, model))
             } else {
                 bp.diastolic?.let { diastolic ->
                     bp.systolic?.let { systolic ->
@@ -87,6 +88,16 @@ object Validator {
         }
 
         return if (validEntries < mandatoryCount) ValidationUIModel(false, validationModel.message) else validationModel
+    }
+
+    private fun getBPErrorMessage(context: Context, translationEnabled: Boolean, model: FormLayout?): String {
+        var message = context.getString(R.string.default_user_input_error)
+        message = if(translationEnabled)
+            model?.cultureErrorMessage ?: (model?.errorMessage ?: message)
+        else
+            model?.errorMessage ?: message
+
+        return message
     }
 
     private fun getPulseErrorMsg(

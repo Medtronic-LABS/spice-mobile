@@ -300,7 +300,7 @@ class TagListCustomView(
     private fun onNoneSelected() {
         for (chipId in chipGroup.checkedChipIds) {
             chipGroup.findViewById<Chip>(chipId)?.let { chip ->
-                val actualText = getActualNameOfChip(chip)
+                val actualText = getActualNameOfChip(chip.tag)
                 if (!actualText.equals(context.getString(R.string.none), true)) {
                     chip.isChecked = false
                 }

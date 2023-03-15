@@ -17,7 +17,6 @@ import com.medtroniclabs.spice.db.tables.DiagnosisEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
-import com.medtroniclabs.spice.data.model.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
@@ -89,7 +88,7 @@ class PatientDetailViewModel @Inject constructor(
     var isSummaryDetailsLoaded = false
     val refreshGraphDetails = MutableLiveData<Resource<Boolean>>()
     val patientRemoveResponse = MutableLiveData<Resource<HashMap<String,Any>>>()
-    var diagnosisList = MutableLiveData<List<DiagnosisEntity>>()
+    var diagnosisList = ArrayList<DiagnosisEntity>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -139,7 +138,30 @@ class PatientDetailViewModel @Inject constructor(
             }
         }
     }
-    fun getPatientBPLogList(context: Context, request: AssessmentListRequest, forward: Boolean? = null) {
+
+    fun getPatientBPLogList(context:Context, request: AssessmentListRequest) {
+        if (connectivityManager.isNetworkAvailable()) {
+            viewModelScope.launch(dispatcherIO) {
+                patientBPLogListResponse.postLoading()
+                try {
+                    val response = medicalReviewRepo.getPatientBPLogList(request)
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res?.status == true)
+                            patientBPLogListResponse.postSuccess(res.entity)
+                        else
+                            patientBPLogListResponse.postError()
+                    } else
+                        patientBPLogListResponse.postError()
+                } catch (e: Exception) {
+                    patientBPLogListResponse.postError()
+                }
+            }
+        } else {
+            patientBPLogListResponse.setError(context.getString(R.string.no_internet_error))
+        }
+    }
+    fun getPatientBPLogListForGraph(context: Context, request: AssessmentListRequest, forward: Boolean? = null) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 patientBPLogGraphListResponse.postLoading()
@@ -759,7 +781,9 @@ class PatientDetailViewModel @Inject constructor(
     fun getDiagnosisList() {
         try {
             viewModelScope.launch(dispatcherIO) {
-                diagnosisList.postValue(medicalReviewRepo.getDiagnosisList())
+                val res = medicalReviewRepo.getDiagnosisList()
+                if (res.isNotEmpty())
+                    diagnosisList = ArrayList(res)
             }
         } catch (e: Exception) {
             e.printStackTrace()

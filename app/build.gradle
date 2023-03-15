@@ -38,7 +38,7 @@ android {
         bangladeshRelease {
             keyAlias 'medtronic'
             keyPassword 'REMOVED'
-            storeFile file('REMOVED.jks')
+            storeFile file('spice_bd_prod.jks')
             storePassword 'REMOVED'
         }
     }
@@ -74,6 +74,7 @@ android {
     }
 
     flavorDimensions "version"
+
     productFlavors {
         development {
             dimension "version"
@@ -86,15 +87,16 @@ android {
             }
             signingConfig signingConfigs.development
         }
+
         bangladeshDev {
             dimension "version"
-            applicationIdSuffix ".bangladeshDev"
+            applicationIdSuffix ".bd.dev"
             versionCode 1
             versionName "1.0.0"
             ext {
-                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
-                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
-                salt = [debug: "", release: ""]
+                server = [debug: "https://spice-bd-uat-backend.labsplatform.com/", release: "https://spice-bd-uat-backend.labsplatform.com/"]
+                admin = [debug: "https://spice-bd-uat.labsplatform.com/",release: "https://spice-bd-uat.labsplatform.com/"]
+                salt = [debug: "REMOVED", release: "REMOVED"]
                 playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
@@ -102,17 +104,18 @@ android {
 
         bangladeshProd {
             dimension "version"
-            applicationIdSuffix ".bangladesh"
+            applicationIdSuffix ".bd"
             versionCode 1
             versionName "1.0.0"
             ext {
-                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
-                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
-                salt = [debug: "", release: ""]
+                server = [debug: "https://spice-bd-prod-backend.medtroniclabs.org/", release: "https://spice-bd-prod-backend.medtroniclabs.org/"]
+                admin = [debug: "https://medtroniclabs.org/",release: "https://medtroniclabs.org/"]
+                salt = [debug: "REMOVED", release: "REMOVED"]
                 playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.bangladeshRelease
         }
+
         training {
             dimension "version"
             applicationIdSuffix ".training"
@@ -124,6 +127,7 @@ android {
             }
             signingConfig signingConfigs.development
         }
+
         production {
             dimension "version"
             ext {
@@ -148,6 +152,11 @@ android {
                 def formattedDate = new Date().format('yyyy-MM-dd-HH-mm')
                 def name = "SPICE_${flavor.name}_${variant.buildType.name}_${formattedDate}.apk"
                 output.outputFileName = name
+        }
+    }
+    bundle{
+        language{
+            enableSplit = false
         }
     }
 }

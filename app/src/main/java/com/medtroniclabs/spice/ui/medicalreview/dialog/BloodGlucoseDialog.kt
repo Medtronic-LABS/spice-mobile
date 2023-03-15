@@ -54,7 +54,11 @@ class BloodGlucoseDialog: DialogFragment(), View.OnClickListener {
     override fun onResume() {
         super.onResume()
         patientDetails?.let { patientDetails ->
-            val request = AssessmentListRequest(patientDetails._id,  false)
+            val request = AssessmentListRequest(
+                patientDetails._id,
+                false,
+                sortField = DefinedParams.BGTakenOn
+            )
             viewModel.getPatientBloodGlucoseList(requireContext(),request)
         }
     }

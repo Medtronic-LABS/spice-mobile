@@ -301,7 +301,8 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count + 1).physicalExams?.let {
-                            getAppendString(it.isNotEmpty())?.let { append ->
+                            val condition = it.isNotEmpty() && resultStringBuilder.isNotEmpty()
+                            getAppendString(condition)?.let { append ->
                                 resultStringBuilder.append(append)
                             }
                         }
@@ -341,7 +342,8 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     }
                     if (count != patientMedicalReview.size - 1) {
                         patientMedicalReview.get(count + 1).complaints?.let {
-                            getAppendString(it.isNotEmpty())?.let { append ->
+                            val condition = it.isNotEmpty() && resultStringBuilder.isNotEmpty()
+                            getAppendString(condition)?.let { append ->
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
                         }

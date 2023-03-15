@@ -430,7 +430,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             }
             bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
             val validationBPResultModel =
-                Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLog)
+                Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLog, SecuredPreference.getIsTranslationEnabled())
             if (validationBPResultModel.status) {
                 bpVitalsViewModel.bpLog?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
                 binding.tvBpLogErrorMessage.visibility = View.GONE

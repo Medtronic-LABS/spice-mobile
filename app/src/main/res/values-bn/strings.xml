@@ -8,13 +8,13 @@
     <string name="password">পাসওয়ার্ড</string>
     <string name="email_place_holder">ইমেল এন্টার করুন</string>
     <string name="password_place_holder">পাসওয়ার্ড এন্টার করুন</string>
-    <string name="remember_me">আমাকে মনে রাখুন </string>
+    <string name="remember_me">আমাকে মনে রাখুন</string>
     <string name="forgot_password">পাসওয়ার্ড ভুলে গেছেন</string>
     <string name="login">লগইন</string>
     <string name="email_cannot_be_empty">অনুগ্রহ করে ইমেল এন্টার করুন</string>
     <string name="password_cannot_be_empty">অনুগ্রহ করে পাসওয়ার্ড এন্টার করুন</string>
-    <string name="email_invalid"> অনুগ্রহ করে বৈধ ইমেল এন্টার করুন</string>
-    <string name="offline_login_message">আমাদের সিস্টেমে কানেক্ট করার জন্য আপনার কাছে ইন্টারনেট নেই৷ যদিও আপনি অফলাইন বৈশিষ্ট্যগুলির জন্য অফলাইনে লগইন করতে পারেন৷ আপনি কি চালিয়ে যেতে চান?</string>
+    <string name="email_invalid">দয়া করে একটি সঠিক ইমেল লিখুন।</string>
+    <string name="offline_login_message">আপনার ইন্টারনেট সংযোগ নেই। সিঙ্ক করতে দয়া করে ইন্টারনেটে সংযোগ করুন। যদিও আপনি অফলাইন বৈশিষ্ট্যগুলির জন্য অফলাইনে লগইন করতে পারেন। আপনি কি চালিয়ে যেতে চান?</string>
     <string name="incorrect_username_password">ভুল ইমেল বা পাসওয়ার্ড</string>
     <!--    // forgotPassword related strings-->
     <string name="fp_forgotPassword">পাসওয়ার্ড ভুলে গেছেন</string>
@@ -66,19 +66,19 @@
     <!--    // Hint related strings-->
     <string name="enter_the_age">বয়স লিখুন</string>
     <!--    // Site related strings-->
-    <string name="choose_site">সুযোগ পরিবর্তন</string>
+    <string name="choose_site">স্বাস্থ্যসেবা কেন্দ্র পরিবর্তন</string>
     <!--    // Home Page related strings-->
     <string name="my_activities">আমার কার্যকলাপ</string>
     <!--    // Mental Health related strings-->
     <string name="not_at_all">একদম\nনয়</string>
-    <string name="several_days">অনেক\n দিন</string>
-    <string name="more_than_half_day">অর্ধেকেরও\nবেশি দিন</string>
-    <string name="nearly_every_day">প্রায়\nপ্রতিদিন</string>
+    <string name="several_days"> অনেক\nদিন</string>
+    <string name="more_than_half_day">চেয়ে বেশি\nঅর্ধেক দিন</string>
+    <string name="nearly_every_day">প্রায়\nপ্রতিদিন</string>
     <!--    // General Details related strings-->
     <string name="screening_catagory">স্ক্রিনিং শ্রেণী</string>
-    <string name="clinic">সুবিধা</string>
-    <string name="camp">শিবিরি</string>
-    <string name="community">সম্প্রদায়</string>
+    <string name="clinic">স্বাস্থ্যসেবা কেন্দ্র</string>
+    <string name="camp">ক্যাম্প/শিবিরি</string>
+    <string name="community">কমিউনিটি</string>
     <string name="door_to_door"> প্রতি বাড়িতে</string>
     <string name="general_details_label">স্ক্রীন করা অংশগ্রহণকারীদের সাইটের সাথে লিঙ্ক করা হবে:</string>
     <string name="pharmacy">ফার্মেসি</string>
@@ -135,14 +135,14 @@
     <string name="screening">স্ক্রীনিং</string>
     <string name="bp_check_instructions_line_breaking">রক্তচাপ \nপরিমাপের নির্দেশাবলী</string>
     <string name="screening_type">বিভাগ/স্ক্রিনিং টাইপ</string>
-    <string name="no_assessment_required">কোন মূল্যায়ন প্রয়োজন</string>
+    <string name="no_assessment_required">কোনও মূল্যায়নের/এসেসমেন্টের প্রয়োজন নেই</string>
     <string name="phq4_score">PHQ 4 স্কোর</string>
-    <string name="referred_for_nfurther_assessment">এর জন্য উল্লেখ করা হয়েছে\nআরও মূল্যায়ন</string>
+    <string name="referred_for_nfurther_assessment">আরও মূল্যায়নের\nএসেসমেন্টের জন্য রেফার করা হয়েছে</string>
     <string name="bp_measure">রক্তচাপ পরিমাপ করার সময়:</string>
-    <string name="facility_referred_to">নিকটতম সুবিধা উল্লেখ করা হয়েছে</string>
+    <string name="facility_referred_to">নিকটতম স্বাস্থকেন্দ্রে রেফার করা হয়েছে</string>
     <string name="average_bp_">গড় রক্তচাপ</string>
     <!--    // Assessment Form related strings-->
-    <string name="assessment">মূল্যায়ন</string>
+    <string name="assessment">মূল্যায়ন/এসেসমেন্ট</string>
     <string name="systolic_diastolic_min_validation">সিস্টোলিক এবং ডায়াস্টোলিক মান %1$s এর বেশি হওয়া উচিত</string>
     <string name="systolic_diastolic_max_validation">সিস্টোলিক এবং ডায়াস্টোলিক মান %1$s এর কম হওয়া উচিত</string>
     <string name="systolic_greater_than_diastolic">প্রবেশ করা সিস্টোলিক মান সবসময় ডায়াস্টোলিক মানের থেকে বেশি হওয়া উচিত।</string>
@@ -164,7 +164,7 @@
     <string name="date_of_enrollment">তালিকাভুক্তির তারিখ</string>
     <string name="program_id">প্রোগ্রাম আইডি</string>
     <string name="mobile_number">মোবাইল নম্বর</string>
-    <string name="facility_name">ফ্যাসিলিটি নাম</string>
+    <string name="facility_name">স্বাস্থ্যসেবা কেন্দ্র নাম</string>
     <string name="blood_glucose_rbs">রক্তের গ্লুকোজ (RBS)</string>
     <string name="average_bp_text">গড় রক্তচাপ</string>
     <string name="treatment_plan">চিকিৎসা পরিকল্পনা</string>
@@ -185,13 +185,13 @@
     <string name="separator_character">/</string>
     <!--    // Alert/Dialog related strings-->
     <string name="ncd_access_location">এই অ্যাপটি ব্যাকগ্রাউন্ডে আপনার অবস্থান অ্যাক্সেস করছে।</string>
-    <string name="gps_enabled">আপনার জিপিএস অক্ষম বলে মনে হচ্ছে, আপনি কি এটি সক্ষম করতে চান?</string>
+    <string name="gps_enabled">আপনার জিপিএস বন্ধ হয়ে গেছে বলে মনে হচ্ছে, আপনি কি এটি শুরু করতে চান?</string>
     <string name="yes">হ্যাঁ</string>
     <string name="no">না</string>
     <string name="ok">ঠিক আছে</string>
     <string name="retry">পুনরায় চেষ্টা করা</string>
     <string name="cancel">বাতিল করুন</string>
-    <string name="assessment_summary">মূল্যায়ন সারাংশ</string>
+    <string name="assessment_summary">মূল্যায়ন/এসেসমেন্ট সারাংশ</string>
     <string name="bg_with_type">রক্তের গ্লুকোজ (%1$s)</string>
     <string name="enter_name">নাম লিখুন</string>
     <!--    // landing page related strings-->
@@ -258,7 +258,7 @@
     <string name="search_patient">রোগীর সন্ধান করুন</string>
     <string name="search">অনুসন্ধান করুন</string>
     <string name="patient_id">রোগীর আইডি</string>
-    <string name="assessment_date">মূল্যায়ন তারিখ</string>
+    <string name="assessment_date">মূল্যায়ন/এসেসমেন্ট তারিখ</string>
     <string name="systolic_diastolic">সিস্টোলিক / ডায়াস্টোলিক (mmHg)</string>
     <string name="add_new_reading">নতুন পঠন যোগ করুন</string>
     <string name="glucose_rbs">আরবিএস</string>
@@ -275,7 +275,7 @@
     <string name="program_id_medical_review">প্রোগ্রাম আইডি</string>
     <string name="national_id_medical_review">জাতীয় আডি</string>
     <string name="contact_number">যোগাযোগের নম্বর</string>
-    <string name="last_assessment">শেষ মূল্যায়ন</string>
+    <string name="last_assessment">শেষ মূল্যায়ন/এসেসমেন্ট</string>
     <string name="cvd_risk">সিভিডি ঝুঁকি</string>
     <string name="view_detail">বিস্তারিত দেখুন</string>
     <string name="prescription">প্রেসক্রিপশন</string>
@@ -291,9 +291,9 @@
     <string name="hypertension">উচ্চ রক্তচাপ</string>
     <string name="mental_health">মানসিক সাস্থ্য</string>
     <string name="mental_health_title">গত 2 সপ্তাহে, আপনি কতবার নিম্নলিখিত সমস্যাগুলি দ্বারা বিরক্ত হয়েছেন?</string>
-    <string name="recommended_assessment">প্রস্তাবিত মূল্যায়ন:</string>
-    <string name="start_assessment">মূল্যায়ন শুরু করুন</string>
-    <string name="edit_assessment">মূল্যায়ন সম্পাদনা করুন</string>
+    <string name="recommended_assessment">প্রস্তাবিত মূল্যায়ন/এসেসমেন্ট:</string>
+    <string name="start_assessment">মূল্যায়ন/এসেসমেন্ট শুরু করুন</string>
+    <string name="edit_assessment">মূল্যায়ন/এসেসমেন্ট সম্পাদনা করুন</string>
     <string name="pregnancy">গর্ভাবস্থা</string>
     <string name="pregnancy_with_hashtrick">গর্ভবতী*</string>
     <string name="not_pregnant">গর্ভবতী না</string>
@@ -306,9 +306,9 @@
 
     <string name="provisional_text">(অস্থায়ী)</string>
     <string name="session_expired">সময় মেয়াদ শেষ! অনুগ্রহ পূর্বক আরো একবার প্রবেশ করুন.</string>
-    <string name="change_facility">সুযোগ পরিবর্তন  </string>
+    <string name="change_facility">স্বাস্থ্যসেবা কেন্দ্র পরিবর্তন</string>
     <string name="symptoms">লক্ষণ</string>
-    <string name="since_the_last_assessment_symptom_info">শেষ মূল্যায়নের পর থেকে, রোগীর কি নতুন বা খারাপ হওয়ার লক্ষণ আছে?</string>
+    <string name="since_the_last_assessment_symptom_info">শেষ মূল্যায়নের/এসেসমেন্টের পর থেকে, রোগীর কি নতুন বা খারাপ হওয়ার লক্ষণ আছে?</string>
     <string name="complaince_title">গত সপ্তাহে, রোগীর ওষুধের কত ডোজ নেওয়া হয়েছিল?</string>
     <string name="diabetes">ডায়াবেটিস</string>
     <string name="select_symptoms">উপসর্গ নির্বাচন করুন</string>
@@ -352,7 +352,7 @@
     <string name="lifestyle_alcohol">অ্যালকোহল\n-</string>
     <string name="lifestyle_diet_nutrition">খাদ্য ও পুষ্টি\n-</string>
     <string name="lifestyle_physical_activity">শারীরিক কার্যকলাপ\n-</string>
-    <string name="lifestyle_assessment">জীবনধারা মূল্যায়ন<font fgcolor='#FFFF0000'> *</font></string>
+    <string name="lifestyle_assessment">জীবনধারা মূল্যায়ন/এসেসমেন্ট<font fgcolor='#FFFF0000'> *</font></string>
     <string name="lifestyle_question_cigarettes">আপনি কি কখনো সিগারেট খান বা অন্য তামাকজাত দ্রব্য ব্যবহার করেছেন?*</string>
     <string name="lifestyle_question_alcohol">আপনি কি কখনো মদ খেয়েছেন?*</string>
     <string name="lifestyle_question_diet">আপনি কিভাবে আপনার খাদ্য এবং পুষ্টি বর্ণনা করবেন?*</string>
@@ -378,11 +378,11 @@
     <string name="date_referred">রেফার করার তারিখ</string>
     <string name="referred_date">কবে রেফার করা হয়েছে </string>
     <string name="details">বিস্তারিত</string>
-    <string name="assessed_on">মূল্যায়ন</string>
-    <string name="no_nutrition_assessment_referred">কোন পুষ্টি মূল্যায়ন উল্লেখ করা হয় নি</string>
+    <string name="assessed_on">মূল্যায়ন/এসেসমেন্ট</string>
+    <string name="no_nutrition_assessment_referred">কোন পুষ্টি মূল্যায়ন/এসেসমেন্ট উল্লেখ করা হয় নি</string>
     <string name="nutrition_referral">পুষ্টি রেফারেল</string>
-    <string name="select_nutrition_assessment_and_refer">পুষ্টির মূল্যায়ন নির্বাচন করুন এবং উল্লেখ করুন</string>
-    <string name="add_assessment">মূল্যায়ন যোগ করুন</string>
+    <string name="select_nutrition_assessment_and_refer">পুষ্টির মূল্যায়ন/এসেসমেন্ট নির্বাচন করুন এবং উল্লেখ করুন</string>
+    <string name="add_assessment">মূল্যায়ন/এসেসমেন্ট যোগ করুন</string>
     <string name="nutritionist">পুষ্টিবিদ</string>
     <string name="notes_by_clinician">চিকিত্সক দ্বারা নোট</string>
     <string name="view">দেখুন</string>
@@ -429,7 +429,7 @@
     <string name="add_medication">ওষুধ যোগ করুন</string>
     <string name="back_to_txt">আবার %1$s</string>
 
-    <string name="mental_health_submitted_successfully">%1$s মানসিক স্বাস্থ্য মূল্যায়ন সফলভাবে জমা দেওয়া হয়েছে৷</string>
+    <string name="mental_health_submitted_successfully">%1$s মানসিক স্বাস্থ্য মূল্যায়ন/এসেসমেন্ট সফলভাবে জমা দেওয়া হয়েছে৷</string>
     <string name="phq9">PHQ 9</string>
     <string name="gad7">GAD 7</string>
     <string name="phq9_display">PHQ 9</string>
@@ -451,7 +451,7 @@
     <string name="review_success">পর্যালোচনাটি \nসফলভাবে জমা দেওয়া হয়েছে৷</string>
     <string name="bp_value">রক্তচাপের মান</string>
     <string name="blood_glucose_value">রক্তের গ্লুকোজ মান</string>
-    <string name="last_assessment_date">শেষ মূল্যায়ন তারিখ</string>
+    <string name="last_assessment_date">শেষ মূল্যায়ন/এসেসমেন্ট তারিখ</string>
     <string name="reload_img_description">পুনরায় লোড করুন</string>
     <string name="type_your_comments">আপনার মন্তব্য টাইপ করুন</string>
     <string name="freq">ফ্রিকোয়েন্সি</string>
@@ -483,7 +483,7 @@
     <string name="details_on_other_reason">অন্যান্য কারণে বিস্তারিত</string>
     <string name="fill_prescription">আপডেট করার জন্য যেকোন মান লিখুন।</string>
     <string name="reason_error">একটি কারণ নির্বাচন করুন.</string>
-    <string name="facility_error">একটি সুবিধা নির্বাচন করুন.</string>
+    <string name="facility_error">একটি স্বাস্থ্যসেবা কেন্দ্র নির্বাচন করুন.</string>
     <string name="reset_medication">ওষুধ রিসেট করুন</string>
     <string name="no_new_medicines_prescribed">কোনো নতুন ওষুধ দেওয়া হয়নি</string>
     <string name="separator_hyphen_space">&#160;-&#160;</string>
@@ -543,12 +543,12 @@
     <string name="please_select_unit">অনুগ্রহ করে একটি ইউনিট নির্বাচন করুন</string>
     <string name="lifestyle_management">লাইফস্টাইল ম্যানেজমেন্ট</string>
     <string name="referredBy">দ্বারা উল্লেখ করা</string>
-    <string name="assessed_date">মূল্যায়নের তারিখ</string>
-    <string name="assessed_by">দ্বারা মূল্যায়ন</string>
+    <string name="assessed_date">মূল্যায়নের/এসেসমেন্টের তারিখ</string>
+    <string name="assessed_by">দ্বারা মূল্যায়ন/এসেসমেন্ট</string>
     <string name="clinician_notes_seperator">চিকিত্সক নোট:&#160;</string>
     <string name="add">যোগ করুন</string>
     <string name="no_lifestyle_management_referred">কোন জীবনধারা ব্যবস্থাপনা উল্লেখ করা হয়</string>
-    <string name="not_assessed">মূল্যায়ন করা হয়নি</string>
+    <string name="not_assessed">মূল্যায়ন/এসেসমেন্ট করা হয়নি</string>
     <string name="alert">সতর্কতা</string>
     <string name="smoking_status">ধূমপানের অবস্থা</string>
     <string name="alcohol_status">অ্যালকোহল স্ট্যাটাস</string>
@@ -592,11 +592,11 @@
     <string name="emulator_not_supported">আমরা এমুলেটর এবং রুটেড ডিভাইসের জন্য সমর্থন করছি না।</string>
     <string name="sort">সাজান%1$s</string>
     <string name="filter">ফিল্টার%1$s</string>
-    <string name="latest_assessment_on_that_day_in_that_respective_facility">সর্বশেষ মূল্যায়ন</string>
+    <string name="latest_assessment_on_that_day_in_that_respective_facility">সর্বশেষ মূল্যায়ন/এসেসমেন্ট</string>
     <string name="medical_review_due_date">মেডিকেল রিভিউ শেষ তারিখ</string>
     <string name="high_bp_to_low_bg">উচ্চ রক্তচাপ থেকে নিম্ন রক্তচাপ</string>
     <string name="high_bg_to_low_bg">উচ্চ বিজি থেকে নিম্ন বিজি</string>
-    <string name="assessment_due_date">মূল্যায়নের শেষ তারিখ</string>
+    <string name="assessment_due_date">মূল্যায়নের/এসেসমেন্টের শেষ তারিখ</string>
     <string name="medical_review_date">মেডিকেল রিভিউ তারিখ</string>
     <string name="tomorrow">কাল</string>
     <string name="risk">ঝুঁকি</string>
@@ -630,7 +630,7 @@
     <string name="physician">চিকিত্সক</string>
     <string name="reason_to_transfer">স্থানান্তরের কারণ</string>
     <string name="transfer">স্থানান্তর</string>
-    <string name="search_facility">সুবিধার নাম লিখুন</string>
+    <string name="search_facility">স্বাস্থ্যসেবা কেন্দ্রর নাম লিখুন</string>
     <string name="search_physician">চিকিৎসকের নাম লিখুন</string>
     <string name="notification">বিজ্ঞপ্তি</string>
     <string name="notification_count">বিজ্ঞপ্তি(%1$s)</string>
@@ -666,7 +666,6 @@
     <string name="switch_language">ভাষা পরিবর্তন করুন</string>
     <string name="patients_found">রোগী পাওয়া গেছে</string>
     <string name="blood_glucose_fbs">রক্তে গ্লুকোজ (FBS)</string>
-    <string name="choose_language">একটি ভাষা চয়ন করুন</string>
+    <string name="language_preference">পছন্দনীয় ভাষা</string>
     <string name="language_change_alert">পুনরায় লগইন প্রয়োজন, আপনি কি চালিয়ে যেতে চান?</string>
-    <!--    todo-->
 </resources>

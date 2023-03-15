@@ -150,8 +150,8 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.sites?.forEach { siteResponse ->
                                 siteResponse.name?.let {
                                     if (siteResponse.roleName.isNotEmpty()
-                                        && (siteResponse.roleDisplayName?.isNotEmpty() == true))
-                                    {
+                                        && (siteResponse.roleDisplayName?.isNotEmpty() == true)
+                                    ) {
                                         list.add(
                                             SiteEntity(
                                                 id = siteResponse._id,
@@ -255,15 +255,19 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.saveNutritionLifeStyle(nutritionList)
                             }
                             responseBody?.customizedWorkflows?.let { customizedWorkflows ->
-                               val moduleString = Gson().toJson(customizedWorkflows)
-                                onBoardingRepo.saveFormEntity(
-                                    FormEntity(
-                                    formType = DefinedParams.Workflow,
-                                    formString = moduleString,
-                                    userId = SecuredPreference.getUserId()
-                                ))
+                                if (customizedWorkflows.isNotEmpty()) {
+                                    val moduleString = Gson().toJson(customizedWorkflows)
+                                    if (!(moduleString.isNullOrEmpty() || moduleString.isBlank()))
+                                        onBoardingRepo.saveFormEntity(
+                                            FormEntity(
+                                                formType = DefinedParams.Workflow,
+                                                formString = moduleString,
+                                                userId = SecuredPreference.getUserId()
+                                            )
+                                        )
+                                }
                             }
-                            responseBody?.cultures?.let { cultureList->
+                            responseBody?.cultures?.let { cultureList ->
                                 onBoardingRepo.deleteCulturesList()
                                 onBoardingRepo.saveCulturesList(cultureList)
                                 val currentLocaleId = SecuredPreference.getCultureId()

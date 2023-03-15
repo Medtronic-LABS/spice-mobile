@@ -52,7 +52,6 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         super.onViewCreated(view, savedInstanceState)
         initializeViews()
         attachListeners()
-        viewModel.getDiagnosisList()
         viewModel.getPatientDetails(requireContext(),false)
         if (viewModel.topCardShow) {
             showAssessmentCard()
@@ -138,6 +137,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 return
             }
             patientDetails = response
+
             viewModel.patientTrackId = response._id
             response.firstName?.let {
                 val text = StringConverter.appendTexts(firstText = it, response.lastName)
@@ -289,7 +289,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             }
             val gad7Text = CommonUtils.getMentalHealthScoreWithRisk(response, DefinedParams.GAD7)
             if (gad7Text.isNotEmpty() && gad7Text != getString(R.string.separator_hyphen)) {
-                var gad7 = getString(R.string.gad7_score, "- $gad7Text")
+                val gad7 = getString(R.string.gad7_score, "- $gad7Text")
                 assessmentDetails = if (assessmentDetails == getString(R.string.separator_hyphen)) {
                     gad7
                 } else {
@@ -432,7 +432,7 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
     private fun getTranslatedDiagnosisList(confirmDiagnosis: ArrayList<String>?): ArrayList<String> {
         val translatedList = ArrayList<String>()
         confirmDiagnosis?.let { list ->
-            viewModel.diagnosisList.value?.let { diagnosisListEntity ->
+            viewModel.diagnosisList?.let { diagnosisListEntity ->
                 list.forEach { diagnosisData ->
                     val model = diagnosisListEntity.find { it.diagnosis.equals(diagnosisData) }
                     if (model?.cultureValue != null)
