@@ -2897,9 +2897,7 @@ class FormGenerator(
                     if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
                         if (screeningDetails.containsKey(DefinedParams.bp_log_id)) {
                             val bpLogId = screeningDetails[DefinedParams.bp_log_id]
-                            if (bpLogId is String) {
-                                resultHashMap[DefinedParams.bp_log_id] = bpLogId
-                            }
+                            resultHashMap[DefinedParams.bp_log_id] = (bpLogId as Double?)?.toLong() ?: 0
                         }
                         val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]
                         if (bpLogDetail is ArrayList<*>) {
@@ -3382,10 +3380,14 @@ class FormGenerator(
 
     fun selectRadioButton(patientType: Any?, patientDiagnosis:String,viewType:String) {
         getViewByTag(viewType)?.let { diagnosisDiabetesView ->
-            if (diagnosisDiabetesView is ViewGroup){
+            if (diagnosisDiabetesView is ViewGroup) {
                 diagnosisDiabetesView.children.iterator().forEach childLoop@{ radioBtn ->
                     radioBtn as RadioButton
-                    if (radioBtn.text.toString().equals(patientDiagnosis,true)) {
+                    if (radioBtn.text.toString().equals(patientDiagnosis, true)) {
+                        radioBtn.isChecked = true
+                    } else if (radioBtn.tag != null && radioBtn.tag.toString()
+                            .equals(patientDiagnosis, ignoreCase = true)
+                    ) {
                         radioBtn.isChecked = true
                     }
                     if (patientType == DefinedParams.KnownPatient || patientType == DefinedParams.NewPatient) {
