@@ -124,13 +124,14 @@ object CommonUtils {
         val amPm = lastMealTimeMap[DefinedParams.AM_PM] as String
 
         calculateDay(calendar, lastMealTimeMap)
-
+        var hourInt = hour.toDouble().roundToInt()
         when {
-            amPm == DefinedParams.AM || hour.toDouble().roundToInt() == 12 -> calendar.set(
-                Calendar.HOUR_OF_DAY,
-                hour.toDouble().roundToInt()
-            )
-            else -> calendar.set(Calendar.HOUR_OF_DAY, hour.toDouble().roundToInt() + 12)
+            amPm == DefinedParams.AM -> {
+                if(hourInt == 12)
+                    hourInt = 0
+                calendar.set(Calendar.HOUR_OF_DAY, hourInt)
+            }
+            else -> calendar.set(Calendar.HOUR_OF_DAY, hourInt + 12)
         }
 
         calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
@@ -718,6 +719,25 @@ object CommonUtils {
                 val actualValue = if (it is String) it.toDoubleOrNull() ?: "" else it
                 val df = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
                 df.roundingMode = RoundingMode.FLOOR
+                if (actualValue is String) {
+                    if (actualValue.isNotBlank())
+                        formattedValue = df.format(actualValue)
+                } else
+                    formattedValue = df.format(actualValue)
+            }
+        } catch (_: Exception) {
+            //Exception - Catch block
+        }
+        return formattedValue
+    }
+
+    fun getDecimalFormattedNew(value: Any?, pattern: String = "###.##"): String {
+        var formattedValue = ""
+        try {
+            value?.let {
+                val actualValue = if (it is String) it.toDoubleOrNull() ?: "" else it
+                val df = DecimalFormat(pattern, DecimalFormatSymbols(Locale.ENGLISH))
+//                df.roundingMode = RoundingMode.FLOOR
                 if (actualValue is String) {
                     if (actualValue.isNotBlank())
                         formattedValue = df.format(actualValue)

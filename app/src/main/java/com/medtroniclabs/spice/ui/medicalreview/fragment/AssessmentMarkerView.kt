@@ -42,7 +42,7 @@ class AssessmentMarkerView(
         if (systolicValue != null && systolicValue.isNotEmpty()) {
             val title = if (isBPSummary) "Sys" else DefinedParams.RBS
             tvSystolic.text =
-                "$title: ${CommonUtils.getDecimalFormatted(systolicValue[0].y)} ${unitSuffix ?: ""}"
+                "$title: ${CommonUtils.getDecimalFormattedNew(systolicValue[0].y)} ${unitSuffix ?: ""}"
         }
     }
 
@@ -51,7 +51,7 @@ class AssessmentMarkerView(
         if (diastolicValue != null && diastolicValue.isNotEmpty()) {
             val title = if (isBPSummary) "Dia" else DefinedParams.FBS
             tvDiastolic.text =
-                "$title: ${CommonUtils.getDecimalFormatted(diastolicValue[0].y)} ${unitSuffix ?: ""}"
+                "$title: ${CommonUtils.getDecimalFormattedNew(diastolicValue[0].y)} ${unitSuffix ?: ""}"
         }
     }
 
