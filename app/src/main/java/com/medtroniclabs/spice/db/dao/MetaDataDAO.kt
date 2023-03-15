@@ -211,7 +211,7 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFrequency(frequencyEntity: List<FrequencyEntity>)
 
-    @Query("SELECT * FROM frequency")
+    @Query("SELECT * FROM frequency ORDER BY display_order")
     suspend fun getFrequency(): List<FrequencyEntity>
 
     @Query("DELETE FROM frequency")

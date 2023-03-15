@@ -236,6 +236,9 @@ class TagListCustomView(
             is DiagnosisEntity -> {
                 return Pair(data.cultureValue,data.diagnosis)
             }
+            is ShortageReasonEntity -> {
+                return Pair(data.cultureValue,data.reason)
+            }
             is String -> {
                 return Pair(null,data)
             }

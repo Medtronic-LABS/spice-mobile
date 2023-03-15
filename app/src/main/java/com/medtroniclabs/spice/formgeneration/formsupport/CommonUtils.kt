@@ -118,22 +118,16 @@ object CommonUtils {
 
     private fun getCalendar(lastMealTimeMap: Map<*, *>): Calendar {
         val calendar = Calendar.getInstance()
-
         val hour = lastMealTimeMap[DefinedParams.Hour] as String
         val minute = lastMealTimeMap[DefinedParams.Minute] as String
         val amPm = lastMealTimeMap[DefinedParams.AM_PM] as String
 
         calculateDay(calendar, lastMealTimeMap)
-        var hourInt = hour.toDouble().roundToInt()
-        when {
-            amPm == DefinedParams.AM -> {
-                if(hourInt == 12)
-                    hourInt = 0
-                calendar.set(Calendar.HOUR_OF_DAY, hourInt)
-            }
-            else -> calendar.set(Calendar.HOUR_OF_DAY, hourInt + 12)
+        val hourInt = hour.toDouble().roundToInt()
+        when(amPm.uppercase()) {
+            DefinedParams.AM -> calendar.set(Calendar.HOUR_OF_DAY, if(hourInt == 12) 0 else hourInt)
+            else -> calendar.set(Calendar.HOUR_OF_DAY, if(hourInt == 12) hourInt else hourInt + 12)
         }
-
         calendar.set(Calendar.MINUTE, minute.toDouble().roundToInt())
         calendar.set(Calendar.SECOND, calendar.getActualMinimum(Calendar.SECOND))
 
@@ -845,6 +839,9 @@ object CommonUtils {
                 }
                 is DiagnosisEntity -> {
                     actualDiagnosisName = data.diagnosis
+                }
+                is ShortageReasonEntity -> {
+                    actualDiagnosisName = data.reason
                 }
                 is String -> {
                     actualDiagnosisName = data

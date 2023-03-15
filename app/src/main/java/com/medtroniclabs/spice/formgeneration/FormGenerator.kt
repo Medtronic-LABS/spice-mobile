@@ -2676,26 +2676,32 @@ class FormGenerator(
             if (resultMap.containsKey(id)) {
                 val actualMapList = resultMap[id]
                 if (actualMapList is ArrayList<*>) {
+                    var systolicEntries = 0
+                    var diastolicEntries = 0
                     actualMapList.forEach { map ->
                         if (map is BPModel) {
                             map.systolic?.let {
                                 systolic += it
+                                systolicEntries++
                             }
                             map.diastolic?.let {
                                 diastolic += it
+                                diastolicEntries++
                             }
                         } else {
                             validateMap(map, DefinedParams.Systolic)?.let {
                                 systolic += it
+                                systolicEntries++
                             }
                             validateMap(map, DefinedParams.Diastolic)?.let {
                                 diastolic += it
+                                diastolicEntries++
                             }
                         }
                     }
-                    if (actualMapList.size > 0) {
-                        val systolicAverage = (systolic / actualMapList.size).roundToInt()
-                        val diastolicAverage = (diastolic / actualMapList.size).roundToInt()
+                    if (actualMapList.size > 0 && systolicEntries > 0 && diastolicEntries > 0) {
+                        val systolicAverage = (systolic / systolicEntries).roundToInt()
+                        val diastolicAverage = (diastolic / diastolicEntries).roundToInt()
                         systolicAverageSummary = systolicAverage
                         diastolicAverageSummary = diastolicAverage
                     }
@@ -2897,7 +2903,9 @@ class FormGenerator(
                     if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
                         if (screeningDetails.containsKey(DefinedParams.bp_log_id)) {
                             val bpLogId = screeningDetails[DefinedParams.bp_log_id]
-                            resultHashMap[DefinedParams.bp_log_id] = (bpLogId as Double?)?.toLong() ?: 0
+                            (bpLogId as Double?)?.toLong()?.let { logId ->
+                                resultHashMap[DefinedParams.bp_log_id] = logId
+                            }
                         }
                         val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]
                         if (bpLogDetail is ArrayList<*>) {
@@ -2998,7 +3006,10 @@ class FormGenerator(
                                         }
                                     }
                                     resultHashMap[DefinedParams.lastMealTime] = map[DefinedParams.lastMealTime] as String? ?: ""
-                                    resultHashMap[DefinedParams.GlucoseLogId] = (map[DefinedParams.GlucoseLogId] as Double? ?: 0).toLong()
+                                    (map[DefinedParams.GlucoseLogId] as Double?)?.toLong()
+                                        ?.let { logId ->
+                                            resultHashMap[DefinedParams.GlucoseLogId] = logId
+                                        }
                                     resultHashMap[DefinedParams.Glucose_Type] = map[DefinedParams.Glucose_Type] as String? ?: ""
                                 }
                             }

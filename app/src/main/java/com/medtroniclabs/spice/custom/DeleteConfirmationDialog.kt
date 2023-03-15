@@ -139,12 +139,16 @@ class DeleteConfirmationDialog() : DialogFragment(), View.OnClickListener {
 
     private fun loadDeleteReasonList(list: List<ShortageReasonEntity>) {
         val deleteMap: HashMap<String, MutableList<String>> = HashMap()
-        val deletelist: MutableList<String> = ArrayList()
+        val deleteList: MutableList<String> = ArrayList()
+        val translate = SecuredPreference.getIsTranslationEnabled()
         list.forEach {
-            deletelist.add(it.reason)
+            if (translate)
+                deleteList.add(it.cultureValue ?: it.reason)
+            else
+                deleteList.add(it.reason)
         }
-        deleteMap[DefinedParams.TYPE_DELETE] = deletelist.toMutableList()
-        reasonListCustomView.addChipItemList(deletelist, diagnosisMap = deleteMap)
+        deleteMap[DefinedParams.TYPE_DELETE] = deleteList.toMutableList()
+        reasonListCustomView.addChipItemList(list, diagnosisMap = deleteMap)
     }
 
     private fun readArguments() {
@@ -173,11 +177,19 @@ class DeleteConfirmationDialog() : DialogFragment(), View.OnClickListener {
     }
 
     private fun deleteArchive() {
+        val chipValue = getChipValue(reasonListCustomView.getSelectedTags()[0])
         if(binding.etOtherReason.text.isNullOrEmpty())
-            callback?.invoke(true, reasonListCustomView.getSelectedTags()[0].toString(),null)
+            callback?.invoke(true, chipValue,null)
         else
-            callback?.invoke(true, reasonListCustomView.getSelectedTags()[0].toString(),binding.etOtherReason.fetchString())
+            callback?.invoke(true, chipValue,binding.etOtherReason.fetchString())
         dismiss()
+    }
+
+    private fun getChipValue(any: Any): String {
+        return if (any is ShortageReasonEntity)
+            any.reason
+        else
+            any.toString()
     }
 
     private fun validateInputs(): Boolean {
@@ -185,7 +197,7 @@ class DeleteConfirmationDialog() : DialogFragment(), View.OnClickListener {
 
         if(!reasonListCustomView.getSelectedTags().isNullOrEmpty())
         {
-            val selectedReason = reasonListCustomView.getSelectedTags()[0]
+            val selectedReason = getChipValue(reasonListCustomView.getSelectedTags()[0])
             if(selectedReason == DefinedParams.Compliance_Type_Other)
             {
                 if (binding.etOtherReason.text.isNullOrBlank())

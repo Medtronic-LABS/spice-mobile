@@ -94,23 +94,22 @@ android {
             versionCode 1
             versionName "1.0.0"
             ext {
-                server = [debug: "https://spice-bd-uat-backend.labsplatform.com/", release: "https://spice-bd-uat-backend.labsplatform.com/"]
-                admin = [debug: "https://spice-bd-uat.labsplatform.com/",release: "https://spice-bd-uat.labsplatform.com/"]
-                salt = [debug: "REMOVED", release: "REMOVED"]
+                server = [debug: "http://localhost:3030/", release: "http://localhost:3030/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.development
         }
-
         bangladeshProd {
             dimension "version"
             applicationIdSuffix ".bd"
-            versionCode 1
+            versionCode 3
             versionName "1.0.0"
             ext {
-                server = [debug: "https://spice-bd-prod-backend.medtroniclabs.org/", release: "https://spice-bd-prod-backend.medtroniclabs.org/"]
-                admin = [debug: "https://medtroniclabs.org/",release: "https://medtroniclabs.org/"]
-                salt = [debug: "REMOVED", release: "REMOVED"]
+                server = [debug: "https://localhost.com/", release: "https://localhost.com/"]
+                admin = [debug: "http://localhost:3030/",release: "http://localhost:3030/"]
+                salt = [debug: "", release: ""]
                 playIntegrity = [debug: "", release: ""]
             }
             signingConfig signingConfigs.bangladeshRelease
@@ -191,8 +190,8 @@ dependencies {
 
     // Kotlin coroutine dependencies
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.4'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.5.1'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.5.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.0'
 
     implementation 'androidx.activity:activity-ktx:1.6.1'
     implementation 'androidx.fragment:fragment-ktx:1.5.5'
