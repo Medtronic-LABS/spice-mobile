@@ -2,10 +2,8 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
@@ -131,7 +129,7 @@ class ComorbiditiesAndComplicationsFragment : BaseFragment() {
                     if (viewModel.initialEncounterRequest.complications == null)
                         viewModel.initialEncounterRequest.complications = java.util.ArrayList()
                     var item =
-                        viewModel.initialEncounterRequest.complications?.find { it.name == selectedName }
+                        viewModel.initialEncounterRequest.complications?.find { it.name.equals(selectedName, ignoreCase = true) }
 
                     if (isChecked && item == null) {
                         viewModel.complicationListResponse.value?.find { it.complication.lowercase() == selectedName.lowercase() }
@@ -184,7 +182,7 @@ class ComorbiditiesAndComplicationsFragment : BaseFragment() {
                     if (viewModel.initialEncounterRequest.comorbidities == null)
                         viewModel.initialEncounterRequest.comorbidities = ArrayList()
                     var item =
-                        viewModel.initialEncounterRequest.comorbidities?.find { it.name == selectedName }
+                        viewModel.initialEncounterRequest.comorbidities?.find { it.name.equals(selectedName, ignoreCase = true) }
 
                     if (isChecked && item == null) {
                         viewModel.comorbidityListResponse.value?.find { it.comorbidity.lowercase() == selectedName.lowercase() }
