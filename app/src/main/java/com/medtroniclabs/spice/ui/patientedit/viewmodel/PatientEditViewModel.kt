@@ -15,7 +15,6 @@ import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher

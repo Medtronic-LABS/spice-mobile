@@ -9,7 +9,6 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.db.tables.ConsentEntity
 import com.medtroniclabs.spice.di.IoDispatcher
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.ui.UIConstants

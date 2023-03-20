@@ -191,10 +191,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             if (id > -1) {
                 val selectedModel = list[id]
                 if (parent == 1) {
-                    if (selectedModel.isChildExists) {
-                        viewModel.getMedicationChildComplianceList(selectedModel._id)
-                    } else hideComplianceOptions()
-
+                    showOrHideCompliances(selectedModel)
                     binding.symptomCard.otherComplianceReason.setText("")
                     binding.symptomCard.otherComplianceReason.visibility = View.GONE
                 } else if (parent == 2) {
@@ -208,6 +205,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 addOrRemoveValuesFromResultMap(selectedModel)
             }
         }
+    }
+
+    private fun showOrHideCompliances(selectedModel: MedicalComplianceEntity) {
+        if (selectedModel.isChildExists) {
+            viewModel.getMedicationChildComplianceList(selectedModel._id)
+        } else hideComplianceOptions()
     }
 
     private fun hideComplianceOptions() {

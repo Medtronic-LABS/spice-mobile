@@ -150,14 +150,6 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
     }
 
-    private fun updateCommorbiditiesList() {
-
-    }
-
-    private fun updateComplications() {
-
-    }
-
     private fun updateCurrentMedicationsList() {
         val selectedList = currentMedicationTagListCustomView.getSelectedTags()
         val updateList = ArrayList<CurrentMedicationRequest>()
@@ -918,18 +910,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         }
 
         if (binding.cardPregnancyHolder.visibility == View.VISIBLE) {
-            if (initialEncounterRequest.isPregnant != null)
-                hideErrorMessage(binding.tvPregnancyErrorMessage)
-            else {
-                isValid = false
-                if (errorView == null) {
-                    errorView = binding.tvPregnancyLabel
-                }
-                showErrorMessage(
-                    getString(R.string.default_user_input_error),
-                    binding.tvPregnancyErrorMessage
-                )
-            }
+            isValid = showOrHideErrorMessage(initialEncounterRequest.isPregnant, isValid, errorView)
         }
 
         childFragmentManager.findFragmentById(binding.comorbidityContainer.id)
@@ -957,13 +938,29 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
             }
         }
 
-        if(errorView != null || focusComorbidityContainer) {
-            if (activity is MedicalReviewBaseActivity) {
+        if((errorView != null || focusComorbidityContainer) && activity is MedicalReviewBaseActivity) {
                 val scrollView = (activity as MedicalReviewBaseActivity).getScrollview()
                 scrollToView(scrollView, errorView ?: binding.comorbidityContainer)
-            }
         }
         return (errorView == null && !focusComorbidityContainer)
+    }
+
+    private fun showOrHideErrorMessage(isPregnant: Boolean?, valid: Boolean, errorView: TextView?): Boolean {
+        var isValid = valid
+        var error = errorView
+        if (isPregnant != null)
+            hideErrorMessage(binding.tvPregnancyErrorMessage)
+        else {
+            isValid = false
+            if (error == null) {
+                error = binding.tvPregnancyLabel
+            }
+            showErrorMessage(
+                getString(R.string.default_user_input_error),
+                binding.tvPregnancyErrorMessage
+            )
+        }
+        return isValid
     }
 
     private fun validateLifeStyle(): Pair<Boolean?, TextView?> {
@@ -1173,12 +1170,7 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
                 binding.cardPregnancyHolder.visibility = View.VISIBLE
                 binding.btnEditPregnancy.text = getString(R.string.add_pregnancy_details)
                 binding.btnEditPregnancy.visibility = View.GONE
-                if (isPregnant) {
-                    binding.rbPregnancy.isChecked = true
-                    binding.btnEditPregnancy.visibility = View.VISIBLE
-                } else {
-                    binding.rbPregnancyNa.isChecked = true
-                }
+                rbPregnancyCheck(isPregnant)
             } else {
                 binding.cardPregnancyHolder.visibility = View.GONE
             }
@@ -1203,6 +1195,15 @@ class InitialEncounterFragment : Fragment(), View.OnClickListener, PregnancySubm
         else
             binding.cardMentalHealthHolder.visibility =
                 if (SecuredPreference.isPHQ4Enabled()) View.VISIBLE else View.GONE
+    }
+
+    private fun rbPregnancyCheck(isPregnant: Boolean) {
+        if (isPregnant) {
+            binding.rbPregnancy.isChecked = true
+            binding.btnEditPregnancy.visibility = View.VISIBLE
+        } else {
+            binding.rbPregnancyNa.isChecked = true
+        }
     }
 
     private fun checkForConfirmDiagnosis(isHTNDiagnosis: Boolean, isDiabetesDiagnosis: Boolean) {

@@ -244,7 +244,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
 
     fun validateInputs(): Boolean {
         var isValid = true
-        resultsList.forEachIndexed { index, hashMap ->
+        resultsList.forEachIndexed { _, hashMap ->
             validateResultValue(hashMap)?.let {
                 isValid = it
             }

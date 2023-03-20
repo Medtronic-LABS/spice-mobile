@@ -33,6 +33,7 @@ import com.medtroniclabs.spice.databinding.LandingActivityBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagHomeScreen
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagPrivacyPolicy
+import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.PatientDetailDialogue
@@ -131,22 +132,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
     private fun attachObserver() {
         viewModel.siteListLiveData.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let { siteList ->
-                        when {
-                            siteList.isNullOrEmpty() -> {
-                                showSiteError()
-                            }
-                        }
-                    } ?: kotlin.run {
-                        showSiteError()
-                    }
-                }
-            }
+            showErrorDataOrNot(resourceState, true, resourceState.data)
         }
         viewModel.siteStoredLiveData.observe(this) { status ->
             if (status) {
@@ -173,9 +159,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         }
 
         viewModel.dataCount.observe(this) { count ->
-            if (count > 0) {
-                callSyncService()
-            }
+            syncService(count)
         }
 
         viewModel.switchOrganizationResponse.observe(this) { resourceState ->
@@ -199,7 +183,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         viewModel.patientTransferNotificationCountResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.ERROR -> {
                     binding.appBarMain.tvNotificationCount.visibility = View.GONE
@@ -207,10 +191,8 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let { dataResponse ->
                         val transferCount = dataResponse.patientTransferCount
-                        binding.appBarMain.tvNotificationCount.visibility =
-                            if (transferCount > 0) View.VISIBLE else View.GONE
-                        binding.appBarMain.tvNotificationCount.text =
-                            if (transferCount > 99) getString(R.string.notification_plus) else transferCount.toString()
+                        binding.appBarMain.tvNotificationCount.visibility = setTransferCount(transferCount)
+                        binding.appBarMain.tvNotificationCount.text = setNotificationCount(transferCount)
                     } ?: kotlin.run {
                         binding.appBarMain.tvNotificationCount.visibility = View.GONE
                     }
@@ -256,12 +238,53 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         }
 
         viewModel.culturesListLiveData.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
-                ResourceState.SUCCESS -> hideLoading()
+            showErrorDataOrNot(resourceState, false, null)
+        }
+    }
+
+    private fun showErrorDataOrNot(
+        resourceState: Resource<List<Any>>,
+        showOrNot: Boolean,
+        data: List<SiteEntity>?
+    ) {
+        when (resourceState.state) {
+            ResourceState.LOADING -> showLoading()
+            ResourceState.ERROR -> hideLoading()
+            ResourceState.SUCCESS -> {
+                hideLoading()
+                if(showOrNot)
+                    showError(data)
             }
         }
+    }
+
+    private fun showError(data: List<SiteEntity>?) {
+        data?.let { siteList ->
+            if (siteList.isEmpty()) {
+                showSiteError()
+            }
+        } ?: kotlin.run {
+            showSiteError()
+        }
+    }
+
+    private fun syncService(count: Long) {
+        if (count > 0) {
+            callSyncService()
+        }
+    }
+
+    private fun setTransferCount(transferCount: Long): Int {
+        if (transferCount > 0)
+            return View.VISIBLE
+        return View.GONE
+    }
+
+    private fun setNotificationCount(transferCount: Long): CharSequence {
+        if (transferCount > 99) {
+            return getString(R.string.notification_plus)
+        }
+        return transferCount.toString()
     }
 
     private fun showHideList(status: Boolean) {
@@ -568,7 +591,9 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     }
 
     override fun onDrawerSlide(drawerView: View, slideOffset: Float) {
-
+        /**
+         * Called when a drawer's position changes.
+         */
     }
 
     override fun onDrawerOpened(drawerView: View) {
@@ -590,7 +615,9 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
     }
 
     override fun onDrawerStateChanged(newState: Int) {
-
+        /**
+         * Called when the drawer motion state changes
+         */
     }
 
     override fun onTransferStatusUpdate(
@@ -604,9 +631,12 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
                 showAlertDialogWithComments(
                     getString(R.string.reject),
                     message = getString(R.string.reject_confirmation),
-                    getString(R.string.ok),
                     true,
-                    errorMessage = getString(R.string.valid_reason)
+                    errorMessage = getString(R.string.valid_reason),
+                    buttonName = Pair(
+                        getString(R.string.ok),
+                        getString(R.string.cancel)
+                    )
                 ) { isPositiveResult, rejectionReason ->
                     if (isPositiveResult) {
                         SecuredPreference.getSelectedSiteEntity()?.let {

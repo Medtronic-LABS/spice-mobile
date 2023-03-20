@@ -16,5 +16,8 @@ open class MySpannable(private val context: Context, private val isUnderline: Bo
     }
 
     override fun onClick(p0: View) {
+        /**
+         * for onClick operation
+         */
     }
 }

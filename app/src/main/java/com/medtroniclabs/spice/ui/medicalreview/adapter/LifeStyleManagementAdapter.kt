@@ -13,7 +13,6 @@ import com.medtroniclabs.spice.data.model.LifeStyleManagement
 import com.medtroniclabs.spice.databinding.LifestyleManagementAdapterBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.LifeStyleInterface
 
 class LifeStyleManagementAdapter(
@@ -167,11 +166,11 @@ class LifeStyleManagementAdapter(
             context.showAlertDialogWithComments(
                 title = context.getString(R.string.confirmation),
                 message = context.getString(R.string.delete_confirmation),
-                positiveButtonName = context.getString(
-                    R.string.ok
-                ),
                 isNegativeButtonNeed = true,
-                negativeButtonName = context.getString(R.string.cancel),
+                buttonName = Pair(
+                    context.getString(R.string.ok),
+                    context.getString(R.string.cancel)
+                ),
                 showComment = false
             ) { isPositiveResult, _ ->
                 if (isPositiveResult) {

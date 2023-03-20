@@ -119,21 +119,25 @@ class FirstContinuousMedicalReviewFragment : Fragment() {
                     doRefresh()
                 }
             } else {
-                if(viewModel.ShowContinuousMedicalReview) {
-                    viewModel.continuousMedicalRequest.comorbidities =
-                        viewModel.initialEncounterRequest.comorbidities
-                    viewModel.continuousMedicalRequest.complications =
-                        viewModel.initialEncounterRequest.complications
-                } else {
-                    viewModel.continuousMedicalRequest.comorbidities = null
-                    viewModel.continuousMedicalRequest.complications = null
-                }
+                updateRequest()
                 viewModel.medicalReviewEditModel.continuousMedicalReview =
                     viewModel.continuousMedicalRequest
                 (activity as MedicalReviewBaseActivity).showHideContainer(true)
             }
         }
         else scrollToView(errorView!!)
+    }
+
+    private fun updateRequest() {
+        if(viewModel.ShowContinuousMedicalReview) {
+            viewModel.continuousMedicalRequest.comorbidities =
+                viewModel.initialEncounterRequest.comorbidities
+            viewModel.continuousMedicalRequest.complications =
+                viewModel.initialEncounterRequest.complications
+        } else {
+            viewModel.continuousMedicalRequest.comorbidities = null
+            viewModel.continuousMedicalRequest.complications = null
+        }
     }
 
     private fun doRefresh() {

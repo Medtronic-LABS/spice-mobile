@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.*
-import android.widget.TextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
@@ -159,7 +158,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
         medicalReviewViewModel.searchSiteResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let {
@@ -181,7 +180,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
         medicalReviewViewModel.searchRoleUserResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
-
+                    //Invoked if the response is in loading state
                 }
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let { it ->
@@ -212,18 +211,7 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
                     medicalReviewViewModel.searchSiteResponse.setError()
                     medicalReviewViewModel.patientTransferResponse.setError()
                     resourceState.data?.let { map ->
-                        if (map.containsKey(DefinedParams.message)) {
-                            val message = map[DefinedParams.message]
-                            if (message is String) {
-                                GeneralSuccessDialog.newInstance(
-                                    requireContext(),
-                                    getString(R.string.transfer),
-                                    message,
-                                    needHomeNav = false
-                                )
-                                    .show(parentFragmentManager, GeneralSuccessDialog.TAG)
-                            }
-                        }
+                        showSuccessDialog(map)
                     }
                     dismiss()
                 }
@@ -242,6 +230,21 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
                         ) {}
                     }
                 }
+            }
+        }
+    }
+
+    private fun showSuccessDialog(map: HashMap<String, Any>) {
+        if (map.containsKey(DefinedParams.message)) {
+            val message = map[DefinedParams.message]
+            if (message is String) {
+                GeneralSuccessDialog.newInstance(
+                    requireContext(),
+                    getString(R.string.transfer),
+                    message,
+                    needHomeNav = false
+                )
+                    .show(parentFragmentManager, GeneralSuccessDialog.TAG)
             }
         }
     }
@@ -305,7 +308,6 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
 
     private fun validateInputs(): Boolean {
         var isValid = true
-        var errorView: TextView? = null
 
         if (selectedSite == null) {
             isValid = false
@@ -330,11 +332,6 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
         }
 
         return isValid
-    }
-
-    private fun showErrorMessage(message: String, view: TextView) {
-        view.visibility = View.VISIBLE
-        view.text = message
     }
 
     private val textWatcher = object : TextWatcher {

@@ -8,12 +8,9 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
-import com.medtroniclabs.spice.common.MedicalReviewConstant
-import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.QualipharmDialogueLayoutBinding
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
-import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.pharamcist.viewmodel.PrescriptionRefillViewModel
 
 class QualifyPharmStockAuditResponseDialogue : DialogFragment(), View.OnClickListener {

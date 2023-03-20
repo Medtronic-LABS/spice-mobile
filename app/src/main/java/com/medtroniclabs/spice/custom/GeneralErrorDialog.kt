@@ -30,22 +30,21 @@ class GeneralErrorDialog() : DialogFragment() {
 
         fun newInstance(
             title: String,
-            message: String,
             callback: ((isPositiveResult: Boolean) -> Unit),
             context: Context,
             isNegativeButtonNeed: Boolean,
             okayButton: String = context.getString(R.string.ok),
             cancelButton: String = context.getString(R.string.cancel),
-            okayBtnEnable: Boolean
+            messageBtnData: Pair<String?, Boolean> = Pair(null, false)
         ): GeneralErrorDialog {
 
             val args = Bundle()
             args.putString(KEY_TITLE, title)
-            args.putString(KEY_MESSAGE, message)
+            args.putString(KEY_MESSAGE, messageBtnData.first)
             args.putString(KEY_OKAY_BUTTON, okayButton)
             args.putString(KEY_CANCEL_BUTTON, cancelButton)
             args.putBoolean(IS_NEGATIVE_BUTTON_NEEDED, isNegativeButtonNeed)
-            args.putBoolean(KEY_OKAY_ENABLE, okayBtnEnable)
+            args.putBoolean(KEY_OKAY_ENABLE, messageBtnData.second)
             val fragment = GeneralErrorDialog(callback)
             fragment.arguments = args
             return fragment

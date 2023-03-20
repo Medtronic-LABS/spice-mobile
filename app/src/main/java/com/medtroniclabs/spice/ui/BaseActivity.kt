@@ -42,7 +42,6 @@ import com.medtroniclabs.spice.custom.CommentsAlertDialog
 import com.medtroniclabs.spice.custom.GeneralErrorDialog
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityBaseBinding
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.boarding.LoginActivity
@@ -286,13 +285,12 @@ open class BaseActivity : AppCompatActivity() {
     ) {
         val generalErrorDialog = GeneralErrorDialog.newInstance(
             getString(R.string.alert),
-            message,
             callback,
             this,
             isNegativeButtonNeed,
             okayButton = positiveButtonName,
             cancelButton = negativeButtonName,
-            okayBtnEnable = okayBtnEnable
+            messageBtnData = Pair(message,okayBtnEnable)
         )
         generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
     }
@@ -300,22 +298,23 @@ open class BaseActivity : AppCompatActivity() {
     fun showAlertDialogWithComments(
         title: String? = null,
         message: String,
-        positiveButtonName: String = getString(R.string.ok),
         isNegativeButtonNeed: Boolean = false,
-        negativeButtonName: String = getString(R.string.cancel),
         showComment: Boolean = true,
         errorMessage: String = getString(R.string.default_user_input_error),
+        buttonName:Pair<String, String> = Pair(
+            getString(R.string.ok),
+            getString(R.string.cancel)
+        ),
         callback: ((isPositiveResult: Boolean, reason: String?) -> Unit)
     ) {
         val dialog = CommentsAlertDialog.newInstance(
             this,
             title,
-            message,
             isNegativeButtonNeed,
-            Pair(positiveButtonName, negativeButtonName),
+            Pair(buttonName.first, buttonName.second),
             callback = callback,
             showComment = showComment,
-            errorMessage = errorMessage
+            message = Pair(message,errorMessage)
         )
         dialog.show(supportFragmentManager, CommentsAlertDialog.TAG)
     }
@@ -332,12 +331,11 @@ open class BaseActivity : AppCompatActivity() {
         val generalErrorDialog =
             GeneralErrorDialog.newInstance(
                 title,
-                message,
                 callback,
                 this,
                 isNegativeButtonNeed ?: false,
                 okayButton = positiveButtonName ?: getString(R.string.ok),
-                okayBtnEnable = okayBtnEnable ?: true
+                messageBtnData = Pair(message, okayBtnEnable ?: true)
             )
         val errorFragment = supportFragmentManager.findFragmentByTag(GeneralErrorDialog.TAG)
         if (errorFragment == null)

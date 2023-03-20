@@ -14,7 +14,6 @@ import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.tables.FrequencyEntity
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
-import com.medtroniclabs.spice.data.model.APIResponse
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.medicalreview.repo.MedicalReviewRepository
@@ -159,41 +158,42 @@ class PrescriptionCopyViewModel @Inject constructor(
                     val signature = "${request.patientVisitId}${DefinedParams.SIGN_SUFFIX}.jpeg"
                     val file = File(filePath, signature)
                     if (file.exists()) file.delete()
-                    try {
-                        val out = FileOutputStream(file)
-                        signatureBitmap.compress(Bitmap.CompressFormat.JPEG, 20, out)
-                        out.flush()
-                        out.close()
-                        val builder = MultipartBody.Builder()
-                        builder.setType(MultipartBody.FORM)
-                        builder.addFormDataPart(
-                            "signatureFile",
-                            file.name,
-                            file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
-                        )
-                        val dataRequest = Gson().toJson(request)
-                        builder.addFormDataPart("prescriptionRequest", dataRequest)
-                        val requestBody = builder.build()
-                        val response: Response<APIResponse<ResponseDataModel>> =
-                            medicalReviewRepo.updatePrescription(requestBody)
-                        if (response.isSuccessful) {
-                            val res = response.body()
-                            if (res?.status == true)
-                                updatePrescriptionLiveDate.postSuccess()
-                            else
-                                updatePrescriptionLiveDate.postError()
-                        } else {
-                            updatePrescriptionLiveDate.postError()
-                        }
-                    } catch (e: Exception) {
-                        updatePrescriptionLiveDate.postError()
-                    }
+                    val out = FileOutputStream(file)
+                    signatureBitmap.compress(Bitmap.CompressFormat.JPEG, 20, out)
+                    out.flush()
+                    out.close()
+                    val builder = MultipartBody.Builder()
+                    builder.setType(MultipartBody.FORM)
+                    builder.addFormDataPart(
+                        "signatureFile",
+                        file.name,
+                        file.asRequestBody("multipart/form-data".toMediaTypeOrNull())
+                    )
+                    val dataRequest = Gson().toJson(request)
+                    builder.addFormDataPart("prescriptionRequest", dataRequest)
+                    val requestBody = builder.build()
+                    val response: Response<APIResponse<ResponseDataModel>> =
+                        medicalReviewRepo.updatePrescription(requestBody)
+                    parseUpdatePrescriptionResponse(response)
+
                 } catch (e: Exception) {
                     updatePrescriptionLiveDate.postError()
                 }
             }
         } else {
             updatePrescriptionLiveDate.postError(context.getString(R.string.no_internet_error))
+        }
+    }
+
+    private fun parseUpdatePrescriptionResponse(response: Response<APIResponse<ResponseDataModel>>) {
+        if (response.isSuccessful) {
+            val res = response.body()
+            if (res?.status == true)
+                updatePrescriptionLiveDate.postSuccess()
+            else
+                updatePrescriptionLiveDate.postError()
+        } else {
+            updatePrescriptionLiveDate.postError()
         }
     }
 

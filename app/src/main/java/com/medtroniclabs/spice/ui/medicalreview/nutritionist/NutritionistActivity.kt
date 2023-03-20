@@ -9,10 +9,7 @@ import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
-import com.medtroniclabs.spice.data.model.LifeStyleManagement
-import com.medtroniclabs.spice.data.model.Lifestyle
-import com.medtroniclabs.spice.data.model.PatientDetailsModel
-import com.medtroniclabs.spice.data.model.PatientLifestyleModel
+import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.databinding.ActivityNutritionistBinding
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -120,16 +117,7 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
                 binding.tvBMI.text = String.format(Locale.US, "%.2f", bmi)
             }
             it.patientLifestyles?.forEach {
-                when (it.lifestyleType) {
-                    LifeStyleConstants.SMOKING -> binding.tvSmokingStatus.text =
-                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer
-                    LifeStyleConstants.ALCOHOL -> binding.tvAlcoholStatus.text =
-                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer
-                    LifeStyleConstants.DIET_NUTRITION -> binding.tvDietNutrition.text =
-                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer
-                    LifeStyleConstants.PHYSICAL_ACTIVITY -> binding.tvPhysicalActivity.text =
-                        if (it.lifestyleAnswer.isNullOrBlank()) "-" else it.lifestyleAnswer + " hrs/week"
-                }
+                selectLifestyleType(it)
             }
 
             it.firstName?.let { firstName ->
@@ -143,6 +131,19 @@ class NutritionistActivity : BaseActivity(), ValidationListener, View.OnClickLis
                     )
                 )
             }
+        }
+    }
+
+    private fun selectLifestyleType(model: LifestyleModel) {
+        when (model.lifestyleType) {
+            LifeStyleConstants.SMOKING -> binding.tvSmokingStatus.text =
+                if (model.lifestyleAnswer.isNullOrBlank()) "-" else model.lifestyleAnswer
+            LifeStyleConstants.ALCOHOL -> binding.tvAlcoholStatus.text =
+                if (model.lifestyleAnswer.isNullOrBlank()) "-" else model.lifestyleAnswer
+            LifeStyleConstants.DIET_NUTRITION -> binding.tvDietNutrition.text =
+                if (model.lifestyleAnswer.isNullOrBlank()) "-" else model.lifestyleAnswer
+            LifeStyleConstants.PHYSICAL_ACTIVITY -> binding.tvPhysicalActivity.text =
+                if (model.lifestyleAnswer.isNullOrBlank()) "-" else model.lifestyleAnswer + " hrs/week"
         }
     }
 

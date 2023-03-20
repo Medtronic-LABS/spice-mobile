@@ -9,8 +9,11 @@ import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.account.workflow.AccountWorkflow
 import com.medtroniclabs.spice.data.model.MedicalReviewStaticResponse
+import com.medtroniclabs.spice.data.model.MetaDataResponse
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
+import com.medtroniclabs.spice.data.model.SiteResponse
 import com.medtroniclabs.spice.db.tables.*
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -148,24 +151,8 @@ class ResourceLoadingViewModel @Inject constructor(
                             onBoardingRepo.saveSiteEntities(accountSiteList)
                             val list = ArrayList<SiteEntity>()
                             responseBody?.sites?.forEach { siteResponse ->
-                                siteResponse.name?.let {
-                                    if (siteResponse.roleName.isNotEmpty()
-                                        && (siteResponse.roleDisplayName?.isNotEmpty() == true)
-                                    ) {
-                                        list.add(
-                                            SiteEntity(
-                                                id = siteResponse._id,
-                                                name = it,
-                                                userSite = true,
-                                                role = siteResponse.roleName[0],
-                                                roleName = siteResponse.roleDisplayName[0],
-                                                userId = SecuredPreference.getUserId(),
-                                                tenantId = siteResponse.tenantId,
-                                                isDefault = siteResponse._id == responseBody.defaultSite._id,
-                                                isQualipharmEnabledSite = siteResponse.isQualipharmEnabledSite
-                                            )
-                                        )
-                                    }
+                                siteResponse.name?.let {name ->
+                                    updateSiteResponse(siteResponse, list, name, responseBody)
                                 }
                             }
                             onBoardingRepo.saveSiteEntities(list)
@@ -255,37 +242,12 @@ class ResourceLoadingViewModel @Inject constructor(
                                 onBoardingRepo.saveNutritionLifeStyle(nutritionList)
                             }
                             responseBody?.customizedWorkflows?.let { customizedWorkflows ->
-                                if (customizedWorkflows.isNotEmpty()) {
-                                    val moduleString = Gson().toJson(customizedWorkflows)
-                                    if (!(moduleString.isNullOrEmpty() || moduleString.isBlank()))
-                                        onBoardingRepo.saveFormEntity(
-                                            FormEntity(
-                                                formType = DefinedParams.Workflow,
-                                                formString = moduleString,
-                                                userId = SecuredPreference.getUserId()
-                                            )
-                                        )
-                                }
+                                workflowCustomization(customizedWorkflows)
                             }
                             responseBody?.cultures?.let { cultureList ->
                                 onBoardingRepo.deleteCulturesList()
                                 onBoardingRepo.saveCulturesList(cultureList)
-                                val currentLocaleId = SecuredPreference.getCultureId()
-                                for (i in 0 until cultureList.size) {
-                                    if(currentLocaleId <= 0)
-                                    {
-                                        if(cultureList[i].name.contains(DefinedParams.EN_Locale, ignoreCase = true))
-                                        {
-                                            SecuredPreference.setUserPreference(cultureList[i].id, cultureList[i].name, false)
-                                            break
-                                        }
-                                    }
-                                    else if (cultureList[i].id == currentLocaleId) {
-                                        val isEnabled = CommonUtils.checkIfTranslationEnabled(cultureList[i].name)
-                                        SecuredPreference.setUserPreference(cultureList[i].id, cultureList[i].name, isEnabled)
-                                        break
-                                    }
-                                }
+                                updateCulturesMeta(cultureList)
                             }
                             metaDataComplete.postSuccess()
                         } else {
@@ -303,6 +265,64 @@ class ResourceLoadingViewModel @Inject constructor(
                     metaDataComplete.postError(NetworkConstants.NETWORK_ERROR)
                 }
             }
+        }
+    }
+
+    private fun updateCulturesMeta(cultureList: ArrayList<CulturesEntity>) {
+        val currentLocaleId = SecuredPreference.getCultureId()
+        for (i in 0 until cultureList.size) {
+            if(currentLocaleId <= 0)
+            {
+                if(cultureList[i].name.contains(DefinedParams.EN_Locale, ignoreCase = true))
+                {
+                    SecuredPreference.setUserPreference(cultureList[i].id, cultureList[i].name, false)
+                    break
+                }
+            }
+            else if (cultureList[i].id == currentLocaleId) {
+                val isEnabled = CommonUtils.checkIfTranslationEnabled(cultureList[i].name)
+                SecuredPreference.setUserPreference(cultureList[i].id, cultureList[i].name, isEnabled)
+                break
+            }
+        }
+    }
+
+    private suspend fun workflowCustomization(customizedWorkflows: ArrayList<AccountWorkflow>) {
+        if (customizedWorkflows.isNotEmpty()) {
+            val moduleString = Gson().toJson(customizedWorkflows)
+            if (!(moduleString.isNullOrEmpty() || moduleString.isBlank()))
+                onBoardingRepo.saveFormEntity(
+                    FormEntity(
+                        formType = DefinedParams.Workflow,
+                        formString = moduleString,
+                        userId = SecuredPreference.getUserId()
+                    )
+                )
+        }
+    }
+
+    private fun updateSiteResponse(
+        siteResponse: SiteResponse,
+        list: ArrayList<SiteEntity>,
+        name: String,
+        responseBody: MetaDataResponse
+    ) {
+        if (siteResponse.roleName.isNotEmpty()
+            && (siteResponse.roleDisplayName?.isNotEmpty() == true)
+        ) {
+            list.add(
+                SiteEntity(
+                    id = siteResponse._id,
+                    name = name,
+                    userSite = true,
+                    role = siteResponse.roleName[0],
+                    roleName = siteResponse.roleDisplayName[0],
+                    userId = SecuredPreference.getUserId(),
+                    tenantId = siteResponse.tenantId,
+                    isDefault = siteResponse._id == responseBody.defaultSite._id,
+                    isQualipharmEnabledSite = siteResponse.isQualipharmEnabledSite
+                )
+            )
         }
     }
 

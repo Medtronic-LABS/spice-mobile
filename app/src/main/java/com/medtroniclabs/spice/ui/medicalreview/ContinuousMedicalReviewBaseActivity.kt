@@ -175,22 +175,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { map ->
-                        if (map.containsKey(DefinedParams.message)) {
-                            val message = map[DefinedParams.message]
-                            if (message is String) {
-                                GeneralSuccessDialog.newInstance(
-                                    this,
-                                    getString(R.string.delete),
-                                    message,
-                                    needHomeNav = false,
-                                    callback = {
-                                        if(it)
-                                            this.finish()
-                                    }
-                                )
-                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
-                            }
-                        }
+                        showSuccessDialog(map)
                     }
                 }
                 ResourceState.ERROR -> {
@@ -230,6 +215,25 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun showSuccessDialog(map: HashMap<String, Any>) {
+        if (map.containsKey(DefinedParams.message)) {
+            val message = map[DefinedParams.message]
+            if (message is String) {
+                GeneralSuccessDialog.newInstance(
+                    this,
+                    getString(R.string.delete),
+                    message,
+                    needHomeNav = false,
+                    callback = {
+                        if(it)
+                            this.finish()
+                    }
+                )
+                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
             }
         }
     }

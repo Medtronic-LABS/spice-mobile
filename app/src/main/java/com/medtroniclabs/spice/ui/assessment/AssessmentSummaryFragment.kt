@@ -294,25 +294,30 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
         val resultString = StringBuilder()
         val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
         list.forEachIndexed { index, symptomResponse ->
-            if (isTranslationEnabled){
-                resultString.append(getTranslatedSymptomName(symptomResponse.name))
-            }else {
-                resultString.append(symptomResponse.name)
-            }
+            translateOrNot(symptomResponse, resultString, isTranslationEnabled)
             if (!symptomResponse.otherSymptom.isNullOrBlank()) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(symptomResponse.otherSymptom.trim().capitalizeFirstChar())
             } else if (symptomResponse.name.startsWith(
-                    "No Symptom",
+                    DefinedParams.NoSymptoms,
                     true
                 ) && !symptomResponse.type.isNullOrBlank()
             ) {
                 resultString.append(getString(R.string.empty_space))
                 resultString.append(getString(R.string.separator_hyphen))
                 resultString.append(getString(R.string.empty_space))
-                resultString.append(symptomResponse.type.trim().capitalizeFirstChar())
+                if(isTranslationEnabled)
+                {
+                    when(symptomResponse.type.lowercase())
+                    {
+                        DefinedParams.Hypertension -> getString(R.string.hypertension)
+                        DefinedParams.Diabetes -> getString(R.string.diabetes)
+                    }
+                }
+                else
+                    resultString.append(symptomResponse.type.trim().capitalizeFirstChar())
             }
             if (index != list.size - 1) {
                 resultString.append(getString(R.string.comma_symbol))
@@ -320,6 +325,14 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
             resultString.append(getString(R.string.empty_space))
         }
         return resultString.toString()
+    }
+
+    private fun translateOrNot(symptomResponse: SymptomResponse, resultString: StringBuilder, translationEnabled: Boolean) {
+        if (translationEnabled){
+            resultString.append(getTranslatedSymptomName(symptomResponse.name))
+        }else {
+            resultString.append(symptomResponse.name)
+        }
     }
 
     private fun getTranslatedSymptomName(name: String): String {

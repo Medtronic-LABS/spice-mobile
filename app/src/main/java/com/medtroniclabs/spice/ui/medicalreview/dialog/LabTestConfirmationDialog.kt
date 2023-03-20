@@ -13,7 +13,6 @@ import com.medtroniclabs.spice.databinding.FragmentLabTestConfirmationDialogBind
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.LabTestViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject

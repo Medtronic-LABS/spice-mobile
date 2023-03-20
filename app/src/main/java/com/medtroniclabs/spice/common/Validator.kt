@@ -63,8 +63,7 @@ object Validator {
                         var errorMessage =
                             getDiaSysErrorMsg(context, minValue, maxValue, diastolic, systolic)
                         errorMessage?.let {
-                            if (validationModel.status)
-                                validationModel = ValidationUIModel(false, it)
+                            validationModel = validateModel(validationModel, it)
                         } ?: kotlin.run {
                             bp.pulse?.let { pulseVal ->
                                 errorMessage = getPulseErrorMsg(
@@ -75,19 +74,35 @@ object Validator {
                                 )
 
                                 errorMessage?.let {
-                                    if (validationModel.status)
-                                        validationModel = ValidationUIModel(false, it)
+                                    validationModel = validateModel(validationModel, it)
                                 }
                             }
                         }
-                        if (errorMessage == null && validationModel.status)
-                            validEntries++
+                        validEntries = validateEntry(validEntries, errorMessage, validationModel)
                     }
                 }
             }
         }
 
         return if (validEntries < mandatoryCount) ValidationUIModel(false, validationModel.message) else validationModel
+    }
+
+    private fun validateEntry(
+        validEntries: Int,
+        errorMessage: String?,
+        validationModel: ValidationUIModel
+    ): Int {
+        var entry = validEntries
+        if (errorMessage == null && validationModel.status)
+            entry++
+        return entry
+    }
+
+    private fun validateModel(validationModel: ValidationUIModel, it: String): ValidationUIModel {
+        var model = validationModel
+         if (validationModel.status)
+            model = ValidationUIModel(false, it)
+        return model
     }
 
     private fun getBPErrorMessage(context: Context, translationEnabled: Boolean, model: FormLayout?): String {

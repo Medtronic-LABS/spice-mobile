@@ -169,40 +169,16 @@ object CommonUtils {
     fun calculateBloodGlucose(map: HashMap<String, Any>, formGenerator: FormGenerator? = null) {
         if (map.containsKey(DefinedParams.BloodGlucoseID)) {
             val bloodGlucoseString = map[DefinedParams.BloodGlucoseID]
-            var bloodGlucoseValue: Double? = null
-            if (bloodGlucoseString is String) {
-                bloodGlucoseValue = bloodGlucoseString.toDoubleOrNull()
-            } else if (bloodGlucoseString is Double) {
-                bloodGlucoseValue = bloodGlucoseString
-            }
+            val bloodGlucoseValue: Double? = parseGlucoseValue(bloodGlucoseString)
             if (bloodGlucoseValue != null) {
                 map[DefinedParams.Glucose_Value] = bloodGlucoseValue
                 if(map.containsKey(DefinedParams.lastMealTime) && map[DefinedParams.lastMealTime] is Number) {
-                    if (checkFBS(map)) {
-                        map[DefinedParams.Glucose_Type] = DefinedParams.fbs
-                        formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
-                    } else {
-                        map[DefinedParams.Glucose_Type] = DefinedParams.rbs
-                        formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
-                    }
+                    setFBSAndRBSValues(map, formGenerator, bloodGlucoseValue, 1)
                 }
                 else{
-                    if(map.containsKey(DefinedParams.Glucose_Type))
-                    {
-                        when((map[DefinedParams.Glucose_Type] as String).lowercase())
-                        {
-                            DefinedParams.rbs -> {
-                                formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
-                            }
-                            DefinedParams.fbs -> {
-                                formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
-                            }
-                        }
-
-                    }
+                    setFBSAndRBSValues(map, formGenerator, bloodGlucoseValue, 2)
                 }
-                if(map[DefinedParams.lastMealTime] is Number)
-                    map[DefinedParams.lastMealTime] = DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
+
                 map[DefinedParams.Glucose_Date_Time] = DateUtils.getTodayDateDDMMYYYY()
             }
         } else {
@@ -210,6 +186,57 @@ object CommonUtils {
                 map[DefinedParams.lastMealTime] =
                     DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
             }
+        }
+    }
+
+    private fun setFBSAndRBSValues(
+        map: HashMap<String, Any>,
+        formGenerator: FormGenerator?,
+        bloodGlucoseValue: Double,
+        code: Int
+    ) {
+        when(code)
+        {
+            1 -> {
+                if (checkFBS(map)) {
+                    map[DefinedParams.Glucose_Type] = DefinedParams.fbs
+                    formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
+                } else {
+                    map[DefinedParams.Glucose_Type] = DefinedParams.rbs
+                    formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
+                }
+
+                if(map[DefinedParams.lastMealTime] is Number)
+                    map[DefinedParams.lastMealTime] = DateUtils.getDateString(map[DefinedParams.lastMealTime] as Long)
+            }
+
+            2 -> {
+                if(map.containsKey(DefinedParams.Glucose_Type))
+                {
+                    when((map[DefinedParams.Glucose_Type] as String).lowercase())
+                    {
+                        DefinedParams.rbs -> {
+                            formGenerator?.setFbsBloodGlucose(bloodGlucoseValue)
+                        }
+                        DefinedParams.fbs -> {
+                            formGenerator?.setRbsBloodGlucose(bloodGlucoseValue)
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+
+    private fun parseGlucoseValue(bloodGlucoseString: Any?): Double? {
+        return when (bloodGlucoseString) {
+            is String -> {
+                bloodGlucoseString.toDoubleOrNull()
+            }
+            is Double -> {
+                bloodGlucoseString
+            }
+            else -> null
         }
     }
 

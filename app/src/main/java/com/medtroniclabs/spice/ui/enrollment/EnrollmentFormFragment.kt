@@ -214,13 +214,6 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
         }
     }
 
-    private fun getValue(responseData: java.util.HashMap<String, Any>, key: String): Any? {
-        return if (responseData.containsKey(key))
-            responseData[key]
-        else
-            null
-    }
-
     private fun showError(it: String) {
         (activity as BaseActivity).showErrorDialogue(getString(R.string.error), it, false) { ok ->
             if (ok) {

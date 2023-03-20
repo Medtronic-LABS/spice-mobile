@@ -13,5 +13,5 @@ data class FillMedicineResponse(
     @SerializedName("distrubuted_quantity")
     var distrubutedQuantity: Int,
     @SerializedName("prescription_filled_days")
-    var prescriptionFilled_days: Int
+    var prescriptionFilledDays: Int
 )

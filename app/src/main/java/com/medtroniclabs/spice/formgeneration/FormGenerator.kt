@@ -218,11 +218,8 @@ class FormGenerator(
                 val binding = InstructionLayoutBinding.inflate(LayoutInflater.from(context))
                 binding.root.tag = id + rootSuffix
                 binding.tvTitle.tag = id
-                if (translate){
-                    binding.tvTitle.text = (titleCulture?:title)
-                }else{
-                    binding.tvTitle.text = title
-                }
+                binding.tvTitle.text = translateTitle(titleCulture, title)
+
                 binding.clInstructionRoot.safeClickListener {
                     val content = if(translate) instructionsCulture else instructions
                     content?.let {
@@ -238,6 +235,10 @@ class FormGenerator(
                 setViewEnableDisable(isEnabled, binding.root)
             }
         }
+    }
+
+    private fun translateTitle(titleCulture: String?, title: String):String {
+        return if (translate) (titleCulture?:title) else title
     }
 
 
@@ -641,12 +642,8 @@ class FormGenerator(
         val binding = TagviewLayoutBinding.inflate(LayoutInflater.from(context))
         serverViewModel.apply {
             binding.root.tag = id + rootSuffix
-            if (translate){
-                binding.tvTitle.text = titleCulture?:title
-            }else{
-                binding.tvTitle.text = title
-            }
             binding.tvTitle.tag = id + titleSuffix
+            binding.tvTitle.text = translateTitle( titleCulture, title)
             binding.ivAdd.safeClickListener {
                 val userInput = binding.etUserInput.text
                 if (userInput.isNullOrBlank()) {
@@ -1562,11 +1559,7 @@ class FormGenerator(
             binding.etUserInput.tag = id
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            if (translate){
-                binding.tvTitle.text = titleCulture?:title
-            }else{
-                binding.tvTitle.text = title
-            }
+            binding.tvTitle.text = translateTitle(titleCulture, title)
             val dropDownList = ArrayList<Map<String, Any>>()
             dropDownList.add(
                 hashMapOf<String, Any>(
@@ -1723,11 +1716,7 @@ class FormGenerator(
             binding.rgGroup.tag = id
             binding.tvTitle.tag = id + titleSuffix
             binding.tvErrorMessage.tag = id + errorSuffix
-            if (translate){
-                binding.tvTitle.text = titleCulture?:title
-            }else{
-                binding.tvTitle.text = title
-            }
+            binding.tvTitle.text = translateTitle(titleCulture, title)
             optionsList?.forEachIndexed { index, map ->
                 val name = map[DefinedParams.NAME]
                 if (name != null && name is String) {
@@ -1761,16 +1750,7 @@ class FormGenerator(
                     radioButton.buttonTintList = colorStateList
                     radioButton.invalidate()
                     radioButton.textSizeSsp = SSP16
-                    if (translate){
-                        val translatedName = map[DefinedParams.cultureValue]
-                        if (translatedName is String?){
-                            radioButton.text = translatedName?:name
-                        }else {
-                            radioButton.text = name
-                        }
-                    }else{
-                        radioButton.text = name
-                    }
+                    radioButton.text = isTranslatedOrNot(map, name)
                     val optionVisibility  = map[DefinedParams.VISIBILITY]
                     if (optionVisibility is String){
                         setViewVisibility(optionVisibility,radioButton)
@@ -1812,6 +1792,23 @@ class FormGenerator(
             }
             setViewVisibility(visibility, binding.root)
             setViewEnableDisable(isEnabled, binding.root)
+        }
+    }
+
+    private fun isTranslatedOrNot(map: Map<String, Any>, name: String): CharSequence? {
+        return if (translate){
+            val translatedName = map[DefinedParams.cultureValue]
+            translateName(translatedName, name)
+        }else{
+            name
+        }
+    }
+
+    private fun translateName(translatedName: Any?, name: String): CharSequence? {
+        return if (translatedName is String?) {
+            translatedName ?: name
+        } else {
+            name
         }
     }
 
@@ -1873,25 +1870,9 @@ class FormGenerator(
                     }
                 }
             }
-            if (title.isNotEmpty() && !translate) {
-                var titleText = title
-                unitMeasurement?.let { measurementType ->
-                    "$titleText (${measurementType})".also { text -> titleText = text }
-                }
-                binding.tvTitle.text = titleText
-            }else if (titleCulture!= null && titleCulture!!.isNotBlank() && translate) {
-                var titleText = titleCulture
-                unitMeasurement?.let { measurementType ->
-                    "$titleText (${measurementType})".also { text -> titleText = text }
-                }
-                binding.tvTitle.text = titleText
-            }else {
-                var titleText = title
-                unitMeasurement?.let { measurementType ->
-                    "$titleText (${measurementType})".also { text -> titleText = text }
-                }
-                binding.tvTitle.text = titleText
-            }
+
+            binding.tvTitle.text = updateTitle(title, translate, titleCulture, unitMeasurement)
+
             maxLines?.let { binding.etUserInput.setLines(it) }
                 ?: binding.etUserInput.setSingleLine()
 
@@ -1971,10 +1952,11 @@ class FormGenerator(
                             }
                         } else {
                             resultHashMap.remove(id)
-                            if(id == DefinedParams.BloodGlucoseID)
-                            {
-                                if(resultHashMap.containsKey(DefinedParams.Glucose_Type))
-                                    resultHashMap.remove(DefinedParams.Glucose_Type)
+                            if ((id == DefinedParams.BloodGlucoseID) && resultHashMap.containsKey(
+                                    DefinedParams.Glucose_Type
+                                )
+                            ) {
+                                resultHashMap.remove(DefinedParams.Glucose_Type)
                             }
                         }
                         setConditionalVisibility(serverViewModel, null)
@@ -2009,6 +1991,21 @@ class FormGenerator(
             setViewEnableDisable(isEnabled, binding.root)
         }
 
+    }
+
+    private fun updateTitle(title: String, translate: Boolean, titleCulture: String?, unitMeasurement: String?): CharSequence {
+        var titleText: String
+        titleText = if (title.isNotEmpty() && !translate) {
+            title
+        }else if (titleCulture!= null && titleCulture.isNotBlank() && translate) {
+            titleCulture
+        }else {
+            title
+        }
+        unitMeasurement?.let { measurementType ->
+            "$titleText (${measurementType})".also { text -> titleText = text }
+        }
+        return titleText
     }
 
     private fun getSpannableString(clickableSpan: ClickableSpan): CharSequence {
@@ -2200,25 +2197,35 @@ class FormGenerator(
                     }
                 }else if (targetId != null) {
                     val targetedView = parentLayout.findViewWithTag<View>(targetId + rootSuffix)
-                    if (visibility != null) {
-                        checkConditionBasedRendering(
-                            conditionalModel,
-                            ConditionModelConfig.VISIBILITY,
-                            actualValue,
-                            targetedView
-                        )
-                    } else if (enabled != null) {
-                        checkConditionBasedRendering(
-                            conditionalModel,
-                            ConditionModelConfig.ENABLED,
-                            actualValue,
-                            targetedView
-                        )
-                    }
+                    visibleEnableConditionRendering(visibility, enabled, conditionalModel, actualValue, targetedView)
                 }else {
                      return@apply
                 }
             }
+        }
+    }
+
+    private fun visibleEnableConditionRendering(
+        visibility: String?,
+        enabled: Boolean?,
+        conditionalModel: ConditionalModel,
+        actualValue: String?,
+        targetedView: View?
+    ) {
+        if (visibility != null) {
+            checkConditionBasedRendering(
+                conditionalModel,
+                ConditionModelConfig.VISIBILITY,
+                actualValue,
+                targetedView
+            )
+        } else if (enabled != null) {
+            checkConditionBasedRendering(
+                conditionalModel,
+                ConditionModelConfig.ENABLED,
+                actualValue,
+                targetedView
+            )
         }
     }
 
@@ -2699,14 +2706,22 @@ class FormGenerator(
                             }
                         }
                     }
-                    if (actualMapList.size > 0 && systolicEntries > 0 && diastolicEntries > 0) {
-                        val systolicAverage = (systolic / systolicEntries).roundToInt()
-                        val diastolicAverage = (diastolic / diastolicEntries).roundToInt()
-                        systolicAverageSummary = systolicAverage
-                        diastolicAverageSummary = diastolicAverage
-                    }
+                    updateAverage(actualMapList, systolicEntries, diastolicEntries, systolic, diastolic)
                 }
             }
+        }
+    }
+
+    private fun updateAverage(
+        actualMapList: ArrayList<*>,
+        systolicEntries: Int,
+        diastolicEntries: Int,
+        systolic: Double,
+        diastolic: Double
+    ) {
+        if (actualMapList.size > 0 && systolicEntries > 0 && diastolicEntries > 0) {
+            systolicAverageSummary = (systolic / systolicEntries).roundToInt()
+            diastolicAverageSummary = (diastolic / diastolicEntries).roundToInt()
         }
     }
 
@@ -2824,23 +2839,17 @@ class FormGenerator(
                             } else if (view is RadioGroup) {
                                 view.children.iterator().forEach childLoop@{ radioBtn ->
                                     radioBtn as RadioButton
-                                    if (value is String) {
-                                        if (radioBtn.text.toString().equals(value, ignoreCase = true)) {
+                                    if (value is String && ((radioBtn.text.toString().equals(value, ignoreCase = true)) ||
+                                                (radioBtn.tag != null && radioBtn.tag.toString()
+                                                    .equals(value, ignoreCase = true)))) {
                                             radioBtn.isChecked = true
                                             return@childLoop
-                                        } else if (radioBtn.tag != null && radioBtn.tag.toString()
-                                                .equals(value, ignoreCase = true)
-                                        ) {
-                                            radioBtn.isChecked = true
-                                            return@childLoop
-                                        }
                                     } else if (value is Boolean && ((radioBtn.text.toString()
                                             .equals(DefinedParams.Yes, ignoreCase = true) && value)
                                                 || (radioBtn.text.toString()
                                             .equals(DefinedParams.No, true) && !value))) {
                                         radioBtn.isChecked = true
                                         return@childLoop
-
                                     }
                                 }
                             } else if (view is Spinner) {
@@ -2864,26 +2873,24 @@ class FormGenerator(
                     }
                 }
 
-                screeningDetails.let{
-                    if(it.containsKey(DefinedParams.InsuranceStatus) &&
-                        it.containsKey(DefinedParams.InsuranceType))
-                    {
-                        if (it[DefinedParams.InsuranceStatus] == "true" &&
-                            it[DefinedParams.InsuranceType] == DefinedParams.Compliance_Type_Other) {
-                            getViewByTag(DefinedParams.OtherInsurance)?.let { view ->
-                                val value =
-                                    it[DefinedParams.OtherInsurance]
-                                if (view is AppCompatEditText) {
-                                    if (value is String) {
-                                        view.setText(value)
-                                    } else {
-                                        view.setText("")
-                                    }
-                                }
+            screeningDetails.let {
+                if ((it.containsKey(DefinedParams.InsuranceStatus) &&
+                            it.containsKey(DefinedParams.InsuranceType)) && (it[DefinedParams.InsuranceStatus] == "true" &&
+                            it[DefinedParams.InsuranceType] == DefinedParams.Compliance_Type_Other)
+                ) {
+                    getViewByTag(DefinedParams.OtherInsurance)?.let { view ->
+                        val value =
+                            it[DefinedParams.OtherInsurance]
+                        if (view is AppCompatEditText) {
+                            if (value is String) {
+                                view.setText(value)
+                            } else {
+                                view.setText("")
                             }
                         }
                     }
                 }
+            }
 
                 screeningDetails.let {
                     if (it.containsKey(DefinedParams.DateOfBirth)) {
@@ -3210,22 +3217,23 @@ class FormGenerator(
     private fun mapsIdName(properties: Any?, map: HashMap<String, Any>) {
         when (properties) {
             is CountryEntity -> {
-                map[DefinedParams.id] = properties._id
-                map[DefinedParams.NAME] = properties.name
+                updateMapsIdName(map , properties._id, properties.name)
             }
             is CountyEntity -> {
-                map[DefinedParams.id] = properties._id
-                map[DefinedParams.NAME] = properties.name
+                updateMapsIdName(map , properties._id, properties.name)
             }
             is SubCountyEntity -> {
-                map[DefinedParams.id] = properties._id
-                map[DefinedParams.NAME] = properties.name
+                updateMapsIdName(map , properties._id, properties.name)
             }
             is ProgramEntity -> {
-                map[DefinedParams.id] = properties._id
-                map[DefinedParams.NAME] = properties.name
+                updateMapsIdName(map , properties._id, properties.name)
             }
         }
+    }
+
+    private fun updateMapsIdName(map: HashMap<String, Any>, _id: Long, name: String) {
+        map[DefinedParams.id] = _id
+        map[DefinedParams.NAME] = name
     }
 
     private fun resetDependantSpinnerView(dependentID: String) {

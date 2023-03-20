@@ -136,15 +136,7 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                 if (response.isSuccessful) {
                     val res = response.body()
                     if (res?.status == true) {
-                        if (res.entity != null) {
-                            res.entity.let {
-                                if (!canUpdateDate)
-                                    it.patientReviewDates = datesList ?: ArrayList()
-                                it.canUpdateDate = canUpdateDate
-                                reviewHistoryList.postSuccess(it)
-                            }
-                        } else
-                            reviewHistoryList.postSuccess(null)
+                        updateMedicalReviewHistoryList(res.entity, reviewHistoryList, datesList, canUpdateDate)
                     } else {
                         reviewHistoryList.postError()
                     }
@@ -155,6 +147,23 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                 reviewHistoryList.postError()
             }
         }
+    }
+
+    private fun updateMedicalReviewHistoryList(
+        entity: PatientMedicalReviewHistoryResponse?,
+        reviewHistoryList: MutableLiveData<Resource<PatientMedicalReviewHistoryResponse>>,
+        datesList: ArrayList<VisitDateModel>?,
+        canUpdateDate: Boolean
+    ) {
+        if (entity != null) {
+            entity.let {
+                if (!canUpdateDate)
+                    it.patientReviewDates = datesList ?: ArrayList()
+                it.canUpdateDate = canUpdateDate
+                reviewHistoryList.postSuccess(it)
+            }
+        } else
+            reviewHistoryList.postSuccess(null)
     }
 
     fun getPatientPrescriptionHistory(request: PatientHistoryRequest) {

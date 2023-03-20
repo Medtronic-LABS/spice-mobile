@@ -40,8 +40,16 @@ class FormSummaryReporter(
                     if(it)
                     {
                         when (viewType) {
-                            VIEW_TYPE_FORM_AGE -> createAgeSummaryView(serverData, formLayout, resultMap,translate)
-                            VIEW_TYPE_FORM_BP -> createBPSummaryView(serverData, formLayout, resultMap,translate)
+                            VIEW_TYPE_FORM_AGE -> createAgeSummaryView(
+                                serverData,
+                                formLayout,
+                                resultMap
+                            )
+                            VIEW_TYPE_FORM_BP -> createBPSummaryView(
+                                serverData,
+                                formLayout,
+                                resultMap
+                            )
                             else -> createSummaryView(formLayout, resultMap,translate)
                         }
                     }
@@ -59,8 +67,7 @@ class FormSummaryReporter(
     private fun createBPSummaryView(
         serverData: List<FormLayout>,
         formLayout: FormLayout,
-        resultMap: Map<String, Any>,
-        translate: Boolean
+        resultMap: Map<String, Any>
     ) {
         formLayout.apply {
             calculateAverageBloodPressure(serverData, id, resultMap)
@@ -113,8 +120,7 @@ class FormSummaryReporter(
     private fun createAgeSummaryView(
         serverData: List<FormLayout>,
         formLayout: FormLayout,
-        resultMap: Map<String, Any>,
-        translate: Boolean
+        resultMap: Map<String, Any>
     ) {
         formLayout.apply {
             FormResultGenerator.findGroupId(serverData, id)?.let {

@@ -236,54 +236,12 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
                 if (data.diabetesPatientType == DefinedParams.KNOWN) {
                     if(data.diabetesDiagControlledType == DefinedParams.PreDiabetic)
                     {
-                        if(selectedDiagnosis.contains(DefinedParams.dmtOne))
-                            selectedDiagnosis.remove(DefinedParams.dmtOne)
-                        else if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
-                            selectedDiagnosis.remove(DefinedParams.dmtTwo)
-                        else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
-                            selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
-
+                        removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.dmtOne, DefinedParams.dmtTwo, DefinedParams.GestationalDiabetes)
                         selectedDiagnosis.add(DefinedParams.PreDiabetic)
                     }
                     else
                     {
-                        when (data.diabetesDiagnosis) {
-                            DefinedParams.typeOne -> {
-                                if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
-                                    selectedDiagnosis.remove(DefinedParams.dmtTwo)
-                                else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
-                                    selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
-                                else if(selectedDiagnosis.contains(DefinedParams.PreDiabetic))
-                                    selectedDiagnosis.remove(DefinedParams.PreDiabetic)
-
-                                selectedDiagnosis.add(DefinedParams.dmtOne)
-                            }
-                            DefinedParams.typeTwo -> {
-                                if(selectedDiagnosis.contains(DefinedParams.dmtOne))
-                                    selectedDiagnosis.remove(DefinedParams.dmtOne)
-                                else if(selectedDiagnosis.contains(DefinedParams.GestationalDiabetes))
-                                    selectedDiagnosis.remove(DefinedParams.GestationalDiabetes)
-                                else if(selectedDiagnosis.contains(DefinedParams.PreDiabetic))
-                                    selectedDiagnosis.remove(DefinedParams.PreDiabetic)
-
-                                selectedDiagnosis.add(DefinedParams.dmtTwo)
-                            }
-                            DefinedParams.GestationalDiabetes -> {
-                                if(selectedDiagnosis.contains(DefinedParams.dmtOne))
-                                    selectedDiagnosis.remove(DefinedParams.dmtOne)
-                                else if(selectedDiagnosis.contains(DefinedParams.dmtTwo))
-                                    selectedDiagnosis.remove(DefinedParams.dmtTwo)
-                                else if(selectedDiagnosis.contains(DefinedParams.PreDiabetic))
-                                    selectedDiagnosis.remove(DefinedParams.PreDiabetic)
-
-                                selectedDiagnosis.add(DefinedParams.GestationalDiabetes)
-                            }
-                            else -> {
-                                data.diabetesDiagnosis?.let {
-                                    selectedDiagnosis.add(it)
-                                }
-                            }
-                        }
+                        populateDiabetesDiagnosis(data.diabetesDiagnosis, selectedDiagnosis)
                     }
                 }
             }
@@ -294,6 +252,37 @@ class ConfirmDiagnosisDialog() : DialogFragment(), View.OnClickListener {
         }else{
             return null
         }
+    }
+
+    private fun populateDiabetesDiagnosis(diabetesDiagnosis: String?, selectedDiagnosis: ArrayList<String>) {
+        when (diabetesDiagnosis) {
+            DefinedParams.typeOne -> {
+                removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.dmtTwo, DefinedParams.GestationalDiabetes, DefinedParams.PreDiabetic)
+                selectedDiagnosis.add(DefinedParams.dmtOne)
+            }
+            DefinedParams.typeTwo -> {
+                removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.dmtOne, DefinedParams.GestationalDiabetes, DefinedParams.PreDiabetic)
+                selectedDiagnosis.add(DefinedParams.dmtTwo)
+            }
+            DefinedParams.GestationalDiabetes -> {
+                removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.dmtOne, DefinedParams.dmtTwo, DefinedParams.PreDiabetic)
+                selectedDiagnosis.add(DefinedParams.GestationalDiabetes)
+            }
+            else -> {
+                diabetesDiagnosis?.let {
+                    selectedDiagnosis.add(it)
+                }
+            }
+        }
+    }
+
+    private fun removeIfContainsDiagnosis(selectedDiagnosis: ArrayList<String>, param1: String, param2: String, param3: String) {
+        if(selectedDiagnosis.contains(param1))
+            selectedDiagnosis.remove(param1)
+        else if(selectedDiagnosis.contains(param2))
+            selectedDiagnosis.remove(param2)
+        else if(selectedDiagnosis.contains(param3))
+            selectedDiagnosis.remove(param3)
     }
 
     private fun diagnosisGrouping(list: List<DiagnosisEntity>?): HashMap<String, MutableList<String>>? {

@@ -64,17 +64,7 @@ class PatientEditActivity : BaseActivity() {
                         if (map.containsKey(DefinedParams.message)) {
                             val message = map[DefinedParams.message]
                             if (message is String) {
-                                GeneralSuccessDialog.newInstance(
-                                    this,
-                                    getString(R.string.delete),
-                                    message,
-                                    needHomeNav = false,
-                                    callback = {
-                                        if(it)
-                                            this.finish()
-                                    }
-                                )
-                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
+                                showSuccessDialog(message)
                             }
                         }
                     }
@@ -87,6 +77,20 @@ class PatientEditActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private fun showSuccessDialog(message: String) {
+        GeneralSuccessDialog.newInstance(
+            this,
+            getString(R.string.delete),
+            message,
+            needHomeNav = false,
+            callback = {
+                if(it)
+                    this.finish()
+            }
+        )
+            .show(supportFragmentManager, GeneralSuccessDialog.TAG)
     }
 
     private fun onMoreIconClicked(view: View) {

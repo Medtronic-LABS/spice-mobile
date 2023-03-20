@@ -95,18 +95,15 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     resourceState.data?.let {
                         val prescriptionCount: Int = it.prescriptionDaysCompletedCount ?: 0
                         binding.ivPBatchCount.text = prescriptionCount.toString()
-                        binding.ivPBatchCount.visibility =
-                            if (prescriptionCount > 0) View.VISIBLE else View.INVISIBLE
+                        binding.ivPBatchCount.visibility = setVisibility(prescriptionCount)
 
                         val investigationCount: Int = it.nonReviewedTestCount ?: 0
                         binding.ivIBatchCount.text = investigationCount.toString()
-                        binding.ivIBatchCount.visibility =
-                            if (investigationCount > 0) View.VISIBLE else View.INVISIBLE
+                        binding.ivIBatchCount.visibility = setVisibility(investigationCount)
 
                         val nutritionCount: Int = it.nutritionLifestyleReviewedCount ?: 0
                         binding.ivLSBadgeCount.text = nutritionCount.toString()
-                        binding.ivLSBadgeCount.visibility =
-                            if (nutritionCount > 0) View.VISIBLE else View.INVISIBLE
+                        binding.ivLSBadgeCount.visibility = setVisibility(nutritionCount)
                     }
                 }
             }
@@ -117,22 +114,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { map ->
-                        if (map.containsKey(DefinedParams.message)) {
-                            val message = map[DefinedParams.message]
-                            if (message is String) {
-                                GeneralSuccessDialog.newInstance(
-                                    this,
-                                    getString(R.string.delete),
-                                    message,
-                                    needHomeNav = false,
-                                    callback = {
-                                        if(it)
-                                            this.finish()
-                                    }
-                                )
-                                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
-                            }
-                        }
+                        showSuccessDialog(map)
                     }
                 }
                 ResourceState.LOADING -> {
@@ -175,6 +157,31 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                         )
                     }
                 }
+            }
+        }
+    }
+
+    private fun setVisibility(count: Int): Int {
+        if (count > 0)
+            return View.VISIBLE
+        return View.INVISIBLE
+    }
+
+    private fun showSuccessDialog(map: HashMap<String, Any>) {
+        if (map.containsKey(DefinedParams.message)) {
+            val message = map[DefinedParams.message]
+            if (message is String) {
+                GeneralSuccessDialog.newInstance(
+                    this,
+                    getString(R.string.delete),
+                    message,
+                    needHomeNav = false,
+                    callback = {
+                        if(it)
+                            this.finish()
+                    }
+                )
+                    .show(supportFragmentManager, GeneralSuccessDialog.TAG)
             }
         }
     }

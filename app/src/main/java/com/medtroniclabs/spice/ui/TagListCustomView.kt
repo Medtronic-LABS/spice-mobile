@@ -135,11 +135,7 @@ class TagListCustomView(
                 context.getColor(R.color.white)
             )
         chip.tag = data
-         if (SecuredPreference.getIsTranslationEnabled()){
-             chip.text = chipData.first?:chipData.second
-         }else{
-             chip.text = chipData.second
-         }
+        chip.text = getChipViewText(chipData)
         chip.setChipBackgroundColorResource(R.color.diagnosis_confirmation_selector)
         chip.chipStrokeWidth = 3f
         chip.setTextColor(
@@ -154,8 +150,7 @@ class TagListCustomView(
         )
 
         chip.setOnCheckedChangeListener { _, isChecked ->
-            if(otherSingleSelect == true && isChecked)
-                uncheckOtherChip()
+            validateOtherSingleSelection(isChecked)
             if (otherCallBack != null)
                 otherCallBack.invoke(chipData.second, isChecked)
             else
@@ -186,6 +181,15 @@ class TagListCustomView(
             chipGroup.isSingleSelection = true
         chipGroup.addView(binding.root)
 
+        autoPopulateChip(selectedChipItemList, data, chip)
+    }
+
+    private fun validateOtherSingleSelection(isChecked: Boolean) {
+        if(otherSingleSelect == true && isChecked)
+            uncheckOtherChip()
+    }
+
+    private fun autoPopulateChip(selectedChipItemList: List<Any>?, data: Any, chip: Chip) {
         selectedChipItemList?.let { chipItemList ->
             val dataValue = getChipText(data)
             dataValue?.second?.let { chipItem ->
@@ -195,6 +199,13 @@ class TagListCustomView(
                 }
             }
         }
+    }
+
+    private fun getChipViewText(chipData: Pair<String?, String>): CharSequence? {
+        return if (SecuredPreference.getIsTranslationEnabled())
+            chipData.first ?: chipData.second
+        else
+            chipData.second
     }
 
     private fun uncheckOtherChip() {

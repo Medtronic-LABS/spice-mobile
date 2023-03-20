@@ -11,6 +11,7 @@ import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.EncryptionUtil.getSecurePassword
 import com.medtroniclabs.spice.common.StringConverter.getErrorMessage
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.APIResponse
 import com.medtroniclabs.spice.data.model.DeviceInfo
 import com.medtroniclabs.spice.data.model.LoginResponse
 import com.medtroniclabs.spice.di.IoDispatcher
@@ -22,6 +23,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
+import retrofit2.Response
 import javax.inject.Inject
 
 @HiltViewModel
@@ -72,32 +74,7 @@ class LoginViewModel @Inject constructor(
                         )
                         deviceInfo.tenantId = loginResponseModel?.tenantId
                         val versionCheck = onBoardingRepo.versionCheck()
-                        if (versionCheck.isSuccessful) {
-                            val deviceDetailsCall =
-                                onBoardingRepo.saveDeviceDetails(
-                                    deviceInfo.tenantId ?: 0,
-                                    deviceInfo
-                                )
-                            if (deviceDetailsCall.isSuccessful) {
-                                val responseBody = deviceDetailsCall.body()?.entity
-                                responseBody?.deviceInfoId?.let {
-                                    SecuredPreference.saveDeviceDetails(it)
-                                    loginResponse.postSuccess(loginResponseModel)
-                                } ?: kotlin.run {
-                                    SecuredPreference.putBoolean(
-                                        SecuredPreference.EnvironmentKey.ISMETALOADED.name,
-                                        false
-                                    )
-                                    loginResponse.postError()
-                                }
-                            } else {
-                                SecuredPreference.putBoolean(
-                                    SecuredPreference.EnvironmentKey.ISMETALOADED.name,
-                                    false
-                                )
-                                loginResponse.postError()
-                            }
-                        }
+                        versionCheck(versionCheck, deviceInfo, loginResponseModel)
                     } else {
                         loginResponse.postError(getErrorMessage(response.errorBody()))
                     }
@@ -114,6 +91,39 @@ class LoginViewModel @Inject constructor(
                         loginResponse.postError(context.getString(R.string.no_internet_error))
                 }
             } catch (e: Exception) {
+                loginResponse.postError()
+            }
+        }
+    }
+
+    private suspend fun versionCheck(
+        versionCheck: Response<APIResponse<HashMap<String, Any>>>,
+        deviceInfo: DeviceInfo,
+        loginResponseModel: LoginResponse?
+    ) {
+        if (versionCheck.isSuccessful) {
+            val deviceDetailsCall =
+                onBoardingRepo.saveDeviceDetails(
+                    deviceInfo.tenantId ?: 0,
+                    deviceInfo
+                )
+            if (deviceDetailsCall.isSuccessful) {
+                val responseBody = deviceDetailsCall.body()?.entity
+                responseBody?.deviceInfoId?.let {
+                    SecuredPreference.saveDeviceDetails(it)
+                    loginResponse.postSuccess(loginResponseModel)
+                } ?: kotlin.run {
+                    SecuredPreference.putBoolean(
+                        SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                        false
+                    )
+                    loginResponse.postError()
+                }
+            } else {
+                SecuredPreference.putBoolean(
+                    SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                    false
+                )
                 loginResponse.postError()
             }
         }

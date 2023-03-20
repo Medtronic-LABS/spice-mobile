@@ -509,30 +509,11 @@ class PatientDetailViewModel @Inject constructor(
             if(confirmedDiagnosisList.isEmpty())
                 return Pair(statusCode, true)
 
-            if (diabetesPatientType == DefinedParams.KNOWN) {
-                if (diabetesDiagControlledType == DefinedParams.PreDiabetic) {
-                    statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.PreDiabetic)
-                    showDiagnosis = confirmedDiagnosisList.contains(DefinedParams.PreDiabetic) == false
-                } else {
-                    when (diabetesDiagnosis) {
-                        DefinedParams.typeOne -> {
-                            statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.typeOne)
-                            showDiagnosis = confirmedDiagnosisList.contains(DefinedParams.dmtOne) == false
-                        }
-                        DefinedParams.typeTwo -> {
-                            statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.typeTwo)
-
-                            showDiagnosis =
-                                confirmedDiagnosisList.contains(DefinedParams.dmtTwo) == false
-                        }
-                        DefinedParams.GestationalDiabetes -> {
-                            statusCode = updateListItem(confirmedDiagnosisList, DefinedParams.GestationalDiabetes)
-                            showDiagnosis =
-                                confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes) == false
-                        }
-                    }
-                }
+            checkDiabetesForKnown(statusCode, showDiagnosis, diabetesPatientType, diabetesDiagControlledType, confirmedDiagnosisList, diabetesDiagnosis)?.let { data ->
+                statusCode = data.first
+                showDiagnosis = data.second
             }
+
             if (!showDiagnosis && htnPatientType == DefinedParams.KNOWN) {
                 showDiagnosis =
                     (confirmedDiagnosisList.contains(DefinedParams.Pre_Hypertension) || confirmedDiagnosisList.contains(DefinedParams.Hypertension)) == false
@@ -544,90 +525,94 @@ class PatientDetailViewModel @Inject constructor(
         return Pair(statusCode, showDiagnosis)
     }
 
+    private fun checkDiabetesForKnown(
+        statusCode: Int,
+        showDiagnosis: Boolean,
+        diabetesPatientType: String?,
+        diabetesDiagControlledType: String?,
+        confirmedDiagnosisList: ArrayList<String>,
+        diabetesDiagnosis: String?
+    ): Pair<Int, Boolean> {
+        var status = statusCode
+        var isShowDiagnosis = showDiagnosis
+        if (diabetesPatientType == DefinedParams.KNOWN) {
+            if (diabetesDiagControlledType == DefinedParams.PreDiabetic) {
+                status = updateListItem(confirmedDiagnosisList, DefinedParams.PreDiabetic)
+                isShowDiagnosis = confirmedDiagnosisList.contains(DefinedParams.PreDiabetic) == false
+            } else {
+                updateStatusShowDiagnosis(diabetesDiagnosis, statusCode, showDiagnosis, confirmedDiagnosisList).let {data ->
+                    status = data.first
+                    isShowDiagnosis = data.second
+                }
+            }
+        }
+        return Pair(status, isShowDiagnosis)
+    }
+
+    private fun updateStatusShowDiagnosis(diabetesDiagnosis: String?, statusCode: Int, showDiagnosis: Boolean, confirmedDiagnosisList: ArrayList<String>): Pair<Int, Boolean> {
+        var status = statusCode
+        var isShowDiagnosis = showDiagnosis
+        when (diabetesDiagnosis) {
+            DefinedParams.typeOne -> {
+                status = updateListItem(confirmedDiagnosisList, DefinedParams.typeOne)
+                isShowDiagnosis = confirmedDiagnosisList.contains(DefinedParams.dmtOne) == false
+            }
+            DefinedParams.typeTwo -> {
+                status = updateListItem(confirmedDiagnosisList, DefinedParams.typeTwo)
+                isShowDiagnosis =
+                    confirmedDiagnosisList.contains(DefinedParams.dmtTwo) == false
+            }
+            DefinedParams.GestationalDiabetes -> {
+                status = updateListItem(confirmedDiagnosisList, DefinedParams.GestationalDiabetes)
+                isShowDiagnosis =
+                    confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes) == false
+            }
+        }
+        return Pair(status,isShowDiagnosis)
+    }
+
     private fun updateListItem(confirmedDiagnosisList: ArrayList<String>, type: String): Int {
         when(type)
         {
             DefinedParams.PreDiabetic -> {
-                if (confirmedDiagnosisList.contains(DefinedParams.dmtOne))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.dmtOne)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
-                    return 1
-                }
-                else if(!confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
-                    return 1
+                return removeIfContains(confirmedDiagnosisList, DefinedParams.dmtOne, DefinedParams.dmtTwo, DefinedParams.GestationalDiabetes, DefinedParams.PreDiabetic)
             }
 
             DefinedParams.typeOne -> {
-                if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.PreDiabetic)
-                    return 1
-                }
-                else if(!confirmedDiagnosisList.contains(DefinedParams.dmtOne))
-                    return 1
+                return removeIfContains(confirmedDiagnosisList, DefinedParams.dmtTwo, DefinedParams.GestationalDiabetes, DefinedParams.PreDiabetic, DefinedParams.dmtOne)
             }
 
             DefinedParams.typeTwo -> {
-                if (confirmedDiagnosisList.contains(DefinedParams.dmtOne))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.dmtOne)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.GestationalDiabetes)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.PreDiabetic)
-                    return 1
-                }
-                else if(!confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
-                    return 1
+                return removeIfContains(confirmedDiagnosisList, DefinedParams.dmtOne, DefinedParams.GestationalDiabetes, DefinedParams.PreDiabetic, DefinedParams.dmtTwo)
             }
 
             DefinedParams.GestationalDiabetes -> {
-                if (confirmedDiagnosisList.contains(DefinedParams.dmtOne))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.dmtOne)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.dmtTwo))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.dmtTwo)
-                    return 1
-                }
-                else if (confirmedDiagnosisList.contains(DefinedParams.PreDiabetic))
-                {
-                    confirmedDiagnosisList.remove(DefinedParams.PreDiabetic)
-                    return 1
-                }
-                else if(!confirmedDiagnosisList.contains(DefinedParams.GestationalDiabetes))
-                    return 1
+                return removeIfContains(confirmedDiagnosisList, DefinedParams.dmtOne, DefinedParams.dmtTwo, DefinedParams.PreDiabetic, DefinedParams.GestationalDiabetes)
             }
         }
 
+        return -1
+    }
+
+
+    private fun removeIfContains(
+        confirmedDiagnosisList: ArrayList<String>,
+        param1: String,
+        param2: String,
+        param3: String,
+        param4: String
+    ): Int {
+        if (confirmedDiagnosisList.contains(param1)) {
+            confirmedDiagnosisList.remove(param1)
+            return 1
+        } else if (confirmedDiagnosisList.contains(param2)) {
+            confirmedDiagnosisList.remove(param2)
+            return 1
+        } else if (confirmedDiagnosisList.contains(param3)) {
+            confirmedDiagnosisList.remove(param3)
+            return 1
+        } else if (!confirmedDiagnosisList.contains(param4))
+            return 1
         return -1
     }
 

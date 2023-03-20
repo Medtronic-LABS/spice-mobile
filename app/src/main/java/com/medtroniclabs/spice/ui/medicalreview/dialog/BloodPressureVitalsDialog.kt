@@ -398,11 +398,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             {
                 isValid = !CommonUtils.validateFeetAndInches(binding.etFeet.text.toString().toDouble(),
                     binding.etInches.text.toString().toDouble())
-                if(!isValid)
-                {
-                    binding.tvHeightErrorMessage.visibility = View.VISIBLE
-                    binding.tvHeightErrorMessage.text = getString(R.string.validation_error, getString(R.string.height_value))
-                }
+                heightErrorView(isValid)
             }
         }
         isValid = validateHeightAndWeight(isValid, binding.etWeight, binding.tvWeightErrorMessage, bpVitalsViewModel.weight,
@@ -422,27 +418,41 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLog?.cultureErrorMessage ?: bpVitalsViewModel.bpLog?.errorMessage
             binding.tvBpLogErrorMessage.visibility = View.VISIBLE
         }else{
-            val list = ArrayList<BPModel>()
-            (bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] as ArrayList<BPModel>).forEach {
-                if (it.diastolic != null || it.systolic != null ) {
-                    list.add(it)
-                }
-            }
-            bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
-            val validationBPResultModel =
-                Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLog, SecuredPreference.getIsTranslationEnabled())
-            if (validationBPResultModel.status) {
-                bpVitalsViewModel.bpLog?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
-                binding.tvBpLogErrorMessage.visibility = View.GONE
-            } else {
-                isValid = false
-                binding.tvBpLogErrorMessage.text = validationBPResultModel.message
-                binding.tvBpLogErrorMessage.visibility = View.VISIBLE
-            }
+            isValid = validBPInputCheck(isValid)
         }
 
         if (isValid) {
             processResultandProceed()
+        }
+    }
+
+    private fun validBPInputCheck(valid: Boolean): Boolean {
+        var isValid = valid
+        val list = ArrayList<BPModel>()
+        (bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] as ArrayList<BPModel>).forEach {
+            if (it.diastolic != null || it.systolic != null ) {
+                list.add(it)
+            }
+        }
+        bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
+        val validationBPResultModel =
+            Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLog, SecuredPreference.getIsTranslationEnabled())
+        if (validationBPResultModel.status) {
+            bpVitalsViewModel.bpLog?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
+            binding.tvBpLogErrorMessage.visibility = View.GONE
+        } else {
+            isValid = false
+            binding.tvBpLogErrorMessage.text = validationBPResultModel.message
+            binding.tvBpLogErrorMessage.visibility = View.VISIBLE
+        }
+        return isValid
+    }
+
+    private fun heightErrorView(valid: Boolean) {
+        if(!valid)
+        {
+            binding.tvHeightErrorMessage.visibility = View.VISIBLE
+            binding.tvHeightErrorMessage.text = getString(R.string.validation_error, getString(R.string.height_value))
         }
     }
 

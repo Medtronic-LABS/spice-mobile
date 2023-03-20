@@ -27,6 +27,7 @@ import com.medtroniclabs.spice.databinding.FragmentAssessmentHistoryBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getGlucoseUnit
+import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.MySpannable
@@ -69,41 +70,18 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             if (!isBPSummary) {
                 viewModel.patientBloodGlucoseListResponse.value?.data?.let { response ->
                     response.glucoseLogList?.let { logList ->
-                        var type: String? = null
-                        if (num == 1) type = DefinedParams.fbs else if (num == 2) type =
-                            DefinedParams.rbs
-                        if (type != null) {
-                            val haveData = logList.firstOrNull { it.glucoseType == type }
-                            if (haveData != null)
-                                renderLatestBGLogDetails(response.latestGlucoseLog)
-                            else
-                                renderLatestBGLogDetails(null)
-                        } else
-                            renderLatestBGLogDetails(response.latestGlucoseLog)
+                        populateBGDetails(logList, num, response)
                     }
                 }
             }
         }
 
         viewModel.refreshGraphDetails.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.SUCCESS -> {
-                    getValues()
-                }
-                else -> {
-                    //Invoked if response state is not success
-                }
-            }
+            getResourcesValue(resourceState)
+
         }
         viewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.SUCCESS -> {
-                    getValues()
-                }
-                else -> {
-                    //Invoked if response state is not success
-                }
-            }
+            getResourcesValue(resourceState)
         }
         viewModel.patientBPLogGraphListResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
@@ -136,6 +114,35 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 }
             }
         }
+    }
+
+    private fun getResourcesValue(resourceState: Resource<Any>) {
+        when (resourceState.state) {
+            ResourceState.SUCCESS -> {
+                getValues()
+            }
+            else -> {
+                //Invoked if response state is not success
+            }
+        }
+    }
+
+    private fun populateBGDetails(
+        logList: ArrayList<BloodGlucose>,
+        num: Int?,
+        response: BloodGlucoseListResponse
+    ) {
+        var type: String? = null
+        if (num == 1) type = DefinedParams.fbs else if (num == 2) type =
+            DefinedParams.rbs
+        if (type != null) {
+            val haveData = logList.firstOrNull { it.glucoseType == type }
+            if (haveData != null)
+                renderLatestBGLogDetails(response.latestGlucoseLog)
+            else
+                renderLatestBGLogDetails(null)
+        } else
+            renderLatestBGLogDetails(response.latestGlucoseLog)
     }
 
     private fun hideGraphLoader() {

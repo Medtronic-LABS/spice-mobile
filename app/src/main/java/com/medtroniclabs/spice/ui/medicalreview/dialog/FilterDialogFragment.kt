@@ -75,10 +75,7 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
         patientListViewModel.filter?.let { filter ->
             //Medical Review Date
             filter.medicalReviewDate?.lowercase()?.let { medicalReviewDate ->
-                when (medicalReviewDate) {
-                    FilterEnum.TODAY.title.lowercase() -> binding.todayChip.isChecked = true
-                    FilterEnum.TOMORROW.title.lowercase() -> binding.tomorrowChip.isChecked = true
-                }
+                prefillSelectedChip(medicalReviewDate, FilterEnum.TODAY.title, FilterEnum.TOMORROW.title, binding.todayChip, binding.tomorrowChip)
             }
 
             //Red Risk
@@ -104,13 +101,8 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
             }
 
             //Assessment Date
-            filter.assessmentDate?.lowercase().let { assessmentDate ->
-                when (assessmentDate) {
-                    FilterEnum.TODAY.title.lowercase() -> binding.assessmentTodayChip.isChecked =
-                        true
-                    FilterEnum.TOMORROW.title.lowercase() -> binding.assessmentTomorrowChip.isChecked =
-                        true
-                }
+            filter.assessmentDate?.lowercase()?.let { assessmentDate ->
+                prefillSelectedChip(assessmentDate, FilterEnum.TODAY.title, FilterEnum.TOMORROW.title, binding.assessmentTodayChip, binding.assessmentTomorrowChip)
             }
 
             filter.labTestReferredDate?.lowercase()?.let { date ->
@@ -130,6 +122,13 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
             }
         }
         enableResetOption()
+    }
+
+    private fun prefillSelectedChip(date: String, enum1: String, enum2: String, chip1: Chip, chip2: Chip) {
+        when (date) {
+            enum1.lowercase() -> chip1.isChecked = true
+            enum2.lowercase() -> chip2.isChecked = true
+        }
     }
 
     private fun setListeners() {
@@ -173,21 +172,13 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
 
     private fun applyFilter() {
         if (connectivityManager.isNetworkAvailable()) {//Medical Review Date
-            val medicalReviewDate: String? = when {
-                binding.todayChip.isChecked -> FilterEnum.TODAY.title
-                binding.tomorrowChip.isChecked -> FilterEnum.TOMORROW.title
-                else -> null
-            }
+            val medicalReviewDate: String? = applyEnum(binding.todayChip, binding.tomorrowChip, FilterEnum.TODAY, FilterEnum.TOMORROW)
 
             //Red Risk
-            val isRedRiskPatient = if (binding.redRiskChip.isChecked) true else null
+            val isRedRiskPatient = redRiskCheckedOrNot()
 
             //Enrollment
-            val patientStatus: String? = when {
-                binding.enrolledChip.isChecked -> FilterEnum.ENROLLED.title
-                binding.notEnrolledChip.isChecked -> FilterEnum.NOT_ENROLLED.title
-                else -> null
-            }
+            val patientStatus: String? = applyEnum(binding.enrolledChip, binding.notEnrolledChip, FilterEnum.ENROLLED, FilterEnum.NOT_ENROLLED)
 
             //CVD Risk
             val cvdRiskLevel: String? = when {
@@ -198,23 +189,11 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
             }
 
             //Assessment Date
-            val assessmentDate: String? = when {
-                binding.assessmentTodayChip.isChecked -> FilterEnum.TODAY.title
-                binding.assessmentTomorrowChip.isChecked -> FilterEnum.TOMORROW.title
-                else -> null
-            }
+            val assessmentDate: String? = applyEnum(binding.assessmentTodayChip, binding.assessmentTomorrowChip, FilterEnum.TODAY, FilterEnum.TOMORROW)
 
-            val medicationPrescribedDate : String? = when {
-                binding.todayLabTestChip.isChecked -> FilterEnum.TODAY.title
-                binding.yesterDayLabTestChip.isChecked -> FilterEnum.YESTERDAY.title
-                else -> null
-            }
+            val medicationPrescribedDate : String? = applyEnum(binding.todayLabTestChip, binding.yesterDayLabTestChip, FilterEnum.TODAY, FilterEnum.YESTERDAY)
 
-            val labTestReferredDate : String? = when {
-                binding.todayLabTestChip.isChecked -> FilterEnum.TODAY.title
-                binding.yesterDayLabTestChip.isChecked -> FilterEnum.YESTERDAY.title
-                else -> null
-            }
+            val labTestReferredDate : String? = applyEnum(binding.todayLabTestChip, binding.yesterDayLabTestChip, FilterEnum.TODAY, FilterEnum.YESTERDAY)
 
             val role = SecuredPreference.getSelectedSiteEntity()?.role
 
@@ -234,6 +213,20 @@ class FilterDialogFragment : DialogFragment(), View.OnClickListener,
                 getString(R.string.error),
                 getString(R.string.no_internet_error), false
             ) {}
+        }
+    }
+
+    private fun redRiskCheckedOrNot(): Boolean? {
+        if (binding.redRiskChip.isChecked)
+            return true
+        return null
+    }
+
+    private fun applyEnum(chip1: Chip, chip2: Chip, enum1: FilterEnum, enum2: FilterEnum): String? {
+       return when {
+            chip1.isChecked -> enum1.title
+            chip2.isChecked -> enum2.title
+            else -> null
         }
     }
 

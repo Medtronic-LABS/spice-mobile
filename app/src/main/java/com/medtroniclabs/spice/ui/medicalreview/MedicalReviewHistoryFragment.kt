@@ -286,11 +286,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     if (localExams.isNotEmpty()) {
                         val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
                         localExams.forEachIndexed { index, generalModel ->
-                            if (isTranslationEnabled){
-                                resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
-                            }else {
-                                resultStringBuilder.append(generalModel.name)
-                            }
+                            translateOrNot(generalModel, resultStringBuilder, isTranslationEnabled)
                             getAppendString(index != localExams.size - 1)?.let { append ->
                                 resultStringBuilder.append(getString(R.string.comma_symbol))
                             }
@@ -313,6 +309,14 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
         return resultStringBuilder.toString().ifEmpty { getString(R.string.separator_hyphen) }
     }
 
+    private fun translateOrNot(generalModel: CultureLanguageModel, resultStringBuilder: StringBuilder, translationEnabled: Boolean) {
+        if (translationEnabled){
+            resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
+        }else {
+            resultStringBuilder.append(generalModel.name)
+        }
+    }
+
     private fun getAppendString(condition: Boolean): String? {
         return if (condition) getString(R.string.comma_symbol) else null
     }
@@ -326,11 +330,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener, DateS
                     if (localComplaints.isNotEmpty()) {
                         val isTranslationEnabled = SecuredPreference.getIsTranslationEnabled()
                         localComplaints.forEachIndexed { index, generalModel ->
-                            if (isTranslationEnabled){
-                                resultStringBuilder.append(generalModel.cultureValue?:generalModel.name)
-                            }else{
-                                resultStringBuilder.append(generalModel.name)
-                            }
+                            translateOrNot(generalModel, resultStringBuilder, isTranslationEnabled)
                             getAppendString(index != localComplaints.size - 1)?.let { append ->
                                 resultStringBuilder.append(append)
                             }

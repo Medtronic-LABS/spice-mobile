@@ -16,7 +16,6 @@ import com.medtroniclabs.spice.data.model.LabTestModel
 import com.medtroniclabs.spice.databinding.InvestigationAdapterBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.ui.BaseActivity
-import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.medicalreview.adapter.ResultsAdapter
 
 class LabTestCreateAdapter(
@@ -168,9 +167,8 @@ class LabTestCreateAdapter(
             context.showAlertDialogWithComments(
                 title = context.getString(R.string.confirmation),
                 message = context.getString(R.string.delete_confirmation),
-                positiveButtonName = context.getString(R.string.ok),
                 isNegativeButtonNeed = true,
-                negativeButtonName = context.getString(R.string.cancel),
+                buttonName = Pair( context.getString(R.string.ok), context.getString(R.string.cancel)),
                 showComment = false
             ){ isPositiveResult, _ ->
                 if (isPositiveResult && layoutPosition < adapterList.size) {
