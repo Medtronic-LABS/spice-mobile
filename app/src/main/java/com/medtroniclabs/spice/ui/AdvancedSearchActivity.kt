@@ -166,6 +166,11 @@ open class AdvancedSearchActivity : BaseActivity(), View.OnClickListener, Patien
                     intent.putExtra(DefinedParams.Patient_Id, item.patientId)
                     intent.putExtra(DefinedParams.PatientTrackId, item.id)
                     startActivity(intent)
+                } else if (CommonUtils.isNurse()&& patientListViewModel.origin == UIConstants.myPatientsUniqueID){
+                    val intent = Intent(this, ContinuousMedicalReviewBaseActivity::class.java)
+                    intent.putExtra(IntentConstants.IntentPatientID, item.id)
+                    intent.putExtra(DefinedParams.Origin, patientListViewModel.origin)
+                    startActivity(intent)
                 } else
                     createPatientVisit(item.initialReview, item.id)
             }

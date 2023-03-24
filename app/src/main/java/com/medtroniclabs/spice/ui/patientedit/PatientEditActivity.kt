@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.PatientRemoveRequest
 import com.medtroniclabs.spice.databinding.ActivityPatientEditBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
@@ -98,7 +99,7 @@ class PatientEditActivity : BaseActivity() {
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
         popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || role == RoleConstant.NURSE || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {

@@ -1,22 +1,31 @@
 package com.medtroniclabs.spice.ui.medicalreview.fragment
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.MedicalReviewHistoryPatinetFragmentBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
+import com.medtroniclabs.spice.ui.AdvancedSearchActivity
+import com.medtroniclabs.spice.ui.UIConstants.AssessmentUniqueID
+import com.medtroniclabs.spice.ui.assessment.AssessmentHolderActivity
 import com.medtroniclabs.spice.ui.medicalreview.InvestigationFragment
 import com.medtroniclabs.spice.ui.medicalreview.MedicalReviewHistoryFragment
 import com.medtroniclabs.spice.ui.medicalreview.PrescriptionFragment
+import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
 class PatientMedicalReviewHistory : Fragment() {
 
     lateinit var binding: MedicalReviewHistoryPatinetFragmentBinding
+
+    private val viewModel: PatientDetailViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,13 +61,34 @@ class PatientMedicalReviewHistory : Fragment() {
         val origin = if (arguments?.containsKey(DefinedParams.Origin) == true) arguments?.getString(
             DefinedParams.Origin
         ) else null
-        replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id, bundle = Bundle().apply {
-            putBoolean(IntentConstants.isMedicalReviewSummary, true)
-            putString(DefinedParams.Origin, origin)
-        })
-        replaceFragmentInId<PrescriptionFragment>(binding.patientPrescriptionHistory.id)
-        replaceFragmentInId<InvestigationFragment>(binding.patientInvestigationHistory.id)
-        replaceFragmentInId<LifeStyleFragment>(binding.patientLifeStyleHistory.id)
+        if (CommonUtils.isNurse()){
+            binding.btnStartAssessment.visibility = View.VISIBLE
+            binding.patientClinicalReviewHistory.visibility = View.GONE
+            binding.patientInvestigationHistory.visibility = View.GONE
+            binding.patientPrescriptionHistory.visibility = View.GONE
+            binding.patientLifeStyleHistory.visibility = View.GONE
+        }else {
+            binding.btnStartAssessment.visibility = View.GONE
+            binding.patientClinicalReviewHistory.visibility = View.VISIBLE
+            binding.patientInvestigationHistory.visibility = View.VISIBLE
+            binding.patientPrescriptionHistory.visibility = View.VISIBLE
+            binding.patientLifeStyleHistory.visibility = View.VISIBLE
+            replaceFragmentInId<MedicalReviewHistoryFragment>(binding.patientClinicalReviewHistory.id, bundle = Bundle().apply {
+                putBoolean(IntentConstants.isMedicalReviewSummary, true)
+                putString(DefinedParams.Origin, origin)
+            })
+            replaceFragmentInId<PrescriptionFragment>(binding.patientPrescriptionHistory.id)
+            replaceFragmentInId<InvestigationFragment>(binding.patientInvestigationHistory.id)
+            replaceFragmentInId<LifeStyleFragment>(binding.patientLifeStyleHistory.id)
+        }
+
+        binding.btnStartAssessment.setOnClickListener {
+            viewModel.patientId?.let { patientId ->
+                val intent = Intent(requireActivity(), AssessmentHolderActivity::class.java)
+                intent.putExtra(DefinedParams.Patient_Id, patientId)
+                startActivity(intent)
+            }
+        }
     }
 
     private inline fun <reified fragment : Fragment> replaceFragmentInId(

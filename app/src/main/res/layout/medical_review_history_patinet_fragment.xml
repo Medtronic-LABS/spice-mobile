@@ -28,6 +28,20 @@
 
     </LinearLayout>
 
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnStartAssessment"
+        style="@style/Button_Style"
+        android:minWidth="@dimen/terms_and_condition_button_width"
+        android:visibility="gone"
+        android:layout_marginBottom="@dimen/_30sdp"
+        android:background="@drawable/button_selector_cobalt"
+        android:text="@string/start_assessment"
+        android:layout_marginTop="@dimen/_30sdp"
+        app:layout_constraintTop_toBottomOf="@+id/assessmentHolder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/patientClinicalReviewHistory"
         android:layout_width="match_parent"
@@ -67,6 +81,8 @@
         android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/clPrescriptionInvestigation" />
+
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

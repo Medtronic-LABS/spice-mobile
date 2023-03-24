@@ -67,7 +67,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
         popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || role == RoleConstant.NURSE || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {

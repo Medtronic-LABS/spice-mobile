@@ -900,7 +900,7 @@ object CommonUtils {
 
 
     fun isNurse(): Boolean {
-        return SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE
+        return SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.CARE_CORDINATOR || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.COMMUNITY_HEALTH_WORKER
     }
 
     fun convertType(input: Any?): Long {

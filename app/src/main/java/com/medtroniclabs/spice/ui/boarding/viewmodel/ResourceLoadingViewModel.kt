@@ -161,7 +161,10 @@ class ResourceLoadingViewModel @Inject constructor(
                             responseBody?.menus?.forEach { menuObject ->
                                 menuObject.menus.keys.forEach { key ->
                                     val menuTitle = menuObject.menus[key]
-                                    val menuCultureValue = menuObject.cultureValues[key]
+                                    var menuCultureValue: String? = null
+                                    menuObject.cultureValues?.let {
+                                        menuCultureValue = menuObject.cultureValues[key]
+                                    }
                                     menuTitle?.let {
                                         menuList.add(
                                             MenuEntity(
