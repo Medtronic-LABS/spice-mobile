@@ -219,6 +219,48 @@
                 android:visibility="gone"
                 app:constraint_referenced_ids="tvPHQ, tvPHQLbl, tvSeparator4" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvSDOHLbl"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="@string/sdoh"
+                app:layout_constraintEnd_toStartOf="@id/tvSeparator5"
+                app:layout_constraintHorizontal_weight="0.4"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvPHQLbl" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvSeparator5"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:text="@string/separator_colon"
+                app:layout_constraintEnd_toStartOf="@id/tvSDOH"
+                app:layout_constraintHorizontal_weight="0.1"
+                app:layout_constraintStart_toEndOf="@id/tvSDOHLbl"
+                app:layout_constraintTop_toTopOf="@id/tvSDOHLbl" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvSDOH"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/view_detail"
+                android:textColor="@color/cobalt_blue"
+                android:textSize="@dimen/_18ssp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_weight="0.5"
+                app:layout_constraintStart_toEndOf="@id/tvSeparator5"
+                app:layout_constraintTop_toTopOf="@id/tvSDOHLbl" />
+
+            <androidx.constraintlayout.widget.Group
+                android:id="@+id/SDOHGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:constraint_referenced_ids="tvSDOH, tvSDOHLbl, tvSeparator5" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout

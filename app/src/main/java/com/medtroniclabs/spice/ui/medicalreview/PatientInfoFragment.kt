@@ -92,6 +92,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
         binding.assessmentCard.tvDiagnosisConfirm.safeClickListener(this)
         binding.assessmentCard.tvMHAssessment.safeClickListener(this)
         binding.assessmentCard.tvgad7Assessment.safeClickListener(this)
+        binding.tvSDOH.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+        binding.tvSDOH.safeClickListener(this)
     }
 
     private fun attachListeners() {

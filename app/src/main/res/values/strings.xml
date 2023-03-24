@@ -678,4 +678,6 @@
     <string name="new_or_worsening_symptoms" translatable="false">Any new or worsening symptoms</string>
     <string name="new_or_worsening_diabetes" translatable="false">New or Worsening Diabetes Symptoms</string>
     <string name="new_or_worsening_hypertension" translatable="false">New or Worsening Hypertension Symptoms</string>
+    <string name="sdoh" translatable="false">SDOH</string>
+    <string name="sdoh_details" translatable="false">SDOH Details</string>
 </resources>
