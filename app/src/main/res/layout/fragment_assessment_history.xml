@@ -75,27 +75,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
 
-                    <ImageView
-                        android:id="@+id/ivGraphNext"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="@string/next"
-                        android:src="@drawable/ic_next_graph_selector"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintBottom_toBottomOf="parent"/>
-
-                    <ImageView
-                        android:id="@+id/ivGraphPrevious"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="@dimen/_24sdp"
-                        android:contentDescription="@string/previous"
-                        android:src="@drawable/ic_previous_graph_selector"
-                        app:layout_constraintEnd_toStartOf="@+id/ivGraphNext"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintBottom_toBottomOf="parent"/>
-
                     <TextView
                         android:id="@+id/tvSummary"
                         style="@style/Form_Header_Style"
@@ -205,8 +184,8 @@
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
                 <include
-                    android:id="@+id/llLastAssessment"
-                    layout="@layout/summary_layout"
+                    android:id="@+id/llSummaryDetails"
+                    layout="@layout/assessment_graph_details_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/_10sdp"
@@ -214,26 +193,6 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/llGraphHolder" />
-
-                <include
-                    android:id="@+id/llValue"
-                    layout="@layout/summary_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/_8sdp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/llLastAssessment" />
-
-                <include
-                    android:id="@+id/llSymptoms"
-                    layout="@layout/symptoms_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="@dimen/_8sdp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/llValue" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

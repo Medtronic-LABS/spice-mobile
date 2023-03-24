@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/_16sdp"
+    android:paddingVertical="@dimen/_8sdp">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvAssessmentDateLbl"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:text="Last Assessment Date"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintEnd_toEndOf="@id/glDivider"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvValueLbl"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/inter_regular"
+        android:text="Blood Pressure Value"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintEnd_toEndOf="@id/tvAssessmentDateLbl"
+        app:layout_constraintStart_toStartOf="@id/tvAssessmentDateLbl"
+        app:layout_constraintTop_toBottomOf="@id/dateBarrier" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvSymptomsLbl"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/inter_regular"
+        android:text="Symptoms"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintEnd_toEndOf="@id/tvAssessmentDateLbl"
+        app:layout_constraintStart_toStartOf="@id/tvAssessmentDateLbl"
+        app:layout_constraintTop_toBottomOf="@id/valueBarrier" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/glDivider"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.4" />
+
+    <TextView
+        android:id="@+id/tvRowSeparator1"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:text="@string/separator_colon"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toEndOf="@id/glDivider"
+        app:layout_constraintTop_toTopOf="@id/tvAssessmentDateLbl" />
+
+    <TextView
+        android:id="@+id/tvRowSeparator2"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:text="@string/separator_colon"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toStartOf="@id/tvRowSeparator1"
+        app:layout_constraintTop_toTopOf="@id/tvValueLbl" />
+
+    <TextView
+        android:id="@+id/tvRowSeparator3"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:text="@string/separator_colon"
+        android:textColor="@color/charcoal_grey"
+        android:textSize="@dimen/_14ssp"
+        app:layout_constraintStart_toStartOf="@id/tvRowSeparator1"
+        app:layout_constraintTop_toTopOf="@id/tvSymptomsLbl" />
+
+    <ImageView
+        android:id="@+id/ivGraphNext"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:contentDescription="@string/next"
+        android:src="@drawable/ic_next_graph_selector"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tvAssessmentDateLbl" />
+
+    <ImageView
+        android:id="@+id/ivGraphPrevious"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="@dimen/_24sdp"
+        android:contentDescription="@string/previous"
+        android:src="@drawable/ic_previous_graph_selector"
+        app:layout_constraintEnd_toStartOf="@+id/ivGraphNext"
+        app:layout_constraintTop_toTopOf="@id/ivGraphNext" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvDate"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="5dp"
+        android:fontFamily="@font/inter_regular"
+        android:text=""
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintEnd_toStartOf="@id/ivGraphPrevious"
+        app:layout_constraintStart_toEndOf="@+id/tvRowSeparator1"
+        app:layout_constraintTop_toTopOf="@id/tvAssessmentDateLbl" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/dateBarrier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="tvAssessmentDateLbl, tvRowSeparator1, tvDate" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvValue"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:text=""
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintEnd_toEndOf="@id/tvDate"
+        app:layout_constraintStart_toEndOf="@+id/tvRowSeparator2"
+        app:layout_constraintTop_toTopOf="@id/tvValueLbl" />
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/valueBarrier"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="tvValueLbl, tvRowSeparator2, tvValue" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvSymptomValue"
+        android:layout_width="@dimen/_0dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/inter_regular"
+        android:text=""
+        android:textColor="@color/navy_blue"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tvRowSeparator3"
+        app:layout_constraintTop_toTopOf="@id/tvSymptomsLbl" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

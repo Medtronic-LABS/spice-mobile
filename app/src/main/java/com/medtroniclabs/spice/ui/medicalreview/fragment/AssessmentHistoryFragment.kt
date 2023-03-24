@@ -120,7 +120,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun getResourcesValue(resourceState: Resource<Any>) {
         when (resourceState.state) {
             ResourceState.SUCCESS -> {
-                getValues()
+                getValues(refreshDetails = true)
             }
             else -> {
                 //Invoked if response state is not success
@@ -176,9 +176,9 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
             it.total?.let {
                 viewModel.totalBPTotalCount = it//7
             }
-            if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
-                binding.ivGraphNext.isEnabled = bpLog.skip != 0
-                binding.ivGraphPrevious.isEnabled = viewModel.totalBPTotalCount != null && viewModel.totalBPCount < (viewModel.totalBPTotalCount!! / DefinedParams.PageLimit)
+            if (binding.llSummaryDetails.ivGraphNext.tag == isBPSummary && binding.llSummaryDetails.ivGraphPrevious.tag == isBPSummary) {
+                binding.llSummaryDetails.ivGraphNext.isEnabled = bpLog.skip != 0
+                binding.llSummaryDetails.ivGraphPrevious.isEnabled = viewModel.totalBPTotalCount != null && viewModel.totalBPCount < (viewModel.totalBPTotalCount!! / DefinedParams.GraphPageLimit)
             }
             it.latestBpLog?.let {
                 viewModel.latestBpLogResponse = it
@@ -191,19 +191,19 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         latestBPLog?.apply {
             if (CommonUtils.isUS()){
-                binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
                     bpTakenOn,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_MMMddyyyy
                 ).ifEmpty { getString(R.string.separator_hyphen) }
             }else{
-                binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
                     bpTakenOn,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_ddMMMyyyy
                 ).ifEmpty { getString(R.string.separator_hyphen) }
             }
-            binding.llValue.tvValue.text = getString(
+            binding.llSummaryDetails.tvValue.text = getString(
                 R.string.average_mmhg_string,
                 CommonUtils.getDecimalFormatted(avgSystolic),
                 CommonUtils.getDecimalFormatted(avgDiastolic)
@@ -215,7 +215,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun setSymptoms(symptoms: String) {
         val expandText = getString(R.string.see_more)
 
-        val tv = binding.llSymptoms.tvValue
+        val tv = binding.llSummaryDetails.tvSymptomValue
         tv.text = symptoms.ifEmpty { "-" }
 
         val vto = tv.viewTreeObserver
@@ -295,10 +295,10 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun loadBGValues(data: BloodGlucoseListResponse?) {
         data?.let { it ->
-            if (binding.ivGraphNext.tag == isBPSummary && binding.ivGraphPrevious.tag == isBPSummary) {
-                binding.ivGraphNext.isEnabled = it.skip != 0
-                binding.ivGraphPrevious.isEnabled =
-                    viewModel.totalBGCount < (it.total / DefinedParams.PageLimit)
+            if (binding.llSummaryDetails.ivGraphNext.tag == isBPSummary && binding.llSummaryDetails.ivGraphPrevious.tag == isBPSummary) {
+                binding.llSummaryDetails.ivGraphNext.isEnabled = it.skip != 0
+                binding.llSummaryDetails.ivGraphPrevious.isEnabled =
+                    viewModel.totalBGCount < (it.total / DefinedParams.GraphPageLimit)
             }
             renderLatestBGLogDetails(data.latestGlucoseLog)
             renderBGLogsToGraph(it)
@@ -309,13 +309,13 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         latestGlucoseLog?.apply {
             if (glucoseDateTime != null) {
                 if (CommonUtils.isUS()){
-                    binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                    binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
                         glucoseDateTime,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_MMMddyyyy
                     )
                 }else{
-                    binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                    binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
                         glucoseDateTime,
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                         DateUtils.DATE_FORMAT_ddMMMyyyy
@@ -323,13 +323,13 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 }
             }
 
-            binding.llValue.tvValue.text =
+            binding.llSummaryDetails.tvValue.text =
                 if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(glucoseUnit, false)}" else "-"
             setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
         }?: kotlin.run {
-            binding.llLastAssessment.tvValue.text = getString(R.string.separator_hyphen)
-            binding.llValue.tvValue.text = getString(R.string.separator_hyphen)
-            binding.llSymptoms.tvValue.text = getString(R.string.separator_hyphen)
+            binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
+            binding.llSummaryDetails.tvValue.text = getString(R.string.separator_hyphen)
+            binding.llSummaryDetails.tvSymptomValue.text = getString(R.string.separator_hyphen)
         }
     }
 
@@ -353,31 +353,22 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    private fun getValues(forward: Boolean? = null) {
+    private fun getValues(
+        forward: Boolean? = null,
+        loadNextSet: Boolean = false,
+        refreshDetails: Boolean = false
+    ) {
         SecuredPreference.getSelectedSiteEntity()?.let { siteEntity ->
             viewModel.patientId?.let {
                 val request = AssessmentListRequest(
                     it,
                     true,
-                    limit = DefinedParams.PageLimit,
+                    limit = DefinedParams.GraphPageLimit,
                     sortField = if (isBPSummary) DefinedParams.BPTakenOn else DefinedParams.BGTakenOn,
                     tenantId = siteEntity.tenantId
                 )
                 if (isBPSummary) {
-                    viewModel.getAssessmentPatientDetails(requireContext())
-                    when {
-                        forward == null -> {
-                            viewModel.totalBPCount = 0
-                        }
-                        forward -> {
-                            viewModel.totalBPCount = viewModel.totalBPCount - 1
-                        }
-                        else -> {
-                            viewModel.totalBPCount = viewModel.totalBPCount + 1
-                        }
-                    }
-                    request.skip = viewModel.totalBPCount * DefinedParams.PageLimit
-                    viewModel.getPatientBPLogListForGraph(requireContext(),request, forward)
+                    requestBPDetails(request, forward, refreshDetails, loadNextSet)
                 } else {
                     when {
                         forward == null -> {
@@ -390,36 +381,60 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                             viewModel.totalBGCount = viewModel.totalBGCount + 1
                         }
                     }
-                    request.skip = viewModel.totalBGCount * DefinedParams.PageLimit
+                    request.skip = viewModel.totalBGCount * DefinedParams.GraphPageLimit
                     viewModel.getPatientBloodGlucoseList(requireContext(),request)
                 }
             }
         }
     }
 
+    private fun requestBPDetails(
+        request: AssessmentListRequest,
+        forward: Boolean?,
+        refreshDetails: Boolean,
+        loadNextSet: Boolean
+    ) {
+        if(refreshDetails)
+            viewModel.getAssessmentPatientDetails(requireContext())
+
+        if (loadNextSet) {
+            when {
+                forward == null -> {
+                    viewModel.totalBPCount = 0
+                }
+                forward -> {
+                    viewModel.totalBPCount = viewModel.totalBPCount - 1
+                }
+                else -> {
+                    viewModel.totalBPCount = viewModel.totalBPCount + 1
+                }
+            }
+            request.skip = viewModel.totalBPCount * DefinedParams.GraphPageLimit
+            viewModel.getPatientBPLogListForGraph(requireContext(),request, forward)
+        }
+    }
+
     private fun initializeViews() {
         if (isBPSummary) {
             binding.cardTitle.text = getString(R.string.blood_pressure)
-            binding.llValue.tvKey.text = getString(R.string.bp_value)
+            binding.llSummaryDetails.tvValueLbl.text = getString(R.string.bp_value)
         } else {
             binding.cardTitle.text = getString(R.string.blood_glucose)
-            binding.llValue.tvKey.text = getString(R.string.blood_glucose_value)
+            binding.llSummaryDetails.tvValueLbl.text = getString(R.string.blood_glucose_value)
         }
-        binding.llValue.tvRowSeparator.text = getString(R.string.separator_colon)
-        binding.llValue.tvValue.text = getString(R.string.separator_hyphen)
 
-        binding.llLastAssessment.tvKey.text = getString(R.string.last_assessment_date)
-        binding.llLastAssessment.tvRowSeparator.text = getString(R.string.separator_colon)
-        binding.llLastAssessment.tvValue.text = getString(R.string.separator_hyphen)
+        binding.llSummaryDetails.tvValue.text = getString(R.string.separator_hyphen)
 
-        binding.llSymptoms.tvKey.text = getString(R.string.symptoms)
-        binding.llSymptoms.tvRowSeparator.text = getString(R.string.separator_colon)
-        binding.llSymptoms.tvValue.text = getString(R.string.separator_hyphen)
+        binding.llSummaryDetails.tvAssessmentDateLbl.text = getString(R.string.last_assessment_date)
+        binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
 
-        binding.ivGraphNext.safeClickListener(this)
-        binding.ivGraphPrevious.safeClickListener(this)
-        binding.ivGraphNext.tag = isBPSummary
-        binding.ivGraphPrevious.tag = isBPSummary
+        binding.llSummaryDetails.tvSymptomsLbl.text = getString(R.string.symptoms)
+        binding.llSummaryDetails.tvSymptomValue.text = getString(R.string.separator_hyphen)
+
+        binding.llSummaryDetails.ivGraphNext.safeClickListener(this)
+        binding.llSummaryDetails.ivGraphPrevious.safeClickListener(this)
+        binding.llSummaryDetails.ivGraphNext.tag = isBPSummary
+        binding.llSummaryDetails.ivGraphPrevious.tag = isBPSummary
 
         val adapter = CustomSpinnerAdapter(requireContext())
         val dropDownList = ArrayList<Map<String, Any>>()

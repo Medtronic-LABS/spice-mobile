@@ -451,6 +451,7 @@
     <string name="review_success">পর্যালোচনাটি \nসফলভাবে জমা দেওয়া হয়েছে৷</string>
     <string name="bp_value">রক্তচাপের মান</string>
     <string name="blood_glucose_value">রক্তের গ্লুকোজ মান</string>
+    <!--    TODO: Need to re-check for bangla-->
     <string name="last_assessment_date">শেষ মূল্যায়ন/এসেসমেন্ট তারিখ</string>
     <string name="reload_img_description">পুনরায় লোড করুন</string>
     <string name="type_your_comments">আপনার মন্তব্য টাইপ করুন</string>

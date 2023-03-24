@@ -455,7 +455,7 @@
     <string name="review_success">The review has been \nsuccessfully submitted</string>
     <string name="bp_value">Blood Pressure Value</string>
     <string name="blood_glucose_value">Blood Glucose Value</string>
-    <string name="last_assessment_date">Last Assessment Date</string>
+    <string name="last_assessment_date">Assessment Date</string>
     <string name="reload_img_description">Reload</string>
     <string name="type_your_comments">Type your comments</string>
     <string name="freq">Freq.</string>

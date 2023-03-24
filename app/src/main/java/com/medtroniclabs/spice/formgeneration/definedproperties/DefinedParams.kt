@@ -273,6 +273,7 @@ object DefinedParams {
     const val PatientTrackId = "patientTrackId"
     const val Screening_Id = "screening_id"
     const val PageLimit = 15
+    const val GraphPageLimit = 20
     const val is_confirm_diagnosis = "isConfirmDiagnosis"
 
     const val Is_Result_Value_Valid = "isResultValueValid"
