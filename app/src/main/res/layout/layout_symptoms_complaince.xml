@@ -65,6 +65,16 @@
                     android:visibility="gone" />
 
                 <include
+                    android:id="@+id/newWorseningHypertensionSymptom"
+                    layout="@layout/edittext_layout"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/newWorseningDiabetesSymptom"
+                    layout="@layout/edittext_layout"
+                    android:visibility="gone" />
+
+                <include
                     android:id="@+id/complianceSpinner"
                     layout="@layout/custom_spinner" />
 

@@ -137,6 +137,12 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.symptomCard.otherDiabetesSymptom.tvTitle.text =
             getString(R.string.other_diabetes_symptom)
         binding.symptomCard.otherDiabetesSymptom.tvTitle.markMandatory()
+        binding.symptomCard.newWorseningHypertensionSymptom.tvTitle.text =
+            getString(R.string.new_or_worsening_hypertension)
+        binding.symptomCard.newWorseningHypertensionSymptom.tvTitle.markMandatory()
+        binding.symptomCard.newWorseningDiabetesSymptom.tvTitle.text =
+            getString(R.string.new_or_worsening_diabetes)
+        binding.symptomCard.newWorseningDiabetesSymptom.tvTitle.markMandatory()
     }
 
     private fun loadRadioButtons(
@@ -259,6 +265,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.symptomCard.otherHypertensionSymptom.etUserInput.hint =
             getString(R.string.type_your_comments)
         binding.symptomCard.otherDiabetesSymptom.etUserInput.hint =
+            getString(R.string.type_your_comments)
+        binding.symptomCard.newWorseningHypertensionSymptom.etUserInput.hint =
+            getString(R.string.type_your_comments)
+        binding.symptomCard.newWorseningDiabetesSymptom.etUserInput.hint =
             getString(R.string.type_your_comments)
         loadPatientEditView()
     }
@@ -605,6 +615,10 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             binding.symptomCard.otherHypertensionSymptom.etUserInput.setText("")
             binding.symptomCard.otherDiabetesSymptom.llRoot.visibility = View.GONE
             binding.symptomCard.otherDiabetesSymptom.etUserInput.setText("")
+            binding.symptomCard.newWorseningHypertensionSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.newWorseningHypertensionSymptom.etUserInput.setText("")
+            binding.symptomCard.newWorseningDiabetesSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.newWorseningDiabetesSymptom.etUserInput.setText("")
         } else
             binding.symptomCard.symptomsSpinner.etUserInput.text =
                 getSelectedSymptomsText(selectedSymptoms)
@@ -643,6 +657,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             selectedSymptoms.filter { it.symptom.startsWith(DefinedParams.Other, true) }
         val noSymptomsCount =
             selectedSymptoms.filter { it.symptom.startsWith("No symptoms", true) }.size
+        val newWorseningSymptoms =
+            selectedSymptoms.filter { it.symptom.startsWith(getString(R.string.new_or_worsening_symptoms), true) }
         val stringBuilder: StringBuilder = StringBuilder()
         if (noSymptomsCount == selectedSymptoms.size) {
             stringBuilder.append(getString(R.string.no))
@@ -652,6 +668,25 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             } else {
                 stringBuilder.append((selectedSymptoms.size - noSymptomsCount) - otherSelected.size)
             }
+        }
+        if (newWorseningSymptoms.isNotEmpty()) {
+            if (newWorseningSymptoms.any { it.type == DefinedParams.Compliance_Type_Diabetes }) {
+                binding.symptomCard.newWorseningDiabetesSymptom.llRoot.visibility = View.VISIBLE
+            } else {
+                binding.symptomCard.newWorseningDiabetesSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.newWorseningDiabetesSymptom.etUserInput.setText("")
+            }
+            if (newWorseningSymptoms.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
+                binding.symptomCard.newWorseningHypertensionSymptom.llRoot.visibility = View.VISIBLE
+            } else {
+                binding.symptomCard.newWorseningHypertensionSymptom.llRoot.visibility = View.GONE
+                binding.symptomCard.newWorseningHypertensionSymptom.etUserInput.setText("")
+            }
+        } else {
+            binding.symptomCard.newWorseningHypertensionSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.newWorseningHypertensionSymptom.etUserInput.setText("")
+            binding.symptomCard.newWorseningDiabetesSymptom.llRoot.visibility = View.GONE
+            binding.symptomCard.newWorseningDiabetesSymptom.etUserInput.setText("")
         }
         stringBuilder.append(getString(R.string.empty_space))
         stringBuilder.append(getString(R.string.symptoms))
@@ -1106,6 +1141,21 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                         }
                     } else
                         hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+                    val newWorsening = selectedSymptom.filter {
+                        it.symptom.startsWith(
+                            getString(R.string.new_or_worsening_symptoms),
+                            true
+                        )
+                    }
+                    if (newWorsening.isNotEmpty()) {
+                        checkNewWorseningDiabetes(newWorsening)?.let {
+                            isValidData = it
+                        }
+                        checkNewWorseningHypertension(newWorsening)?.let {
+                            isValidData = it
+                        }
+                    } else
+                        hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
                 } else
                     hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
             }
@@ -1160,6 +1210,56 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             }
         } else {
             hideErrorMessage(binding.symptomCard.otherHypertensionSymptom.tvErrorMessage)
+        }
+        return isValid
+    }
+
+    private fun checkNewWorseningDiabetes(newWorsening: List<SymptomModel>): Boolean? {
+        var isValid: Boolean? = null
+        if (newWorsening.any { it.type == DefinedParams.Compliance_Type_Diabetes }) {
+            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+            val newWorseningDiabetesText =
+                binding.symptomCard.newWorseningDiabetesSymptom.etUserInput.text
+            if (newWorseningDiabetesText.isNullOrBlank()) {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.newWorseningDiabetesSymptom.tvErrorMessage
+                )
+            } else {
+                val filteredNewWorsening = newWorsening.first { symptomNewWorsening ->
+                    symptomNewWorsening.type == DefinedParams.Compliance_Type_Diabetes
+                }
+                filteredNewWorsening.otherSymptom = newWorseningDiabetesText.toString()
+                hideErrorMessage(binding.symptomCard.newWorseningDiabetesSymptom.tvErrorMessage)
+            }
+        } else {
+            hideErrorMessage(binding.symptomCard.newWorseningDiabetesSymptom.tvErrorMessage)
+        }
+        return isValid
+    }
+
+    private fun checkNewWorseningHypertension(newWorsening: List<SymptomModel>): Boolean? {
+        var isValid: Boolean? = null
+        if (newWorsening.any { it.type == DefinedParams.Compliance_Type_Hypertension }) {
+            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+            val newWorseningHyperTensionText =
+                binding.symptomCard.newWorseningHypertensionSymptom.etUserInput.text
+            if (newWorseningHyperTensionText.isNullOrBlank()) {
+                isValid = false
+                showErrorMessage(
+                    getString(R.string.default_user_input_error),
+                    binding.symptomCard.newWorseningHypertensionSymptom.tvErrorMessage
+                )
+            } else {
+                val filteredNewWorsening = newWorsening.first { symptomNewWorsening ->
+                    symptomNewWorsening.type == DefinedParams.Compliance_Type_Hypertension
+                }
+                filteredNewWorsening.otherSymptom = newWorseningHyperTensionText.toString()
+                hideErrorMessage(binding.symptomCard.newWorseningHypertensionSymptom.tvErrorMessage)
+            }
+        } else {
+            hideErrorMessage(binding.symptomCard.newWorseningHypertensionSymptom.tvErrorMessage)
         }
         return isValid
     }
