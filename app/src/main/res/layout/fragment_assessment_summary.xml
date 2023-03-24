@@ -61,6 +61,26 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/clRedRisk" />
 
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/llRoot">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/findHelpButton"
+                    style="@style/Button_Style_Border"
+                    android:layout_marginVertical="@dimen/_15sdp"
+                    android:layout_marginEnd="@dimen/_30sdp"
+                    android:minWidth="@dimen/_200sdp"
+                    android:paddingHorizontal="@dimen/_20sdp"
+                    android:paddingVertical="@dimen/_10sdp"
+                    android:text="@string/find_help"
+                    android:visibility="gone" />
+
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnDoneSummary"
                 style="@style/Button_Style"
@@ -68,11 +88,9 @@
                 android:minWidth="@dimen/_200sdp"
                 android:paddingHorizontal="@dimen/_20sdp"
                 android:paddingVertical="@dimen/_10sdp"
-                android:text="@string/done"
-                app:layout_constraintTop_toBottomOf="@id/llRoot"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                android:text="@string/done" />
+
+            </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

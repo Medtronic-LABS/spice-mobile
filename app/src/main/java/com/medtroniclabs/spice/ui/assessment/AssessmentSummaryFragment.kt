@@ -24,6 +24,7 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
+import com.medtroniclabs.spice.ui.FindHelpActivity
 import com.medtroniclabs.spice.ui.landing.LandingActivity
 
 class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
@@ -48,6 +49,8 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun attachListeners() {
+        binding.findHelpButton.visibility = if (CommonUtils.isUS()) View.VISIBLE else View.GONE
+        binding.findHelpButton.safeClickListener(this)
         binding.btnDoneSummary.safeClickListener(this)
     }
 
@@ -366,6 +369,9 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     override fun onClick(view: View?) {
         when (view?.id) {
+            R.id.findHelpButton -> {
+                startActivity(Intent(requireContext(), FindHelpActivity::class.java))
+            }
             R.id.btnDoneSummary -> {
                 (requireActivity() as BaseActivity).startAsNewActivity(
                     Intent(
