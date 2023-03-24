@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.*
@@ -2896,11 +2897,19 @@ class FormGenerator(
                     if (it.containsKey(DefinedParams.DateOfBirth)) {
                         getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
                             view as AppCompatTextView
-                            view.text = DateUtils.convertDateTimeToDate(
-                                it[DefinedParams.DateOfBirth] as String?,
-                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                DateUtils.DATE_ddMMyyyy
-                            )
+                            if (CommonUtils.isUS()){
+                                view.text = DateUtils.convertDateTimeToDate(
+                                    it[DefinedParams.DateOfBirth] as String?,
+                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                    DateUtils.DATE_MMddyyyy
+                                )
+                            }else {
+                                view.text = DateUtils.convertDateTimeToDate(
+                                    it[DefinedParams.DateOfBirth] as String?,
+                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                    DateUtils.DATE_ddMMyyyy
+                                )
+                            }
                         }
                         val dateOfBirth = it[DefinedParams.DateOfBirth]
                         if (dateOfBirth is String) {
@@ -2991,11 +3000,19 @@ class FormGenerator(
                                         if (it is TextView) {
                                             val mealTime = map[DefinedParams.lastMealTime]
                                             if (mealTime is String) {
-                                                it.text = DateUtils.convertDateTimeToDate(
-                                                    mealTime,
-                                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                                    DateUtils.DATE_FORMAT_ddMMyyHHmmss
-                                                )
+                                                if (CommonUtils.isUS()){
+                                                    it.text = DateUtils.convertDateTimeToDate(
+                                                        mealTime,
+                                                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                                        DateUtils.DATE_FORMAT_MMddyyHHmmss
+                                                    )
+                                                }else{
+                                                    it.text = DateUtils.convertDateTimeToDate(
+                                                        mealTime,
+                                                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                                        DateUtils.DATE_FORMAT_ddMMyyHHmmss
+                                                    )
+                                                }
                                             }
                                         }
                                     }

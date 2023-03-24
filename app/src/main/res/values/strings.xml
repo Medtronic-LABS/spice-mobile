@@ -672,9 +672,9 @@
     <string name="blood_glucose_fbs">Blood Glucose (FBS)</string>
     <string name="language_change_alert">Re-login is required, Do you want to continue?</string>
     <string name="patients_found">Patients Found</string>
-    <string name="language_preference">Language Preference</string>
     <string name="find_help" translatable="false">Find Help?</string>
     <string name="find_help_exit_message" translatable="false">Are you sure you want to exit Find Help?</string>
+    <string name="language_preference">Language Preference</string>
     <string name="new_or_worsening_symptoms" translatable="false">Any new or worsening symptoms</string>
     <string name="new_or_worsening_diabetes" translatable="false">New or Worsening Diabetes Symptoms</string>
     <string name="new_or_worsening_hypertension" translatable="false">New or Worsening Hypertension Symptoms</string>

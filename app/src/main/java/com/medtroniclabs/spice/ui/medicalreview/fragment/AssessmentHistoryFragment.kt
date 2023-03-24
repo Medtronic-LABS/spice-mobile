@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -189,11 +190,19 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         latestBPLog?.apply {
-            binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                bpTakenOn,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                DateUtils.DATE_FORMAT_ddMMMyyyy
-            ).ifEmpty { getString(R.string.separator_hyphen) }
+            if (CommonUtils.isUS()){
+                binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                    bpTakenOn,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_MMMddyyyy
+                ).ifEmpty { getString(R.string.separator_hyphen) }
+            }else{
+                binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                    bpTakenOn,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                ).ifEmpty { getString(R.string.separator_hyphen) }
+            }
             binding.llValue.tvValue.text = getString(
                 R.string.average_mmhg_string,
                 CommonUtils.getDecimalFormatted(avgSystolic),
@@ -299,11 +308,19 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun renderLatestBGLogDetails(latestGlucoseLog: BloodGlucose?) {
         latestGlucoseLog?.apply {
             if (glucoseDateTime != null) {
-                binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
-                    glucoseDateTime,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
-                )
+                if (CommonUtils.isUS()){
+                    binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                        glucoseDateTime,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_MMMddyyyy
+                    )
+                }else{
+                    binding.llLastAssessment.tvValue.text = DateUtils.convertDateTimeToDate(
+                        glucoseDateTime,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMMyyyy
+                    )
+                }
             }
 
             binding.llValue.tvValue.text =

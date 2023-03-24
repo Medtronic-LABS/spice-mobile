@@ -2,6 +2,7 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -24,6 +25,7 @@ import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import com.github.mikephil.charting.listener.ChartTouchListener
 import com.github.mikephil.charting.listener.OnChartGestureListener
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.customGetSerializable
 import com.medtroniclabs.spice.common.DateUtils
@@ -34,6 +36,7 @@ import com.medtroniclabs.spice.data.model.BloodGlucoseListResponse
 import com.medtroniclabs.spice.databinding.FragmentHistoryGraphBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.mgdl
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 
@@ -363,10 +366,18 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                         bpResponse.avgDiastolic.toFloat()
                     )
                 )
-                val date = DateUtils.convertDateTimeToDate(
-                    bpResponse.bpTakenOn,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                ).ifEmpty { getString(R.string.separator_hyphen) }
+                val date = if (CommonUtils.isUS()){
+                    DateUtils.convertDateTimeToDate(
+                        bpResponse.bpTakenOn,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_MMddyy_GRAPH
+                    ).ifEmpty { getString(R.string.separator_hyphen) }
+                }else{
+                    DateUtils.convertDateTimeToDate(
+                        bpResponse.bpTakenOn,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                    ).ifEmpty { getString(R.string.separator_hyphen) }
+                }
+
                 dateList?.add(Triple(index + 1, date, true))
             }
         }
@@ -385,11 +396,19 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                             )
                         )
                     }
-                    val date = DateUtils.convertDateTimeToDate(
-                        bgResponse.glucoseDateTime,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                    )
+                    val date = if (CommonUtils.isUS()){
+                         DateUtils.convertDateTimeToDate(
+                            bgResponse.glucoseDateTime,
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            DateUtils.DATE_FORMAT_MMddyy_GRAPH
+                        )
+                    }else {
+                         DateUtils.convertDateTimeToDate(
+                            bgResponse.glucoseDateTime,
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                        )
+                    }
                     dateList?.add(Triple(index + 1, date, isfbs))
                     unitValue?.add(Pair(index + 1, bgResponse.glucoseUnit))
                 }

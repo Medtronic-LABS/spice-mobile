@@ -158,7 +158,6 @@ object DefinedParams {
     const val DOB_Details = "dob_details"
     const val Temperature = "temperature"
     const val BioMetrics = "bioMetrics"
-    const val Bio_Metrics = "bio_metrics"
     const val Patient_Visit_Id = "patientVisitId"
     const val btnSubmit = "btnSubmit"
 
@@ -359,4 +358,5 @@ object DefinedParams {
     const val InsuranceType = "insuranceType"
     const val OtherInsurance = "otherInsurance"
     const val NoSymptoms = "No Symptom"
+    const val USFlavour = "us"
 }

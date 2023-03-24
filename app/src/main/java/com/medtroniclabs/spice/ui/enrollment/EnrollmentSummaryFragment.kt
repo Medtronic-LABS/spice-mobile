@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
@@ -17,6 +18,7 @@ import com.medtroniclabs.spice.data.model.PatientCreateResponse
 import com.medtroniclabs.spice.databinding.CardLayoutBinding
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentSummaryBinding
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
@@ -228,16 +230,29 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         llFamilyRoot.let { layout ->
             responseModel.enrollment?.apply {
                 enrollmentDate?.let {
-                    layout.addView(
-                        inflateChildView(
-                            getString(R.string.date_of_enrollment),
-                            DateUtils.convertDateTimeToDate(
-                                it,
-                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                DateUtils.DATE_ddMMyyyy
+                    if (CommonUtils.isUS()){
+                        layout.addView(
+                            inflateChildView(
+                                getString(R.string.date_of_enrollment),
+                                DateUtils.convertDateTimeToDate(
+                                    it,
+                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                    DateUtils.DATE_MMddyyyy
+                                )
                             )
                         )
-                    )
+                    }else{
+                        layout.addView(
+                            inflateChildView(
+                                getString(R.string.date_of_enrollment),
+                                DateUtils.convertDateTimeToDate(
+                                    it,
+                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                    DateUtils.DATE_ddMMyyyy
+                                )
+                            )
+                        )
+                    }
                 }
 
                 var name = ""

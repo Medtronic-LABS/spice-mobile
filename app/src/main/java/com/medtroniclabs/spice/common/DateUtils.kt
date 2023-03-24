@@ -1,17 +1,24 @@
 package com.medtroniclabs.spice.common
 
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import java.text.SimpleDateFormat
 import java.util.*
 
 object DateUtils {
     const val DATE_FORMAT_ddMMyyyy = "dd-MM-yyyy"
     const val DATE_ddMMyyyy = "dd/MM/yyyy"
+    const val DATE_MMddyyyy = "MM/dd/yyyy"
     const val DATE_FORMAT_ddMMyyHHmmss = "dd/MM/yy HH:mm"
-    const val DATE_FORMAT_ddMMyy_GRAPH = "dd-MM-yy"
+    const val DATE_FORMAT_MMddyyHHmmss = "MM/dd/yy HH:mm"
+    const val DATE_FORMAT_ddMMyy_GRAPH = "dd-MM-yyyy"
+    const val DATE_FORMAT_MMddyy_GRAPH = "MM-dd-yyyy"
     const val DATE_FORMAT_yyyyMMddHHmmss = "yyyy-MM-dd'T'HH:mm:ss"
     const val DATE_FORMAT_yyyyMMddHHmmssZZZZZ = "yyyy-MM-dd'T'HH:mm:ssZZZZZ"
     const val DATE_FORMAT_ddMMMyyyy = "dd MMM, yyyy"
+    const val DATE_FORMAT_MMMddyyyy = "MMM dd, yyyy"
 
     fun getTodayDateInMilliseconds(): Long {
         val calendar = Calendar.getInstance()
@@ -62,7 +69,12 @@ object DateUtils {
         return defaultFormat.parse(dateString)
     }
 
-    fun getDateDDMMYYYY() = SimpleDateFormat(DATE_ddMMyyyy, Locale.ENGLISH)
+    fun getDateDDMMYYYY(): SimpleDateFormat {
+        if (CommonUtils.isUS()){
+         return SimpleDateFormat(DATE_MMddyyyy, Locale.ENGLISH)
+        }
+      return SimpleDateFormat(DATE_ddMMyyyy, Locale.ENGLISH)
+    }
 
     fun convertDateTimeToDate(
         inputText: String?,

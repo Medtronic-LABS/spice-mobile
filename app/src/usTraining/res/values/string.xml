@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SPICE US Training</string>
+    <bool name="clearText">true</bool>
+    <string name="dd_mm_yyyy">MM/DD/YYYY</string>
+
+</resources>

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.analytics.FirebaseEventConstants
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -153,13 +154,32 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 )
             }
 
-            binding.tvEnrollDate.text = response.enrollmentAt?.let {
-                DateUtils.convertDateTimeToDate(
-                    it,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
-                )
-            } ?: getString(R.string.pending_enrollment)
+            if (CommonUtils.isUS()) {
+                binding.tvSDOH.paintFlags = Paint.UNDERLINE_TEXT_FLAG
+                binding.tvSDOH.safeClickListener(this)
+                binding.SDOHGroup.visibility = View.VISIBLE
+            } else
+                binding.SDOHGroup.visibility = View.GONE
+
+            if (CommonUtils.isUS()){
+                binding.tvEnrollDate.text = response.enrollmentAt?.let {
+                    DateUtils.convertDateTimeToDate(
+                        it,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_MMMddyyyy
+                    )
+                } ?: getString(R.string.pending_enrollment)
+
+            }else{
+                binding.tvEnrollDate.text = response.enrollmentAt?.let {
+                    DateUtils.convertDateTimeToDate(
+                        it,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMMyyyy
+                    )
+                } ?: getString(R.string.pending_enrollment)
+
+            }
 
             binding.tvProgramId.text = response.programId?.toString() ?: "-"
             binding.tvNationalId.text = response.nationalId ?: "-"
@@ -408,6 +428,12 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 PregnantDetailsDialogFragment.newInstance(this).show(
                     childFragmentManager,
                     PregnantDetailsDialogFragment.TAG
+                )
+            }
+            binding.tvSDOH.id -> {
+                SDOHDetailsDialog.newInstance().show(
+                    childFragmentManager,
+                    SDOHDetailsDialog.TAG
                 )
             }
         }

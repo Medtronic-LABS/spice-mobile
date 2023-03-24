@@ -7,6 +7,7 @@ import android.view.*
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -51,7 +52,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentBloodGlucoseReadingBinding.inflate(inflater, container, false)
         val window: Window? = dialog?.window
         window?.setBackgroundDrawableResource(android.R.color.transparent)
@@ -226,12 +227,21 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                 cancelCallBack = { datePickerDialog = null }
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
-                binding.etAssessmentDate.text =
-                    DateUtils.convertDateTimeToDate(
-                        stringDate,
-                        DateUtils.DATE_FORMAT_ddMMyyyy,
-                        DateUtils.DATE_ddMMyyyy
-                    )
+                if(CommonUtils.isUS()){
+                    binding.etAssessmentDate.text =
+                        DateUtils.convertDateTimeToDate(
+                            stringDate,
+                            DateUtils.DATE_FORMAT_ddMMyyyy,
+                            DateUtils.DATE_MMddyyyy
+                        )
+                }else{
+                    binding.etAssessmentDate.text =
+                        DateUtils.convertDateTimeToDate(
+                            stringDate,
+                            DateUtils.DATE_FORMAT_ddMMyyyy,
+                            DateUtils.DATE_ddMMyyyy
+                        )
+                }
                 datePickerDialog = null
             }
         }
@@ -372,17 +382,32 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         {
             patientDetailViewModel.bgResultHashMap[DefinedParams.Hemoglobin] = binding.etHbA1c.text.toString().toDouble()
         }
-        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
-            binding.etAssessmentDate.text.toString(),
-            DateUtils.DATE_ddMMyyyy,
-            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-        )
+        if (CommonUtils.isUS()){
+            patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                DateUtils.DATE_MMddyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
 
-        patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
-            binding.etAssessmentDate.text.toString(),
-            DateUtils.DATE_ddMMyyyy,
-            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-        )
+            patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                DateUtils.DATE_MMddyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+        } else {
+            patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                DateUtils.DATE_ddMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+
+            patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                DateUtils.DATE_ddMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+        }
+
 
         if(connectivityManager.isNetworkAvailable())
         {

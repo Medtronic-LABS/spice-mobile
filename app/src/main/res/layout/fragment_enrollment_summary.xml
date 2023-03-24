@@ -43,7 +43,8 @@
                     android:minWidth="@dimen/_200sdp"
                     android:paddingHorizontal="@dimen/_20sdp"
                     android:paddingVertical="@dimen/_10sdp"
-                    android:text="@string/find_help" />
+                    android:text="@string/find_help"
+                    android:visibility="gone" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/actionButton"

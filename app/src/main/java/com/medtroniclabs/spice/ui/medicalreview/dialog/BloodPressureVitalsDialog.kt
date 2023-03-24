@@ -10,6 +10,7 @@ import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
+import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -363,13 +364,23 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 cancelCallBack = { datePickerDialog = null }
             ) { _, year, month, dayOfMonth ->
                 val stringDate = "$dayOfMonth-$month-$year"
-                binding.etAssessmentDate.text =
-                    DateUtils.convertDateTimeToDate(
-                        stringDate,
-                        DateUtils.DATE_FORMAT_ddMMyyyy,
-                        DateUtils.DATE_ddMMyyyy
-                    )
-                datePickerDialog = null
+                if (CommonUtils.isUS()){
+                    binding.etAssessmentDate.text =
+                        DateUtils.convertDateTimeToDate(
+                            stringDate,
+                            DateUtils.DATE_FORMAT_ddMMyyyy,
+                            DateUtils.DATE_MMddyyyy
+                        )
+                    datePickerDialog = null
+                }else {
+                    binding.etAssessmentDate.text =
+                        DateUtils.convertDateTimeToDate(
+                            stringDate,
+                            DateUtils.DATE_FORMAT_ddMMyyyy,
+                            DateUtils.DATE_ddMMyyyy
+                        )
+                    datePickerDialog = null
+                }
             }
         }
     }
@@ -564,11 +575,19 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
         bpVitalsViewModel.resultHashMap[DefinedParams.Weight] = binding.etWeight.text.toString().toDouble()
         bpVitalsViewModel.resultHashMap[DefinedParams.UnitMeasurement] = SecuredPreference.getUnitMeasurementType()
         bpVitalsViewModel.resultHashMap[DefinedParams.PatientTrackId] = bpVitalsViewModel.patientTrackId
-        bpVitalsViewModel.resultHashMap[DefinedParams.BPTakenOn] = DateUtils.getDateStringInFormat(
-            binding.etAssessmentDate.text.toString(),
-            DateUtils.DATE_ddMMyyyy,
-            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-        )
+        if (CommonUtils.isUS()){
+            bpVitalsViewModel.resultHashMap[DefinedParams.BPTakenOn] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                DateUtils.DATE_MMddyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+        }else{
+            bpVitalsViewModel.resultHashMap[DefinedParams.BPTakenOn] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                DateUtils.DATE_ddMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+        }
         bpVitalsViewModel.patientDetailsResponse.value?.data?.let { patientDetails ->
             patientDetails.age?.let {
                 bpVitalsViewModel.resultHashMap[DefinedParams.Age] = it
