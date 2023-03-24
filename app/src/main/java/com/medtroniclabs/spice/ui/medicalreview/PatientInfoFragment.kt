@@ -154,12 +154,8 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 )
             }
 
-            if (CommonUtils.isUS()) {
-                binding.tvSDOH.paintFlags = Paint.UNDERLINE_TEXT_FLAG
-                binding.tvSDOH.safeClickListener(this)
-                binding.SDOHGroup.visibility = View.VISIBLE
-            } else
-                binding.SDOHGroup.visibility = View.GONE
+            binding.SDOHGroup.visibility =
+                if (response.sdoh?.sdoh.isNullOrEmpty()) View.GONE else View.VISIBLE
 
             if (CommonUtils.isUS()){
                 binding.tvEnrollDate.text = response.enrollmentAt?.let {
@@ -431,10 +427,14 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
                 )
             }
             binding.tvSDOH.id -> {
-                SDOHDetailsDialog.newInstance().show(
-                    childFragmentManager,
-                    SDOHDetailsDialog.TAG
-                )
+                viewModel.patientDetailsResponse.value?.data?.let { detailModel ->
+                    detailModel.sdoh?.sdoh?.let { sdohDetails ->
+                        SDOHDetailsDialog.newInstance(sdohDetails).show(
+                            childFragmentManager,
+                            SDOHDetailsDialog.TAG
+                        )
+                    }
+                }
             }
         }
     }

@@ -62,7 +62,8 @@ data class PatientDetailsModel(
     val isDiabetesDiagnosis: Boolean = false,
     val isHtnDiagnosis: Boolean = false,
     var lastMenstrualPeriodDate: String? = null,
-    var estimatedDeliveryDate: String? = null
+    var estimatedDeliveryDate: String? = null,
+    var sdoh: SDOHModel? = null
 ) : Serializable
 
 data class PregnancyDetails(
@@ -75,4 +76,9 @@ data class LifestyleModel(
     var lifestyleAnswer: String? = null,
     var lifestyle: String? = null,
     var lifestyleType: String? = null
+) : Serializable
+
+data class SDOHModel(
+    val id: Long,
+    var sdoh: HashMap<String, Any>? = null
 ) : Serializable

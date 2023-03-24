@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.google.gson.Gson
+import com.google.gson.internal.LinkedTreeMap
 import com.google.gson.reflect.TypeToken
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
@@ -2825,13 +2826,16 @@ class FormGenerator(
     }
 
 
-    private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
+    private fun autoPopulateFields(screeningDetails: HashMap<*, *>?, isEnabled: Boolean? = null) {
         if (screeningDetails != null) {
                 screeningDetails.keys.forEach { key ->
                     if (key is String) {
                         getViewByTag(key)?.let { view ->
                             val value = screeningDetails[key]
                             if (view is AppCompatEditText && !key.equals(DefinedParams.lastMealTime,ignoreCase = true)) {
+                                isEnabled?.let {
+                                    view.isEnabled = it
+                                }
                                 if (value is String) {
                                     view.setText(value)
                                 } else if (value is Number) {
@@ -2840,6 +2844,9 @@ class FormGenerator(
                             } else if (view is RadioGroup) {
                                 view.children.iterator().forEach childLoop@{ radioBtn ->
                                     radioBtn as RadioButton
+                                    isEnabled?.let {
+                                        radioBtn.isEnabled = it
+                                    }
                                     if (value is String && ((radioBtn.text.toString().equals(value, ignoreCase = true)) ||
                                                 (radioBtn.tag != null && radioBtn.tag.toString()
                                                     .equals(value, ignoreCase = true)))) {
@@ -2855,6 +2862,9 @@ class FormGenerator(
                                 }
                             } else if (view is Spinner) {
                                 val adapter = view.adapter
+                                isEnabled?.let {
+                                    view.isEnabled = it
+                                }
                                 if (adapter != null && adapter is CustomSpinnerAdapter) {
                                     if(value is Long) {
                                         val selectedIndex = adapter.getIndexOfItem(value)
@@ -2867,6 +2877,25 @@ class FormGenerator(
                                         val selectedIndex = adapter.getIndexOfItemByName(value)
                                         if(selectedIndex!= -1)
                                             view.setSelection(selectedIndex, true)
+                                    }
+                                }
+                            } else if (view is LinearLayout && resources.getResourceEntryName(view.id)
+                                    .equals("checkBoxRoot")
+                            ) {
+                                view.children.forEach root@{ cb ->
+                                    if (cb is CheckBox && value is ArrayList<*>) {
+                                        isEnabled?.let {
+                                            cb.isEnabled = it
+                                        }
+                                        value.forEach { cbValue ->
+                                            if (cbValue is LinkedTreeMap<*, *>) {
+                                                val id = cbValue[DefinedParams.ID]
+                                                if (id is String && id == cb.text.toString()) {
+                                                    cb.isChecked = true
+                                                    return@root
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -3435,4 +3464,25 @@ class FormGenerator(
     }
 
 
+    fun getSDOH(formEntity: FormEntity, userValues: HashMap<String, Any>) {
+        try {
+            val gson = Gson()
+            val type = object : TypeToken<List<AccountWorkflow>>() {}.type
+            val workFlowModel = gson.fromJson<List<AccountWorkflow>>(formEntity.formString, type)
+            var filteredViews: List<FormLayout>? = null
+            workFlowModel.forEach {
+                val rootModel = gson.fromJson(it.formInput, FormResponseRootModel::class.java)
+                filteredViews = rootModel.formLayout.filter { it.family == "sdoh" }
+                if (!filteredViews.isNullOrEmpty()) {
+                    return@forEach
+                }
+            }
+            filteredViews?.let { views ->
+                populateViews(views)
+                autoPopulateFields(userValues, false)
+            }
+        } catch (e: Exception) {
+            //Exception - Catch block
+        }
+    }
 }

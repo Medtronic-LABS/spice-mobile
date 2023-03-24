@@ -426,7 +426,10 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 binding.llBpReading.etDiastolicOne.text.isNullOrBlank())
         {
             isValid = false
-            binding.tvBpLogErrorMessage.text = bpVitalsViewModel.bpLog?.cultureErrorMessage ?: bpVitalsViewModel.bpLog?.errorMessage
+            binding.tvBpLogErrorMessage.text = getErrorMessage(
+                bpVitalsViewModel.bpLog?.cultureErrorMessage
+                    ?: bpVitalsViewModel.bpLog?.errorMessage
+            )
             binding.tvBpLogErrorMessage.visibility = View.VISIBLE
         }else{
             isValid = validBPInputCheck(isValid)
@@ -453,7 +456,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             binding.tvBpLogErrorMessage.visibility = View.GONE
         } else {
             isValid = false
-            binding.tvBpLogErrorMessage.text = validationBPResultModel.message
+            binding.tvBpLogErrorMessage.text = getErrorMessage(validationBPResultModel.message)
             binding.tvBpLogErrorMessage.visibility = View.VISIBLE
         }
         return isValid
@@ -615,5 +618,9 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 getString(R.string.no_internet_error), false
             ) {}
         }
+    }
+
+    private fun getErrorMessage(errorMessage: String?): String {
+        return if (errorMessage.isNullOrBlank()) getString(R.string.default_user_input_error) else errorMessage
     }
 }

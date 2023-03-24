@@ -93,6 +93,8 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             RoleConstant.LAB_TECHNICIAN,
             RoleConstant.PHARMACIST,
             RoleConstant.NUTRITIONIST,
+            RoleConstant.COMMUNITY_HEALTH_WORKER,
+            RoleConstant.CARE_COORDINATOR
         )
         if (list.contains(SecuredPreference.getSelectedSiteEntity()?.role) && binding.navView.menu.size() > 0) {
             binding.navView.menu.forEach { menuItem ->

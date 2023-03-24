@@ -12,7 +12,6 @@ import android.provider.ContactsContract
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.StringConverter
@@ -135,7 +134,7 @@ class UploadForegroundService : Service() {
             screeningUploadList = screeningRepository.getAllScreeningRecords(false)
 
             val screeningEntityAsync = async {
-                uploadAPIServiceCall(0)
+                uploadAPIServiceCall(0, initialCounter)
             }
             if (screeningEntityAsync.await().isSuccess) {
                 //delete all synced screening entities
@@ -146,7 +145,7 @@ class UploadForegroundService : Service() {
     }
 
 
-    private suspend fun uploadAPIServiceCall(index: Int): Result<Boolean> {
+    private suspend fun uploadAPIServiceCall(index: Int, skipCounter: Int): Result<Boolean> {
 
         screeningUploadList ?: return Result.success(value = false)
 
@@ -157,8 +156,18 @@ class UploadForegroundService : Service() {
                         val requestJson = parseRequest(generalDetails, screeningDetails)
                         if (requestJson != null) {
                             val request = StringConverter.getJsonObject(Gson().toJson(requestJson))
-                            invokeAPICall(request, requestJson)
-                        } else uploadAPIServiceCall(index + 1)
+                            val response = if(requestJson.containsKey("bio_metrics"))
+                                onBoardingRepo.createPatientScreening(request)
+                            else
+                                onBoardingRepo.createScreeningLog(request)
+
+                            handleScreeningResponse(
+                                response,
+                                id,
+                                index,
+                                skipCounter
+                            )
+                        } else uploadAPIServiceCall(index + 1, initialCounter)
                     } catch (e: Exception) {
                         e.printStackTrace()
                         return Result.success(false)
@@ -172,11 +181,26 @@ class UploadForegroundService : Service() {
         return Result.success(false)
     }
 
-    private suspend fun invokeAPICall(request: JsonObject, requestJson: java.util.HashMap<String, Any>):Response<ScreeningPatientResponse> {
-        return if (requestJson.containsKey(DefinedParams.Bio_Metrics))
-            onBoardingRepo.createPatientScreening(request)
-        else
-            onBoardingRepo.createScreeningLog(request)
+    private suspend fun handleScreeningResponse(
+        response: Response<ScreeningPatientResponse>,
+        id: Long,
+        index: Int,
+        skipCounter: Int
+    ) {
+        if (response.isSuccessful) {
+            val responseBody = response.body()
+            responseBody?.let {
+                screeningRepository.updateScreeningRecordById(
+                    id,
+                    true
+                )
+                uploadAPIServiceCall(index + 1, initialCounter)
+            }
+        } else
+            uploadAPIServiceCall(
+                if (skipCounter < totalSkipCount) index else index + 1,
+                if (skipCounter < totalSkipCount) skipCounter + 1 else initialCounter
+            )
     }
 
     private fun parseRequest(
