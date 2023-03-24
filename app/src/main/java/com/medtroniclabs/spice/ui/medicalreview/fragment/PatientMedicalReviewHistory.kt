@@ -45,19 +45,34 @@ class PatientMedicalReviewHistory : Fragment() {
 
         val bundle = Bundle().apply {
             putString(AssessmentHistoryFragment.TAG, AssessmentHistoryFragment.BP_TAG)
+            putString(AssessmentHistoryFragmentUS.TAG, AssessmentHistoryFragmentUS.BP_TAG)
         }
-        replaceFragmentInId<AssessmentHistoryFragment>(
-            binding.patientBPHistory.id,
-            bundle
-        )
+
         val bgBundle = Bundle().apply {
             putString(AssessmentHistoryFragment.TAG, AssessmentHistoryFragment.BG_TAG)
+            putString(AssessmentHistoryFragmentUS.TAG, AssessmentHistoryFragmentUS.BG_TAG)
         }
-        replaceFragmentInId<AssessmentHistoryFragment>(
-            binding.patientBGHistory.id,
-            bgBundle
 
-        )
+        if (CommonUtils.isUS()) {
+            replaceFragmentInId<AssessmentHistoryFragmentUS>(
+                binding.patientBPHistory.id,
+                bundle
+            )
+            replaceFragmentInId<AssessmentHistoryFragmentUS>(
+                binding.patientBGHistory.id,
+                bgBundle
+            )
+        } else {
+            replaceFragmentInId<AssessmentHistoryFragment>(
+                binding.patientBPHistory.id,
+                bundle
+            )
+            replaceFragmentInId<AssessmentHistoryFragment>(
+                binding.patientBGHistory.id,
+                bgBundle
+
+            )
+        }
         val origin = if (arguments?.containsKey(DefinedParams.Origin) == true) arguments?.getString(
             DefinedParams.Origin
         ) else null

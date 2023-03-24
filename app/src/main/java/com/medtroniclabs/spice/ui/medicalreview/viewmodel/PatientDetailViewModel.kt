@@ -89,6 +89,8 @@ class PatientDetailViewModel @Inject constructor(
     val refreshGraphDetails = MutableLiveData<Resource<Boolean>>()
     val patientRemoveResponse = MutableLiveData<Resource<HashMap<String,Any>>>()
     var diagnosisList = ArrayList<DiagnosisEntity>()
+    val onBPValueSelectedObserver = MutableLiveData<GraphModel>()
+    val onBGValueSelectedObserver = MutableLiveData<GraphModel>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager

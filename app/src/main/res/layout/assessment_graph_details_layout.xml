@@ -92,8 +92,8 @@
 
     <ImageView
         android:id="@+id/ivGraphNext"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/_15sdp"
         android:contentDescription="@string/next"
         android:src="@drawable/ic_next_graph_selector"
@@ -102,8 +102,8 @@
 
     <ImageView
         android:id="@+id/ivGraphPrevious"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/_24sdp"
         android:contentDescription="@string/previous"
         android:src="@drawable/ic_previous_graph_selector"

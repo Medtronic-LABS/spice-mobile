@@ -2,7 +2,6 @@ package com.medtroniclabs.spice.ui.medicalreview.fragment
 
 import android.graphics.Color
 import android.graphics.Typeface
-import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -25,14 +24,15 @@ import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import com.github.mikephil.charting.listener.ChartTouchListener
 import com.github.mikephil.charting.listener.OnChartGestureListener
 import com.github.mikephil.charting.listener.OnChartValueSelectedListener
-import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.customGetSerializable
 import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.MedicalReviewConstant
 import com.medtroniclabs.spice.data.model.BPLogListResponse
+import com.medtroniclabs.spice.data.model.BloodGlucose
 import com.medtroniclabs.spice.data.model.BloodGlucoseListResponse
+import com.medtroniclabs.spice.data.model.GraphModel
 import com.medtroniclabs.spice.databinding.FragmentHistoryGraphBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.mgdl
@@ -46,6 +46,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
     private var isBPSummary: Boolean = false
     private var graphDetails: Any? = null
+    private var fbsGlucoseList: List<BloodGlucose>? = null
+    private var rbsGlucoseList: List<BloodGlucose>? = null
     private lateinit var binding: FragmentHistoryGraphBinding
     private var dateList: ArrayList<Triple<Int, String, Boolean>>? = null
     private var unitValue: ArrayList<Pair<Int, String?>>? = null
@@ -57,13 +59,27 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let {
-            it.getString(AssessmentHistoryFragment.TAG)?.let { tag ->
+        arguments?.let { bundle ->
+            bundle.getString(AssessmentHistoryFragment.TAG)?.let { tag ->
                 isBPSummary = (tag == AssessmentHistoryFragment.BP_TAG)
             }
-            (it.customGetSerializable(IntentConstants.graphDetails) as Any?)?.let { details ->
+            (bundle.customGetSerializable(IntentConstants.graphDetails) as Any?)?.let { details ->
                 graphDetails = details
             }
+            parseGlucoseLogList()
+        }
+    }
+
+    private fun parseGlucoseLogList() {
+        if (!isBPSummary) {
+            fbsGlucoseList =
+                (graphDetails as? BloodGlucoseListResponse)?.glucoseLogList?.filter {
+                    it.glucoseType.equals(DefinedParams.FBS)
+                }
+            rbsGlucoseList =
+                (graphDetails as? BloodGlucoseListResponse)?.glucoseLogList?.filter {
+                    it.glucoseType.equals(DefinedParams.RBS)
+                }
         }
     }
 
@@ -87,6 +103,36 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             }
         }
         attachObserver()
+    }
+
+    fun graphSetSelection(
+        index: Int,
+        dataSetIndex: Int,
+        isBG: Boolean = false,
+        itemId: Long? = null
+    ) {
+        val sets = binding.lineChart.data.dataSets[dataSetIndex]
+        if (!isBG) {
+            if (index >= 0 && index < sets.entryCount) {
+                val entry = sets.getEntryForIndex(index)
+                binding.lineChart.highlightValue(entry.x, entry.y, dataSetIndex)
+            }
+        }
+        else {
+            itemId?.let {
+                val entryCount = sets.entryCount - 1
+                for (i in 0..entryCount) {
+                    val entry = sets.getEntryForIndex(i)
+                    entry?.data?.let { data ->
+                        (data as? Long?)?.let { dataId ->
+                            if (dataId == itemId) {
+                                binding.lineChart.highlightValue(entry.x, entry.y, dataSetIndex)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun attachObserver() {
@@ -386,13 +432,14 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 bgResponse.glucoseValue?.let { glucoseValue ->
                     var isfbs = false
                     if (bgResponse.glucoseType?.lowercase() == DefinedParams.rbs) {
-                        systolicXYValues?.add(Entry((index + 1).toFloat(), glucoseValue.toFloat()))
+                        systolicXYValues?.add(Entry((index + 1).toFloat(), glucoseValue.toFloat(),bgResponse._id))
                     } else {
                         isfbs = true
                         diastolicXYValues?.add(
                             Entry(
                                 (index + 1).toFloat(),
-                                glucoseValue.toFloat()
+                                glucoseValue.toFloat(),
+                                bgResponse._id
                             )
                         )
                     }
@@ -498,6 +545,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             if (it.size > 0)
                 binding.lineChart.data = data
         }
+
     }
 
     override fun onChartGestureStart(
@@ -560,9 +608,48 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     }
 
     override fun onValueSelected(e: Entry?, h: Highlight?) {
-        /**
-         * this method is not used
-         */
+        val dataSetIndex = binding.lineChart.data.getDataSetForEntry(e)
+        val entryIndex = dataSetIndex.getEntryIndex(e)
+        if (isBPSummary) {
+            (graphDetails as? BPLogListResponse?)?.bpLogList?.let {
+                if (entryIndex >= 0 && entryIndex < it.size)
+                    viewModel.onBPValueSelectedObserver.value = GraphModel(it[entryIndex], null, entryIndex, it.size)
+            }
+        } else { //rbs - 1 and fbs -2
+            val dropdownSelected = viewModel.selectedBGDropDown.value
+            var type: String? = null
+            if (dropdownSelected == 1) type = DefinedParams.fbs else if (dropdownSelected == 2) type =
+                DefinedParams.rbs
+            when{
+                dropdownSelected == MedicalReviewConstant.fbs_rbs_code -> {
+                    (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.let { bgList ->
+                        refreshView(bgList, e)
+                    }
+                }
+                else -> {
+                    (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.filter {
+                        it.glucoseType.equals(
+                            type,
+                            ignoreCase = true
+                        )
+                    }?.let { bgList ->
+                        if(bgList.isNotEmpty())
+                            refreshView(bgList, e)
+                    }
+                }
+            }
+
+        }
+    }
+
+    private fun refreshView(bgList: List<BloodGlucose>, e: Entry?) {
+        e?.data?.let {entryData ->
+            entryData as Long
+            bgList.indexOfFirst { it._id == entryData }.let {
+                viewModel.onBGValueSelectedObserver.value =
+                    GraphModel(null, bgList[it], it, bgList.size)
+            }
+        }
     }
 
     override fun onNothingSelected() {
@@ -575,5 +662,16 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         /**
          * this method is not used
          */
+    }
+
+    public fun getItemList():Any? {
+        return graphDetails
+    }
+
+    fun getGlucoseList(type: String): List<BloodGlucose>? {
+        if (fbsGlucoseList?.isEmpty() == true && rbsGlucoseList?.isEmpty() == true)
+            parseGlucoseLogList()
+
+        return if (type == DefinedParams.FBS) fbsGlucoseList else rbsGlucoseList
     }
 }
