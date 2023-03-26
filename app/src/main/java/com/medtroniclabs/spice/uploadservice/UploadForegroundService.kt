@@ -173,7 +173,7 @@ class UploadForegroundService : Service() {
     }
 
     private suspend fun invokeAPICall(request: JsonObject, requestJson: java.util.HashMap<String, Any>):Response<ScreeningPatientResponse> {
-        return if (requestJson.containsKey(DefinedParams.BioMetrics))
+        return if (requestJson.containsKey(DefinedParams.Bio_Metrics))
             onBoardingRepo.createPatientScreening(request)
         else
             onBoardingRepo.createScreeningLog(request)

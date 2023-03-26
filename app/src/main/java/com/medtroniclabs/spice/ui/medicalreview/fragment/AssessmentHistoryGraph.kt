@@ -46,14 +46,13 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
 
     private var isBPSummary: Boolean = false
     private var graphDetails: Any? = null
-    private var fbsGlucoseList: List<BloodGlucose>? = null
-    private var rbsGlucoseList: List<BloodGlucose>? = null
     private lateinit var binding: FragmentHistoryGraphBinding
-    private var dateList: ArrayList<Triple<Int, String, Boolean>>? = null
+    private var dateList: ArrayList<Triple<Int, String, String>>? = null
     private var unitValue: ArrayList<Pair<Int, String?>>? = null
     private val option: Int = 1
     private var systolicXYValues: ArrayList<Entry>? = null
     private var diastolicXYValues: ArrayList<Entry>? = null
+    private var hbA1CXYValues: ArrayList<Entry>? = null
     private var lineDataSets: ArrayList<ILineDataSet>? = null
     private val viewModel: PatientDetailViewModel by activityViewModels()
 
@@ -66,20 +65,6 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             (bundle.customGetSerializable(IntentConstants.graphDetails) as Any?)?.let { details ->
                 graphDetails = details
             }
-            parseGlucoseLogList()
-        }
-    }
-
-    private fun parseGlucoseLogList() {
-        if (!isBPSummary) {
-            fbsGlucoseList =
-                (graphDetails as? BloodGlucoseListResponse)?.glucoseLogList?.filter {
-                    it.glucoseType.equals(DefinedParams.FBS)
-                }
-            rbsGlucoseList =
-                (graphDetails as? BloodGlucoseListResponse)?.glucoseLogList?.filter {
-                    it.glucoseType.equals(DefinedParams.RBS)
-                }
         }
     }
 
@@ -111,14 +96,16 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         isBG: Boolean = false,
         itemId: Long? = null
     ) {
-        val sets = binding.lineChart.data.dataSets[dataSetIndex]
+        var dsIndex = dataSetIndex
+        if (dataSetIndex >= binding.lineChart.data.dataSets.size)
+            dsIndex = 0
+        val sets = binding.lineChart.data.dataSets[dsIndex]
         if (!isBG) {
             if (index >= 0 && index < sets.entryCount) {
                 val entry = sets.getEntryForIndex(index)
-                binding.lineChart.highlightValue(entry.x, entry.y, dataSetIndex)
+                binding.lineChart.highlightValue(entry.x, entry.y, dsIndex)
             }
-        }
-        else {
+        } else {
             itemId?.let {
                 val entryCount = sets.entryCount - 1
                 for (i in 0..entryCount) {
@@ -126,7 +113,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                     entry?.data?.let { data ->
                         (data as? Long?)?.let { dataId ->
                             if (dataId == itemId) {
-                                binding.lineChart.highlightValue(entry.x, entry.y, dataSetIndex)
+                                binding.lineChart.highlightValue(entry.x, entry.y, dsIndex)
+                                return
                             }
                         }
                     }
@@ -205,6 +193,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             R.layout.custom_marker_view_layout,
             systolicXYValues,
             diastolicXYValues,
+            hbA1CXYValues,
+            selectedBGDropDown,
             dateList,
             isBPSummary,
             unitValue
@@ -260,8 +250,10 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         binding.lineChart.isScaleYEnabled = false
         var lineSetOneTitle = ""
         var lineSetTwoTitle = ""
+        var lineSetThreeTitle = ""
         var lineSetOne = 0f
         var lineSetTwo = 0f
+        var lineSetThree = 0f
         bpDetails?.bpThreshold?.let {
             lineSetOneTitle = "(Dia ${it.diastolic})"
             lineSetTwoTitle = "(Sys ${it.systolic})"
@@ -338,6 +330,20 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                     )
                 }
             }
+            thresholdList.find { it.unit == DefinedParams.percentage }?.let {
+                if(selectedBGDropDown==4){
+                    lineSetThreeTitle = "(HbA1c: ${it.hba1c} (${DefinedParams.percentage}))"
+                    lineSetThree = it.hba1c
+                    yAxisLeft.addLimitLine(
+                        getLimitLine(
+                            lineSetThree,
+                            lineSetThreeTitle,
+                            LimitLine.LimitLabelPosition.LEFT_TOP,
+                            color = R.color.purple_200
+                        )
+                    )
+                }
+            }
         }
 
         //  ll1.setTypeface(tf);
@@ -396,6 +402,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     ) {
         diastolicXYValues = ArrayList()
         systolicXYValues = ArrayList()
+        hbA1CXYValues = ArrayList()
         dateList = ArrayList()
         unitValue = ArrayList()
         bpDetails?.bpLogList?.let { list ->
@@ -412,52 +419,81 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                         bpResponse.avgDiastolic.toFloat()
                     )
                 )
-                val date = if (CommonUtils.isUS()){
+                val date = if (CommonUtils.isUS()) {
                     DateUtils.convertDateTimeToDate(
                         bpResponse.bpTakenOn,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_MMddyy_GRAPH
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_MMddyy_GRAPH
                     ).ifEmpty { getString(R.string.separator_hyphen) }
-                }else{
+                } else {
                     DateUtils.convertDateTimeToDate(
                         bpResponse.bpTakenOn,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        DateUtils.DATE_FORMAT_ddMMyy_GRAPH
                     ).ifEmpty { getString(R.string.separator_hyphen) }
                 }
 
-                dateList?.add(Triple(index + 1, date, true))
+                dateList?.add(Triple(index + 1, date, DefinedParams.Systolic))
             }
         }
         bgDetails?.glucoseLogList?.let { list ->
             list.forEachIndexed { index, bgResponse ->
-                bgResponse.glucoseValue?.let { glucoseValue ->
-                    var isfbs = false
-                    if (bgResponse.glucoseType?.lowercase() == DefinedParams.rbs) {
-                        systolicXYValues?.add(Entry((index + 1).toFloat(), glucoseValue.toFloat(),bgResponse._id))
-                    } else {
-                        isfbs = true
-                        diastolicXYValues?.add(
-                            Entry(
-                                (index + 1).toFloat(),
-                                glucoseValue.toFloat(),
-                                bgResponse._id
+                if (viewModel.selectedBGDropDown.value == MedicalReviewConstant.hba1c_code) {
+                    bgResponse.hba1c?.let { hba1cValue ->
+                        if (hba1cValue.isNotEmpty() && hba1cValue.isNotBlank()) {
+                            hbA1CXYValues?.add(
+                                Entry(
+                                    (index + 1).toFloat(),
+                                    hba1cValue.toFloat(),
+                                    bgResponse._id
+                                )
                             )
-                        )
+                            val date = DateUtils.convertDateTimeToDate(
+                                bgResponse.glucoseDateTime,
+                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                            )
+                            dateList?.add(Triple(index + 1, date, DefinedParams.HbA1c))
+                        }
                     }
-                    val date = if (CommonUtils.isUS()){
-                         DateUtils.convertDateTimeToDate(
-                            bgResponse.glucoseDateTime,
-                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                            DateUtils.DATE_FORMAT_MMddyy_GRAPH
-                        )
-                    }else {
-                         DateUtils.convertDateTimeToDate(
-                            bgResponse.glucoseDateTime,
-                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                            DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                        )
+                } else {
+                    bgResponse.glucoseValue?.let { glucoseValue ->
+                        var isfbs: String
+                        if (bgResponse.glucoseType?.lowercase() == DefinedParams.rbs) {
+                            isfbs = DefinedParams.RBS
+                            systolicXYValues?.add(
+                                Entry(
+                                    (index + 1).toFloat(),
+                                    glucoseValue.toFloat(),
+                                    bgResponse._id
+                                )
+                            )
+                        } else {
+                            isfbs = DefinedParams.FBS
+                            diastolicXYValues?.add(
+                                Entry(
+                                    (index + 1).toFloat(),
+                                    glucoseValue.toFloat(),
+                                    bgResponse._id
+                                )
+                            )
+                        }
+                        val date = if (CommonUtils.isUS()) {
+                            DateUtils.convertDateTimeToDate(
+                                bgResponse.glucoseDateTime,
+                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                DateUtils.DATE_FORMAT_MMddyy_GRAPH
+                            )
+                        } else {
+                            DateUtils.convertDateTimeToDate(
+                                bgResponse.glucoseDateTime,
+                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                            )
+                        }
+                        dateList?.add(Triple(index + 1, date, isfbs))
+                        unitValue?.add(Pair(index + 1, bgResponse.glucoseUnit))
                     }
-                    dateList?.add(Triple(index + 1, date, isfbs))
-                    unitValue?.add(Pair(index + 1, bgResponse.glucoseUnit))
                 }
             }
         }
@@ -470,6 +506,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
     ) {
         var dataSetOneTitle = ""
         var dataSetTwoTitle = ""
+        var dataSetThreeTitle = ""
         bpDetails?.bpThreshold?.let {
             dataSetOneTitle = "Sys: ${it.systolic} (Optimal)"
             dataSetTwoTitle = "Dia: ${it.diastolic} (Optimal)"
@@ -477,6 +514,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         bgDetails?.glucoseThreshold?.get(0)?.let {
             dataSetOneTitle = "RBS: ${it.rbs} (Optimal)"
             dataSetTwoTitle = "FBS: ${it.fbs} (Optimal)"
+            dataSetThreeTitle = "HbA1c: ${it.hba1c} (Optimal)"
         }
 
         val dataSetOne = LineDataSet(systolicXYValues, dataSetOneTitle)
@@ -523,6 +561,19 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         dataSetTwo.setCircleColors(requireContext().getColor(R.color.ncd_accent))
         dataSetTwo.setDrawValues(false)
 
+        val dataSetThree = LineDataSet(hbA1CXYValues, dataSetThreeTitle)
+        dataSetThree.color =
+            ContextCompat.getColor(requireContext(), R.color.purple_200)
+        dataSetThree.lineWidth = 2f
+        dataSetThree.highLightColor =
+            ContextCompat.getColor(requireContext(), R.color.purple_200)
+        dataSetThree.setDrawHorizontalHighlightIndicator(false)
+        dataSetThree.circleRadius = 5f
+
+        dataSetThree.setDrawCircleHole(false)
+        dataSetThree.setCircleColors(requireContext().getColor(R.color.purple_200))
+        dataSetThree.setDrawValues(false)
+
         lineDataSets = ArrayList()
         // create a data object with the datasets
         // Don't change the Data Set order added here sys, dia, pulse as its dependant for marker.
@@ -538,6 +589,9 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             if (selectedBGDropDown == MedicalReviewConstant.fbs_code && dataSetTwo.entryCount > 0) {
                 lineDataSets?.add(dataSetTwo)
             }
+            if (selectedBGDropDown == MedicalReviewConstant.hba1c_code && dataSetThree.entryCount > 0){
+                lineDataSets?.add(dataSetThree)
+            }
         }
         val data = LineData(lineDataSets)
         // set data
@@ -545,7 +599,6 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             if (it.size > 0)
                 binding.lineChart.data = data
         }
-
     }
 
     override fun onChartGestureStart(
@@ -618,13 +671,22 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         } else { //rbs - 1 and fbs -2
             val dropdownSelected = viewModel.selectedBGDropDown.value
             var type: String? = null
-            if (dropdownSelected == 1) type = DefinedParams.fbs else if (dropdownSelected == 2) type =
-                DefinedParams.rbs
-            when{
-                dropdownSelected == MedicalReviewConstant.fbs_rbs_code -> {
+            when (dropdownSelected) {
+                MedicalReviewConstant.fbs_code -> type = DefinedParams.fbs
+                MedicalReviewConstant.rbs_code -> type = DefinedParams.rbs
+                MedicalReviewConstant.hba1c_code -> type = DefinedParams.HbA1c
+            }
+            when (dropdownSelected) {
+                MedicalReviewConstant.fbs_rbs_code -> {
                     (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.let { bgList ->
                         refreshView(bgList, e)
                     }
+                }
+                MedicalReviewConstant.hba1c_code -> {
+                    (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.filter { (it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank()) }
+                        ?.let { bgList ->
+                            refreshView(bgList, e)
+                        }
                 }
                 else -> {
                     (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.filter {
@@ -664,14 +726,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
          */
     }
 
-    public fun getItemList():Any? {
+    fun getItemList():Any? {
         return graphDetails
-    }
-
-    fun getGlucoseList(type: String): List<BloodGlucose>? {
-        if (fbsGlucoseList?.isEmpty() == true && rbsGlucoseList?.isEmpty() == true)
-            parseGlucoseLogList()
-
-        return if (type == DefinedParams.FBS) fbsGlucoseList else rbsGlucoseList
     }
 }

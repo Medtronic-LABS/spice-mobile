@@ -134,7 +134,7 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
         response: BloodGlucoseListResponse
     ) {
         var type: String? = null
-        if (num == 1) type = DefinedParams.fbs else if (num == 2) type =
+        if (num == MedicalReviewConstant.fbs_code) type = DefinedParams.fbs else if (num == MedicalReviewConstant.rbs_code) type =
             DefinedParams.rbs
         if (type != null) {
             val haveData = logList.firstOrNull { it.glucoseType == type }
@@ -308,25 +308,22 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
     private fun renderLatestBGLogDetails(latestGlucoseLog: BloodGlucose?) {
         latestGlucoseLog?.apply {
             if (glucoseDateTime != null) {
-                if (CommonUtils.isUS()){
-                    binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
-                        glucoseDateTime,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_MMMddyyyy
-                    )
-                }else{
-                    binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
-                        glucoseDateTime,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMMyyyy
-                    )
-                }
+                binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
+                    glucoseDateTime,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
             }
 
             binding.llSummaryDetails.tvValue.text =
-                if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${getGlucoseUnit(glucoseUnit, false)}" else "-"
+                if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
+                    getGlucoseUnit(
+                        glucoseUnit,
+                        false
+                    )
+                }" else "-"
             setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
-        }?: kotlin.run {
+        } ?: kotlin.run {
             binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
             binding.llSummaryDetails.tvValue.text = getString(R.string.separator_hyphen)
             binding.llSummaryDetails.tvSymptomValue.text = getString(R.string.separator_hyphen)

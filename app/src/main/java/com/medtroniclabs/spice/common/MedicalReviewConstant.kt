@@ -28,4 +28,5 @@ object MedicalReviewConstant {
     const val fbs_code = 1
     const val rbs_code = 2
     const val fbs_rbs_code = 3
+    const val hba1c_code = 4
 }

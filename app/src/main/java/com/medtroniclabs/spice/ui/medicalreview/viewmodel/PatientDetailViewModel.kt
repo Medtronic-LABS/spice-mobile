@@ -204,6 +204,7 @@ class PatientDetailViewModel @Inject constructor(
                     } else
                         patientBloodGlucoseListResponse.postError()
                 } catch (e: Exception) {
+                    e.printStackTrace()
                     patientBloodGlucoseListResponse.postError()
                 }
             }

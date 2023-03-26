@@ -86,10 +86,17 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                 viewModel.patientBloodGlucoseListResponse.value?.data?.let { response ->
                     response.glucoseLogList?.let { logList ->
                         var type: String? = null
-                        if (num == 1) type = DefinedParams.fbs else if (num == 2) type =
-                            DefinedParams.rbs
+                        when (num) {
+                            MedicalReviewConstant.fbs_code -> type = DefinedParams.fbs
+                            MedicalReviewConstant.rbs_code -> type = DefinedParams.rbs
+                            MedicalReviewConstant.hba1c_code -> type = DefinedParams.HbA1c
+                        }
                         if (type != null) {
-                            val haveData = logList.filter { it.glucoseType == type }
+                            val haveData = when(type)
+                            {
+                                DefinedParams.HbA1c -> logList.filter { (it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank()) }
+                                else -> logList.filter { it.glucoseType == type }
+                            }
                             if (haveData.isNotEmpty())
                             {
                                 handleNextPreviousButton(haveData.size -1, haveData.size)
@@ -210,7 +217,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
             binding.llSummaryDetails.tvDate.text = DateUtils.convertDateTimeToDate(
                 bpTakenOn,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                DateUtils.DATE_FORMAT_ddMMMyyyy
+                DateUtils.DATE_FORMAT_MMMddyyyy
             ).ifEmpty { getString(R.string.separator_hyphen) }
             binding.llSummaryDetails.tvValue.text = getString(
                 R.string.average_mmhg_string,
@@ -318,7 +325,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                 binding.llSummaryDetails.tvDate.text = DateUtils.convertDateTimeToDate(
                     glucoseDateTime,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
+                    DateUtils.DATE_FORMAT_MMMddyyyy
                 )
             }
 
@@ -349,6 +356,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                 }
                 binding.tvLineOne.text = DefinedParams.RBS
                 binding.tvLineTwo.text = DefinedParams.FBS
+                binding.tvLineThree.text = DefinedParams.HbA1c
                 replaceFragmentInId<AssessmentHistoryGraph>(bundle = bundle)
             } else {
                 showNoRecordView()
@@ -449,12 +457,16 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                             val code = viewModel.selectedBGDropDown.value
                             when (code) {
                                 MedicalReviewConstant.fbs_rbs_code -> graphList = list
+                                MedicalReviewConstant.hba1c_code -> list.filter { (it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank()) }.let {
+                                    graphList = ArrayList(it)
+                                }
                                 MedicalReviewConstant.fbs_code -> list.filter { it.glucoseType?.equals(DefinedParams.FBS,ignoreCase = true) == true }.let {
                                     graphList = ArrayList(it)
                                 }
                                 MedicalReviewConstant.rbs_code -> list.filter { it.glucoseType?.equals(DefinedParams.RBS,ignoreCase = true) == true }.let {
                                     graphList = ArrayList(it)
                                 }
+                                else -> graphList = list
                             }
                         }
                         graphList?.let {list ->
@@ -539,6 +551,8 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
         } else {
             binding.cardTitle.text = getString(R.string.blood_glucose)
             binding.llSummaryDetails.tvValueLbl.text = getString(R.string.blood_glucose_value)
+            binding.lineThreeView.visibility = View.VISIBLE
+            binding.tvLineThree.visibility= View.VISIBLE
         }
 
         binding.llSummaryDetails.tvValue.text = getString(R.string.separator_hyphen)
@@ -571,6 +585,12 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
             hashMapOf<String, Any>(
                 DefinedParams.NAME to DefinedParams.FBS,
                 DefinedParams.ID to MedicalReviewConstant.fbs_code
+            )
+        )
+        dropDownList.add(
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.HbA1c,
+                DefinedParams.ID to MedicalReviewConstant.hba1c_code
             )
         )
         adapter.setData(dropDownList)

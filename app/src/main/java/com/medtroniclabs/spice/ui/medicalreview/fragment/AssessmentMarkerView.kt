@@ -15,7 +15,9 @@ class AssessmentMarkerView(
     layoutResource: Int,
     val systolicXYValues: ArrayList<Entry>?,
     val diastolicXYValues: ArrayList<Entry>?,
-    val dateValues: ArrayList<Triple<Int, String, Boolean>>?,
+    val hbA1CXYValues: ArrayList<Entry>?,
+    val selectedDropDown: Int,
+    val dateValues: ArrayList<Triple<Int, String, String>>?,
     val isBPSummary: Boolean,
     val unitValue: ArrayList<Pair<Int, String?>>?
 ) :
@@ -23,6 +25,7 @@ class AssessmentMarkerView(
     var tvSystolic: TextView = findViewById(R.id.tvSystolic)
     var tvDiastolic: TextView = findViewById(R.id.tvDiastolic)
     var tvPulse: TextView = findViewById(R.id.tvPulse)
+    var tvHbA1C: TextView = findViewById(R.id.tvHbA1c)
 
     override fun refreshContent(e: Entry?, highlight: Highlight?) {
         e?.let {
@@ -32,9 +35,20 @@ class AssessmentMarkerView(
 
             setDiastolicValue(it, unitSuffix)
 
+            setHba1cValue(it, unitSuffix)
+
             setDateValues(it)
         }
         super.refreshContent(e, highlight)
+    }
+
+    private fun setHba1cValue(entry: Entry, unitSuffix: String?) {
+        val hbA1CValue = hbA1CXYValues?.filter { entry.x == it.x }
+        if (hbA1CValue != null && hbA1CValue.isNotEmpty()) {
+            val title = if (!isBPSummary) DefinedParams.HbA1c else {}
+            tvHbA1C.text =
+                "$title: ${CommonUtils.getDecimalFormattedNew(hbA1CValue[0].y)} ${unitSuffix ?: ""}"
+        }
     }
 
     private fun setSystolicValue(entry: Entry, unitSuffix: String?) {
@@ -58,15 +72,28 @@ class AssessmentMarkerView(
     private fun setDateValues(entry: Entry) {
         val dateValue = dateValues?.filter { entry.x == it.first.toFloat() }
         if (dateValue != null && dateValue.isNotEmpty()) {
-            val selectedItem = dateValue[0]
-            tvPulse.text = "${selectedItem.second}"
-            if (!isBPSummary) {
-                if (selectedItem.third) {
-                    tvSystolic.visibility = View.GONE
-                    tvDiastolic.visibility = View.VISIBLE
-                } else {
-                    tvDiastolic.visibility = View.GONE
-                    tvSystolic.visibility = View.VISIBLE
+            val selectedItem = if(selectedDropDown == 4)
+                dateValue.firstOrNull { DefinedParams.HbA1c == it.third }
+            else
+                dateValue.firstOrNull { DefinedParams.HbA1c != it.third }
+
+            selectedItem?.let { item ->
+                tvPulse.text = "${item.second}"
+
+                if (!isBPSummary) {
+                    if (item.third == DefinedParams.FBS) {
+                        tvSystolic.visibility = View.GONE
+                        tvDiastolic.visibility = View.VISIBLE
+                        tvHbA1C.visibility = View.GONE
+                    } else if (item.third == DefinedParams.RBS) {
+                        tvDiastolic.visibility = View.GONE
+                        tvSystolic.visibility = View.VISIBLE
+                        tvHbA1C.visibility = View.GONE
+                    } else {
+                        tvDiastolic.visibility = View.GONE
+                        tvSystolic.visibility = View.GONE
+                        tvHbA1C.visibility = View.VISIBLE
+                    }
                 }
             }
         }

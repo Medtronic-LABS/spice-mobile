@@ -14,5 +14,6 @@ data class BloodGlucoseListResponse(
 data class GlucoseThreshold(
     var fbs: Int,
     var rbs: Int,
+    var hba1c: Float,
     val unit: String
 ) : Serializable
