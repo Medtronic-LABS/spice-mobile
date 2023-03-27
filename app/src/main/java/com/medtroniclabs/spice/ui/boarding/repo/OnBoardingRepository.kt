@@ -5,6 +5,7 @@ import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.data.model.*
 import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.tables.*
+import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.network.ApiHelper
 import okhttp3.MultipartBody
 import javax.inject.Inject
@@ -26,7 +27,7 @@ class OnBoardingRepository @Inject constructor(
     suspend fun doLogin(loginRequest: MultipartBody) = apiHelper.doLogin(loginRequest)
 
     suspend fun resetPassword(userName: String) =
-        apiHelper.resetPassword(userName)
+        apiHelper.resetPassword(userName,DefinedParams.Spice)
 
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity) =
         roomHelper.insertRiskFactor(riskFactorEntity)

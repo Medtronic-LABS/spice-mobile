@@ -154,8 +154,8 @@ interface ApiService {
     @POST("/spice-service/mentalhealth/details")
     suspend fun getMentalHealthDetails(@Body request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    @GET("/user-service/user/${NetworkConstants.FORGOT_PASSWORD}/{username}")
-    suspend fun resetPassword(@Path("username") userName: String): Response<APIResponse<Boolean>>
+    @GET("/user-service/user/${NetworkConstants.FORGOT_PASSWORD}/{username}/{appType}")
+    suspend fun resetPassword(@Path("username") userName: String,@Path("appType") appType:String?=null): Response<APIResponse<Boolean>>
 
     @POST("/spice-service/patient-labtest/search")
     suspend fun searchLabTest(@Body request: SearchModel): Response<APIResponse<ArrayList<LabTestSearchResponse>>>

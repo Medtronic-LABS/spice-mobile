@@ -14,7 +14,7 @@ import retrofit2.http.Body
 
 interface ApiHelper {
     suspend fun doLogin(loginRequest: MultipartBody): Response<LoginResponse>
-    suspend fun resetPassword(userName: String): Response<APIResponse<Boolean>>
+    suspend fun resetPassword(userName: String,appType:String?): Response<APIResponse<Boolean>>
     suspend fun getMetaData(cultureId: Long): Response<APIResponse<MetaDataResponse>>
     suspend fun saveDeviceDetails(
         tenantId: Long,
