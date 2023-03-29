@@ -602,8 +602,8 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
         binding.llSummaryDetails.tvSymptomsLbl.text = getString(R.string.symptoms)
         binding.llSummaryDetails.tvSymptomValue.text = getString(R.string.separator_hyphen)
 
-        binding.llSummaryDetails.ivGraphNext.setOnClickListener(this)
-        binding.llSummaryDetails.ivGraphPrevious.setOnClickListener(this)
+        binding.llSummaryDetails.ivGraphNext.safeClickListener(this)
+        binding.llSummaryDetails.ivGraphPrevious.safeClickListener(this)
 
         val adapter = CustomSpinnerAdapter(requireContext())
         val dropDownList = ArrayList<Map<String, Any>>()

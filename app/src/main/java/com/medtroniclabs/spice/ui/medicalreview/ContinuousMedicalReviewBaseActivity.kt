@@ -27,6 +27,7 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingActivity
+import com.medtroniclabs.spice.ui.medicalreview.dialog.ClearRedRiskDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.TransferArchiveDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
@@ -65,10 +66,11 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
     private fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@ContinuousMedicalReviewBaseActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
-        val role = SecuredPreference.getSelectedSiteEntity()?.role
-        popupMenu.menu.findItem(R.id.transfer_patient).isVisible = (CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.findItem(R.id.patient_delete).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible = viewModel.patientDetailsResponse.value?.data?.isRedRiskPatient == true
+        popupMenu.menu.findItem(R.id.transfer_patient).isVisible =
+            CommonUtils.canShowPatientTransfer()
+        popupMenu.menu.findItem(R.id.patient_delete).isVisible = CommonUtils.canShowPatientDelete()
+        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible =
+            CommonUtils.canShowClearRedRisk(viewModel.patientDetailsResponse.value?.data?.isRedRiskPatient == true)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -128,7 +130,10 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
             }
 
             R.id.clear_red_risk -> {
-                //
+                ClearRedRiskDialog.newInstance {
+                    swipeRefresh()
+                }
+                    .show(supportFragmentManager, ClearRedRiskDialog.TAG)
             }
         }
     }

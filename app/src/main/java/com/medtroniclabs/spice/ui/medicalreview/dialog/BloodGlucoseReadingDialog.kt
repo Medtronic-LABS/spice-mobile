@@ -382,31 +382,19 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         {
             patientDetailViewModel.bgResultHashMap[DefinedParams.Hemoglobin] = binding.etHbA1c.text.toString().toDouble()
         }
-        if (CommonUtils.isUS()){
-            patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
+        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] =
+            DateUtils.getDateStringInFormat(
                 binding.etAssessmentDate.text.toString(),
-                DateUtils.DATE_MMddyyyy,
+                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_MMddyyyy,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
             )
 
-            patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
+        patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] =
+            DateUtils.getDateStringInFormat(
                 binding.etAssessmentDate.text.toString(),
-                DateUtils.DATE_MMddyyyy,
+                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy,
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
             )
-        } else {
-            patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
-                binding.etAssessmentDate.text.toString(),
-                DateUtils.DATE_ddMMyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-            )
-
-            patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
-                binding.etAssessmentDate.text.toString(),
-                DateUtils.DATE_ddMMyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-            )
-        }
 
 
         if(connectivityManager.isNetworkAvailable())

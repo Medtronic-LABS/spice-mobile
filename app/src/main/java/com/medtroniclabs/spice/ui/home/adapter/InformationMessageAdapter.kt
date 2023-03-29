@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.TransferStatusEnum
 import com.medtroniclabs.spice.data.model.PatientTransfer
 import com.medtroniclabs.spice.databinding.RowInformationMessageAdapterBinding
@@ -41,7 +42,7 @@ class InformationMessageAdapter(
         val model = patientList[position]
         holder.binding.tvInformation.text = getInformationText(model,holder.context)
         holder.binding.btnCancel.visibility = getButtonCancelViewVisibility(model)
-        holder.binding.btnCancel.setOnClickListener {
+        holder.binding.btnCancel.safeClickListener {
             listener.onTransferStatusUpdate(TransferStatusEnum.CANCELED.name,model.id,model.tenantId,model.transferReason)
         }
     }

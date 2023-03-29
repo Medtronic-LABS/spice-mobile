@@ -492,10 +492,11 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
     fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@MedicalReviewBaseActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
-        val role = SecuredPreference.getSelectedSiteEntity()?.role
-        popupMenu.menu.findItem(R.id.transfer_patient).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.findItem(R.id.patient_delete).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible = patientViewModel.patientDetailsResponse.value?.data?.isRedRiskPatient == true
+        popupMenu.menu.findItem(R.id.transfer_patient).isVisible =
+            CommonUtils.canShowPatientTransfer()
+        popupMenu.menu.findItem(R.id.patient_delete).isVisible = CommonUtils.canShowPatientDelete()
+        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible =
+            CommonUtils.canShowClearRedRisk(patientViewModel.patientDetailsResponse.value?.data?.isRedRiskPatient == true)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -572,7 +573,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
             }
 
             R.id.clear_red_risk -> {
-                //
+                ClearRedRiskDialog.newInstance {
+                    swipeRefresh(false)
+                }
+                    .show(supportFragmentManager, ClearRedRiskDialog.TAG)
             }
         }
     }

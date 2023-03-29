@@ -91,6 +91,7 @@ class PatientDetailViewModel @Inject constructor(
     var diagnosisList = ArrayList<DiagnosisEntity>()
     val onBPValueSelectedObserver = MutableLiveData<GraphModel>()
     val onBGValueSelectedObserver = MutableLiveData<GraphModel>()
+    val clearRedRiskResponse = MutableLiveData<Resource<HashMap<String, Any>>>()
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -204,7 +205,6 @@ class PatientDetailViewModel @Inject constructor(
                     } else
                         patientBloodGlucoseListResponse.postError()
                 } catch (e: Exception) {
-                    e.printStackTrace()
                     patientBloodGlucoseListResponse.postError()
                 }
             }
@@ -775,6 +775,37 @@ class PatientDetailViewModel @Inject constructor(
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    fun clearRedRisk(context: Context, comments: String) {
+        viewModelScope.launch(dispatcherIO) {
+            clearRedRiskResponse.postLoading()
+            try {
+                if (connectivityManager.isNetworkAvailable()) {
+                    val request = HashMap<String, Any>()
+                    request[DefinedParams.PatientTrackId] = patientTrackId
+                    request[DefinedParams.RedRiskComments] = comments
+                    val response = medicalReviewRepo.clearRedRisk(request)
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res?.status == true) {
+                            val resultMap = HashMap<String, Any>()
+                            res.message?.let { successMessage ->
+                                resultMap[DefinedParams.message] = successMessage
+                            }
+                            clearRedRiskResponse.postSuccess(resultMap)
+                        } else
+                            clearRedRiskResponse.postError()
+                    } else {
+                        clearRedRiskResponse.postError()
+                    }
+                } else {
+                    clearRedRiskResponse.postError(context.getString(R.string.no_internet_error))
+                }
+            } catch (e: Exception) {
+                clearRedRiskResponse.postError()
+            }
         }
     }
 }

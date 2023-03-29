@@ -190,19 +190,11 @@ class AssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
 
     private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         latestBPLog?.apply {
-            if (CommonUtils.isUS()){
-                binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
-                    bpTakenOn,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_MMMddyyyy
-                ).ifEmpty { getString(R.string.separator_hyphen) }
-            }else{
-                binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
-                    bpTakenOn,
-                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                    DateUtils.DATE_FORMAT_ddMMMyyyy
-                ).ifEmpty { getString(R.string.separator_hyphen) }
-            }
+            binding.llSummaryDetails.tvValue.text = DateUtils.convertDateTimeToDate(
+                bpTakenOn,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMMddyyyy else DateUtils.DATE_FORMAT_ddMMMyyyy
+            ).ifEmpty { getString(R.string.separator_hyphen) }
             binding.llSummaryDetails.tvValue.text = getString(
                 R.string.average_mmhg_string,
                 CommonUtils.getDecimalFormatted(avgSystolic),

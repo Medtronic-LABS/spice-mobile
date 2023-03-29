@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
+import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.databinding.MedicalReviewHistoryPatinetFragmentBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
@@ -76,7 +77,7 @@ class PatientMedicalReviewHistory : Fragment() {
         val origin = if (arguments?.containsKey(DefinedParams.Origin) == true) arguments?.getString(
             DefinedParams.Origin
         ) else null
-        if (CommonUtils.isNurse()){
+        if (CommonUtils.isNurse(onlyUS = true)){
             binding.btnStartAssessment.visibility = View.VISIBLE
             binding.patientClinicalReviewHistory.visibility = View.GONE
             binding.patientInvestigationHistory.visibility = View.GONE
@@ -97,7 +98,7 @@ class PatientMedicalReviewHistory : Fragment() {
             replaceFragmentInId<LifeStyleFragment>(binding.patientLifeStyleHistory.id)
         }
 
-        binding.btnStartAssessment.setOnClickListener {
+        binding.btnStartAssessment.safeClickListener {
             viewModel.patientId?.let { patientId ->
                 val intent = Intent(requireActivity(), AssessmentHolderActivity::class.java)
                 intent.putExtra(DefinedParams.Patient_Id, patientId)

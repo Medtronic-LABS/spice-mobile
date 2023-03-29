@@ -176,4 +176,5 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun patientRemove(request: PatientRemoveRequest) = apiHelper.patientRemove(request)
 
     suspend fun validatePatientTransfer(request: FillPrescriptionRequest) = apiHelper.validatePatientTransfer(request)
+    suspend fun clearRedRisk(request: HashMap<String, Any>) = apiHelper.clearRedRisk(request)
 }

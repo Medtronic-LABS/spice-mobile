@@ -89,4 +89,6 @@ interface ApiHelper {
     suspend fun patientTransferUpdate(request: PatientTransferUpdateRequest): Response<APIResponse<PatientTransferUpdateResponse>>
     suspend fun cultureLocaleUpdate(request: CultureLocaleModel): Response<APIResponse<HashMap<String, Any>>>
     suspend fun versionCheck(): Response<APIResponse<HashMap<String, Any>>>
+
+    suspend fun clearRedRisk(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 }

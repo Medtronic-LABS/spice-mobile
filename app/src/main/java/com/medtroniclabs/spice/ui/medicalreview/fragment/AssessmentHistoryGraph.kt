@@ -420,19 +420,11 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                         bpResponse.avgDiastolic.toFloat()
                     )
                 )
-                val date = if (CommonUtils.isUS()) {
-                    DateUtils.convertDateTimeToDate(
-                        bpResponse.bpTakenOn,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_MMddyy_GRAPH
-                    ).ifEmpty { getString(R.string.separator_hyphen) }
-                } else {
-                    DateUtils.convertDateTimeToDate(
-                        bpResponse.bpTakenOn,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                    ).ifEmpty { getString(R.string.separator_hyphen) }
-                }
+                val date = DateUtils.convertDateTimeToDate(
+                    bpResponse.bpTakenOn,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMddyy_GRAPH else DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                ).ifEmpty { getString(R.string.separator_hyphen) }
 
                 dateList?.add(Triple(index + 1, date, DefinedParams.Systolic))
             }
@@ -479,19 +471,11 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                                 )
                             )
                         }
-                        val date = if (CommonUtils.isUS()) {
-                            DateUtils.convertDateTimeToDate(
-                                bgResponse.glucoseDateTime,
-                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                DateUtils.DATE_FORMAT_MMddyy_GRAPH
-                            )
-                        } else {
-                            DateUtils.convertDateTimeToDate(
-                                bgResponse.glucoseDateTime,
-                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                            )
-                        }
+                        val date = DateUtils.convertDateTimeToDate(
+                            bgResponse.glucoseDateTime,
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMddyy_GRAPH else DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                        )
                         dateList?.add(Triple(index + 1, date, isfbs))
                         unitValue?.add(Pair(index + 1, bgResponse.glucoseUnit))
                     }

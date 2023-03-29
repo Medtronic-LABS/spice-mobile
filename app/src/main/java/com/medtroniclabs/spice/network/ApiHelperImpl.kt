@@ -299,4 +299,7 @@ constructor(private val apiService: ApiService) : ApiHelper {
         return apiService.versionCheck()
     }
 
+    override suspend fun clearRedRisk(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> {
+        return apiService.clearRedRisk(request)
+    }
 }

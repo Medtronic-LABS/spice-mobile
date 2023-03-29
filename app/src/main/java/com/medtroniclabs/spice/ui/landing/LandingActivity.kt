@@ -95,10 +95,11 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             RoleConstant.PHARMACIST,
             RoleConstant.NUTRITIONIST
         )
-        if (list.contains(SecuredPreference.getSelectedSiteEntity()?.role) && binding.navView.menu.size() > 0) {
+        val isRestricted =
+            CommonUtils.isUS() || list.contains(SecuredPreference.getSelectedSiteEntity()?.role)
+        if (isRestricted && binding.navView.menu.size() > 0) {
             binding.navView.menu.forEach { menuItem ->
-                if(menuItem.itemId == R.id.selectCulture || CommonUtils.isNurse())
-                {
+                if (menuItem.itemId == R.id.selectCulture) {
                     menuItem.isVisible = false
                     return@forEach
                 }
@@ -359,7 +360,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         binding.appBarMain.ivNotification.safeClickListener(this)
         binding.appBarMain.tvNotificationCount.safeClickListener(this)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        if (CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER){
+        if (CommonUtils.isNurse(onlyUS = true) || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER){
             binding.appBarMain.ivNotification.visibility = View.VISIBLE
         }else {
             binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END)
@@ -521,7 +522,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
     private fun doRefreshForDataUpdate() {
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        if (CommonUtils.isNurse() || role == RoleConstant.PHYSICIAN_PRESCRIBER || role == RoleConstant.PROVIDER) {
+        if (CommonUtils.isNurse(onlyUS = true) || role == RoleConstant.PHYSICIAN_PRESCRIBER || role == RoleConstant.PROVIDER) {
             SecuredPreference.getSelectedSiteEntity()?.let { site ->
                 viewModel.patientTransferNotificationCount(PatientTransferNotificationCountRequest(site.id))
             }

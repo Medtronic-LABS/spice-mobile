@@ -232,29 +232,16 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
         llFamilyRoot.let { layout ->
             responseModel.enrollment?.apply {
                 enrollmentDate?.let {
-                    if (CommonUtils.isUS()){
-                        layout.addView(
-                            inflateChildView(
-                                getString(R.string.date_of_enrollment),
-                                DateUtils.convertDateTimeToDate(
-                                    it,
-                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                    DateUtils.DATE_MMddyyyy
-                                )
+                    layout.addView(
+                        inflateChildView(
+                            getString(R.string.date_of_enrollment),
+                            DateUtils.convertDateTimeToDate(
+                                it,
+                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy
                             )
                         )
-                    }else{
-                        layout.addView(
-                            inflateChildView(
-                                getString(R.string.date_of_enrollment),
-                                DateUtils.convertDateTimeToDate(
-                                    it,
-                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                    DateUtils.DATE_ddMMyyyy
-                                )
-                            )
-                        )
-                    }
+                    )
                 }
 
                 var name = ""

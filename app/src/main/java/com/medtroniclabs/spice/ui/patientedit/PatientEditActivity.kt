@@ -20,6 +20,7 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
+import com.medtroniclabs.spice.ui.medicalreview.dialog.ClearRedRiskDialog
 import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.PatientDetailViewModel
 import com.medtroniclabs.spice.ui.patientedit.fragment.PatientEditFragment
@@ -97,10 +98,11 @@ class PatientEditActivity : BaseActivity() {
     private fun onMoreIconClicked(view: View) {
         val popupMenu = PopupMenu(this@PatientEditActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
-        val role = SecuredPreference.getSelectedSiteEntity()?.role
-        popupMenu.menu.findItem(R.id.transfer_patient).isVisible = (CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.findItem(R.id.patient_delete).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible = viewModel.isRedRiskPatient
+        popupMenu.menu.findItem(R.id.transfer_patient).isVisible =
+            CommonUtils.canShowPatientTransfer()
+        popupMenu.menu.findItem(R.id.patient_delete).isVisible = CommonUtils.canShowPatientDelete()
+        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible =
+            CommonUtils.canShowClearRedRisk(viewModel.isRedRiskPatient)
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -159,7 +161,8 @@ class PatientEditActivity : BaseActivity() {
          }
 
          R.id.clear_red_risk -> {
-             //
+             ClearRedRiskDialog.newInstance {}
+                 .show(supportFragmentManager, ClearRedRiskDialog.TAG)
          }
      }
     }

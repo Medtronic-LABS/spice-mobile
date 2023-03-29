@@ -157,25 +157,13 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             binding.SDOHGroup.visibility =
                 if (response.sdoh?.sdoh.isNullOrEmpty()) View.GONE else View.VISIBLE
 
-            if (CommonUtils.isUS()){
-                binding.tvEnrollDate.text = response.enrollmentAt?.let {
-                    DateUtils.convertDateTimeToDate(
-                        it,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_MMMddyyyy
-                    )
-                } ?: getString(R.string.pending_enrollment)
-
-            }else{
-                binding.tvEnrollDate.text = response.enrollmentAt?.let {
-                    DateUtils.convertDateTimeToDate(
-                        it,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_FORMAT_ddMMMyyyy
-                    )
-                } ?: getString(R.string.pending_enrollment)
-
-            }
+            binding.tvEnrollDate.text = response.enrollmentAt?.let {
+                DateUtils.convertDateTimeToDate(
+                    it,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMMddyyyy else DateUtils.DATE_FORMAT_ddMMMyyyy
+                )
+            } ?: getString(R.string.pending_enrollment)
 
             binding.tvProgramId.text = response.programId?.toString() ?: "-"
             binding.tvNationalId.text = response.nationalId ?: "-"

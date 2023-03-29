@@ -908,8 +908,10 @@ object CommonUtils {
     }
 
 
-    fun isNurse(): Boolean {
-        return SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.CARE_COORDINATOR || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.COMMUNITY_HEALTH_WORKER
+    fun isNurse(onlyUS: Boolean = false): Boolean {
+        val nurse =
+            if (onlyUS) isUS() && SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE else SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.NURSE
+        return nurse || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.CARE_COORDINATOR || SecuredPreference.getSelectedSiteEntity()?.role == RoleConstant.COMMUNITY_HEALTH_WORKER
     }
 
     fun convertType(input: Any?): Long {
@@ -955,7 +957,7 @@ object CommonUtils {
     }
 
     fun isUS(): Boolean {
-        return BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Development || BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Production || BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Training
+        return BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Development || BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Production
     }
 
     fun capitalize(str: String): String {
@@ -968,5 +970,19 @@ object CommonUtils {
             sb.append(" ")
         }
         return sb.toString().trim { it <= ' ' }
+    }
+
+    fun canShowPatientTransfer(): Boolean {
+        val role = SecuredPreference.getSelectedSiteEntity()?.role
+        return isNurse(onlyUS = true) || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER
+    }
+
+    fun canShowPatientDelete(): Boolean {
+        val role = SecuredPreference.getSelectedSiteEntity()?.role
+        return isNurse() || role == RoleConstant.HRIO || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER
+    }
+
+    fun canShowClearRedRisk(isRedRiskPatient: Boolean): Boolean {
+        return isUS() && isRedRiskPatient
     }
 }

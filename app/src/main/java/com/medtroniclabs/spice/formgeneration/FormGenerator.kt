@@ -2955,19 +2955,11 @@ class FormGenerator(
                     if (it.containsKey(DefinedParams.DateOfBirth)) {
                         getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
                             view as AppCompatTextView
-                            if (CommonUtils.isUS()){
-                                view.text = DateUtils.convertDateTimeToDate(
-                                    it[DefinedParams.DateOfBirth] as String?,
-                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                    DateUtils.DATE_MMddyyyy
-                                )
-                            }else {
-                                view.text = DateUtils.convertDateTimeToDate(
-                                    it[DefinedParams.DateOfBirth] as String?,
-                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                    DateUtils.DATE_ddMMyyyy
-                                )
-                            }
+                            view.text = DateUtils.convertDateTimeToDate(
+                                it[DefinedParams.DateOfBirth] as String?,
+                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy
+                            )
                         }
                         val dateOfBirth = it[DefinedParams.DateOfBirth]
                         if (dateOfBirth is String) {
@@ -3058,19 +3050,11 @@ class FormGenerator(
                                         if (it is TextView) {
                                             val mealTime = map[DefinedParams.lastMealTime]
                                             if (mealTime is String) {
-                                                if (CommonUtils.isUS()){
-                                                    it.text = DateUtils.convertDateTimeToDate(
-                                                        mealTime,
-                                                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                                        DateUtils.DATE_FORMAT_MMddyyHHmmss
-                                                    )
-                                                }else{
-                                                    it.text = DateUtils.convertDateTimeToDate(
-                                                        mealTime,
-                                                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                                        DateUtils.DATE_FORMAT_ddMMyyHHmmss
-                                                    )
-                                                }
+                                                it.text = DateUtils.convertDateTimeToDate(
+                                                    mealTime,
+                                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                                    if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMddyyHHmmss else DateUtils.DATE_FORMAT_ddMMyyHHmmss
+                                                )
                                             }
                                         }
                                     }
