@@ -114,6 +114,7 @@ object DefinedParams {
     const val SiteId = "siteId"
     const val First_Name = "firstName"
     const val Last_Name = "lastName"
+    const val Middle_Name = "middleName"
     const val Phone_Number = "phoneNumber"
     const val is_regular_smoker = "isRegularSmoker"
     const val Question_Id = "questionId"

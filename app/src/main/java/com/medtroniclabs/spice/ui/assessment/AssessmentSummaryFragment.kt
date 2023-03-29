@@ -125,7 +125,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         addView(
                             inflateChildView(
                                 getString(R.string.name),
-                                "$firstName $lastName"
+                                CommonUtils.capitalize("$firstName $lastName")
                             )
                         )
                         addView(

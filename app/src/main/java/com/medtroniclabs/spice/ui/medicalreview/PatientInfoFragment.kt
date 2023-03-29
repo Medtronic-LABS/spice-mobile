@@ -145,12 +145,12 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             response.firstName?.let {
                 val text = StringConverter.appendTexts(firstText = it, response.lastName)
                 setTitle(
-                    StringConverter.appendTexts(
+                    CommonUtils.capitalize(StringConverter.appendTexts(
                         firstText = text,
                         response.age?.toInt().toString(),
                         response.gender,
                         separator = "-"
-                    )
+                    ))
                 )
             }
 

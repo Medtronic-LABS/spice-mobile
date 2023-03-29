@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Point
 import android.text.*
+import android.text.InputFilter.AllCaps
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.LayoutInflater
@@ -31,7 +32,6 @@ import com.google.android.material.chip.ChipGroup
 import com.google.gson.Gson
 import com.google.gson.internal.LinkedTreeMap
 import com.google.gson.reflect.TypeToken
-import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.*
 import com.medtroniclabs.spice.common.*
@@ -1908,6 +1908,10 @@ class FormGenerator(
                 inputFilter.add(InputFilter.LengthFilter(it))
             }
 
+            if (id == DefinedParams.National_Id){
+                inputFilter.add(AllCaps())
+            }
+
             if (inputFilter.isNotEmpty()) {
                 try {
                     binding.etUserInput.filters = inputFilter.toTypedArray()
@@ -2058,7 +2062,7 @@ class FormGenerator(
         if (nationalId.isNotEmpty()) {
             getViewByTag(DefinedParams.National_Id)?.let { editText ->
                 if (editText is AppCompatEditText) {
-                    editText.setText(nationalId)
+                    editText.setText(nationalId.uppercase())
                     editText.isEnabled = false
                 }
             }
@@ -2837,7 +2841,7 @@ class FormGenerator(
                                     view.isEnabled = it
                                 }
                                 if (value is String) {
-                                    view.setText(value)
+                                    view.setText(checkNameFieldValues(value,key))
                                 } else if (value is Number) {
                                     view.setText(CommonUtils.getDecimalFormatted(value))
                                 }
@@ -3162,6 +3166,17 @@ class FormGenerator(
                 }
         }
         showFormSubmitButton(DefinedParams.btnSubmit)
+    }
+
+    private fun checkNameFieldValues(value: String, key: String): String {
+        return when(key){
+            DefinedParams.First_Name,DefinedParams.Last_Name,DefinedParams.Middle_Name -> {
+                CommonUtils.capitalize(value.lowercase())
+            }
+            else -> {
+                value
+            }
+        }
     }
 
 

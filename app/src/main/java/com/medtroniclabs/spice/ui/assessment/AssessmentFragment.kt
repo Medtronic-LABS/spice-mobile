@@ -37,6 +37,7 @@ import com.medtroniclabs.spice.formgeneration.FormGenerator
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateProvisionalDiagnosis
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.capitalize
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
 import com.medtroniclabs.spice.formgeneration.listener.FormEventListener
 import com.medtroniclabs.spice.formgeneration.model.FormLayout
@@ -760,7 +761,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             viewModel.bioDataMap!![DefinedParams.Last_Name] = it
         }
 
-        binding.patientName.tvValue.text = name
+        binding.patientName.tvValue.text = capitalize(name)
 
         screeningDetailsModel.nationalId?.let {
             viewModel.bioDataMap!![DefinedParams.National_Id] = it

@@ -259,7 +259,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 firstName?.let { name = it }
                 middleName?.let { name = "$name $it" }
                 lastName?.let { name = "$name $it" }
-                layout.addView(inflateChildView(getString(R.string.name), name))
+                layout.addView(inflateChildView(getString(R.string.name), CommonUtils.capitalize(name)))
 
                 gender?.let {
                     layout.addView(

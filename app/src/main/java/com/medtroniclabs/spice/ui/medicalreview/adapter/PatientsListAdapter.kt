@@ -41,12 +41,12 @@ class PatientsListAdapter(
         fun bind(item: PatientListRespModel) = with(binding) {
             item.firstName?.let { fName ->
                 val text = StringConverter.appendTexts(firstText = fName, item.lastName)
-                tvCardPatientName.text = StringConverter.appendTexts(
+                tvCardPatientName.text = CommonUtils.capitalize(StringConverter.appendTexts(
                     firstText = text,
                     "${item.age?.toInt()}",
                     CommonUtils.getGenderConstant(item.gender),
                     separator = "-"
-                )
+                ))
             }
             tvCardNationalID.text = item.nationalId
             tvCardPatientID.text = if (item.programId == null) "-" else item.programId.toString()

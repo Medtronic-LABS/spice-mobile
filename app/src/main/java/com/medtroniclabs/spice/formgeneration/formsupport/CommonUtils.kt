@@ -948,4 +948,16 @@ object CommonUtils {
     fun isUS(): Boolean {
         return BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Development || BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Production || BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Training
     }
+
+    fun capitalize(str: String): String {
+        val words = str.lowercase().split(" ")
+        val sb = StringBuilder()
+        words.forEach {
+            if (it != "") {
+                sb.append(it[0].uppercase()).append(it.substring(1))
+            }
+            sb.append(" ")
+        }
+        return sb.toString().trim { it <= ' ' }
+    }
 }

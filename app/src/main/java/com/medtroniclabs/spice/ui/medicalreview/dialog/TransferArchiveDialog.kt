@@ -16,6 +16,7 @@ import com.medtroniclabs.spice.data.model.SiteRoleResponse
 import com.medtroniclabs.spice.data.model.TransferCreateRequest
 import com.medtroniclabs.spice.databinding.DialogTransferArchiveBinding
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.network.utils.ConnectivityManager
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -88,10 +89,9 @@ class TransferArchiveDialog : DialogFragment(), View.OnClickListener {
 
     private fun initializeView() {
         detailsViewModel.patientDetailsResponse.value?.data?.let { details ->
-            binding.labelHeader.titleView.text =
-                "${getString(R.string.transfer)} ${details.firstName} ${details.lastName}${"?"}"
-            binding.tvReasonHeader.text =
-                "${getString(R.string.reason_to_transfer)} ${details.firstName} ${details.lastName}"
+            binding.labelHeader.titleView.text = CommonUtils.capitalize("${getString(R.string.transfer)} ${details.firstName} ${details.lastName}${"?"}")
+            binding.tvReasonHeader.text = CommonUtils.capitalize("${getString(R.string.reason_to_transfer)} ${details.firstName} ${details.lastName}"
+            )
         }
         binding.tvFacility.markMandatory()
         binding.tvPhysician.markMandatory()
