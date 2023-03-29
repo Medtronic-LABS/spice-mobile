@@ -680,4 +680,5 @@
     <string name="new_or_worsening_hypertension" translatable="false">New or Worsening Hypertension Symptoms</string>
     <string name="sdoh" translatable="false">SDOH</string>
     <string name="sdoh_details" translatable="false">SDOH Details</string>
+    <string name="hba1c_value" translatable="false">Hba1c Value</string>
 </resources>

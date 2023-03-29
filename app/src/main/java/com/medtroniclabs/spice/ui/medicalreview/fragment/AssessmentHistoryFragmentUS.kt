@@ -90,10 +90,12 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                             MedicalReviewConstant.fbs_code -> type = DefinedParams.fbs
                             MedicalReviewConstant.rbs_code -> type = DefinedParams.rbs
                             MedicalReviewConstant.hba1c_code -> type = DefinedParams.HbA1c
+                            MedicalReviewConstant.fbs_rbs_code -> type = DefinedParams.RBS_FBS
                         }
                         if (type != null) {
                             val haveData = when(type)
                             {
+                                DefinedParams.RBS_FBS -> logList.filter { (it.glucoseType?.isNotEmpty() == true && it.glucoseType.isNotBlank()) }
                                 DefinedParams.HbA1c -> logList.filter { (it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank()) }
                                 else -> logList.filter { it.glucoseType == type }
                             }
@@ -110,7 +112,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                         } else
                         {
                             handleNextPreviousButton(logList.size -1, logList.size)
-                            renderLatestBGLogDetails(response.latestGlucoseLog)
+                            renderLatestBGLogDetails(if (logList.size - 1 >= 0) logList[logList.size - 1] else null)
                         }
                     }
                 }
@@ -311,9 +313,22 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
 
     private fun loadBGValues(data: BloodGlucoseListResponse?) {
         data?.let { it ->
-            val size = it.glucoseLogList?.size ?: -1
-            handleNextPreviousButton(if (size > 0) size-1 else size, size)
-            renderLatestBGLogDetails(data.latestGlucoseLog)
+            var bgList: List<BloodGlucose>? = null
+            val selectedDropDown = viewModel.selectedBGDropDown.value
+
+            if (selectedDropDown == MedicalReviewConstant.hba1c_code) {
+                it.glucoseLogList?.filter { it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank() }
+                    ?.let { list ->
+                        bgList = list
+                    }
+            } else {
+                it.glucoseLogList?.filter { it.glucoseType?.isNotEmpty() == true }?.let { list ->
+                    bgList = list
+                }
+            }
+            val size = bgList?.size ?: -1
+            handleNextPreviousButton(if (size > 0) size - 1 else size, size)
+            renderLatestBGLogDetails(if (size - 1 >= 0) bgList?.get(size - 1) else null)
             renderBGLogsToGraph(it)
         }
     }
@@ -327,19 +342,40 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_MMMddyyyy
                 )
+            } else if (viewModel.selectedBGDropDown.value == MedicalReviewConstant.hba1c_code) {
+                binding.llSummaryDetails.tvDate.text = DateUtils.convertDateTimeToDate(createdAt,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DateUtils.DATE_FORMAT_MMMddyyyy)
+            }else {
+                binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
             }
-
-            binding.llSummaryDetails.tvValue.text =
-                if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
-                    getGlucoseUnit(
-                        glucoseUnit,
-                        false
-                    )
-                }" else "-"
+            if (viewModel.selectedBGDropDown.value == MedicalReviewConstant.hba1c_code){
+                binding.llSummaryDetails.tvValueLbl.text = getString(R.string.hba1c_value)
+                binding.llSummaryDetails.tvValue.text =
+                    if (hba1c != null) "${CommonUtils.getDecimalFormatted(hba1c)} ${
+                        getGlucoseUnit(
+                            hba1cUnit,
+                            false
+                        )
+                    }" else getString(R.string.separator_hyphen)
+            } else {
+                binding.llSummaryDetails.tvValueLbl.text = getString(R.string.blood_glucose_value)
+                binding.llSummaryDetails.tvValue.text =
+                    if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
+                        getGlucoseUnit(
+                            glucoseUnit,
+                            false
+                        )
+                    }" else getString(R.string.separator_hyphen)
+            }
             setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
         } ?: kotlin.run {
             binding.llSummaryDetails.tvAssessmentDateLbl.tag = null
             binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
+            if (viewModel.selectedBGDropDown.value == MedicalReviewConstant.hba1c_code)
+                binding.llSummaryDetails.tvValueLbl.text = getString(R.string.hba1c_value)
+            else
+                binding.llSummaryDetails.tvValueLbl.text = getString(R.string.blood_glucose_value)
             binding.llSummaryDetails.tvValue.text = getString(R.string.separator_hyphen)
             binding.llSummaryDetails.tvSymptomValue.text = getString(R.string.separator_hyphen)
         }
@@ -456,7 +492,9 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                         (graphModel as? BloodGlucoseListResponse)?.glucoseLogList?.let { list ->
                             val code = viewModel.selectedBGDropDown.value
                             when (code) {
-                                MedicalReviewConstant.fbs_rbs_code -> graphList = list
+                                MedicalReviewConstant.fbs_rbs_code -> list.filter { (it.glucoseType?.equals(DefinedParams.FBS, ignoreCase = true) == true)|| (it.glucoseType?.equals(DefinedParams.RBS,true)==true) }.let {
+                                    graphList = ArrayList(it)
+                                    }
                                 MedicalReviewConstant.hba1c_code -> list.filter { (it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank()) }.let {
                                     graphList = ArrayList(it)
                                 }

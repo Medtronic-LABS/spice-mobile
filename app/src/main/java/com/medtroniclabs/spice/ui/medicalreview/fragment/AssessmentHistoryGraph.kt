@@ -342,6 +342,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                             color = R.color.purple_200
                         )
                     )
+                    yAxisLeft.axisMaximum = 10f
                 }
             }
         }
@@ -678,8 +679,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             }
             when (dropdownSelected) {
                 MedicalReviewConstant.fbs_rbs_code -> {
-                    (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.let { bgList ->
-                        refreshView(bgList, e)
+                    (graphDetails as? BloodGlucoseListResponse?)?.glucoseLogList?.filter  { (it.glucoseType?.equals(DefinedParams.FBS, ignoreCase = true) == true)|| (it.glucoseType?.equals(DefinedParams.RBS,true)==true) }?.let { bgList ->
+                        refreshView(ArrayList(bgList), e)
                     }
                 }
                 MedicalReviewConstant.hba1c_code -> {
