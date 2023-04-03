@@ -448,10 +448,10 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
                 list.add(it)
             }
         }
-        bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
         val validationBPResultModel =
             Validator.checkValidBPInput(requireContext(), list, bpVitalsViewModel.bpLog, SecuredPreference.getIsTranslationEnabled())
         if (validationBPResultModel.status) {
+            bpVitalsViewModel.resultHashMap[DefinedParams.BPLog_Details] = list
             bpVitalsViewModel.bpLog?.let { formGenerator?.calculateBPValues(formLayout = it, bpVitalsViewModel.resultHashMap) }
             binding.tvBpLogErrorMessage.visibility = View.GONE
         } else {
