@@ -355,7 +355,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                     if (hba1c != null) "${CommonUtils.getDecimalFormatted(hba1c)} ${
                         getGlucoseUnit(
                             hba1cUnit,
-                            false
+                            true
                         )
                     }" else getString(R.string.separator_hyphen)
             } else {
@@ -364,7 +364,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                     if (glucoseValue != null) "${CommonUtils.getDecimalFormatted(glucoseValue)} ${
                         getGlucoseUnit(
                             glucoseUnit,
-                            false
+                            true
                         )
                     }" else getString(R.string.separator_hyphen)
             }
