@@ -33,6 +33,7 @@ import com.medtroniclabs.spice.databinding.LandingActivityBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagHomeScreen
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams.TagPrivacyPolicy
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
@@ -360,7 +361,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
         binding.appBarMain.ivNotification.safeClickListener(this)
         binding.appBarMain.tvNotificationCount.safeClickListener(this)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        if (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER){
+        if (CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER){
             binding.appBarMain.ivNotification.visibility = View.VISIBLE
         }else {
             binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END)
@@ -522,7 +523,7 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
 
     private fun doRefreshForDataUpdate() {
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        if (role == RoleConstant.PHYSICIAN_PRESCRIBER || role == RoleConstant.PROVIDER) {
+        if (CommonUtils.isNurse() || role == RoleConstant.PHYSICIAN_PRESCRIBER || role == RoleConstant.PROVIDER) {
             SecuredPreference.getSelectedSiteEntity()?.let { site ->
                 viewModel.patientTransferNotificationCount(PatientTransferNotificationCountRequest(site.id))
             }
