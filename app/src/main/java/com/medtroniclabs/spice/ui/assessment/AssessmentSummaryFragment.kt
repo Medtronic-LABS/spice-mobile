@@ -1,6 +1,8 @@
 package com.medtroniclabs.spice.ui.assessment
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -76,9 +78,31 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun addChildViews(data: AssessmentPatientResponse) {
         binding.llRoot.removeAllViews()
-        updateRedRiskDetails(data.riskLevel, data.riskMessage)
+        if (CommonUtils.isUS())
+            updateRedRiskCodes(data.riskColorCode, data.riskMessage)
+        else
+            updateRedRiskDetails(data.riskLevel, data.riskMessage)
         addCardView(getString(R.string.bio_data), 1, data)
         addCardView(getString(R.string.result), 2, data)
+    }
+
+    private fun updateRedRiskCodes(riskCode: String?, riskMessage: String?) {
+        val hasRiskLevel = !(riskMessage.isNullOrBlank() || riskCode.isNullOrBlank())
+        if (hasRiskLevel) {
+            binding.clRedRisk.visibility = View.VISIBLE
+
+            binding.clRedRisk.background?.let {
+                val drawable = it as GradientDrawable
+                drawable.mutate()
+                drawable.setStroke(2, Color.parseColor(riskCode))
+                drawable.cornerRadius = 5f
+            }
+
+            binding.ivRedRisk.visibility = View.GONE
+
+            binding.tvRedRiskStatus.text = riskMessage ?: ""
+        } else
+            binding.clRedRisk.visibility = View.GONE
     }
 
     private fun updateRedRiskDetails(riskLevel: String?, riskMessage: String?) {

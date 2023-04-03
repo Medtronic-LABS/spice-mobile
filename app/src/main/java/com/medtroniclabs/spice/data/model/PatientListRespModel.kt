@@ -13,5 +13,6 @@ data class PatientListRespModel(
     val patientId: Long? = null,
     val initialReview: Boolean,
     val redRiskPatient: Boolean? = null,
-    val screeningLogId:Long ?= null
+    val screeningLogId:Long ?= null,
+    val riskColorCode: String? = null
 )

@@ -711,11 +711,6 @@ open class BaseActivity : AppCompatActivity() {
         }
     }
 
-    fun changeMoreIconVisibility(visibility : Int)
-    {
-        binding.ivMore.visibility = visibility
-    }
-
     fun checkDeviceDetails() {
         if (CommonUtils.isProduction()) {
             if (CommonUtils.isEmulator() || isDeviceRooted()) {

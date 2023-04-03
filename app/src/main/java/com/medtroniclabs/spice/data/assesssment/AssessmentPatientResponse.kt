@@ -9,6 +9,7 @@ data class AssessmentPatientResponse(
     val symptoms: ArrayList<SymptomResponse>? = null,
     val medicalCompliance: ArrayList<MedicalComplianceResponse>? = null,
     val riskLevel: String?,
+    val riskColorCode: String?,
     val riskMessage: String?
 )
 

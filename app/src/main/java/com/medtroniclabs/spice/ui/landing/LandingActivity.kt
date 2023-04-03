@@ -93,13 +93,11 @@ class LandingActivity : BaseActivity(), NavigationView.OnNavigationItemSelectedL
             RoleConstant.PHYSICIAN_PRESCRIBER,
             RoleConstant.LAB_TECHNICIAN,
             RoleConstant.PHARMACIST,
-            RoleConstant.NUTRITIONIST,
-            RoleConstant.COMMUNITY_HEALTH_WORKER,
-            RoleConstant.CARE_COORDINATOR
+            RoleConstant.NUTRITIONIST
         )
         if (list.contains(SecuredPreference.getSelectedSiteEntity()?.role) && binding.navView.menu.size() > 0) {
             binding.navView.menu.forEach { menuItem ->
-                if(menuItem.itemId == R.id.selectCulture)
+                if(menuItem.itemId == R.id.selectCulture || CommonUtils.isNurse())
                 {
                     menuItem.isVisible = false
                     return@forEach

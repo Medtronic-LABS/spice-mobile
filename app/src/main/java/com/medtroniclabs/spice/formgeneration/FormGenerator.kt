@@ -1317,6 +1317,28 @@ class FormGenerator(
                                 list.add(map)
                                 resultHashMap[id] = list
                             }
+                            if (checkBox.text.toString()
+                                    .equals(DefinedParams.NoneOfTheAbove, true)
+                            ) {
+                                binding.checkBoxRoot.forEach { cb ->
+                                    if (cb is CheckBox && !cb.text.toString()
+                                            .equals(DefinedParams.NoneOfTheAbove, true)
+                                    )
+                                        cb.isChecked = false
+                                }
+                            } else {
+                                binding.checkBoxRoot.forEach cb@{ cb ->
+                                    if (cb is CheckBox && cb.text.toString()
+                                            .equals(
+                                                DefinedParams.NoneOfTheAbove,
+                                                true
+                                            ) && cb.isChecked
+                                    ) {
+                                        cb.isChecked = false
+                                        return@cb
+                                    }
+                                }
+                            }
                         } else {
                             if (resultHashMap.containsKey(id)) {
                                 val list = resultHashMap[id] as ArrayList<Map<String, Any>>
@@ -1624,6 +1646,10 @@ class FormGenerator(
             }
             setViewVisibility(visibility, binding.root)
             setViewEnableDisable(isEnabled, binding.root)
+            disableSpinner?.let {
+                if (it)
+                    binding.etUserInput.isEnabled = false
+            }
             localDataCache?.let { localCache ->
                 listener.loadLocalCache(id, localCache)
             }
@@ -1728,24 +1754,22 @@ class FormGenerator(
                     radioButton.setPadding(20.dp, 0, 20.dp, 0)
                     val colorStateList = ColorStateList(
                         arrayOf(
-                            intArrayOf(-android.R.attr.state_enabled),
-                            intArrayOf(-android.R.attr.state_checked),
-                            intArrayOf(android.R.attr.state_checked)
+                            intArrayOf(android.R.attr.state_enabled),
+                            intArrayOf(android.R.attr.state_checked),
+                            intArrayOf(-android.R.attr.state_checked)
                         ), intArrayOf(
-                            ContextCompat.getColor(context, R.color.navy_blue_20_alpha),  // disabled
-                            ContextCompat.getColor(context, R.color.purple),  // disabled
-                            ContextCompat.getColor(context, R.color.purple) // enabled
+                            ContextCompat.getColor(context, R.color.purple),
+                            ContextCompat.getColor(context, R.color.purple),
+                            ContextCompat.getColor(context, R.color.purple)
                         )
                     )
                     val textColorStateList = ColorStateList(
                         arrayOf(
-                            intArrayOf(-android.R.attr.state_enabled),
-                            intArrayOf(-android.R.attr.state_checked),
-                            intArrayOf(android.R.attr.state_checked)
+                            intArrayOf(android.R.attr.state_checked),
+                            intArrayOf(-android.R.attr.state_checked)
                         ), intArrayOf(
-                            ContextCompat.getColor(context, R.color.navy_blue_20_alpha),  // disabled
-                            ContextCompat.getColor(context, R.color.navy_blue), // enabled
-                            ContextCompat.getColor(context,R.color.purple)
+                            ContextCompat.getColor(context, R.color.purple),
+                            ContextCompat.getColor(context, R.color.navy_blue)
                         )
                     )
                     radioButton.setTextColor(textColorStateList)
@@ -2830,16 +2854,13 @@ class FormGenerator(
     }
 
 
-    private fun autoPopulateFields(screeningDetails: HashMap<*, *>?, isEnabled: Boolean? = null) {
+    private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
         if (screeningDetails != null) {
                 screeningDetails.keys.forEach { key ->
                     if (key is String) {
                         getViewByTag(key)?.let { view ->
                             val value = screeningDetails[key]
                             if (view is AppCompatEditText && !key.equals(DefinedParams.lastMealTime,ignoreCase = true)) {
-                                isEnabled?.let {
-                                    view.isEnabled = it
-                                }
                                 if (value is String) {
                                     view.setText(checkNameFieldValues(value,key))
                                 } else if (value is Number) {
@@ -2848,9 +2869,6 @@ class FormGenerator(
                             } else if (view is RadioGroup) {
                                 view.children.iterator().forEach childLoop@{ radioBtn ->
                                     radioBtn as RadioButton
-                                    isEnabled?.let {
-                                        radioBtn.isEnabled = it
-                                    }
                                     if (value is String && ((radioBtn.text.toString().equals(value, ignoreCase = true)) ||
                                                 (radioBtn.tag != null && radioBtn.tag.toString()
                                                     .equals(value, ignoreCase = true)))) {
@@ -2866,9 +2884,6 @@ class FormGenerator(
                                 }
                             } else if (view is Spinner) {
                                 val adapter = view.adapter
-                                isEnabled?.let {
-                                    view.isEnabled = it
-                                }
                                 if (adapter != null && adapter is CustomSpinnerAdapter) {
                                     if(value is Long) {
                                         val selectedIndex = adapter.getIndexOfItem(value)
@@ -2888,9 +2903,6 @@ class FormGenerator(
                             ) {
                                 view.children.forEach root@{ cb ->
                                     if (cb is CheckBox && value is ArrayList<*>) {
-                                        isEnabled?.let {
-                                            cb.isEnabled = it
-                                        }
                                         value.forEach { cbValue ->
                                             if (cbValue is LinkedTreeMap<*, *>) {
                                                 val id = cbValue[DefinedParams.ID]
@@ -2902,6 +2914,15 @@ class FormGenerator(
                                         }
                                     }
                                 }
+                            } else if (view is IndicatorSeekBar) {
+                                try {
+                                    val progressValue = value?.toString()?.toFloatOrNull()
+                                    progressValue?.let {
+                                        view.setProgress(it)
+                                    }
+                                } catch (e: Exception) {
+                                    //Exception - Catch block
+                                }
                             }
                         }
                     }
@@ -2909,8 +2930,12 @@ class FormGenerator(
 
             screeningDetails.let {
                 if ((it.containsKey(DefinedParams.InsuranceStatus) &&
-                            it.containsKey(DefinedParams.InsuranceType)) && (it[DefinedParams.InsuranceStatus] == "true" &&
-                            it[DefinedParams.InsuranceType] == DefinedParams.Compliance_Type_Other)
+                            it.containsKey(DefinedParams.InsuranceType)) &&
+                    ((it[DefinedParams.InsuranceStatus] as? Boolean?) == true &&
+                            (it[DefinedParams.InsuranceType] as? String?)?.contains(
+                                DefinedParams.Compliance_Type_Other,
+                                ignoreCase = true
+                            ) == true)
                 ) {
                     getViewByTag(DefinedParams.OtherInsurance)?.let { view ->
                         val value =
@@ -3485,16 +3510,23 @@ class FormGenerator(
             val type = object : TypeToken<List<AccountWorkflow>>() {}.type
             val workFlowModel = gson.fromJson<List<AccountWorkflow>>(formEntity.formString, type)
             var filteredViews: List<FormLayout>? = null
-            workFlowModel.forEach {
+            workFlowModel.forEach workFlow@{
                 val rootModel = gson.fromJson(it.formInput, FormResponseRootModel::class.java)
-                filteredViews = rootModel.formLayout.filter { it.family == "sdoh" }
-                if (!filteredViews.isNullOrEmpty()) {
-                    return@forEach
+                val sdohViews =
+                    rootModel.formLayout.filter { it.family == DefinedParams.SDOH }.apply { }
+                if (sdohViews.isNotEmpty()) {
+                    sdohViews.forEach { sView ->
+                        sView.isMandatory = false
+                        sView.isEnabled = false
+                        sView.disableSpinner = true
+                    }
+                    filteredViews = sdohViews
+                    return@workFlow
                 }
             }
             filteredViews?.let { views ->
                 populateViews(views)
-                autoPopulateFields(userValues, false)
+                autoPopulateFields(userValues)
             }
         } catch (e: Exception) {
             //Exception - Catch block

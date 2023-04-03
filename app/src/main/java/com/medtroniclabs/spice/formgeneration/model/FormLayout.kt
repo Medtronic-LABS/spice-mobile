@@ -52,5 +52,6 @@ data class FormLayout(
     var optionType:String?= null,
     var mandatoryCount: Int? = null,
     var titleCulture:String? = null,
-    var hintCulture:String?= null
+    var hintCulture:String?= null,
+    var disableSpinner: Boolean? = null
 ) : BaseViewParams

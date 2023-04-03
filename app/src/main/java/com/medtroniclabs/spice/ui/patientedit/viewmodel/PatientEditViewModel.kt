@@ -34,6 +34,7 @@ class PatientEditViewModel @Inject constructor(
     var updatePatientMap = MutableLiveData<Resource<HashMap<String, Any>>>()
     var patient_tracker_id:Long? = null
     var fromMedicalReview = false
+    var isRedRiskPatient = false
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager

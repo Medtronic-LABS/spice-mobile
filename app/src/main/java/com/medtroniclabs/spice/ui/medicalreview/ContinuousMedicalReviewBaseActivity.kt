@@ -66,8 +66,9 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         val popupMenu = PopupMenu(this@ContinuousMedicalReviewBaseActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.transfer_patient).isVisible = (CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.patient_delete).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible = viewModel.patientDetailsResponse.value?.data?.isRedRiskPatient == true
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -87,6 +88,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     intent.putExtra(DefinedParams.Patient_Id, model.patientId)
                     intent.putExtra(DefinedParams.PatientTrackId, model._id)
                     intent.putExtra(DefinedParams.fromMedicalReview,true)
+                    intent.putExtra(DefinedParams.IsRedRiskPatient, model.isRedRiskPatient)
                     startActivity(intent)
                 }
             }
@@ -123,6 +125,10 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
                     )
                     deleteConfirmationDialog.show(supportFragmentManager, DeleteConfirmationDialog.TAG)
                 }
+            }
+
+            R.id.clear_red_risk -> {
+                //
             }
         }
     }
@@ -295,7 +301,7 @@ class ContinuousMedicalReviewBaseActivity : BaseActivity(), View.OnClickListener
         }
     }
 
-    private fun swipeRefresh() {
+    fun swipeRefresh() {
         viewModel.getPatientDetails(this,false)
         if (!CommonUtils.isNurse())
             medicalReviewBaseViewModel.getBadgeCount()

@@ -23,6 +23,7 @@
             android:id="@+id/clPatientRoot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/default_color_bg"
             android:padding="@dimen/_20sdp">
 
             <androidx.appcompat.widget.AppCompatTextView

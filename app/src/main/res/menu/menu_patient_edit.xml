@@ -15,4 +15,9 @@
         android:icon="@drawable/ic_delete_blue"
         android:title="@string/delete"/>
 
+    <item
+        android:id="@+id/clear_red_risk"
+        android:icon="@drawable/ic_delete_blue"
+        android:title="@string/clear_red_risk" />
+
 </menu>

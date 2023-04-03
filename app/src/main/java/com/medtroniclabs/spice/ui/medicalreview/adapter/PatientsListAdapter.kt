@@ -1,7 +1,10 @@
 package com.medtroniclabs.spice.ui.medicalreview.adapter
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.paging.PagingDataAdapter
 import androidx.recyclerview.widget.DiffUtil
@@ -50,10 +53,7 @@ class PatientsListAdapter(
             }
             tvCardNationalID.text = item.nationalId
             tvCardPatientID.text = if (item.programId == null) "-" else item.programId.toString()
-            clPatientRoot.background = if (item.redRiskPatient == true) ContextCompat.getDrawable(
-                clPatientRoot.context,
-                R.drawable.bg_red_risk
-            ) else null
+            getDrawable(clPatientRoot, item.riskColorCode ?: "#FFFFFFFF")
         }
     }
 
@@ -70,6 +70,14 @@ class PatientsListAdapter(
             newItem: PatientListRespModel
         ): Boolean {
             return oldItem == newItem
+        }
+    }
+
+    fun getDrawable(view: ConstraintLayout, colorCode: String) {
+        if (view.background != null) {
+            val drawable = view.background as GradientDrawable
+            drawable.mutate()
+            drawable.setStroke(3, Color.parseColor(colorCode))
         }
     }
 }

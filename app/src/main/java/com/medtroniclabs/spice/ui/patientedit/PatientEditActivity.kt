@@ -98,8 +98,9 @@ class PatientEditActivity : BaseActivity() {
         val popupMenu = PopupMenu(this@PatientEditActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.transfer_patient).isVisible = (CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.patient_delete).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible = viewModel.isRedRiskPatient
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -156,6 +157,10 @@ class PatientEditActivity : BaseActivity() {
                  )
              }
          }
+
+         R.id.clear_red_risk -> {
+             //
+         }
      }
     }
 
@@ -163,6 +168,7 @@ class PatientEditActivity : BaseActivity() {
         viewModel.patientID = intent.getLongExtra(DefinedParams.Patient_Id, -1L)
         viewModel.patient_tracker_id = intent.getLongExtra(DefinedParams.PatientTrackId, -1L)
         viewModel.fromMedicalReview = intent.getBooleanExtra(DefinedParams.fromMedicalReview,false)
+        viewModel.isRedRiskPatient = intent.getBooleanExtra(DefinedParams.IsRedRiskPatient,false)
         if (viewModel.fromMedicalReview){
             viewModel.currentFragment = 2
         }

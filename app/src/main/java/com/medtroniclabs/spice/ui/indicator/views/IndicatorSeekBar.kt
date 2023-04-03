@@ -1425,9 +1425,9 @@ class IndicatorSeekBar : View {
                 indicatorContentView!!.alpha = 1.0f
             }
         } else {
-            alpha = 0.3f
+            alpha = 1.0f//0.3 for disabled
             if (mIndicatorStayAlways) {
-                indicatorContentView!!.alpha = 0.3f
+                indicatorContentView!!.alpha = 1.0f//0.3 for disabled
             }
         }
     }

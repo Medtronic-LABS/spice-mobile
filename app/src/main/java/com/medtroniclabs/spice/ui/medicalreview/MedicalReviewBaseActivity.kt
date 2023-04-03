@@ -30,9 +30,7 @@ import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
 import com.medtroniclabs.spice.ui.UIConstants
 import com.medtroniclabs.spice.ui.landing.LandingActivity
-import com.medtroniclabs.spice.ui.medicalreview.dialog.GeneralSuccessDialog
-import com.medtroniclabs.spice.ui.medicalreview.dialog.TransferArchiveDialog
-import com.medtroniclabs.spice.ui.medicalreview.dialog.TreatmentPlanDialog
+import com.medtroniclabs.spice.ui.medicalreview.dialog.*
 import com.medtroniclabs.spice.ui.medicalreview.fragment.FirstContinuousMedicalReviewFragment
 import com.medtroniclabs.spice.ui.medicalreview.fragment.InitialEncounterFragment
 import com.medtroniclabs.spice.ui.medicalreview.viewmodel.MedicalReviewBaseViewModel
@@ -495,8 +493,9 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
         val popupMenu = PopupMenu(this@MedicalReviewBaseActivity, view)
         popupMenu.menuInflater.inflate(R.menu.menu_patient_edit, popupMenu.menu)
         val role = SecuredPreference.getSelectedSiteEntity()?.role
-        popupMenu.menu.getItem(1).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
-        popupMenu.menu.getItem(2).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.transfer_patient).isVisible = (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.patient_delete).isVisible = (role == RoleConstant.HRIO || CommonUtils.isNurse() || role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER)
+        popupMenu.menu.findItem(R.id.clear_red_risk).isVisible = patientViewModel.patientDetailsResponse.value?.data?.isRedRiskPatient == true
         popupMenu.safePopupMenuClickListener(object :android.widget.PopupMenu.OnMenuItemClickListener,
             PopupMenu.OnMenuItemClickListener {
             override fun onMenuItemClick(menuItem: MenuItem): Boolean {
@@ -517,6 +516,7 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                     intent.putExtra(DefinedParams.Patient_Id, model.patientId)
                     intent.putExtra(DefinedParams.PatientTrackId, model._id)
                     intent.putExtra(DefinedParams.fromMedicalReview, true)
+                    intent.putExtra(DefinedParams.IsRedRiskPatient, model.isRedRiskPatient)
                     startActivity(intent)
                 }
             }
@@ -569,6 +569,10 @@ class MedicalReviewBaseActivity : BaseActivity(), View.OnClickListener {
                         DeleteConfirmationDialog.TAG
                     )
                 }
+            }
+
+            R.id.clear_red_risk -> {
+                //
             }
         }
     }

@@ -951,7 +951,7 @@ object CommonUtils {
     }
 
     fun isProduction(): Boolean {
-        return BuildConfig.FLAVOR == DefinedParams.Build_Type_Production || BuildConfig.FLAVOR == DefinedParams.Build_Type_BD_Production
+        return BuildConfig.FLAVOR == DefinedParams.Build_Type_Production || BuildConfig.FLAVOR == DefinedParams.Build_Type_BD_Production || BuildConfig.FLAVOR == DefinedParams.Build_Type_US_Production
     }
 
     fun isUS(): Boolean {

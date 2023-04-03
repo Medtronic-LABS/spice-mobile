@@ -21,6 +21,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 android:id="@+id/clRedRisk"
                 android:visibility="gone"
+                android:background="@drawable/default_color_bg"
                 android:paddingHorizontal="@dimen/_8sdp"
                 android:paddingVertical="@dimen/_10sdp"
                 android:layout_marginHorizontal="@dimen/_10sdp"

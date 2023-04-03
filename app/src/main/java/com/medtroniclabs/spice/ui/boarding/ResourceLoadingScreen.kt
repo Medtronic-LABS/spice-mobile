@@ -12,6 +12,7 @@ import com.medtroniclabs.spice.common.IntentConstants.TenantID
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityResourceLoadingScreenBinding
 import com.medtroniclabs.spice.db.tables.SiteEntity
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.RoleConstant
@@ -120,7 +121,7 @@ class ResourceLoadingScreen : BaseActivity(), SiteSelectionListener {
 
     private fun checkNavigation() {
         chooseSiteDialogueFragment?.dismiss()
-        if (hasProviderRole()) {
+        if (!CommonUtils.isUS() && hasProviderRole()) {
             viewModel.getMedicalReviewStaticData(SecuredPreference.getCultureId())
         } else {
             showDashBoard()

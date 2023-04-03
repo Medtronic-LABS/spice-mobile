@@ -364,6 +364,9 @@ object DefinedParams {
     const val USFlavour = "us"
     const val Spice = "spice"
     const val RedRiskComments = "redRiskComments"
+    const val IsRedRiskPatient = "isRedRiskPatient"
     const val HbA1c = "HbA1c"
     const val percentage = "%"
+    const val NoneOfTheAbove = "None of the Above"
+    const val SDOH = "sdoh"
 }
