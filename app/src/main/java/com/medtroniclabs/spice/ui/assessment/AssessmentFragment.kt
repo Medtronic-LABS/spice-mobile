@@ -649,7 +649,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llForm.visibility = visibility
         val formList = data
         formList?.let {
-            formGenerator.combineAccountWorkflows(it,UIConstants.AssessmentUniqueID)
+            formGenerator.combineAccountWorkflows(it, UIConstants.AssessmentUniqueID, false)
         }
     }
 

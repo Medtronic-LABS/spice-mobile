@@ -171,8 +171,12 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
     }
 
     private fun formResponse(formLayout: List<FormLayout>?) {
-        formLayout?.let {
-            formGenerator.populateViews(it)
+        formLayout?.let { formModel ->
+            val formList  = formModel.filter { it.id ==DefinedParams.National_Id }
+            if (formList.isNotEmpty()&&CommonUtils.isUS()&&viewModel.isFromDirectEnrollment){
+                formList[0].isNeedAction = true
+            }
+            formGenerator.populateViews(formModel)
             if (viewModel.isFromDirectEnrollment) {
                 viewModel.assessment_required = true
                 viewModel.patient_track_id = null
@@ -194,7 +198,7 @@ class EnrollmentFormFragment : BaseFragment(), FormEventListener {
 
     private fun formRepsonseList(formList: ArrayList<Pair<String, String>>?) {
         formList?.let {
-            formGenerator.combineAccountWorkflows(it, UIConstants.enrollmentUniqueID)
+            formGenerator.combineAccountWorkflows(it, UIConstants.enrollmentUniqueID,viewModel.isFromDirectEnrollment)
             if (viewModel.isFromDirectEnrollment) {
                 viewModel.assessment_required = true
                 viewModel.patient_track_id = null

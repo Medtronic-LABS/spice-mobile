@@ -3430,13 +3430,20 @@ class FormGenerator(
 
     fun combineAccountWorkflows(
         list: ArrayList<Pair<String, String>>,
-        type: String
+        type: String,
+        isDirectEnrollment: Boolean
     ): ArrayList<FormLayout> {
         val serverCombinedData: ArrayList<FormLayout> = ArrayList()
         val screeningList = list.filter { it.first == type }
         val gson = Gson()
         screeningList.forEach {
             val formModel = gson.fromJson(it.second, FormResponseRootModel::class.java)
+            if (CommonUtils.isUS()&&isDirectEnrollment){
+               val formList =  formModel.formLayout.filter { it.id == DefinedParams.National_Id }
+                if (formList.isNotEmpty()){
+                    formList[0].isNeedAction = true
+                }
+            }
             serverCombinedData.addAll(formModel.formLayout)
         }
         val buttonLayout = serverCombinedData.removeLast()

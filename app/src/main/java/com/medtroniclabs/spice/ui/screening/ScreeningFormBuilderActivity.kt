@@ -126,7 +126,11 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
-                       screeningJSON = formGenerator.combineAccountWorkflows(it,UIConstants.screeningUniqueID)
+                       screeningJSON = formGenerator.combineAccountWorkflows(
+                           it,
+                           UIConstants.screeningUniqueID,
+                           false
+                       )
                     }
                 }
             }
