@@ -781,6 +781,15 @@ object CommonUtils {
         }
     }
 
+    fun processFeetInchesMap(map: HashMap<String, Any>, unitGenericType: String) {
+        if (map[DefinedParams.Feet] is Double && map[DefinedParams.Inches] is Double && unitGenericType == DefinedParams.Unit_Measurement_Imperial_Type) {
+            val feet = map[DefinedParams.Feet] as Double
+            val inches = map[DefinedParams.Inches] as Double
+            map.remove(DefinedParams.Height)
+            map[DefinedParams.Height] = (feet * 12) + inches
+        }
+    }
+
     fun getGlucoseUnit(glucoseUnit: String?, withoutBracket: Boolean): String {
         return if (glucoseUnit.isNullOrBlank()) {
             ""

@@ -575,6 +575,7 @@ class BloodPressureVitalsDialog : DialogFragment(), View.OnClickListener {
             bpVitalsViewModel.resultHashMap[DefinedParams.Feet] = binding.etFeet.text.toString().toDouble()
             bpVitalsViewModel.resultHashMap[DefinedParams.Inches] = binding.etInches.text.toString().toDouble()
         }
+        CommonUtils.processFeetInchesMap(bpVitalsViewModel.resultHashMap, SecuredPreference.getUnitMeasurementType())
         bpVitalsViewModel.resultHashMap[DefinedParams.Weight] = binding.etWeight.text.toString().toDouble()
         bpVitalsViewModel.resultHashMap[DefinedParams.UnitMeasurement] = SecuredPreference.getUnitMeasurementType()
         bpVitalsViewModel.resultHashMap[DefinedParams.PatientTrackId] = bpVitalsViewModel.patientTrackId
