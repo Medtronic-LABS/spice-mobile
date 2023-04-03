@@ -38,7 +38,7 @@ data class PatientDetails(
 
 data class PHQ4Model(
     val phq4Score: Double,
-    val phq4RiskLevel: String
+    val phq4RiskLevel: String? = null
 )
 
 data class SymptomResponse(

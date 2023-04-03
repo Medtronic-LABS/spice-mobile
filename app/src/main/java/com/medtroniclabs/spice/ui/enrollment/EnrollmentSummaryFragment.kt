@@ -217,7 +217,9 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         phq4Text = "$phq4Text - $it"
                     }
 
-                    layout.addView(inflateChildView(getString(R.string.phq4_score), phq4Text))
+                    if (phq4Text.isNotEmpty()) {
+                        layout.addView(inflateChildView(getString(R.string.phq4_score), phq4Text))
+                    }
                 }
             }
         }

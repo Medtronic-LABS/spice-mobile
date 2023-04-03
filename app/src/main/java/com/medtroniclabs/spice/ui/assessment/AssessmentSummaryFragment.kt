@@ -221,12 +221,14 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     }
                     if (SecuredPreference.isPHQ4Enabled()) {
                         data.phq4?.apply {
-                            addView(
-                                inflateChildView(
-                                    getString(R.string.phq4_score),
-                                    "${CommonUtils.getDecimalFormatted(phq4Score)} - $phq4RiskLevel"
+                            phq4RiskLevel?.let{riskLevel ->
+                                addView(
+                                    inflateChildView(
+                                        getString(R.string.phq4_score),
+                                        "${CommonUtils.getDecimalFormatted(phq4Score)} - $riskLevel"
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
 
