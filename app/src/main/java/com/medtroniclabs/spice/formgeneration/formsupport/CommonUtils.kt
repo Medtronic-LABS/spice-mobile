@@ -25,6 +25,7 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.concurrent.TimeUnit
+import kotlin.collections.HashMap
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -984,5 +985,11 @@ object CommonUtils {
 
     fun canShowClearRedRisk(isRedRiskPatient: Boolean): Boolean {
         return isUS() && isRedRiskPatient
+    }
+
+    fun calculateHba1cDataTime(map: HashMap<String, Any>) {
+        if (map.containsKey(DefinedParams.Hemoglobin) && isUS()) {
+            map[DefinedParams.HbA1c_Date_Time] = DateUtils.getTodayDateDDMMYYYY()
+        }
     }
 }

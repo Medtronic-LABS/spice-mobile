@@ -163,6 +163,7 @@ class AssessmentReadingActivity : BaseActivity(), FormEventListener {
                     CommonUtils.processHeightMap(map, unitGenericType)
                     CommonUtils.processLastMealTime(map)
                     CommonUtils.calculateBloodGlucose(map, formGenerator)
+                    CommonUtils.calculateHba1cDataTime(map)
                     StringConverter.convertGivenMapToString(map)?.let {
                         if (connectivityManager.isNetworkAvailable()) {
                             val rootJson: JsonObject =

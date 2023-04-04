@@ -1075,6 +1075,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         map.putAll(resultHashMap)
         CommonUtils.processLastMealTime(map)
         CommonUtils.calculateBloodGlucose(map, formGenerator)
+        CommonUtils.calculateHba1cDataTime(map)
         CommonUtils.calculateBMI(map, unitGenericType)
         CommonUtils.processHeightMap(map, unitGenericType)
         CommonUtils.calculateAverageBloodPressure(requireContext(), map)

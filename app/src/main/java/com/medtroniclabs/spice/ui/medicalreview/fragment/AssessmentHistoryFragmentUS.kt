@@ -343,10 +343,10 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                     DateUtils.DATE_FORMAT_MMMddyyyy
                 )
             } else if (viewModel.selectedBGDropDown.value == MedicalReviewConstant.hba1c_code) {
-                binding.llSummaryDetails.tvDate.text = DateUtils.convertDateTimeToDate(createdAt,
+                binding.llSummaryDetails.tvDate.text = DateUtils.convertDateTimeToDate(hba1cDateTime,
                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     DateUtils.DATE_FORMAT_MMMddyyyy)
-            }else {
+            } else {
                 binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
             }
             if (viewModel.selectedBGDropDown.value == MedicalReviewConstant.hba1c_code){

@@ -7,7 +7,6 @@ import android.view.*
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
-import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
@@ -154,7 +153,9 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
             binding.tvHbA1c.text = setTitle(hbA1c)
             binding.etHbA1c.hint = setHint(hbA1c)
         }
-        binding.tvBloodGlucoseTitle.markMandatory()
+        if (!CommonUtils.isUS()){
+            binding.tvBloodGlucoseTitle.markMandatory()
+        }
     }
 
     private fun setHint(formData: FormLayout): CharSequence? {
@@ -197,7 +198,9 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     private fun setupView() {
         binding.tvAssessmentDate.markMandatory()
-        binding.tvSelectType.markMandatory()
+        if (!CommonUtils.isUS()){
+            binding.tvSelectType.markMandatory()
+        }
     }
 
     override fun onClick(mView: View?) {
@@ -249,45 +252,79 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
 
     private fun validateInputs() {
         var isValid = true
+        val assessmentDate = binding.etAssessmentDate.text
+        val bgValue = binding.etBloodGlucose.text
 
-        if (binding.etBloodGlucose.text.isNullOrBlank()) {
-            isValid = false
-            binding.tvBloodGlucoseErrorMessage.visibility = View.VISIBLE
-            binding.tvBloodGlucoseErrorMessage.text = getString(R.string.validation_error, getString(
-                            R.string.glucose_value))
-        } else {
-            isValid = setErrorView(
-                binding.etBloodGlucose.text.toString().toDouble(),
-                patientDetailViewModel.bloodGlucose?.minValue,
-                patientDetailViewModel.bloodGlucose?.maxValue,
-                binding.tvBloodGlucoseErrorMessage,
-                isValid
-            )
-        }
-
-        if (!binding.etHbA1c.text.isNullOrBlank()) {
-            isValid = setErrorView(
-                binding.etHbA1c.text.toString().toDouble(),
-                patientDetailViewModel.hbA1c?.minValue,
-                patientDetailViewModel.hbA1c?.maxValue,
-                binding.tvHbA1cErrorMessage,
-                isValid
-            )
-        }
-
-        if (binding.etAssessmentDate.text.isNullOrBlank()) {
+        if (assessmentDate.isNullOrBlank()) {
             isValid = false
             binding.tvAssessmentDateErrorMessage.visibility = View.VISIBLE
             binding.tvAssessmentDateErrorMessage.text = getString(R.string.valid_assessment_date)
         } else
             binding.tvAssessmentDateErrorMessage.visibility = View.GONE
 
-        if(tagListCustomView.getSelectedTags().isEmpty()){
-            isValid = false
-            binding.tvSelectTypeErrorMessage.visibility = View.VISIBLE
-            binding.tvSelectTypeErrorMessage.text = getString(R.string.bg_select_type)
-        }else{
-            binding.tvSelectTypeErrorMessage.visibility = View.GONE
+        if (CommonUtils.isUS()){
+            if (!bgValue.isNullOrBlank() && tagListCustomView.getSelectedTags().isNotEmpty()){
+                binding.tvSelectTypeErrorMessage.visibility = View.GONE
+                isValid = setErrorView(
+                    binding.etBloodGlucose.text.toString().toDouble(),
+                    patientDetailViewModel.bloodGlucose?.minValue,
+                    patientDetailViewModel.bloodGlucose?.maxValue,
+                    binding.tvBloodGlucoseErrorMessage,
+                    isValid
+                )
+            }else {
+                 if (bgValue.isNullOrBlank()&&tagListCustomView.getSelectedTags().isNotEmpty()){
+                    isValid = false
+                    binding.tvBloodGlucoseErrorMessage.visibility = View.VISIBLE
+                    binding.tvBloodGlucoseErrorMessage.text = getString(R.string.validation_error, getString(
+                        R.string.glucose_value))
+                    binding.tvSelectTypeErrorMessage.visibility = View.GONE
+                }else if (!bgValue.isNullOrBlank()&&tagListCustomView.getSelectedTags().isEmpty()){
+                    isValid = false
+                    binding.tvSelectTypeErrorMessage.visibility = View.VISIBLE
+                    binding.tvSelectTypeErrorMessage.text = getString(R.string.bg_select_type)
+                    setErrorView(
+                         binding.etBloodGlucose.text.toString().toDouble(),
+                         patientDetailViewModel.bloodGlucose?.minValue,
+                         patientDetailViewModel.bloodGlucose?.maxValue,
+                         binding.tvBloodGlucoseErrorMessage,
+                         isValid)
+                }
+            }
+        }else {
+
+            if (bgValue.isNullOrBlank()) {
+                isValid = false
+                binding.tvBloodGlucoseErrorMessage.visibility = View.VISIBLE
+                binding.tvBloodGlucoseErrorMessage.text = getString(R.string.validation_error, getString(
+                    R.string.glucose_value))
+            } else {
+                isValid = setErrorView(
+                    binding.etBloodGlucose.text.toString().toDouble(),
+                    patientDetailViewModel.bloodGlucose?.minValue,
+                    patientDetailViewModel.bloodGlucose?.maxValue,
+                    binding.tvBloodGlucoseErrorMessage,
+                    isValid
+                )
+            }
+
+            if (!binding.etHbA1c.text.isNullOrBlank()) {
+                isValid = setErrorView(
+                    binding.etHbA1c.text.toString().toDouble(),
+                    patientDetailViewModel.hbA1c?.minValue,
+                    patientDetailViewModel.hbA1c?.maxValue,
+                    binding.tvHbA1cErrorMessage,
+                    isValid
+                )
+            }
+
+            if(tagListCustomView.getSelectedTags().isEmpty()){
+                isValid = false
+                binding.tvSelectTypeErrorMessage.visibility = View.VISIBLE
+                binding.tvSelectTypeErrorMessage.text = getString(R.string.bg_select_type)
+            }else{
+                binding.tvSelectTypeErrorMessage.visibility = View.GONE
+            }
         }
 
         if (isValid) {
@@ -367,35 +404,44 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
     }
 
     private fun processResultandProceed() {
+        val HbA1cValue = binding.etHbA1c.text
+        val BGValue = binding.etBloodGlucose.text
         patientDetailViewModel.bgResultHashMap.clear()
-        patientDetailViewModel.bloodGlucose?.unitMeasurement?.let { bgUnit ->
-            patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseUnit] = bgUnit
-        }
         patientDetailViewModel.hbA1c?.unitMeasurement?.let { hbA1Unit ->
             patientDetailViewModel.bgResultHashMap[DefinedParams.HBA1CUnit] = hbA1Unit
         }
-        patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseID] = binding.etBloodGlucose.text.toString().toDouble()
-        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Value] = binding.etBloodGlucose.text.toString().toDouble()
-        patientDetailViewModel.bgResultHashMap[DefinedParams.PatientTrackId] = patientDetailViewModel.patientTrackId
-        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Type] = (tagListCustomView.getSelectedTags()[0] as String).lowercase()
-        if(!binding.etHbA1c.text.isNullOrBlank())
-        {
-            patientDetailViewModel.bgResultHashMap[DefinedParams.Hemoglobin] = binding.etHbA1c.text.toString().toDouble()
+        if (!BGValue.isNullOrBlank()){
+            patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseID] = BGValue.toString().toDouble()
+            patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Value] = BGValue.toString().toDouble()
+            if (tagListCustomView.getSelectedTags().isNotEmpty()){
+                patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Type] = (tagListCustomView.getSelectedTags()[0] as String).lowercase()
+            }
+            patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                if (CommonUtils.isUS())DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+            patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] = DateUtils.getDateStringInFormat(
+                binding.etAssessmentDate.text.toString(),
+                if (CommonUtils.isUS())DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+            )
+            patientDetailViewModel.bloodGlucose?.unitMeasurement?.let { bgUnit ->
+                patientDetailViewModel.bgResultHashMap[DefinedParams.BloodGlucoseUnit] = bgUnit
+            }
         }
-        patientDetailViewModel.bgResultHashMap[DefinedParams.Glucose_Date_Time] =
-            DateUtils.getDateStringInFormat(
-                binding.etAssessmentDate.text.toString(),
-                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_MMddyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-            )
-
-        patientDetailViewModel.bgResultHashMap[DefinedParams.BGTakenOn] =
-            DateUtils.getDateStringInFormat(
-                binding.etAssessmentDate.text.toString(),
-                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy,
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
-            )
-
+        patientDetailViewModel.bgResultHashMap[DefinedParams.PatientTrackId] = patientDetailViewModel.patientTrackId
+        if(!HbA1cValue.isNullOrBlank())
+        {
+            patientDetailViewModel.bgResultHashMap[DefinedParams.Hemoglobin] = HbA1cValue.toString().toDouble()
+            if (CommonUtils.isUS()){
+                patientDetailViewModel.bgResultHashMap[DefinedParams.HbA1c_Date_Time] = DateUtils.getDateStringInFormat(
+                    binding.etAssessmentDate.text.toString(),
+                    if (CommonUtils.isUS())DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy,
+                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
+                )
+            }
+        }
 
         if(connectivityManager.isNetworkAvailable())
         {

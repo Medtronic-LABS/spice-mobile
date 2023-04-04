@@ -28,6 +28,7 @@ import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateA
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBMI
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateBloodGlucose
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateCVDRiskFactor
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculateHba1cDataTime
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.calculatePHQScore
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.checkAssessmentCondition
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils.getMeasurementTypeValues
@@ -198,6 +199,7 @@ class ScreeningFormBuilderActivity : BaseActivity(), FormEventListener {
         map.putAll(resultHashMap)
         processLastMealTime(map)
         calculateBloodGlucose(map, formGenerator)
+        calculateHba1cDataTime(map)
         calculateBMI(map, unitGenericType)
         processHeightMap(map,unitGenericType)
         calculateAverageBloodPressure(this, map)

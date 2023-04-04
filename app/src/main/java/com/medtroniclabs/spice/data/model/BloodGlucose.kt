@@ -12,6 +12,7 @@ data class BloodGlucose(
     val createdAt: String? = null,
     val hba1c: String? = null,
     val hba1cUnit:String? = null,
+    val hba1cDateTime:String? = null,
     val symptoms: ArrayList<String>? = null,
     val glucoseUnit:String ?= null
 ): Serializable
