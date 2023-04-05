@@ -123,6 +123,46 @@
                 app:layout_constraintTop_toTopOf="@id/tvNationalIdLbl" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvEMRNumberLbl"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:text="@string/emr_no"
+                app:layout_constraintEnd_toStartOf="@id/tvSeparator13"
+                app:layout_constraintHorizontal_weight="0.4"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvNationalId" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvSeparator13"
+                style="@style/TextStyle_Regular_16"
+                android:layout_width="@dimen/_0dp"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:text="@string/separator_colon"
+                app:layout_constraintEnd_toStartOf="@id/tvEMRNumber"
+                app:layout_constraintHorizontal_weight="0.1"
+                app:layout_constraintStart_toEndOf="@id/tvEMRNumberLbl"
+                app:layout_constraintTop_toTopOf="@id/tvEMRNumberLbl" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvEMRNumber"
+                android:layout_width="@dimen/_0dp"
+                style="@style/TextStyle_18_NavyBlue"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_weight="0.5"
+                app:layout_constraintStart_toEndOf="@id/tvSeparator13"
+                app:layout_constraintTop_toTopOf="@id/tvEMRNumberLbl" />
+
+            <androidx.constraintlayout.widget.Group
+                android:id="@+id/EMRNumberGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:constraint_referenced_ids="tvEMRNumber, tvEMRNumberLbl, tvSeparator13" />
+
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvPregnancyLbl"
                 style="@style/TextStyle_Regular_16"
                 android:layout_width="@dimen/_0dp"
@@ -131,7 +171,7 @@
                 app:layout_constraintEnd_toStartOf="@id/tvSeparator9"
                 app:layout_constraintHorizontal_weight="0.4"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvNationalId" />
+                app:layout_constraintTop_toBottomOf="@id/tvEMRNumber" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/tvSeparator9"

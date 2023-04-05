@@ -63,7 +63,8 @@ data class PatientDetailsModel(
     val isHtnDiagnosis: Boolean = false,
     var lastMenstrualPeriodDate: String? = null,
     var estimatedDeliveryDate: String? = null,
-    var sdoh: SDOHModel? = null
+    var sdoh: SDOHModel? = null,
+    var emrNumber:String?= null
 ) : Serializable
 
 data class PregnancyDetails(

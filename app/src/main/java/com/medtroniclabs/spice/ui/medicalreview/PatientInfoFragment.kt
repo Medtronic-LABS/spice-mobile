@@ -243,6 +243,14 @@ class PatientInfoFragment : BaseFragment(), View.OnClickListener, PregnancySubmi
             mentalHealthCard(response)
 
             topCard(response)
+
+            response.emrNumber?.let { emrNumber ->
+                binding.EMRNumberGroup.visibility = View.VISIBLE
+                binding.tvEMRNumber.text = emrNumber
+            }?:kotlin.run {
+                binding.EMRNumberGroup.visibility = View.GONE
+            }
+
         } catch (e: Exception) {
             e.printStackTrace()
         }
