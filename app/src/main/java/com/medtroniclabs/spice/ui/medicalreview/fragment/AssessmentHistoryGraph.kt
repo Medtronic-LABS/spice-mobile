@@ -331,7 +331,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                 }
             }
             thresholdList.find { it.unit == DefinedParams.percentage }?.let {
-                if(selectedBGDropDown==4){
+                if (selectedBGDropDown == MedicalReviewConstant.hba1c_code) {
                     lineSetThreeTitle = "(HbA1c: ${it.hba1c} (${DefinedParams.percentage}))"
                     lineSetThree = it.hba1c
                     yAxisLeft.addLimitLine(
@@ -342,7 +342,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                             color = R.color.purple_200
                         )
                     )
-                    yAxisLeft.axisMaximum = 10f
+                    yAxisLeft.axisMaximum = 50f
                 }
             }
         }
@@ -441,12 +441,16 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
                                     bgResponse._id
                                 )
                             )
-                            val date = DateUtils.convertDateTimeToDate(
-                                bgResponse.glucoseDateTime,
-                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                DateUtils.DATE_FORMAT_ddMMyy_GRAPH
-                            )
-                            dateList?.add(Triple(index + 1, date, DefinedParams.HbA1c))
+                            val bgDate =
+                                if (!bgResponse.hba1cDateTime.isNullOrEmpty()) bgResponse.hba1cDateTime else bgResponse.glucoseDateTime
+                            if (!bgDate.isNullOrEmpty()) {
+                                val date = DateUtils.convertDateTimeToDate(
+                                    bgDate,
+                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                    if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMddyy_GRAPH else DateUtils.DATE_FORMAT_ddMMyy_GRAPH
+                                )
+                                dateList?.add(Triple(index + 1, date, DefinedParams.HbA1c))
+                            }
                         }
                     }
                 } else {

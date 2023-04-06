@@ -43,11 +43,13 @@ class AssessmentMarkerView(
     }
 
     private fun setHba1cValue(entry: Entry, unitSuffix: String?) {
+        tvHbA1C.visibility = View.GONE
         val hbA1CValue = hbA1CXYValues?.filter { entry.x == it.x }
         if (hbA1CValue != null && hbA1CValue.isNotEmpty()) {
             val title = if (!isBPSummary) DefinedParams.HbA1c else {}
             tvHbA1C.text =
                 "$title: ${CommonUtils.getDecimalFormattedNew(hbA1CValue[0].y)} ${unitSuffix ?: ""}"
+            tvHbA1C.visibility = View.VISIBLE
         }
     }
 

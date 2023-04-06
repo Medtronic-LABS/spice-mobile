@@ -507,7 +507,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                                 else -> graphList = list
                             }
                         }
-                        graphList?.let {list ->
+                        graphList?.let { list ->
                             processBPAndBG(tag, list) { index ->
                                 if (forward && index >= (list.size - 1))
                                     return@processBPAndBG

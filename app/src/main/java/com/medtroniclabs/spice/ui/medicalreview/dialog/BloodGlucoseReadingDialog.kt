@@ -264,6 +264,15 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
             binding.tvAssessmentDateErrorMessage.visibility = View.GONE
 
         if (CommonUtils.isUS()){
+            if (!binding.etHbA1c.text.isNullOrBlank()) {
+                isValid = setErrorView(
+                    binding.etHbA1c.text.toString().toDouble(),
+                    patientDetailViewModel.hbA1c?.minValue,
+                    patientDetailViewModel.hbA1c?.maxValue,
+                    binding.tvHbA1cErrorMessage,
+                    isValid
+                )
+            }
             if (!bgValue.isNullOrBlank() && tagListCustomView.getSelectedTags().isNotEmpty()){
                 binding.tvSelectTypeErrorMessage.visibility = View.GONE
                 isValid = setErrorView(
