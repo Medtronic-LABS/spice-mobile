@@ -18,6 +18,7 @@ import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.data.model.ScreeningPatientResponse
 import com.medtroniclabs.spice.db.tables.ScreeningEntity
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.boarding.repo.OnBoardingRepository
 import com.medtroniclabs.spice.ui.screening.repo.ScreeningRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -213,10 +214,13 @@ class UploadForegroundService : Service() {
             HashMap(map).let {
                 setType(it, generalData)
 
-                if (!it.containsKey(DefinedParams.Unit_Measurement)) {
-                    it[DefinedParams.Unit_Measurement] = DefinedParams.Unit_Measurement_Metric_Type
-                } else if (!it.containsKey(DefinedParams.UnitMeasurement)) {
-                    it[DefinedParams.UnitMeasurement] = DefinedParams.Unit_Measurement_Metric_Type
+                if (!CommonUtils.isUS()) {
+                    if (!it.containsKey(DefinedParams.Unit_Measurement)) {
+                        it[DefinedParams.Unit_Measurement] =  DefinedParams.Unit_Measurement_Metric_Type
+                    }
+                }
+                if (!it.containsKey(DefinedParams.UnitMeasurement)) {
+                    it[DefinedParams.UnitMeasurement] = if (CommonUtils.isUS()) DefinedParams.Unit_Measurement_Imperial_Type else DefinedParams.Unit_Measurement_Metric_Type
                 }
 
                 if (it.containsKey(DefinedParams.glucose_log) && it[DefinedParams.glucose_log] is Map<*, *>) {

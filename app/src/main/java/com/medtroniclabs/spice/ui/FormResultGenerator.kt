@@ -126,7 +126,7 @@ class FormResultGenerator {
         fun findGroupId(serverData: List<FormLayout?>, id: String): String? {
             val baseId = when (id) {
                 DefinedParams.BMI -> DefinedParams.Height
-                DefinedParams.Glucose_Value, DefinedParams.Glucose_Type, DefinedParams.Glucose_Date_Time, DefinedParams.GlucoseId, DefinedParams.BloodGlucoseUnit, DefinedParams.GlucoseLogId -> DefinedParams.BloodGlucoseID
+                DefinedParams.Glucose_Value, DefinedParams.Glucose_Type, DefinedParams.HbA1c_Date_Time,DefinedParams.Glucose_Date_Time, DefinedParams.GlucoseId, DefinedParams.BloodGlucoseUnit, DefinedParams.GlucoseLogId -> DefinedParams.BloodGlucoseID
                 DefinedParams.PHQ4_Result, DefinedParams.PHQ4_Score, DefinedParams.PHQ4_Risk_Level -> DefinedParams.PHQ4_Mental_Health
                 DefinedParams.PHQ9_Result, DefinedParams.PHQ9_Score, DefinedParams.PHQ9_Risk_Level -> DefinedParams.PHQ9_Mental_Health
                 DefinedParams.Avg_Blood_pressure, DefinedParams.Avg_Pulse, DefinedParams.Avg_Systolic, DefinedParams.Avg_Diastolic, DefinedParams.bp_log_id -> DefinedParams.BPLog_Details
