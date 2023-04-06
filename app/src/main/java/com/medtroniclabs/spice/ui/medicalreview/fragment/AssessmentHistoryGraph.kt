@@ -171,7 +171,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         lineChart.setNoDataText(getString(R.string.no_data_dound))
         val paint = lineChart.getPaint(Chart.PAINT_INFO)
         paint.color = ContextCompat.getColor(requireContext(), R.color.cobalt_blue)
-        paint.textSize = 24f
+        paint.textSize = 40f
         lineChart.setNoDataTextTypeface(
             ResourcesCompat.getFont(
                 requireContext(),
@@ -281,8 +281,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         bgDetails?.glucoseThreshold?.let { thresholdList ->
             bgDetails.glucoseLogList?.find { it.glucoseUnit == DefinedParams.mmoll }?.let {
                 thresholdList.find { it.unit == DefinedParams.mmoll }?.let { res ->
-                    lineSetOneTitle = "(FBS: ${res.fbs}(${DefinedParams.mmoll}))"
-                    lineSetTwoTitle = "(RBS: ${res.rbs}(${DefinedParams.mmoll}))"
+                    lineSetOneTitle = "(FBS: ${res.fbs} ${DefinedParams.mmoll})"
+                    lineSetTwoTitle = "(RBS: ${res.rbs} ${DefinedParams.mmoll})"
                     lineSetOne = res.fbs.toFloat()
                     lineSetTwo = res.rbs.toFloat()
 
@@ -307,8 +307,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             }
             bgDetails.glucoseLogList?.find { it.glucoseUnit == mgdl }?.let {
                 thresholdList.find { it.unit == mgdl }?.let { res ->
-                    lineSetOneTitle = "(FBS: ${res.fbs}($mgdl))"
-                    lineSetTwoTitle = "(RBS: ${res.rbs}($mgdl))"
+                    lineSetOneTitle = "(FBS: ${res.fbs} $mgdl)"
+                    lineSetTwoTitle = "(RBS: ${res.rbs} $mgdl)"
                     lineSetOne = res.fbs.toFloat()
                     lineSetTwo = res.rbs.toFloat()
 

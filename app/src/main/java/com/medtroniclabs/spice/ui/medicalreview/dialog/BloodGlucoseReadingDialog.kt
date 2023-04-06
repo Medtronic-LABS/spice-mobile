@@ -254,6 +254,7 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
         var isValid = true
         val assessmentDate = binding.etAssessmentDate.text
         val bgValue = binding.etBloodGlucose.text
+        val hbA1cValue = binding.etHbA1c.text
 
         if (assessmentDate.isNullOrBlank()) {
             isValid = false
@@ -290,6 +291,12 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                          binding.tvBloodGlucoseErrorMessage,
                          isValid)
                 }
+            }
+
+            if (bgValue.isNullOrBlank() && hbA1cValue.isNullOrBlank() && !assessmentDate.isNullOrBlank()) {
+                isValid = false
+                binding.tvCommonErrorMessage.visibility = View.VISIBLE
+                binding.tvCommonErrorMessage.text = getString(R.string.bg_common_error_message)
             }
         }else {
 

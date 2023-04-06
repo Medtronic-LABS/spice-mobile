@@ -13,11 +13,13 @@ import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.appextensions.postSuccess
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
+import com.medtroniclabs.spice.data.model.FormResponse
 import com.medtroniclabs.spice.data.model.LocalSpinnerResponse
 import com.medtroniclabs.spice.data.model.PatientCreateResponse
 import com.medtroniclabs.spice.data.model.RiskClassificationModel
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
+import com.medtroniclabs.spice.formgeneration.model.FormLayout
 import com.medtroniclabs.spice.formgeneration.model.FormResponseRootModel
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -62,6 +64,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                     screeningRepository.getFormBasedOnType(formType, SecuredPreference.getUserId())
                 val formModel =
                     Gson().fromJson(response.formString, FormResponseRootModel::class.java)
+                val healthInsuranceCard =
+                    formModel.formLayout.filter { it.id == DefinedParams.HealthInsurance || it.family == DefinedParams.HealthInsurance }
+                (formModel.formLayout as? ArrayList<FormLayout>)?.removeAll(healthInsuranceCard.toSet())
                 formResponseLiveData.postSuccess(formModel)
             } catch (e: Exception) {
                 formResponseLiveData.postError(e.message)

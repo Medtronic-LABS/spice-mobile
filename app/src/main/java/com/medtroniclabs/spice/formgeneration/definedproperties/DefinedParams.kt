@@ -369,5 +369,6 @@ object DefinedParams {
     const val NoneOfTheAbove = "None of the Above"
     const val SDOH = "sdoh"
     const val HbA1c_Date_Time = "hba1cDateTime"
+    const val HealthInsurance = "healthInsurance"
 
 }
