@@ -41,6 +41,8 @@ class LoginViewModel @Inject constructor(
 
     var loginResponse = MutableLiveData<Resource<LoginResponse>>()
 
+    var appUpdateDiaglogue = MutableLiveData<String?>()
+
     fun doLogin(context: Context,username: String, password: String, deviceInfo: DeviceInfo) {
         viewModelScope.launch(dispatcherIO) {
             try {
@@ -97,35 +99,50 @@ class LoginViewModel @Inject constructor(
     }
 
     private suspend fun versionCheck(
-        versionCheck: Response<APIResponse<HashMap<String, Any>>>,
+        versionCheck: Response<APIResponse<Boolean>>,
         deviceInfo: DeviceInfo,
         loginResponseModel: LoginResponse?
     ) {
         if (versionCheck.isSuccessful) {
-            val deviceDetailsCall =
-                onBoardingRepo.saveDeviceDetails(
-                    deviceInfo.tenantId ?: 0,
-                    deviceInfo
-                )
-            if (deviceDetailsCall.isSuccessful) {
-                val responseBody = deviceDetailsCall.body()?.entity
-                responseBody?.deviceInfoId?.let {
-                    SecuredPreference.saveDeviceDetails(it)
-                    loginResponse.postSuccess(loginResponseModel)
-                } ?: kotlin.run {
-                    SecuredPreference.putBoolean(
-                        SecuredPreference.EnvironmentKey.ISMETALOADED.name,
-                        false
-                    )
-                    loginResponse.postError()
+            val response = versionCheck.body()
+            response?.let {
+                if (it.entity == true){
+                    appUpdateDiaglogue.postValue(null)
+                    val deviceDetailsCall =
+                        onBoardingRepo.saveDeviceDetails(
+                            deviceInfo.tenantId ?: 0,
+                            deviceInfo
+                        )
+                    if (deviceDetailsCall.isSuccessful) {
+                        val responseBody = deviceDetailsCall.body()?.entity
+                        responseBody?.deviceInfoId?.let {
+                            SecuredPreference.saveDeviceDetails(it)
+                            loginResponse.postSuccess(loginResponseModel)
+                        } ?: kotlin.run {
+                            SecuredPreference.putBoolean(
+                                SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                                false
+                            )
+                            loginResponse.postError()
+                        }
+                    } else {
+                        SecuredPreference.putBoolean(
+                            SecuredPreference.EnvironmentKey.ISMETALOADED.name,
+                            false
+                        )
+                        loginResponse.postError()
+                    }
+                } else {
+                   loginResponse.postError()
+                   appUpdateDiaglogue.postValue(it.message)
                 }
-            } else {
-                SecuredPreference.putBoolean(
-                    SecuredPreference.EnvironmentKey.ISMETALOADED.name,
-                    false
-                )
+            }?:kotlin.run {
+                appUpdateDiaglogue.postValue(null)
                 loginResponse.postError()
             }
+        }else{
+            appUpdateDiaglogue.postValue(null)
+            loginResponse.postError()
         }
     }
 

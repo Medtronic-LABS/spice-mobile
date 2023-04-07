@@ -7,11 +7,8 @@ import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
 import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.common.AppConstants
-import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.IntentConstants.ACTION_SESSION_EXPIRED
-import com.medtroniclabs.spice.common.IntentConstants.ACTION_UPDATE_APP
 import com.medtroniclabs.spice.common.IntentConstants.NCD_SESSION
-import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.db.NCDMergerDatabase
 import com.medtroniclabs.spice.db.dao.LanguageDAO
@@ -98,18 +95,6 @@ object AppModule {
             Timber.i("HEADERS ->\n${request.headers}")
             if (SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.ISLOGGEDIN.name) && !response.isSuccessful && response.code == 401) {
                 redirectLogin(context)
-            } else if (response.code == AppConstants.APP_UPDATE_ERROR_CODE) {
-                val res = response.body
-                res?.let { responseBody ->
-                    val resString = responseBody.string()
-                    val errorMessage = StringConverter.checkForHeader(resString)
-                    if (!errorMessage.isNullOrBlank()) {
-                        broadCastIntent(context, errorMessage)
-                    }
-                    return response.newBuilder()
-                        .body(resString.toResponseBody(res.contentType()))
-                        .build()
-                }
             }
             return response
         }
@@ -121,12 +106,6 @@ object AppModule {
         LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
     }
 
-    private fun broadCastIntent(context: Context, errorMessage: String) {
-        val intent = Intent(ACTION_UPDATE_APP)
-        intent.putExtra(IntentConstants.UPDATE_REQUIRED, true)
-        intent.putExtra(IntentConstants.INTENT_MESSAGE, errorMessage)
-        LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
-    }
 
 
     @Singleton

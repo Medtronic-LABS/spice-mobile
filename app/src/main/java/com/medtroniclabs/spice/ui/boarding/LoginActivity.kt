@@ -6,11 +6,13 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.hideKeyboard
 import com.medtroniclabs.spice.appextensions.markMandatory
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DeviceInformation.getDeviceDetails
+import com.medtroniclabs.spice.common.IntentConstants
 import com.medtroniclabs.spice.common.Validator
 import com.medtroniclabs.spice.custom.SecuredPreference
 import com.medtroniclabs.spice.databinding.ActivityLoginBinding
@@ -133,6 +135,19 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
                 }
             }
         }
+
+        viewModel.appUpdateDiaglogue.observe(this) { message ->
+            if (message != null && message.isNotBlank()){
+                broadCastIntent(message)
+            }
+        }
+    }
+
+    private fun broadCastIntent(errorMessage: String) {
+        val intent = Intent(IntentConstants.ACTION_UPDATE_APP)
+        intent.putExtra(IntentConstants.UPDATE_REQUIRED, true)
+        intent.putExtra(IntentConstants.INTENT_MESSAGE, errorMessage)
+        LocalBroadcastManager.getInstance(this@LoginActivity).sendBroadcast(intent)
     }
 
     private fun handleOfflineLoginSuccess() {
