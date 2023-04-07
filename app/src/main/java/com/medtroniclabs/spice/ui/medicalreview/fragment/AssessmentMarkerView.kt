@@ -55,19 +55,21 @@ class AssessmentMarkerView(
 
     private fun setSystolicValue(entry: Entry, unitSuffix: String?) {
         val systolicValue = systolicXYValues?.filter { entry.x == it.x }
+        val unit = if(isBPSummary) unitSuffix else null
         if (systolicValue != null && systolicValue.isNotEmpty()) {
             val title = if (isBPSummary) "Sys" else DefinedParams.RBS
             tvSystolic.text =
-                "$title: ${CommonUtils.getDecimalFormattedNew(systolicValue[0].y)} ${unitSuffix ?: ""}"
+                "$title: ${CommonUtils.getDecimalFormattedNew(systolicValue[0].y)} ${unit ?: ""}"
         }
     }
 
     private fun setDiastolicValue(entry: Entry, unitSuffix: String?) {
         val diastolicValue = diastolicXYValues?.filter { entry.x == it.x }
+        val unit = if(isBPSummary) unitSuffix else null
         if (diastolicValue != null && diastolicValue.isNotEmpty()) {
             val title = if (isBPSummary) "Dia" else DefinedParams.FBS
             tvDiastolic.text =
-                "$title: ${CommonUtils.getDecimalFormattedNew(diastolicValue[0].y)} ${unitSuffix ?: ""}"
+                "$title: ${CommonUtils.getDecimalFormattedNew(diastolicValue[0].y)} ${unit ?: ""}"
         }
     }
 

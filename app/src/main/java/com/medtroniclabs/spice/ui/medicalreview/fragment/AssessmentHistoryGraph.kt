@@ -255,8 +255,8 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
         var lineSetTwo = 0f
         var lineSetThree = 0f
         bpDetails?.bpThreshold?.let {
-            lineSetOneTitle = "(Dia ${it.diastolic})"
-            lineSetTwoTitle = "(Sys ${it.systolic})"
+            lineSetOneTitle = "(Dia: ${it.diastolic} ${DefinedParams.mmhg})"
+            lineSetTwoTitle = "(Sys: ${it.systolic} ${DefinedParams.mmhg})"
             lineSetOne = it.diastolic.toFloat()
             lineSetTwo = it.systolic.toFloat()
 
@@ -332,7 +332,7 @@ class AssessmentHistoryGraph : BaseFragment(), OnChartGestureListener, OnChartVa
             }
             thresholdList.find { it.unit == DefinedParams.percentage }?.let {
                 if (selectedBGDropDown == MedicalReviewConstant.hba1c_code) {
-                    lineSetThreeTitle = "(HbA1c: ${it.hba1c} (${DefinedParams.percentage}))"
+                    lineSetThreeTitle = "(HbA1c: ${it.hba1c} ${DefinedParams.percentage})"
                     lineSetThree = it.hba1c
                     yAxisLeft.addLimitLine(
                         getLimitLine(
