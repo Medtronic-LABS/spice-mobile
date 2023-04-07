@@ -326,11 +326,36 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                     bgList = list
                 }
             }
-            val size = bgList?.size ?: -1
-            handleNextPreviousButton(if (size > 0) size - 1 else size, size)
-            renderLatestBGLogDetails(if (size - 1 >= 0) bgList?.get(size - 1) else null)
-            renderBGLogsToGraph(it)
+
+            if(bgList.isNullOrEmpty()) {
+                it.glucoseLogList?.filter { it.hba1c?.isNotEmpty() == true && it.hba1c.isNotBlank() }
+                    ?.let { list ->
+                        bgList = list
+                    }
+                if (!bgList.isNullOrEmpty()) {
+                    val spinnerIndex =
+                        (binding.spinnerRbsFbs.adapter as? CustomSpinnerAdapter)?.getIndexOfItemByName(
+                            DefinedParams.HbA1c
+                        )
+                    if (spinnerIndex != null && spinnerIndex >= 0)
+                        binding.spinnerRbsFbs.setSelection(spinnerIndex)
+                }
+                else
+                    renderList(bgList)
+            }
+            else
+                renderList(bgList)
+
+            renderBGLogsToGraph(bgList, it)
         }
+    }
+
+    private fun renderList(
+        bgList: List<BloodGlucose>?
+    ) {
+        val size = bgList?.size ?: -1
+        handleNextPreviousButton(if (size > 0) size - 1 else size, size)
+        renderLatestBGLogDetails(if (size - 1 >= 0) bgList?.get(size - 1) else null)
     }
 
     private fun renderLatestBGLogDetails(latestGlucoseLog: BloodGlucose?) {
@@ -381,14 +406,15 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
         }
     }
 
-    private fun renderBGLogsToGraph(log: BloodGlucoseListResponse) {
-        log.glucoseLogList?.let { bpLogs ->
-            val filteredValue = bpLogs.filter { it.glucoseType != null }
-            if (filteredValue.isNotEmpty()) {
+    private fun renderBGLogsToGraph(
+        glucoseLogList: List<BloodGlucose>?,
+        bloodGlucoseListResponse: BloodGlucoseListResponse) {
+        glucoseLogList?.let { bpLogs ->
+            if (bpLogs.isNotEmpty()) {
                 hideNoRecordView()
                 val bundle = Bundle().apply {
                     putString(TAG, BG_TAG)
-                    putSerializable(IntentConstants.graphDetails, log)
+                    putSerializable(IntentConstants.graphDetails, bloodGlucoseListResponse)
                 }
                 binding.tvLineOne.text = DefinedParams.RBS
                 binding.tvLineTwo.text = DefinedParams.FBS

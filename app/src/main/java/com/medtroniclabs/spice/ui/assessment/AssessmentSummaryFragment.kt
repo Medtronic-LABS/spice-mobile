@@ -154,7 +154,7 @@ class AssessmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         )
                         addView(
                             inflateChildView(
-                                getString(R.string.gender),
+                                getString(if (CommonUtils.isUS()) R.string.sex_assigned_at_birth else R.string.gender),
                                 gender.replaceFirstChar(Char::titlecase)
                             )
                         )

@@ -685,4 +685,5 @@
     <string name="hba1c_value" translatable="false">HbA1c Value</string>
     <string name="emr_no" translatable="false">EMR Number</string>
     <string name="bg_common_error_message" translatable="false">Please enter either Blood Glucose or HbA1c value</string>
+    <string name="sex_assigned_at_birth" translatable="false">Sex Assigned at Birth</string>
 </resources>

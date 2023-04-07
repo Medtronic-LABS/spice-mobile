@@ -309,7 +309,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.llLastName.ivConfirm.visibility = View.GONE
         binding.llLastName.tvErrorMessage.visibility = View.GONE
 
-        binding.llGender.tvTitle.text = getString(R.string.gender)
+        binding.llGender.tvTitle.text = if (CommonUtils.isUS()) getString(R.string.sex_assigned_at_birth) else getString(R.string.gender)
         binding.llGender.tvTitle.markMandatory()
         binding.llGender.rgGroup.orientation = LinearLayout.HORIZONTAL
         binding.llAge.etAgeInYears.inputType = 2
@@ -767,7 +767,8 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
             viewModel.bioDataMap!![DefinedParams.National_Id] = it
         }
 
-        binding.gender.tvKey.text = getString(R.string.gender)
+        binding.gender.tvKey.text =
+            if (CommonUtils.isUS()) getString(R.string.sex_assigned_at_birth) else getString(R.string.gender)
         screeningDetailsModel.gender?.let {
             binding.gender.tvValue.text = it.replaceFirstChar(Char::titlecase)
             viewModel.bioDataMap!![DefinedParams.Gender] = it

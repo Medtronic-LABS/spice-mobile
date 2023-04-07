@@ -67,7 +67,10 @@ class PatientDetailDialogue : DialogFragment() {
 
     private fun initializeView() {
 
-        binding.tvGenderAge.text = "${getString(R.string.gender)}/${getString(R.string.dob_age)}"
+        binding.tvGenderAge.text =
+            "${if (CommonUtils.isUS()) getString(R.string.sex_assigned_at_birth) else getString(R.string.gender)}/${
+                getString(R.string.dob_age)
+            }"
 
         binding.ivClose.safeClickListener {
             dismiss()

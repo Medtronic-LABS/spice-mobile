@@ -9,7 +9,6 @@ import android.widget.LinearLayout
 import androidx.activity.addCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.activityViewModels
-import com.medtroniclabs.spice.BuildConfig
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.appextensions.safeClickListener
 import com.medtroniclabs.spice.common.DateUtils
@@ -18,7 +17,6 @@ import com.medtroniclabs.spice.data.model.PatientCreateResponse
 import com.medtroniclabs.spice.databinding.CardLayoutBinding
 import com.medtroniclabs.spice.databinding.FragmentEnrollmentSummaryBinding
 import com.medtroniclabs.spice.databinding.SummaryLayoutBinding
-import com.medtroniclabs.spice.formgeneration.definedproperties.DefinedParams
 import com.medtroniclabs.spice.formgeneration.formsupport.CommonUtils
 import com.medtroniclabs.spice.ui.BaseActivity
 import com.medtroniclabs.spice.ui.BaseFragment
@@ -253,7 +251,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 gender?.let {
                     layout.addView(
                         inflateChildView(
-                            getString(R.string.gender),
+                            if (CommonUtils.isUS())getString(R.string.sex_assigned_at_birth) else getString(R.string.gender),
                             it
                         )
                     )

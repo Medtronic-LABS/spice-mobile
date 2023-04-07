@@ -2856,77 +2856,82 @@ class FormGenerator(
 
     private fun autoPopulateFields(screeningDetails: HashMap<*, *>?) {
         if (screeningDetails != null) {
-                screeningDetails.keys.forEach { key ->
-                    if (key is String) {
-                        getViewByTag(key)?.let { view ->
-                            val value = screeningDetails[key]
-                            if (view is AppCompatEditText && !key.equals(DefinedParams.lastMealTime,ignoreCase = true)) {
-                                if (value is String) {
-                                    view.setText(checkNameFieldValues(value,key))
-                                } else if (value is Number) {
-                                    view.setText(CommonUtils.getDecimalFormatted(value))
+            screeningDetails.keys.forEach { key ->
+                if (key is String) {
+                    getViewByTag(key)?.let { view ->
+                        val value = screeningDetails[key]
+                        if (view is AppCompatEditText && !key.equals(
+                                DefinedParams.lastMealTime,
+                                ignoreCase = true
+                            )
+                        ) {
+                            if (value is String) {
+                                view.setText(checkNameFieldValues(value, key))
+                            } else if (value is Number) {
+                                view.setText(CommonUtils.getDecimalFormatted(value))
+                            }
+                        } else if (view is RadioGroup) {
+                            view.children.iterator().forEach childLoop@{ radioBtn ->
+                                radioBtn as RadioButton
+                                if (value is String && ((radioBtn.text.toString()
+                                        .equals(value, ignoreCase = true)) ||
+                                            (radioBtn.tag != null && radioBtn.tag.toString()
+                                                .equals(value, ignoreCase = true)))
+                                ) {
+                                    radioBtn.isChecked = true
+                                    return@childLoop
+                                } else if (value is Boolean && ((radioBtn.text.toString()
+                                        .equals(DefinedParams.Yes, ignoreCase = true) && value)
+                                            || (radioBtn.text.toString()
+                                        .equals(DefinedParams.No, true) && !value))
+                                ) {
+                                    radioBtn.isChecked = true
+                                    return@childLoop
                                 }
-                            } else if (view is RadioGroup) {
-                                view.children.iterator().forEach childLoop@{ radioBtn ->
-                                    radioBtn as RadioButton
-                                    if (value is String && ((radioBtn.text.toString().equals(value, ignoreCase = true)) ||
-                                                (radioBtn.tag != null && radioBtn.tag.toString()
-                                                    .equals(value, ignoreCase = true)))) {
-                                            radioBtn.isChecked = true
-                                            return@childLoop
-                                    } else if (value is Boolean && ((radioBtn.text.toString()
-                                            .equals(DefinedParams.Yes, ignoreCase = true) && value)
-                                                || (radioBtn.text.toString()
-                                            .equals(DefinedParams.No, true) && !value))) {
-                                        radioBtn.isChecked = true
-                                        return@childLoop
+                            }
+                        } else if (view is Spinner) {
+                            val adapter = view.adapter
+                            if (adapter != null && adapter is CustomSpinnerAdapter) {
+                                if (value is Long) {
+                                    val selectedIndex = adapter.getIndexOfItem(value)
+                                    if (selectedIndex != -1) {
+                                        view.setSelection(selectedIndex, true)
                                     }
+                                } else if (value is String) {
+                                    val selectedIndex = adapter.getIndexOfItemByName(value)
+                                    if (selectedIndex != -1)
+                                        view.setSelection(selectedIndex, true)
                                 }
-                            } else if (view is Spinner) {
-                                val adapter = view.adapter
-                                if (adapter != null && adapter is CustomSpinnerAdapter) {
-                                    if(value is Long) {
-                                        val selectedIndex = adapter.getIndexOfItem(value)
-                                        if (selectedIndex != -1) {
-                                            view.setSelection(selectedIndex, true)
-                                        }
-                                    }
-                                    else if(value is String)
-                                    {
-                                        val selectedIndex = adapter.getIndexOfItemByName(value)
-                                        if(selectedIndex!= -1)
-                                            view.setSelection(selectedIndex, true)
-                                    }
-                                }
-                            } else if (view is LinearLayout && resources.getResourceEntryName(view.id)
-                                    .equals("checkBoxRoot")
-                            ) {
-                                view.children.forEach root@{ cb ->
-                                    if (cb is CheckBox && value is ArrayList<*>) {
-                                        value.forEach { cbValue ->
-                                            if (cbValue is LinkedTreeMap<*, *>) {
-                                                val id = cbValue[DefinedParams.ID]
-                                                if (id is String && id == cb.text.toString()) {
-                                                    cb.isChecked = true
-                                                    return@root
-                                                }
+                            }
+                        } else if (view is LinearLayout && resources.getResourceEntryName(view.id)
+                                .equals("checkBoxRoot")
+                        ) {
+                            view.children.forEach root@{ cb ->
+                                if (cb is CheckBox && value is ArrayList<*>) {
+                                    value.forEach { cbValue ->
+                                        if (cbValue is LinkedTreeMap<*, *>) {
+                                            val id = cbValue[DefinedParams.ID]
+                                            if (id is String && id == cb.text.toString()) {
+                                                cb.isChecked = true
+                                                return@root
                                             }
                                         }
                                     }
                                 }
-                            } else if (view is IndicatorSeekBar) {
-                                try {
-                                    val progressValue = value?.toString()?.toFloatOrNull()
-                                    progressValue?.let {
-                                        view.setProgress(it)
-                                    }
-                                } catch (e: Exception) {
-                                    //Exception - Catch block
+                            }
+                        } else if (view is IndicatorSeekBar) {
+                            try {
+                                val progressValue = value?.toString()?.toFloatOrNull()
+                                progressValue?.let {
+                                    view.setProgress(it)
                                 }
+                            } catch (e: Exception) {
+                                //Exception - Catch block
                             }
                         }
                     }
                 }
+            }
 
             screeningDetails.let {
                 if ((it.containsKey(DefinedParams.InsuranceStatus) &&
@@ -2949,230 +2954,317 @@ class FormGenerator(
                         }
                     }
                 }
-            }
 
-                screeningDetails.let {
-                    if (it.containsKey(DefinedParams.DateOfBirth)) {
-                        getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
-                            view as AppCompatTextView
-                            view.text = DateUtils.convertDateTimeToDate(
-                                it[DefinedParams.DateOfBirth] as String?,
-                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy
-                            )
-                        }
-                        val dateOfBirth = it[DefinedParams.DateOfBirth]
-                        if (dateOfBirth is String) {
-                            resultHashMap[DefinedParams.DateOfBirth] = dateOfBirth
+                if (it.containsKey(DefinedParams.DateOfBirth)) {
+                    getViewByTag(DefinedParams.DateOfBirth)?.let { view ->
+                        view as AppCompatTextView
+                        view.text = DateUtils.convertDateTimeToDate(
+                            it[DefinedParams.DateOfBirth] as String?,
+                            DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                            if (CommonUtils.isUS()) DateUtils.DATE_MMddyyyy else DateUtils.DATE_ddMMyyyy
+                        )
+                    }
+                    val dateOfBirth = it[DefinedParams.DateOfBirth]
+                    if (dateOfBirth is String) {
+                        resultHashMap[DefinedParams.DateOfBirth] = dateOfBirth
+                    }
+                }
+                if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
+                    if (screeningDetails.containsKey(DefinedParams.bp_log_id)) {
+                        val bpLogId = screeningDetails[DefinedParams.bp_log_id]
+                        (bpLogId as Double?)?.toLong()?.let { logId ->
+                            resultHashMap[DefinedParams.bp_log_id] = logId
                         }
                     }
-                    if (screeningDetails.containsKey(DefinedParams.BPLog_Details)) {
-                        if (screeningDetails.containsKey(DefinedParams.bp_log_id)) {
-                            val bpLogId = screeningDetails[DefinedParams.bp_log_id]
-                            (bpLogId as Double?)?.toLong()?.let { logId ->
-                                resultHashMap[DefinedParams.bp_log_id] = logId
-                            }
-                        }
-                        val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]
-                        if (bpLogDetail is ArrayList<*>) {
-                            bpLogDetail.forEachIndexed { index, map ->
-                                if (map is Map<*, *>) {
-                                    if (map.containsKey(DefinedParams.Diastolic)) {
-                                        val view = getViewByTag("${index}-${diastolicSuffix}")
-                                        if (view != null && view is EditText) {
-                                            map[DefinedParams.Diastolic].toString().toDoubleOrNull()
-                                                ?.let { diastolic ->
-                                                    view.setText(CommonUtils.getDecimalFormatted(diastolic) ?: "")
-                                                } ?: kotlin.run {
-                                                view.setText("")
-                                            }
-                                        }
-                                    }
-                                    if (map.containsKey(DefinedParams.Systolic)) {
-                                        val view = getViewByTag("${index}-${systolicSuffix}")
-                                        if (view != null && view is EditText) {
-                                            map[DefinedParams.Systolic].toString().toDoubleOrNull()
-                                                ?.let {
-                                                    view.setText(CommonUtils.getDecimalFormatted(it))
-                                                } ?: kotlin.run {
-                                                view.setText("")
-                                            }
-                                        }
-                                    }
-                                    if (map.containsKey(DefinedParams.Pulse)) {
-                                        val view = getViewByTag("${index}-${pulseSuffix}")
-                                        if (view != null && view is EditText) {
-                                            map[DefinedParams.Pulse].toString().toDoubleOrNull()
-                                                ?.let {
-                                                    view.setText(
-                                                        CommonUtils.getDecimalFormatted(it)
-                                                    )
-                                                } ?: kotlin.run {
-                                                view.setText("")
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (screeningDetails.containsKey(DefinedParams.GlucoseLog)) {
-                        screeningDetails[DefinedParams.GlucoseLog]?.let { details ->
-                            if (details is Map<*, *>) {
-                                val map = HashMap(details)
-                                if (map.containsKey(GlucoseId)) {
-                                    val glucoseId = map[GlucoseId]
-                                    if (glucoseId is String || glucoseId is Long) {
-                                        resultHashMap[GlucoseId] = glucoseId
-                                    }
-                                }
-                                if (map.containsKey(DefinedParams.glucose_unit)) {
-                                    resultHashMap[DefinedParams.glucose_unit] = map[DefinedParams.glucose_unit] as String
-                                }
-                                if (map.containsKey(DefinedParams.Glucose_Value)) {
-                                    val view = getViewByTag(DefinedParams.BloodGlucoseID)
+                    val bpLogDetail = screeningDetails[DefinedParams.BPLog_Details]
+                    if (bpLogDetail is ArrayList<*>) {
+                        bpLogDetail.forEachIndexed { index, map ->
+                            if (map is Map<*, *>) {
+                                if (map.containsKey(DefinedParams.Diastolic)) {
+                                    val view = getViewByTag("${index}-${diastolicSuffix}")
                                     if (view != null && view is EditText) {
-                                        map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()?.let { glucoseVal ->
-                                            view.setText(CommonUtils.getDecimalFormatted(glucoseVal))
-                                        }
-                                    }
-                                    getViewByTag(DefinedParams.lastMealTime + rootSuffix)?.visibility =
-                                        View.GONE
-                                    getViewByTag(DefinedParams.BloodGlucoseID + rootSummary)?.visibility =
-                                        View.VISIBLE
-                                    getViewByTag(DefinedParams.BloodGlucoseID + tvKey)?.let {
-                                        if (it is TextView) {
-                                            it.text = getString(R.string.time_last_meal)
-                                        }
-                                    }
-                                    getViewByTag(DefinedParams.BloodGlucoseID + tvValue)?.let {
-                                        if (it is TextView) {
-                                            val mealTime = map[DefinedParams.lastMealTime]
-                                            if (mealTime is String) {
-                                                it.text = DateUtils.convertDateTimeToDate(
-                                                    mealTime,
-                                                    DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                                                    if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMddyyHHmmss else DateUtils.DATE_FORMAT_ddMMyyHHmmss
+                                        map[DefinedParams.Diastolic].toString().toDoubleOrNull()
+                                            ?.let { diastolic ->
+                                                view.setText(
+                                                    CommonUtils.getDecimalFormatted(
+                                                        diastolic
+                                                    ) ?: ""
                                                 )
-                                            }
-                                        }
-                                    }
-                                    if (map.containsKey(DefinedParams.Hemoglobin)) {
-                                        map[DefinedParams.Hemoglobin]?.let { value ->
-                                            getViewByTag(DefinedParams.Hemoglobin)?.let { view ->
-                                                if (view is AppCompatEditText) {
-                                                    if (value is String) {
-                                                        view.setText(value)
-                                                    } else if (value is Number) {
-                                                        view.setText(CommonUtils.getDecimalFormatted(value))
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                    resultHashMap[DefinedParams.lastMealTime] = map[DefinedParams.lastMealTime] as String? ?: ""
-                                    (map[DefinedParams.GlucoseLogId] as Double?)?.toLong()
-                                        ?.let { logId ->
-                                            resultHashMap[DefinedParams.GlucoseLogId] = logId
-                                        }
-                                    resultHashMap[DefinedParams.Glucose_Type] = map[DefinedParams.Glucose_Type] as String? ?: ""
-                                }
-                            }
-                        }
-                    }
-
-                    screeningDetails[DefinedParams.PatientTrackId].let {trackId ->
-                        if (trackId is String) {
-                            resultHashMap[DefinedParams.PatientTrackId] = trackId
-                        }
-                    }
-                    if (screeningDetails.containsKey(DefinedParams.diagnosis)) {
-                        val diagnosis  = screeningDetails[DefinedParams.diagnosis]
-                        if (diagnosis is Map<*,*> ){
-                            val diabetesPatientType = diagnosis[DefinedParams.DiabetesPatientType]
-                            if (diabetesPatientType is String && diabetesPatientType.isNotEmpty()) {
-                                selectRadioButton(diabetesPatientType,diabetesPatientType,DefinedParams.DiabetesPatientType)
-                            }
-                            val diabetesYearOfDiagnosis = diagnosis[DefinedParams.diabetesYearOfDiagnosis]
-                            getViewByTag(DefinedParams.diabetesYearOfDiagnosis)?.let { yearOfDiagnosis ->
-                                if (yearOfDiagnosis is AppCompatEditText) {
-                                    if (diabetesYearOfDiagnosis is String && diabetesYearOfDiagnosis.isNotEmpty()) {
-                                        yearOfDiagnosis.setText(diabetesYearOfDiagnosis)
-                                        yearOfDiagnosis.isEnabled = false
-                                        yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
-                                    } else if (diabetesYearOfDiagnosis is Number) {
-                                        yearOfDiagnosis.setText(CommonUtils.getDecimalFormatted(diabetesYearOfDiagnosis))
-                                        yearOfDiagnosis.isEnabled = false
-                                        yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
-                                    }else {
-                                        yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.secondary_black))
-                                    }
-                                }
-                            }
-
-                            val diagnosisDiabetes = diagnosis[DefinedParams.diagnosisDiabetes]
-                            if (diagnosisDiabetes is String && diagnosisDiabetes.isNotEmpty()) {
-                                selectRadioButton(diabetesPatientType, diagnosisDiabetes,DefinedParams.diabetesDiagnosis)
-                            }else {
-                                if (diabetesPatientType == DefinedParams.KnownPatient) {
-                                    val diabetesDiagnosisControlledType = diagnosis[DefinedParams.diabetesDiagControlledType]
-                                    if (diabetesDiagnosisControlledType is String && diabetesDiagnosisControlledType.isNotEmpty() && diabetesDiagnosisControlledType == DefinedParams.PreDiabetic ){
-                                        selectRadioButton(diabetesPatientType,DefinedParams.PreDiabetic,DefinedParams.diabetesDiagnosis)
-                                    } else {
-                                        val diabetesType = diagnosis[DefinedParams.diabetesDiagnosis]
-                                        if (diabetesType is String && diabetesType.isNotEmpty()){
-                                            when (diabetesType) {
-                                                DefinedParams.typeOne -> {
-                                                    selectRadioButton(diabetesPatientType,DefinedParams.dmtOne,DefinedParams.diabetesDiagnosis)
-                                                }
-                                                DefinedParams.typeTwo -> {
-                                                    selectRadioButton(diabetesPatientType,DefinedParams.dmtTwo,DefinedParams.diabetesDiagnosis)
-                                                }
-                                                DefinedParams.GestationalDiabetes -> {
-                                                    selectRadioButton(diabetesPatientType,DefinedParams.GestationalDiabetes,DefinedParams.diabetesDiagnosis)
-                                                    val genderView = getViewByTag(Gender)
-                                                    genderView?.let { view ->
-                                                        setViewEnableDisable(false,view,false)
-                                                    }
-                                                }
-                                            }
+                                            } ?: kotlin.run {
+                                            view.setText("")
                                         }
                                     }
                                 }
-                            }
-                            val htnPatientType = diagnosis[DefinedParams.HTNPatientType]
-                            if (htnPatientType is String && htnPatientType.isNotEmpty()) {
-                                selectRadioButton(htnPatientType,htnPatientType,DefinedParams.HTNPatientType)
-                            }
-                            val htnYearOfDiagnosis = diagnosis[DefinedParams.htnYearOfDiagnosis]
-                            getViewByTag(DefinedParams.htnYearOfDiagnosis)?.let { yearOfDiagnosis ->
-                                if (yearOfDiagnosis is AppCompatEditText) {
-                                    if (htnYearOfDiagnosis is String) {
-                                        yearOfDiagnosis.setText(htnYearOfDiagnosis)
-                                        yearOfDiagnosis.isEnabled = false
-                                        yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
-                                    } else if (htnYearOfDiagnosis is Number) {
-                                        yearOfDiagnosis.setText(CommonUtils.getDecimalFormatted(htnYearOfDiagnosis))
-                                        yearOfDiagnosis.isEnabled = false
-                                        yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.navy_blue_20_alpha))
-                                    }else {
-                                        yearOfDiagnosis.setTextColor(ContextCompat.getColor(context,R.color.secondary_black))
+                                if (map.containsKey(DefinedParams.Systolic)) {
+                                    val view = getViewByTag("${index}-${systolicSuffix}")
+                                    if (view != null && view is EditText) {
+                                        map[DefinedParams.Systolic].toString().toDoubleOrNull()
+                                            ?.let {
+                                                view.setText(CommonUtils.getDecimalFormatted(it))
+                                            } ?: kotlin.run {
+                                            view.setText("")
+                                        }
                                     }
                                 }
-                            }
-
-                            val diagnosisHypertension = diagnosis[DefinedParams.diagnosisHypertension]
-                            if (diagnosisHypertension is String && diagnosisHypertension.isNotEmpty()) {
-                                selectRadioButton(htnPatientType,diagnosisHypertension,DefinedParams.htnDiagnosis)
-                            } else {
-                                if (htnPatientType == DefinedParams.KnownPatient){
-                                    selectRadioButton(htnPatientType,DefinedParams.Hypertension,DefinedParams.htnDiagnosis)
+                                if (map.containsKey(DefinedParams.Pulse)) {
+                                    val view = getViewByTag("${index}-${pulseSuffix}")
+                                    if (view != null && view is EditText) {
+                                        map[DefinedParams.Pulse].toString().toDoubleOrNull()
+                                            ?.let {
+                                                view.setText(
+                                                    CommonUtils.getDecimalFormatted(it)
+                                                )
+                                            } ?: kotlin.run {
+                                            view.setText("")
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
+
+                if (screeningDetails.containsKey(DefinedParams.GlucoseLog)) {
+                    screeningDetails[DefinedParams.GlucoseLog]?.let { details ->
+                        if (details is Map<*, *>) {
+                            val map = HashMap(details)
+                            if (map.containsKey(GlucoseId)) {
+                                val glucoseId = map[GlucoseId]
+                                if (glucoseId is String || glucoseId is Long) {
+                                    resultHashMap[GlucoseId] = glucoseId
+                                }
+                            }
+                            if (map.containsKey(DefinedParams.glucose_unit)) {
+                                resultHashMap[DefinedParams.glucose_unit] =
+                                    map[DefinedParams.glucose_unit] as String
+                            }
+                            if (map.containsKey(DefinedParams.Glucose_Value)) {
+                                val view = getViewByTag(DefinedParams.BloodGlucoseID)
+                                if (view != null && view is EditText) {
+                                    map[DefinedParams.Glucose_Value].toString().toDoubleOrNull()
+                                        ?.let { glucoseVal ->
+                                            view.setText(CommonUtils.getDecimalFormatted(glucoseVal))
+                                        }
+                                }
+                                getViewByTag(DefinedParams.lastMealTime + rootSuffix)?.visibility =
+                                    View.GONE
+                                getViewByTag(DefinedParams.BloodGlucoseID + rootSummary)?.visibility =
+                                    View.VISIBLE
+                                getViewByTag(DefinedParams.BloodGlucoseID + tvKey)?.let {
+                                    if (it is TextView) {
+                                        it.text = getString(R.string.time_last_meal)
+                                    }
+                                }
+                                getViewByTag(DefinedParams.BloodGlucoseID + tvValue)?.let {
+                                    if (it is TextView) {
+                                        val mealTime = map[DefinedParams.lastMealTime]
+                                        if (mealTime is String) {
+                                            it.text = DateUtils.convertDateTimeToDate(
+                                                mealTime,
+                                                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                                                if (CommonUtils.isUS()) DateUtils.DATE_FORMAT_MMddyyHHmmss else DateUtils.DATE_FORMAT_ddMMyyHHmmss
+                                            )
+                                        }
+                                    }
+                                }
+
+                                resultHashMap[DefinedParams.lastMealTime] =
+                                    map[DefinedParams.lastMealTime] as String? ?: ""
+                                (map[DefinedParams.GlucoseLogId] as Double?)?.toLong()
+                                    ?.let { logId ->
+                                        resultHashMap[DefinedParams.GlucoseLogId] = logId
+                                    }
+                                resultHashMap[DefinedParams.Glucose_Type] =
+                                    map[DefinedParams.Glucose_Type] as String? ?: ""
+                            }
+                            if (map.containsKey(DefinedParams.Hemoglobin)) {
+                                map[DefinedParams.Hemoglobin]?.let { value ->
+                                    getViewByTag(DefinedParams.Hemoglobin)?.let { view ->
+                                        if (view is AppCompatEditText) {
+                                            if (value is String) {
+                                                view.setText(value)
+                                            } else if (value is Number) {
+                                                view.setText(
+                                                    CommonUtils.getDecimalFormatted(
+                                                        value
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                screeningDetails[DefinedParams.PatientTrackId].let { trackId ->
+                    if (trackId is String) {
+                        resultHashMap[DefinedParams.PatientTrackId] = trackId
+                    }
+                }
+                if (screeningDetails.containsKey(DefinedParams.diagnosis)) {
+                    val diagnosis = screeningDetails[DefinedParams.diagnosis]
+                    if (diagnosis is Map<*, *>) {
+                        val diabetesPatientType = diagnosis[DefinedParams.DiabetesPatientType]
+                        if (diabetesPatientType is String && diabetesPatientType.isNotEmpty()) {
+                            selectRadioButton(
+                                diabetesPatientType,
+                                diabetesPatientType,
+                                DefinedParams.DiabetesPatientType
+                            )
+                        }
+                        val diabetesYearOfDiagnosis =
+                            diagnosis[DefinedParams.diabetesYearOfDiagnosis]
+                        getViewByTag(DefinedParams.diabetesYearOfDiagnosis)?.let { yearOfDiagnosis ->
+                            if (yearOfDiagnosis is AppCompatEditText) {
+                                if (diabetesYearOfDiagnosis is String && diabetesYearOfDiagnosis.isNotEmpty()) {
+                                    yearOfDiagnosis.setText(diabetesYearOfDiagnosis)
+                                    yearOfDiagnosis.isEnabled = false
+                                    yearOfDiagnosis.setTextColor(
+                                        ContextCompat.getColor(
+                                            context,
+                                            R.color.navy_blue_20_alpha
+                                        )
+                                    )
+                                } else if (diabetesYearOfDiagnosis is Number) {
+                                    yearOfDiagnosis.setText(
+                                        CommonUtils.getDecimalFormatted(
+                                            diabetesYearOfDiagnosis
+                                        )
+                                    )
+                                    yearOfDiagnosis.isEnabled = false
+                                    yearOfDiagnosis.setTextColor(
+                                        ContextCompat.getColor(
+                                            context,
+                                            R.color.navy_blue_20_alpha
+                                        )
+                                    )
+                                } else {
+                                    yearOfDiagnosis.setTextColor(
+                                        ContextCompat.getColor(
+                                            context,
+                                            R.color.secondary_black
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
+                        val diagnosisDiabetes = diagnosis[DefinedParams.diagnosisDiabetes]
+                        if (diagnosisDiabetes is String && diagnosisDiabetes.isNotEmpty()) {
+                            selectRadioButton(
+                                diabetesPatientType,
+                                diagnosisDiabetes,
+                                DefinedParams.diabetesDiagnosis
+                            )
+                        } else {
+                            if (diabetesPatientType == DefinedParams.KnownPatient) {
+                                val diabetesDiagnosisControlledType =
+                                    diagnosis[DefinedParams.diabetesDiagControlledType]
+                                if (diabetesDiagnosisControlledType is String && diabetesDiagnosisControlledType.isNotEmpty() && diabetesDiagnosisControlledType == DefinedParams.PreDiabetic) {
+                                    selectRadioButton(
+                                        diabetesPatientType,
+                                        DefinedParams.PreDiabetic,
+                                        DefinedParams.diabetesDiagnosis
+                                    )
+                                } else {
+                                    val diabetesType = diagnosis[DefinedParams.diabetesDiagnosis]
+                                    if (diabetesType is String && diabetesType.isNotEmpty()) {
+                                        when (diabetesType) {
+                                            DefinedParams.typeOne -> {
+                                                selectRadioButton(
+                                                    diabetesPatientType,
+                                                    DefinedParams.dmtOne,
+                                                    DefinedParams.diabetesDiagnosis
+                                                )
+                                            }
+                                            DefinedParams.typeTwo -> {
+                                                selectRadioButton(
+                                                    diabetesPatientType,
+                                                    DefinedParams.dmtTwo,
+                                                    DefinedParams.diabetesDiagnosis
+                                                )
+                                            }
+                                            DefinedParams.GestationalDiabetes -> {
+                                                selectRadioButton(
+                                                    diabetesPatientType,
+                                                    DefinedParams.GestationalDiabetes,
+                                                    DefinedParams.diabetesDiagnosis
+                                                )
+                                                val genderView = getViewByTag(Gender)
+                                                genderView?.let { view ->
+                                                    setViewEnableDisable(false, view, false)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        val htnPatientType = diagnosis[DefinedParams.HTNPatientType]
+                        if (htnPatientType is String && htnPatientType.isNotEmpty()) {
+                            selectRadioButton(
+                                htnPatientType,
+                                htnPatientType,
+                                DefinedParams.HTNPatientType
+                            )
+                        }
+                        val htnYearOfDiagnosis = diagnosis[DefinedParams.htnYearOfDiagnosis]
+                        getViewByTag(DefinedParams.htnYearOfDiagnosis)?.let { yearOfDiagnosis ->
+                            if (yearOfDiagnosis is AppCompatEditText) {
+                                if (htnYearOfDiagnosis is String) {
+                                    yearOfDiagnosis.setText(htnYearOfDiagnosis)
+                                    yearOfDiagnosis.isEnabled = false
+                                    yearOfDiagnosis.setTextColor(
+                                        ContextCompat.getColor(
+                                            context,
+                                            R.color.navy_blue_20_alpha
+                                        )
+                                    )
+                                } else if (htnYearOfDiagnosis is Number) {
+                                    yearOfDiagnosis.setText(
+                                        CommonUtils.getDecimalFormatted(
+                                            htnYearOfDiagnosis
+                                        )
+                                    )
+                                    yearOfDiagnosis.isEnabled = false
+                                    yearOfDiagnosis.setTextColor(
+                                        ContextCompat.getColor(
+                                            context,
+                                            R.color.navy_blue_20_alpha
+                                        )
+                                    )
+                                } else {
+                                    yearOfDiagnosis.setTextColor(
+                                        ContextCompat.getColor(
+                                            context,
+                                            R.color.secondary_black
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
+                        val diagnosisHypertension = diagnosis[DefinedParams.diagnosisHypertension]
+                        if (diagnosisHypertension is String && diagnosisHypertension.isNotEmpty()) {
+                            selectRadioButton(
+                                htnPatientType,
+                                diagnosisHypertension,
+                                DefinedParams.htnDiagnosis
+                            )
+                        } else {
+                            if (htnPatientType == DefinedParams.KnownPatient) {
+                                selectRadioButton(
+                                    htnPatientType,
+                                    DefinedParams.Hypertension,
+                                    DefinedParams.htnDiagnosis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
         showFormSubmitButton(DefinedParams.btnSubmit)
     }
