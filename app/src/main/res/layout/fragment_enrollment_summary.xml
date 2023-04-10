@@ -38,9 +38,9 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/findHelpButton"
                     style="@style/Button_Style_Border"
+                    android:layout_width="@dimen/_200sdp"
                     android:layout_marginVertical="@dimen/_15sdp"
                     android:layout_marginEnd="@dimen/_30sdp"
-                    android:minWidth="@dimen/_200sdp"
                     android:paddingHorizontal="@dimen/_20sdp"
                     android:paddingVertical="@dimen/_10sdp"
                     android:text="@string/find_help"
@@ -49,8 +49,8 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/actionButton"
                     style="@style/Button_Style"
+                    android:layout_width="@dimen/_200sdp"
                     android:layout_marginVertical="@dimen/_15sdp"
-                    android:minWidth="@dimen/_200sdp"
                     android:paddingHorizontal="@dimen/_20sdp"
                     android:paddingVertical="@dimen/_10sdp"
                     android:text="@string/done" />

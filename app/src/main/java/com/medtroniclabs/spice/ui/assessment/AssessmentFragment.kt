@@ -107,6 +107,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
         binding.symptomCard.root.visibility = View.VISIBLE
         binding.symptomCard.cardSymptomTitle.text = getString(R.string.symptoms)
         binding.symptomCard.symptomsSpinner.tvTitle.text = getString(R.string.since_the_last_assessment_symptom_info)
+        binding.symptomCard.symptomsSpinner.tvTitle.markMandatory()
         binding.symptomCard.symptomsSpinner.etUserInput.setHintTextColor(requireContext().getColor(R.color.secondary_black))
         binding.symptomCard.symptomsSpinner.etUserInput.safeClickListener {
             SymptomsChooseDialog.newInstance()
@@ -1125,7 +1126,7 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
 
     private fun validateSymptom(): Boolean {
         var isValidData = true
-        if (viewModel.selectedSymptoms.value != null) {
+        if (!viewModel.selectedSymptoms.value.isNullOrEmpty()) {
             viewModel.selectedSymptoms.value?.let {
                 val selectedSymptom = viewModel.selectedSymptoms.value
                 if (!selectedSymptom.isNullOrEmpty()) {
@@ -1162,8 +1163,14 @@ class AssessmentFragment : BaseFragment(), View.OnClickListener, FormEventListen
                 } else
                     hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
             }
-        } else
-            hideErrorMessage(binding.symptomCard.symptomsSpinner.tvErrorMessage)
+        } else {
+            isValidData = false
+            showErrorMessage(
+                getString(R.string.error_message_spinner),
+                binding.symptomCard.symptomsSpinner.tvErrorMessage,
+                binding.symptomCard.symptomsSpinner.tvTitle
+            )
+        }
         return isValidData
     }
 

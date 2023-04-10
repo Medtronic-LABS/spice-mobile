@@ -312,7 +312,8 @@ class BloodGlucoseReadingDialog : DialogFragment(), View.OnClickListener {
                 isValid = false
                 binding.tvCommonErrorMessage.visibility = View.VISIBLE
                 binding.tvCommonErrorMessage.text = getString(R.string.bg_common_error_message)
-            }
+            } else
+                binding.tvCommonErrorMessage.visibility = View.GONE
         } else {
 
             if (bgValue.isNullOrBlank()) {
