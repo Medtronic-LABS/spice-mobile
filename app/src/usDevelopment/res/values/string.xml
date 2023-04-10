@@ -3,5 +3,10 @@
     <string name="app_name">SPICE US Dev</string>
     <bool name="clearText">true</bool>
     <string name="dd_mm_yyyy">MM/DD/YYYY</string>
-
+    <string name="patient_id">Program ID</string>
+    <string name="national_id_medical_review">Patient ID</string>
+    <string name="enter_patient_national_id">Enter Program/Patient ID</string>
+    <string name="national_id">Patient ID</string>
+    <string name="national_id_program_id">Patient ID/Program ID</string>
+    <string name="enter_national_id">Enter Patient ID</string>
 </resources>
