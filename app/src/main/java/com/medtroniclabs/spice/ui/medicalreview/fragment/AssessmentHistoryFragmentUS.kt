@@ -214,6 +214,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
 
     private fun renderLatestBPLogDetails(latestBPLog: BPResponse?) {
         binding.llSummaryDetails.tvAssessmentDateLbl.tag = null
+        binding.llSummaryDetails.tvSymptomsLbl.tag = null
         latestBPLog?.apply {
             binding.llSummaryDetails.tvAssessmentDateLbl.tag = _id
             binding.llSummaryDetails.tvDate.text = DateUtils.convertDateTimeToDate(
@@ -226,7 +227,9 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                 CommonUtils.getDecimalFormatted(avgSystolic),
                 CommonUtils.getDecimalFormatted(avgDiastolic)
             )
-            setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
+            val symptomString = symptoms?.joinToString(separator = ", ") ?: ""
+            binding.llSummaryDetails.tvSymptomsLbl.tag = symptomString
+            setSymptoms(symptomString)
         }
     }
 
@@ -253,7 +256,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                         tv.movementMethod = LinkMovementMethod.getInstance()
                         tv.setText(
                             getSpannableString(
-                                symptoms,
+                                binding.llSummaryDetails.tvSymptomsLbl.tag as? String? ?: "",
                                 actualText,
                                 expandText
                             ), TextView.BufferType.SPANNABLE
@@ -393,7 +396,9 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                         )
                     }" else getString(R.string.separator_hyphen)
             }
-            setSymptoms(symptoms?.joinToString(separator = ", ") ?: "")
+            val symptomString = symptoms?.joinToString(separator = ", ") ?: ""
+            binding.llSummaryDetails.tvSymptomsLbl.tag = symptomString
+            setSymptoms(symptomString)
         } ?: kotlin.run {
             binding.llSummaryDetails.tvAssessmentDateLbl.tag = null
             binding.llSummaryDetails.tvDate.text = getString(R.string.separator_hyphen)
@@ -403,6 +408,7 @@ class AssessmentHistoryFragmentUS : BaseFragment(), View.OnClickListener {
                 binding.llSummaryDetails.tvValueLbl.text = getString(R.string.blood_glucose_value)
             binding.llSummaryDetails.tvValue.text = getString(R.string.separator_hyphen)
             binding.llSummaryDetails.tvSymptomValue.text = getString(R.string.separator_hyphen)
+            binding.llSummaryDetails.tvSymptomsLbl.tag = null
         }
     }
 
