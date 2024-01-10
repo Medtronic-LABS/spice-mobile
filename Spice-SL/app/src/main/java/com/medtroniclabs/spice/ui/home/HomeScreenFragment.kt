@@ -14,9 +14,8 @@ import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.CommonUtils
 import com.medtroniclabs.spice.databinding.FragmentHomeScreenBinding
 import com.medtroniclabs.spice.db.entity.MenuEntity
-import com.medtroniclabs.spice.ui.ItemConstants
+import com.medtroniclabs.spice.ui.MenuConstants
 import com.medtroniclabs.spice.ui.home.adapter.DashboardMenuItemsAdapter
-import com.medtroniclabs.spice.ui.household.HouseholdRegistrationActivity
 import com.medtroniclabs.spice.ui.household.HouseholdSearchActivity
 
 
@@ -49,18 +48,18 @@ class HomeScreenFragment : Fragment(), MenuSelectionListener {
         menuList.add(
             MenuEntity(
                 id = 1,
-                name = ItemConstants.HOUSEHOLD_MENU_ID,
+                name = MenuConstants.HOUSEHOLD_MENU_ID,
                 role = getString(R.string.chw),
-                menuId = ItemConstants.HOUSEHOLD_MENU_ID,
+                menuId = MenuConstants.HOUSEHOLD_MENU_ID,
                 displayOrder = 1
             )
         )
         menuList.add(
             MenuEntity(
                 id = 12,
-                name = ItemConstants.MY_PATIENTS_MENU_ID,
+                name = MenuConstants.MY_PATIENTS_MENU_ID,
                 role = getString(R.string.chw),
-                menuId = ItemConstants.MY_PATIENTS_MENU_ID,
+                menuId = MenuConstants.MY_PATIENTS_MENU_ID,
                 displayOrder = 2
             )
         )
@@ -80,7 +79,7 @@ class HomeScreenFragment : Fragment(), MenuSelectionListener {
 
     override fun onMenuSelected(name: String) {
         when(name) {
-            ItemConstants.HOUSEHOLD_MENU_ID -> {
+            MenuConstants.HOUSEHOLD_MENU_ID -> {
                 startActivity(Intent(requireContext(), HouseholdSearchActivity::class.java))
             }
         }
