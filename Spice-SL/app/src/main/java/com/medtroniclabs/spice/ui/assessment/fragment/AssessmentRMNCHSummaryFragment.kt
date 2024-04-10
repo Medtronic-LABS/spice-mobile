@@ -9,7 +9,6 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
 import com.medtroniclabs.spice.common.DateUtils
-import com.medtroniclabs.spice.common.DefinedParams
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.common.ViewUtils
 import com.medtroniclabs.spice.databinding.FragmentRmnchSummaryBinding
@@ -18,6 +17,8 @@ import com.medtroniclabs.spice.formgeneration.extension.safeClickListener
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.assessment.AssessmentCommonUtils
 import com.medtroniclabs.spice.ui.assessment.AssessmentDefinedParams
+import com.medtroniclabs.spice.ui.assessment.rmnch.RMNCH
+import com.medtroniclabs.spice.ui.assessment.rmnch.RMNCH.getValueFromMap
 import com.medtroniclabs.spice.ui.assessment.viewmodel.AssessmentViewModel
 
 class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
@@ -56,6 +57,7 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
         viewModel.assessmentStringLiveData.value?.let { mapString ->
             val map = StringConverter.stringToMap(mapString)
             binding.parentLayout.removeAllViews()
+            addDefaultSummaryView(map)
             viewModel.formLayoutsLiveData.value?.data?.formLayout?.filter { it.isSummary == true }
                 ?.forEach { data ->
                     with(data) {
@@ -65,10 +67,10 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
                                 getValueFromMap(
                                     map,
                                     id,
-                                    family,
                                     viewType,
                                     viewModel.workflowName,
-                                    isBooleanAnswer
+                                    isBooleanAnswer,
+                                    Triple(getString(R.string.yes),getString(R.string.no),getString(R.string.hyphen_symbol))
                                 ),
                                 null,
                                 requireContext()
@@ -79,44 +81,51 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    private fun getValueFromMap(
-        resultMap: HashMap<String, Any>,
-        id: String,
-        groupName: String?,
-        viewType: String,
-        workflowName: String?,
-        isBooleanAnswer: Boolean
-    ): String {
-        if (resultMap.containsKey(workflowName)) {
-            val actualMap = resultMap[workflowName]
-            if (actualMap is Map<*, *>) {
-                val value = actualMap[id]
-                if (viewType == ViewType.VIEW_TYPE_FORM_DATEPICKER && value is String) {
-                    return DateUtils.convertDateFormat(
-                        value,
-                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        DateUtils.DATE_ddMMyyyy
-                    )
-                } else {
-                    when (value) {
-                        is String -> {
-                            return value
-                        }
+    private fun addDefaultSummaryView(map: HashMap<String, Any>) {
 
-                        is Boolean -> {
-                            return if (isBooleanAnswer) {
-                                if (value) getString(R.string.yes) else getString(R.string.no)
-                            } else {
-                                value.toString()
-                            }
-                        }
-                    }
-                }
-
-            }
+        val title: String = when (viewModel.workflowName) {
+            RMNCH.ANC -> getString(R.string.anc_visit)
+            RMNCH.ChildHoodVisit -> getString(R.string.child_hood_visit)
+            RMNCH.PNC -> getString(R.string.pnc_visit)
+            else -> getString(R.string.hyphen_symbol)
         }
-        return getString(R.string.hyphen_symbol)
+
+        if (viewModel.workflowName == RMNCH.ANC) {
+            binding.parentLayout.addView(
+                AssessmentCommonUtils.addViewSummaryLayout(
+                    getString(R.string.gestational_age),
+                    getValueFromMap(
+                        map,
+                        RMNCH.gestationalAge,
+                        ViewType.VIEW_TYPE_FORM_EDITTEXT,
+                        viewModel.workflowName,
+                        false,
+                        Triple(getString(R.string.yes),getString(R.string.no),getString(R.string.hyphen_symbol))
+                    ),
+                    null,
+                    requireContext()
+                )
+            )
+        }
+
+        binding.parentLayout.addView(
+            AssessmentCommonUtils.addViewSummaryLayout(
+                title,
+                getValueFromMap(
+                    map,
+                    RMNCH.visitNo,
+                    ViewType.VIEW_TYPE_FORM_EDITTEXT,
+                    viewModel.workflowName,
+                    false,
+                    Triple(getString(R.string.yes),getString(R.string.no),getString(R.string.hyphen_symbol))
+                ),
+                null,
+                requireContext()
+            )
+        )
+
     }
+
 
     companion object {
         const val TAG: String = "AssessmentRMNCHSummaryFragment"
