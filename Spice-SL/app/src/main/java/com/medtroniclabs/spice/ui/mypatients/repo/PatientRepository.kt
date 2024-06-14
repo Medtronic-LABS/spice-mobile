@@ -4,7 +4,6 @@ import com.medtroniclabs.spice.db.local.RoomHelper
 import com.medtroniclabs.spice.db.response.VillageBasicDetails
 import com.medtroniclabs.spice.model.PatientDetailRequest
 import com.medtroniclabs.spice.model.PatientListRespModel
-import com.medtroniclabs.spice.model.ReferralData
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -24,21 +23,6 @@ class PatientRepository @Inject constructor(
     ): Resource<PatientListRespModel> {
         return try {
             val response = apiHelper.getPatient(request)
-            if (response.isSuccessful) {
-                Resource(state = ResourceState.SUCCESS, data = response.body()?.entity)
-            } else {
-                Resource(state = ResourceState.ERROR)
-            }
-        } catch (e: Exception) {
-            Resource(state = ResourceState.ERROR)
-        }
-    }
-
-    suspend fun getReferralTicket(
-        request: PatientDetailRequest
-    ): Resource<ReferralData> {
-        return try {
-            val response = apiHelper.getReferralsDetails(request)
             if (response.isSuccessful) {
                 Resource(state = ResourceState.SUCCESS, data = response.body()?.entity)
             } else {
