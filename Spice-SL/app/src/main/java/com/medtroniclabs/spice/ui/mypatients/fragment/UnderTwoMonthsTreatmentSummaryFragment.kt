@@ -24,13 +24,13 @@ import com.medtroniclabs.spice.formgeneration.extension.safeClickListener
 import com.medtroniclabs.spice.formgeneration.utility.CustomSpinnerAdapter
 import com.medtroniclabs.spice.model.medicalreview.CreateUnderTwoMonthsResponse
 import com.medtroniclabs.spice.model.medicalreview.ExaminationDetail
-import com.medtroniclabs.spice.model.medicalreview.UnderTwoMonthsSummaryDetails
+import com.medtroniclabs.spice.model.medicalreview.SummaryDetails
 import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.abovefiveyears.PresentingComplaintsViewModel
 import com.medtroniclabs.spice.ui.medicalreview.undertwomonths.UnderTwoMonthsTreatmentSummaryViewModel
 import com.medtroniclabs.spice.ui.medicalreview.utils.MedicalReviewDefinedParams
-import com.medtroniclabs.spice.ui.mypatients.adapter.UnderTwoMonthsTreatmentSummaryAdapter
+import com.medtroniclabs.spice.ui.mypatients.adapter.ExaminationSummaryAdapter
 
 
 class UnderTwoMonthsTreatmentSummaryFragment : BaseFragment(), View.OnClickListener {
@@ -39,7 +39,7 @@ class UnderTwoMonthsTreatmentSummaryFragment : BaseFragment(), View.OnClickListe
     private var datePickerDialog: DatePickerDialog? = null
     private val presentingComplaintsViewModel: PresentingComplaintsViewModel by activityViewModels()
     private val summaryViewModel: UnderTwoMonthsTreatmentSummaryViewModel by activityViewModels()
-    private lateinit var underTwoMonthsTreatmentSummaryAdapter: UnderTwoMonthsTreatmentSummaryAdapter
+    private lateinit var examinationSummaryAdapter: ExaminationSummaryAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -74,15 +74,17 @@ class UnderTwoMonthsTreatmentSummaryFragment : BaseFragment(), View.OnClickListe
     }
 
     private fun initView() {
+
         summaryViewModel.getUnderTwoMonthsSummaryDetails(
             CreateUnderTwoMonthsResponse(
                 encounterId = arguments?.getString(DefinedParams.EncounterId) ?: "",
                 patientReference = arguments?.getString(DefinedParams.PatientReference) ?: ""
             )
         )
-        underTwoMonthsTreatmentSummaryAdapter = UnderTwoMonthsTreatmentSummaryAdapter()
+
+        examinationSummaryAdapter = ExaminationSummaryAdapter()
         binding.rvExaminationList.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvExaminationList.adapter = underTwoMonthsTreatmentSummaryAdapter
+        binding.rvExaminationList.adapter = examinationSummaryAdapter
     }
 
     fun attachObserver() {
@@ -107,7 +109,7 @@ class UnderTwoMonthsTreatmentSummaryFragment : BaseFragment(), View.OnClickListe
         }
     }
 
-    private fun renderSummaryDetails(details: UnderTwoMonthsSummaryDetails) {
+    private fun renderSummaryDetails(details: SummaryDetails) {
         if (presentingComplaintsViewModel.enteredComplaintNotes.equals("")) {
             binding.tvPresentingComplaints.text = getString(R.string.separator_double_hyphen)
         } else binding.tvPresentingComplaints.text =
@@ -127,11 +129,11 @@ class UnderTwoMonthsTreatmentSummaryFragment : BaseFragment(), View.OnClickListe
         examinationList(details)
     }
 
-    private fun examinationList(details: UnderTwoMonthsSummaryDetails) {
+    private fun examinationList(details: SummaryDetails) {
         val diseaseList = details.examination?.entries?.mapIndexed { index, (key, value) ->
             ExaminationResult(index + 1, key, convertExaminationDetailsToString(value))
         } ?: emptyList()
-        underTwoMonthsTreatmentSummaryAdapter.updateData(diseaseList)
+        examinationSummaryAdapter.updateData(diseaseList)
         if (diseaseList.isEmpty()) {
             binding.rvExaminationList.gone()
             binding.tvExaminationEmptyValue.visible()

@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.medtroniclabs.spice.appextensions.postLoading
 import com.medtroniclabs.spice.di.IoDispatcher
 import com.medtroniclabs.spice.model.medicalreview.CreateUnderTwoMonthsResponse
-import com.medtroniclabs.spice.model.medicalreview.UnderTwoMonthsSummaryDetails
+import com.medtroniclabs.spice.model.medicalreview.SummaryDetails
 import com.medtroniclabs.spice.network.resource.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,9 +17,9 @@ import javax.inject.Inject
 @HiltViewModel
 class UnderTwoMonthsTreatmentSummaryViewModel @Inject constructor(
     @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-    private var repository : UnderTwoMonthsTreatmentSummaryRepository
+    private var repository: UnderTwoMonthsTreatmentSummaryRepository
 ) : ViewModel() {
-    val summaryDetailsLiveData = MutableLiveData<Resource<UnderTwoMonthsSummaryDetails>>()
+    val summaryDetailsLiveData = MutableLiveData<Resource<SummaryDetails>>()
     var nextVisitDate: String? = null
     var selectedPatientStatus: String? = null
     val checkSubmitBtn = MutableLiveData<Boolean>()

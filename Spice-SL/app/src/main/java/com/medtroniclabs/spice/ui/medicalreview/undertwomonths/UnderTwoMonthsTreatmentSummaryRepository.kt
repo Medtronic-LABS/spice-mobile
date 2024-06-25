@@ -2,7 +2,7 @@ package com.medtroniclabs.spice.ui.medicalreview.undertwomonths
 
 import com.medtroniclabs.spice.common.StringConverter
 import com.medtroniclabs.spice.model.medicalreview.CreateUnderTwoMonthsResponse
-import com.medtroniclabs.spice.model.medicalreview.UnderTwoMonthsSummaryDetails
+import com.medtroniclabs.spice.model.medicalreview.SummaryDetails
 import com.medtroniclabs.spice.network.ApiHelper
 import com.medtroniclabs.spice.network.resource.Resource
 import com.medtroniclabs.spice.network.resource.ResourceState
@@ -12,7 +12,7 @@ class UnderTwoMonthsTreatmentSummaryRepository @Inject constructor(
     private val apiHelper: ApiHelper
 ) {
 
-    suspend fun getMedicalReviewForUnderTwoMonths(request: CreateUnderTwoMonthsResponse): Resource<UnderTwoMonthsSummaryDetails> {
+    suspend fun getMedicalReviewForUnderTwoMonths(request: CreateUnderTwoMonthsResponse): Resource<SummaryDetails> {
         return try {
             val response = apiHelper.getMedicalReviewForUnderTwoMonths(request)
             if (response.isSuccessful) {
