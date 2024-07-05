@@ -57,6 +57,7 @@
             android:layout_marginStart="@dimen/_24sdp"
             android:layout_marginTop="@dimen/_16sdp"
             android:text="@string/weight_in_kgs"
+            app:fontFamily="@font/inter_regular"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
             app:layout_constraintStart_toStartOf="parent"
@@ -110,6 +111,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_16sdp"
             android:text="@string/waz"
+            app:fontFamily="@font/inter_regular"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
             app:layout_constraintStart_toStartOf="@+id/tvWeightLabel"
@@ -119,6 +121,7 @@
             android:id="@+id/etWAZ"
             style="@style/Form_MH_Style_with_padding"
             android:layout_width="@dimen/_0dp"
+            app:fontFamily="@font/inter_regular"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_8sdp"
             android:layout_marginEnd="@dimen/_24sdp"
@@ -164,6 +167,7 @@
             android:text="@string/temperature_in_c"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
+            app:fontFamily="@font/inter_regular"
             app:layout_constraintStart_toStartOf="@+id/tvWAZLabel"
             app:layout_constraintTop_toBottomOf="@+id/groupWAZWHZ" />
 
@@ -217,6 +221,7 @@
             android:text="@string/respiration_rate"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
+            app:fontFamily="@font/inter_regular"
             app:layout_constraintStart_toStartOf="@+id/tvWAZLabel"
             app:layout_constraintTop_toBottomOf="@+id/groupTemperatureImmunisationStatus" />
 
@@ -281,6 +286,7 @@
             android:layout_marginStart="@dimen/_8sdp"
             android:text="@string/height_in_cms"
             android:textColor="@color/table_title"
+            app:fontFamily="@font/inter_regular"
             android:textSize="@dimen/_16ssp"
             app:layout_constraintStart_toStartOf="@+id/centerGuideline"
             app:layout_constraintTop_toBottomOf="@+id/titleClinicalSummaryFragment"
@@ -326,6 +332,7 @@
             android:text="@string/whz"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
+            app:fontFamily="@font/inter_regular"
             app:layout_constraintStart_toStartOf="@+id/centerGuideline"
             app:layout_constraintTop_toBottomOf="@+id/tvWeightError"
             app:layout_constraintTop_toTopOf="@+id/tvWAZLabel" />
@@ -369,6 +376,7 @@
             android:text="@string/immunisation_status"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
+            app:fontFamily="@font/inter_regular"
             app:layout_constraintStart_toStartOf="@+id/centerGuideline"
             app:layout_constraintTop_toBottomOf="@+id/tvWHZError"
             app:layout_constraintTop_toTopOf="@+id/tvTemperatureLabel" />
@@ -406,6 +414,7 @@
             android:text="@string/repeat_if_60"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
+            app:fontFamily="@font/inter_regular"
             app:layout_constraintStart_toStartOf="@+id/centerGuideline"
             app:layout_constraintTop_toBottomOf="@+id/tvImmunisationError"
             app:layout_constraintTop_toTopOf="@+id/tvRespirationRateLabel" />
@@ -462,6 +471,7 @@
             android:text="@string/breast_feeding"
             android:textColor="@color/table_title"
             android:textSize="@dimen/_16ssp"
+            app:fontFamily="@font/inter_regular"
             app:layout_constraintStart_toStartOf="@+id/tvWAZLabel"
             app:layout_constraintTop_toBottomOf="@+id/groupRespirationRateRepeat" />
 
@@ -536,6 +546,7 @@
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvVitaminAForMotherLabel"
             android:layout_width="@dimen/_0dp"
+            app:fontFamily="@font/inter_regular"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_8sdp"
             android:text="@string/vitamin_a_for_mother"
