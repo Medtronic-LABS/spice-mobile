@@ -24,9 +24,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 app:dialogTitle="@string/sign_and_confirm_prescription"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <View
                 android:id="@+id/dividerTop"
