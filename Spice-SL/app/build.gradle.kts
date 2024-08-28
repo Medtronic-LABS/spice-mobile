@@ -40,11 +40,11 @@ android {
             storePassword = "REMOVED"
             storeFile = file("spice_sl.jks")
         }
-        create("africa") {
-            keyAlias = "medtronic"
+        create("staging") {
+            keyAlias = "spice"
             keyPassword = "REMOVED"
             storePassword = "REMOVED"
-            storeFile = file("REMOVED.jks")
+            storeFile = file("spice")
         }
     }
 
@@ -170,20 +170,6 @@ android {
         buildConfig = true
     }
 
-    flavorDimensions += "version"
-    productFlavors {
-        create("sl") {
-            dimension = "version"
-            applicationIdSuffix = ".sl"
-            signingConfig = signingConfigs.getByName("sl")
-        }
-        create("africa") {
-            dimension = "version"
-            versionCode = 15
-            versionName = "2.1.0"
-            signingConfig = signingConfigs.getByName("africa")
-        }
-    }
 }
 
 dependencies {
