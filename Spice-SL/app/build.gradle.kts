@@ -93,9 +93,9 @@ android {
                         buildConfigField("String", "SALT", "\"REMOVED\"")
                         buildConfigField("String", "DB_PASSWORD", "\"REMOVED\"")
                     } else if (productFlavors[0].name == "africa") {
-                        buildConfigField("String", "API_BASE_URL", "\"https://localhost.com/\"")
+                        buildConfigField("String", "API_BASE_URL", "\"http://43.205.131.158/\"")
                         buildConfigField("String", "ADMIN_BASE_URL", "\"https://localhost.com/\"")
-                        buildConfigField("String", "SALT", "\" \"")
+                        buildConfigField("String", "SALT", "\"REMOVED\"")
                         buildConfigField("String", "DB_PASSWORD", "\"REMOVED\"")
                     }
                 }
