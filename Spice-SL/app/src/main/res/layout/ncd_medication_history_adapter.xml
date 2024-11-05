@@ -14,7 +14,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvPrescribedDate"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -29,7 +29,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="15 Nov, 2021" />
 
-        <TextView
+         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvDosage"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -44,7 +44,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="0.5" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvUnit"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -59,7 +59,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="mg" />
 
-        <TextView
+         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvForm"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -74,7 +74,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Tablet" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvFrequency"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -89,7 +89,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="TDS" />
 
-        <TextView
+        <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvPrescribedDays"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
@@ -104,7 +104,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="30" />
 
-        <TextView
+         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvInformation"
             style="@style/MR_Field_Style"
             android:layout_width="@dimen/_0dp"
