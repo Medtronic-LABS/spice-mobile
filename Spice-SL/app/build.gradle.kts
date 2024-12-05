@@ -40,7 +40,7 @@ android {
             keyAlias = "medtronic"
             keyPassword = "REMOVED"
             storePassword = "REMOVED"
-            storeFile = file("spice_sl.jks")
+            storeFile = file("REMOVED.jks")
         }
         create("staging") {
             keyAlias = "spice"
@@ -53,6 +53,7 @@ android {
     buildTypes {
 
         release {
+            applicationIdSuffix = ".dev"
             isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -148,9 +149,9 @@ android {
                         buildConfigField("String", "DB_PASSWORD", "\"REMOVED\"")
                         resValue("string", "spice_app_name", "SPICE 2.0 Training")
                     } else if (productFlavors[0].name == "africa") {
-                        buildConfigField("String", "API_BASE_URL", "\"https://localhost.com/\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"https://localhost.com/\"")
-                        buildConfigField("String", "SALT", "\" \"")
+                        buildConfigField("String", "API_BASE_URL", "\"https://spice-training-migration-backend.labsplatform.com/\"")
+                        buildConfigField("String", "ADMIN_BASE_URL", "\"https://spice-training-migration.labsplatform.com/\"")
+                        buildConfigField("String", "SALT", "\"REMOVED\"")
                         buildConfigField("String", "DB_PASSWORD", "\"REMOVED\"")
                         resValue("string", "spice_app_name", "SPICE 2.1 Training")
                     }
