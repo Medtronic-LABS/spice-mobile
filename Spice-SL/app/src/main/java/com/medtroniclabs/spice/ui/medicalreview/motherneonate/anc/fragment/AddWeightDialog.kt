@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import com.medtroniclabs.spice.R
-import com.medtroniclabs.spice.appextensions.convertToUtcDateTime
 import com.medtroniclabs.spice.appextensions.gone
 import com.medtroniclabs.spice.appextensions.postError
 import com.medtroniclabs.spice.appextensions.setWidth
@@ -80,7 +79,7 @@ class AddWeightDialog : DialogFragment(), View.OnClickListener {
                 ResourceState.SUCCESS -> {
                     binding.loader.gone()
                     dismiss()
-                    listener?.onDialogDismissed(false)
+                    listener?.onDialogDismissed(isBp = false, false)
                     viewModel.saveWeight.postError(optionalData = true)
                 }
 
