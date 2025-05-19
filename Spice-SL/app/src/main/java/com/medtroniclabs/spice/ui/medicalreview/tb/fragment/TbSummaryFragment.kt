@@ -37,7 +37,6 @@ import com.medtroniclabs.spice.ui.mypatients.viewmodel.PatientDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-
 class TbSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private lateinit var binding: FragmentTbSummaryBinding
