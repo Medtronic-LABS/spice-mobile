@@ -21,30 +21,25 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.fontResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContentProviderCompat.requireContext
-import androidx.core.content.ContextCompat
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.medtroniclabs.spice.R
+import com.medtroniclabs.spice.common.DateUtils
 import com.medtroniclabs.spice.common.DefinedParams
-import com.medtroniclabs.spice.common.DefinedParams.label
+import com.medtroniclabs.spice.data.model.ViralLoadResponse
 import com.medtroniclabs.spice.model.ViralLoadRecord
+import com.medtroniclabs.spice.network.resource.ResourceState
 import com.medtroniclabs.spice.ui.BaseFragment
 import com.medtroniclabs.spice.ui.medicalreview.hiv.viewmodel.HivViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -52,30 +47,100 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class ViralLoadFragment : BaseFragment() {
 
-    private val viewModel: HivViewModel by  viewModels()
+    private val viewModel: HivViewModel by viewModels()
+    private var viralLoadRecordsState = mutableStateOf<List<ViralLoadRecord>>(emptyList())
 
     // viewModel.isViralLoad true means Viral Load fragment false means ART regimen fragment
     override fun onCreateView(
-            inflater: LayoutInflater, container: ViewGroup?,
-            savedInstanceState: Bundle?
-        ): View {
-            return ComposeView(requireContext()).apply {
-                setContent {
-                    MaterialTheme {
-                        val data = listOf(
-                            ViralLoadRecord(null, null, null, null),
-                            ViralLoadRecord(null, null, null, null),
-                            ViralLoadRecord(null, null, null, null)
-                        )
-                        ViralLoadTable(records = data)
-                    }
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                MaterialTheme {
+                    ViralLoadTable(records = viralLoadRecordsState.value)
                 }
             }
         }
+    }
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewModel.isViralLoad = arguments?.getBoolean(DefinedParams.VIRAL_LOAD,false) == true
+        viewModel.getViralLoadData(
+            arguments?.getString(DefinedParams.PatientReference),
+            arguments?.getString(DefinedParams.MemberReference)
+        )
+        setupObserver()
+    }
+
+    private fun setupObserver() {
+        viewModel.getViralLoadLiveData.observe(viewLifecycleOwner) { resourceState ->
+            when (resourceState.state) {
+                ResourceState.LOADING -> {
+                }
+
+                ResourceState.ERROR -> {
+                }
+
+                ResourceState.SUCCESS -> {
+                    val records = resourceState.data.orEmpty()
+
+                    val responseList = if (records.isNullOrEmpty()) {
+                        listOf(
+                            ViralLoadRecord(
+                                getString(R.string._1st),
+                                getString(R.string.empty__),
+                                getString(R.string.empty__),
+                                getString(R.string.empty__)
+                            )
+                        )
+                    } else {
+                        records.mapIndexed { index, record ->
+                            if (record.collectionDate.isNullOrBlank()
+                                || record.gestationAtCollection.isNullOrBlank()
+                                || record.result.isNullOrBlank()
+                            ) {
+                                createPlaceholderRecord(getString(R.string._1st))
+                            } else {
+                                record.toViralLoadRecord(index + 1)
+                            }
+                        }
+                    }
+
+                    viralLoadRecordsState.value = responseList
+                }
+
+                ResourceState.SUCCESS -> {
+                    val recordList = resourceState.data
+
+                    if (!recordList.isNullOrEmpty()) {
+                        viralLoadRecordsState.value = recordList.mapIndexed { index, record ->
+                            if (record.collectionDate.isNullOrBlank()
+                                || record.gestationAtCollection.isNullOrBlank()
+                                || record.result.isNullOrBlank()
+                            ) {
+                                createPlaceholderRecord(getString(R.string._1st))
+                            } else {
+                                record.toViralLoadRecord(index + 1)
+                            }
+                        }
+                    } else {
+                        viralLoadRecordsState.value = listOf(
+                            ViralLoadRecord(
+                                getString(R.string._1st),
+                                getString(R.string.empty__),
+                                getString(R.string.empty__),
+                                getString(R.string.empty__)
+                            )
+                        )
+                    }
+                }
+
+
+            }
+        }
+
     }
 
     @Composable
@@ -87,19 +152,21 @@ class ViralLoadFragment : BaseFragment() {
                 .padding(16.dp)
                 .fillMaxWidth()
         ) {
-            Column(modifier = Modifier
-                .background(Color.White)) {
+            Column(
+                modifier = Modifier
+                    .background(Color.White)
+            ) {
                 // Card Heading
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(colorResource(id = R.color.card_background))
                         .padding(vertical = 12.dp, horizontal = 16.dp),
-                         contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center
 
                 ) {
                     Text(
-                        text = if (viewModel.isViralLoad) "Viral Load" else "ART Regimen",
+                        text = stringResource(R.string.viral_load),
                         fontSize = 16.sp,
                         color = Color.Black,
                         fontFamily = FontFamily(Font(R.font.inter_bold))
@@ -125,22 +192,13 @@ class ViralLoadFragment : BaseFragment() {
                         )
                 ) {
 
-                    val headers = if (viewModel.isViralLoad) {
+                    val headers =
                         listOf(
                             stringResource(R.string.viral_load),
                             stringResource(R.string.collection_date),
                             stringResource(R.string.gestation_at_collection_date),
                             stringResource(R.string.results)
                         )
-                    } else {
-                        listOf(
-                            "START DATE",
-                            "END DATE",
-                            "REGIMEN",
-                            "REGIMEN LINE",
-                            "REASONS FOR CHANGE"
-                        )
-                    }
                     headers.forEach { label ->
                         Box(
                             modifier = Modifier
@@ -157,14 +215,21 @@ class ViralLoadFragment : BaseFragment() {
                                 fontSize = 14.sp,
                                 fontFamily = FontFamily(Font(R.font.inter_medium)),
 
-                            )
+                                )
                         }
                     }
                 }
 
                 // Data Rows
+
                 records?.forEachIndexed { rowIndex, record ->
                     val isLastRow = rowIndex == records.lastIndex
+                    var data =
+                        listOf(
+                            record.label,
+                            DateUtils.formatDateToDDMMYYYY(record.collectionDate.toString()),
+                            record.gestationAtDate.toString(),
+                            record.result ?: requireContext().getString(R.string.empty__))
 
                     Row(
                         modifier = Modifier
@@ -177,12 +242,8 @@ class ViralLoadFragment : BaseFragment() {
                             .height(IntrinsicSize.Min) // ensure full height row
                             .background(colorResource(id = R.color.table_row_color))
                     ) {
-                        listOf(
-                            record.label,
-                            record.collectionDate ?: "--",
-                            record.gestationAtDate ?: "--",
-                            record.result ?: "--"
-                        ).forEachIndexed { cellIndex, cell ->
+
+                        data.forEachIndexed { cellIndex, cell ->
 
                             val isLastCell = cellIndex == 3
                             val isFirstCell = cellIndex == 0
@@ -204,7 +265,9 @@ class ViralLoadFragment : BaseFragment() {
                                         shape = cellShape
                                     )
                                     .background(colorResource(id = R.color.table_row_color))
-                                    .padding(6.dp)
+                                    .padding(6.dp),
+                                contentAlignment = Alignment.Center
+
                             ) {
                                 if (cell != null) {
                                     Text(
@@ -221,20 +284,38 @@ class ViralLoadFragment : BaseFragment() {
             }
         }
     }
-
-    @Preview(showBackground = true)
-    @Composable
-    fun ViralLoadTablePreview() {
-        val sampleData = listOf(
-            ViralLoadRecord(null, null, null, null),
-            ViralLoadRecord(null, null, null, null),
-            ViralLoadRecord(null, null, null, null)
-        )
-
-        ViralLoadTable(records = sampleData)
-    }
     companion object {
         const val TAG = "ViralLoadFragment"
-        const val TAG_ART = "ARTRegimenFragment"
+    }
+
+    private fun getOrdinal(number: Int): String {
+        return when {
+            number % 100 in 11..13 -> "${number}th"
+            number % 10 == 1 -> "${number}st"
+            number % 10 == 2 -> "${number}nd"
+            number % 10 == 3 -> "${number}rd"
+            else -> "${number}th"
+        }
+    }
+
+    // Extension function to map ViralLoadResponse to ViralLoadRecord with label ordinal
+    private fun ViralLoadResponse.toViralLoadRecord(position: Int): ViralLoadRecord =
+        ViralLoadRecord(
+            label = getOrdinal(position),
+            collectionDate = collectionDate!!,
+            gestationAtDate = gestationAtCollection!!,
+            result = result!!
+        )
+
+    // Helper to create placeholder record with hyphens and given label
+    private fun createPlaceholderRecord(label: String) = ViralLoadRecord(
+        label = label,
+        collectionDate = getString(R.string.empty__),
+        gestationAtDate = getString(R.string.empty__),
+        result = getString(R.string.empty__)
+    )
+    fun refreshFragment(patientReference: String?, memberReference: String?)
+    {
+        viewModel.getViralLoadData(patientReference,memberReference)
     }
 }
