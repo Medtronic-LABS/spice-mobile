@@ -23,6 +23,8 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.findValueByKey
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.AVG_BLOOD_PRESSURE
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BMI
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BMI_CATEGORY
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BP_LOG_DETAILS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CULTURE_VALUE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYPE_UPAZILA
@@ -31,6 +33,8 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE_TYPE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.GLUCOSE_UNIT
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.HBA1CUnit
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.HEIGHT
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.MMHG
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NCD_SYMPTOM
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NCD_SYMPTOMS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ReferredPHUSiteID
@@ -165,7 +169,7 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
         jsonObject: JSONObject,
     ): String? {
         return when (id) {
-            NCD_SYMPTOMS -> {
+            NCD_SYMPTOMS, NCD_SYMPTOM -> {
                 val list = mutableListOf<String>()
                 findValueByKey(jsonObject, id)?.let {
                     val jsonArray = it as JSONArray
@@ -178,7 +182,7 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
                         }
                     }
 
-                    return list.joinToString(",")
+                    return list.joinToString(", ")
                 }
             }
 
@@ -188,17 +192,36 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
                 val glucoseValue = findValueByKey(jsonObject, id)
                 val unit = findValueByKey(jsonObject, GLUCOSE_UNIT)
                 val type = findValueByKey(jsonObject, GLUCOSE_TYPE)
-                return "${glucoseValue as Double} ${unit as String} (${type as String})"
+                return if (unit != null && type != null && glucoseValue != null) {
+                    "${glucoseValue as Double} ${unit as String} (${type as String})"
+                } else {
+                    null
+                }
             }
 
             hba1c -> {
                 val hba1 = findValueByKey(jsonObject, id)
                 val unit = findValueByKey(jsonObject, HBA1CUnit)
-                return "${hba1 as Double} ${unit as String}"
+                return if (unit != null && hba1 != null) {
+                    "${hba1 as Double} ${unit as String}"
+                } else {
+                    null
+                }
+            }
+
+            BMI -> {
+                val bmi = findValueByKey(jsonObject, id)
+                val bmiCategory = findValueByKey(jsonObject, BMI_CATEGORY)
+                return if (bmiCategory != null && bmi != null) {
+                    "${bmi as Double} (${bmiCategory as String})"
+                } else {
+                    null
+                }
             }
 
             BP_LOG_DETAILS -> {
-                findValueByKey(jsonObject, AVG_BLOOD_PRESSURE) as? String
+                val bp = findValueByKey(jsonObject, AVG_BLOOD_PRESSURE) as? String
+                return "$bp $MMHG"
             }
 
             else -> findValueByKey(jsonObject, id)?.toString()
@@ -243,13 +266,15 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
         value: String?,
         valueTextColor: Int? = null,
     ) {
-        binding.parentLayout.addView(
-            AssessmentCommonUtils.addViewSummaryLayout(
-                title,
-                value,
-                valueTextColor,
-                requireContext(),
-            ),
-        )
+        if (title != null && value != null) {
+            binding.parentLayout.addView(
+                AssessmentCommonUtils.addViewSummaryLayout(
+                    title,
+                    value,
+                    valueTextColor,
+                    requireContext(),
+                ),
+            )
+        }
     }
 }
