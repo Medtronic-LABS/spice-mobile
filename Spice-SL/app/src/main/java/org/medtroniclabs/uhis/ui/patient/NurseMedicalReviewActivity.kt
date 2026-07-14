@@ -388,6 +388,9 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
 
                 if (isValid) {
                     investigationNurseFragment?.validation(isValid)
+                    // Stamp the Controlled / Uncontrolled status onto the request from the same
+                    // computation that drives the bio-data display, so the two always agree.
+                    nurseViewModel.applyPatientStatusForSubmit()
                     nurseViewModel.createNurseMedicalReview(
                         this,
                         nurseViewModel.nurseMrRequestModel,

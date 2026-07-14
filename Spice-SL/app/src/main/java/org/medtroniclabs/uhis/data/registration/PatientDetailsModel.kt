@@ -100,6 +100,8 @@ data class PatientDetailsModel(
     val lastReviewDate: String? = null,
     val lastReviewPlace: String? = null,
     val nextMedicalReviewDate: String? = null,
+    val compliance: String? = null,
+    val hasSymptoms: Boolean? = null,
     val initialReview: Boolean = false,
     val unselectedDiagnosis: ArrayList<UnselectedDiagnosis>? = null,
     var eyeCare: EyeCare? = null,

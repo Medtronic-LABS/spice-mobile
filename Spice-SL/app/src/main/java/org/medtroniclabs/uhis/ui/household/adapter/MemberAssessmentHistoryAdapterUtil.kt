@@ -86,7 +86,19 @@ object MemberAssessmentHistoryAdapterUtil {
                 DateUtils.formatDateToDisplayFormat(visitDateMillis) ?: "",
             ),
         )
-        if (!AssessmentUtil.isEnrollmentService(service)) {
+        if (service == MenuConstants.NCD_MEDICAL_REVIEW_SERVICE.lowercase()) {
+            // NCD follow-up shows the patient status in place of the generic current status, and only
+            // when the backend supplies it.
+            AssessmentUtil.resolveNcdPatientStatus(context, observations?.ncdPatientStatus)?.let { (label, color) ->
+                summaryItems.add(
+                    SummaryItem(
+                        context.getString(R.string.patient_status),
+                        label,
+                        valueColor = color,
+                    ),
+                )
+            }
+        } else if (!AssessmentUtil.isEnrollmentService(service)) {
             val currentStatus = if (service.equals(MenuConstants.FP_MENU_ID, true)) {
                 resolveArrayValue(
                     context,

@@ -30,4 +30,5 @@ data class MemberAssessmentObservations(
     val kidneyDisease: String? = null,
     val copd: String? = null,
     val confirmDiagnosis: String? = null,
+    val ncdPatientStatus: String? = null,
 )

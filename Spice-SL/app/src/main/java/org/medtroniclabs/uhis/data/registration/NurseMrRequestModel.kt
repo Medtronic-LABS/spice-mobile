@@ -21,6 +21,7 @@ data class NurseMrRequestModel(
     var hadCounselling: String? = null,
     var labTest: ArrayList<LabTest>? = null,
     var symptomsLog: SymptomsLog? = null,
+    var patientStatus: String? = null,
 ) : java.io.Serializable
 
 data class BpLog(

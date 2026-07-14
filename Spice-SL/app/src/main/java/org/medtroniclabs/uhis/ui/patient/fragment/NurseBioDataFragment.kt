@@ -175,17 +175,27 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
             )
         }
 
-        nurseBioDataViewModel.patientStatusResult.observe(viewLifecycleOwner) { status ->
-            val (textRes, colorRes) =
-                when (status) {
-                    PatientStatusEvaluator.ControlStatus.UNCONTROLLED ->
-                        R.string.un_controlled to R.color.attention_color
-
-                    PatientStatusEvaluator.ControlStatus.CONTROLLED ->
-                        R.string.controlled to R.color.secondary_green_color
+        // Shared status computed from this visit's readings merged with history; this is the same
+        // value stamped onto the submit payload, so the display can never disagree with what is sent.
+        // When it can't be positively determined we fall back to the backend ncdStatus.
+        nurseViewModel.patientControlStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                PatientStatusEvaluator.ControlStatus.UNCONTROLLED -> {
+                    binding.tvPatientStatus.text = getString(R.string.un_controlled)
+                    binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.attention_color))
                 }
-            binding.tvPatientStatus.text = getString(textRes)
-            binding.tvPatientStatus.setTextColor(requireContext().getColor(colorRes))
+
+                PatientStatusEvaluator.ControlStatus.CONTROLLED -> {
+                    binding.tvPatientStatus.text = getString(R.string.controlled)
+                    binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.secondary_green_color))
+                }
+
+                null -> {
+                    binding.tvPatientStatus.text =
+                        nurseViewModel.patientDetailsValue?.ncdStatus?.let { getPatientType(it) }
+                            ?: getString(R.string.hyphen_symbol)
+                }
+            }
         }
 
         nurseBioDataViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
@@ -297,17 +307,11 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
             // averaged systolic BP and the patient's bio data when missing.
             nurseBioDataViewModel.computeCvdRiskIfNeeded(data)
 
-            // Derive the Controlled / Uncontrolled status from the latest BP, last two glucose
-            // readings, comorbidities/complications and the medication-adherence answer captured
-            // during the review. Falls back to the backend ncdStatus shown above when undetermined.
-            nurseBioDataViewModel.computePatientStatusIfNeeded(
-                memberId = data.memberId,
-                hasComorbidities = !data.comorbidities.isNullOrEmpty(),
-                hasComplications = !nurseViewModel.nurseMrRequestModel.complications.isNullOrEmpty(),
-                takingMedication = parseMedicationAdherence(
-                    nurseViewModel.nurseMrRequestModel.symptomsLog?.compliance,
-                ),
-            )
+            // Load prior-visit BP/BG once and derive the shared Controlled / Uncontrolled status.
+            // The computation merges this visit's readings with history and reads
+            // comorbidities/complications/medication adherence from the shared review state, so it
+            // stays in sync with the value sent on submit.
+            nurseViewModel.loadClinicalHistoryIfNeeded(data.memberId)
 
             tvDateOfLastVisit.text = data.lastReviewDate
                 ?.takeIf {
@@ -358,15 +362,6 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
             binding.tvDiagnosesText.movementMethod = LinkMovementMethod.getInstance()
         }
     }
-
-    // The medication spinner stores the answer as "Yes" / "No"; null means the question wasn't
-    // answered yet (e.g. opening bio-data before completing the review).
-    private fun parseMedicationAdherence(compliance: String?): Boolean? =
-        when {
-            compliance.equals(DefinedParams.YES, ignoreCase = true) -> true
-            compliance.equals(DefinedParams.NO, ignoreCase = true) -> false
-            else -> null
-        }
 
     private fun getPatientType(it: String?): String =
         when (it) {

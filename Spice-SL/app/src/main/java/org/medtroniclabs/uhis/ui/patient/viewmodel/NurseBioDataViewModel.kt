@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.common.CVDRiskCalculator
-import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
 import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
@@ -42,10 +41,6 @@ class NurseBioDataViewModel @Inject constructor(
         // Holds the locally computed CVD risk used when the backend payload doesn't carry a score.
         val cvdRiskResult = MutableLiveData<CVDRiskCalculator.CVDRiskResult>()
         private var cvdRiskComputed = false
-
-        // Holds the locally derived Controlled / Uncontrolled patient status.
-        val patientStatusResult = MutableLiveData<PatientStatusEvaluator.ControlStatus>()
-        private var patientStatusComputed = false
 
         fun getPatientDetails(
             context: Context,
@@ -120,66 +115,6 @@ class NurseBioDataViewModel @Inject constructor(
             val readings = body.entity?.bpLogList?.mapNotNull { it.avgSystolic } ?: return null
             if (readings.isEmpty()) return null
             return readings.average().toInt()
-        }
-
-        /**
-         * Derives the Controlled / Uncontrolled status on the device. The latest BP reading and the
-         * last two blood-glucose readings are fetched from the patient's logs; the remaining inputs
-         * (diagnoses, comorbidities, complications and the medication-adherence answer) are resolved
-         * by the caller from the patient details and the current review. Posts a value only when a
-         * status can be determined; otherwise the caller keeps the existing hyphen.
-         */
-        fun computePatientStatusIfNeeded(
-            memberId: String?,
-            hasComorbidities: Boolean,
-            hasComplications: Boolean,
-            takingMedication: Boolean?,
-        ) {
-            if (patientStatusComputed || memberId == null) return
-            patientStatusComputed = true
-            viewModelScope.launch(dispatcherIO) {
-                try {
-                    val latestBp = fetchLatestBp(memberId)
-                    val lastTwoGlucose = fetchLastTwoGlucose(memberId)
-                    val status =
-                        PatientStatusEvaluator.evaluate(
-                            latestSystolic = latestBp?.first,
-                            latestDiastolic = latestBp?.second,
-                            lastTwoGlucose = lastTwoGlucose,
-                            hasComorbidities = hasComorbidities,
-                            hasComplications = hasComplications,
-                            takingMedication = takingMedication,
-                        )
-                    if (status != null) {
-                        patientStatusResult.postValue(status)
-                    } else {
-                        patientStatusComputed = false
-                    }
-                } catch (e: Exception) {
-                    patientStatusComputed = false
-                }
-            }
-        }
-
-        private suspend fun fetchLatestBp(memberId: String): Pair<Int, Int>? {
-            val response = medicalReviewRepo.getPatientBPLogList(ReqBPBGLogList(memberId = memberId))
-            if (!response.isSuccessful) return null
-            val body = response.body()
-            if (body?.status != true) return null
-            val latest =
-                body.entity?.latestBpLog ?: body.entity?.bpLogList?.firstOrNull() ?: return null
-            return latest.avgSystolic.toInt() to latest.avgDiastolic.toInt()
-        }
-
-        private suspend fun fetchLastTwoGlucose(memberId: String): List<PatientStatusEvaluator.GlucoseReading> {
-            val response =
-                medicalReviewRepo.getPatientBloodGlucoseList(ReqBPBGLogList(memberId = memberId))
-            if (!response.isSuccessful) return emptyList()
-            val body = response.body()
-            if (body?.status != true) return emptyList()
-            return body.entity?.glucoseLogList?.take(2)?.map {
-                PatientStatusEvaluator.GlucoseReading(it.glucoseType, it.glucoseValue?.toDoubleOrNull())
-            } ?: emptyList()
         }
 
         private suspend fun loadRiskClassificationModels(): ArrayList<RiskClassificationModel> {

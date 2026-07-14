@@ -12,7 +12,9 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
+import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
+import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.registration.GlucoseLog
 import org.medtroniclabs.uhis.data.registration.NurseCreateResponse
 import org.medtroniclabs.uhis.data.registration.NurseMrRequestModel
@@ -21,6 +23,7 @@ import org.medtroniclabs.uhis.data.registration.UnselectedDiagnosis
 import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
+import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -64,6 +67,18 @@ class NurseMedicalReviewViewModel @Inject constructor(
     var executionCount = 0
     var isConfirmDiagnosis = false
     val patientDetailsDiagnosisResponse = MutableLiveData<Resource<PatientDetailsModel>>()
+
+    // Single source of truth for the Controlled / Uncontrolled status. Both the bio-data display
+    // and the value stamped onto the submit request read from here, so the two can never diverge.
+    val patientControlStatus = MutableLiveData<PatientStatusEvaluator.ControlStatus?>()
+    var currentControlStatus: PatientStatusEvaluator.ControlStatus? = null
+        private set
+
+    // Prior-visit readings don't change during a review, so they are fetched once and cached; the
+    // status is then recomputed synchronously against this visit's data whenever anything changes.
+    private var historyLatestBp: Pair<Int, Int>? = null
+    private var historyGlucose: List<PatientStatusEvaluator.GlucoseReading> = emptyList()
+    private var clinicalHistoryLoaded = false
 
     fun getPatientDetails(
         context: Context,
@@ -147,6 +162,106 @@ class NurseMedicalReviewViewModel @Inject constructor(
         patientDetailsValue = updatedDetails
         unselectedDiagnosis = updatedUnselected
         latestConfirmDiagnosesList.postSuccess(updatedDetails)
+    }
+
+    /**
+     * Loads prior-visit BP/BG logs once and recomputes the control status. Safe to call repeatedly;
+     * the network fetch only runs the first time. When [memberId] is missing it still recomputes
+     * against this visit's data alone.
+     */
+    fun loadClinicalHistoryIfNeeded(memberId: String?) {
+        if (clinicalHistoryLoaded || memberId.isNullOrBlank()) {
+            recomputePatientStatus()
+            return
+        }
+        clinicalHistoryLoaded = true
+        viewModelScope.launch(dispatcherIO) {
+            try {
+                historyLatestBp = fetchHistoryLatestBp(memberId)
+                historyGlucose = fetchHistoryGlucose(memberId)
+            } catch (_: Exception) {
+                clinicalHistoryLoaded = false
+            }
+            recomputePatientStatus()
+        }
+    }
+
+    /**
+     * Recomputes the Controlled / Uncontrolled status from this visit's readings merged with the
+     * cached history plus complications (symptoms) / medication adherence, and publishes it.
+     * This is the single computation shared by the bio-data display and the submit payload.
+     */
+    fun recomputePatientStatus() {
+        val status = evaluateControlStatus()
+        currentControlStatus = status
+        patientControlStatus.postValue(status)
+    }
+
+    /**
+     * Refreshes the shared status and stamps it onto the request so the value sent to the backend
+     * is exactly the one shown in bio-data. Leaves [NurseMrRequestModel.patientStatus] null when the
+     * status can't be positively determined.
+     */
+    fun applyPatientStatusForSubmit() {
+        recomputePatientStatus()
+        nurseMrRequestModel.patientStatus = when (currentControlStatus) {
+            PatientStatusEvaluator.ControlStatus.CONTROLLED -> DefinedParams.CONTROLLED
+            PatientStatusEvaluator.ControlStatus.UNCONTROLLED -> DefinedParams.UN_CONTROLLED
+            null -> null
+        }
+    }
+
+    private fun evaluateControlStatus(): PatientStatusEvaluator.ControlStatus? {
+        val visitBp = nurseMrRequestModel.bpLog
+        val latestSystolic = visitBp?.avgSystolic?.toInt() ?: historyLatestBp?.first
+        val latestDiastolic = visitBp?.avgDiastolic?.toInt() ?: historyLatestBp?.second
+
+        // This visit's readings are the most recent, so they take priority over the cached history.
+        val visitGlucose = nurseMrRequestModel.glucoseLog
+            ?.map {
+                PatientStatusEvaluator.GlucoseReading(it.glucoseType, it.glucoseValue)
+            }.orEmpty()
+        val lastTwoGlucose = (visitGlucose + historyGlucose).take(2)
+
+        // Complications and medication adherence come from this visit's form when captured (initial
+        // reviews), otherwise from patient/details, which now carries hasSymptoms/compliance at root.
+        val symptomsLog = nurseMrRequestModel.symptomsLog
+        val hasSymptoms = symptomsLog?.hasSymptoms ?: patientDetailsValue?.hasSymptoms
+        val compliance = symptomsLog?.compliance ?: patientDetailsValue?.compliance
+
+        return PatientStatusEvaluator.evaluate(
+            latestSystolic = latestSystolic,
+            latestDiastolic = latestDiastolic,
+            lastTwoGlucose = lastTwoGlucose,
+            hasComplications = hasSymptoms == true,
+            takingMedication = parseMedicationAdherence(compliance),
+        )
+    }
+
+    private fun parseMedicationAdherence(compliance: String?): Boolean? =
+        when {
+            compliance.equals(DefinedParams.YES, ignoreCase = true) -> true
+            compliance.equals(DefinedParams.NO, ignoreCase = true) -> false
+            else -> null
+        }
+
+    private suspend fun fetchHistoryLatestBp(memberId: String): Pair<Int, Int>? {
+        val response = medicalReviewRepo.getPatientBPLogList(ReqBPBGLogList(memberId = memberId))
+        if (!response.isSuccessful) return null
+        val body = response.body()
+        if (body?.status != true) return null
+        val latest = body.entity?.latestBpLog ?: body.entity?.bpLogList?.firstOrNull() ?: return null
+        return latest.avgSystolic.toInt() to latest.avgDiastolic.toInt()
+    }
+
+    private suspend fun fetchHistoryGlucose(memberId: String): List<PatientStatusEvaluator.GlucoseReading> {
+        val response = medicalReviewRepo.getPatientBloodGlucoseList(ReqBPBGLogList(memberId = memberId))
+        if (!response.isSuccessful) return emptyList()
+        val body = response.body()
+        if (body?.status != true) return emptyList()
+        return body.entity?.glucoseLogList?.take(2)?.map {
+            PatientStatusEvaluator.GlucoseReading(it.glucoseType, it.glucoseValue?.toDoubleOrNull())
+        } ?: emptyList()
     }
 
     fun getSymptomListByType(type: String) {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.view.View
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.text.buildSpannedString
 import androidx.core.text.color
 import androidx.core.text.italic
@@ -620,6 +621,26 @@ object AssessmentUtil {
             }
         }
     }
+
+    /**
+     * Maps the backend NCD patient status ("CONTROLLED" / "UN_CONTROLLED") to its localized label and
+     * status color. Returns null for any unknown/blank value so callers can skip the row entirely.
+     */
+    fun resolveNcdPatientStatus(
+        context: Context,
+        status: String?,
+    ): Pair<String, Int>? =
+        when (status?.trim()?.uppercase(Locale.ROOT)) {
+            "CONTROLLED" ->
+                context.getString(R.string.controlled) to
+                    ContextCompat.getColor(context, R.color.secondary_green_color)
+
+            "UN_CONTROLLED", "UNCONTROLLED" ->
+                context.getString(R.string.un_controlled) to
+                    ContextCompat.getColor(context, R.color.attention_color)
+
+            else -> null
+        }
 
     fun formatServiceHistoryBloodPressure(
         context: Context,

@@ -618,6 +618,8 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
             distinctBy { it.refId }
             toMutableList()
         }
+        // This visit's glucose feeds the Controlled / Uncontrolled status shown in bio-data.
+        nurseViewModel.recomputePatientStatus()
     }
 
     private fun addCustomView(

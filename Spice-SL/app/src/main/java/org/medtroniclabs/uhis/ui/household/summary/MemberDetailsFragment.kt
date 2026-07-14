@@ -115,6 +115,7 @@ class MemberDetailsFragment : Fragment(), View.OnClickListener {
             addSummaryView(getString(R.string.last_visit_date), lastActivity)
             addSummaryView(getString(R.string.services_provided), servicesProvided)
             if (shouldShowNcdBioData()) {
+                addNcdPatientStatus(memberDetails.history)
                 addNcdBioDataFromEnrollment(memberDetails.history)
             }
             if (memberDetails.member.isActive) {
@@ -294,6 +295,22 @@ class MemberDetailsFragment : Fragment(), View.OnClickListener {
     }
 
     private fun shouldShowNcdBioData(): Boolean = CommonUtils.isSk() || CommonUtils.isFoOrPo() || CommonUtils.isCHCP()
+
+    /**
+     * Shows the Controlled / Uncontrolled status from the most recent NCD follow-up (medical review)
+     * visit that carries it. Older visits and other services don't report it, so nothing is shown
+     * when no follow-up has a status.
+     */
+    private fun addNcdPatientStatus(history: List<MemberAssessmentHistoryEntity>) {
+        val latestStatus = history
+            .firstOrNull {
+                MenuConstants.NCD_MEDICAL_REVIEW_SERVICE.equals(it.serviceProvided, true) &&
+                    !it.observations?.ncdPatientStatus.isNullOrBlank()
+            }?.observations
+            ?.ncdPatientStatus ?: return
+        val (label, color) = AssessmentUtil.resolveNcdPatientStatus(requireContext(), latestStatus) ?: return
+        addSummaryView(getString(R.string.patient_status), label).tvValue.setTextColor(color)
+    }
 
     private fun addNcdBioDataFromEnrollment(history: List<MemberAssessmentHistoryEntity>) {
         val enrollmentHistory = history.firstOrNull {

@@ -102,11 +102,37 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
 
         binding.etSystolic.addTextChangedListener {
             validateSystolicOnTextChange()
+            syncBpForStatus()
         }
         binding.etDiastolicOne.addTextChangedListener {
             validateDiastolicOnTextChange()
             validateSystolicOnTextChange()
+            syncBpForStatus()
         }
+    }
+
+    /**
+     * Mirrors this visit's BP into the request model as it is typed so the shared Controlled /
+     * Uncontrolled status shown in bio-data reflects the current reading (not just history) and
+     * matches the value sent on submit. Blank/invalid input clears it so the status falls back to
+     * the latest historical reading.
+     */
+    private fun syncBpForStatus() {
+        val systolic = binding.etSystolic.text
+            .toString()
+            .trim()
+            .takeIf { it.isNotBlank() }
+            ?.toDoubleOrNull()
+        val diastolic = binding.etDiastolicOne.text
+            .toString()
+            .trim()
+            .takeIf { it.isNotBlank() }
+            ?.toDoubleOrNull()
+        nurseMedicalReviewViewModel.nurseMrRequestModel.bpLog?.apply {
+            avgSystolic = systolic
+            avgDiastolic = diastolic
+        }
+        nurseMedicalReviewViewModel.recomputePatientStatus()
     }
 
     override fun onClick(view: View?) {
