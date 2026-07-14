@@ -28,8 +28,8 @@ android {
         applicationId = "org.medtroniclabs.uhis"
         minSdk = 23
         targetSdk = 36
-        versionCode = 33
-        versionName = "1.2.3"
+        versionCode = 34
+        versionName = "1.2.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
         resValue("color", "toolbar_color", "#2514BE")
@@ -116,6 +116,8 @@ android {
             resValue("color", "toolbar_color", "#f1b192")
         }
         create("production") {
+            versionCode = 30
+            versionName = "1.2.0"
             dimension = "version"
             signingConfig = signingConfigs.getByName("production")
         }
