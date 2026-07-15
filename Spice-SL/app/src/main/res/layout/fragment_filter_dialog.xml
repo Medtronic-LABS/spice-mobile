@@ -85,8 +85,8 @@
                     app:layout_constraintTop_toBottomOf="@id/lRegistrationDate" />
 
                 <include
-                    android:id="@+id/lUnionVillage"
-                    layout="@layout/filter_dialog_union_village"
+                    android:id="@+id/lPatientType"
+                    layout="@layout/filter_dialog_patient_type"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginVertical="@dimen/_12sdp"
@@ -95,11 +95,121 @@
                     app:layout_constraintStart_toEndOf="@id/startGuideline"
                     app:layout_constraintTop_toBottomOf="@id/lHealthCondition" />
 
+                <include
+                    android:id="@+id/lDivisionDistrictUpazila"
+                    layout="@layout/filter_view_division_district_upazila"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lPatientType" />
+
+                <include
+                    android:id="@+id/lDiagnosedType"
+                    layout="@layout/filter_dialog_health_condition"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lDivisionDistrictUpazila" />
+
+                <include
+                    android:id="@+id/lCVDRiskCategory"
+                    layout="@layout/filter_dialog_cvd_risk_category"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lDiagnosedType" />
+
+                <include
+                    android:id="@+id/lRiskStatus"
+                    layout="@layout/filter_dialog_cvd_risk"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lCVDRiskCategory" />
+
+                <include
+                    android:id="@+id/lUnionVillage"
+                    layout="@layout/filter_dialog_union_village"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lRiskStatus" />
+
+                <include
+                    android:id="@+id/lReasonForReferral"
+                    layout="@layout/filter_dialog_reason_for_referral"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@+id/lUnionVillage" />
+
+                <include
+                    android:id="@+id/lDateRange"
+                    layout="@layout/filter_dialog_date_range"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lReasonForReferral" />
+
+                <include
+                    android:id="@+id/lReferredTo"
+                    layout="@layout/filter_dialog_referred_to"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lDateRange" />
+
+                <include
+                    android:id="@+id/lRetryAttempts"
+                    layout="@layout/filter_dialog_retry_attempts"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lReferredTo" />
+
+                <include
+                    android:id="@+id/lCallStatus"
+                    layout="@layout/filter_dialog_call_status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lRetryAttempts" />
+
                 <View
                     android:id="@+id/viewSpace"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_60sdp"
-                    app:layout_constraintTop_toBottomOf="@+id/lUnionVillage" />
+                    app:layout_constraintTop_toBottomOf="@+id/lCallStatus" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

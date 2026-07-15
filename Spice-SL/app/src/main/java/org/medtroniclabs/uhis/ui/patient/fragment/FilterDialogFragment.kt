@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.CompoundButton
+import androidx.appcompat.widget.AppCompatSpinner
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isVisible
@@ -26,8 +27,10 @@ import org.medtroniclabs.uhis.common.FilterEnum
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
+import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.data.model.CustomDate
 import org.medtroniclabs.uhis.data.model.FilterModel
+import org.medtroniclabs.uhis.data.model.PatientFilterByDivisionDistrictUpazila
 import org.medtroniclabs.uhis.databinding.FragmentFilterDialogBinding
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
@@ -37,17 +40,27 @@ import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.ui.MenuConstants
+import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.patient.FilterSortInterface
+import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 import java.util.Calendar
 import javax.inject.Inject
-import kotlin.getValue
+import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
 @AndroidEntryPoint
-class FilterDialogFragment() : DialogFragment() {
+class FilterDialogFragment : DialogFragment() {
     private val viewModel: PatientListViewModel by activityViewModels()
     private var filterModel = FilterModel()
+
+    private var divisionSpinnerAdapter: CustomSpinnerAdapter? = null
+    private var districtSpinnerAdapter: CustomSpinnerAdapter? = null
+    private var upazilaSpinnerAdapter: CustomSpinnerAdapter? = null
+
+    private var cvdCategoryAdapter: CustomSpinnerAdapter? = null
+
+    private lateinit var tagListCustomView: TagListCustomView
 
     private var unionsAdapter: CustomSpinnerAdapter? = null
     private var villagesAdapter: CustomSpinnerAdapter? = null
@@ -230,6 +243,8 @@ class FilterDialogFragment() : DialogFragment() {
             MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> {
                 filterTypeA(role, action)
             }
+
+            UIConstants.FOLLOW_UP -> filterTypeC(action)
         }
     }
 
@@ -292,7 +307,7 @@ class FilterDialogFragment() : DialogFragment() {
                         }
 
                         // Health Condition
-//                        traning not yet completed
+                        // training not yet completed
                         binding.lHealthCondition.apply {
                             root.visibility = View.VISIBLE
 
@@ -359,6 +374,279 @@ class FilterDialogFragment() : DialogFragment() {
         }
     }
 
+    private fun filterTypeC(action: String) {
+        if (CommonUtils.isCHCP() ||
+            CommonUtils.isNurse() ||
+            CommonUtils.isHealthEducator()
+        ) {
+            when (action) {
+                DefinedParams.FILTER_INIT_PREFILL -> {
+                    // Reason for referral
+                    binding.lReasonForReferral.apply {
+                        root.visibility =
+                            if (filterModel.selectedTab == CommonDefinedParams.SCREENING_FOLLOW_UP) View.VISIBLE else View.GONE
+
+                        diagnosisHypertensionChip.setOnCheckedChangeListener(chipListener)
+                        diagnosisDiabetesChip.setOnCheckedChangeListener(chipListener)
+                        diagnosisBothChip.setOnCheckedChangeListener(chipListener)
+
+                        customizeChipView(diagnosisHypertensionChip)
+                        customizeChipView(diagnosisDiabetesChip)
+                        customizeChipView(diagnosisBothChip)
+
+                        filterModel.let {
+                            val dia = it.diagnosis?.contains(FilterEnum.DIABETES.title) == true
+                            val hyp = it.diagnosis?.contains(FilterEnum.HYPERTENSION.title) == true
+                            diagnosisHypertensionChip.isChecked = hyp
+                            diagnosisDiabetesChip.isChecked = dia
+                            diagnosisBothChip.isChecked = dia && hyp
+                        }
+                    }
+
+                    // Due at not for screening
+                    if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != 0) {
+                        binding.lDateRange.apply {
+                            root.visibility = View.VISIBLE
+
+                            dailyChip.setOnCheckedChangeListener(chipListener)
+                            weeklyChip.setOnCheckedChangeListener(chipListener)
+                            monthlyChip.setOnCheckedChangeListener(chipListener)
+                            customizeChip.setOnCheckedChangeListener(chipListener)
+
+                            customizeChipView(dailyChip)
+                            customizeChipView(weeklyChip)
+                            customizeChipView(monthlyChip)
+                            customizeChipView(customizeChip)
+
+                            tvFromDate.safeClickListener(onClickListener)
+                            tvToDate.safeClickListener(onClickListener)
+
+                            tvFromDate.addTextChangedListener(fromToTextWatcher)
+                            tvToDate.addTextChangedListener(fromToTextWatcher)
+
+                            filterModel.let {
+                                dailyChip.isChecked = it.dateRange == FilterEnum.DAILY.title
+                                weeklyChip.isChecked = it.dateRange == FilterEnum.WEEKLY.title
+                                monthlyChip.isChecked = it.dateRange == FilterEnum.MONTHLY.title
+                                customizeChip.isChecked =
+                                    filterModel.customDate?.startDate != null &&
+                                    filterModel.customDate?.endDate != null
+                                it.customDate?.let { customDate ->
+                                    customDate.startDate?.let { fromDate ->
+                                        tvFromDate.text = DateUtils.convertDateTimeToDate(
+                                            fromDate,
+                                            DateUtils.DATE_FORMAT_yyyyMMddHHmmss,
+                                            DateUtils.DATE_FORMAT_ddMMMyyyy,
+                                        )
+                                        tvToDate.isEnabled = true
+                                    }
+                                    customDate.endDate?.let { toDate ->
+                                        tvToDate.text = DateUtils.convertDateTimeToDate(
+                                            toDate,
+                                            DateUtils.DATE_FORMAT_yyyyMMddHHmmss,
+                                            DateUtils.DATE_FORMAT_ddMMMyyyy,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Division District Upazila
+                    if (CommonUtils.isHealthEducator()) {
+                        binding.lDivisionDistrictUpazila.apply {
+                            root.visibility = View.VISIBLE
+
+                            divisionSpinnerAdapter = CustomSpinnerAdapter(requireContext())
+                            districtSpinnerAdapter = CustomSpinnerAdapter(requireContext())
+                            upazilaSpinnerAdapter = CustomSpinnerAdapter(requireContext())
+
+                            spinnerDivision.onItemSelectedListener = itemSelectedListener
+                            spinnerDistrict.onItemSelectedListener = itemSelectedListener
+                            spinnerUpazila.onItemSelectedListener = itemSelectedListener
+
+                            viewModel.getAllDivisionList()
+                        }
+                    } else { // Union and Village
+                        binding.lUnionVillage.apply {
+                            root.visibility = View.VISIBLE
+
+                            unionsAdapter = CustomSpinnerAdapter(requireContext())
+                            villagesAdapter = CustomSpinnerAdapter(requireContext())
+
+                            spinnerUnion.onItemSelectedListener = itemSelectedListener
+                            spinnerVillage.onItemSelectedListener = itemSelectedListener
+
+                            viewModel.getAllUnionList()
+                        }
+                    }
+
+                    // Referred to
+                    binding.lReferredTo.apply {
+                        root.visibility = View.VISIBLE
+
+                        ccChip.setOnCheckedChangeListener(chipListener)
+                        uhcChip.setOnCheckedChangeListener(chipListener)
+
+                        customizeChipView(ccChip)
+                        customizeChipView(uhcChip)
+
+                        filterModel.let {
+                            ccChip.isChecked = it.referredSite == FilterEnum.CC.title
+                            uhcChip.isChecked = it.referredSite == FilterEnum.UHC.title
+                        }
+                    }
+
+                    // Remaining Attempts
+                    binding.lRetryAttempts.apply {
+                        root.visibility = View.VISIBLE
+                        tagListCustomView = TagListCustomView(
+                            requireContext(),
+                            binding.lRetryAttempts.cgRetryAttempts,
+                        ) { _, _, _ ->
+                            enableApplyBtn()
+                        }
+
+                        val retryChipList = composeRetryCountItems()
+                        val hm: HashMap<String, MutableList<ChipViewItemModel>> = HashMap()
+                        hm[DefinedParams.REMAINING_ATTEMPTS_GROUP] = retryChipList
+                        tagListCustomView.addChipItemList(
+                            retryChipList,
+                            populateSelectedAttempt(),
+                            hm,
+                        )
+                    }
+                    binding.lCallStatus.apply {
+                        root.visibility = View.VISIBLE
+
+                        successfulChip.text = getString(R.string.successful)
+                        unsuccessfulChip.text = getString(R.string.unsuccessful)
+                        successfulChip.setOnCheckedChangeListener(chipListener)
+                        unsuccessfulChip.setOnCheckedChangeListener(chipListener)
+
+                        customizeChipView(successfulChip)
+                        customizeChipView(unsuccessfulChip)
+
+                        filterModel.let {
+                            successfulChip.isChecked = it.callStatus == FilterEnum.SUCCESSFUL.title
+                            unsuccessfulChip.isChecked = it.callStatus == FilterEnum.UN_SUCCESSFUL.title
+                        }
+                    }
+
+                    if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != 0) {
+                        binding.lPatientType.apply {
+                            root.visibility = View.VISIBLE
+
+                            controlledChip.text = getString(R.string.controlled)
+                            uncontrolledChip.text = getString(R.string.un_controlled)
+                            redRiskChip.text = getString(R.string.red_risk)
+                            controlledChip.setOnCheckedChangeListener(chipListener)
+                            uncontrolledChip.setOnCheckedChangeListener(chipListener)
+                            redRiskChip.setOnCheckedChangeListener(chipListener)
+
+                            customizeChipView(controlledChip)
+                            customizeChipView(uncontrolledChip)
+                            customizeChipView(redRiskChip)
+
+                            filterModel.let {
+                                controlledChip.isChecked = it.patientType == FilterEnum.CONTROLLED.title
+                                uncontrolledChip.isChecked = it.patientType == FilterEnum.UN_CONTROLLED.title
+                                redRiskChip.isChecked = it.patientType == FilterEnum.RED_RISK.title
+                            }
+                        }
+                    }
+
+                    binding.lDiagnosedType.apply {
+                        root.visibility = View.VISIBLE
+                        tvHealthCondition.text = getString(R.string.diagnosed)
+                        hypertensionChip.text = getString(R.string.hypertension)
+                        diabetesChip.text = getString(R.string.diabetes)
+                        // bothChip.text = getString(R.string.both)
+                        hypertensionChip.setOnCheckedChangeListener(chipListener)
+                        diabetesChip.setOnCheckedChangeListener(chipListener)
+                        bothChip.setOnCheckedChangeListener(chipListener)
+
+                        customizeChipView(hypertensionChip)
+                        customizeChipView(diabetesChip)
+                        customizeChipView(bothChip)
+
+                        filterModel.let {
+                            hypertensionChip.isChecked = it.diagnosisType == FilterEnum.HYPERTENSION.title
+                            diabetesChip.isChecked = it.diagnosisType == FilterEnum.DIABETES.title
+                            bothChip.isChecked = it.diagnosisType == FilterEnum.BOTH.title
+                        }
+                    }
+
+                    binding.lRiskStatus.apply {
+                        root.visibility = View.VISIBLE
+                        tvCVD.text = getString(R.string.risk_status)
+                        highCVDChip.text = getString(R.string.crisis)
+                        highCVDChip.setOnCheckedChangeListener(chipListener)
+                        mediumCVDChip.setOnCheckedChangeListener(chipListener)
+                        lowCVDChip.setOnCheckedChangeListener(chipListener)
+
+                        customizeChipView(highCVDChip)
+                        customizeChipView(mediumCVDChip)
+                        customizeChipView(lowCVDChip)
+
+                        filterModel.let {
+                            highCVDChip.isChecked = it.riskStatus == FilterEnum.HIGH.title
+                            mediumCVDChip.isChecked = it.riskStatus == FilterEnum.NORMAL.title
+                            lowCVDChip.isChecked = it.riskStatus == FilterEnum.LOW.title
+                        }
+                    }
+
+                    binding.lCVDRiskCategory.apply {
+                        root.visibility = View.VISIBLE
+                        cvdCategoryAdapter = CustomSpinnerAdapter(requireContext())
+                        spinnerCVDRisk.onItemSelectedListener = itemSelectedListener
+                        loadCVDCategoryDetails()
+                    }
+                }
+
+                DefinedParams.FILTER_EQUALITY_CHECK, DefinedParams.FILTER_APPLY -> {
+                    val customDate = getCustomDate()
+                    val divDisUpsId = getPatientFilter()
+                    val requestModel = FilterModel(
+                        diagnosis = getDiagnosis(),
+                        dateRange = getDateRange(),
+                        customOption = customDate?.startDate != null && customDate.endDate != null,
+                        customDate = customDate,
+                        villageId = getUnionId(),
+                        subVillageId = getUnionVillageId(),
+                        referredSite = getReferredSite(),
+                        remainingAttempts = getSelectedAttempts(),
+                        patientType = getPatientType(),
+                        cvdRisk = getCVDCategoryId(),
+                        diagnosisType = getDiagnosedCondition(),
+                        riskStatus = getCVDRiskStatus(),
+                        callStatus = getCallStatus(),
+                        countyId = divDisUpsId?.countyId,
+                        subCountyId = divDisUpsId?.subCountyId,
+                        accountIds = divDisUpsId?.accountIds,
+                    )
+                    enableApplyBtn(requestModel, action == DefinedParams.FILTER_APPLY)
+                }
+
+                DefinedParams.FILTER_RESET -> {
+                    binding.apply {
+                        lReasonForReferral.diagnosisChipGroup.clearCheck()
+                        lDateRange.dataRangeChipGroup.clearCheck()
+                        lDivisionDistrictUpazila.spinnerDivision.setSelection(0, true)
+                        lUnionVillage.spinnerUnion.setSelection(0, true)
+                        lCVDRiskCategory.spinnerCVDRisk.setSelection(0, true)
+                        lReferredTo.referredToChipGroup.clearCheck()
+                        lDiagnosedType.healthConditionChipGroup.clearCheck()
+                        lRetryAttempts.cgRetryAttempts.clearCheck()
+                        lCallStatus.callStatusChipGroup.clearCheck()
+                        lPatientType.patientTypeChipGroup.clearCheck()
+                        lRiskStatus.cvdChipGroup.clearCheck()
+                    }
+                }
+            }
+        }
+    }
+
     private fun getRegistrationDate(): String? =
         when (binding.lRegistrationDate.registrationDateChipGroup.checkedChipId) {
             R.id.todayRegistrationChip -> FilterEnum.TODAY.title
@@ -388,11 +676,6 @@ class FilterDialogFragment() : DialogFragment() {
                     getItemId(it)
                 }
             if (id == DefinedParams.DEFAULT_SELECT_ID) null else id
-        }
-        if (unionId == null) {
-            viewModel.isFilteredUnion = true
-        } else {
-            viewModel.isFilteredUnion = false
         }
         return unionId
     }
@@ -502,7 +785,8 @@ class FilterDialogFragment() : DialogFragment() {
             start: Int,
             before: Int,
             count: Int,
-        ) {}
+        ) {
+        }
 
         override fun afterTextChanged(s: Editable?) {
             enableApplyBtn()
@@ -510,7 +794,7 @@ class FilterDialogFragment() : DialogFragment() {
     }
     private val chipListener = CompoundButton.OnCheckedChangeListener { buttonView, isChecked ->
         binding.apply {
-            when (buttonView?.id) {
+            when (buttonView.id) {
                 lRegistrationDate.todayRegistrationChip.id -> changeChipView(
                     binding.lRegistrationDate.todayRegistrationChip,
                     isChecked,
@@ -655,10 +939,10 @@ class FilterDialogFragment() : DialogFragment() {
     override fun onAttach(context: android.content.Context) {
         super.onAttach(context)
         val parent = parentFragment
-        if (parent is FilterSortInterface) {
-            filterSortInterface = parent
+        filterSortInterface = if (parent is FilterSortInterface) {
+            parent
         } else if (context is FilterSortInterface) {
-            filterSortInterface = context
+            context
         } else {
             throw RuntimeException()
         }
@@ -667,8 +951,8 @@ class FilterDialogFragment() : DialogFragment() {
     private fun validateRegistrationCustomDate(
         filterModel: FilterModel,
         requestModel: FilterModel,
-    ): Boolean {
-        return if (binding.lRegistrationDate.customizeRegistrationChip.isChecked) {
+    ): Boolean =
+        if (binding.lRegistrationDate.customizeRegistrationChip.isChecked) {
             val hasValidDate =
                 !requestModel.customRegistrationDate?.startDate.isNullOrBlank() && !requestModel.customRegistrationDate?.endDate.isNullOrBlank()
             if (hasValidDate) {
@@ -677,12 +961,11 @@ class FilterDialogFragment() : DialogFragment() {
                     requestModel.customRegistrationDate,
                 )
             } else {
-                return false
+                false
             }
         } else {
             checkDate(filterModel.customRegistrationDate, requestModel.customRegistrationDate)
         }
-    }
 
     private fun validateCustomDate(
         filterModel: FilterModel,
@@ -771,7 +1054,7 @@ class FilterDialogFragment() : DialogFragment() {
                     "$dayOfMonth/$month/$year",
                     DateUtils.DATE_ddMMyyyy,
                     DateUtils.DATE_FORMAT_ddMMMyyyy,
-                )?.let { stringDate ->
+                ).let { stringDate ->
                     if (isFromDate) {
                         tvFromDate.text = stringDate
                         tvToDate.isEnabled = true
@@ -811,4 +1094,231 @@ class FilterDialogFragment() : DialogFragment() {
             }
         }
     }
+
+    private fun composeRetryCountItems(): MutableList<ChipViewItemModel> {
+        val remainingAttempt = 3L
+        return (1L..remainingAttempt).map { ChipViewItemModel(id = it, name = it.toString()) }.toMutableList()
+    }
+
+    private fun populateSelectedAttempt(): List<ChipViewItemModel>? = filterModel.remainingAttempts?.map { ChipViewItemModel(id = it.toLong(), it.toString()) }
+
+    private fun loadCVDCategoryDetails() {
+        val mapList = ArrayList<Map<String, Any>>()
+        mapList.add(
+            0,
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.DEFAULT_ID_LABEL,
+                DefinedParams.ID to "-1",
+                DefinedParams.VALUE to "-1",
+            ),
+        )
+        mapList.add(
+            1,
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.CVD_CATEGORY_1,
+                DefinedParams.ID to DefinedParams.CVD_CATEGORY_1,
+                DefinedParams.VALUE to FilterEnum.VERY_LOW.title,
+            ),
+        )
+        mapList.add(
+            2,
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.CVD_CATEGORY_2,
+                DefinedParams.ID to DefinedParams.CVD_CATEGORY_2,
+                DefinedParams.VALUE to FilterEnum.LOW_SMALL.title,
+            ),
+        )
+        mapList.add(
+            3,
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.CVD_CATEGORY_3,
+                DefinedParams.ID to DefinedParams.CVD_CATEGORY_3,
+                DefinedParams.VALUE to FilterEnum.MODERATE.title,
+            ),
+        )
+        mapList.add(
+            4,
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.CVD_CATEGORY_4,
+                DefinedParams.ID to DefinedParams.CVD_CATEGORY_4,
+                DefinedParams.VALUE to FilterEnum.HIGH_SMALL.title,
+            ),
+        )
+        mapList.add(
+            5,
+            hashMapOf<String, Any>(
+                DefinedParams.NAME to DefinedParams.CVD_CATEGORY_5,
+                DefinedParams.ID to DefinedParams.CVD_CATEGORY_5,
+                DefinedParams.VALUE to FilterEnum.VERY_HIGH.title,
+            ),
+        )
+        cvdCategoryAdapter?.setData(mapList)
+        binding.lCVDRiskCategory.spinnerCVDRisk.adapter = cvdCategoryAdapter
+
+        filterModel.cvdRisk?.let { cvdValue ->
+            mapList.let { list ->
+                val index = list.indexOfFirst { map ->
+                    map.containsKey(DefinedParams.VALUE) && map[DefinedParams.VALUE] != null && map[DefinedParams.VALUE] == cvdValue
+                }
+                binding.lCVDRiskCategory.spinnerCVDRisk.setSelection(index, true)
+            }
+        }
+    }
+
+    private fun isCustomOption(): Boolean? = if (binding.lDateRange.customizeChip.isChecked) true else null
+
+    private fun getCustomDate(): CustomDate? =
+        if (isCustomOption() == true) {
+            val startDate = DateUtils.convertDateTimeToDate(
+                binding.lDateRange.tvFromDate.text
+                    .toString(),
+                DateUtils.DATE_FORMAT_ddMMMyyyy,
+                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                inUTC = true,
+            )
+            var endDate: String? = null
+            binding.lDateRange.tvToDate.text.let {
+                if (!it.isNullOrBlank()) {
+                    val formattedEndDate =
+                        DateUtils.changeFormat(
+                            binding.lDateRange.tvToDate.text
+                                .toString(),
+                        )
+                    endDate = DateUtils.getEndDate(
+                        formattedEndDate,
+                        DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                        inUTC = true,
+                    )
+                }
+            }
+
+            CustomDate(startDate = startDate, endDate = endDate)
+        } else {
+            null
+        }
+
+    private fun getPatientFilter(): PatientFilterByDivisionDistrictUpazila? {
+        val divisionId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDivision, divisionSpinnerAdapter)
+        return if (divisionId != null) {
+            PatientFilterByDivisionDistrictUpazila(
+                countyId = divisionId,
+                subCountyId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDistrict, districtSpinnerAdapter),
+                accountIds = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerUpazila, upazilaSpinnerAdapter)?.let { listOf(it) },
+            )
+        } else {
+            null
+        }
+    }
+
+    private fun getSpinnerItemId(
+        spinner: AppCompatSpinner,
+        adapter: CustomSpinnerAdapter?,
+    ): Long? {
+        if (spinner.selectedItemPosition < 0) {
+            return null
+        }
+
+        val itemId = adapter
+            ?.getData(spinner.selectedItemPosition)
+            ?.let { getItemId(it) }
+            ?: DefinedParams.DEFAULT_SELECT_ID
+
+        return itemId.takeIf { it != DefinedParams.DEFAULT_SELECT_ID }
+    }
+
+    private fun getDiagnosis(): ArrayList<String>? {
+        val list = ArrayList<String>()
+        when (binding.lReasonForReferral.diagnosisChipGroup.checkedChipId) {
+            R.id.diagnosisHypertensionChip -> list.add(FilterEnum.HYPERTENSION.title)
+
+            R.id.diagnosisDiabetesChip -> list.add(FilterEnum.DIABETES.title)
+
+            R.id.diagnosisBothChip -> {
+                list.add(FilterEnum.DIABETES.title)
+                list.add(FilterEnum.HYPERTENSION.title)
+            }
+        }
+
+        return list.ifEmpty { null }
+    }
+
+    private fun getDateRange(): String? =
+        when (binding.lDateRange.dataRangeChipGroup.checkedChipId) {
+            R.id.dailyChip -> FilterEnum.DAILY.title
+            R.id.weeklyChip -> FilterEnum.WEEKLY.title
+            R.id.monthlyChip -> FilterEnum.MONTHLY.title
+            else -> null
+        }
+
+    private fun getReferredSite(): String? =
+        when (binding.lReferredTo.referredToChipGroup.checkedChipId) {
+            R.id.ccChip -> FilterEnum.CC.title
+            R.id.uhcChip -> FilterEnum.UHC.title
+            else -> null
+        }
+
+    private fun getSelectedAttempts(): List<Int>? =
+        if (::tagListCustomView.isInitialized) {
+            tagListCustomView
+                .getSelectedTags()
+                .takeIf { it.isNotEmpty() }
+                ?.map { it.id?.toInt() ?: -1 }
+        } else {
+            null
+        }
+
+    private fun getPatientType(): String? =
+        when (binding.lPatientType.patientTypeChipGroup.checkedChipId) {
+            R.id.controlledChip -> FilterEnum.CONTROLLED.title
+            R.id.uncontrolledChip -> FilterEnum.UN_CONTROLLED.title
+            R.id.redRiskChip -> FilterEnum.RED_RISK.title
+            else -> null
+        }
+
+    private fun getCVDCategoryId(): String? {
+        val categoryId: String?
+        val pos = binding.lCVDRiskCategory.spinnerCVDRisk.selectedItemPosition
+        categoryId = if (pos < 0) {
+            null
+        } else {
+            val id =
+                cvdCategoryAdapter
+                    ?.getData(binding.lCVDRiskCategory.spinnerCVDRisk.selectedItemPosition)
+                    ?.let {
+                        getItemName(it)
+                    }
+            if (id == "-1") null else id
+        }
+        return categoryId
+    }
+
+    private fun getItemName(selectedItem: Map<String, Any>): String =
+        if (selectedItem.containsKey(DefinedParams.VALUE) && selectedItem[DefinedParams.VALUE] is String) {
+            selectedItem[DefinedParams.VALUE] as String
+        } else {
+            "-1"
+        }
+
+    private fun getDiagnosedCondition(): String? =
+        when (binding.lDiagnosedType.healthConditionChipGroup.checkedChipId) {
+            R.id.hypertensionChip -> FilterEnum.HYPERTENSION.title
+            R.id.diabetesChip -> FilterEnum.DIABETES.title
+            R.id.bothChip -> FilterEnum.BOTH.title
+            else -> null
+        }
+
+    private fun getCVDRiskStatus(): String? =
+        when (binding.lRiskStatus.cvdChipGroup.checkedChipId) {
+            R.id.highCVDChip -> FilterEnum.HIGH.title
+            R.id.mediumCVDChip -> FilterEnum.NORMAL.title
+            R.id.lowCVDChip -> FilterEnum.LOW.title
+            else -> null
+        }
+
+    private fun getCallStatus(): String? =
+        when (binding.lCallStatus.callStatusChipGroup.checkedChipId) {
+            R.id.successfulChip -> FilterEnum.SUCCESSFUL.title
+            R.id.unsuccessfulChip -> FilterEnum.UN_SUCCESSFUL.title
+            else -> null
+        }
 }

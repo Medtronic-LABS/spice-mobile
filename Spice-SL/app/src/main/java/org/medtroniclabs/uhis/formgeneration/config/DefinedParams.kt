@@ -281,6 +281,14 @@ object DefinedParams {
 
     const val IDENTITY_TYPE_NID = "nid"
 
+    const val REMAINING_ATTEMPTS_GROUP = "RemainingAttempts"
+
+    const val CVD_CATEGORY_1 = "0 to < 5%"
+    const val CVD_CATEGORY_2 = "5% to < 10%"
+    const val CVD_CATEGORY_3 = "10% to < 20%"
+    const val CVD_CATEGORY_4 = "20% to < 30%"
+    const val CVD_CATEGORY_5 = "30% and Above"
+
     /**
      * Returns true if a given name starts with no symptoms or equals none
      */

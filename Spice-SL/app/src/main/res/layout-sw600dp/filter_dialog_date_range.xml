@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvDateRange"
+        style="@style/TextStyle_Medium_16_NoBG"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/due_at"
+        android:textColor="@color/b_w_black"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/dataRangeChipGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_2sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvDateRange"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/dailyChip"
+            style="@style/ChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/daily" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/weeklyChip"
+            style="@style/ChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/this_week" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/monthlyChip"
+            style="@style/ChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/this_month" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/customizeChip"
+            style="@style/ChipStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/customize" />
+
+    </com.google.android.material.chip.ChipGroup>
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/clFromToDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:constraint_referenced_ids="tvFrom, tvTo, tvFromDate, tvToDate" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvFrom"
+        style="@style/TextStyle_Medium_16_NoBG"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/_10sdp"
+        android:paddingBottom="@dimen/_5sdp"
+        android:text="@string/from"
+        android:textColor="@color/b_w_black"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dataRangeChipGroup" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvFromDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:background="@drawable/edittext_background"
+        android:drawableEnd="@drawable/ic_date_picker_calendar"
+        android:drawablePadding="@dimen/_12sdp"
+        android:gravity="start|center"
+        android:hint="@string/dd_mmm_yyyy"
+        android:paddingStart="@dimen/_12sdp"
+        android:paddingEnd="0dp"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvFrom" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvTo"
+        style="@style/TextStyle_Medium_16_NoBG"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
+        android:paddingTop="@dimen/_10sdp"
+        android:paddingBottom="@dimen/_5sdp"
+        android:text="@string/to"
+        android:textColor="@color/b_w_black"
+        app:layout_constraintBottom_toBottomOf="@id/tvFrom"
+        app:layout_constraintStart_toStartOf="@+id/tvToDate"
+        app:layout_constraintTop_toTopOf="@id/tvFrom" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tvToDate"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/_10sdp"
+        android:background="@drawable/edittext_background"
+        android:drawableEnd="@drawable/ic_date_picker_calendar"
+        android:drawablePadding="@dimen/_12sdp"
+        android:gravity="start|center"
+        android:hint="@string/dd_mmm_yyyy"
+        android:paddingStart="@dimen/_12sdp"
+        android:paddingEnd="@dimen/_0dp"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_16ssp"
+        app:layout_constraintBottom_toBottomOf="@id/tvFromDate"
+        app:layout_constraintStart_toEndOf="@id/tvFromDate"
+        app:layout_constraintTop_toTopOf="@id/tvFromDate" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

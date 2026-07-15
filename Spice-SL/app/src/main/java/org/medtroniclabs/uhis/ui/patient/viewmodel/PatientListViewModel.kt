@@ -24,7 +24,6 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.FilterEnum
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.FilterModel
-import org.medtroniclabs.uhis.data.model.FollowUpPatientDetailsResponse
 import org.medtroniclabs.uhis.data.model.PatientDataModel
 import org.medtroniclabs.uhis.data.model.PatientDetails
 import org.medtroniclabs.uhis.data.model.PatientDetailsFollowUp
@@ -32,7 +31,6 @@ import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse
 import org.medtroniclabs.uhis.data.model.ResponseDivisionDistrictUpazilas
-import org.medtroniclabs.uhis.data.model.SiteRoleResponse
 import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
@@ -94,8 +92,6 @@ class PatientListViewModel @Inject constructor(
     var unionListResponse = MutableLiveData<Resource<List<VillageEntity>>>()
     var villageListResponse = MutableLiveData<Resource<List<SubVillageEntity>>>()
     var userUnionListResponse = MutableLiveData<List<Long>>()
-    val searchParaCounselorResponse = MutableLiveData<Resource<ArrayList<SiteRoleResponse>>>()
-    val patientDetailsFollowUp = MutableLiveData<Resource<FollowUpPatientDetailsResponse>>()
 
     val upazilaListLiveData = MutableLiveData<Resource<List<ResponseDivisionDistrictUpazilas>>>()
 
@@ -119,18 +115,14 @@ class PatientListViewModel @Inject constructor(
     var reason: String? = null
     var otherReason: String? = null
     var unsuccessfulReason: String? = null
-    var villageResponse = MutableLiveData<VillageEntity>()
     var isWillingToVisit: Boolean? = null
     var isCalled: Boolean? = null
 
     var selectedNavTab: Int? = null
     var callStartTime: Long? = null
-    var followUpPatientDetailsResponse: FollowUpPatientDetailsResponse? = null
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
-
-    var isFilteredUnion: Boolean = false
 
     private val refreshTrigger = MutableSharedFlow<Int>(replay = 1)
     private var triggerCount = 0
@@ -163,7 +155,6 @@ class PatientListViewModel @Inject constructor(
                     origin = origin,
                     isPsychologist = null,
                     followUpType = if (origin == UIConstants.FOLLOW_UP) followUpType else null,
-                    isFilteredUnion,
                 )
             },
         ).flow.cachedIn(viewModelScope)

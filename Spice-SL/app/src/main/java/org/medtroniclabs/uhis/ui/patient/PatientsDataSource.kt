@@ -22,7 +22,6 @@ class PatientsDataSource(
     private val origin: String,
     private val isPsychologist: Boolean?,
     private val followUpType: String? = null,
-    isFilteredUnion: Boolean,
 ) : PagingSource<Int, PatientListResModel>() {
     private var loadedCount = 0
     private var totalCount = 0
@@ -33,7 +32,7 @@ class PatientsDataSource(
                 ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
         }
 
-    private fun getTenantId(): Long? = SecuredPreference.getTenantId()
+    private fun getTenantId(): Long = SecuredPreference.getTenantId()
 
     private fun setQRCode(): String? = null
 
@@ -68,12 +67,7 @@ class PatientsDataSource(
 
     private fun isTelesupportMenuSupported(): Boolean =
         CommonUtils.isHealthEducator() ||
-            CommonUtils.isParamedic() ||
-            CommonUtils.isMedicalDoctor() ||
             CommonUtils.isNurse() ||
-            CommonUtils.isProvider() ||
-            CommonUtils.isHealthScreener() ||
-            CommonUtils.isPhysicianPrescriber() ||
             CommonUtils.isCHCP()
 
     private fun searchStatusForOrigin(patientStatusFromFilter: String?): String? =
