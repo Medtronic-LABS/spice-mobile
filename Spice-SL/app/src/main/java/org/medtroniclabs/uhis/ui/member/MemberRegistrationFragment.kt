@@ -19,7 +19,6 @@ import androidx.appcompat.widget.AppCompatSpinner
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
-import androidx.core.text.isDigitsOnly
 import androidx.core.view.isGone
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.setFragmentResult
@@ -586,9 +585,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                     selectedId,
                     SecuredPreference.getIsTranslationEnabled(),
                 )
-            } else if (id == MemberRegistration.NATIONAL_ID) {
-                // This is national id component - hide error (validation handled elsewhere)
-                formGenerator.hideError(id)
             } else if (id == MemberRegistration.PHONE_NUMBER_CATEGORY) {
                 handlePhoneNumberCategoryChange(map[id])
             }
@@ -764,12 +760,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
             if (formGenerator.isViewVisible(MemberRegistration.NATIONAL_ID)) {
                 val nationalId = map[MemberRegistration.NATIONAL_ID] as? String
                 val idType = map[MemberRegistration.ID_TYPE] as? String
-                if (MemberRegistration.IdType.NATIONAL_ID.value == idType &&
-                    (nationalId == null || !nationalId.isDigitsOnly() || !MemberRegistration.NATIONAL_ID_LENGTH.contains(nationalId.length))
-                ) {
-                    formGenerator.showError(MemberRegistration.NATIONAL_ID, getString(R.string.national_id_validation))
-                    return
-                }
 
                 // Unique validation for National ID
                 val originalNationalId = memberRegistrationViewModel.memberDetailsLiveData.value

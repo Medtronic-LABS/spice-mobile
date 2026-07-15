@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.mappingkey
 
 import android.content.Context
+import androidx.core.text.isDigitsOnly
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import java.time.LocalDate
@@ -81,6 +82,19 @@ object MemberRegistration {
     const val QR_CODE = "qrCode"
 
     val NATIONAL_ID_LENGTH = listOf(10, 13, 17)
+
+    /**
+     * Returns true when [value] matches NID format for [idType].
+     * Blank values are treated as valid here; mandatory checks are handled by [FormGenerator].
+     */
+    fun isValidNationalIdFormat(
+        idType: String?,
+        value: String?,
+    ): Boolean {
+        if (idType != IdType.NATIONAL_ID.value) return true
+        if (value.isNullOrBlank()) return true
+        return value.isDigitsOnly() && NATIONAL_ID_LENGTH.contains(value.length)
+    }
 
     enum class MaritalStatus(val value: String) {
         MARRIED("married"),

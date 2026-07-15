@@ -892,32 +892,32 @@ class FormGenerator(
             }
 
             binding.etSystolicOne.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list, id)
             }
             binding.etDiastolicOne.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list, id)
             }
             binding.etPulseOne.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReading.text, binding, list, id)
             }
 
             binding.etSystolicTwo.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list, id)
             }
             binding.etDiastolicTwo.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list, id)
             }
             binding.etPulseTwo.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReadingTwo.text, binding, list, id)
             }
             binding.etSystolicThree.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list, id)
             }
             binding.etDiastolicThree.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list, id)
             }
             binding.etPulseThree.addTextChangedListener {
-                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list)
+                checkInputsAndEnableNextField(binding.tvSnoReadingThree.text, binding, list, id)
             }
 
             if (showPulse == false) {
@@ -952,6 +952,7 @@ class FormGenerator(
         text: CharSequence,
         binding: BpReadingLayoutBinding,
         list: ArrayList<BPModel>,
+        bpFieldId: String,
     ) {
         if (text == getString(R.string.sno_1)) {
             val systolicReadingOne = binding.etSystolicOne.text?.toString()
@@ -998,6 +999,8 @@ class FormGenerator(
                 model.pulse = pulseReading?.toDoubleOrNull()
             }
         }
+
+        validateInputs(bpFieldId)
     }
 
     private fun createTimeView(formLayout: FormLayout) {
@@ -1723,6 +1726,7 @@ class FormGenerator(
 
             listener.onUpdateInstruction(id, selectedId)
             selectedIdVisibility(selectedId, formLayout, selectedName)
+            revalidateIdentityValueField(id)
         }
     }
 
@@ -1743,6 +1747,24 @@ class FormGenerator(
             setConditionalVisibility(formLayout, selectedId)
         } else if (selectedId is Long && selectedName is String) {
             setConditionalVisibility(formLayout, selectedName)
+        }
+    }
+
+    /** True for household/external [MemberRegistration.NATIONAL_ID] and enrollment/edit [DefinedParams.IDENTITY_VALUE]. */
+    private fun isIdentityValueField(fieldId: String): Boolean = fieldId == MemberRegistration.NATIONAL_ID || fieldId == DefinedParams.IDENTITY_VALUE
+
+    /** Reads id type from whichever spinner field is present in the current form. */
+    private fun resolveIdentityType(): String? =
+        (resultHashMap[MemberRegistration.ID_TYPE] as? String)
+            ?: (resultHashMap[DefinedParams.IDENTITY_TYPE] as? String)
+
+    /**
+     * Re-runs format validation on the linked value field after an ID type spinner change.
+     */
+    private fun revalidateIdentityValueField(spinnerId: String) {
+        when (spinnerId) {
+            MemberRegistration.ID_TYPE -> validateInputs(MemberRegistration.NATIONAL_ID)
+            DefinedParams.IDENTITY_TYPE -> validateInputs(DefinedParams.IDENTITY_VALUE)
         }
     }
 
@@ -3794,6 +3816,18 @@ class FormGenerator(
                     ) {
                         isValid = false
                         requestFocusView(data)
+                        /**
+                         * Validates the identity value (NID/BRN) on value/type changes and form submission.
+                         * Skips hidden fields. Duplicate NID validation is handled in onFormSubmit().
+                         */
+                    } else if (isIdentityValueField(id) && isViewVisible(id)) {
+                        val value = resultHashMap[id] as? String
+                        if (!MemberRegistration.isValidNationalIdFormat(resolveIdentityType(), value)) {
+                            isValid = false
+                            requestFocusView(data, getString(R.string.national_id_validation))
+                        } else {
+                            hideValidationField(data)
+                        }
                     } else if (viewType == VIEW_TYPE_FORM_EDITTEXT && isPhoneNumberField(id)) {
                         val actualValue = if (resultHashMap.containsKey(id)) {
                             resultHashMap[id] as? String

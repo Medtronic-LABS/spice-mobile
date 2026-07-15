@@ -15,7 +15,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.core.content.ContextCompat
-import androidx.core.text.isDigitsOnly
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
@@ -147,9 +146,6 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
                     selectedId,
                     SecuredPreference.getIsTranslationEnabled(),
                 )
-            } else if (id == MemberRegistration.NATIONAL_ID) {
-                // This is national id component - hide error (validation handled elsewhere)
-                formGenerator.hideError(id)
             }
         }
     }
@@ -865,12 +861,6 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
             if (formGenerator.isViewVisible(MemberRegistration.NATIONAL_ID)) {
                 val nationalId = map[MemberRegistration.NATIONAL_ID] as? String
                 val idType = map[MemberRegistration.ID_TYPE] as? String
-                if (MemberRegistration.IdType.NATIONAL_ID.value == idType &&
-                    (nationalId == null || !nationalId.isDigitsOnly() || !MemberRegistration.NATIONAL_ID_LENGTH.contains(nationalId.length))
-                ) {
-                    formGenerator.showError(MemberRegistration.NATIONAL_ID, getString(R.string.national_id_validation))
-                    return
-                }
 
                 // Unique validation for National ID
                 val originalNationalId = memberRegistrationViewModel.memberDetailsLiveData.value

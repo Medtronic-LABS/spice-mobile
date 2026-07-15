@@ -18,7 +18,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.core.text.color
-import androidx.core.text.isDigitsOnly
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -104,7 +103,6 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
             when (id) {
                 HEIGHT_FIELD, WEIGHT_FIELD -> renderBmi(map)
                 IDENTITY_TYPE_FIELD -> onIdentityTypeSelected(map[id] as? String)
-                IDENTITY_VALUE_FIELD -> formGenerator.hideError(id)
             }
         }
         if (CommonUtils.isCommunity()) {
@@ -351,16 +349,6 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         if (formGenerator.isViewVisible(IDENTITY_VALUE_FIELD)) {
             val identityValue = resultMap?.get(IDENTITY_VALUE_FIELD) as? String
             val identityType = resultMap?.get(IDENTITY_TYPE_FIELD) as? String
-            if (MemberRegistration.IdType.NATIONAL_ID.value == identityType &&
-                (
-                    identityValue == null ||
-                        !identityValue.isDigitsOnly() ||
-                        !MemberRegistration.NATIONAL_ID_LENGTH.contains(identityValue.length)
-                )
-            ) {
-                formGenerator.showErrorAndScrollTo(IDENTITY_VALUE_FIELD, getString(R.string.national_id_validation))
-                return
-            }
 
             val originalIdentityValue =
                 patientViewModel.patientDetailsLiveData.value
