@@ -331,7 +331,7 @@ object CommonUtils {
         if (dateOfBirth != null) {
             val yearMonthWeek = DateUtils.getV2YearMonthAndWeek(dateOfBirth)
 
-            if (yearMonthWeek.years >= 5) {
+            if (yearMonthWeek.years >= 1) {
                 return "${yearMonthWeek.years}"
             }
 
