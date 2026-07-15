@@ -98,6 +98,20 @@
             "isEnabled": true,
             "isMandatory": true,
             "isNeededDefault": true,
+            "condition":
+            [
+                {
+                    "eqList":
+                    [
+                        "personal",
+                        "household_head",
+                        "family",
+                        "friend"
+                    ],
+                    "targetId": "phone_number",
+                    "visibility": "visible"
+                }
+            ],
             "optionsList":
             [
                 {
@@ -128,14 +142,6 @@
             "visibility": "visible"
         },
         {
-            "condition":
-            [
-                {
-                    "eq": "0",
-                    "targetId": "phone_number_category",
-                    "visibility": "gone"
-                }
-            ],
             "family": "bioData",
             "fieldName": "Mobile Number",
             "hint": "Enter Mobile Number",
@@ -152,7 +158,7 @@
             "title": "Mobile Number",
             "titleCulture": "মোবাইল নম্বর",
             "viewType": "EditText",
-            "visibility": "visible",
+            "visibility": "gone",
             "optionType": "phoneNumberWithoutCountryCode",
             "startsWith":
             [

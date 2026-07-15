@@ -190,34 +190,15 @@
         {
             "condition": [
                 {
-                    "eq": "0",
-                    "targetId": "phone_number_category",
-                    "visibility": "gone"
+                    "eqList": [
+                        "personal",
+                        "family",
+                        "friend"
+                    ],
+                    "targetId": "phone_number",
+                    "visibility": "visible"
                 }
             ],
-            "family": "bioData",
-            "fieldName": "Mobile Number",
-            "hint": "Enter Mobile Number",
-            "hintCulture": "মোবাইল নম্বর লিখুন",
-            "id": "phone_number",
-            "inputType": 3,
-            "isEnabled": true,
-            "maxLength": 11,
-            "minLength": 1,
-            "naValue": 0,
-            "isMandatory": true,
-            "isNeededDefault": true,
-            "orderId": 3,
-            "title": "Mobile Number",
-            "titleCulture": "মোবাইল নম্বর",
-            "viewType": "EditText",
-            "visibility": "visible",
-            "optionType": "phoneNumberWithoutCountryCode",
-            "startsWith": [
-                "01"
-            ]
-        },
-        {
             "errorMessage": "Please select mobile number category",
             "cultureErrorMessage": "অনুগ্রহ করে মোবাইল নম্বরের ধরন নির্বাচন করুন",
             "family": "bioData",
@@ -246,9 +227,32 @@
             ],
             "title": "Mobile number category",
             "titleCulture": "মোবাইল নম্বরের ধরন",
-            "orderId": 4,
+            "orderId": 3,
             "viewType": "Spinner",
             "visibility": "visible"
+        },
+        {
+            "family": "bioData",
+            "fieldName": "Mobile Number",
+            "hint": "Enter Mobile Number",
+            "hintCulture": "মোবাইল নম্বর লিখুন",
+            "id": "phone_number",
+            "inputType": 3,
+            "isEnabled": true,
+            "maxLength": 11,
+            "minLength": 1,
+            "naValue": 0,
+            "isMandatory": true,
+            "isNeededDefault": true,
+            "orderId": 4,
+            "title": "Mobile Number",
+            "titleCulture": "মোবাইল নম্বর",
+            "viewType": "EditText",
+            "visibility": "gone",
+            "optionType": "phoneNumberWithoutCountryCode",
+            "startsWith": [
+                "01"
+            ]
         },
         {
             "disableFutureDate": true,
