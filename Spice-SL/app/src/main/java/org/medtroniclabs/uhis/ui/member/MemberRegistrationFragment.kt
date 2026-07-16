@@ -646,9 +646,10 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
         if (category == MemberRegistration.PhoneNumberCategory.HOUSEHOLD_HEAD.value &&
             !isHouseholdHeadMember()
         ) {
-            memberRegistrationViewModel.householdHeadPhoneNumber?.let {
-                formGenerator.setValueForView(it, phoneView)
-            }
+            formGenerator.setValueForView(
+                memberRegistrationViewModel.householdHeadPhoneNumber.orEmpty(),
+                phoneView,
+            )
             formGenerator.disableView(phoneView)
         } else {
             phoneView.isEnabled = true
