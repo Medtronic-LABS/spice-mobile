@@ -183,28 +183,16 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
         glucoseResponses
             .sortedByDescending {
                 DateUtils.getLastMenstrualDate(it.glucoseDateTime ?: "").timeInMillis
-            }.map { response ->
+            }.take(10)
+            .map { response ->
                 val formattedDate = response.glucoseDateTime
+                val glucoseValue = response.glucoseValue?.toFloat() ?: 0f
+                val hba1c = response.hba1c?.toFloat() ?: 0f
+                val ogtt = response.ogtt?.toFloat() ?: 0f
                 val isHighGlucose = if (response.glucoseType == DefinedParams.FBS_KEY) {
-                    (
-                        response.glucoseValue?.toFloat()
-                            ?: 0f
-                    ) > 7.0f ||
-                        (
-                            response.hba1c?.toFloat()
-                                ?: 0f
-                        ) > 10.0f ||
-                        (response.ogtt?.toFloat() ?: 0f) > 11f
+                    glucoseValue > 7.0f || hba1c > 10.0f || ogtt > 11f
                 } else {
-                    (
-                        response.glucoseValue?.toFloat()
-                            ?: 0f
-                    ) > 11f ||
-                        (
-                            response.hba1c?.toFloat()
-                                ?: 0f
-                        ) > 10.0f ||
-                        (response.ogtt?.toFloat() ?: 0f) > 11f
+                    glucoseValue > 11f || hba1c > 10.0f || ogtt > 11f
                 }
                 val result = StringBuilder()
 
