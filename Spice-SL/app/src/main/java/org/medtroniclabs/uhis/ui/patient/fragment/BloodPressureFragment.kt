@@ -300,11 +300,12 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
         bpResponses
             .sortedByDescending {
                 DateUtils.getLastMenstrualDate(it.bpTakenOn ?: "").timeInMillis
-            }.map { response ->
+            }.take(10)
+            .map { response ->
                 val formattedDate = response.bpTakenOn
                 val bpReading = "${response.avgSystolic.toInt()}/${response.avgDiastolic.toInt()}"
                 val isHighBP =
-                    response.avgSystolic > UpperLimitSystolic || response.avgDiastolic > UpperLimitDiastolic
+                    response.avgSystolic >= UpperLimitSystolic || response.avgDiastolic >= UpperLimitDiastolic
                 Triple(bpReading, formattedDate, isHighBP)
             }
 

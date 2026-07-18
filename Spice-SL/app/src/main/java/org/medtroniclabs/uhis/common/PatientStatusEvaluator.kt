@@ -1,5 +1,8 @@
 package org.medtroniclabs.uhis.common
 
+import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
+
 /**
  * Derives the Controlled / Uncontrolled patient status from the clinical signals collected during
  * a nurse medical review.
@@ -30,9 +33,6 @@ object PatientStatusEvaluator {
 
     data class GlucoseReading(val type: String?, val value: Double?)
 
-    private const val RBS = "RBS"
-    private const val FBS = "FBS"
-
     fun evaluate(
         latestSystolic: Int?,
         latestDiastolic: Int?,
@@ -40,8 +40,8 @@ object PatientStatusEvaluator {
         hasComplications: Boolean,
         takingMedication: Boolean?,
     ): ControlStatus? {
-        val bpUncontrolled = (latestSystolic != null && latestSystolic >= 141) ||
-            (latestDiastolic != null && latestDiastolic >= 91)
+        val bpUncontrolled = (latestSystolic != null && latestSystolic >= AssessmentDefinedParams.UpperLimitSystolic) ||
+            (latestDiastolic != null && latestDiastolic >= AssessmentDefinedParams.UpperLimitDiastolic)
         val bgUncontrolled = lastTwoGlucose.any { it.isUncontrolled() }
         val conditionsUncontrolled = hasComplications
         val medicationUncontrolled = takingMedication == false
@@ -55,7 +55,8 @@ object PatientStatusEvaluator {
         // follow-up reviews that don't ask the adherence question - must not block Controlled,
         // otherwise those patients could never be classified as Controlled.
         val bpPresent = latestSystolic != null && latestDiastolic != null
-        val bpControlled = !bpPresent || (latestSystolic!! <= 140 && latestDiastolic!! <= 90)
+        val bpControlled =
+            !bpPresent || (latestSystolic!! < AssessmentDefinedParams.UpperLimitSystolic && latestDiastolic!! < AssessmentDefinedParams.UpperLimitDiastolic)
         val bgControlled = lastTwoGlucose.isEmpty() || lastTwoGlucose.all { it.isControlled() }
         val hasAnyReading = bpPresent || lastTwoGlucose.isNotEmpty()
         val conditionsControlled = !hasComplications
@@ -69,8 +70,8 @@ object PatientStatusEvaluator {
     private fun GlucoseReading.isUncontrolled(): Boolean {
         val v = value ?: return false
         return when {
-            RBS.equals(type, ignoreCase = true) -> v >= 11.1
-            FBS.equals(type, ignoreCase = true) -> v >= 7.1
+            DefinedParams.RBS.equals(type, ignoreCase = true) -> v > 11
+            DefinedParams.FBS.equals(type, ignoreCase = true) -> v > 7
             else -> false
         }
     }
@@ -78,8 +79,8 @@ object PatientStatusEvaluator {
     private fun GlucoseReading.isControlled(): Boolean {
         val v = value ?: return false
         return when {
-            RBS.equals(type, ignoreCase = true) -> v <= 11.0
-            FBS.equals(type, ignoreCase = true) -> v <= 7.0
+            DefinedParams.RBS.equals(type, ignoreCase = true) -> v <= 11
+            DefinedParams.FBS.equals(type, ignoreCase = true) -> v <= 7
             else -> false
         }
     }

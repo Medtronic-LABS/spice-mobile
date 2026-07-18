@@ -12,6 +12,7 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
+import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
@@ -250,7 +251,10 @@ class NurseMedicalReviewViewModel @Inject constructor(
         if (!response.isSuccessful) return null
         val body = response.body()
         if (body?.status != true) return null
-        val latest = body.entity?.latestBpLog ?: body.entity?.bpLogList?.firstOrNull() ?: return null
+        val bpLogList = body.entity?.bpLogList?.sortedByDescending {
+            DateUtils.getLastMenstrualDate(it.bpTakenOn).timeInMillis
+        }
+        val latest = body.entity?.latestBpLog ?: bpLogList?.firstOrNull() ?: return null
         return latest.avgSystolic.toInt() to latest.avgDiastolic.toInt()
     }
 
@@ -259,7 +263,10 @@ class NurseMedicalReviewViewModel @Inject constructor(
         if (!response.isSuccessful) return emptyList()
         val body = response.body()
         if (body?.status != true) return emptyList()
-        return body.entity?.glucoseLogList?.take(2)?.map {
+        val bgLogList = body.entity?.glucoseLogList?.sortedByDescending {
+            DateUtils.getLastMenstrualDate(it.glucoseDateTime ?: "").timeInMillis
+        }
+        return bgLogList?.take(2)?.map {
             PatientStatusEvaluator.GlucoseReading(it.glucoseType, it.glucoseValue?.toDoubleOrNull())
         } ?: emptyList()
     }
