@@ -59,7 +59,6 @@ import org.medtroniclabs.uhis.data.history.BirthDetails
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.history.MedicalReviewHistory
 import org.medtroniclabs.uhis.data.history.NCDMedicalReviewHistory
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.medicalreview.ResLabTestRecommendations
 import org.medtroniclabs.uhis.data.model.AboveFiveYearsSubmitRequest
 import org.medtroniclabs.uhis.data.model.BpAndWeightRequestModel
@@ -105,10 +104,8 @@ import org.medtroniclabs.uhis.data.performance.ChwVillageFilterModel
 import org.medtroniclabs.uhis.data.performance.FilterPreference
 import org.medtroniclabs.uhis.data.performance.PerformanceReportRequest
 import org.medtroniclabs.uhis.data.registration.AssessmentListRequest
-import org.medtroniclabs.uhis.data.registration.BPLogListResponse
 import org.medtroniclabs.uhis.data.registration.BadgeModel
 import org.medtroniclabs.uhis.data.registration.BadgeResponseModel
-import org.medtroniclabs.uhis.data.registration.BloodGlucoseListResponse
 import org.medtroniclabs.uhis.data.registration.ConfirmDiagnosesRequest
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -1163,16 +1160,6 @@ interface ApiService {
     suspend fun getPatientDetails(
         @Body request: PatientDetailRequest,
     ): Response<APIResponse<PatientDetailsModel>>
-
-    @POST("/spice-service/bplog/list")
-    suspend fun getPatientBPLogList(
-        @Body request: ReqBPBGLogList,
-    ): Response<APIResponse<BPLogListResponse>>
-
-    @POST("/spice-service/glucoselog/list")
-    suspend fun getPatientBloodGlucoseList(
-        @Body request: ReqBPBGLogList,
-    ): Response<APIResponse<BloodGlucoseListResponse>>
 
     @POST("/spice-service/para-counselling/graph-details")
     suspend fun getSessionGraph(

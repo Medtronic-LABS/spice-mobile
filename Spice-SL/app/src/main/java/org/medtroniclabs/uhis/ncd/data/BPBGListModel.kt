@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.ncd.data
 import java.io.Serializable
 
 data class BPBGListModel(
-    var total: Int = 0,
+    var total: Int? = null,
     var limit: Int? = null,
     var skip: Int? = null,
     var sortOrder: Int? = null,
@@ -55,6 +55,8 @@ data class GlucoseLogList(
     val glucoseDateTime: String? = null,
     val createdAt: String? = null,
     val hba1c: Float? = null,
+    val ogtt: Float? = null,
+    val ogttUnit: String? = null,
     val hba1cUnit: String? = null,
     val hba1cDateTime: String? = null,
     val symptoms: ArrayList<String>? = null,

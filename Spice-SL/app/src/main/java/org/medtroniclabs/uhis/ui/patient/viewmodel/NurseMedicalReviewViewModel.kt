@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -12,10 +11,8 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
-import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.registration.GlucoseLog
 import org.medtroniclabs.uhis.data.registration.NurseCreateResponse
 import org.medtroniclabs.uhis.data.registration.NurseMrRequestModel
@@ -26,19 +23,23 @@ import org.medtroniclabs.uhis.db.entity.SymptomEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.model.PatientDetailRequest
+import org.medtroniclabs.uhis.ncd.data.BPBGListModel
+import org.medtroniclabs.uhis.ncd.data.BPLogList
+import org.medtroniclabs.uhis.ncd.data.GlucoseLogList
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class NurseMedicalReviewViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
     private val onBoardingRepo: OnBoardingRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
@@ -80,6 +81,8 @@ class NurseMedicalReviewViewModel @Inject constructor(
     private var historyLatestBp: Pair<Int, Int>? = null
     private var historyGlucose: List<PatientStatusEvaluator.GlucoseReading> = emptyList()
     private var clinicalHistoryLoaded = false
+    val clinicalBpHistory = MutableLiveData<List<BPLogList>>()
+    val clinicalGlucoseHistory = MutableLiveData<List<GlucoseLogList>>()
 
     fun getPatientDetails(
         context: Context,
@@ -247,28 +250,28 @@ class NurseMedicalReviewViewModel @Inject constructor(
         }
 
     private suspend fun fetchHistoryLatestBp(memberId: String): Pair<Int, Int>? {
-        val response = medicalReviewRepo.getPatientBPLogList(ReqBPBGLogList(memberId = memberId))
+        val response = medicalReviewRepo.bpLogList(BPBGListModel(memberId = memberId, sortOrder = -1, total = null, limit = 10))
         if (!response.isSuccessful) return null
         val body = response.body()
         if (body?.status != true) return null
-        val bpLogList = body.entity?.bpLogList?.sortedByDescending {
-            DateUtils.getLastMenstrualDate(it.bpTakenOn).timeInMillis
-        }
-        val latest = body.entity?.latestBpLog ?: bpLogList?.firstOrNull() ?: return null
-        return latest.avgSystolic.toInt() to latest.avgDiastolic.toInt()
+        val bpHistory = body.entity?.bpLogList ?: emptyList()
+        clinicalBpHistory.postValue(bpHistory)
+        val latest = body.entity?.latestBpLog ?: bpHistory.firstOrNull() ?: return null
+        val latestSystolic = latest.avgSystolic?.toInt() ?: 0
+        val latestDiastolic = latest.avgDiastolic?.toInt() ?: 0
+        return latestSystolic to latestDiastolic
     }
 
     private suspend fun fetchHistoryGlucose(memberId: String): List<PatientStatusEvaluator.GlucoseReading> {
-        val response = medicalReviewRepo.getPatientBloodGlucoseList(ReqBPBGLogList(memberId = memberId))
+        val response = medicalReviewRepo.glucoseLogList(BPBGListModel(memberId = memberId, sortOrder = -1, total = null, limit = 10))
         if (!response.isSuccessful) return emptyList()
         val body = response.body()
         if (body?.status != true) return emptyList()
-        val bgLogList = body.entity?.glucoseLogList?.sortedByDescending {
-            DateUtils.getLastMenstrualDate(it.glucoseDateTime ?: "").timeInMillis
+        val glucoseHistory = body.entity?.glucoseLogList ?: emptyList()
+        clinicalGlucoseHistory.postValue(glucoseHistory)
+        return glucoseHistory.take(2).map {
+            PatientStatusEvaluator.GlucoseReading(it.glucoseType, it.glucoseValue?.toDouble())
         }
-        return bgLogList?.take(2)?.map {
-            PatientStatusEvaluator.GlucoseReading(it.glucoseType, it.glucoseValue?.toDoubleOrNull())
-        } ?: emptyList()
     }
 
     fun getSymptomListByType(type: String) {

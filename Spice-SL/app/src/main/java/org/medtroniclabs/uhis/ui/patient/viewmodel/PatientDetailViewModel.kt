@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -18,12 +17,8 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.model.MedicalReviewBaseRequest
-import org.medtroniclabs.uhis.data.registration.AssessmentListRequest
-import org.medtroniclabs.uhis.data.registration.BPLogListResponse
 import org.medtroniclabs.uhis.data.registration.BPResponse
-import org.medtroniclabs.uhis.data.registration.BloodGlucoseListResponse
 import org.medtroniclabs.uhis.data.registration.ConfirmDiagnosesRequest
 import org.medtroniclabs.uhis.data.registration.GraphModel
 import org.medtroniclabs.uhis.data.registration.InitialDiagnosis
@@ -40,7 +35,6 @@ import org.medtroniclabs.uhis.data.registration.PrescriptionModel
 import org.medtroniclabs.uhis.data.registration.RequestPatientDetail
 import org.medtroniclabs.uhis.data.registration.ResponsePatientDetail
 import org.medtroniclabs.uhis.data.registration.SessionGraphItem
-import org.medtroniclabs.uhis.data.registration.SessionGraphModel
 import org.medtroniclabs.uhis.data.registration.SessionModelResponse
 import org.medtroniclabs.uhis.data.registration.SummaryResponse
 import org.medtroniclabs.uhis.data.registration.TerminateSessionModel
@@ -50,10 +44,12 @@ import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.model.PatientDetailRequest
+import org.medtroniclabs.uhis.ncd.data.BPBGListModel
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisRequestResponse
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import retrofit2.Response
 import java.lang.reflect.Type
 import javax.inject.Inject
@@ -61,15 +57,13 @@ import javax.inject.Inject
 @HiltViewModel
 class PatientDetailViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     val patientDetailsResponse = MutableLiveData<Resource<PatientDetailsModel>>()
     val assessmentPatientDetails = MutableLiveData<Resource<PatientDetailsModel>>()
-    val patientBPLogListResponse = MutableLiveData<Resource<BPLogListResponse>>()
-    val patientBPLogGraphListResponse = MutableLiveData<Resource<BPLogListResponse>>()
+    val patientBPLogListResponse = MutableLiveData<Resource<BPBGListModel>>()
 
-    val patientBloodGlucoseListResponse = MutableLiveData<Resource<BloodGlucoseListResponse>>()
-    val sessionGraphResponse = MutableLiveData<Resource<SessionGraphModel>>()
+    val patientBloodGlucoseListResponse = MutableLiveData<Resource<BPBGListModel>>()
     var patientId: Long? = null
     var patientVisitId: Long? = null
     var origin: String? = null
@@ -219,13 +213,13 @@ class PatientDetailViewModel @Inject constructor(
 
     fun getPatientBPLogList(
         context: Context,
-        request: ReqBPBGLogList,
+        memberId: String,
     ) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 patientBPLogListResponse.postLoading()
                 try {
-                    val response = medicalReviewRepo.getPatientBPLogList(request)
+                    val response = medicalReviewRepo.bpLogList(BPBGListModel(memberId = memberId, sortOrder = 0, total = null))
                     if (response.isSuccessful) {
                         val res = response.body()
                         if (res?.status == true) {
@@ -245,44 +239,15 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun getPatientBPLogListForGraph(
-        context: Context,
-        request: ReqBPBGLogList,
-        forward: Boolean? = null,
-    ) {
-        if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(dispatcherIO) {
-                patientBPLogGraphListResponse.postLoading()
-                try {
-                    val response = medicalReviewRepo.getPatientBPLogList(request)
-                    if (response.isSuccessful) {
-                        val res = response.body()
-                        if (res?.status == true) {
-                            patientBPLogGraphListResponse.postSuccess(res.entity, forward)
-                        } else {
-                            patientBPLogGraphListResponse.postError()
-                        }
-                    } else {
-                        patientBPLogGraphListResponse.postError()
-                    }
-                } catch (e: Exception) {
-                    patientBPLogGraphListResponse.postError()
-                }
-            }
-        } else {
-            patientBPLogGraphListResponse.setError(context.getString(R.string.no_internet_error))
-        }
-    }
-
     fun getPatientBloodGlucoseList(
         context: Context,
-        request: ReqBPBGLogList,
+        memberId: String,
     ) {
         if (connectivityManager.isNetworkAvailable()) {
             viewModelScope.launch(dispatcherIO) {
                 try {
                     patientBloodGlucoseListResponse.postLoading()
-                    val response = medicalReviewRepo.getPatientBloodGlucoseList(request)
+                    val response = medicalReviewRepo.glucoseLogList(BPBGListModel(memberId = memberId, sortOrder = 0, total = null))
                     if (response.isSuccessful) {
                         val res = response.body()
                         if (res?.status == true) {
@@ -302,35 +267,7 @@ class PatientDetailViewModel @Inject constructor(
         }
     }
 
-    fun getSessionGraph(
-        context: Context,
-        request: AssessmentListRequest,
-    ) {
-        if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(dispatcherIO) {
-                try {
-                    sessionGraphResponse.postLoading()
-                    val response = medicalReviewRepo.getSessionGraph(request)
-                    if (response.isSuccessful) {
-                        val res = response.body()
-                        if (res?.status == true) {
-                            sessionGraphResponse.postSuccess(res.entity)
-                        } else {
-                            sessionGraphResponse.postError()
-                        }
-                    } else {
-                        sessionGraphResponse.postError()
-                    }
-                } catch (e: Exception) {
-                    sessionGraphResponse.postError()
-                }
-            }
-        } else {
-            sessionGraphResponse.setError(context.getString(R.string.no_internet_error))
-        }
-    }
-
-//    fun fetchMentalHealthQuestions(id: String, type: String) {
+    //    fun fetchMentalHealthQuestions(id: String, type: String) {
 //        viewModelScope.launch(dispatcherIO) {
 //            mentalHealthQuestions.postLoading()
 //            try {

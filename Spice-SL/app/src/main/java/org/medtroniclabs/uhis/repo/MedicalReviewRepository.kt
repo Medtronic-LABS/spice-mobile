@@ -4,14 +4,12 @@ import okhttp3.RequestBody
 import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.PatientPrescriptionModel
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.medicalreview.ResLabTestRecommendations
 import org.medtroniclabs.uhis.data.model.MedicalReviewBaseRequest
 import org.medtroniclabs.uhis.data.model.PatientDetailsFollowUp
 import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
-import org.medtroniclabs.uhis.data.registration.AssessmentListRequest
 import org.medtroniclabs.uhis.data.registration.BadgeModel
 import org.medtroniclabs.uhis.data.registration.ConfirmDiagnosesRequest
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionRequest
@@ -39,6 +37,7 @@ import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.model.LabTestListRequest
 import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.model.ReferralDetailRequest
+import org.medtroniclabs.uhis.ncd.data.BPBGListModel
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisRequestResponse
 import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.network.ApiHelper
@@ -51,13 +50,11 @@ class MedicalReviewRepository @Inject constructor(
 ) {
     suspend fun getPatientDetails(request: PatientDetailRequest) = apiHelper.getPatientDetails(request)
 
-    suspend fun getPatientBPLogList(request: ReqBPBGLogList) = apiHelper.getPatientBPLogList(request)
+    suspend fun bpLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>> = apiHelper.bpLogList(request)
 
     suspend fun riskFactorListing() = roomHelper.getAllRiskFactorEntityList()
 
-    suspend fun getPatientBloodGlucoseList(request: ReqBPBGLogList) = apiHelper.getPatientBloodGlucoseList(request)
-
-    suspend fun getSessionGraph(request: AssessmentListRequest) = apiHelper.getSessionGraph(request)
+    suspend fun glucoseLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>> = apiHelper.glucoseLogList(request)
 
     suspend fun searchMedication(request: MedicationSearchReqModel) = apiHelper.searchMedication(request)
 

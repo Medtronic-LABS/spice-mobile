@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -33,6 +32,7 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import java.lang.reflect.Type
 import javax.inject.Inject
 
@@ -40,9 +40,9 @@ import javax.inject.Inject
 class ScreeningFormBuilderViewModel @Inject constructor(
     private val screeningRepository: ScreeningRepository,
     private val onBoardingRepo: OnBoardingRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) :
-    ViewModel() {
+    BaseViewModel(dispatcherIO) {
         var formResponseLiveData = MutableLiveData<Resource<FormResponse>>()
         var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String, String>>>>()
         var screeningLiveDate = MutableLiveData<Resource<Boolean>>()

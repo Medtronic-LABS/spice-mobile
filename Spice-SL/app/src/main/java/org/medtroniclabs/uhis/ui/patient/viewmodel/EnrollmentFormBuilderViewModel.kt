@@ -5,7 +5,6 @@ import android.text.SpannableStringBuilder
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.text.color
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -43,6 +42,7 @@ import org.medtroniclabs.uhis.network.utils.DoesNetworkHaveInternet
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import java.lang.reflect.Type
 import javax.inject.Inject
 
@@ -51,9 +51,9 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
     private val medicalReviewRepo: MedicalReviewRepository,
     private val householdMemberRepository: HouseholdMemberRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) :
-    ViewModel() {
+    BaseViewModel(dispatcherIO) {
         @Inject
         lateinit var connectivityManager: ConnectivityManager
         var formResponseLiveData = MutableLiveData<Resource<List<FormLayout>>>()

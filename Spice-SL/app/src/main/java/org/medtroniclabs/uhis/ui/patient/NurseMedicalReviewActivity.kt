@@ -41,6 +41,7 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
     lateinit var binding: ActivityNurseMedicalReviewBinding
     private val viewModel: MedicalReviewBaseViewModel by viewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by viewModels()
+    private var fragmentsLoaded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -112,6 +113,7 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
                         nurseViewModel.unselectedDiagnosis = data.unselectedDiagnosis
 
                         nurseViewModel.patientDetailsValue = data
+                        nurseViewModel.loadClinicalHistoryIfNeeded(data.memberId)
                         loadFragment()
                         nurseViewModel.patientTrackId = data._id
                         nurseViewModel.nurseMrRequestModel.patientTrackId = data._id
@@ -267,59 +269,80 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun loadFragment() {
+        if (fragmentsLoaded) {
+            hideLoading()
+            return
+        }
+        fragmentsLoaded = true
         if (!viewModel.initialReview) {
             showFragments()
         } else {
-            replaceFragment(
-                binding.symptomsAdherenceFragment.id,
-                SymptomsAdherenceFragment.TAG,
-                SymptomsAdherenceFragment.newInstance(),
-            )
+            if (supportFragmentManager.findFragmentById(binding.symptomsAdherenceFragment.id) == null) {
+                replaceFragment(
+                    binding.symptomsAdherenceFragment.id,
+                    SymptomsAdherenceFragment.TAG,
+                    SymptomsAdherenceFragment.newInstance(),
+                )
+            }
             showFragments()
         }
     }
 
     private fun showFragments() {
-        replaceFragment(
-            binding.bioDataFragment.id,
-            NurseBioDataFragment.TAG,
-            NurseBioDataFragment.newInstance(),
-        )
+        if (supportFragmentManager.findFragmentById(binding.bioDataFragment.id) == null) {
+            replaceFragment(
+                binding.bioDataFragment.id,
+                NurseBioDataFragment.TAG,
+                NurseBioDataFragment.newInstance(),
+            )
+        }
 
-        replaceFragment(
-            binding.BgFragment.id,
-            BloodGlucoseFragment.TAG,
-            BloodGlucoseFragment.newInstance(),
-        )
+        if (supportFragmentManager.findFragmentById(binding.BgFragment.id) == null) {
+            replaceFragment(
+                binding.BgFragment.id,
+                BloodGlucoseFragment.TAG,
+                BloodGlucoseFragment.newInstance(),
+            )
+        }
 
-        replaceFragment(
-            binding.BpFragment.id,
-            BloodPressureFragment.TAG,
-            BloodPressureFragment.newInstance(),
-        )
+        if (supportFragmentManager.findFragmentById(binding.BpFragment.id) == null) {
+            replaceFragment(
+                binding.BpFragment.id,
+                BloodPressureFragment.TAG,
+                BloodPressureFragment.newInstance(),
+            )
+        }
 
-        replaceFragment(
-            binding.prescriptionFragment.id,
-            NurseMedicalReviewPrescriptionFragment.TAG,
-            NurseMedicalReviewPrescriptionFragment.newInstance(),
-        )
-        replaceFragment(
-            binding.labTestFragment.id,
-            InvestigationNurseFragment.TAG,
-            InvestigationNurseFragment.newInstance(),
-        )
+        if (supportFragmentManager.findFragmentById(binding.prescriptionFragment.id) == null) {
+            replaceFragment(
+                binding.prescriptionFragment.id,
+                NurseMedicalReviewPrescriptionFragment.TAG,
+                NurseMedicalReviewPrescriptionFragment.newInstance(),
+            )
+        }
+        if (supportFragmentManager.findFragmentById(binding.labTestFragment.id) == null) {
+            replaceFragment(
+                binding.labTestFragment.id,
+                InvestigationNurseFragment.TAG,
+                InvestigationNurseFragment.newInstance(),
+            )
+        }
 
-        replaceFragment(
-            binding.diagnosisFragment.id,
-            NurseDiagnosesFragment.TAG,
-            NurseDiagnosesFragment.newInstance(),
-        )
+        if (supportFragmentManager.findFragmentById(binding.diagnosisFragment.id) == null) {
+            replaceFragment(
+                binding.diagnosisFragment.id,
+                NurseDiagnosesFragment.TAG,
+                NurseDiagnosesFragment.newInstance(),
+            )
+        }
 
-        replaceFragment(
-            binding.followUpFragment.id,
-            NurseFollowUpFragment.TAG,
-            NurseFollowUpFragment.newInstance(),
-        )
+        if (supportFragmentManager.findFragmentById(binding.followUpFragment.id) == null) {
+            replaceFragment(
+                binding.followUpFragment.id,
+                NurseFollowUpFragment.TAG,
+                NurseFollowUpFragment.newInstance(),
+            )
+        }
         hideLoading()
     }
 
@@ -401,8 +424,10 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
     }
 
     private fun swipeRefresh() {
-        nurseViewModel.patientIdString?.let {
-            nurseViewModel.getPatientDetails(this, it)
+        if (nurseViewModel.patientDetailsValue == null) {
+            nurseViewModel.patientIdString?.let {
+                nurseViewModel.getPatientDetails(this, it)
+            }
         }
 
         val symptomsAdherenceFragment =

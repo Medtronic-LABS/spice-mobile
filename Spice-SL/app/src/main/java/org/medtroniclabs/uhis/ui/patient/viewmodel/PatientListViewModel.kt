@@ -3,7 +3,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -47,6 +46,7 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.patient.GetPatientsCount
 import org.medtroniclabs.uhis.ui.patient.LIST_LIMIT
 import org.medtroniclabs.uhis.ui.patient.PatientsDataSource
@@ -58,8 +58,8 @@ class PatientListViewModel @Inject constructor(
     private val apiHelper: ApiHelper,
     private val medicalReviewRepo: MedicalReviewRepository,
     private val onBoardingRepo: OnBoardingRepository,
-    @param:IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel(), GetPatientsCount {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO), GetPatientsCount {
     // Origin
     var origin = ""
 

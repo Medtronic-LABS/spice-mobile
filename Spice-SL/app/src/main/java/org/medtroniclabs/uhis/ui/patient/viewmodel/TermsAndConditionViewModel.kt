@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -15,6 +14,7 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import javax.inject.Inject
@@ -22,9 +22,9 @@ import javax.inject.Inject
 @HiltViewModel
 class TermsAndConditionViewModel @Inject constructor(
     private val screeningRepository: MetaRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) :
-    ViewModel() {
+    BaseViewModel(dispatcherIO) {
         var enrollmentConsent = false
         var isFromScreening = false
         var isFromSummaryPage = false

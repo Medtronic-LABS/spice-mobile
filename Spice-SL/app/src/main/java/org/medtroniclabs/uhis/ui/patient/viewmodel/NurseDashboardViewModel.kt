@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,13 +20,14 @@ import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class NurseDashboardViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     var origin: String? = null
 
     @Inject

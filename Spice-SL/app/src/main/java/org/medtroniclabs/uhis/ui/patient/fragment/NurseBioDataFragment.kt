@@ -39,6 +39,7 @@ import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 
 class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
     private lateinit var binding: FragmentNurseBioDataBinding
+    private var currentPatientDetails: PatientDetailsModel? = null
 
     private val nurseBioDataViewModel: NurseBioDataViewModel by viewModels()
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
@@ -174,6 +175,11 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
                 CommonUtils.cvdRiskColorCode(result.score.toDouble(), requireContext()),
             )
         }
+        nurseViewModel.clinicalBpHistory.observe(viewLifecycleOwner) { bpHistory ->
+            currentPatientDetails?.let { details ->
+                nurseBioDataViewModel.computeCvdRiskIfNeeded(details, bpHistory)
+            }
+        }
 
         // Shared status computed from this visit's readings merged with history; this is the same
         // value stamped onto the submit payload, so the display can never disagree with what is sent.
@@ -252,6 +258,7 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
         }
 
     private fun showBioData(data: PatientDetailsModel) {
+        currentPatientDetails = data
         with(binding) {
             // patient/patientDetails returns the confirmed diagnoses under
             // patientConfirmDiagnosis; confirmDiagnosis can be null in that payload.
@@ -305,7 +312,10 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
 
             // Backend may not return a pre-computed CVD score; derive it on-device from the
             // averaged systolic BP and the patient's bio data when missing.
-            nurseBioDataViewModel.computeCvdRiskIfNeeded(data)
+            nurseBioDataViewModel.computeCvdRiskIfNeeded(
+                data,
+                nurseViewModel.clinicalBpHistory.value.orEmpty(),
+            )
 
             // Load prior-visit BP/BG once and derive the shared Controlled / Uncontrolled status.
             // The computation merges this visit's readings with history and reads

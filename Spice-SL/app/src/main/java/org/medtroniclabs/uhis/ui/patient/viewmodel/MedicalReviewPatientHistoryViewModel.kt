@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -29,13 +28,14 @@ import org.medtroniclabs.uhis.model.LabTestListRequest
 import org.medtroniclabs.uhis.model.ReferralDetailRequest
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class MedicalReviewPatientHistoryViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     var origin: String? = null
     var isFromCMR: Boolean = false
     var isMedicalReviewSummary = false
@@ -324,11 +324,10 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
         }
     }
 
-    fun loadStaticLabTests(): List<ResLabTestRecommendations> = listOf()
-
-    fun getLabTestList(isFromTechnicianLogin: Boolean = false) {
+    fun getLabTestList() {
         viewModelScope.launch(dispatcherIO) {
             labTestListResponse.postLoading()
+            labTestListContinousResponse.postLoading()
             try {
                 val response = medicalReviewRepo.getPatientLabTests(
                     LabTestListRequest(patientReference = patientReference ?: ""),
@@ -337,30 +336,15 @@ class MedicalReviewPatientHistoryViewModel @Inject constructor(
                     labTestListResponse.postSuccess(
                         NurseFhirMapper.mapLabTestList(response.body()?.entityList, resultUpdated = true),
                     )
-                } else {
-                    labTestListResponse.postError()
-                }
-            } catch (e: Exception) {
-                labTestListResponse.postError()
-            }
-        }
-    }
-
-    fun getLabTestContinousList() {
-        viewModelScope.launch(dispatcherIO) {
-            labTestListContinousResponse.postLoading()
-            try {
-                val response = medicalReviewRepo.getPatientLabTests(
-                    LabTestListRequest(patientReference = patientReference ?: ""),
-                )
-                if (response.isSuccessful && response.body()?.status == true) {
                     labTestListContinousResponse.postSuccess(
                         NurseFhirMapper.mapLabTestList(response.body()?.entityList, resultUpdated = false),
                     )
                 } else {
+                    labTestListResponse.postError()
                     labTestListContinousResponse.postError()
                 }
             } catch (e: Exception) {
+                labTestListResponse.postError()
                 labTestListContinousResponse.postError()
             }
         }

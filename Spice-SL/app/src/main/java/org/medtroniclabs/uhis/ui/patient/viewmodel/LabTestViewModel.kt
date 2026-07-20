@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -34,6 +33,7 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.InvestigationRepository
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 import kotlin.text.set
 
@@ -41,8 +41,8 @@ import kotlin.text.set
 class LabTestViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
     private val investigationRepo: InvestigationRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     var editModel: LabTestModel? = null
     val labTestResultResponse = MutableLiveData<Resource<ArrayList<HashMap<String, Any>>>>()
     val searchResponse = MutableLiveData<Resource<ArrayList<LabTestSearchResponse>?>>()

@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.boarding.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +15,7 @@ import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.AssessmentRepository
 import org.medtroniclabs.uhis.repo.FollowUpRepository
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.boarding.repo.LoginRepository
 import javax.inject.Inject
 
@@ -25,9 +25,9 @@ class LoginViewModel @Inject constructor(
     private val houseHoldRepository: HouseHoldRepository,
     private val assessmentRepository: AssessmentRepository,
     private val followUpRepository: FollowUpRepository,
-    @param:IoDispatcher private val dispatcherIO: CoroutineDispatcher,
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val isNonProd: Boolean,
-) : ViewModel() {
+) : BaseViewModel(dispatcherIO) {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 

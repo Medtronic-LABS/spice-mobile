@@ -16,8 +16,6 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_ddMMMyyyy
 import org.medtroniclabs.uhis.common.DateUtils.convertToIsoFormat
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
-import org.medtroniclabs.uhis.data.registration.BloodGlucose
 import org.medtroniclabs.uhis.data.registration.GlucoseLog
 import org.medtroniclabs.uhis.databinding.AddBgReadingBinding
 import org.medtroniclabs.uhis.databinding.FragmentBloodGlucoseBinding
@@ -27,7 +25,7 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.SingleSelectionCustomView
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
-import org.medtroniclabs.uhis.network.resource.ResourceState
+import org.medtroniclabs.uhis.ncd.data.GlucoseLogList
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.patient.fragment.BloodGlucoseFragment.Companion.GLUCOSE_MAX_VALUE
 import org.medtroniclabs.uhis.ui.patient.fragment.BloodGlucoseFragment.Companion.GLUCOSE_MIN_VALUE
@@ -38,7 +36,6 @@ import org.medtroniclabs.uhis.ui.patient.fragment.BloodGlucoseFragment.Companion
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
-import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 import timber.log.Timber
 import java.util.Calendar
 import java.util.Locale
@@ -48,7 +45,6 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
     private val viewModel: MedicalReviewBaseViewModel by activityViewModels()
     private lateinit var binding: FragmentBloodGlucoseBinding
     private var datePickerDialog: DatePickerDialog? = null
-    private val patientDetailViewModel: PatientDetailViewModel by activityViewModels()
     private val nurseViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
     companion object {
@@ -66,7 +62,7 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
         private const val VISIBLE_ITEM_COUNT = 5
     }
 
-    private var bgReadings: List<Triple<String, String?, Boolean>> = listOf()
+    private var bgReadings: List<Triple<String, String, Boolean>> = listOf()
     private var isExpanded = false
 
     override fun onCreateView(
@@ -124,98 +120,58 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun attachObserver() {
-        nurseViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.SUCCESS -> {
-                    resourceState.data?.memberId?.let { id ->
-                        val request = ReqBPBGLogList(memberId = id)
-                        patientDetailViewModel.getPatientBloodGlucoseList(
-                            requireContext(),
-                            request,
-                        )
-                    }
-                }
-
-                else -> {
-                    // Invoked if response state is not success
-                }
-            }
-        }
-
-        patientDetailViewModel.patientBloodGlucoseListResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.glucoseLogList?.takeIf { it.isNotEmpty() }?.let {
-                        binding.clBGReadingHistory.visibility = View.VISIBLE
-                        renderBGResponse(it)
-                    } ?: run {
-                        binding.clBGReadingHistory.visibility = View.GONE
-                    }
-                }
-            }
+        nurseViewModel.clinicalGlucoseHistory.observe(viewLifecycleOwner) { glucoseHistory ->
+            renderBGResponse(glucoseHistory)
         }
         nurseViewModel.symptomTypeListResponse.observe(viewLifecycleOwner) { list ->
             setInvestigationSpinner(list)
         }
     }
 
-    private fun renderBGResponse(bloodGlucoses: ArrayList<BloodGlucose>) {
-        if (bloodGlucoses.isNotEmpty()) {
+    private fun renderBGResponse(bloodGlucoseList: List<GlucoseLogList>) {
+        if (bloodGlucoseList.isNotEmpty()) {
             binding.clBGReadingHistory.visibility = View.VISIBLE
             binding.gViewMoreLess.visibility = View.VISIBLE
-            this.bgReadings = processBloodGlucoseResponse(bloodGlucoses)
+            this.bgReadings = processBloodGlucoseResponse(bloodGlucoseList)
             renderItems(bgReadings.take(VISIBLE_ITEM_COUNT))
         } else {
             binding.clBGReadingHistory.visibility = View.GONE
         }
     }
 
-    private fun processBloodGlucoseResponse(glucoseResponses: List<BloodGlucose>): List<Triple<String, String?, Boolean>> =
-        glucoseResponses
-            .sortedByDescending {
-                DateUtils.getLastMenstrualDate(it.glucoseDateTime ?: "").timeInMillis
-            }.take(10)
-            .map { response ->
-                val formattedDate = response.glucoseDateTime
-                val glucoseValue = response.glucoseValue?.toFloat() ?: 0f
-                val hba1c = response.hba1c?.toFloat() ?: 0f
-                val ogtt = response.ogtt?.toFloat() ?: 0f
-                val isHighGlucose = if (response.glucoseType == DefinedParams.FBS_KEY) {
-                    glucoseValue > 7.0f || hba1c > 10.0f || ogtt > 11f
-                } else {
-                    glucoseValue > 11f || hba1c > 10.0f || ogtt > 11f
-                }
-                val result = StringBuilder()
+    private fun processBloodGlucoseResponse(glucoseResponses: List<GlucoseLogList>): List<Triple<String, String, Boolean>> =
+        glucoseResponses.map { response ->
+            val formattedDate = response.glucoseDateTime ?: ""
+            val glucoseValue = response.glucoseValue ?: 0f
+            val hba1c = response.hba1c ?: 0f
+            val ogtt = response.ogtt ?: 0f
+            val isHighGlucose = if (response.glucoseType == DefinedParams.FBS_KEY) {
+                glucoseValue > 7.0f || hba1c > 10.0f || ogtt > 11f
+            } else {
+                glucoseValue > 11f || hba1c > 10.0f || ogtt > 11f
+            }
+            val result = StringBuilder()
 
-                response.glucoseType?.let { glucoseType ->
-                    response.glucoseValue?.let { glucoseValue ->
-                        result.append("${glucoseType.uppercase(Locale.ROOT)} - $glucoseValue ${response.glucoseUnit ?: ""}")
-                    }
+            response.glucoseType?.let { glucoseType ->
+                response.glucoseValue?.let { glucoseValue ->
+                    result.append("${glucoseType.uppercase(Locale.ROOT)} - $glucoseValue ${response.glucoseUnit ?: ""}")
                 }
-
-                response.hba1c?.let { hba1c ->
-                    if (result.isNotEmpty()) result.append(", ") // Add separator if there are previous values
-                    result.append("${getString(R.string.glucose_hba1c)} - $hba1c ${response.hba1cUnit ?: ""}")
-                }
-
-                response.ogtt?.let { ogtt ->
-                    if (result.isNotEmpty()) result.append(", ") // Add separator if there are previous values
-                    result.append("${getString(R.string.ogtt)} - $ogtt ${response.ogttUnit ?: ""}")
-                }
-                val glucoseInfo = result.toString()
-                Triple(glucoseInfo, formattedDate, isHighGlucose)
             }
 
-    private fun renderItems(items: List<Triple<String, String?, Boolean>>) {
+            response.hba1c?.let { hba1c ->
+                if (result.isNotEmpty()) result.append(", ") // Add separator if there are previous values
+                result.append("${getString(R.string.glucose_hba1c)} - $hba1c ${response.hba1cUnit ?: ""}")
+            }
+
+            response.ogtt?.let { ogtt ->
+                if (result.isNotEmpty()) result.append(", ") // Add separator if there are previous values
+                result.append("${getString(R.string.ogtt)} - $ogtt ${response.ogttUnit ?: ""}")
+            }
+            val glucoseInfo = result.toString()
+            Triple(glucoseInfo, formattedDate, isHighGlucose)
+        }
+
+    private fun renderItems(items: List<Triple<String, String, Boolean>>) {
         binding.llBgReading.removeAllViews()
         for (item in items) {
             val row = LinearLayout(requireContext()).apply {
@@ -264,23 +220,21 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
                     }
                 setPadding(10, 10, 10, 10)
             }
-            if (item.first != "" && item.second != null) {
+            if (item.first != "") {
                 row.addView(separatorTextView)
             }
 
-            if (item.second != null) {
-                val textViewDate = TextView(requireContext()).apply {
-                    val visitDateMillis = DateUtils.getLastMenstrualDate(item.second ?: "").timeInMillis
-                    val displayDate = DateUtils.formatDateToDisplayFormat(visitDateMillis, DATE_FORMAT_ddMMMyyyy) ?: ""
-                    text = displayDate
-                    textSize = 16f
-                    setTextColor(requireContext().getColor(R.color.secondary_black))
-                    layoutParams =
-                        LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.5f)
-                    setPadding(10, 10, 10, 10)
-                }
-                row.addView(textViewDate)
+            val textViewDate = TextView(requireContext()).apply {
+                val visitDateMillis = DateUtils.getLastMenstrualDate(item.second).timeInMillis
+                val displayDate = DateUtils.formatDateToDisplayFormat(visitDateMillis, DATE_FORMAT_ddMMMyyyy) ?: ""
+                text = displayDate
+                textSize = 16f
+                setTextColor(requireContext().getColor(R.color.secondary_black))
+                layoutParams =
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.5f)
+                setPadding(10, 10, 10, 10)
             }
+            row.addView(textViewDate)
             binding.llBgReading.addView(row)
         }
     }

@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.boarding.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,6 +19,7 @@ import org.medtroniclabs.uhis.network.DeviceInformation
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.OfflineSyncRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.boarding.ResourceLoadingSyncProgress
 import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import javax.inject.Inject
@@ -30,8 +30,8 @@ class ResourceLoadingViewModel @Inject constructor(
     private val offlineSyncRepository: OfflineSyncRepository,
     private val connectivityManager: ConnectivityManager,
     private val followUpRepo: NCDFollowUpRepo,
-    @param:IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     val oldUserDataSync = MutableLiveData<Resource<List<String>?>>()
     val metaDataCompleteLiveData = MutableLiveData<Resource<Boolean>>()
     val deviceDetailsLiveData = MutableLiveData<Resource<DeviceDetails>>()

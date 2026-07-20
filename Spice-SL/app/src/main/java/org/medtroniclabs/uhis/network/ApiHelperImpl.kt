@@ -62,7 +62,6 @@ import org.medtroniclabs.uhis.data.history.BirthDetails
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.history.MedicalReviewHistory
 import org.medtroniclabs.uhis.data.history.NCDMedicalReviewHistory
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
 import org.medtroniclabs.uhis.data.medicalreview.ResLabTestRecommendations
 import org.medtroniclabs.uhis.data.model.AboveFiveYearsSubmitRequest
 import org.medtroniclabs.uhis.data.model.BpAndWeightRequestModel
@@ -108,10 +107,8 @@ import org.medtroniclabs.uhis.data.performance.ChwVillageFilterModel
 import org.medtroniclabs.uhis.data.performance.FilterPreference
 import org.medtroniclabs.uhis.data.performance.PerformanceReportRequest
 import org.medtroniclabs.uhis.data.registration.AssessmentListRequest
-import org.medtroniclabs.uhis.data.registration.BPLogListResponse
 import org.medtroniclabs.uhis.data.registration.BadgeModel
 import org.medtroniclabs.uhis.data.registration.BadgeResponseModel
-import org.medtroniclabs.uhis.data.registration.BloodGlucoseListResponse
 import org.medtroniclabs.uhis.data.registration.ConfirmDiagnosesRequest
 import org.medtroniclabs.uhis.data.registration.FillMedicineResponse
 import org.medtroniclabs.uhis.data.registration.FillPrescriptionListResponse
@@ -758,11 +755,6 @@ class ApiHelperImpl @Inject constructor(
     override suspend fun validateSession(): Response<ResponseBody> = apiService.validateSession()
 
     override suspend fun getPatientDetails(request: PatientDetailRequest): Response<APIResponse<PatientDetailsModel>> = apiService.getPatientDetails(request)
-
-    override suspend fun getPatientBPLogList(request: ReqBPBGLogList): Response<APIResponse<BPLogListResponse>> = apiService.getPatientBPLogList(request)
-
-    override suspend fun getPatientBloodGlucoseList(request: ReqBPBGLogList): Response<APIResponse<BloodGlucoseListResponse>> =
-        apiService.getPatientBloodGlucoseList(request)
 
     override suspend fun getSessionGraph(request: AssessmentListRequest): Response<APIResponse<SessionGraphModel>> = apiService.getSessionGraph(request)
 

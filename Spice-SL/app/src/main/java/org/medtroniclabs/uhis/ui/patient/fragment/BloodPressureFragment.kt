@@ -16,8 +16,6 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_ddMMMyyyy
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.medicalreview.ReqBPBGLogList
-import org.medtroniclabs.uhis.data.registration.BPResponse
 import org.medtroniclabs.uhis.data.registration.BpLog
 import org.medtroniclabs.uhis.data.registration.BpLogDetails
 import org.medtroniclabs.uhis.databinding.FragmentBloodPressureBinding
@@ -25,6 +23,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ncd.data.BPLogList
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
@@ -33,11 +32,9 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.UpperLimitSy
 import org.medtroniclabs.uhis.ui.common.GeneralInfoDialog
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
-import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
 
 class BloodPressureFragment : BaseFragment(), View.OnClickListener {
     private lateinit var binding: FragmentBloodPressureBinding
-    private val viewModel: PatientDetailViewModel by activityViewModels()
     private val medicalReviewBaseViewModel: MedicalReviewBaseViewModel by activityViewModels()
     private val nurseMedicalReviewViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
@@ -248,44 +245,12 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
             }
         }
 
-        nurseMedicalReviewViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.SUCCESS -> {
-                    resourceState.data?.memberId?.let { id ->
-                        val request = ReqBPBGLogList(memberId = id)
-                        viewModel.getPatientBPLogList(requireContext(), request)
-                    }
-                }
-
-                else -> {
-                    // Invoked if response state is not success
-                }
-            }
-        }
-
-        viewModel.patientBPLogListResponse.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let { bpLogResponse ->
-                        bpLogResponse.bpLogList?.let {
-                            renderBPResponse(it)
-                        }
-                    }
-                }
-            }
+        nurseMedicalReviewViewModel.clinicalBpHistory.observe(viewLifecycleOwner) { bpHistory ->
+            renderBPResponse(bpHistory)
         }
     }
 
-    private fun renderBPResponse(bpResponses: List<BPResponse>) {
+    private fun renderBPResponse(bpResponses: List<BPLogList>) {
         if (bpResponses.isNotEmpty()) {
             binding.clBPReadingHistory.visibility = View.VISIBLE
             binding.gViewMoreLess.visibility = View.VISIBLE
@@ -296,18 +261,16 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
         }
     }
 
-    private fun processBPResponse(bpResponses: List<BPResponse>): List<Triple<String, String, Boolean>> =
-        bpResponses
-            .sortedByDescending {
-                DateUtils.getLastMenstrualDate(it.bpTakenOn ?: "").timeInMillis
-            }.take(10)
-            .map { response ->
-                val formattedDate = response.bpTakenOn
-                val bpReading = "${response.avgSystolic.toInt()}/${response.avgDiastolic.toInt()}"
-                val isHighBP =
-                    response.avgSystolic >= UpperLimitSystolic || response.avgDiastolic >= UpperLimitDiastolic
-                Triple(bpReading, formattedDate, isHighBP)
-            }
+    private fun processBPResponse(bpList: List<BPLogList>): List<Triple<String, String, Boolean>> =
+        bpList.map { response ->
+            val formattedDate = response.bpTakenOn ?: ""
+            val avgSystolic = response.avgSystolic?.toInt() ?: 0
+            val avgDiastolic = response.avgDiastolic?.toInt() ?: 0
+            val bpReading = "$avgSystolic/$avgDiastolic"
+            val isHighBP =
+                avgSystolic >= UpperLimitSystolic || avgDiastolic >= UpperLimitDiastolic
+            Triple(bpReading, formattedDate, isHighBP)
+        }
 
     private fun renderItems(items: List<Triple<String, String, Boolean>>) {
         binding.llBpReading.removeAllViews()
@@ -355,7 +318,7 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
             }
 
             val textViewDate = TextView(requireContext()).apply {
-                val visitDateMillis = DateUtils.getLastMenstrualDate(item.second ?: "").timeInMillis
+                val visitDateMillis = DateUtils.getLastMenstrualDate(item.second).timeInMillis
                 val displayDate = DateUtils.formatDateToDisplayFormat(visitDateMillis, DATE_FORMAT_ddMMMyyyy) ?: ""
                 text = displayDate
                 textSize = 16f

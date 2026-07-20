@@ -2,7 +2,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,14 +28,15 @@ import org.medtroniclabs.uhis.model.ReferralDetailRequest
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import retrofit2.Response
 import javax.inject.Inject
 
 @HiltViewModel
 class PrescriptionCopyViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
-) : ViewModel() {
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+) : BaseViewModel(dispatcherIO) {
     val prescriptionListLiveDate = MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()
     val disContinuedPrescriptionListLiveDate =
         MutableLiveData<Resource<ArrayList<PrescriptionModel>>>()

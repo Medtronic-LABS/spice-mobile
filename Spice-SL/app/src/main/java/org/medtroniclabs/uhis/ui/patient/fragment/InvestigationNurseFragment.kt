@@ -449,7 +449,6 @@ class InvestigationNurseFragment :
             medicalReviewPatientHistoryViewModel.patientReference = patient._id.toString()
             // for Current history
             medicalReviewPatientHistoryViewModel.getLabTestList()
-            medicalReviewPatientHistoryViewModel.getLabTestContinousList()
         }
     }
 
@@ -753,15 +752,13 @@ class InvestigationNurseFragment :
             viewModel.labTestAddLists.clear()
             viewModel.labTestAddLists.addAll(list + unsavedLabTests)
 
-            if (viewModel.labTestAddLists.size == 0) {
+            if (viewModel.labTestAddLists.isEmpty()) {
                 binding.todayInvestigationCard.visibility = View.GONE
                 binding.divider.visibility = View.GONE
             } else {
                 binding.todayInvestigationCard.visibility = View.VISIBLE
                 binding.divider.visibility = View.VISIBLE
-            }
 
-            if (viewModel.labTestAddLists.size > 0) {
                 addLabTestCreateAdapter = LabtestHistoryAdapter(false)
                 addLabTestCreateAdapter.setanInterfaceListener(this)
                 addLabTestCreateAdapter.submitData(viewModel.labTestAddLists)

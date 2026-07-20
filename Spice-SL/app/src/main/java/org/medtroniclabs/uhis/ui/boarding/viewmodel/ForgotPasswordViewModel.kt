@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.boarding.viewmodel
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -10,13 +9,14 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.ForgotPasswordRepository
+import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class ForgotPasswordViewModel @Inject constructor(
-    @IoDispatcher private val dispatcherIO: CoroutineDispatcher,
+    @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val forgotPasswordRepository: ForgotPasswordRepository,
-) : ViewModel() {
+) : BaseViewModel(dispatcherIO) {
     val resetTokenLiveData = MutableLiveData<String?>()
     var resetEmailResponseLiveData = MutableLiveData<Resource<Boolean>>()
     var verifyTokenLiveData = MutableLiveData<Resource<Boolean>>()

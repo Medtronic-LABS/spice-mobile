@@ -320,7 +320,7 @@ class NCDAssessmentHistoryFragment : BaseFragment(), View.OnClickListener {
                 binding.ivGraphNext.isEnabled = it.skip != 0
                 binding.ivGraphPrevious.isEnabled =
                     it.total != NCDMRUtil.PageLimit &&
-                    viewModel.totalBGCount < (it.total / NCDMRUtil.PageLimit)
+                    viewModel.totalBGCount < ((it.total ?: 0) / NCDMRUtil.PageLimit)
             }
             data.latestGlucoseLog?.let {
                 renderLatestBGLogDetails(it)
