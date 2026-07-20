@@ -4,7 +4,6 @@ import androidx.room.TypeConverter
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.medtroniclabs.uhis.data.DiseaseConditionItems
-import org.medtroniclabs.uhis.data.HealthFacility
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.LifeStyleAnswer
@@ -26,27 +25,39 @@ class OfflineStatusTypeConverter {
     fun toReferralStatus(referralStatusString: String): ReferralStatus = ReferralStatus.valueOf(referralStatusString)
 
     @TypeConverter
-    fun fromString(value: String?): ArrayList<String?>? {
+    fun fromString(value: String?): ArrayList<String>? {
+        val listType: Type = object : TypeToken<ArrayList<String>?>() {}.type
+        return value?.let { Gson().fromJson(value, listType) }
+    }
+
+    @TypeConverter
+    fun fromArrayList(list: ArrayList<String>?): String? {
+        val gson = Gson()
+        return list?.let { gson.toJson(list) }
+    }
+
+    @TypeConverter
+    fun fromStringNullableItems(value: String?): ArrayList<String?>? {
         val listType: Type = object : TypeToken<ArrayList<String?>?>() {}.type
-        return Gson().fromJson(value, listType)
+        return value?.let { Gson().fromJson(value, listType) }
     }
 
     @TypeConverter
-    fun fromArrayList(list: ArrayList<String?>?): String? {
+    fun fromNullableItemsArrayList(list: ArrayList<String?>?): String? {
         val gson = Gson()
-        return gson.toJson(list)
+        return list?.let { gson.toJson(list) }
     }
 
     @TypeConverter
-    fun fromDiseaseConditionString(value: String?): ArrayList<DiseaseConditionItems?>? {
+    fun fromDiseaseConditionString(value: String?): ArrayList<DiseaseConditionItems>? {
         val listType: Type = object : TypeToken<ArrayList<DiseaseConditionItems?>?>() {}.type
-        return Gson().fromJson(value, listType)
+        return value?.let { Gson().fromJson(value, listType) }
     }
 
     @TypeConverter
-    fun fromDiseaseConditionArrayList(list: ArrayList<DiseaseConditionItems?>?): String? {
+    fun fromDiseaseConditionArrayList(list: ArrayList<DiseaseConditionItems>?): String? {
         val gson = Gson()
-        return gson.toJson(list)
+        return list?.let { gson.toJson(list) }
     }
 
     @TypeConverter
@@ -54,15 +65,6 @@ class OfflineStatusTypeConverter {
 
     @TypeConverter
     fun toFollowUpCallStatus(status: String): FollowUpCallStatus = FollowUpCallStatus.valueOf(status)
-
-    @TypeConverter
-    fun fromHealthFacilityListToString(list: ArrayList<HealthFacility>?): String = Gson().toJson(list)
-
-    @TypeConverter
-    fun fromStringToHealthFacilityList(value: String): ArrayList<HealthFacility> {
-        val listType = object : TypeToken<ArrayList<HealthFacility?>?>() {}.type
-        return Gson().fromJson(value, listType)
-    }
 
     @TypeConverter
     fun fromLifestyleAnswersList(list: ArrayList<LifeStyleAnswer>): String {
