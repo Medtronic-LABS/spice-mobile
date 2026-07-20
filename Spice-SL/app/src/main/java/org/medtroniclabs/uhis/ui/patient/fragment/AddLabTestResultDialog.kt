@@ -23,7 +23,6 @@ import org.medtroniclabs.uhis.data.CodeDetailsObject
 import org.medtroniclabs.uhis.data.EncounterDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
 import org.medtroniclabs.uhis.data.registration.LabTestModel
-import org.medtroniclabs.uhis.data.registration.LabTestResult
 import org.medtroniclabs.uhis.databinding.AddLabTestResultBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
@@ -275,15 +274,5 @@ class AddLabTestResultDialog(
                 datePickerDialog = null
             }
         }
-    }
-
-    private var okayButtonClickListener: DangerSignsClickListener? = null
-
-    fun setDangerSignListener(listener: DangerSignsClickListener) {
-        this.okayButtonClickListener = listener
-    }
-
-    interface DangerSignsClickListener {
-        fun onDangerSignsClicked(b: Pair<Long?, ArrayList<LabTestResult>>)
     }
 }

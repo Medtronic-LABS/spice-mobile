@@ -80,7 +80,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     }
 
     private fun handleValidation(
-        data: java.util.HashMap<String, Any>,
+        data: HashMap<String, Any>,
         holder: ActivitiesViewHolder,
     ) {
         if (data.containsKey(DefinedParams.IS_RESULT_VALUE_VALID)) {
@@ -109,7 +109,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     }
 
     private fun handleResultValue(
-        data: java.util.HashMap<String, Any>,
+        data: HashMap<String, Any>,
         holder: ActivitiesViewHolder,
     ) {
         if (data.containsKey(DefinedParams.RESULT_VALUE)) {
@@ -134,7 +134,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
     }
 
     private fun handleUnitDropDown(
-        data: java.util.HashMap<String, Any>,
+        data: HashMap<String, Any>,
         holder: ActivitiesViewHolder,
         adapter: CustomSpinnerAdapter,
         position: Int,
@@ -202,7 +202,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         }
         if (selectedIndex == -1 && defaultUnitList.isNotEmpty()) {
             selectedIndex = defaultUnitList.indexOfFirst {
-                it.unit == if (unitValue is String) unitValue else ""
+                it.unit == (unitValue as? String ?: "")
             }
         }
 
@@ -216,12 +216,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         unitValue: Any?,
     ): Int? = if (spinnerVal == fetchChosenVal(unitValue)) index else null
 
-    private fun fetchChosenVal(unitValue: Any?): String =
-        if (unitValue is String) {
-            unitValue
-        } else {
-            ""
-        }
+    private fun fetchChosenVal(unitValue: Any?): String = unitValue as? String ?: ""
 
     private fun getUnitsMap(currentItem: HashMap<String, Any>): ArrayList<Map<String, Any>> {
         val unitList = ArrayList<Map<String, Any>>()
@@ -276,7 +271,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         return isValid
     }
 
-    private fun validateResultValue(hashMap: java.util.HashMap<String, Any>): Boolean? {
+    private fun validateResultValue(hashMap: HashMap<String, Any>): Boolean? {
         var isValid: Boolean? = null
         if (hashMap.containsKey(DefinedParams.RESULT_VALUE)) {
             if ((hashMap[DefinedParams.RESULT_VALUE] as String?).isNullOrBlank()) {
@@ -292,7 +287,7 @@ class LabTestResultsAdapter(private val labTestName: String?) :
         return isValid
     }
 
-    private fun validateUnitValue(hashMap: java.util.HashMap<String, Any>): Boolean? {
+    private fun validateUnitValue(hashMap: HashMap<String, Any>): Boolean? {
         var isValid: Boolean? = null
         if (hashMap.containsKey(DefinedParams.UNIT)) {
             if ((hashMap[DefinedParams.UNIT] as String?).isNullOrBlank()) {
