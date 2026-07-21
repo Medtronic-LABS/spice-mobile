@@ -242,9 +242,6 @@ class AboveFiveYearsTreatmentSummaryFragment : BaseFragment(), View.OnClickListe
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -306,9 +303,6 @@ class AboveFiveYearsTreatmentSummaryFragment : BaseFragment(), View.OnClickListe
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

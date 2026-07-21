@@ -255,7 +255,9 @@ class NCDLifestyleActivity : BaseActivity(), View.OnClickListener, CounselingInt
                 }
             }
 
-            binding.bottomSheet.btnBack.id -> backHandelFlow()
+            binding.bottomSheet.btnBack.id -> {
+                backHandelFlow()
+            }
         }
     }
 

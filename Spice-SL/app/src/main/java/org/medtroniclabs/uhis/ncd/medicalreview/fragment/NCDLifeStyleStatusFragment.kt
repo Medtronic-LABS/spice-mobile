@@ -237,9 +237,7 @@ class NCDLifeStyleStatusFragment : BaseFragment(), View.OnClickListener {
     private fun getTitleText(type: String): String? {
         when (type) {
             NCDMRUtil.DIET_NUTRITION -> return getString(R.string.nutrition_comment_title)
-
             NCDMRUtil.SMOKING -> return getString(R.string.smoking_comments)
-
             NCDMRUtil.ALCOHOL -> return getString(R.string.alcohol_comments)
         }
 

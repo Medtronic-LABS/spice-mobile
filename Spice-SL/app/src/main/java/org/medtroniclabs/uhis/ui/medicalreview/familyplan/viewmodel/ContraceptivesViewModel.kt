@@ -43,8 +43,8 @@ class ContraceptivesViewModel @Inject constructor(
     }
 
     fun getContraceptivesResult(): Pair<HashMap<String, Any>, List<ChipViewItemModel>> {
-        resultHashMap[OtherInjectableComments ] = otherInjectableComments ?: ""
-        resultHashMap[OtherImplantComments ] = otherImplantComments ?: ""
+        resultHashMap[OtherInjectableComments] = otherInjectableComments ?: ""
+        resultHashMap[OtherImplantComments] = otherImplantComments ?: ""
         resultHashMap[OtherPermanentMethodComments] = otherPermanentMethodComments ?: ""
         resultHashMap[OtherProgestinOnlyOralsComments] = otherProgestinOnlyOralsComments ?: ""
         resultHashMap[CombinedOralContraceptiveComments] = combinedOralContraceptiveComments ?: ""

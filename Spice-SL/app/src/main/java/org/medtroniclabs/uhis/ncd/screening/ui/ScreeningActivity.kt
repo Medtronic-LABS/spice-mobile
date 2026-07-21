@@ -76,7 +76,10 @@ class ScreeningActivity : BaseActivity() {
         val fragmentManager = supportFragmentManager
 
         when (fragmentManager.findFragmentById(R.id.screeningParentLayout)) {
-            is GeneralDetailsFragment, is ScreeningSummaryFragment -> startActivityWithoutSplashScreen()
+            is GeneralDetailsFragment, is ScreeningSummaryFragment -> {
+                startActivityWithoutSplashScreen()
+            }
+
             is StatsFragment -> {
                 if (viewModel.screeningSaveResponse.value?.data != null) {
                     startActivityWithoutSplashScreen()
@@ -85,10 +88,15 @@ class ScreeningActivity : BaseActivity() {
                 }
             }
 
-            is TermsAndConditionsFragment -> replaceFragment<StatsFragment>(StatsFragment.TAG)
-            is ScreeningFormBuilderFragment -> replaceFragment<TermsAndConditionsFragment>(
-                TermsAndConditionsFragment.TAG,
-            )
+            is TermsAndConditionsFragment -> {
+                replaceFragment<StatsFragment>(StatsFragment.TAG)
+            }
+
+            is ScreeningFormBuilderFragment -> {
+                replaceFragment<TermsAndConditionsFragment>(
+                    TermsAndConditionsFragment.TAG,
+                )
+            }
 
             else -> {
             }

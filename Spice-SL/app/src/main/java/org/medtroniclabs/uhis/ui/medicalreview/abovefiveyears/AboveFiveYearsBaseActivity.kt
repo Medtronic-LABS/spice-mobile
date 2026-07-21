@@ -442,6 +442,7 @@ class AboveFiveYearsBaseActivity :
                     getResult.launch(intent)
                 }
             }
+
             binding.ivInvestigation.id -> {
                 patientViewModel.patientDetailsLiveData.value?.data?.let { data ->
                     val intent = Intent(this, InvestigationActivity::class.java)
@@ -450,7 +451,8 @@ class AboveFiveYearsBaseActivity :
                     getResult.launch(intent)
                 }
             }
-            binding.btnRefer.id ->
+
+            binding.btnRefer.id -> {
                 viewModel.aboveFiveYearsCreateResponse.value?.data?.let {
                     ReferPatientFragment
                         .newInstance(
@@ -462,6 +464,7 @@ class AboveFiveYearsBaseActivity :
                             ReferPatientFragment.TAG,
                         )
                 }
+            }
 
             binding.btnDone.id -> {
                 withLocationCheck({

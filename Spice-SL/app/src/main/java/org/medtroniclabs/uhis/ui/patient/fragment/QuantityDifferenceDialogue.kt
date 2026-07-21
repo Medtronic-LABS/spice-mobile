@@ -96,9 +96,6 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
-                        /**
-                         * this method is not used
-                         */
                     }
                 }
             binding.rvDifferenceList.addView(lifeStyleBinding.root)
@@ -111,9 +108,11 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                 ResourceState.LOADING -> {
                     // Invoked if the response is in loading state
                 }
+
                 ResourceState.SUCCESS -> {
                     loadMedicationDifferenceDate()
                 }
+
                 ResourceState.ERROR -> {
                     loadMedicationDifferenceDate()
                 }
@@ -145,6 +144,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
             R.id.ivClose -> {
                 dialog?.dismiss()
             }
+
             R.id.btnDone -> {
                 val filterList =
                     viewModel.patientRefillMedicationList.value
@@ -174,6 +174,7 @@ class QuantityDifferenceDialogue : DialogFragment(), View.OnClickListener {
                     (activity as BaseActivity).showErrorDialogue(getString(R.string.error), getString(R.string.fill_prescription), false) {}
                 }
             }
+
             R.id.btnCancel -> {
                 dialog?.dismiss()
             }

@@ -143,13 +143,19 @@ class MemberSearchViewModel @Inject constructor(
         val newFilterSk = filterSk ?: current.filterSk
         val newSsFilter = ssFilter ?: current.filterBySs
         val skScopeSsIds = when {
-            filterSk != null && filterSk == -1L -> emptyList()
-            newFilterSk != -1L && newSsFilter.isEmpty() ->
+            filterSk != null && filterSk == -1L -> {
+                emptyList()
+            }
+
+            newFilterSk != -1L && newSsFilter.isEmpty() -> {
                 _filterUiData.value.data
                     ?.ssList
                     ?.map { it.id } ?: current.skScopeSsIds
+            }
 
-            else -> current.skScopeSsIds
+            else -> {
+                current.skScopeSsIds
+            }
         }
         _searchParams.value = current.copy(
             staticFilter = staticFilter ?: current.staticFilter,

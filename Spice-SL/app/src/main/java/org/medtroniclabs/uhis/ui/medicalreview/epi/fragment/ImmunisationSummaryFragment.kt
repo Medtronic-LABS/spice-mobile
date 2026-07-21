@@ -140,13 +140,17 @@ class ImmunisationSummaryFragment : BaseFragment() {
     private fun attachObserver() {
         viewModel.immunisationSummaryLiveData.observe(viewLifecycleOwner) {
             when (it.state) {
-                ResourceState.LOADING -> showProgress()
+                ResourceState.LOADING -> {
+                    showProgress()
+                }
+
                 ResourceState.SUCCESS -> {
                     hideProgress()
                     it.data?.let { summaryDetails ->
                         updateSummaryDetails(summaryDetails)
                     }
                 }
+
                 ResourceState.ERROR -> {
                     showProgress()
                 }

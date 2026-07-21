@@ -112,7 +112,9 @@ object NCDReferralColorEvaluator {
 
         return when {
             crisis && symptoms -> ScoredRisk(Severity.RED)
+
             crisis -> ScoredRisk(Severity.ORANGE)
+
             (
                 (sys > Thresholds.BP_YELLOW_LOWER_SYSTOLIC_MAX && sys < Thresholds.BP_CRISIS_SYSTOLIC) ||
                     (dia > Thresholds.BP_YELLOW_LOWER_DIASTOLIC_MAX && dia < Thresholds.BP_CRISIS_DIASTOLIC)
@@ -142,19 +144,33 @@ object NCDReferralColorEvaluator {
 
         val type = input.glucoseType?.lowercase()
         return when {
-            bg > Thresholds.DIABETES_RED_MMOL -> ScoredRisk(Severity.RED)
-            bg < Thresholds.HYPOGLYCEMIA_MMOL -> ScoredRisk(Severity.ORANGE)
-            bg in Thresholds.DIABETES_ORANGE_LOW_MMOL..Thresholds.DIABETES_RED_MMOL ->
+            bg > Thresholds.DIABETES_RED_MMOL -> {
+                ScoredRisk(Severity.RED)
+            }
+
+            bg < Thresholds.HYPOGLYCEMIA_MMOL -> {
                 ScoredRisk(Severity.ORANGE)
+            }
 
-            bg in Thresholds.DIABETES_YELLOW_HIGH_MMOL..Thresholds.DIABETES_ORANGE_LOW_MMOL ->
+            bg in Thresholds.DIABETES_ORANGE_LOW_MMOL..Thresholds.DIABETES_RED_MMOL -> {
+                ScoredRisk(Severity.ORANGE)
+            }
+
+            bg in Thresholds.DIABETES_YELLOW_HIGH_MMOL..Thresholds.DIABETES_ORANGE_LOW_MMOL -> {
                 ScoredRisk(Severity.YELLOW_HIGHER, YellowPriority.HIGHER)
+            }
 
-            isYellowLowerDiabetes(bg, type) ->
+            isYellowLowerDiabetes(bg, type) -> {
                 ScoredRisk(Severity.YELLOW_LOWER, YellowPriority.LOWER)
+            }
 
-            isGreenDiabetes(bg, type) -> ScoredRisk(Severity.GREEN)
-            else -> ScoredRisk(Severity.GREEN)
+            isGreenDiabetes(bg, type) -> {
+                ScoredRisk(Severity.GREEN)
+            }
+
+            else -> {
+                ScoredRisk(Severity.GREEN)
+            }
         }
     }
 
@@ -172,12 +188,19 @@ object NCDReferralColorEvaluator {
     ): Boolean {
         val lowBand = bg >= Thresholds.HYPOGLYCEMIA_MMOL && bg < Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL
         return when (type) {
-            "fbs" -> (bg >= Thresholds.FBS_YELLOW_LOW_MMOL && bg < Thresholds.DIABETES_YELLOW_HIGH_MMOL) || lowBand
-            "rbs" -> (bg > Thresholds.RBS_GREEN_HIGH_MMOL && bg < Thresholds.DIABETES_YELLOW_HIGH_MMOL) || lowBand
-            else ->
+            "fbs" -> {
+                (bg >= Thresholds.FBS_YELLOW_LOW_MMOL && bg < Thresholds.DIABETES_YELLOW_HIGH_MMOL) || lowBand
+            }
+
+            "rbs" -> {
+                (bg > Thresholds.RBS_GREEN_HIGH_MMOL && bg < Thresholds.DIABETES_YELLOW_HIGH_MMOL) || lowBand
+            }
+
+            else -> {
                 (bg >= Thresholds.FBS_YELLOW_LOW_MMOL && bg < Thresholds.DIABETES_YELLOW_HIGH_MMOL) ||
                     (bg > Thresholds.RBS_GREEN_HIGH_MMOL && bg < Thresholds.DIABETES_YELLOW_HIGH_MMOL) ||
                     lowBand
+            }
         }
     }
 
@@ -186,12 +209,19 @@ object NCDReferralColorEvaluator {
         type: String?,
     ): Boolean =
         when (type) {
-            "fbs" -> bg >= Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL && bg < Thresholds.FBS_YELLOW_LOW_MMOL
-            "rbs" -> bg in Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL..Thresholds.RBS_GREEN_HIGH_MMOL
-            else ->
+            "fbs" -> {
+                bg >= Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL && bg < Thresholds.FBS_YELLOW_LOW_MMOL
+            }
+
+            "rbs" -> {
+                bg in Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL..Thresholds.RBS_GREEN_HIGH_MMOL
+            }
+
+            else -> {
                 bg >= Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL &&
                     bg < Thresholds.FBS_YELLOW_LOW_MMOL ||
                     bg in Thresholds.LOW_GLUCOSE_BAND_HIGH_MMOL..Thresholds.RBS_GREEN_HIGH_MMOL
+            }
         }
 
     private fun ScoredRisk.toResult(): Result {

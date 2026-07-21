@@ -135,16 +135,29 @@ class AssessmentTBSummaryFragment : Fragment(), View.OnClickListener {
                                 it.equals(
                                     HouseholdHead,
                                     ignoreCase = true,
-                                ) -> getString(R.string.household_head)
+                                ) -> {
+                                    getString(R.string.household_head)
+                                }
 
-                                else -> it
+                                else -> {
+                                    it
+                                }
                             }
                             bindTbSummaryView(item.title, displayValue)
                         }
-                        SleepLocation -> bindTbSummaryView(removeTextInBrackets(item.title), it)
-                        PreviouslyTreatedForTB, hasCough -> bindTbSummaryView(item.title, capitalizeYesNo(it))
-                        HasCoughLastedLonger, HasNightSweatsTB, hasFever, HasWeightLoss ->
+
+                        SleepLocation -> {
+                            bindTbSummaryView(removeTextInBrackets(item.title), it)
+                        }
+
+                        PreviouslyTreatedForTB, hasCough -> {
+                            bindTbSummaryView(item.title, capitalizeYesNo(it))
+                        }
+
+                        HasCoughLastedLonger, HasNightSweatsTB, hasFever, HasWeightLoss -> {
                             stringBuilder.appendWithComma(removeLastChar(item.title))
+                        }
+
                         DateOfOnset -> {
                             bindTbSummaryView(
                                 getString(R.string.date_of_onset),
@@ -170,9 +183,14 @@ class AssessmentTBSummaryFragment : Fragment(), View.OnClickListener {
             listSummaryData.forEach { item ->
                 item.value?.let {
                     when (item.id) {
-                        hasCough -> bindTbSummaryView(item.title, capitalizeYesNo(it))
-                        HasCoughLastedLonger, HasNightSweatsTB, hasFever, HasWeightLoss ->
+                        hasCough -> {
+                            bindTbSummaryView(item.title, capitalizeYesNo(it))
+                        }
+
+                        HasCoughLastedLonger, HasNightSweatsTB, hasFever, HasWeightLoss -> {
                             bindTbSummaryView(removeLastChar(item.title), it)
+                        }
+
                         DateOfOnset -> {
                             bindTbSummaryView(
                                 getString(R.string.date_of_onset),
@@ -246,9 +264,18 @@ class AssessmentTBSummaryFragment : Fragment(), View.OnClickListener {
 
     private fun getStatus(referralStatus: String?): String? =
         when (referralStatus) {
-            ReferralStatus.Referred.name -> getString(R.string.referred)
-            ReferralStatus.OnTreatment.name -> getString(R.string.on_treatment)
-            ReferralStatus.Recovered.name -> getString(R.string.recovered)
+            ReferralStatus.Referred.name -> {
+                getString(R.string.referred)
+            }
+
+            ReferralStatus.OnTreatment.name -> {
+                getString(R.string.on_treatment)
+            }
+
+            ReferralStatus.Recovered.name -> {
+                getString(R.string.recovered)
+            }
+
             else -> {
                 null
             }
@@ -280,9 +307,6 @@ class AssessmentTBSummaryFragment : Fragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

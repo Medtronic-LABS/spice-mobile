@@ -76,7 +76,10 @@ class BirthHistoryFragment : BaseFragment() {
                 val decimalBirthWeight = CommonUtils.getDecimalFormatted(weight)
                 birthHistoryDetails.birthWeightCategory?.let { category ->
                     when {
-                        decimalBirthWeight.toDouble() == 0.0 -> getString(R.string.na)
+                        decimalBirthWeight.toDouble() == 0.0 -> {
+                            getString(R.string.na)
+                        }
+
                         else -> {
                             decimalBirthWeight.plus(" ").plus(getString(R.string.kg)).plus(" ($category)")
                         }

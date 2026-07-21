@@ -172,9 +172,11 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                 ResourceState.LOADING -> {
                     showProgress()
                 }
+
                 ResourceState.SUCCESS -> {
                     viewModel.fetchWorkFlow(MenuConstants.MENU_REGISTRATION)
                 }
+
                 ResourceState.ERROR -> {
                     // hideProgress()
                     viewModel.fetchWorkFlow(MenuConstants.MENU_REGISTRATION)
@@ -187,12 +189,14 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                 ResourceState.LOADING -> {
                     showProgress()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideProgress()
                     resourceState.data?.let { data ->
                         formGenerator.populateViews(data)
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideProgress()
                 }
@@ -219,6 +223,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                         }
                     }
                 }
+
                 else -> {
                     resourceState.message?.let { message ->
                         formGenerator.showErrorQRScanned(DefinedParams.QR_CODE, getString(R.string.invalid_qr_message))
@@ -263,6 +268,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     hideLoading()
@@ -274,6 +280,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                         isNegativeButtonNeed = false,
                     ) {}
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     (activity as EnrollmentFormBuilderActivity).replaceFragmentInId<EnrollmentSummaryFragment>()
@@ -300,6 +307,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                     )
                 }
             }
+
             else -> {
                 // Invoked if response state is not success
             }
@@ -313,6 +321,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                     autoPopulateUnion(it)
                 }
             }
+
             else -> {
                 // Invoked if response state is not success
             }
@@ -368,6 +377,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                     autoPopulateUpazila(it)
                 }
             }
+
             else -> {
                 // Invoked if response state is not success
             }
@@ -381,6 +391,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                     autoPopulateVillage(it)
                 }
             }
+
             else -> {
                 // Invoked if response state is not success
             }

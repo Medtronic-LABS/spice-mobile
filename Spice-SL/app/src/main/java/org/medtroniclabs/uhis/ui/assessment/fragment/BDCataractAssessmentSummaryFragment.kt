@@ -140,12 +140,16 @@ class BDCataractAssessmentSummaryFragment : BaseFragment() {
                         )
                         bindSummaryView(title, bmiDisplay ?: rawValue)
                     }
+
                     CVD_RISK -> {
                         AssessmentCommonUtils.formatCVDRiskSummaryDisplay(requireContext(), json)?.let {
                             bindSummaryView(title, it.first, it.second)
                         } ?: rawValue?.let { bindSummaryView(title, it) }
                     }
-                    else -> bindSummaryView(title, rawValue)
+
+                    else -> {
+                        bindSummaryView(title, rawValue)
+                    }
                 }
             }
         }
@@ -153,9 +157,18 @@ class BDCataractAssessmentSummaryFragment : BaseFragment() {
 
     private fun getStatus(referralStatus: String?): String? =
         when (referralStatus) {
-            ReferralStatus.Referred.name -> getString(R.string.referred)
-            ReferralStatus.OnTreatment.name -> getString(R.string.on_treatment)
-            ReferralStatus.Recovered.name -> getString(R.string.recovered)
+            ReferralStatus.Referred.name -> {
+                getString(R.string.referred)
+            }
+
+            ReferralStatus.OnTreatment.name -> {
+                getString(R.string.on_treatment)
+            }
+
+            ReferralStatus.Recovered.name -> {
+                getString(R.string.recovered)
+            }
+
             else -> {
                 null
             }
@@ -221,7 +234,9 @@ class BDCataractAssessmentSummaryFragment : BaseFragment() {
     ): String? {
         val id = layout.id
         return when (id) {
-            HEIGHT, WEIGHT -> findValueByKey(jsonObject, id)?.toString()
+            HEIGHT, WEIGHT -> {
+                findValueByKey(jsonObject, id)?.toString()
+            }
 
             GLUCOSE -> {
                 val glucoseValue = findValueByKey(jsonObject, id)
@@ -353,9 +368,6 @@ class BDCataractAssessmentSummaryFragment : BaseFragment() {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

@@ -168,6 +168,7 @@ class AssessmentTBFragment : BaseFragment(), FormEventListener, View.OnClickList
             when (resourceState.state) {
                 ResourceState.LOADING -> {
                 }
+
                 ResourceState.SUCCESS -> {
                     val members = resourceState.data ?: arrayListOf()
                     members.add(
@@ -184,6 +185,7 @@ class AssessmentTBFragment : BaseFragment(), FormEventListener, View.OnClickList
                         (view.adapter as CustomSpinnerAdapter).setData(members)
                     }
                 }
+
                 ResourceState.ERROR -> {
                 }
             }

@@ -332,10 +332,22 @@ class UnderTwoMonthsBaseActivity :
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            R.id.btnSubmit -> handleButtonSubmit()
-            R.id.btnDone -> handleButtonDone()
-            binding.ivPrescription.id -> handlePrescriptionClick()
-            R.id.btnRefer -> handleButtonRefer()
+            R.id.btnSubmit -> {
+                handleButtonSubmit()
+            }
+
+            R.id.btnDone -> {
+                handleButtonDone()
+            }
+
+            binding.ivPrescription.id -> {
+                handlePrescriptionClick()
+            }
+
+            R.id.btnRefer -> {
+                handleButtonRefer()
+            }
+
             binding.ivInvestigation.id -> {
                 patientDetailViewModel.patientDetailsLiveData.value?.data?.let { data ->
                     val intent = Intent(this, InvestigationActivity::class.java)
@@ -492,7 +504,10 @@ class UnderTwoMonthsBaseActivity :
                 initializeBirthHistoryFragments()
                 setRefresh(false)
             }
-            false -> initializeFragments(details)
+
+            false -> {
+                initializeFragments(details)
+            }
         }
     }
 
@@ -527,10 +542,12 @@ class UnderTwoMonthsBaseActivity :
             ResourceState.LOADING -> {
                 showLoading()
             }
+
             ResourceState.ERROR -> {
                 hideLoading()
                 onError()
             }
+
             ResourceState.SUCCESS -> {
                 hideLoading()
                 onSuccess()

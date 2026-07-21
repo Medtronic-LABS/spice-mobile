@@ -100,6 +100,7 @@ class RecommendedInvestigationsDialog : DialogFragment(), View.OnClickListener {
                 onOkayClickListener?.invoke()
                 dismiss()
             }
+
             binding.btnCancel.id, binding.ivClose.id -> {
                 onCancelClickListener?.invoke()
                 dismiss()

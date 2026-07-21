@@ -818,19 +818,23 @@ class NCDMedicalReviewActivity :
                 }
             }
 
-            binding.btnLayout.ivLifestyle.id -> navigateUser(
-                Intent(
-                    this,
-                    NCDLifestyleActivity::class.java,
-                ),
-            )
+            binding.btnLayout.ivLifestyle.id -> {
+                navigateUser(
+                    Intent(
+                        this,
+                        NCDLifestyleActivity::class.java,
+                    ),
+                )
+            }
 
-            binding.btnLayout.clPsycMenu.id -> navigateUser(
-                Intent(
-                    this,
-                    NCDCounselingActivity::class.java,
-                ),
-            )
+            binding.btnLayout.clPsycMenu.id -> {
+                navigateUser(
+                    Intent(
+                        this,
+                        NCDCounselingActivity::class.java,
+                    ),
+                )
+            }
         }
     }
 
@@ -1135,14 +1139,21 @@ class NCDMedicalReviewActivity :
         when {
             details.initialReviewed == false -> {
                 when {
-                    summaryFragment != null && (!binding.chiefComplaintsContainer.isVisible && !binding.comorbiditiesContainer.isVisible) -> loadSummary()
-                    comorbiditiesFragment != null && !binding.chiefComplaintsContainer.isVisible -> loadFragment(
-                        true,
-                    )
+                    summaryFragment != null && (!binding.chiefComplaintsContainer.isVisible && !binding.comorbiditiesContainer.isVisible) -> {
+                        loadSummary()
+                    }
 
-                    chiefComplaintsFragment != null && !binding.comorbiditiesContainer.isVisible -> loadFragment(
-                        false,
-                    )
+                    comorbiditiesFragment != null && !binding.chiefComplaintsContainer.isVisible -> {
+                        loadFragment(
+                            true,
+                        )
+                    }
+
+                    chiefComplaintsFragment != null && !binding.comorbiditiesContainer.isVisible -> {
+                        loadFragment(
+                            false,
+                        )
+                    }
 
                     else -> {
                         loadFragment(true)
@@ -1320,15 +1331,26 @@ class NCDMedicalReviewActivity :
         val isSummaryVisible = binding.obstetricExaminationContainer.isVisible
         val isInitialReview = patientDetailViewModel.getNCDInitialMedicalReview()
         when {
-            !isInitialReview && isComorbiditiesFragmentVisible -> showErrorDialog()
+            !isInitialReview && isComorbiditiesFragmentVisible -> {
+                showErrorDialog()
+            }
+
             !isInitialReview && isChiefComplaintsFragmentVisible -> {
                 loadFragment(true)
                 hideLoading()
             }
 
-            isInitialReview && isChiefComplaintsFragmentVisible -> showErrorDialog()
-            isInitialReview && isSummaryVisible -> showErrorDialog()
-            !isInitialReview && (isSummaryVisible && (!isComorbiditiesFragmentVisible && !isChiefComplaintsFragmentVisible)) -> showErrorDialog()
+            isInitialReview && isChiefComplaintsFragmentVisible -> {
+                showErrorDialog()
+            }
+
+            isInitialReview && isSummaryVisible -> {
+                showErrorDialog()
+            }
+
+            !isInitialReview && (isSummaryVisible && (!isComorbiditiesFragmentVisible && !isChiefComplaintsFragmentVisible)) -> {
+                showErrorDialog()
+            }
         }
     }
 

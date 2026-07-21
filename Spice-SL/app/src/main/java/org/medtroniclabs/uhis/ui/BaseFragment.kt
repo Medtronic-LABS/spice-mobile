@@ -238,7 +238,10 @@ open class BaseFragment : Fragment() {
                     }
                 }
             }
-            else -> onLocationAvailable()
+
+            else -> {
+                onLocationAvailable()
+            }
         }
     }
 

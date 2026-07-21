@@ -107,6 +107,7 @@ class ReasonForChangeDialogFragment(
             R.id.btnCancel, R.id.ivClose -> {
                 dismiss()
             }
+
             R.id.btnOkay -> {
                 val changeReason = binding.etReason.text.toString()
                 callback?.onReasonProvided(changeReason)

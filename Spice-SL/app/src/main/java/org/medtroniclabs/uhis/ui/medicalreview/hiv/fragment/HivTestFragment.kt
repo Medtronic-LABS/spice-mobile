@@ -75,35 +75,35 @@ class HivTestFragment : BaseFragment(), View.OnClickListener {
             getSyphilisData(),
             HIV_SYPHILIS_DUO_TEST,
             hivViewModel.resultHashMap,
-            SyphilisTestCallBack,
+            syphilisTestCallBack,
             binding.llSyphilisTestResultRoot,
         )
         addCustomView(
             getData(),
             HBsAg,
             hivViewModel.resultHashMap,
-            HBsAgTestCallBack,
+            hbsAgTestCallBack,
             binding.llHBsAgTestResultRoot,
         )
         addCustomView(
             getData(),
             A1_TEST_RESULT,
             hivViewModel.resultHashMap,
-            A1TestCallBack,
+            a1TestCallBack,
             binding.llA1TestResultRoot,
         )
         addCustomView(
             getData(),
             A2_TEST_RESULT,
             hivViewModel.resultHashMap,
-            A2TestCallBack,
+            a2TestCallBack,
             binding.llA2TestResultRoot,
         )
         addCustomView(
             getData(),
             A3_TEST_RESULT,
             hivViewModel.resultHashMap,
-            A3TestCallBack,
+            a3TestCallBack,
             binding.llA3TestResultRoot,
         )
 
@@ -202,9 +202,6 @@ class HivTestFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -258,19 +255,19 @@ class HivTestFragment : BaseFragment(), View.OnClickListener {
         return flowList
     }
 
-    private var SyphilisTestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
+    private var syphilisTestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
         { selectedID, _, _, _ ->
             hivViewModel.resultHashMap[HIV_SYPHILIS_DUO_TEST] = selectedID as String
             resultMapChanged()
         }
 
-    private var HBsAgTestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
+    private var hbsAgTestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
         { selectedID, _, _, _ ->
             hivViewModel.resultHashMap[HBsAg] = selectedID as String
             testResultVisibility(HBsAg)
             resultMapChanged()
         }
-    private var A1TestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
+    private var a1TestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
         { selectedID, _, _, _ ->
             if (!hivViewModel.resultHashMap[HBsAg].toString().isNullOrEmpty() || (binding.forEmtct.visibility != View.VISIBLE)) {
                 hivViewModel.resultHashMap[A1_TEST_RESULT] = selectedID as String
@@ -289,7 +286,7 @@ class HivTestFragment : BaseFragment(), View.OnClickListener {
                 }
             }
         }
-    private var A2TestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
+    private var a2TestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
         { selectedID, _, _, _ ->
             if (hivViewModel.resultHashMap[A1_TEST_RESULT]?.toString().equals(getString(R.string.reactive), true)) {
                 hivViewModel.resultHashMap[A2_TEST_RESULT] = selectedID as String
@@ -307,7 +304,7 @@ class HivTestFragment : BaseFragment(), View.OnClickListener {
                 }
             }
         }
-    private var A3TestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
+    private var a3TestCallBack: (selectedID: Any?, elementId: Pair<String, String?>, formLayout: FormLayout, name: String?) -> Unit =
         { selectedID, _, _, _ ->
             if (hivViewModel.resultHashMap[A2_TEST_RESULT]?.toString().equals(getString(R.string.reactive), true)) {
                 hivViewModel.resultHashMap[A3_TEST_RESULT] = selectedID as String
@@ -426,8 +423,8 @@ class HivTestFragment : BaseFragment(), View.OnClickListener {
                     val isA2Reactives = isA2Reactive
                     binding.llA2TestResultRoot.updateState(isEnabled, isEnabled, if (isEnabled) 0.5f else 1.0f, true)
                     binding.tvA2TestResult.updateState(false, false, if (isA1Reactive) 1.0f else 0.5f, true)
-                    binding.llA3TestResultRoot.updateState(alpha = if (isA1Reactive && isA2Reactives)1.0f else 0.5f, visible = isA1Reactive)
-                    binding.tvA3TestResult.updateState(alpha = if (isA1Reactive && isA2Reactives)1.0f else 0.5f, visible = isA1Reactive)
+                    binding.llA3TestResultRoot.updateState(alpha = if (isA1Reactive && isA2Reactives) 1.0f else 0.5f, visible = isA1Reactive)
+                    binding.tvA3TestResult.updateState(alpha = if (isA1Reactive && isA2Reactives) 1.0f else 0.5f, visible = isA1Reactive)
                     if (isEnabled) {
                         binding.tvA2TestResult.markNonMandatory()
                         binding.tvA3TestResult.markNonMandatory()

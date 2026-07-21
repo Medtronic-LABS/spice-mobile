@@ -169,12 +169,16 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
                         )
                         bindSummaryView(title, bmiDisplay ?: rawValue)
                     }
+
                     CVD_RISK -> {
                         AssessmentCommonUtils.formatCVDRiskSummaryDisplay(requireContext(), json)?.let {
                             bindSummaryView(title, it.first, it.second)
                         } ?: rawValue?.let { bindSummaryView(title, it) }
                     }
-                    else -> bindSummaryView(title, rawValue)
+
+                    else -> {
+                        bindSummaryView(title, rawValue)
+                    }
                 }
             }
         }
@@ -182,9 +186,18 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
 
     private fun getStatus(referralStatus: String?): String? =
         when (referralStatus) {
-            ReferralStatus.Referred.name -> getString(R.string.referred)
-            ReferralStatus.OnTreatment.name -> getString(R.string.on_treatment)
-            ReferralStatus.Recovered.name -> getString(R.string.recovered)
+            ReferralStatus.Referred.name -> {
+                getString(R.string.referred)
+            }
+
+            ReferralStatus.OnTreatment.name -> {
+                getString(R.string.on_treatment)
+            }
+
+            ReferralStatus.Recovered.name -> {
+                getString(R.string.recovered)
+            }
+
             else -> {
                 null
             }
@@ -271,7 +284,9 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
                 }
             }
 
-            HEIGHT, WEIGHT -> findValueByKey(jsonObject, id)?.toString()
+            HEIGHT, WEIGHT -> {
+                findValueByKey(jsonObject, id)?.toString()
+            }
 
             GLUCOSE -> {
                 val glucoseValue = findValueByKey(jsonObject, id)
@@ -318,7 +333,9 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
                 }
             }
 
-            else -> findValueByKey(jsonObject, id)?.toString()
+            else -> {
+                findValueByKey(jsonObject, id)?.toString()
+            }
         }
     }
 
@@ -348,9 +365,6 @@ class BDNCDAssessmentSummaryFragment : BaseFragment() {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

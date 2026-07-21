@@ -200,6 +200,7 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                             )
                         }
                     }
+
                     MobileNetworkCoverage -> {
                         val value = infrastructure[form.id]
                         when (value.toString()) {
@@ -207,6 +208,7 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                                 viewModel.isNetworkCoverage = true
                                 viewModel.networkName = form.title
                             }
+
                             False -> {
                                 communityList.add(
                                     CommunitySummaryListItem.OtherItem(
@@ -249,6 +251,7 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                             }
                         }
                     }
+
                     ChwHouseInCommunity -> {
                         val value = infrastructure[form.id]
                         when (value.toString()) {
@@ -256,6 +259,7 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                                 viewModel.isChwHome = true
                                 viewModel.chwHome = form.title
                             }
+
                             False -> {
                                 communityList.add(
                                     CommunitySummaryListItem.OtherItem(
@@ -267,6 +271,7 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                             }
                         }
                     }
+
                     DescribeLocation -> {
                         val value = infrastructure[form.id]
                         if (viewModel.isChwHome) {
@@ -280,6 +285,7 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                             viewModel.chwHome = ""
                         }
                     }
+
                     else -> {
                         val value = infrastructure[form.id]
                         communityList.add(
@@ -308,12 +314,14 @@ class CommunityProfileSummaryFragment : BaseFragment(), View.OnClickListener {
                     NearestPhu -> {
                         viewModel.nearestPhu = value.toString()
                     }
+
                     AccessRoadToPhu -> {
                         when (value.toString()) {
                             True -> emergencyMap[form.title] = getString(R.string.yes)
                             False -> emergencyMap[form.title] = getString(R.string.no)
                         }
                     }
+
                     else -> {
                         emergencyMap[form.title] = value.toString()
                     }

@@ -226,7 +226,9 @@ class AssessmentActivity : BaseActivity() {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
-            else -> return Pair(false, false)
+            else -> {
+                return Pair(false, false)
+            }
         }
     }
 

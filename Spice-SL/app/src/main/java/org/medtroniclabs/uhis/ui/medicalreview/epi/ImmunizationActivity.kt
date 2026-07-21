@@ -164,7 +164,10 @@ class ImmunizationActivity : BaseActivity(), OnDialogDismissListener {
         // POST Immunisation Changes List
         viewModel.saveImmunisationListLiveData.observe(this) {
             when (it.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     it.data?.let { data ->
                         viewModel.encounterId = data.encounterId
@@ -172,6 +175,7 @@ class ImmunizationActivity : BaseActivity(), OnDialogDismissListener {
                         showImmunisationSummaryFragment(data.encounterId)
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                 }
@@ -181,7 +185,10 @@ class ImmunizationActivity : BaseActivity(), OnDialogDismissListener {
         // POST Summary Create
         viewModel.saveImmunisationSummaryLiveData.observe(this) {
             when (it.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     MedicalReviewSuccessDialogFragment.newInstance().show(
@@ -189,6 +196,7 @@ class ImmunizationActivity : BaseActivity(), OnDialogDismissListener {
                         MedicalReviewSuccessDialogFragment.TAG,
                     )
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                 }

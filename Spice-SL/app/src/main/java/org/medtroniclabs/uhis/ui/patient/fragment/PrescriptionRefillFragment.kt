@@ -44,10 +44,12 @@ class PrescriptionRefillFragment : BaseFragment() {
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     loadPrescriptionRefillList(resourceState.data)
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                 }

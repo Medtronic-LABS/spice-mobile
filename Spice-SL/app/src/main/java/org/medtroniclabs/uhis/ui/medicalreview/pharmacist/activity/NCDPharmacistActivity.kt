@@ -62,7 +62,10 @@ class NCDPharmacistActivity : BaseActivity(), View.OnClickListener {
     private fun attachObserver() {
         viewModel.updatePrescriptionLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
@@ -81,8 +84,14 @@ class NCDPharmacistActivity : BaseActivity(), View.OnClickListener {
 
         patientDetailViewModel.patientDetailsLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     loadPatientInfo(resourceState.data)

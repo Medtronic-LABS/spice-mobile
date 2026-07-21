@@ -384,9 +384,6 @@ class HivSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

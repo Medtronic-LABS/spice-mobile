@@ -138,18 +138,12 @@ class NCDAssessmentHistoryGraphFragment :
     }
 
     override fun onClick(v: View?) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartGestureStart(
         me: MotionEvent?,
         lastPerformedGesture: ChartTouchListener.ChartGesture?,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     private fun convertDate(bpResponse: BPLogList): String =
@@ -275,8 +269,14 @@ class NCDAssessmentHistoryGraphFragment :
         yAxisLeft.setDrawAxisLine(true)
         yAxisLeft.axisMinimum = 0f
         yAxisLeft.axisMaximum = when (graphType) {
-            bp -> 350f
-            bg -> getUpperLimit()
+            bp -> {
+                350f
+            }
+
+            bg -> {
+                getUpperLimit()
+            }
+
             else -> {
                 0.0f
             }
@@ -642,27 +642,15 @@ class NCDAssessmentHistoryGraphFragment :
         me: MotionEvent?,
         lastPerformedGesture: ChartTouchListener.ChartGesture?,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartLongPressed(me: MotionEvent?) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartDoubleTapped(me: MotionEvent?) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartSingleTapped(me: MotionEvent?) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartFling(
@@ -671,9 +659,6 @@ class NCDAssessmentHistoryGraphFragment :
         velocityX: Float,
         velocityY: Float,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartScale(
@@ -681,9 +666,6 @@ class NCDAssessmentHistoryGraphFragment :
         scaleX: Float,
         scaleY: Float,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onChartTranslate(
@@ -691,9 +673,6 @@ class NCDAssessmentHistoryGraphFragment :
         dX: Float,
         dY: Float,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onValueSelected(
@@ -788,8 +767,5 @@ class NCDAssessmentHistoryGraphFragment :
     }
 
     override fun onNothingSelected() {
-        /**
-         * this method is not used
-         */
     }
 }

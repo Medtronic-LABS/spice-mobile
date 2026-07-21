@@ -92,8 +92,7 @@ class CheckboxDialogAdapter(
         item: SignsAndSymptomsEntity,
         dialogList: List<SignsAndSymptomsEntity>,
     ) {
-        if (item.isNone()
-        ) {
+        if (item.isNone()) {
             updateNoSymptomSelection(item, dialogList)
         } else {
             val model = dialogList.find {

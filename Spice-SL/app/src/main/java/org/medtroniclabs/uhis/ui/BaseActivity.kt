@@ -652,7 +652,9 @@ open class BaseActivity : SpiceRootActivity(), ImeInset {
                 }
             }
 
-            else -> onLocationAvailable()
+            else -> {
+                onLocationAvailable()
+            }
         }
     }
 

@@ -223,9 +223,13 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                     resourceState.data?.let {
                         val destinationIntent = when (patientListViewModel.origin?.lowercase()) {
                             MenuConstants.DISPENSE.lowercase() -> NCDPharmacistActivity::class.java
+
                             MenuConstants.LIFESTYLE.lowercase() -> NCDNutritionistActivity::class.java
+
                             MenuConstants.PSYCHOLOGICAL.lowercase() -> NCDCounselorActivity::class.java
+
                             MenuConstants.INVESTIGATION.lowercase() -> NCDLabTestListActivity::class.java
+
                             MenuConstants.MY_PATIENTS_MENU_ID.lowercase() -> if (it.initialReviewed == true ||
                                 CommonUtils.isNutritionist()
                             ) {
@@ -233,6 +237,7 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                             } else {
                                 AssessmentToolsActivity::class.java
                             }
+
                             else -> null
                         }
                         destinationIntent?.let { destIntent ->
@@ -326,8 +331,14 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
         patientListViewModel.origin = MenuConstants.MY_PATIENTS_MENU_ID.lowercase()
         val origin = patientListViewModel.origin?.lowercase()
         val destinationIntent = when (origin) {
-            MenuConstants.REGISTRATION.lowercase() -> RegistrationActivity::class.java
-            MenuConstants.ASSESSMENT.lowercase() -> AssessmentToolsActivity::class.java
+            MenuConstants.REGISTRATION.lowercase() -> {
+                RegistrationActivity::class.java
+            }
+
+            MenuConstants.ASSESSMENT.lowercase() -> {
+                AssessmentToolsActivity::class.java
+            }
+
             MenuConstants.INVESTIGATION.lowercase(),
             MenuConstants.LIFESTYLE.lowercase(),
             MenuConstants.PSYCHOLOGICAL.lowercase(),
@@ -351,7 +362,9 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                 }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
         destinationIntent?.let { destIntent ->
             val intent = Intent(requireContext(), destIntent)
@@ -370,9 +383,6 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
             count: Int,
             after: Int,
         ) {
-            /**
-             * this method is not used
-             */
         }
 
         override fun onTextChanged(
@@ -381,9 +391,6 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
             before: Int,
             count: Int,
         ) {
-            /**
-             * this method is not used
-             */
         }
 
         override fun afterTextChanged(s: Editable?) {
@@ -439,8 +446,14 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
             } else {
                 val origin = patientListViewModel.origin?.lowercase()
                 val destinationIntent = when (origin) {
-                    MenuConstants.REGISTRATION.lowercase() -> RegistrationActivity::class.java
-                    MenuConstants.ASSESSMENT.lowercase() -> AssessmentToolsActivity::class.java
+                    MenuConstants.REGISTRATION.lowercase() -> {
+                        RegistrationActivity::class.java
+                    }
+
+                    MenuConstants.ASSESSMENT.lowercase() -> {
+                        AssessmentToolsActivity::class.java
+                    }
+
                     MenuConstants.INVESTIGATION.lowercase(),
                     MenuConstants.LIFESTYLE.lowercase(),
                     MenuConstants.PSYCHOLOGICAL.lowercase(),
@@ -466,7 +479,9 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                         }
                     }
 
-                    else -> null
+                    else -> {
+                        null
+                    }
                 }
                 destinationIntent?.let { destIntent ->
                     val intent = Intent(requireContext(), destIntent)
@@ -500,16 +515,19 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                 requireContext().hideKeyboard(v)
                 handleFilterClick()
             }
+
             binding.llSortFilter.btnSort.id -> {
                 requireContext().hideKeyboard(v)
                 handleSortClick()
             }
+
             binding.loadingProgress.id -> {}
 
             binding.btnAddNewMember.id -> {
                 val intent = Intent(requireContext(), AddNewMemberActivity::class.java)
                 startActivity(intent)
             }
+
             binding.btnRegister.id -> {
                 if (patientListViewModel.origin.equals(MenuConstants.REGISTRATION, true)) {
                     val intent = Intent(requireContext(), RegistrationActivity::class.java)

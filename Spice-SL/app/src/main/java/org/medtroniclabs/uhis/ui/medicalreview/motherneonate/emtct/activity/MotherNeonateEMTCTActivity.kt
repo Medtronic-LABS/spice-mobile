@@ -113,6 +113,7 @@ class MotherNeonateEMTCTActivity :
             data?.getBooleanExtra(DefinedParams.Investigation, false) == true -> {
                 refreshViralLoadFragment()
             }
+
             data?.getBooleanExtra(DefinedParams.PRESCRIPTION, false) == true -> {
                 refreshARTRegimenFragment()
             }
@@ -547,18 +548,31 @@ class MotherNeonateEMTCTActivity :
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.ivPrescription.id -> withNetworkAvailability(online = {
-                openPrescriptionActivity()
-            })
+            binding.ivPrescription.id -> {
+                withNetworkAvailability(online = {
+                    openPrescriptionActivity()
+                })
+            }
 
-            binding.ivInvestigation.id -> withNetworkAvailability(online = {
-                openInvestigationActivity()
-            })
+            binding.ivInvestigation.id -> {
+                withNetworkAvailability(online = {
+                    openInvestigationActivity()
+                })
+            }
 
             binding.loadingProgress.id -> {}
-            binding.btnSubmit.id -> withLocationCheck(::clickSubmit)
-            binding.btnDone.id -> withLocationCheck(::createSummary)
-            binding.btnRefer.id -> showReferPatientDialog()
+
+            binding.btnSubmit.id -> {
+                withLocationCheck(::clickSubmit)
+            }
+
+            binding.btnDone.id -> {
+                withLocationCheck(::createSummary)
+            }
+
+            binding.btnRefer.id -> {
+                showReferPatientDialog()
+            }
         }
     }
 

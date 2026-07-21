@@ -1123,6 +1123,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener {
                         ),
                     )
                 }
+
                 NEONATE_BIRTH_REVIEW.lowercase() -> {
                     listOf(
                         mapOf(
@@ -1168,6 +1169,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener {
                         ),
                     )
                 }
+
                 else -> {
                     commonFields
                 }
@@ -1205,6 +1207,7 @@ class MedicalReviewHistoryFragment : BaseFragment(), View.OnClickListener {
                         getString(R.string.separator_double_hyphen),
                     ),
                 )
+
                 else -> null
             }
             return labourDeliveryNeonate + listOfNotNull(additionalFields)

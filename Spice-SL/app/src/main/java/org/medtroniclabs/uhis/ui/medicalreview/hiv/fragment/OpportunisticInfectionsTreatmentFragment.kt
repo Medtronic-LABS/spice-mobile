@@ -107,6 +107,7 @@ class OpportunisticInfectionsTreatmentFragment : BaseFragment() {
                         initView()
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideProgress()
                 }

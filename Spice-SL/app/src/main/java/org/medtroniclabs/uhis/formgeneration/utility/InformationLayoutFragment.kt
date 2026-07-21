@@ -97,6 +97,7 @@ class InformationLayoutFragment : DialogFragment(), View.OnClickListener {
                 )
                 arrayListOf(model)
             }
+
             customInformationList != null && customInformationList.isNotEmpty() -> {
                 customInformationList
                     .map { info ->
@@ -105,24 +106,42 @@ class InformationLayoutFragment : DialogFragment(), View.OnClickListener {
                         )
                     }.let { ArrayList(it) }
             }
+
             // Otherwise use predefined information based on ID
-            else -> when (arguments?.getString(ID)) {
-                muacCode, MUAC -> InformationUtils().getMuacInformationListItem(requireContext())
-                hasOedemaOfBothFeet -> InformationUtils().getOedemaInformationList(requireContext())
-                chestInDrawing -> InformationUtils().getChestIndrawingInformation(requireContext())
-                isUnusualSleepy, isVomiting, isConvulsionPastFewDays, isBreastfeed -> {
-                    InformationUtils().getDangerSignsInstructions(requireContext(), arguments?.getString(ID))
+            else -> {
+                when (arguments?.getString(ID)) {
+                    muacCode, MUAC -> {
+                        InformationUtils().getMuacInformationListItem(requireContext())
+                    }
+
+                    hasOedemaOfBothFeet -> {
+                        InformationUtils().getOedemaInformationList(requireContext())
+                    }
+
+                    chestInDrawing -> {
+                        InformationUtils().getChestIndrawingInformation(requireContext())
+                    }
+
+                    isUnusualSleepy, isVomiting, isConvulsionPastFewDays, isBreastfeed -> {
+                        InformationUtils().getDangerSignsInstructions(requireContext(), arguments?.getString(ID))
+                    }
+
+                    rdtTest -> {
+                        InformationUtils().getRdtTest(requireContext())
+                    }
+
+                    Contraceptive -> {
+                        InformationUtils().getContraceptiveInformation(requireContext())
+                    }
+
+                    PreTestCounselling, PostTestCounselling, TestForHiv -> {
+                        InformationUtils().getHIVTestInformation(requireContext(), arguments?.getString(ID))
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
-                rdtTest -> {
-                    InformationUtils().getRdtTest(requireContext())
-                }
-                Contraceptive -> {
-                    InformationUtils().getContraceptiveInformation(requireContext())
-                }
-                PreTestCounselling, PostTestCounselling, TestForHiv -> {
-                    InformationUtils().getHIVTestInformation(requireContext(), arguments?.getString(ID))
-                }
-                else -> null
             }
         }
         binding.rvInfoList.apply {

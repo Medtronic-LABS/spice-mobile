@@ -83,12 +83,14 @@ class AssessmentSLNCDFragment : BaseFragment(), FormEventListener, View.OnClickL
                 ResourceState.LOADING -> {
                     showProgress()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideProgress()
                     resourceState.data?.let { data ->
                         formGenerator.populateViews(data.formLayout)
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideProgress()
                 }

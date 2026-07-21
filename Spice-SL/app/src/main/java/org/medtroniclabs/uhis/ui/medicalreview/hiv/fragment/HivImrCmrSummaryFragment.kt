@@ -120,7 +120,7 @@ class HivImrCmrSummaryFragment : BaseFragment(), View.OnClickListener {
             binding.tvTreatmentSeparator,
         )
         binding.tvDiagnosesLabel.text = getText(R.string.diagnosis_tb)
-        binding.tvComborbiditiesLabel.text = if (isEMTCTMR)getString(R.string.obstetric_examination)else getString(R.string.comorbidities_coinfections)
+        binding.tvComborbiditiesLabel.text = if (isEMTCTMR) getString(R.string.obstetric_examination) else getString(R.string.comorbidities_coinfections)
         views.forEach { it.setVisible(false) }
         viewModel.getEmtctStatusByCategory(DefinedParams.EMTCT_VISIT_STATUS)
         viewModel.getMaternalStatusByCategory(MedicalReviewTypeEnums.maternal_outcome.name)
@@ -329,9 +329,6 @@ class HivImrCmrSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -382,9 +379,6 @@ class HivImrCmrSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -430,9 +424,6 @@ class HivImrCmrSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

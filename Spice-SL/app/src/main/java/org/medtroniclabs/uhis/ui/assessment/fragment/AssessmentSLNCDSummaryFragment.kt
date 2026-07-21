@@ -179,9 +179,6 @@ class AssessmentSLNCDSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -291,9 +288,18 @@ class AssessmentSLNCDSummaryFragment : BaseFragment(), View.OnClickListener {
 
     fun getStatus(referralStatus: String?): String? =
         when (referralStatus) {
-            ReferralStatus.Referred.name -> getString(R.string.referred)
-            ReferralStatus.OnTreatment.name -> getString(R.string.on_treatment)
-            ReferralStatus.Recovered.name -> getString(R.string.recovered)
+            ReferralStatus.Referred.name -> {
+                getString(R.string.referred)
+            }
+
+            ReferralStatus.OnTreatment.name -> {
+                getString(R.string.on_treatment)
+            }
+
+            ReferralStatus.Recovered.name -> {
+                getString(R.string.recovered)
+            }
+
             else -> {
                 null
             }

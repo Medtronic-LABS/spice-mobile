@@ -165,22 +165,33 @@ class SystemicExaminationsFragment : BaseFragment() {
             MedicalReviewTypeEnums.PNC_MOTHER_REVIEW.name -> {
                 Pair(R.string.systemic_examinations, true)
             }
-            MedicalReviewTypeEnums.ANC_REVIEW.name, MedicalReviewTypeEnums.HIV.name -> Pair(R.string.obstetric_examination, true)
-            MedicalReviewTypeEnums.UNDER_FIVE_YEARS.name -> Pair(
-                R.string.systemic_examinations,
-                false,
-            )
 
-            MedicalReviewTypeEnums.ABOVE_FIVE_YEARS.name -> Pair(
-                R.string.systemic_examinations,
-                false,
-            )
+            MedicalReviewTypeEnums.ANC_REVIEW.name, MedicalReviewTypeEnums.HIV.name -> {
+                Pair(R.string.obstetric_examination, true)
+            }
+
+            MedicalReviewTypeEnums.UNDER_FIVE_YEARS.name -> {
+                Pair(
+                    R.string.systemic_examinations,
+                    false,
+                )
+            }
+
+            MedicalReviewTypeEnums.ABOVE_FIVE_YEARS.name -> {
+                Pair(
+                    R.string.systemic_examinations,
+                    false,
+                )
+            }
+
             MedicalReviewTypeEnums.TB.name, MedicalReviewTypeEnums.HIV.name -> {
                 binding.etPhysicalExaminationComments.gone()
                 Pair(R.string.general_systemic_examinations, false)
             }
 
-            else -> return // Handle other cases or provide a default behavior
+            else -> {
+                return
+            } // Handle other cases or provide a default behavior
         }
 
         with(binding) {

@@ -122,9 +122,6 @@ class NCDPrescriptionActivity :
                     p2: Int,
                     p3: Int,
                 ) {
-                    /**
-                     * this method is not used
-                     */
                 }
 
                 override fun onTextChanged(
@@ -133,9 +130,6 @@ class NCDPrescriptionActivity :
                     p2: Int,
                     p3: Int,
                 ) {
-                    /**
-                     * this method is not used
-                     */
                 }
 
                 override fun afterTextChanged(p0: Editable?) {
@@ -206,8 +200,13 @@ class NCDPrescriptionActivity :
                     }
                 }
 
-                ResourceState.ERROR -> hideLoading()
-                ResourceState.LOADING -> hideLoading()
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+
+                ResourceState.LOADING -> {
+                    hideLoading()
+                }
             }
         }
 
@@ -231,8 +230,14 @@ class NCDPrescriptionActivity :
 
         prescriptionViewModel.discontinuedPrescriptionListLiveData.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.ERROR -> hideLoading()
-                ResourceState.LOADING -> showLoading()
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     resourceState.data?.let {
                         disContinuedResponse(it)
@@ -623,9 +628,6 @@ class NCDPrescriptionActivity :
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
         model.dosageUnitNameEntered?.let {
@@ -658,9 +660,6 @@ class NCDPrescriptionActivity :
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
-                        /**
-                         * this method is not used
-                         */
                     }
                 }
             model.dosage_duration_name?.let {
@@ -695,9 +694,6 @@ class NCDPrescriptionActivity :
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
         model.dosageFrequencyNameEntered?.let {
@@ -1069,9 +1065,6 @@ class NCDPrescriptionActivity :
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
         model.dosageFormNameEntered?.let {
@@ -1356,17 +1349,11 @@ class NCDPrescriptionActivity :
     }
 
     override fun updateView(isEmpty: Boolean) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun deleteMedication(
         pos: Int,
         prescriptionId: Long?,
     ) {
-        /**
-         * this method is not used
-         */
     }
 }

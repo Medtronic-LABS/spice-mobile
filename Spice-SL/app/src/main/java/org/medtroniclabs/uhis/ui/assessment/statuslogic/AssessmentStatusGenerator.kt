@@ -263,9 +263,13 @@ object AssessmentStatusGenerator {
                 statusList.toStatusStrings(extraTokens)
             }
 
-            map.containsKey(MenuConstants.CATARACT_MENU_ID) -> buildCataractStatuses(map, referralResult)
+            map.containsKey(MenuConstants.CATARACT_MENU_ID) -> {
+                buildCataractStatuses(map, referralResult)
+            }
 
-            map.containsKey(MenuConstants.EYE_CARE_MENU_ID) -> buildEyeCareStatuses(map)
+            map.containsKey(MenuConstants.EYE_CARE_MENU_ID) -> {
+                buildEyeCareStatuses(map)
+            }
 
             else -> {
                 null

@@ -336,6 +336,7 @@ class InformationUtils {
                     ),
                 )
             }
+
             PostTestCounselling -> {
                 informationList.add(
                     InformationModel(
@@ -398,6 +399,7 @@ class InformationUtils {
                     ),
                 )
             }
+
             TestForHiv -> {
                 informationList.add(
                     InformationModel(

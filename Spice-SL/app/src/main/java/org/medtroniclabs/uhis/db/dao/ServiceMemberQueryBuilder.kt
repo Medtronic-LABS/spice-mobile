@@ -29,6 +29,7 @@ internal object ServiceMemberQueryBuilder {
                     args.addAll(filterBySubVillages)
                     "WITH allowed_sub_villages(subVillageId) AS (VALUES $rows)"
                 }
+
                 filterBySs.isNotEmpty() -> {
                     val placeHolders = filterBySs.joinToString(",") { "?" }
                     args.addAll(filterBySs)
@@ -40,7 +41,10 @@ internal object ServiceMemberQueryBuilder {
                     )
                     """.trimIndent()
                 }
-                else -> return AreaFilter("", null, null)
+
+                else -> {
+                    return AreaFilter("", null, null)
+                }
             }
         return AreaFilter(
             withClause = withClause,
@@ -94,6 +98,7 @@ internal object ServiceMemberQueryBuilder {
                     conditions += ServiceFilterConditions.SK_SCOPED_EXTERNAL_CREATOR
                 }
             }
+
             ServiceStaticFilter.EXTERNAL_PREGNANT_WOMEN -> {
                 conditions += ServiceFilterConditions.EXTERNAL_MEMBER
                 if (ServiceFilterConditions.isSkScopedExternalFilter(staticFilter, restrictExternalToSkCreator)) {
@@ -101,16 +106,20 @@ internal object ServiceMemberQueryBuilder {
                 }
                 conditions += ServiceFilterConditions.ACTIVE_PREGNANCY
             }
+
             ServiceStaticFilter.CHILDREN_UNDER_TWO_YEARS -> {
                 conditions += ServiceFilterConditions.CHILDREN_UNDER_TWO
             }
+
             ServiceStaticFilter.NCD_SERVICES,
             ServiceStaticFilter.CATARACT_SCREENING,
             ServiceStaticFilter.EYE_SCREENING,
             -> {
                 conditions += ServiceFilterConditions.assessmentCohortCondition(staticFilter)
             }
+
             ServiceStaticFilter.ALL_MEMBERS -> {}
+
             else -> {
                 conditions += ServiceFilterConditions.pregnancyCohortCondition(staticFilter)
             }
@@ -175,12 +184,17 @@ internal object ServiceMemberQueryBuilder {
 
         val orderByClause =
             when (staticFilter) {
-                ServiceStaticFilter.EXPECTED_DELIVERIES ->
+                ServiceStaticFilter.EXPECTED_DELIVERIES -> {
                     "ORDER BY substr(lp.estimatedDeliveryDate, 1, 10) ASC, hhm.id DESC"
-                ServiceStaticFilter.PENDING_DELIVERIES ->
+                }
+
+                ServiceStaticFilter.PENDING_DELIVERIES -> {
                     "ORDER BY substr(lp.estimatedDeliveryDate, 1, 10) DESC, hhm.id DESC"
-                else ->
+                }
+
+                else -> {
                     "ORDER BY COALESCE(${ServiceFilterConditions.RECENT_SERVICE_DATE_EXPR}, hhm.created_at) DESC, hhm.id DESC"
+                }
             }
 
         val withPrefix = if (area.withClause.isNotEmpty()) "${area.withClause}\n" else ""

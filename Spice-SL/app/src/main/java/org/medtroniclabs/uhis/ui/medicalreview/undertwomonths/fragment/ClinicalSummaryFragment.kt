@@ -307,26 +307,12 @@ class ClinicalSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
 
     override fun onClick(v: View?) {
     }
-
-    fun isAnyEditTextFilled(): Boolean =
-        binding.etWeight.text?.isNotBlank() == true &&
-            binding.etHeight.text?.isNotBlank() == true &&
-            binding.etTemperature.text?.isNotBlank() == true &&
-            binding.etRepeat.text?.isNotBlank() == true &&
-            binding.etRespirationRate.text?.isNotBlank() == true &&
-            viewModel.selectedImmunisationStatus != null &&
-            viewModel.resultMotherVitaminHashMap[MOTHER_VITAMIN_TAG] != null &&
-            viewModel.resultBreastFeedingHashMap[BREAST_FEEDING_TAG] != null ||
-            viewModel.resultExclusiveBreastFeedHashMap[EXCLUSIVE_BREAST_FEED_TAG] != null
 
     fun validateEditFields(): Boolean {
         val weight = weightValidate()

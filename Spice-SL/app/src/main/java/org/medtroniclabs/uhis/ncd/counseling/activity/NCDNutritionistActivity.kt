@@ -206,17 +206,20 @@ class NCDNutritionistActivity : BaseActivity(), View.OnClickListener {
         it.forEachIndexed { _, lifeStyle ->
             binding.apply {
                 when (lifeStyle.lifestyleType) {
-                    NCDMRUtil.SMOKING ->
+                    NCDMRUtil.SMOKING -> {
                         tvSmokingStatus.text =
                             lifeStyle.lifestyleAnswer.textOrHyphen()
+                    }
 
-                    NCDMRUtil.ALCOHOL ->
+                    NCDMRUtil.ALCOHOL -> {
                         tvAlcoholStatus.text =
                             lifeStyle.lifestyleAnswer.textOrHyphen()
+                    }
 
-                    NCDMRUtil.DIET_NUTRITION ->
+                    NCDMRUtil.DIET_NUTRITION -> {
                         tvDietNutrition.text =
                             lifeStyle.lifestyleAnswer.textOrHyphen()
+                    }
 
                     NCDMRUtil.PHYSICAL_ACTIVITY -> {
                         val answer = lifeStyle.lifestyleAnswer.textOrHyphen() + " hrs/week"
@@ -370,7 +373,9 @@ class NCDNutritionistActivity : BaseActivity(), View.OnClickListener {
                 }
             }
 
-            binding.btnDone.id -> updateLifestyles()
+            binding.btnDone.id -> {
+                updateLifestyles()
+            }
 
             binding.tvViewHistory.id -> {
                 val show = binding.clLifeStyleHistory.visibility == View.GONE

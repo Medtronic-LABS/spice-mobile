@@ -139,9 +139,11 @@ class ScreeningFormBuilderFragment : BaseFragment(), FormEventListener, View.OnC
                     Screening.DateOfBirth, Screening.BloodGlucoseID, Screening.diabetes -> {
                         showBGCardOrNot(map)
                     }
+
                     DefinedParams.GENDER -> {
                         showHidePregnancyCard(map)
                     }
+
                     Screening.lastMenstrualPeriod -> {
                         getGestationalPeriod(map, id)
                     }
@@ -341,6 +343,7 @@ class ScreeningFormBuilderFragment : BaseFragment(), FormEventListener, View.OnC
                 Screening.PHQ4 -> {
                     viewModel.getMentalQuestion(id, localDataCache)
                 }
+
                 Screening.VILLAGE -> {
                     viewModel.getVillages(localDataCache)
                 }
@@ -582,18 +585,22 @@ class ScreeningFormBuilderFragment : BaseFragment(), FormEventListener, View.OnC
                     val (start, end) = condition.split("-").map { it.toInt() }
                     if (age in start..end) return Pair(true, condition)
                 }
+
                 condition.startsWith(">=") -> {
                     val minAge = condition.removePrefix(">=").toInt()
                     if (age >= minAge) return Pair(true, condition)
                 }
+
                 condition.startsWith("<=") -> {
                     val maxAge = condition.removePrefix("<=").toInt()
                     if (age <= maxAge) return Pair(true, condition)
                 }
+
                 condition.startsWith(">") -> {
                     val minAge = condition.removePrefix(">").toInt()
                     if (age > minAge) return Pair(true, condition)
                 }
+
                 condition.startsWith("<") -> {
                     val maxAge = condition.removePrefix("<").toInt()
                     if (age < maxAge) return Pair(true, condition)

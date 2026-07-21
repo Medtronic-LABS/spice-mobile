@@ -111,7 +111,10 @@ class PatientMenuFragment : BaseFragment(), MenuSelectionListener {
             when (menuItem.name) {
                 (MenuConstants.MOTHER_AND_NEONATE_ID) -> {
                     menuItem.isDisabled = when {
-                        gender.equals(GENDER_MALE, true) -> true
+                        gender.equals(GENDER_MALE, true) -> {
+                            true
+                        }
+
                         gender.equals(GENDER_FEMALE, true) && !dob.isNullOrBlank() -> {
                             val ageAndWeek = DateUtils.getV2YearMonthAndWeek(dob)
                             val ageYears = ageAndWeek.years
@@ -129,26 +132,42 @@ class PatientMenuFragment : BaseFragment(), MenuSelectionListener {
                                     true,
                                 )
                         ) &&
-                            dob.isNullOrBlank() -> true
+                            dob.isNullOrBlank() -> {
+                            true
+                        }
 
-                        else -> false
+                        else -> {
+                            false
+                        }
                     }
                 }
 
-                MenuConstants.GENERAL_ID -> menuItem.isDisabled = isGeneralDisabled(dob)
-                MenuConstants.UNDER_AGE_FIVE_TO_TWO_MONTHS_ID ->
+                MenuConstants.GENERAL_ID -> {
+                    menuItem.isDisabled = isGeneralDisabled(dob)
+                }
+
+                MenuConstants.UNDER_AGE_FIVE_TO_TWO_MONTHS_ID -> {
                     menuItem.isDisabled =
                         isUnderFiveToTwoMonthsDisabled(dob)
+                }
 
-                MenuConstants.UNDER_AGE_ABOVE_FIVE_YEAR_ID ->
+                MenuConstants.UNDER_AGE_ABOVE_FIVE_YEAR_ID -> {
                     menuItem.isDisabled =
                         isUnderAgeAboveFiveYearsDisabled(dob)
+                }
 
-                MenuConstants.EPI_ID -> menuItem.isDisabled = !isUnderSixtyMonths(dob)
-                MenuConstants.TB_MENU_ID -> menuItem.isDisabled = false
-                MenuConstants.FP_MENU_MR ->
+                MenuConstants.EPI_ID -> {
+                    menuItem.isDisabled = !isUnderSixtyMonths(dob)
+                }
+
+                MenuConstants.TB_MENU_ID -> {
+                    menuItem.isDisabled = false
+                }
+
+                MenuConstants.FP_MENU_MR -> {
                     menuItem.isDisabled =
                         isUnderAgeFamilyPlanningDisabled(dob)
+                }
 
                 else -> {}
             }
@@ -347,7 +366,9 @@ class PatientMenuFragment : BaseFragment(), MenuSelectionListener {
         if (dob.isNullOrBlank()) return false
         val age = DateUtils.getV2YearMonthAndWeek(dob)
         return when {
-            age.years >= 5 -> false // Allow exactly 5 and more
+            age.years >= 5 -> false
+
+            // Allow exactly 5 and more
             else -> true
         }
     }
@@ -358,6 +379,7 @@ class PatientMenuFragment : BaseFragment(), MenuSelectionListener {
         return when {
             // Age is under 2 months
             age.years == 0 && age.months < 2 -> false
+
             // Age is exactly 2 months but with any week or day deviation
             // age.years == 0 && age.months == 2 && age.weeks == 0 && age.days== 0 -> false
             else -> true
@@ -372,10 +394,13 @@ class PatientMenuFragment : BaseFragment(), MenuSelectionListener {
             age.years == 0 && age.months < 2 -> true
 
             age.years == 0 && (age.months == 2 && age.weeks == 0 && age.days == 0) -> false
+
             // Age is exactly 5 years
             age.years == 5 && (age.months == 0 && age.weeks == 0 && age.days == 0) -> false
+
             // Age is more than 2 months but less than 5 years
             age.years < 5 -> false
+
             else -> true
         }
     }

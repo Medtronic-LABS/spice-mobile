@@ -391,7 +391,9 @@ object MemberAssessmentHistoryAdapterUtil {
                 context.getString(R.string.delivery_mode)
             }
 
-            else -> context.getString(R.string.current_status)
+            else -> {
+                context.getString(R.string.current_status)
+            }
         }
     }
 }

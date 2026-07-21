@@ -189,6 +189,7 @@ class HouseholdSearchActivity : BaseActivity(), View.OnClickListener {
                         .show(supportFragmentManager, FilterBottomSheetDialogFragment.TAG)
                 })
             }
+
             R.id.btnSort -> {
                 hideKeyboard(view)
                 handleSortClick()

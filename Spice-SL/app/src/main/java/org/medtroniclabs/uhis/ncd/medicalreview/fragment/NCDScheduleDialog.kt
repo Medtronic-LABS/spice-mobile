@@ -90,8 +90,13 @@ class NCDScheduleDialog : DialogFragment(), View.OnClickListener {
                     dismiss()
                 }
 
-                ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
             }
         }
     }

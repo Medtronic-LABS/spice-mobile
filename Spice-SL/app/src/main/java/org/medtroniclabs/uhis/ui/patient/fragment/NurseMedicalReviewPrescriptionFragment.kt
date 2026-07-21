@@ -356,8 +356,7 @@ class NurseMedicalReviewPrescriptionFragment :
             val currentView = binding.llMedicationList.getChildAt(i)
             if (currentView != null) {
                 val textview = currentView.findViewById<TextView>(R.id.tvMedicationName)
-                if (textview != null && textview.text.toString().equals(model.medicationName, true)
-                ) {
+                if (textview != null && textview.text.toString().equals(model.medicationName, true)) {
                     binding.llMedicationList.removeView(currentView)
                     val iterator = prescriptionViewModel.prescriptionUIModel?.iterator()
                     if (iterator != null) {
@@ -496,9 +495,6 @@ class NurseMedicalReviewPrescriptionFragment :
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
         model.dosageUnitNameEntered?.let {
@@ -530,9 +526,6 @@ class NurseMedicalReviewPrescriptionFragment :
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
 
@@ -617,9 +610,6 @@ class NurseMedicalReviewPrescriptionFragment :
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
         model.dosageFormNameEntered?.let {
@@ -698,9 +688,6 @@ class NurseMedicalReviewPrescriptionFragment :
                     p2: Int,
                     p3: Int,
                 ) {
-                    /**
-                     * this method is not used
-                     */
                 }
 
                 override fun onTextChanged(
@@ -709,9 +696,6 @@ class NurseMedicalReviewPrescriptionFragment :
                     p2: Int,
                     p3: Int,
                 ) {
-                    /**
-                     * this method is not used
-                     */
                 }
 
                 override fun afterTextChanged(p0: Editable?) {

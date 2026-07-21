@@ -72,11 +72,17 @@ class PatientsDataSource(
 
     private fun searchStatusForOrigin(patientStatusFromFilter: String?): String? =
         when {
-            origin.equals(UIConstants.ENROLLMENT_UNIQUE_ID, ignoreCase = true) ->
+            origin.equals(UIConstants.ENROLLMENT_UNIQUE_ID, ignoreCase = true) -> {
                 patientStatusFromFilter ?: FilterEnum.NOT_ENROLLED.name
-            isDispenseOrigin() ->
+            }
+
+            isDispenseOrigin() -> {
                 patientStatusFromFilter ?: FilterEnum.ENROLLED.name
-            else -> null
+            }
+
+            else -> {
+                null
+            }
         }
 
     private fun clearsPatientStatusFromFilter(): Boolean = origin.equals(UIConstants.ENROLLMENT_UNIQUE_ID, ignoreCase = true) || isDispenseOrigin()

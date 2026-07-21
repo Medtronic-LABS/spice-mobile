@@ -98,7 +98,10 @@ class DashboardFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vi
         if (isFoPoFilterMode) {
             viewModel.filterUiData.observe(viewLifecycleOwner) { resource ->
                 when (resource.state) {
-                    ResourceState.LOADING -> showLoading()
+                    ResourceState.LOADING -> {
+                        showLoading()
+                    }
+
                     ResourceState.SUCCESS -> {
                         hideLoading()
                         resource.data?.let { data ->
@@ -116,6 +119,7 @@ class DashboardFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vi
                             enableConfirm()
                         }
                     }
+
                     ResourceState.ERROR -> {
                         hideLoading()
                         enableConfirm()
@@ -293,7 +297,10 @@ class DashboardFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vi
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.btnApply -> applyFilter()
+            R.id.btnApply -> {
+                applyFilter()
+            }
+
             R.id.btnCancel -> {
                 viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDFILTERCANCELTRIGGERED)
                 viewModel.setFilterLiveData(

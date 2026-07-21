@@ -123,7 +123,10 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
                 launch {
                     viewModel.filterUiData.collect { resource ->
                         when (resource.state) {
-                            ResourceState.LOADING -> showLoading()
+                            ResourceState.LOADING -> {
+                                showLoading()
+                            }
+
                             ResourceState.SUCCESS -> {
                                 hideLoading()
                                 resource.data?.let { data ->
@@ -141,6 +144,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
                                     enableConfirm()
                                 }
                             }
+
                             ResourceState.ERROR -> {
                                 hideLoading()
                                 enableConfirm()
@@ -379,7 +383,10 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClic
 
     override fun onClick(view: View) {
         when (view.id) {
-            R.id.btnApply -> applyFilter()
+            R.id.btnApply -> {
+                applyFilter()
+            }
+
             R.id.btnCancel -> {
                 viewModel.setUserJourney(AnalyticsDefinedParams.HOUSEHOLDFILTERCANCELTRIGGERED)
                 if (isChcp) {

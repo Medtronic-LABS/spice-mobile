@@ -367,6 +367,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                     ),
                 )
             }
+
             binding.actionButtonFollowUp -> {
                 (activity as EnrollmentFormBuilderActivity).startAsNewActivity(
                     Intent(

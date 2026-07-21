@@ -452,9 +452,6 @@ class HIVStatusFragment : BaseFragment() {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -564,9 +561,6 @@ class HIVStatusFragment : BaseFragment() {
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
-                        /**
-                         * this method is not used
-                         */
                     }
                 }
         }

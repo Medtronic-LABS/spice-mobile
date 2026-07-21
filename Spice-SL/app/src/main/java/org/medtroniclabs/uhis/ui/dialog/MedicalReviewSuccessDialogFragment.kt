@@ -76,6 +76,7 @@ class MedicalReviewSuccessDialogFragment : DialogFragment(), View.OnClickListene
                 onDismissListener?.onDialogDismissListener()
                 dismiss()
             }
+
             binding.btnEnroll.id -> {
                 onDismissListener?.onDialogDismissListener(true)
                 dismiss()

@@ -238,10 +238,22 @@ class AssessmentOtherSymptomsFragment : BaseFragment(), FormEventListener, View.
 
     private fun getTitleById(id: String): String =
         when (id) {
-            AssessmentDefinedParams.muacCode -> getString(R.string.measuring_muac)
-            AssessmentDefinedParams.hasOedemaOfBothFeet -> getString(R.string.checking_for_oedema)
-            AssessmentDefinedParams.chestInDrawing -> getString(R.string.chest_in_drawing)
-            AssessmentDefinedParams.rdtTest -> getString(R.string.job_aid_reading_result)
+            AssessmentDefinedParams.muacCode -> {
+                getString(R.string.measuring_muac)
+            }
+
+            AssessmentDefinedParams.hasOedemaOfBothFeet -> {
+                getString(R.string.checking_for_oedema)
+            }
+
+            AssessmentDefinedParams.chestInDrawing -> {
+                getString(R.string.chest_in_drawing)
+            }
+
+            AssessmentDefinedParams.rdtTest -> {
+                getString(R.string.job_aid_reading_result)
+            }
+
             else -> {
                 id
             }

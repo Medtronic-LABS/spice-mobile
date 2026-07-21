@@ -56,18 +56,21 @@ class HouseHoldRepository @Inject constructor(
                         context.assets,
                     )
                 }
+
                 DefinedParams.EXTERNAL_MEMBER_REGISTRATION -> {
                     CommonUtils.getStringFromAssets(
                         DefinedParams.EXTERNAL_MEMBER_REGISTRATION + ".json",
                         context.assets,
                     )
                 }
+
                 DefinedParams.HOUSEHOLD_REGISTRATION -> {
                     CommonUtils.getStringFromAssets(
                         DefinedParams.HOUSEHOLD_REGISTRATION + ".json",
                         context.assets,
                     )
                 }
+
                 else -> {
                     roomHelper.getFormData(formType)
                 }

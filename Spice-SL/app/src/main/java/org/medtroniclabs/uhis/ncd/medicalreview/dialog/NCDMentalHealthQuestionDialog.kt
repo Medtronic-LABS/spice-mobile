@@ -446,6 +446,7 @@ class NCDMentalHealthQuestionDialog(private val callback: ((successDialog: Pair<
 
         when (myFormType()) {
             AssessmentDefinedParams.phq4 -> CommonUtils.calculatePHQScore(map)
+
             AssessmentDefinedParams.phq9 -> CommonUtils.calculatePHQScore(
                 map,
                 type = AssessmentDefinedParams.PHQ9,
@@ -457,6 +458,7 @@ class NCDMentalHealthQuestionDialog(private val callback: ((successDialog: Pair<
             )
 
             AssessmentDefinedParams.cageAid -> calculateCAGEAIDSCore(map, serverData)
+
             AssessmentDefinedParams.suicidalIdeation -> calculateSuicidalIdeation(map)
         }
 
@@ -496,7 +498,10 @@ class NCDMentalHealthQuestionDialog(private val callback: ((successDialog: Pair<
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.ivClose.id, binding.btnCancel.id -> dismiss()
+            binding.ivClose.id, binding.btnCancel.id -> {
+                dismiss()
+            }
+
             binding.btnConfirm.id -> {
                 val assessment = formGenerator.formSubmitAction(v)
                 if (assessment) {

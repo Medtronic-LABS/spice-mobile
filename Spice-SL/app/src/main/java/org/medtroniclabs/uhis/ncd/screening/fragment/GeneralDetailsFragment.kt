@@ -81,24 +81,46 @@ class GeneralDetailsFragment : BaseFragment(), View.OnClickListener {
                 showCommunityOptions()
                 restoreTypeSelection()
             }
-            else -> binding.rbFacility.isChecked = true
+
+            else -> {
+                binding.rbFacility.isChecked = true
+            }
         }
     }
 
     // Restores the type selection based on what was previously stored in the ViewModel
     private fun restoreTypeSelection() {
         when (viewModel.siteDetail.categoryType) {
-            OPDTriage -> binding.rbTypeBtn1.isChecked = true
-            outpatient -> binding.rbTypeBtn2.isChecked = true
-            inpatient -> binding.rbTypeBtn3.isChecked = true
-            Pharmacy -> binding.rbTypeBtn4.isChecked = true
+            OPDTriage -> {
+                binding.rbTypeBtn1.isChecked = true
+            }
+
+            outpatient -> {
+                binding.rbTypeBtn2.isChecked = true
+            }
+
+            inpatient -> {
+                binding.rbTypeBtn3.isChecked = true
+            }
+
+            Pharmacy -> {
+                binding.rbTypeBtn4.isChecked = true
+            }
+
             OTHER -> {
                 binding.rbTypeBtn5.isChecked = true
                 binding.etOthers.visible()
                 binding.etOthers.setText(viewModel.siteDetail.otherType)
             }
-            DoorToDoor -> binding.rbTypeBtn6.isChecked = true
-            Camp -> binding.rbTypeBtn7.isChecked = true
+
+            DoorToDoor -> {
+                binding.rbTypeBtn6.isChecked = true
+            }
+
+            Camp -> {
+                binding.rbTypeBtn7.isChecked = true
+            }
+
             else -> {
                 if (viewModel.siteDetail.category == Community) {
                     binding.etOthers.text = null
@@ -230,6 +252,7 @@ class GeneralDetailsFragment : BaseFragment(), View.OnClickListener {
                         viewModel.siteDetail.categoryDisplayName = getString(R.string.clinic)
                         showFacilityOptions()
                     }
+
                     R.id.rbCommunity -> {
                         viewModel.siteDetail.category = Community
                         viewModel.siteDetail.categoryDisplayName = getString(R.string.community)
@@ -281,17 +304,36 @@ class GeneralDetailsFragment : BaseFragment(), View.OnClickListener {
         radioButton: Int,
     ) {
         when (radioGroup.checkedRadioButtonId) {
-            R.id.rbTypeBtn1 -> configureCategoryType(R.string.opd_triage, OPDTriage)
-            R.id.rbTypeBtn2 -> configureCategoryType(R.string.outpatient, outpatient)
-            R.id.rbTypeBtn3 -> configureCategoryType(R.string.inpatient, inpatient)
-            R.id.rbTypeBtn4 -> configureCategoryType(R.string.pharmacy, Pharmacy)
+            R.id.rbTypeBtn1 -> {
+                configureCategoryType(R.string.opd_triage, OPDTriage)
+            }
+
+            R.id.rbTypeBtn2 -> {
+                configureCategoryType(R.string.outpatient, outpatient)
+            }
+
+            R.id.rbTypeBtn3 -> {
+                configureCategoryType(R.string.inpatient, inpatient)
+            }
+
+            R.id.rbTypeBtn4 -> {
+                configureCategoryType(R.string.pharmacy, Pharmacy)
+            }
+
             R.id.rbTypeBtn5 -> {
                 binding.etOthers.visible()
                 viewModel.siteDetail.categoryDisplayType = getString(R.string.Other)
                 viewModel.siteDetail.categoryType = OTHER
             }
-            R.id.rbTypeBtn6 -> configureCategoryType(R.string.door_to_door, DoorToDoor)
-            R.id.rbTypeBtn7 -> configureCategoryType(R.string.camp, Camp)
+
+            R.id.rbTypeBtn6 -> {
+                configureCategoryType(R.string.door_to_door, DoorToDoor)
+            }
+
+            R.id.rbTypeBtn7 -> {
+                configureCategoryType(R.string.camp, Camp)
+            }
+
             else -> {
                 val facilityList = listOf(OTHER, OPDTriage, outpatient, inpatient, Pharmacy)
                 val communityList = listOf(DoorToDoor, Camp)

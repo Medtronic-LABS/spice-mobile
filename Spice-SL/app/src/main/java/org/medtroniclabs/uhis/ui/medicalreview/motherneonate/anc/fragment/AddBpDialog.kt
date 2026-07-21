@@ -261,7 +261,10 @@ class AddBpDialog : DialogFragment(), View.OnClickListener {
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.btnOkay.id -> handleOkayClick()
+            binding.btnOkay.id -> {
+                handleOkayClick()
+            }
+
             binding.btnCancel.id, binding.ivClose.id -> {
                 viewModel.setUserJourney(AnalyticsDefinedParams.CANCELBUTTONTRIGGERED)
                 dismiss()

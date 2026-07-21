@@ -246,11 +246,16 @@ class NCDFollowUpViewModel @Inject constructor(
         }
         for (chip in filterByDateRange) {
             result = when (chip.name.lowercase()) {
-                NCDFollowUpUtils.today -> Pair(startMillis, endMillis)
-                Screening.Yesterday.lowercase() -> Pair(
-                    startMillis - oneDayMillis,
-                    endMillis - oneDayMillis,
-                )
+                NCDFollowUpUtils.today -> {
+                    Pair(startMillis, endMillis)
+                }
+
+                Screening.Yesterday.lowercase() -> {
+                    Pair(
+                        startMillis - oneDayMillis,
+                        endMillis - oneDayMillis,
+                    )
+                }
 
                 NCDFollowUpUtils.customise -> {
                     // Example: Provide a default custom date range or retrieve it from somewhere
@@ -262,7 +267,9 @@ class NCDFollowUpViewModel @Inject constructor(
                     }
                 }
 
-                else -> null
+                else -> {
+                    null
+                }
             }
         }
         return result
@@ -277,9 +284,18 @@ class NCDFollowUpViewModel @Inject constructor(
             isCompleted = true,
         )
         val (triple, list) = when (typeOffline) {
-            NCDFollowUpUtils.SCREENED -> sortModel?.isScreeningDueDate to null
-            NCDFollowUpUtils.Assessment_Type -> sortModel?.isAssessmentDueDate to null
-            NCDFollowUpUtils.Defaulters_Type -> sortModel?.isMedicalReviewDueDate to null
+            NCDFollowUpUtils.SCREENED -> {
+                sortModel?.isScreeningDueDate to null
+            }
+
+            NCDFollowUpUtils.Assessment_Type -> {
+                sortModel?.isAssessmentDueDate to null
+            }
+
+            NCDFollowUpUtils.Defaulters_Type -> {
+                sortModel?.isMedicalReviewDueDate to null
+            }
+
             NCDFollowUpUtils.LTFU_Type -> {
                 val isAssessmentDue = sortModel?.isAssessmentDueDate == true
                 val value =
@@ -293,7 +309,9 @@ class NCDFollowUpViewModel @Inject constructor(
                 isAssessmentDue to value
             }
 
-            else -> null to null
+            else -> {
+                null to null
+            }
         }
         sortTriple = Pair(triple, list)
         val count = listOf(

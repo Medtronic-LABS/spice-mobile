@@ -350,22 +350,30 @@ class FamilyPlanMedicalReviewActivity :
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            binding.ivPrescription.id -> openPrescriptionActivity()
-            binding.ivInvestigation.id -> openInvestigationActivity()
+            binding.ivPrescription.id -> {
+                openPrescriptionActivity()
+            }
+
+            binding.ivInvestigation.id -> {
+                openInvestigationActivity()
+            }
+
             binding.btnSubmit.id -> {
                 validateInputRequest()
             }
 
-            binding.btnRefer.id -> viewModel.familyPlanningCreateLiveData.value?.data?.let {
-                ReferPatientFragment
-                    .newInstance(
-                        MedicalReviewTypeEnums.FAMILY_PLANNING_REVIEW.name,
-                        it.patientReference,
-                        it.encounterId,
-                    ).show(
-                        supportFragmentManager,
-                        ReferPatientFragment.TAG,
-                    )
+            binding.btnRefer.id -> {
+                viewModel.familyPlanningCreateLiveData.value?.data?.let {
+                    ReferPatientFragment
+                        .newInstance(
+                            MedicalReviewTypeEnums.FAMILY_PLANNING_REVIEW.name,
+                            it.patientReference,
+                            it.encounterId,
+                        ).show(
+                            supportFragmentManager,
+                            ReferPatientFragment.TAG,
+                        )
+                }
             }
 
             binding.btnDone.id -> {

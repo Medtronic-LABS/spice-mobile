@@ -301,7 +301,10 @@ class ReferPatientFragment : BaseDialogFragment(), View.OnClickListener {
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.btnCancel.id, binding.ivClose.id -> dismiss()
+            binding.btnCancel.id, binding.ivClose.id -> {
+                dismiss()
+            }
+
             binding.btnRefer.id -> {
                 postResultInput()
             }
@@ -313,17 +316,26 @@ class ReferPatientFragment : BaseDialogFragment(), View.OnClickListener {
         val patientReference: String? = arguments?.getString(DefinedParams.PatientReference, "")
         val encounterId: String? = arguments?.getString(DefinedParams.ENCOUNTER_ID, "")
         val referralTicketType: String = when (assessmentName) {
-            MedicalReviewTypeEnums.ABOVE_FIVE_YEARS.name, MedicalReviewTypeEnums.UNDER_FIVE_YEARS.name, MedicalReviewTypeEnums.UNDER_TWO_MONTHS.name -> DefinedParams.ICCM
-            MedicalReviewTypeEnums.ANC_REVIEW.name, MedicalReviewTypeEnums.PNC_MOTHER_REVIEW.name, MedicalReviewTypeEnums.MOTHER_DELIVERY_REVIEW.name -> DefinedParams.RMNCH
+            MedicalReviewTypeEnums.ABOVE_FIVE_YEARS.name, MedicalReviewTypeEnums.UNDER_FIVE_YEARS.name, MedicalReviewTypeEnums.UNDER_TWO_MONTHS.name -> {
+                DefinedParams.ICCM
+            }
+
+            MedicalReviewTypeEnums.ANC_REVIEW.name, MedicalReviewTypeEnums.PNC_MOTHER_REVIEW.name, MedicalReviewTypeEnums.MOTHER_DELIVERY_REVIEW.name -> {
+                DefinedParams.RMNCH
+            }
+
             MedicalReviewTypeEnums.TB.name -> {
                 MedicalReviewTypeEnums.TB.name
             }
+
             MedicalReviewTypeEnums.FAMILY_PLANNING_REVIEW.name -> {
                 MedicalReviewTypeEnums.FAMILY_PLANNING.name
             }
+
             MedicalReviewTypeEnums.HIV.name -> {
                 MedicalReviewTypeEnums.HIV.name
             }
+
             else -> {
                 ""
             }

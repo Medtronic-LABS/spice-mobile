@@ -402,7 +402,10 @@ class TagListCustomView(
             is ChipViewItemModel -> {
                 Pair(data.cultureValue ?: data.name, data.name)
             }
-            else -> null
+
+            else -> {
+                null
+            }
         }
 
     private fun getActualNameOfChip(data: Any): String? {
@@ -410,7 +413,10 @@ class TagListCustomView(
             is ChipViewItemModel -> {
                 return data.name
             }
-            else -> null
+
+            else -> {
+                null
+            }
         }
     }
 

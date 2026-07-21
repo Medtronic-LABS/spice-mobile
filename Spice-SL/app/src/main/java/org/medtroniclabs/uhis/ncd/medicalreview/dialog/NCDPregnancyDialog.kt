@@ -871,13 +871,21 @@ class NCDPregnancyDialog(private val callback: ((isPositiveResult: Boolean, mess
                 })
             }
 
-            binding.tvLastMenstrualPeriodDate.id -> showDatePickerDialog(binding.tvLastMenstrualPeriodDate)
+            binding.tvLastMenstrualPeriodDate.id -> {
+                showDatePickerDialog(binding.tvLastMenstrualPeriodDate)
+            }
 
-            binding.tvDiagnosesTime.id -> showDatePickerDialog(binding.tvDiagnosesTime)
+            binding.tvDiagnosesTime.id -> {
+                showDatePickerDialog(binding.tvDiagnosesTime)
+            }
 
-            binding.tvDeliveryDate.id -> showDatePickerDialog(binding.tvDeliveryDate)
+            binding.tvDeliveryDate.id -> {
+                showDatePickerDialog(binding.tvDeliveryDate)
+            }
 
-            binding.ivClose.id, binding.btnCancel.id -> if (patientDetailViewModel.getNCDInitialMedicalReview()) dismiss() else listener?.closePage()
+            binding.ivClose.id, binding.btnCancel.id -> {
+                if (patientDetailViewModel.getNCDInitialMedicalReview()) dismiss() else listener?.closePage()
+            }
         }
     }
 

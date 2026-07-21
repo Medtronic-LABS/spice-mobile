@@ -668,11 +668,13 @@ class AssessmentNCDSummaryFragment : BaseFragment(), View.OnClickListener {
                     binding.clRedRisk.background =
                         ContextCompat.getDrawable(requireContext(), R.drawable.bg_red_risk_green)
                 }
+
                 DefinedParams.RedRiskModerate -> {
                     binding.ivRedRisk.setImageResource(R.drawable.ic_red_risk_orange)
                     binding.clRedRisk.background =
                         ContextCompat.getDrawable(requireContext(), R.drawable.bg_red_risk_orange)
                 }
+
                 DefinedParams.RedRiskHigh -> {
                     binding.ivRedRisk.setImageResource(R.drawable.ic_red_risk_red)
                     binding.clRedRisk.background =

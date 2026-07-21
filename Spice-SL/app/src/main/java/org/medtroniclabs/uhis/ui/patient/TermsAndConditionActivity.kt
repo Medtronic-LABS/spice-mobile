@@ -56,12 +56,14 @@ class TermsAndConditionActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { url ->
                         loadRespectiveWebpage(url)
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                 }

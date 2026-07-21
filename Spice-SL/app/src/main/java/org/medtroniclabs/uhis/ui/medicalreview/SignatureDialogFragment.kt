@@ -69,9 +69,18 @@ class SignatureDialogFragment() : DialogFragment(), View.OnClickListener {
 
     override fun onClick(view: View) {
         when (view.id) {
-            binding.btnClearSign.id -> binding.signatureView.clear()
-            binding.btnCancel.id -> dismiss()
-            binding.clTitleCard.ivClose.id -> dismiss()
+            binding.btnClearSign.id -> {
+                binding.signatureView.clear()
+            }
+
+            binding.btnCancel.id -> {
+                dismiss()
+            }
+
+            binding.clTitleCard.ivClose.id -> {
+                dismiss()
+            }
+
             binding.btnConfirm.id -> {
                 if (isSigned()) {
                     signatureListener?.applySignature(binding.signatureView.getSignatureBitmap())

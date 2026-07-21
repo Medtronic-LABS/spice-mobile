@@ -154,9 +154,6 @@ class ClinicalSummaryUnderFiveYearsFragment : BaseFragment() {
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }

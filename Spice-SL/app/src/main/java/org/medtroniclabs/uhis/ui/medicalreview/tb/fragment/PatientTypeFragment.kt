@@ -148,7 +148,10 @@ class PatientTypeFragment : DialogFragment(), View.OnClickListener {
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.btnOkay.id -> submitPatientType()
+            binding.btnOkay.id -> {
+                submitPatientType()
+            }
+
             else -> {
                 patientViewModel.setUserJourney(AnalyticsDefinedParams.CANCELBUTTONTRIGGERED)
                 dismiss()

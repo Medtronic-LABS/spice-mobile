@@ -109,6 +109,7 @@ class InstructionExpansionDialog : DialogFragment(), View.OnClickListener {
                 nurseViewModel.instrctionEntered = instructionText.toString()
                 dismiss()
             }
+
             binding.ivClose.id -> {
                 dismiss()
             }

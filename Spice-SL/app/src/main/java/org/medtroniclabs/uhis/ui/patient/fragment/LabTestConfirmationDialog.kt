@@ -77,9 +77,13 @@ class LabTestConfirmationDialog(private val model: LabTestModel) : DialogFragmen
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.labelHeader.ivClose.id -> dismiss()
+            binding.labelHeader.ivClose.id -> {
+                dismiss()
+            }
 
-            binding.btnCancel.id -> dismiss()
+            binding.btnCancel.id -> {
+                dismiss()
+            }
 
             binding.btnConfirm.id -> {
                 if (connectivityManager.isNetworkAvailable()) {

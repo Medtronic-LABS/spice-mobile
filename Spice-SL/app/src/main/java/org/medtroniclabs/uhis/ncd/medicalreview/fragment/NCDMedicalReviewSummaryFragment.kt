@@ -234,11 +234,13 @@ class NCDMedicalReviewSummaryFragment :
             binding.tvNextMedicalReviewLabelText.id -> {
                 showDatePickerDialog()
             }
+
             binding.btnConfirmDiagnosis.id -> {
                 withNetworkAvailability(online = {
                     (requireActivity() as? NCDMedicalReviewActivity)?.showConfirmDiagnoses()
                 })
             }
+
             binding.btnMedicationPrescribed.id -> {
                 (requireActivity() as? NCDMedicalReviewActivity)?.showPrescription()
             }
@@ -288,7 +290,9 @@ class NCDMedicalReviewSummaryFragment :
                     false
                 }
 
-                else -> true
+                else -> {
+                    true
+                }
             }
         } ?: false
     }

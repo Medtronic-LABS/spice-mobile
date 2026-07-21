@@ -61,12 +61,15 @@ class DangerSignsDialog : DialogFragment(), View.OnClickListener {
                 isUnusualSleepy -> {
                     binding.dangerSignType.text = getString(R.string.unconscious_unusually_sleepy)
                 }
+
                 isConvulsionPastFewDays -> {
                     binding.dangerSignType.text = getString(R.string.convulsions)
                 }
+
                 isVomiting -> {
                     binding.dangerSignType.text = getString(R.string.vomits_everything)
                 }
+
                 isBreastfeed -> {
                     binding.dangerSignType.text = getString(R.string.unable_to_drink_or_breastfeed)
                 }
@@ -84,6 +87,7 @@ class DangerSignsDialog : DialogFragment(), View.OnClickListener {
             binding.btnLink.id -> {
                 okayButtonClickListener?.onDangerSignsClicked(true)
             }
+
             binding.btnCancel.id -> {
                 dismiss()
                 okayButtonClickListener?.onDangerSignsClicked(false)

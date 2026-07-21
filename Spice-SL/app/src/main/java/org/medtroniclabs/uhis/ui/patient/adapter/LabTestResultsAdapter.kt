@@ -174,9 +174,6 @@ class LabTestResultsAdapter(private val labTestName: String?) :
             }
 
             override fun onNothingSelected(p0: AdapterView<*>?) {
-                /**
-                 * this method is not used
-                 */
             }
         }
     }

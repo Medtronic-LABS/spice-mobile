@@ -334,7 +334,7 @@ class SymptomsAdherenceFragment : BaseFragment() {
             binding.tvWorseningSymptomsErrorMessage.visibility = View.VISIBLE
         } else {
             nurseMedicalReviewViewModel.nurseMrRequestModel.symptomsLog?.hasSymptoms =
-                if (selectedWorseningSymptom.equals(getString(R.string.yes), true))true else false
+                if (selectedWorseningSymptom.equals(getString(R.string.yes), true)) true else false
             binding.tvWorseningSymptomsErrorMessage.visibility = View.GONE
         }
         if (binding.symptomsSpinner.visibility == View.VISIBLE && assessmentViewModel.selectedSymptoms.value.isNullOrEmpty()) {

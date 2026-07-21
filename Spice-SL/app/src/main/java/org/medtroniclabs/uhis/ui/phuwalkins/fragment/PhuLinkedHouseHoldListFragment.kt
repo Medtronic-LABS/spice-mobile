@@ -158,6 +158,7 @@ class PhuLinkedHouseHoldListFragment(private val patientLinkedDetails: UnAssigne
                     patientLinkedDetails.villageId,
                 )
             }
+
             R.id.btnAddHousehold -> {
                 withLocationCheck({
                     val intent = Intent(requireContext(), ConsentFormActivity::class.java)

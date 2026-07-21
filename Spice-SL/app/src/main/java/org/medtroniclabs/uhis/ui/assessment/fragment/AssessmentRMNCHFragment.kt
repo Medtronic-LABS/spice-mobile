@@ -161,6 +161,7 @@ class AssessmentRMNCHFragment :
         viewModel.memberDetailsLiveData.observe(viewLifecycleOwner) { resource ->
             when (resource.state) {
                 ResourceState.LOADING -> {}
+
                 ResourceState.SUCCESS -> {
                     showHideOptionsForChildHealth()
                 }
@@ -694,8 +695,14 @@ class AssessmentRMNCHFragment :
             viewModel.setUserJourney(AnalyticsDefinedParams.SUBMITBUTTONTRIGGERED)
             val result = serverData?.let {
                 val menuType = when (viewModel.workflowName) {
-                    RMNCH.PNC -> RMNCH.PNC
-                    RMNCH.ANC -> RMNCH.ANC
+                    RMNCH.PNC -> {
+                        RMNCH.PNC
+                    }
+
+                    RMNCH.ANC -> {
+                        RMNCH.ANC
+                    }
+
                     else -> {
                         null
                     }
@@ -848,7 +855,10 @@ class AssessmentRMNCHFragment :
 
     private fun getTitleById(id: String): String =
         when (id) {
-            MUAC -> getString(R.string.measuring_muac)
+            MUAC -> {
+                getString(R.string.measuring_muac)
+            }
+
             else -> {
                 id
             }
@@ -1332,6 +1342,7 @@ class AssessmentRMNCHFragment :
                     null
                 }
             }
+
             AssessmentDefinedParams.HEMOGLOBIN -> {
                 val currentValue = CommonUtils.getDoubleOrNull(value)
                 val previousValue = CommonUtils.getDoubleOrNull(viewModel.previousAssessment?.observations?.hemoglobin)
@@ -1343,6 +1354,7 @@ class AssessmentRMNCHFragment :
                     null
                 }
             }
+
             AssessmentDefinedParams.FUNDAL_HEIGHT -> {
                 val currentValue = CommonUtils.getDoubleOrNull(value)
                 val previousValue = CommonUtils.getDoubleOrNull(viewModel.previousAssessment?.observations?.fundalHeight)
@@ -1355,7 +1367,9 @@ class AssessmentRMNCHFragment :
                 }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     /**
@@ -1425,7 +1439,9 @@ class AssessmentRMNCHFragment :
                 }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     private fun evaluatePncPreviousValue(
@@ -1445,7 +1461,9 @@ class AssessmentRMNCHFragment :
                 }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     /**

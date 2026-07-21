@@ -146,6 +146,7 @@ object MemberRegistration {
 
             // Minimum -30 Age Difference for Grandparent
             GRAND_PARENT -> if (ageDifference <= -30) null else ctx.getString(R.string.age_validation_grandparent)
+
             else -> null
         }
     }

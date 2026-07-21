@@ -78,22 +78,29 @@ object AssessmentObservationUtils {
                 buildNCDCataractObservations(assessmentMap, service)
             }
 
-            MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase() ->
+            MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase() -> {
                 buildPregnantWomenProfileObservations(assessmentMap)
+            }
 
-            MenuConstants.PREGNANCY_OUTCOME.lowercase() ->
+            MenuConstants.PREGNANCY_OUTCOME.lowercase() -> {
                 buildPregnancyOutcomeObservations(assessmentMap, pregnancyEpisodeId)
+            }
 
-            MenuConstants.ANC.lowercase() ->
+            MenuConstants.ANC.lowercase() -> {
                 buildAncObservations(assessmentMap)
+            }
 
-            MenuConstants.PNC_MOTHER.lowercase() ->
+            MenuConstants.PNC_MOTHER.lowercase() -> {
                 buildPncObservations(assessmentMap)
+            }
 
-            MenuConstants.FP_MENU_ID.lowercase() ->
+            MenuConstants.FP_MENU_ID.lowercase() -> {
                 buildFamilyPlanningObservations(assessmentMap)
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 
@@ -223,9 +230,13 @@ object AssessmentObservationUtils {
 
     private fun isNewbornDead(babyData: Map<*, *>): Boolean {
         return when (val isBabyAlive = babyData[IS_BABY_ALIVE]) {
-            is String -> !isBabyAlive.equals(YES, ignoreCase = true)
+            is String -> {
+                !isBabyAlive.equals(YES, ignoreCase = true)
+            }
 
-            is Boolean -> !isBabyAlive
+            is Boolean -> {
+                !isBabyAlive
+            }
 
             else -> {
                 val value = isBabyAlive?.toString() ?: return false
@@ -242,13 +253,18 @@ object AssessmentObservationUtils {
 
     private fun resolveOptionId(value: Any?): String? =
         when (value) {
-            is String -> value.trim().takeIf { it.isNotEmpty() && it != DefinedParams.DEFAULT_ID }
+            is String -> {
+                value.trim().takeIf { it.isNotEmpty() && it != DefinedParams.DEFAULT_ID }
+            }
+
             is Map<*, *> -> {
                 val id = (value[DefinedParams.ID] ?: value["id"])?.toString()?.trim()
                 id?.takeIf { it.isNotEmpty() && it != DefinedParams.DEFAULT_ID }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     /**
@@ -322,13 +338,17 @@ object AssessmentObservationUtils {
         menuId: String,
     ): HashMap<String, Any>? =
         when (menuId.lowercase()) {
-            MenuConstants.NCD_MENU_ID.lowercase() ->
+            MenuConstants.NCD_MENU_ID.lowercase() -> {
                 (assessmentMap[ncd] ?: assessmentMap[MenuConstants.NCD_MENU_ID]) as? HashMap<String, Any>
+            }
 
-            MenuConstants.CATARACT_MENU_ID.lowercase() ->
+            MenuConstants.CATARACT_MENU_ID.lowercase() -> {
                 resolveCataractVitalsMap(assessmentMap)
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     /**
@@ -376,14 +396,19 @@ object AssessmentObservationUtils {
      */
     private fun formatNumericValue(value: Any?): String? =
         when (value) {
-            is Number -> formatObservationNumber(value)
+            is Number -> {
+                formatObservationNumber(value)
+            }
+
             is String -> {
                 val trimmed = value.trim()
                 trimmed.toDoubleOrNull()?.let { formatObservationNumber(it) }
                     ?: trimmed.takeIf { it.isNotEmpty() }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     private fun stringValue(value: Any?): String? = (value as? String)?.trim()?.takeIf { it.isNotEmpty() }
@@ -402,13 +427,16 @@ object AssessmentObservationUtils {
      */
     private fun joinListValue(value: Any?): String? =
         when (value) {
-            is List<*> ->
+            is List<*> -> {
                 value
                     .mapNotNull { listItemValue(it) }
                     .takeIf { it.isNotEmpty() }
                     ?.joinToString(", ")
+            }
 
-            else -> stringValue(value)
+            else -> {
+                stringValue(value)
+            }
         }
 
     private fun listItemValue(item: Any?): String? =
@@ -459,7 +487,10 @@ object AssessmentObservationUtils {
 
     private fun resolveGlucoseTypeValue(value: Any?): String? =
         when (value) {
-            is String -> value.trim().takeIf { it.isNotEmpty() }
+            is String -> {
+                value.trim().takeIf { it.isNotEmpty() }
+            }
+
             is Map<*, *> -> {
                 sequenceOf(
                     value[DefinedParams.ID],
@@ -469,6 +500,8 @@ object AssessmentObservationUtils {
                 ).firstNotNullOfOrNull { resolveGlucoseTypeValue(it) }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 }

@@ -213,10 +213,12 @@ class FormSummaryReporter(
             }
         } else {
             when (value) {
-                is String -> return if (Screening.national_id == value || Screening.passport == value || Screening.birthCertificate == value) {
-                    CommonUtils.getIdentityDisplayName(value)
-                } else {
-                    value
+                is String -> {
+                    return if (Screening.national_id == value || Screening.passport == value || Screening.birthCertificate == value) {
+                        CommonUtils.getIdentityDisplayName(value)
+                    } else {
+                        value
+                    }
                 }
 
                 is Map<*, *> -> {

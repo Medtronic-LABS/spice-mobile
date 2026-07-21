@@ -99,19 +99,21 @@ object Validator {
     ): String? {
         var errorMessage: String? = null
         when {
-            pulseVal < pulseMinValue ->
+            pulseVal < pulseMinValue -> {
                 errorMessage =
                     context.getString(
                         R.string.pulse_min_validation,
                         CommonUtils.getDecimalFormatted(pulseMinValue),
                     )
+            }
 
-            pulseVal > pulseMaxValue ->
+            pulseVal > pulseMaxValue -> {
                 errorMessage =
                     context.getString(
                         R.string.pulse_max_validation,
                         CommonUtils.getDecimalFormatted(pulseMaxValue),
                     )
+            }
         }
         return errorMessage
     }
@@ -136,20 +138,24 @@ object Validator {
     ): String? {
         var errorMessage: String? = null
         when {
-            diastolic < minValue || systolic < minValue -> errorMessage = context.getString(
-                R.string.systolic_diastolic_min_validation,
-                CommonUtils.getDecimalFormatted(minValue),
-            )
+            diastolic < minValue || systolic < minValue -> {
+                errorMessage = context.getString(
+                    R.string.systolic_diastolic_min_validation,
+                    CommonUtils.getDecimalFormatted(minValue),
+                )
+            }
 
-            diastolic > maxValue || systolic > maxValue ->
+            diastolic > maxValue || systolic > maxValue -> {
                 errorMessage = context.getString(
                     R.string.systolic_diastolic_max_validation,
                     CommonUtils.getDecimalFormatted(maxValue),
                 )
+            }
 
-            diastolic > systolic ->
+            diastolic > systolic -> {
                 errorMessage =
                     context.getString(R.string.systolic_greater_than_diastolic)
+            }
         }
         return errorMessage
     }

@@ -282,7 +282,9 @@ object ANCAssessmentEvaluator {
                     }
                 }
 
-                else -> false
+                else -> {
+                    false
+                }
             }
         }
     }

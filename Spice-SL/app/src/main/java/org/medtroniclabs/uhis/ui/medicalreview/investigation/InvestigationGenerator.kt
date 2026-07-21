@@ -516,13 +516,15 @@ class InvestigationGenerator(
 
             inputType?.let {
                 when (it) {
-                    InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_NUMBER ->
+                    InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_NUMBER -> {
                         binding.etUserInput.inputType =
                             InputType.TYPE_CLASS_NUMBER
+                    }
 
-                    InputType.TYPE_NUMBER_FLAG_DECIMAL ->
+                    InputType.TYPE_NUMBER_FLAG_DECIMAL -> {
                         binding.etUserInput.inputType =
                             InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    }
 
                     else -> {
                         binding.etUserInput.inputType = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES

@@ -161,9 +161,6 @@ class AssessmentNCDFragment : BaseFragment(), FormEventListener, View.OnClickLis
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
         binding.symptomCard.otherHypertensionSymptom.tvTitle.text =

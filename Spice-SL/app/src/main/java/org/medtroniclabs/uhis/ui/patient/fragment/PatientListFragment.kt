@@ -206,9 +206,6 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             count: Int,
             after: Int,
         ) {
-            /**
-             * this method is not used
-             */
         }
 
         override fun onTextChanged(
@@ -217,9 +214,6 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             before: Int,
             count: Int,
         ) {
-            /**
-             * this method is not used
-             */
         }
 
         override fun afterTextChanged(s: Editable?) {
@@ -304,6 +298,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     fragmentVm.isCallRegistered.postValue(true)
@@ -311,6 +306,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                         fragmentVm.triggerDial(phoneNumber)
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let { message ->
@@ -376,6 +372,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.SUCCESS -> {
                     if (shouldShowPatientHistory) {
                         hideLoading()
@@ -385,6 +382,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                         }
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     Toast

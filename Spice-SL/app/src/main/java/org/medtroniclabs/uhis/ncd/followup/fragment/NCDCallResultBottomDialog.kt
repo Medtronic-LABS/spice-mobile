@@ -126,7 +126,10 @@ class NCDCallResultBottomDialog : BottomSheetDialogFragment(), View.OnClickListe
 
                 var otherReason: String? = null
                 val reason = when {
-                    !isSuccess -> viewModel.unSuccessfulHashMap[DefinedParams.UN_SUCCESSFUL] as? String
+                    !isSuccess -> {
+                        viewModel.unSuccessfulHashMap[DefinedParams.UN_SUCCESSFUL] as? String
+                    }
+
                     (viewModel.patientStatusHashMap[DefinedParams.PATIENT_STATUS] as? String)
                         ?.equals(wont_visit_facility, true) == true -> {
                         val selectedTagName = reasonListCustomView.getSelectedTags().firstOrNull()?.name
@@ -139,7 +142,10 @@ class NCDCallResultBottomDialog : BottomSheetDialogFragment(), View.OnClickListe
                             selectedTagName
                         }
                     }
-                    else -> null
+
+                    else -> {
+                        null
+                    }
                 }
 
                 val patientStatus = viewModel.patientStatusHashMap[DefinedParams.PATIENT_STATUS] as? String
@@ -230,7 +236,7 @@ class NCDCallResultBottomDialog : BottomSheetDialogFragment(), View.OnClickListe
                         val selectedItem = adapter.getData(position = pos)
                         selectedItem?.let {
                             val selectedId = (it[DefinedParams.ID] as? Long) ?: null
-                            val name = it[DefinedParams.NAME ] as String?
+                            val name = it[DefinedParams.NAME] as String?
                             if (selectedId != DefinedParams.DEFAULT_SELECT_ID) {
                                 viewModel.selectedHealthFacilityId = selectedId
                             } else {
@@ -483,7 +489,10 @@ class NCDCallResultBottomDialog : BottomSheetDialogFragment(), View.OnClickListe
                     viewModel.getPatientRegisterResponse.value?.data?.let { data ->
                         var otherReason: String? = null
                         val reason = when {
-                            !isSuccess -> viewModel.unSuccessfulHashMap[DefinedParams.UN_SUCCESSFUL] as? String
+                            !isSuccess -> {
+                                viewModel.unSuccessfulHashMap[DefinedParams.UN_SUCCESSFUL] as? String
+                            }
+
                             (viewModel.patientStatusHashMap[DefinedParams.PATIENT_STATUS] as? String)
                                 ?.equals(wont_visit_facility, true) == true -> {
                                 val selectedTagName = reasonListCustomView.getSelectedTags().firstOrNull()?.name
@@ -496,7 +505,10 @@ class NCDCallResultBottomDialog : BottomSheetDialogFragment(), View.OnClickListe
                                     selectedTagName
                                 }
                             }
-                            else -> null
+
+                            else -> {
+                                null
+                            }
                         }
 
                         val patientStatus = viewModel.patientStatusHashMap[DefinedParams.PATIENT_STATUS] as? String

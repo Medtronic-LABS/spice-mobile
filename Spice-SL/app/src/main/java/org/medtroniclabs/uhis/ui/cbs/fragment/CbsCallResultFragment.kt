@@ -81,12 +81,14 @@ class CbsCallResultFragment : BottomSheetDialogFragment(), View.OnClickListener 
         viewModel.callResultSaveLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {}
+
                 ResourceState.SUCCESS -> {
                     resourceState?.data?.let {
                         dismiss()
                         viewModel.callResultSaveLiveData.postError()
                     }
                 }
+
                 ResourceState.ERROR -> {}
             }
         }
@@ -171,6 +173,7 @@ class CbsCallResultFragment : BottomSheetDialogFragment(), View.OnClickListener 
                         getString(if (isPsType) R.string.informed_ps else R.string.informed_phu),
                         true,
                     ) -> FollowUpCallStatus.SUCCESSFUL
+
                 else -> FollowUpCallStatus.UN_SUCCESSFUL
             }
 

@@ -354,14 +354,38 @@ class AssessmentICCMFragment :
 
     private fun getTitleById(id: String): String =
         when (id) {
-            muacCode -> getString(R.string.measuring_muac)
-            hasOedemaOfBothFeet -> getString(R.string.checking_for_oedema)
-            chestInDrawing -> getString(R.string.chest_in_drawing)
-            isUnusualSleepy -> getString(R.string.job_aid_unconscious_unusually_sleepy)
-            isConvulsionPastFewDays -> getString(R.string.job_aid_convulsions)
-            isVomiting -> getString(R.string.job_aid_vomiting)
-            isBreastfeed -> getString(R.string.job_aid_not_able_to_breastfeed_drink)
-            rdtTest -> getString(R.string.job_aid_reading_result)
+            muacCode -> {
+                getString(R.string.measuring_muac)
+            }
+
+            hasOedemaOfBothFeet -> {
+                getString(R.string.checking_for_oedema)
+            }
+
+            chestInDrawing -> {
+                getString(R.string.chest_in_drawing)
+            }
+
+            isUnusualSleepy -> {
+                getString(R.string.job_aid_unconscious_unusually_sleepy)
+            }
+
+            isConvulsionPastFewDays -> {
+                getString(R.string.job_aid_convulsions)
+            }
+
+            isVomiting -> {
+                getString(R.string.job_aid_vomiting)
+            }
+
+            isBreastfeed -> {
+                getString(R.string.job_aid_not_able_to_breastfeed_drink)
+            }
+
+            rdtTest -> {
+                getString(R.string.job_aid_reading_result)
+            }
+
             else -> {
                 id
             }
@@ -565,17 +589,20 @@ class AssessmentICCMFragment :
                     }
                 }
             }
+
             hasCough -> {
                 viewModel.memberDetailsLiveData.value?.data?.let {
                     renderDosageDetails(it.dateOfBirth)
                 }
                 handleRecommendedDoseage(hasCough)
             }
+
             hasDiarrhoea, rdtTest -> {
                 viewModel.memberDetailsLiveData.value?.data?.let {
                     renderDosageDetails(it.dateOfBirth)
                 }
             }
+
             isUnusualSleepy, isConvulsionPastFewDays, isVomiting, isBreastfeed -> {
                 viewModel.nameOfDangerSignClicked = id
                 if (selectedId == true) {
@@ -620,9 +647,11 @@ class AssessmentICCMFragment :
             in 2..6 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days_string, "1/2", 10)
             }
+
             in 7..60 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 1, 10)
             }
+
             else -> {
                 null
             }
@@ -633,12 +662,15 @@ class AssessmentICCMFragment :
             in 2..12 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 2, 5)
             }
+
             in 12..36 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 4, 5)
             }
+
             in 36..60 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 6, 5)
             }
+
             else -> {
                 null
             }
@@ -649,12 +681,15 @@ class AssessmentICCMFragment :
             in 6..36 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 2, 3)
             }
+
             in 37..96 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 4, 3)
             }
+
             in 97..168 -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 6, 3)
             }
+
             else -> {
                 requireContext().getString(R.string.no_of_tablets_no_of_days, 8, 3)
             }

@@ -180,15 +180,30 @@ object CVDRiskCalculator {
         value: Double,
     ): Boolean =
         when {
-            bmi.startsWith(">=") -> value >= bmi.substringAfter(">=").trim().toDouble()
-            bmi.startsWith("<=") -> value <= bmi.substringAfter("<=").trim().toDouble()
-            bmi.startsWith(">") -> value > bmi.substringAfter(">").trim().toDouble()
-            bmi.startsWith("<") -> value < bmi.substringAfter("<").trim().toDouble()
+            bmi.startsWith(">=") -> {
+                value >= bmi.substringAfter(">=").trim().toDouble()
+            }
+
+            bmi.startsWith("<=") -> {
+                value <= bmi.substringAfter("<=").trim().toDouble()
+            }
+
+            bmi.startsWith(">") -> {
+                value > bmi.substringAfter(">").trim().toDouble()
+            }
+
+            bmi.startsWith("<") -> {
+                value < bmi.substringAfter("<").trim().toDouble()
+            }
+
             bmi.contains("-") -> {
                 val (min, max) = bmi.split("-").map { it.trim().toDouble() }
                 value in min..max
             }
-            else -> false
+
+            else -> {
+                false
+            }
         }
 
     private fun checkSystolicBPValue(
@@ -196,14 +211,26 @@ object CVDRiskCalculator {
         value: Int,
     ): Boolean =
         when {
-            sbp.startsWith(">=") -> value >= sbp.substringAfter(">=").trim().toInt()
-            sbp.startsWith("<=") -> value <= sbp.substringAfter("<=").trim().toInt()
-            sbp.startsWith("<") -> value < sbp.substringAfter("<").trim().toInt()
+            sbp.startsWith(">=") -> {
+                value >= sbp.substringAfter(">=").trim().toInt()
+            }
+
+            sbp.startsWith("<=") -> {
+                value <= sbp.substringAfter("<=").trim().toInt()
+            }
+
+            sbp.startsWith("<") -> {
+                value < sbp.substringAfter("<").trim().toInt()
+            }
+
             sbp.contains("-") -> {
                 val (min, max) = sbp.split("-").map { it.trim().toInt() }
                 value in min..max
             }
-            else -> false
+
+            else -> {
+                false
+            }
         }
 
     private fun isAgeInLimit(

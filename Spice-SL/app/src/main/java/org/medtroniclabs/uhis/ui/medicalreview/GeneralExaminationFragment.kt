@@ -146,7 +146,10 @@ class GeneralExaminationFragment : BaseFragment() {
             MedicalReviewTypeEnums.PNC_MOTHER_REVIEW.name -> {
                 Pair(R.string.general_systemic_examinations, true)
             }
-            else -> return // Handle other cases or provide a default behavior
+
+            else -> {
+                return
+            } // Handle other cases or provide a default behavior
         }
 
         with(binding) {

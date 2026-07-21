@@ -223,18 +223,12 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         }
 
     override fun onRenderingComplete() {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onUpdateInstruction(
         id: String,
         selectedId: Any?,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onInformationHandling(
@@ -243,21 +237,12 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         enteredDays: Int?,
         resultMap: HashMap<String, Any>?,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onAgeCheckForPregnancy() {
-        /**
-         * this method is not used
-         */
     }
 
     override fun handleMandatoryCondition(formLayout: FormLayout?) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onAgeUpdateListener(
@@ -265,9 +250,6 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         serverData: List<FormLayout>?,
         resultHashMap: HashMap<String, Any>,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onQRScanRequested() {
@@ -305,9 +287,6 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
     }
 
     override fun onPopulate(targetId: String) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun loadLocalCache(
@@ -337,9 +316,6 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         description: String?,
         dosageListModel: ArrayList<RecommendedDosageListModel>?,
     ) {
-        /**
-         * this method is not used
-         */
     }
 
     override fun onFormSubmit(

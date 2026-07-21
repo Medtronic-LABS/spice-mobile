@@ -83,7 +83,9 @@ class FollowUpSortDialogFragment : DialogFragment(), View.OnClickListener {
                     binding.rbLatestAssessment.isChecked = true
                 }
 
-                else -> binding.rgSortCondition.clearCheck()
+                else -> {
+                    binding.rgSortCondition.clearCheck()
+                }
             }
         }
         handleResetButtons()
@@ -136,8 +138,13 @@ class FollowUpSortDialogFragment : DialogFragment(), View.OnClickListener {
                 )
             }
 
-            binding.labelHeader.ivClose.id -> dismiss()
-            binding.btnReset.id -> doReset()
+            binding.labelHeader.ivClose.id -> {
+                dismiss()
+            }
+
+            binding.btnReset.id -> {
+                doReset()
+            }
         }
     }
 

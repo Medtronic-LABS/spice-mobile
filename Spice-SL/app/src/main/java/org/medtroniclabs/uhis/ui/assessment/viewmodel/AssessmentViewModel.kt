@@ -485,13 +485,18 @@ class AssessmentViewModel @Inject constructor(
         val maternalDeath = pregnancyOutcomeMap[AssessmentDefinedParams.MATERNAL_DEATH] as? Map<String, Any?>
         val timeOfDeath = maternalDeath?.get(AssessmentDefinedParams.TIME_OF_DEATH)
         val hasTimeOfDeath = when (timeOfDeath) {
-            is String -> timeOfDeath.isNotBlank() && timeOfDeath != DefinedParams.DEFAULT_ID
+            is String -> {
+                timeOfDeath.isNotBlank() && timeOfDeath != DefinedParams.DEFAULT_ID
+            }
+
             is Map<*, *> -> {
                 val timeOfDeathId = timeOfDeath[DefinedParams.ID]?.toString()
                 !timeOfDeathId.isNullOrBlank() && timeOfDeathId != DefinedParams.DEFAULT_ID
             }
 
-            else -> false
+            else -> {
+                false
+            }
         }
 
         // Update member status to inactive if timeOfDeath exists
@@ -1201,7 +1206,9 @@ class AssessmentViewModel @Inject constructor(
                 revealBdCampFields(layout, showCampDate = false, showCampType = true)
             }
 
-            else -> return
+            else -> {
+                return
+            }
         }
     }
 
@@ -1752,7 +1759,10 @@ class AssessmentViewModel @Inject constructor(
                 val result = memberRegistrationRepository.getAssessmentMemberDetails(id)
                 memberCbsDetailsLiveData.postValue(
                     when (result.state) {
-                        ResourceState.ERROR -> Resource(state = ResourceState.ERROR)
+                        ResourceState.ERROR -> {
+                            Resource(state = ResourceState.ERROR)
+                        }
+
                         ResourceState.SUCCESS -> {
                             Resource(state = ResourceState.SUCCESS, data = Pair(serverData, result.data!!))
                         }

@@ -244,7 +244,9 @@ class FilterDialogFragment : DialogFragment() {
                 filterTypeA(role, action)
             }
 
-            UIConstants.FOLLOW_UP -> filterTypeC(action)
+            UIConstants.FOLLOW_UP -> {
+                filterTypeC(action)
+            }
         }
     }
 
@@ -795,34 +797,50 @@ class FilterDialogFragment : DialogFragment() {
     private val chipListener = CompoundButton.OnCheckedChangeListener { buttonView, isChecked ->
         binding.apply {
             when (buttonView.id) {
-                lRegistrationDate.todayRegistrationChip.id -> changeChipView(
-                    binding.lRegistrationDate.todayRegistrationChip,
-                    isChecked,
-                )
+                lRegistrationDate.todayRegistrationChip.id -> {
+                    changeChipView(
+                        binding.lRegistrationDate.todayRegistrationChip,
+                        isChecked,
+                    )
+                }
 
-                lRegistrationDate.yesterdayRegistrationChip.id -> changeChipView(
-                    binding.lRegistrationDate.yesterdayRegistrationChip,
-                    isChecked,
-                )
+                lRegistrationDate.yesterdayRegistrationChip.id -> {
+                    changeChipView(
+                        binding.lRegistrationDate.yesterdayRegistrationChip,
+                        isChecked,
+                    )
+                }
 
-                lRegistrationDate.weeklyRegistrationChip.id -> changeChipView(
-                    binding.lRegistrationDate.weeklyRegistrationChip,
-                    isChecked,
-                )
+                lRegistrationDate.weeklyRegistrationChip.id -> {
+                    changeChipView(
+                        binding.lRegistrationDate.weeklyRegistrationChip,
+                        isChecked,
+                    )
+                }
 
-                lRegistrationDate.monthlyRegistrationChip.id -> changeChipView(
-                    binding.lRegistrationDate.monthlyRegistrationChip,
-                    isChecked,
-                )
+                lRegistrationDate.monthlyRegistrationChip.id -> {
+                    changeChipView(
+                        binding.lRegistrationDate.monthlyRegistrationChip,
+                        isChecked,
+                    )
+                }
 
                 lRegistrationDate.customizeRegistrationChip.id -> {
                     handleRDCustomizedView(isChecked)
                     changeChipView(binding.lRegistrationDate.customizeRegistrationChip, isChecked)
                 }
 
-                lHealthCondition.hypertensionChip.id -> changeChipView(binding.lHealthCondition.hypertensionChip, isChecked)
-                lHealthCondition.diabetesChip.id -> changeChipView(binding.lHealthCondition.diabetesChip, isChecked)
-                lHealthCondition.bothChip.id -> changeChipView(binding.lHealthCondition.bothChip, isChecked)
+                lHealthCondition.hypertensionChip.id -> {
+                    changeChipView(binding.lHealthCondition.hypertensionChip, isChecked)
+                }
+
+                lHealthCondition.diabetesChip.id -> {
+                    changeChipView(binding.lHealthCondition.diabetesChip, isChecked)
+                }
+
+                lHealthCondition.bothChip.id -> {
+                    changeChipView(binding.lHealthCondition.bothChip, isChecked)
+                }
             }
         }
         enableApplyBtn()
@@ -1011,8 +1029,11 @@ class FilterDialogFragment : DialogFragment() {
     private val onClickListener = View.OnClickListener { v ->
         when (v?.id) {
             R.id.ivClose -> dismiss()
+
             R.id.btnApply -> coreFunction(DefinedParams.FILTER_APPLY)
+
             R.id.btnReset -> coreFunction(DefinedParams.FILTER_RESET)
+
             R.id.tvRegistrationFromDate -> showDatePickerDialog(
                 true,
                 binding.lRegistrationDate.tvRegistrationFromDate.text
@@ -1229,9 +1250,13 @@ class FilterDialogFragment : DialogFragment() {
     private fun getDiagnosis(): ArrayList<String>? {
         val list = ArrayList<String>()
         when (binding.lReasonForReferral.diagnosisChipGroup.checkedChipId) {
-            R.id.diagnosisHypertensionChip -> list.add(FilterEnum.HYPERTENSION.title)
+            R.id.diagnosisHypertensionChip -> {
+                list.add(FilterEnum.HYPERTENSION.title)
+            }
 
-            R.id.diagnosisDiabetesChip -> list.add(FilterEnum.DIABETES.title)
+            R.id.diagnosisDiabetesChip -> {
+                list.add(FilterEnum.DIABETES.title)
+            }
 
             R.id.diagnosisBothChip -> {
                 list.add(FilterEnum.DIABETES.title)

@@ -478,12 +478,30 @@ class MotherNeonateANCActivity :
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.btnLayout.btnNext.id -> validatePregnantDetails()
-            binding.ivPrescription.id -> openPrescriptionActivity()
-            binding.ivInvestigation.id -> openInvestigationActivity()
-            binding.btnSubmit.id -> withLocationCheck(::validateAndSubmitRequest)
-            binding.btnDone.id -> withLocationCheck(::submitSummary)
-            binding.btnRefer.id -> showReferPatientDialog()
+            binding.btnLayout.btnNext.id -> {
+                validatePregnantDetails()
+            }
+
+            binding.ivPrescription.id -> {
+                openPrescriptionActivity()
+            }
+
+            binding.ivInvestigation.id -> {
+                openInvestigationActivity()
+            }
+
+            binding.btnSubmit.id -> {
+                withLocationCheck(::validateAndSubmitRequest)
+            }
+
+            binding.btnDone.id -> {
+                withLocationCheck(::submitSummary)
+            }
+
+            binding.btnRefer.id -> {
+                showReferPatientDialog()
+            }
+
             binding.loadingProgress.id -> {}
         }
     }
@@ -891,7 +909,10 @@ class MotherNeonateANCActivity :
 
         if (patientDetails is MotherNeonateAncSummary || viewModel.ancVisit == 1) {
             when (patientDetails) {
-                is PregnancyDetailsFragment -> binding.loadingProgress.gone()
+                is PregnancyDetailsFragment -> {
+                    binding.loadingProgress.gone()
+                }
+
                 is MotherNeonateAncSummary -> {
                     patientViewModel.isSummary = true
                     val motherNeonateSummary =
@@ -900,7 +921,10 @@ class MotherNeonateANCActivity :
                     binding.loadingProgress.gone()
                 }
 
-                is MedicalReviewPatientDiagnosisFragment -> handleSubmit()
+                is MedicalReviewPatientDiagnosisFragment -> {
+                    handleSubmit()
+                }
+
                 else -> {
                     initializePregnancyDetailsFragment()
                     initializePregnancyHistoryFragment()

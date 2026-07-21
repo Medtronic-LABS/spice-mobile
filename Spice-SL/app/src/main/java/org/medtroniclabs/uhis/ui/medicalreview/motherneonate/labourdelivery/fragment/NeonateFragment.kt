@@ -104,6 +104,7 @@ class NeonateFragment : BaseFragment() {
                     binding.tvGestationalAge.text = getString(R.string.empty__)
                     viewModel.gestationalAge = null
                 }
+
                 else -> {
                     val gestationalAge = viewModel.gestationalAge?.toLongOrNull()
                     val weeks = gestationalAge?.let {

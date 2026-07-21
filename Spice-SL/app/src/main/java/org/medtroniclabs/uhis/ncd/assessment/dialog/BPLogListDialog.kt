@@ -61,6 +61,7 @@ class BPLogListDialog(private val addNewReading: () -> Unit) :
             binding.ivClose.id -> {
                 dismiss()
             }
+
             binding.btnAddNewReading.id -> {
                 dismiss()
                 addNewReading.invoke()

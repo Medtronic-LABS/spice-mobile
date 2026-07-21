@@ -152,19 +152,30 @@ object AssessmentUtil {
     ): String =
         when (service.lowercase()) {
             MenuConstants.PREGNANT_WOMEN_PROFILE.lowercase() -> context.getString(R.string.pregnant_women_profile)
+
             MenuConstants.FP_MENU_ID.lowercase() -> context.getString(R.string.family_planning)
+
             MenuConstants.EYE_CARE_MENU_ID.lowercase() -> context.getString(R.string.eye_care)
+
             MenuConstants.CATARACT_MENU_ID.lowercase() -> context.getString(R.string.cataract)
+
             MenuConstants.NCD_MENU_ID.lowercase(), "bd_ncd" -> context.getString(R.string.ncd)
+
             MenuConstants.MENU_REGISTRATION.lowercase(),
             MenuConstants.ENROLLMENT.lowercase(),
             -> context.getString(R.string.ncd_enrollment)
+
             MenuConstants.NCD_MEDICAL_REVIEW_SERVICE.lowercase(),
             -> context.getString(R.string.ncd_follow_up)
+
             MenuConstants.PREGNANCY_OUTCOME.lowercase() -> context.getString(R.string.pregnancy_outcome)
+
             RMNCH.ANC.lowercase() -> context.getString(R.string.anc)
+
             RMNCH.PNC_MOTHER_MENU.lowercase() -> context.getString(R.string.pnc)
+
             RMNCH.CHILD_MENU.lowercase() -> context.getString(R.string.child_health)
+
             else -> service.uppercase(Locale.ENGLISH)
         }
 
@@ -196,7 +207,9 @@ object AssessmentUtil {
                 }
             }
 
-            else -> context.getString(R.string.na)
+            else -> {
+                context.getString(R.string.na)
+            }
         } ?: run { context.getString(R.string.separator_double_hyphen) }
 
     /**
@@ -213,7 +226,9 @@ object AssessmentUtil {
                     ?: legacyReferredLocationFromStatus(referralStatus)
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     fun shouldShowReferredLocation(
@@ -257,7 +272,9 @@ object AssessmentUtil {
                 }
             }
 
-            else -> context.getString(R.string.na)
+            else -> {
+                context.getString(R.string.na)
+            }
         } ?: run { context.getString(R.string.separator_double_hyphen) }
 
     /**
@@ -291,14 +308,17 @@ object AssessmentUtil {
 
         val displayParts = mutableListOf<String>()
         when {
-            hasHighBp && hasHighBg ->
+            hasHighBp && hasHighBg -> {
                 displayParts.add(context.getString(R.string.high_both))
+            }
 
-            hasHighBp ->
+            hasHighBp -> {
                 displayParts.add(context.getString(R.string.high_bp))
+            }
 
-            hasHighBg ->
+            hasHighBg -> {
                 displayParts.add(context.getString(R.string.high_bg))
+            }
         }
         ncdStatuses.forEach { status ->
             mapAssessmentStatus(status, context).takeIf { it.isNotBlank() }?.let { displayParts.add(it) }
@@ -428,7 +448,9 @@ object AssessmentUtil {
 
             AssessmentStatus.CONTROLLED_BP,
             AssessmentStatus.CONTROLLED_BG,
-            -> ""
+            -> {
+                ""
+            }
 
             AssessmentStatus.UNCONTROLLED_BP -> {
                 context.getString(R.string.high_bp)
@@ -542,9 +564,18 @@ object AssessmentUtil {
                 }
             }
 
-            MenuConstants.FP_MENU_ID.lowercase() -> R.drawable.ic_services_family_planning
-            RMNCH.CHILD_MENU.lowercase() -> R.drawable.ic_services_child_health
-            MenuConstants.PREGNANCY_OUTCOME.lowercase() -> R.drawable.ic_services_pnc
+            MenuConstants.FP_MENU_ID.lowercase() -> {
+                R.drawable.ic_services_family_planning
+            }
+
+            RMNCH.CHILD_MENU.lowercase() -> {
+                R.drawable.ic_services_child_health
+            }
+
+            MenuConstants.PREGNANCY_OUTCOME.lowercase() -> {
+                R.drawable.ic_services_pnc
+            }
+
             RMNCH.PNC_MOTHER_MENU.lowercase() -> {
                 if (service.customStatus?.contains(AssessmentStatus.HIGH_RISK_PNC.name) == true) {
                     R.drawable.ic_services_pnc_high_risk
@@ -553,9 +584,18 @@ object AssessmentUtil {
                 }
             }
 
-            MenuConstants.NCD_MENU_ID.lowercase() -> R.drawable.ic_services_ncd
-            MenuConstants.EYE_CARE_MENU_ID.lowercase() -> R.drawable.ic_services_eye_care
-            MenuConstants.CATARACT_MENU_ID.lowercase() -> R.drawable.ic_cataract
+            MenuConstants.NCD_MENU_ID.lowercase() -> {
+                R.drawable.ic_services_ncd
+            }
+
+            MenuConstants.EYE_CARE_MENU_ID.lowercase() -> {
+                R.drawable.ic_services_eye_care
+            }
+
+            MenuConstants.CATARACT_MENU_ID.lowercase() -> {
+                R.drawable.ic_cataract
+            }
+
             else -> {
                 View.NO_ID
             }
@@ -631,15 +671,19 @@ object AssessmentUtil {
         status: String?,
     ): Pair<String, Int>? =
         when (status?.trim()?.uppercase(Locale.ROOT)) {
-            "CONTROLLED" ->
+            "CONTROLLED" -> {
                 context.getString(R.string.controlled) to
                     ContextCompat.getColor(context, R.color.secondary_green_color)
+            }
 
-            "UN_CONTROLLED", "UNCONTROLLED" ->
+            "UN_CONTROLLED", "UNCONTROLLED" -> {
                 context.getString(R.string.un_controlled) to
                     ContextCompat.getColor(context, R.color.attention_color)
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     fun formatServiceHistoryBloodPressure(

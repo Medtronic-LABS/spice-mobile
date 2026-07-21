@@ -152,7 +152,10 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
         }
         nurseViewModel.latestConfirmDiagnosesList.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { data ->
@@ -206,7 +209,10 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
 
         nurseBioDataViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {

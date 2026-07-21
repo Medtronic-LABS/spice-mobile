@@ -156,9 +156,6 @@ class PatientTypeDialog(
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
-                        /**
-                         * usage of this method is not required
-                         */
                     }
                 }
         }
@@ -173,7 +170,10 @@ class PatientTypeDialog(
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnCancel.id, binding.labelHeader.ivClose.id -> closeDialog()
+            binding.btnCancel.id, binding.labelHeader.ivClose.id -> {
+                closeDialog()
+            }
+
             binding.btnSubmit.id -> {
                 val selectedItem =
                     adapter?.getData(position = binding.etSitesSpinner.selectedItemPosition)

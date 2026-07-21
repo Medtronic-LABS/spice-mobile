@@ -183,6 +183,7 @@ class PatientSearchFilterDialog : DialogFragment(), View.OnClickListener {
                 patientListViewModel.setUserJourney(AnalyticsDefinedParams.CLOSEICONTRIGGERED)
                 dismiss()
             }
+
             binding.btnLayout.btnCancel.id -> {
                 patientListViewModel.apply {
                     patientStatusTag = null

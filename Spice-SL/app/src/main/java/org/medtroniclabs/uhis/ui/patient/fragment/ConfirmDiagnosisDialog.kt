@@ -146,9 +146,11 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
             binding.labelHeader.ivClose.id -> {
                 dismiss()
             }
+
             R.id.btnCancel -> {
                 dismiss()
             }
+
             R.id.btnConfirm -> {
                 saveDiagnosis()
             }
@@ -174,6 +176,7 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
                         patientDetails = it
                     }
                 }
+
                 else -> {
                     // Invoked if response state is not success
                 }
@@ -226,7 +229,10 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
 
         viewModel.confirmDiagnosisRequest.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     dismiss()
@@ -244,6 +250,7 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
                     }
                     viewModel.confirmDiagnosisRequest.value = Resource(ResourceState.ERROR)
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
@@ -305,14 +312,17 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
                 removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.DMT_TWO, DefinedParams.GESTATIONAL_DIABETES, DefinedParams.PRE_DIABETIC)
                 selectedDiagnosis.add(DefinedParams.DMT_ONE)
             }
+
             DefinedParams.TYPE_TWO -> {
                 removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.DMT_ONE, DefinedParams.GESTATIONAL_DIABETES, DefinedParams.PRE_DIABETIC)
                 selectedDiagnosis.add(DefinedParams.DMT_TWO)
             }
+
             DefinedParams.GESTATIONAL_DIABETES -> {
                 removeIfContainsDiagnosis(selectedDiagnosis, DefinedParams.DMT_ONE, DefinedParams.DMT_TWO, DefinedParams.PRE_DIABETIC)
                 selectedDiagnosis.add(DefinedParams.GESTATIONAL_DIABETES)
             }
+
             else -> {
                 diabetesDiagnosis?.let {
                     selectedDiagnosis.add(it)

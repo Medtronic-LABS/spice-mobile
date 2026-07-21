@@ -81,7 +81,9 @@ object StringConverter {
                 context.getString(R.string.phq4_severe, score)
             }
 
-            else -> score.toString()
+            else -> {
+                score.toString()
+            }
         }
 
     fun getPHQ9ReadableName(
@@ -109,7 +111,9 @@ object StringConverter {
                 context.getString(R.string.phq4_severe, score)
             }
 
-            else -> score.toString()
+            else -> {
+                score.toString()
+            }
         }
 
     fun getGAD7ReadableName(
@@ -190,7 +194,9 @@ object StringConverter {
                 }
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     /**

@@ -87,7 +87,9 @@ class SortDialogFragment : DialogFragment(), View.OnClickListener {
                     binding.rbBP.isChecked = true
                 }
 
-                else -> binding.rgSortCondition.clearCheck()
+                else -> {
+                    binding.rgSortCondition.clearCheck()
+                }
             }
         }
         handleResetButtons()
@@ -144,8 +146,13 @@ class SortDialogFragment : DialogFragment(), View.OnClickListener {
                 )
             }
 
-            binding.labelHeader.ivClose.id -> dismiss()
-            binding.btnReset.id -> doReset()
+            binding.labelHeader.ivClose.id -> {
+                dismiss()
+            }
+
+            binding.btnReset.id -> {
+                doReset()
+            }
         }
     }
 

@@ -97,6 +97,7 @@ class NCDInstructionExpansionDialog : DialogFragment(), View.OnClickListener {
                 prescriptionViewModel.reloadInstruction.value = true
                 dismiss()
             }
+
             binding.ivClose.id -> {
                 dismiss()
             }

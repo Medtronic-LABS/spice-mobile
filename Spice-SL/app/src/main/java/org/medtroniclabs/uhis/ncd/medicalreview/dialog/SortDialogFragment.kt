@@ -143,8 +143,13 @@ class SortDialogFragment : DialogFragment(), View.OnClickListener {
                 dismiss()
             }
 
-            binding.labelHeader.ivClose.id -> dismiss()
-            binding.btnReset.id -> doReset()
+            binding.labelHeader.ivClose.id -> {
+                dismiss()
+            }
+
+            binding.btnReset.id -> {
+                doReset()
+            }
         }
     }
 

@@ -1,3 +1,4 @@
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
@@ -10,7 +11,7 @@ plugins {
     id("com.google.gms.google-services") version "4.4.2" apply false
     id("com.google.firebase.crashlytics") version "3.0.2" apply false
     id("com.google.devtools.ksp") version "2.0.21-1.0.28" apply false
-    id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
+    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
 }
 
 ktlint {
@@ -21,6 +22,20 @@ ktlint {
     reporters {
         reporter(ReporterType.PLAIN)
         reporter(ReporterType.HTML)
+    }
+}
+
+subprojects {
+    pluginManager.withPlugin("org.jlleitschuh.gradle.ktlint") {
+        extensions.configure<KtlintExtension> {
+            version = "1.8.0"
+            android = true
+            ignoreFailures = false
+            reporters {
+                reporter(ReporterType.PLAIN)
+                reporter(ReporterType.HTML)
+            }
+        }
     }
 }
 

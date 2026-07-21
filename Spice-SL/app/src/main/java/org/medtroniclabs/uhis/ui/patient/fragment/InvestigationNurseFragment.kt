@@ -102,9 +102,11 @@ class InvestigationNurseFragment :
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
@@ -118,6 +120,7 @@ class InvestigationNurseFragment :
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
@@ -128,6 +131,7 @@ class InvestigationNurseFragment :
                         ) {}
                     }
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {

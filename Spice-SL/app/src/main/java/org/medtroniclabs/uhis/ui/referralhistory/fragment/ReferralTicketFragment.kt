@@ -327,6 +327,7 @@ class ReferralTicketFragment : BaseFragment(), View.OnClickListener {
                     )
                 }
             }
+
             binding.retryButtonBp.id -> {
                 handleRetry()
             }

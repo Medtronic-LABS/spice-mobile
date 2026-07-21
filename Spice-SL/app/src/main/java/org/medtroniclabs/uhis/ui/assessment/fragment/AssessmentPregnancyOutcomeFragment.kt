@@ -863,8 +863,13 @@ class AssessmentPregnancyOutcomeFragment :
                     ?: timeOfDeathResult[DefinedParams.ID]?.toString()
             }
 
-            is String -> timeOfDeathResult
-            else -> null
+            is String -> {
+                timeOfDeathResult
+            }
+
+            else -> {
+                null
+            }
         }
 
     /**

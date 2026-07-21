@@ -119,9 +119,13 @@ class MemberSearchAdapter(
                 "${item.shasthyaShebikaNameSsId} - ${item.shasthyaShebikaName}"
             }
 
-            !item.shasthyaShebikaName.isNullOrBlank() -> item.shasthyaShebikaName
+            !item.shasthyaShebikaName.isNullOrBlank() -> {
+                item.shasthyaShebikaName
+            }
 
-            else -> context.getString(R.string.separator_double_hyphen)
+            else -> {
+                context.getString(R.string.separator_double_hyphen)
+            }
         }
         holder.binding.tvDiagnosisStatus.text = shasthyaShebika
 
@@ -323,15 +327,19 @@ class MemberSearchAdapter(
                 newItem: MemberSearchListItem,
             ): Boolean =
                 when {
-                    oldItem is MemberSearchListItem.Local && newItem is MemberSearchListItem.Local ->
+                    oldItem is MemberSearchListItem.Local && newItem is MemberSearchListItem.Local -> {
                         oldItem.member.id == newItem.member.id
+                    }
 
-                    oldItem is MemberSearchListItem.Remote && newItem is MemberSearchListItem.Remote ->
+                    oldItem is MemberSearchListItem.Remote && newItem is MemberSearchListItem.Remote -> {
                         oldItem.patient.id == newItem.patient.id &&
                             oldItem.patient.patientId == newItem.patient.patientId &&
                             oldItem.patient.programId == newItem.patient.programId
+                    }
 
-                    else -> false
+                    else -> {
+                        false
+                    }
                 }
 
             override fun areContentsTheSame(

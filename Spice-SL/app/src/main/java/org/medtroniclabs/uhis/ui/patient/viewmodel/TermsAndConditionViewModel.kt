@@ -46,9 +46,18 @@ class TermsAndConditionViewModel @Inject constructor(
                                     ConsentFormType.enrollmentCulture
                                 }
                             }
-                            isEyeFromScreening -> UIConstants.EYE_CARE_SCREENING_UNIQUE_ID
-                            isCataractScreening -> UIConstants.CATARACT
-                            else -> UIConstants.SCREENING_UNIQUE_ID
+
+                            isEyeFromScreening -> {
+                                UIConstants.EYE_CARE_SCREENING_UNIQUE_ID
+                            }
+
+                            isCataractScreening -> {
+                                UIConstants.CATARACT
+                            }
+
+                            else -> {
+                                UIConstants.SCREENING_UNIQUE_ID
+                            }
                         }
 
                         screeningRepository.getConsentHtmlRawString(uniqueID)?.content

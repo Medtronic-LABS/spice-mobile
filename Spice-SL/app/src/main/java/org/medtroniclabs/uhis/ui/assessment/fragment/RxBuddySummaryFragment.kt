@@ -146,9 +146,11 @@ class RxBuddySummaryFragment : BaseFragment(), View.OnClickListener {
                     }
                 }
             }
+
             R.id.btnStartContactTracing -> {
                 launchHouseholdSummaryPage()
             }
+
             R.id.etNextFollowUpDate -> {
                 showDatePickerDialog()
             }
@@ -215,16 +217,22 @@ class RxBuddySummaryFragment : BaseFragment(), View.OnClickListener {
             item.value?.let {
                 when (item.id) {
                     RxBuddy.rxBuddyName -> bindTbSummaryView(item.title, it)
+
                     RxBuddy.relationshipToPatient -> bindTbSummaryView(getString(R.string.relation_ship_with_patient), it)
+
                     RxBuddy.rxBuddyPhoneNumber -> bindTbSummaryView(
                         item.title,
                         "+${SecuredPreference.getPhoneNumberCode()} " + it,
                     )
+
                     RxBuddy.hasProvidedMonitoringSheet -> bindTbSummaryView(item.title, it)
+
                     RxBuddy.otherRelationShip -> bindTbSummaryView(getString(R.string.other_relationship), it)
 
                     RxBuddy.rxBuddyMonitoringDates -> bindTbSummaryView(item.title, it)
+
                     RxBuddy.isSymptomsGettingWorse -> bindTbSummaryView(item.title, it)
+
                     RxBuddy.hadReactionToYourMedications -> bindTbSummaryView(item.title, it)
                 }
             }

@@ -59,7 +59,10 @@ class GlucoseLogListDialog(private val addNewReading: () -> Unit) :
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.ivClose.id -> dismiss()
+            binding.ivClose.id -> {
+                dismiss()
+            }
+
             binding.btnAddNewReading.id -> {
                 dismiss()
                 addNewReading.invoke()

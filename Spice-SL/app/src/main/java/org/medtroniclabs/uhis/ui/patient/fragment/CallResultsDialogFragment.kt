@@ -456,12 +456,14 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                 binding.tvReasonUnsuccess.visibility = View.GONE
                 binding.spUnsuccessfulReason.setSelection(0)
             }
+
             false -> {
                 binding.tvUHC.visibility = View.GONE
                 binding.visitBtn.visibility = View.GONE
                 binding.tvReasonUnsuccess.visibility = View.VISIBLE
                 binding.spUnsuccessfulReason.visibility = View.VISIBLE
             }
+
             else -> {
                 binding.tvUHC.visibility = View.GONE
                 binding.visitBtn.visibility = View.GONE

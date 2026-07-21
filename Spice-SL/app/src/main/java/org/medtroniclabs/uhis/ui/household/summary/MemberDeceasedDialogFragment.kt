@@ -148,9 +148,6 @@ class MemberDeceasedDialogFragment : DialogFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -191,11 +188,17 @@ class MemberDeceasedDialogFragment : DialogFragment(), View.OnClickListener {
                 binding.etReason.gone()
             }
 
-            typeId.equals(RMNCH.DEATH_TYPE_OTHER, true) -> showReasonInput()
+            typeId.equals(RMNCH.DEATH_TYPE_OTHER, true) -> {
+                showReasonInput()
+            }
 
-            typeId.equals(RMNCH.DEATH_TYPE_NEONATAL, true) -> showCauseOfDeathOptions(RMNCH.neonatalDeathCauseOptions, RMNCH.DEATH_TYPE_NEONATAL)
+            typeId.equals(RMNCH.DEATH_TYPE_NEONATAL, true) -> {
+                showCauseOfDeathOptions(RMNCH.neonatalDeathCauseOptions, RMNCH.DEATH_TYPE_NEONATAL)
+            }
 
-            typeId.equals(RMNCH.DEATH_TYPE_MOTHER, true) -> showCauseOfDeathOptions(RMNCH.maternalDeathCauseOptions, RMNCH.DEATH_TYPE_MOTHER)
+            typeId.equals(RMNCH.DEATH_TYPE_MOTHER, true) -> {
+                showCauseOfDeathOptions(RMNCH.maternalDeathCauseOptions, RMNCH.DEATH_TYPE_MOTHER)
+            }
 
             else -> {
                 binding.tvReason.gone()

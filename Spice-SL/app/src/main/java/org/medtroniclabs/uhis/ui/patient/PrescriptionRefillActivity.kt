@@ -59,13 +59,17 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
     private fun attachObserver() {
         viewModel.fillPrescriptionUpdateRequest.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState.message?.let {
                         showErrorDialogue(getString(R.string.error), it) {}
                     }
                 }
+
                 ResourceState.SUCCESS -> {
                     resourceState.data.let { list ->
                         showDialogue(list)
@@ -76,8 +80,14 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
 
         patientViewModel.patientDetailsResponse.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
-                ResourceState.ERROR -> hideLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
+                ResourceState.ERROR -> {
+                    hideLoading()
+                }
+
                 ResourceState.SUCCESS -> {
                     loadPatientInfo(resourceState.data)
                 }
@@ -89,6 +99,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let {
@@ -101,6 +112,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                         binding.btnDone.visibility = View.GONE
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                 }
@@ -112,12 +124,14 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
                 ResourceState.LOADING -> {
                     showLoading()
                 }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
                         showErrorDialogue(getString(R.string.error), message) {}
                     }
                 }
+
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     resourceState.data?.let { historyList ->
@@ -237,6 +251,7 @@ class PrescriptionRefillActivity : BaseActivity(), View.OnClickListener {
             R.id.btnDone -> {
                 validateCountDifference()
             }
+
             R.id.btnCancel -> {
                 finish()
             }

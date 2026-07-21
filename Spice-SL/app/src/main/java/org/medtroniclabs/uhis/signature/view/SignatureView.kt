@@ -173,17 +173,22 @@ class SignatureView(context: Context, attrs: AttributeSet?) : View(context, attr
                 addPoint(getNewPoint(eventX, eventY))
                 setIsEmpty(false)
             }
+
             MotionEvent.ACTION_MOVE -> {
                 resetDirtyRect(eventX, eventY)
                 addPoint(getNewPoint(eventX, eventY))
                 setIsEmpty(false)
             }
+
             MotionEvent.ACTION_UP -> {
                 resetDirtyRect(eventX, eventY)
                 addPoint(getNewPoint(eventX, eventY))
                 parent.requestDisallowInterceptTouchEvent(true)
             }
-            else -> return false
+
+            else -> {
+                return false
+            }
         }
         invalidate()
 //        invalidate(

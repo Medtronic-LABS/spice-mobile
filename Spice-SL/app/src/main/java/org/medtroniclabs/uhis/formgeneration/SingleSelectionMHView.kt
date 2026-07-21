@@ -135,6 +135,7 @@ class SingleSelectionMHView : LinearLayout {
     ): Drawable? {
         when (index) {
             0 -> return ContextCompat.getDrawable(viewContext, R.drawable.left_mh_view_selector)
+
             list.size - 1 -> return ContextCompat.getDrawable(
                 viewContext,
                 R.drawable.right_mh_view_selector,

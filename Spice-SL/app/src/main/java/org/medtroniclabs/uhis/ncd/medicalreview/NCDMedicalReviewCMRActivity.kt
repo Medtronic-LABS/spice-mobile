@@ -479,19 +479,24 @@ class NCDMedicalReviewCMRActivity : BaseActivity(), View.OnClickListener, AncVis
                     getResult.launch(intent)
                 }
             }
-            binding.btnLayout.ivLifestyle.id -> navigateUser(
-                Intent(
-                    this,
-                    NCDLifestyleActivity::class.java,
-                ),
-            )
 
-            binding.btnLayout.clPsycMenu.id -> navigateUser(
-                Intent(
-                    this,
-                    NCDCounselingActivity::class.java,
-                ),
-            )
+            binding.btnLayout.ivLifestyle.id -> {
+                navigateUser(
+                    Intent(
+                        this,
+                        NCDLifestyleActivity::class.java,
+                    ),
+                )
+            }
+
+            binding.btnLayout.clPsycMenu.id -> {
+                navigateUser(
+                    Intent(
+                        this,
+                        NCDCounselingActivity::class.java,
+                    ),
+                )
+            }
 
             binding.btnLayout.ivPrescriptionImgView.id -> {
                 withNetworkAvailability(online = {

@@ -25,7 +25,10 @@ class FormResultComposer {
                 }
             }
             when (formLayout?.viewType) {
-                ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> createGroup(formLayout.id)
+                ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> {
+                    createGroup(formLayout.id)
+                }
+
                 else -> {
                     addToGroup(
                         formLayout?.family,
@@ -164,15 +167,42 @@ class FormResultComposer {
             id: String,
         ): String? {
             val baseId = when (id) {
-                Screening.BMI -> Screening.Height
-                Screening.Glucose_Value, Screening.Glucose_Type, Screening.HbA1c_Date_Time, Screening.Glucose_Date_Time, Screening.GlucoseId, Screening.GlucoseUnit, Screening.GlucoseLogId, Screening.BGTakenOn -> Screening.BloodGlucoseID
-                Screening.MentalHealthDetails, Screening.PHQ4_Result, Screening.PHQ4_Score, Screening.RiskLevel -> Screening.MentalHealthDetails
-                Screening.PHQ9_Result, Screening.PHQ9_Score, Screening.PHQ9_Risk_Level -> Screening.PHQ9_Mental_Health
-                Screening.GAD7_Score, Screening.GAD7_Risk_Level -> Screening.GAD7_Mental_Health
-                Screening.Avg_Blood_pressure, Screening.Avg_Pulse, Screening.Avg_Systolic, Screening.Avg_Diastolic, Screening.bp_log_id, Screening.BPTakenOn -> Screening.BPLog_Details
-                Screening.Initial -> Screening.First_Name
-                Screening.isDiabetesDiagnosis -> Screening.DiabetesPatientType
-                Screening.diabetes -> Screening.diabetes
+                Screening.BMI -> {
+                    Screening.Height
+                }
+
+                Screening.Glucose_Value, Screening.Glucose_Type, Screening.HbA1c_Date_Time, Screening.Glucose_Date_Time, Screening.GlucoseId, Screening.GlucoseUnit, Screening.GlucoseLogId, Screening.BGTakenOn -> {
+                    Screening.BloodGlucoseID
+                }
+
+                Screening.MentalHealthDetails, Screening.PHQ4_Result, Screening.PHQ4_Score, Screening.RiskLevel -> {
+                    Screening.MentalHealthDetails
+                }
+
+                Screening.PHQ9_Result, Screening.PHQ9_Score, Screening.PHQ9_Risk_Level -> {
+                    Screening.PHQ9_Mental_Health
+                }
+
+                Screening.GAD7_Score, Screening.GAD7_Risk_Level -> {
+                    Screening.GAD7_Mental_Health
+                }
+
+                Screening.Avg_Blood_pressure, Screening.Avg_Pulse, Screening.Avg_Systolic, Screening.Avg_Diastolic, Screening.bp_log_id, Screening.BPTakenOn -> {
+                    Screening.BPLog_Details
+                }
+
+                Screening.Initial -> {
+                    Screening.First_Name
+                }
+
+                Screening.isDiabetesDiagnosis -> {
+                    Screening.DiabetesPatientType
+                }
+
+                Screening.diabetes -> {
+                    Screening.diabetes
+                }
+
                 else -> {
                     if (id.endsWith(Screening.unitMeasurement_KEY)) {
                         val parts = id.split(Screening.unitMeasurement_KEY)

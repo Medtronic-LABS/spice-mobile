@@ -145,6 +145,7 @@ class DeleteReasonDialog() : DialogFragment(), View.OnClickListener {
             binding.ivClose.id -> {
                 dismiss()
             }
+
             binding.btnOkay.id -> {
                 if (binding.commentsGroup.visibility == View.VISIBLE) {
                     if (binding.etComments.text.isNullOrEmpty()) {
@@ -161,6 +162,7 @@ class DeleteReasonDialog() : DialogFragment(), View.OnClickListener {
                     postDismissAction?.invoke()
                 }
             }
+
             binding.btnCancel.id -> {
                 dismiss()
                 callback?.invoke(false, null)

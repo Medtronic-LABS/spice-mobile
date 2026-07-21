@@ -200,7 +200,9 @@ class MedicalReviewPatientDiagnosisFragment :
 
         viewModel.getWeight.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> handleLoading(progressBar, addWeightText, weightContainer)
+                ResourceState.LOADING -> {
+                    handleLoading(progressBar, addWeightText, weightContainer)
+                }
 
                 ResourceState.SUCCESS -> {
                     handleSuccess(progressBar, retryButton, weightContainer, addWeightText)
@@ -210,13 +212,15 @@ class MedicalReviewPatientDiagnosisFragment :
                     }
                 }
 
-                ResourceState.ERROR -> handleError(
-                    progressBar,
-                    addWeightText,
-                    weightContainer,
-                    retryButton,
-                    weightTextView,
-                )
+                ResourceState.ERROR -> {
+                    handleError(
+                        progressBar,
+                        addWeightText,
+                        weightContainer,
+                        retryButton,
+                        weightTextView,
+                    )
+                }
             }
         }
 
@@ -230,6 +234,7 @@ class MedicalReviewPatientDiagnosisFragment :
                         )
                     }
                 }
+
                 else -> {
                 }
             }
@@ -920,6 +925,7 @@ class MedicalReviewPatientDiagnosisFragment :
                 ResourceState.LOADING -> {
                     showProgress()
                 }
+
                 ResourceState.SUCCESS -> {
                     hideProgress()
                     resources.data?.let { list ->
@@ -934,6 +940,7 @@ class MedicalReviewPatientDiagnosisFragment :
                         }
                     }
                 }
+
                 ResourceState.ERROR -> {
                     hideProgress()
                 }

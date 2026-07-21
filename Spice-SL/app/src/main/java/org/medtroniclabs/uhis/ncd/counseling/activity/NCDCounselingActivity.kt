@@ -204,7 +204,9 @@ class NCDCounselingActivity : BaseActivity(), View.OnClickListener, CounselingIn
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnAdd.id -> addClinicianNotes()
+            binding.btnAdd.id -> {
+                addClinicianNotes()
+            }
 
             binding.bottomSheet.btnNext.id -> {
                 if (connectivityManager.isNetworkAvailable()) {
@@ -221,7 +223,9 @@ class NCDCounselingActivity : BaseActivity(), View.OnClickListener, CounselingIn
                 }
             }
 
-            binding.bottomSheet.btnBack.id -> backHandelFlow()
+            binding.bottomSheet.btnBack.id -> {
+                backHandelFlow()
+            }
         }
     }
 

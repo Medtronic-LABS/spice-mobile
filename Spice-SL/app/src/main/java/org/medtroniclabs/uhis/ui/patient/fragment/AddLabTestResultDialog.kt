@@ -100,7 +100,10 @@ class AddLabTestResultDialog(
     private fun attachObservers() {
         viewModel.createResultResponse.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
+
                 ResourceState.ERROR -> {
                     hideLoading()
                     resourceState?.message?.let { message ->
@@ -108,6 +111,7 @@ class AddLabTestResultDialog(
                         viewModel.createResultResponse.postError(null)
                     }
                 }
+
                 ResourceState.SUCCESS -> {
                     viewModel.createResultResponse.setError()
                     dismiss()
@@ -168,7 +172,9 @@ class AddLabTestResultDialog(
                 callback.invoke(false)
             }
 
-            binding.tvTestedOn.id -> showDatePickerDialog()
+            binding.tvTestedOn.id -> {
+                showDatePickerDialog()
+            }
         }
     }
 

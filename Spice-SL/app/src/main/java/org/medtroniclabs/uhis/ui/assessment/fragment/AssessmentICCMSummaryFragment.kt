@@ -331,9 +331,6 @@ class AssessmentICCMSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -365,8 +362,10 @@ class AssessmentICCMSummaryFragment : BaseFragment(), View.OnClickListener {
                     (item.id.equals(hasDiarrhoea, true) || item.id.equals(hasFever, true)) &&
                         summaryList.any {
                             (it.id == ICCM_DIARRHEA_NOTIFIABLE_CONDITION && it.value != null) ||
-                                it.id == ICCM_FEVER_NOTIFIABLE_CONDITION &&
-                                it.value != null
+                                (
+                                    it.id == ICCM_FEVER_NOTIFIABLE_CONDITION &&
+                                        it.value != null
+                                )
                         } &&
                         item.value == YES
                 }
@@ -800,10 +799,22 @@ class AssessmentICCMSummaryFragment : BaseFragment(), View.OnClickListener {
             if (assessment.value == YES) {
                 if (viewModel.isDangerSignFlow) {
                     result = when (viewModel.dangerSingsKey.toString()) {
-                        isUnusualSleepy -> getString(R.string.unconscious_unusually_sleepy)
-                        isVomiting -> getString(R.string.vomits_everything)
-                        isConvulsionPastFewDays -> getString(R.string.convulsions)
-                        isBreastfeed -> getString(R.string.unable_to_drink_or_breastfeed)
+                        isUnusualSleepy -> {
+                            getString(R.string.unconscious_unusually_sleepy)
+                        }
+
+                        isVomiting -> {
+                            getString(R.string.vomits_everything)
+                        }
+
+                        isConvulsionPastFewDays -> {
+                            getString(R.string.convulsions)
+                        }
+
+                        isBreastfeed -> {
+                            getString(R.string.unable_to_drink_or_breastfeed)
+                        }
+
                         else -> {
                             getString(R.string.separator_double_hyphen)
                         }
@@ -988,9 +999,18 @@ class AssessmentICCMSummaryFragment : BaseFragment(), View.OnClickListener {
 
     fun getStatus(referralStatus: String?): String? =
         when (referralStatus) {
-            ReferralStatus.Referred.name -> getString(R.string.referred)
-            ReferralStatus.OnTreatment.name -> getString(R.string.on_treatment)
-            ReferralStatus.Recovered.name -> getString(R.string.recovered)
+            ReferralStatus.Referred.name -> {
+                getString(R.string.referred)
+            }
+
+            ReferralStatus.OnTreatment.name -> {
+                getString(R.string.on_treatment)
+            }
+
+            ReferralStatus.Recovered.name -> {
+                getString(R.string.recovered)
+            }
+
             else -> {
                 null
             }

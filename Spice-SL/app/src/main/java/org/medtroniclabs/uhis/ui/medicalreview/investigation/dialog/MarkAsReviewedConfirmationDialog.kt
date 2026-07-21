@@ -75,7 +75,10 @@ class MarkAsReviewedConfirmationDialog(private val callback: (userConfirmed: Boo
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            R.id.btnCancel, R.id.ivClose -> dismiss()
+            R.id.btnCancel, R.id.ivClose -> {
+                dismiss()
+            }
+
             R.id.btnConfirm -> {
                 dismiss()
                 callback.invoke(true)

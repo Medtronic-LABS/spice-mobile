@@ -88,35 +88,47 @@ class DashboardMenuItemsAdapter(
         subModule: String?,
     ): Drawable? =
         when (menuID) {
-            MenuConstants.CBS_MENU_ID.lowercase() -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_cbs,
-            )
+            MenuConstants.CBS_MENU_ID.lowercase() -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_cbs,
+                )
+            }
 
-            MenuConstants.CBS_MENU_ID.uppercase() -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_cbs,
-            )
+            MenuConstants.CBS_MENU_ID.uppercase() -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_cbs,
+                )
+            }
 
-            MenuConstants.HOUSEHOLD_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_household,
-            )
+            MenuConstants.HOUSEHOLD_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_household,
+                )
+            }
 
-            MenuConstants.MY_PATIENTS_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_my_patient,
-            )
+            MenuConstants.MY_PATIENTS_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_my_patient,
+                )
+            }
 
-            MenuConstants.SERVICE_RECIPIENT -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_service_recipient,
-            )
+            MenuConstants.SERVICE_RECIPIENT -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_service_recipient,
+                )
+            }
 
-            MenuConstants.SCREENER_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_general_screener_tool,
-            )
+            MenuConstants.SCREENER_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_general_screener_tool,
+                )
+            }
 
             MenuConstants.ICCM_MENU_ID -> {
                 ContextCompat.getDrawable(
@@ -126,41 +138,55 @@ class DashboardMenuItemsAdapter(
                 )
             }
 
-            MenuConstants.TB_MENU_ID.lowercase() -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_tb_tool,
-            )
+            MenuConstants.TB_MENU_ID.lowercase() -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_tb_tool,
+                )
+            }
 
-            MenuConstants.TB_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_tb_tool,
-            )
-            MenuConstants.NCD_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_ncd_tool,
-            )
+            MenuConstants.TB_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_tb_tool,
+                )
+            }
 
-            MenuConstants.EYE_CARE_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_eye_care,
-            )
+            MenuConstants.NCD_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_ncd_tool,
+                )
+            }
 
-            MenuConstants.CATARACT_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_cataract,
-            )
+            MenuConstants.EYE_CARE_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_eye_care,
+                )
+            }
 
-            MenuConstants.PREGNANCY_OUTCOME -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_po_pnc,
-            )
+            MenuConstants.CATARACT_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_cataract,
+                )
+            }
 
-            MenuConstants.MATERNAL_HEALTH, MenuConstants.PREGNANT_WOMEN_PROFILE ->
+            MenuConstants.PREGNANCY_OUTCOME -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_po_pnc,
+                )
+            }
+
+            MenuConstants.MATERNAL_HEALTH, MenuConstants.PREGNANT_WOMEN_PROFILE -> {
                 ContextCompat
                     .getDrawable(
                         context,
                         R.drawable.ic_rmnch_tool,
                     )
+            }
 
             MenuConstants.RMNCH_MENU_ID -> {
                 var drawableRes = -1
@@ -192,113 +218,158 @@ class DashboardMenuItemsAdapter(
                 }
             }
 
-            MenuConstants.OTHER_SYMPTOMS -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_general,
-            )
+            MenuConstants.OTHER_SYMPTOMS -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_general,
+                )
+            }
 
-            MenuConstants.GENERAL_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_general,
-            )
+            MenuConstants.GENERAL_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_general,
+                )
+            }
 
-            MenuConstants.MOTHER_AND_NEONATE_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_mother_neonate,
-            )
+            MenuConstants.MOTHER_AND_NEONATE_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_mother_neonate,
+                )
+            }
 
-            MenuConstants.UNDER_AGE_FIVE_TO_TWO_MONTHS_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_child_under_5,
-            )
+            MenuConstants.UNDER_AGE_FIVE_TO_TWO_MONTHS_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_child_under_5,
+                )
+            }
 
-            MenuConstants.UNDER_AGE_ABOVE_FIVE_YEAR_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_child_above_5,
-            )
+            MenuConstants.UNDER_AGE_ABOVE_FIVE_YEAR_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_child_above_5,
+                )
+            }
 
-            MenuConstants.EPI_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_epi,
-            )
-            MenuConstants.PERFORMANCE_MONITORING_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_performance_monitoring,
-            )
+            MenuConstants.EPI_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_epi,
+                )
+            }
 
-            MenuConstants.SCREENING -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_screening,
-            )
+            MenuConstants.PERFORMANCE_MONITORING_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_performance_monitoring,
+                )
+            }
 
-            MenuConstants.REGISTRATION, MenuConstants.CONFIRM_DIAGNOSIS -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_registration,
-            )
+            MenuConstants.SCREENING -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_screening,
+                )
+            }
 
-            MenuConstants.ASSESSMENT -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_assessment,
-            )
+            MenuConstants.REGISTRATION, MenuConstants.CONFIRM_DIAGNOSIS -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_registration,
+                )
+            }
 
-            MenuConstants.DASHBOARD -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_dashboard,
-            )
+            MenuConstants.ASSESSMENT -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_assessment,
+                )
+            }
 
-            MenuConstants.LIFESTYLE -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_lifestyle,
-            )
+            MenuConstants.DASHBOARD -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_dashboard,
+                )
+            }
 
-            MenuConstants.PSYCHOLOGICAL -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_psycological_menu,
-            )
+            MenuConstants.LIFESTYLE -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_lifestyle,
+                )
+            }
 
-            MenuConstants.MENTAL_HEALTH -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_mental_health,
-            )
+            MenuConstants.PSYCHOLOGICAL -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_psycological_menu,
+                )
+            }
 
-            MenuConstants.DISPENSE -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_dispense,
-            )
+            MenuConstants.MENTAL_HEALTH -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_mental_health,
+                )
+            }
+
+            MenuConstants.DISPENSE -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_dispense,
+                )
+            }
 
             MenuConstants.FOLLOW_UP,
             MenuConstants.TELE_SUPPORT,
-            -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_follow_up,
-            )
+            -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_follow_up,
+                )
+            }
 
-            MenuConstants.INVESTIGATION -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_investigation,
-            )
+            MenuConstants.INVESTIGATION -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_investigation,
+                )
+            }
 
-            MenuConstants.COMMUNITY_PROFILE -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_community_profile,
-            )
+            MenuConstants.COMMUNITY_PROFILE -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_community_profile,
+                )
+            }
 
-            MenuConstants.FP_MENU_ID -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_family_planning,
-            )
+            MenuConstants.FP_MENU_ID -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_family_planning,
+                )
+            }
 
-            MenuConstants.FP_MENU_MR -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_family_planning,
-            )
+            MenuConstants.FP_MENU_MR -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_family_planning,
+                )
+            }
 
-            MenuConstants.HIV -> ContextCompat.getDrawable(
-                context,
-                R.drawable.ic_hiv,
-            )
+            MenuConstants.HIV -> {
+                ContextCompat.getDrawable(
+                    context,
+                    R.drawable.ic_hiv,
+                )
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     override fun getItemCount(): Int = roleBasedActivitiesList.size

@@ -154,6 +154,7 @@ class CommunitySummaryAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() 
                     false,
                 ),
             )
+
             else -> throw IllegalArgumentException("Invalid view type")
         }
     }

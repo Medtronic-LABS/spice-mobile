@@ -64,6 +64,7 @@ class EpiCatchUpPolicyDialogFragment(private val missedVaccineCount: Int) : Base
                         binding.rvCatchPolicyList.adapter = EpiCatchUpPolicyAdapter(list)
                     }
                 }
+
                 else -> {
                 }
             }

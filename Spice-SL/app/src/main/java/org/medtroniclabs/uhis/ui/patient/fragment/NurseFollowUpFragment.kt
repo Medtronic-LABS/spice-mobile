@@ -88,7 +88,10 @@ class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
                     }
                     ivMinus.isEnabled = true
                 }
-                tvDateManually.id -> showDatePickerDialog()
+
+                tvDateManually.id -> {
+                    showDatePickerDialog()
+                }
             }
         }
     }

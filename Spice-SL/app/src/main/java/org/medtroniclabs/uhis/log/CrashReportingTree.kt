@@ -11,15 +11,25 @@ class CrashReportingTree : Timber.Tree() {
         t: Throwable?,
     ) {
         when (priority) {
-            Log.VERBOSE -> return
-            Log.DEBUG -> return
+            Log.VERBOSE -> {
+                return
+            }
+
+            Log.DEBUG -> {
+                return
+            }
+
             Log.WARN -> {
                 t?.let { /*crashlytics.logWarning(it)*/ }
             }
+
             Log.ERROR -> {
                 t?.let { /*crashlytics.logError(it)*/ }
             }
-            else -> return
+
+            else -> {
+                return
+            }
         }
     }
 }

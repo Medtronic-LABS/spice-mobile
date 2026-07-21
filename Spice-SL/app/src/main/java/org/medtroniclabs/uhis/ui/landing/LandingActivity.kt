@@ -527,7 +527,9 @@ class LandingActivity :
          */
         languageViewModel.cultureUpdateResponse.observe(this) { resourceState ->
             when (resourceState.state) {
-                ResourceState.LOADING -> showLoading()
+                ResourceState.LOADING -> {
+                    showLoading()
+                }
 
                 ResourceState.SUCCESS -> {
                     hideLoading()

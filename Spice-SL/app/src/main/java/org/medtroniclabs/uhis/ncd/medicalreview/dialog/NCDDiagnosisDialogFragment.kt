@@ -308,7 +308,10 @@ class NCDDiagnosisDialogFragment : DialogFragment(), View.OnClickListener {
 
     override fun onClick(v: View?) {
         when (v?.id) {
-            binding.ivClose.id, binding.btnCancel.id -> dismiss()
+            binding.ivClose.id, binding.btnCancel.id -> {
+                dismiss()
+            }
+
             binding.btnConfirm.id -> {
                 if (validateInput()) {
                     createDiagonsis()

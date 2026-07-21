@@ -105,9 +105,6 @@ class MemberEditDialogFragment() : DialogFragment(), View.OnClickListener {
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -129,6 +126,7 @@ class MemberEditDialogFragment() : DialogFragment(), View.OnClickListener {
                 householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBEREDITOKAYBUTTONTRIGGERED)
                 dismiss()
             }
+
             binding.imgClose.id -> {
                 dismiss()
                 householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.MEMBEREDITCLOSEBUTTONTRIGGERED)

@@ -216,16 +216,22 @@ class FormGenerator(
         val current = resultHashMap[id]
         val valueStr =
             when (current) {
-                null -> "<no value in map>"
-                is String ->
+                null -> {
+                    "<no value in map>"
+                }
+
+                is String -> {
                     if (current.isEmpty()) {
                         "\"\" (empty string)"
                     } else {
                         val t = current.take(100)
                         "\"$t\"${if (current.length > 100) "…" else ""}"
                     }
+                }
 
-                else -> "${current.javaClass.simpleName}: ${current.toString().take(120)}"
+                else -> {
+                    "${current.javaClass.simpleName}: ${current.toString().take(120)}"
+                }
             }
         val reason = message ?: formLayout.errorMessage ?: formLayout.cultureErrorMessage ?: "validation failed"
         Timber.tag(TAG_VALIDATE).w(
@@ -513,17 +519,20 @@ class FormGenerator(
 
             inputType?.let {
                 when (it) {
-                    InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_NUMBER ->
+                    InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_NUMBER -> {
                         binding.etUserInput.inputType =
                             InputType.TYPE_CLASS_NUMBER
+                    }
 
-                    InputType.TYPE_NUMBER_FLAG_DECIMAL ->
+                    InputType.TYPE_NUMBER_FLAG_DECIMAL -> {
                         binding.etUserInput.inputType =
                             InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    }
 
-                    InputType.TYPE_TEXT_VARIATION_PERSON_NAME ->
+                    InputType.TYPE_TEXT_VARIATION_PERSON_NAME -> {
                         binding.etUserInput.inputType =
                             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+                    }
 
                     else -> {
                         binding.etUserInput.inputType = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -1617,9 +1626,6 @@ class FormGenerator(
                         }
 
                         override fun onNothingSelected(p0: AdapterView<*>?) {
-                            /**
-                             * usage of this method is not required
-                             */
                         }
                     }
             } else {
@@ -1649,9 +1655,6 @@ class FormGenerator(
                         }
 
                         override fun onNothingSelected(p0: AdapterView<*>?) {
-                            /**
-                             * usage of this method is not required
-                             */
                         }
                     }
             }
@@ -2593,26 +2596,29 @@ class FormGenerator(
         val v = display.value
         tvAgeUnit.text =
             when (display.unit) {
-                AgeOrDobDisplay.AgeOrDobUnit.DAY ->
+                AgeOrDobDisplay.AgeOrDobUnit.DAY -> {
                     if (v == 1) {
                         context.getString(R.string.day)
                     } else {
                         context.getString(R.string.days)
                     }
+                }
 
-                AgeOrDobDisplay.AgeOrDobUnit.MONTH ->
+                AgeOrDobDisplay.AgeOrDobUnit.MONTH -> {
                     if (v == 1) {
                         context.getString(R.string.month)
                     } else {
                         context.getString(R.string.months)
                     }
+                }
 
-                AgeOrDobDisplay.AgeOrDobUnit.YEAR ->
+                AgeOrDobDisplay.AgeOrDobUnit.YEAR -> {
                     if (v == 1) {
                         context.getString(R.string.year)
                     } else {
                         context.getString(R.string.years)
                     }
+                }
             }
     }
 
@@ -3446,20 +3452,37 @@ class FormGenerator(
 
                 VIEW_TYPE_FORM_SPINNER,
                 VIEW_TYPE_FORM_EDITTEXT, VIEW_TYPE_NO_OF_DAYS,
-                -> resetEditTextDatePicker(
-                    this,
-                    model,
-                )
+                -> {
+                    resetEditTextDatePicker(
+                        this,
+                        model,
+                    )
+                }
 
-                VIEW_TYPE_FORM_AGE -> resetAgeView(this, model)
-                VIEW_TYPE_FORM_AGE_YMD -> resetAgeYMDView(this, model)
-                VIEW_TYPE_FORM_AGE_OR_DOB -> resetAgeOrDobView(this, model)
-                VIEW_TYPE_DIALOG_CHECKBOX -> resetCheckBoxDialogView(this, model)
+                VIEW_TYPE_FORM_AGE -> {
+                    resetAgeView(this, model)
+                }
+
+                VIEW_TYPE_FORM_AGE_YMD -> {
+                    resetAgeYMDView(this, model)
+                }
+
+                VIEW_TYPE_FORM_AGE_OR_DOB -> {
+                    resetAgeOrDobView(this, model)
+                }
+
+                VIEW_TYPE_DIALOG_CHECKBOX -> {
+                    resetCheckBoxDialogView(this, model)
+                }
+
                 VIEW_INFORMATION_LABEL -> {
                     resetInformationLabel(this, model)
                 }
 
-                VIEW_TYPE_FORM_CARD_FAMILY -> resetCardView(model)
+                VIEW_TYPE_FORM_CARD_FAMILY -> {
+                    resetCardView(model)
+                }
+
                 else -> {
                     if (view.tag
                             .toString()
@@ -3521,15 +3544,29 @@ class FormGenerator(
                     }
 
                     VIEW_TYPE_FORM_EDITTEXT, VIEW_TYPE_NO_OF_DAYS,
-                    -> resetEditTextDatePicker(
-                        this,
-                        model,
-                    )
+                    -> {
+                        resetEditTextDatePicker(
+                            this,
+                            model,
+                        )
+                    }
 
-                    VIEW_TYPE_FORM_CARD_FAMILY -> resetCardView(model)
-                    VIEW_TYPE_FORM_MULTI_SELECT_SPINNER -> resetMultiSelectSpinner(this)
-                    VIEW_TYPE_FORM_SPINNER -> resetSpinner(this)
-                    VIEW_TYPE_FORM_RADIOGROUP -> resetRadioGroup(this, model)
+                    VIEW_TYPE_FORM_CARD_FAMILY -> {
+                        resetCardView(model)
+                    }
+
+                    VIEW_TYPE_FORM_MULTI_SELECT_SPINNER -> {
+                        resetMultiSelectSpinner(this)
+                    }
+
+                    VIEW_TYPE_FORM_SPINNER -> {
+                        resetSpinner(this)
+                    }
+
+                    VIEW_TYPE_FORM_RADIOGROUP -> {
+                        resetRadioGroup(this, model)
+                    }
+
                     VIEW_TYPE_SINGLE_SELECTION -> {
                         resultHashMap.remove(model.id)
                         if (this is SingleSelectionCustomView) {
@@ -3816,10 +3853,8 @@ class FormGenerator(
                     ) {
                         isValid = false
                         requestFocusView(data)
-                        /**
-                         * Validates the identity value (NID/BRN) on value/type changes and form submission.
-                         * Skips hidden fields. Duplicate NID validation is handled in onFormSubmit().
-                         */
+                        // Validates the identity value (NID/BRN) on value/type changes and form submission.
+                        // Skips hidden fields. Duplicate NID validation is handled in onFormSubmit().
                     } else if (isIdentityValueField(id) && isViewVisible(id)) {
                         val value = resultHashMap[id] as? String
                         if (!MemberRegistration.isValidNationalIdFormat(resolveIdentityType(), value)) {

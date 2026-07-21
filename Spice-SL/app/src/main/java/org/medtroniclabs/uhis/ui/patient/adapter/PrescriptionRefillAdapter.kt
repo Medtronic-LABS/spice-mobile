@@ -141,12 +141,15 @@ class PrescriptionRefillAdapter(val list: ArrayList<FillPrescriptionListResponse
             DefinedParams.INJECTION_INJECTABLE_SOLUTION -> {
                 return ContextCompat.getDrawable(context, R.drawable.ic_injection_form)
             }
+
             DefinedParams.LIQUID_ORAL -> {
                 return ContextCompat.getDrawable(context, R.drawable.ic_syrup)
             }
+
             DefinedParams.TABLET -> {
                 return ContextCompat.getDrawable(context, R.drawable.ic_tablet)
             }
+
             DefinedParams.CAPSULE -> {
                 return ContextCompat.getDrawable(context, R.drawable.ic_capsule)
             }

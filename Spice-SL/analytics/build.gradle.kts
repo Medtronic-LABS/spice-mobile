@@ -41,7 +41,6 @@ android {
     }
 }
 
-/** Export Room schemas to analytics/schemas via KSP */
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }

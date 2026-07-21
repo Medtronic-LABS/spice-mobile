@@ -451,6 +451,7 @@ class UnderFiveYearsBaseActivity :
             binding.ivPrescription.id -> {
                 handlePrescriptionClick()
             }
+
             binding.ivInvestigation.id -> {
                 patientDetailViewModel.patientDetailsLiveData.value?.data?.let { data ->
                     val intent = Intent(this, InvestigationActivity::class.java)

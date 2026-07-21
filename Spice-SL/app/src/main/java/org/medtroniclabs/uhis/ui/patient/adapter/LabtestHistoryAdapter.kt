@@ -112,9 +112,6 @@ class LabtestHistoryAdapter(var itemRemove: Boolean, var type: Int? = null) :
                     p2: Int,
                     p3: Int,
                 ) {
-                    /**
-                     * this method is not used
-                     */
                 }
 
                 override fun onTextChanged(
@@ -127,9 +124,6 @@ class LabtestHistoryAdapter(var itemRemove: Boolean, var type: Int? = null) :
                 }
 
                 override fun afterTextChanged(p0: Editable?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             })
 

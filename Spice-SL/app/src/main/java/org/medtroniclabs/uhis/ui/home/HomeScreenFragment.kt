@@ -246,6 +246,7 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 intent.putExtras(bundle)
                 startActivity(intent)
             }
+
             MenuConstants.FOLLOW_UP -> {
                 if ((CommonUtils.isChp())) {
                     val intent = Intent(requireContext(), FollowUpMyPatientActivity::class.java)

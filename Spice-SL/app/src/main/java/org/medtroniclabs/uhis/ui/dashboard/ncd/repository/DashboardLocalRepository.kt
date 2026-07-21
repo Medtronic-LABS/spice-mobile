@@ -60,17 +60,22 @@ class DashboardLocalRepository @Inject constructor(
                 val d = LocalDate.now().toString()
                 d to d
             }
+
             "week" -> {
                 val today = LocalDate.now()
                 val startOfWeek = today.minusDays((today.dayOfWeek.value - 1).toLong())
                 startOfWeek.toString() to today.toString()
             }
+
             "month" -> {
                 val today = LocalDate.now()
                 val startOfMonth = today.withDayOfMonth(1)
                 startOfMonth.toString() to today.toString()
             }
-            else -> Pair(null, null)
+
+            else -> {
+                Pair(null, null)
+            }
         }
     }
 }

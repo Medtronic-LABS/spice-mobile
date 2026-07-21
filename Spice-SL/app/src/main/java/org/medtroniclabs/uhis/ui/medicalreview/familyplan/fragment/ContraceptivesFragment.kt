@@ -363,6 +363,7 @@ class ContraceptivesFragment : BaseFragment() {
                     binding.etProgestinOnlyOralsComments.gone()
                     viewModel.resultHashMap.remove(OtherProgestinOnlyOralsComments)
                 }
+
                 OtherSpecify.lowercase() -> {
                     binding.etProgestinOnlyOralsComments.visible()
                     binding.etQuantity.text?.clear()

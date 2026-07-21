@@ -297,6 +297,7 @@ class EditCommunityProfileFragment : BaseFragment(), FormEventListener, View.OnC
                             communityProfileViewModel.marketDays.clear()
                         }
                     }
+
                     MobileNetworkCoverage -> {
                         val isMobileNetwork = (map[MobileNetworkCoverage] as? Boolean) ?: false
                         if (!isMobileNetwork) {
@@ -407,6 +408,7 @@ class EditCommunityProfileFragment : BaseFragment(), FormEventListener, View.OnC
                 }
                 communityProfileViewModel.marketDays = marketDaysList
             }
+
             SelectedNetwork -> {
                 val networkList = mutableListOf<Pair<String, Boolean>>()
                 val list = resultMap as List<*>
@@ -788,9 +790,11 @@ class EditCommunityProfileFragment : BaseFragment(), FormEventListener, View.OnC
                     AccessRoadToPhu -> {
                         setSingleSelection(value, key.toString())
                     }
+
                     NearestPhu -> {
                         communityProfileViewModel.nearestPhu = value.toString()
                     }
+
                     EmergencyContactPhu, EmergencyTransportContactNo,
                     AmbulanceDriverContactNo,
                     -> {
@@ -799,6 +803,7 @@ class EditCommunityProfileFragment : BaseFragment(), FormEventListener, View.OnC
                             formGenerator.setValueForView(phoneNumber, view)
                         }
                     }
+
                     else -> {
                         formGenerator.getViewByTag(key)?.let { view ->
                             formGenerator.setValueForView(value, view)

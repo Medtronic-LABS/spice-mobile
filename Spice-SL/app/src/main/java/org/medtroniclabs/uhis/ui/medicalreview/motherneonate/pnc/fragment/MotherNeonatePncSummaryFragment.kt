@@ -363,9 +363,6 @@ class MotherNeonatePncSummaryFragment(var isShowNeonate: Boolean) : BaseFragment
                 }
 
                 override fun onNothingSelected(p0: AdapterView<*>?) {
-                    /**
-                     * this method is not used
-                     */
                 }
             }
     }
@@ -384,7 +381,10 @@ class MotherNeonatePncSummaryFragment(var isShowNeonate: Boolean) : BaseFragment
         onSuccessBlock: () -> Unit = {},
     ) {
         when (resource.state) {
-            ResourceState.LOADING -> showProgress()
+            ResourceState.LOADING -> {
+                showProgress()
+            }
+
             ResourceState.SUCCESS -> {
                 hideProgress()
                 onSuccessBlock()

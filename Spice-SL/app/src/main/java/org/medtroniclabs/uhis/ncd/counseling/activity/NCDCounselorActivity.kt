@@ -318,9 +318,13 @@ class NCDCounselorActivity : BaseActivity(), View.OnClickListener {
 
     override fun onClick(view: View?) {
         when (view?.id) {
-            binding.btnAdd.id -> openDialog()
+            binding.btnAdd.id -> {
+                openDialog()
+            }
 
-            binding.btnDone.id -> updateCounseling()
+            binding.btnDone.id -> {
+                updateCounseling()
+            }
 
             binding.tvViewHistory.id -> {
                 val show = binding.clPsychologicalHistory.visibility == View.GONE

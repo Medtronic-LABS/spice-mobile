@@ -266,16 +266,27 @@ class CbsFragment : BaseFragment(), FormEventListener, View.OnClickListener {
         val workflowName = requireArguments().getString(MenuConstants.WORKFLOW_NAME)
         val memberData = viewModel.memberDetailsLiveData.value?.data
         when {
-            workflowName.equals(ChildHoodVisit, true) -> viewModel.getFormData(
-                MenuConstants.CBS_MENU_ID,
-            )
-            workflowName.equals(RMNCH.PNCNeonatal, true) -> viewModel.getFormData(
-                MenuConstants.CBS_MENU_ID,
-            )
-            workflowName.equals(ANC, true) -> viewModel.getFormData(ANC_CBS)
-            memberData?.gender.equals(DefinedParams.GENDER_MALE, true) -> viewModel.getFormData(
-                MenuConstants.CBS_MENU_ID,
-            )
+            workflowName.equals(ChildHoodVisit, true) -> {
+                viewModel.getFormData(
+                    MenuConstants.CBS_MENU_ID,
+                )
+            }
+
+            workflowName.equals(RMNCH.PNCNeonatal, true) -> {
+                viewModel.getFormData(
+                    MenuConstants.CBS_MENU_ID,
+                )
+            }
+
+            workflowName.equals(ANC, true) -> {
+                viewModel.getFormData(ANC_CBS)
+            }
+
+            memberData?.gender.equals(DefinedParams.GENDER_MALE, true) -> {
+                viewModel.getFormData(
+                    MenuConstants.CBS_MENU_ID,
+                )
+            }
 
             memberData?.gender.equals(
                 DefinedParams.GENDER_FEMALE,

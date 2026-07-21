@@ -426,7 +426,9 @@ class NCDBloodPressureVitalsDialog(private val callback: () -> Unit) : DialogFra
                 dismiss()
             }
 
-            binding.etAssessmentDate.id -> showDatePickerDialog()
+            binding.etAssessmentDate.id -> {
+                showDatePickerDialog()
+            }
         }
     }
 

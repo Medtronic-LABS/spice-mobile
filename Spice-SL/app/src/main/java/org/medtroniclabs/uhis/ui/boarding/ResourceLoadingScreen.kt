@@ -59,10 +59,12 @@ class ResourceLoadingScreen : BaseActivity() {
                 ResourceState.LOADING -> {
                     binding.tvOfflineSyncMessage.gone()
                 }
+
                 ResourceState.SUCCESS -> {
                     SecuredPreference.remove(SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name)
                     getMetaData()
                 }
+
                 ResourceState.ERROR -> {
                     handleError()
                 }
@@ -100,6 +102,7 @@ class ResourceLoadingScreen : BaseActivity() {
                         launchLandingScreen()
                     }
                 }
+
                 ResourceState.ERROR -> {
                     handleError()
                 }

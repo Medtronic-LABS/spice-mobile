@@ -44,18 +44,23 @@ object FamilyPlanning {
         }
         return when {
             FamilyPlanning.DesireForChildren[0].equals(desireForChildren, true) ||
-                (FamilyPlanning.DesireForChildren[3].equals(desireForChildren, true) && noOfChildren == 0) ->
+                (FamilyPlanning.DesireForChildren[3].equals(desireForChildren, true) && noOfChildren == 0) -> {
                 context.getString(R.string.short_acting_message)
+            }
 
             FamilyPlanning.DesireForChildren[2].equals(desireForChildren, true) ||
-                (FamilyPlanning.DesireForChildren[3].equals(desireForChildren, true) && noOfChildren >= 2) ->
+                (FamilyPlanning.DesireForChildren[3].equals(desireForChildren, true) && noOfChildren >= 2) -> {
                 context.getString(R.string.permanent_acting_message)
+            }
 
             FamilyPlanning.DesireForChildren[1].equals(desireForChildren, true) ||
-                (FamilyPlanning.DesireForChildren[3].equals(desireForChildren, true) && noOfChildren >= 1) ->
+                (FamilyPlanning.DesireForChildren[3].equals(desireForChildren, true) && noOfChildren >= 1) -> {
                 context.getString(R.string.long_acting_message)
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
     }
 }

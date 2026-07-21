@@ -249,6 +249,7 @@ class SelectFlowDialog : DialogFragment(), View.OnClickListener {
 
             getString(R.string.child_hood_visit) -> {
             }
+
             getString(R.string.labour_delivery) -> {
                 val patientId = arguments?.getString(PatientId, "")
                 val intent = Intent(requireContext(), LabourDeliveryBaseActivity::class.java)
@@ -260,6 +261,7 @@ class SelectFlowDialog : DialogFragment(), View.OnClickListener {
 
             getString(R.string.emtct) -> {
             }
+
             getString(R.string.yes) -> {
                 if (viewModel.isEMTCT) {
                     val patientId = arguments?.getString(DefinedParams.PatientId, "")
@@ -289,6 +291,7 @@ class SelectFlowDialog : DialogFragment(), View.OnClickListener {
                     startActivity(intent)
                 }
             }
+
             getString(R.string.no) -> {
                 val isHiv = arguments?.getBoolean(HIV, false)
                 if (isHiv == true) {

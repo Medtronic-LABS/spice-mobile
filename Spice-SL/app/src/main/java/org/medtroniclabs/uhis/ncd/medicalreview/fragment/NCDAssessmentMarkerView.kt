@@ -48,8 +48,14 @@ class NCDAssessmentMarkerView(
         val hbA1CValue = hbA1CXYValues?.filter { entry.x == it.x }
         if (!hbA1CValue.isNullOrEmpty()) {
             val title = when (graphType) {
-                NCDMRUtil.bg -> NCDMRUtil.HbA1c
-                NCDMRUtil.bp -> ""
+                NCDMRUtil.bg -> {
+                    NCDMRUtil.HbA1c
+                }
+
+                NCDMRUtil.bp -> {
+                    ""
+                }
+
                 else -> {
                     null
                 }
@@ -73,8 +79,14 @@ class NCDAssessmentMarkerView(
         val unit = if (graphType == NCDMRUtil.bp) unitSuffix else null
         if (!systolicValue.isNullOrEmpty()) {
             val title = when (graphType) {
-                NCDMRUtil.bp -> "Sys"
-                NCDMRUtil.bg -> NCDMRUtil.RBS
+                NCDMRUtil.bp -> {
+                    "Sys"
+                }
+
+                NCDMRUtil.bg -> {
+                    NCDMRUtil.RBS
+                }
+
                 else -> {
                     ""
                 }
@@ -96,8 +108,14 @@ class NCDAssessmentMarkerView(
         val unit = if (graphType == NCDMRUtil.bp) unitSuffix else null
         if (!diastolicValue.isNullOrEmpty()) {
             val title = when (graphType) {
-                NCDMRUtil.bp -> "Dia"
-                NCDMRUtil.bg -> NCDMRUtil.FBS
+                NCDMRUtil.bp -> {
+                    "Dia"
+                }
+
+                NCDMRUtil.bg -> {
+                    NCDMRUtil.FBS
+                }
+
                 else -> {
                     ""
                 }
@@ -131,11 +149,13 @@ class NCDAssessmentMarkerView(
                             tvDiastolic.visible()
                             tvHbA1C.gone()
                         }
+
                         NCDMRUtil.RBS -> {
                             tvDiastolic.gone()
                             tvSystolic.visible()
                             tvHbA1C.gone()
                         }
+
                         else -> {
                             tvDiastolic.gone()
                             tvSystolic.gone()

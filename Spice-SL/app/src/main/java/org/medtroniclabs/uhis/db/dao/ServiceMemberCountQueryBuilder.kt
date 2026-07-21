@@ -91,11 +91,13 @@ internal object ServiceMemberCountQueryBuilder {
             ServiceStaticFilter.ALL_MEMBERS -> {
                 if (allowNullHousehold) addExternalScope() else addHouseholdScope()
             }
+
             ServiceStaticFilter.EXTERNAL_MEMBERS -> {
                 conditions += ServiceFilterConditions.EXTERNAL_MEMBER
                 addExternalScope()
                 addSkExternalCreatorScope()
             }
+
             ServiceStaticFilter.EXTERNAL_PREGNANT_WOMEN -> {
                 conditions += ServiceFilterConditions.EXTERNAL_MEMBER
                 addExternalScope()
@@ -103,10 +105,12 @@ internal object ServiceMemberCountQueryBuilder {
                 conditions += ServiceFilterConditions.IS_ACTIVE
                 conditions += ServiceFilterConditions.ACTIVE_PREGNANCY
             }
+
             ServiceStaticFilter.CHILDREN_UNDER_TWO_YEARS -> {
                 addHouseholdScope()
                 conditions += ServiceFilterConditions.CHILDREN_UNDER_TWO
             }
+
             ServiceStaticFilter.NCD_SERVICES,
             ServiceStaticFilter.CATARACT_SCREENING,
             ServiceStaticFilter.EYE_SCREENING,
@@ -115,6 +119,7 @@ internal object ServiceMemberCountQueryBuilder {
                 conditions += ServiceFilterConditions.IS_ACTIVE
                 conditions += ServiceFilterConditions.assessmentCohortCondition(staticFilter)
             }
+
             else -> {
                 addHouseholdScope()
                 conditions += ServiceFilterConditions.IS_ACTIVE

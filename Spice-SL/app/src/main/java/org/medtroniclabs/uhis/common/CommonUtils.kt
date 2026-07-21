@@ -142,7 +142,10 @@ object CommonUtils {
 
     fun getLongOrNull(answer: Any?): Long? =
         when (answer) {
-            is Long -> answer
+            is Long -> {
+                answer
+            }
+
             is String -> {
                 answer.toLongOrNull()
             }
@@ -160,7 +163,10 @@ object CommonUtils {
 
     fun getDoubleOrNull(answer: Any?) =
         when (answer) {
-            is Double -> answer
+            is Double -> {
+                answer
+            }
+
             is String -> {
                 answer.toDoubleOrNull()
             }
@@ -275,6 +281,7 @@ object CommonUtils {
             )
 
             parts[0] == DefinedParams.ZERO -> context.getString(R.string.months_m, parts[1])
+
             else -> context.getString(R.string.years_y, parts[0])
         }
     }
@@ -687,7 +694,10 @@ object CommonUtils {
         context: Context,
     ): String =
         when (value) {
-            is String -> value
+            is String -> {
+                value
+            }
+
             is List<*> -> {
                 if (value.all { it is String }) {
                     (value as List<String>).joinToString(", ")
@@ -696,9 +706,17 @@ object CommonUtils {
                 }
             }
 
-            is Boolean -> booleanToYesNo(value, context)
-            null -> context.getString(R.string.separator_double_hyphen)
-            else -> context.getString(R.string.separator_double_hyphen)
+            is Boolean -> {
+                booleanToYesNo(value, context)
+            }
+
+            null -> {
+                context.getString(R.string.separator_double_hyphen)
+            }
+
+            else -> {
+                context.getString(R.string.separator_double_hyphen)
+            }
         }
 
     private fun booleanToYesNo(
@@ -1234,7 +1252,9 @@ object CommonUtils {
                 bloodGlucoseString
             }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
     fun calculatePregnancySymptomCount(list: ArrayList<Map<*, *>>): Int =
@@ -1369,10 +1389,16 @@ object CommonUtils {
     ) {
         generalData?.forEach { (key, value) ->
             when (key) {
-                CategoryDisplayName, CategoryDisplayType, SiteName, userSiteId -> Unit // Skip these keys
-                CategoryType -> hashMap[Type] = value // Change key from "categoryType" to "type"
+                CategoryDisplayName, CategoryDisplayType, SiteName, userSiteId -> Unit
+
+                // Skip these keys
+                CategoryType -> hashMap[Type] = value
+
+                // Change key from "categoryType" to "type"
                 otherType -> hashMap[key] = value
+
                 siteId -> hashMap[siteId] = value
+
                 else -> hashMap[key] = value
             }
         }
@@ -2241,16 +2267,21 @@ object CommonUtils {
     fun parseUserLocale(): String {
         val preference = SecuredPreference.getCultureName()
         return when {
-            preference.contains(DefinedParams.EN_LOCALE, ignoreCase = true) ->
+            preference.contains(DefinedParams.EN_LOCALE, ignoreCase = true) -> {
                 DefinedParams.EN
+            }
 
-            preference.contains(DefinedParams.SW_LOCALE, ignoreCase = true) ->
+            preference.contains(DefinedParams.SW_LOCALE, ignoreCase = true) -> {
                 DefinedParams.SW
+            }
 
-            preference.contains(DefinedParams.BN_LOCALE, ignoreCase = true) ->
+            preference.contains(DefinedParams.BN_LOCALE, ignoreCase = true) -> {
                 DefinedParams.BN
+            }
 
-            else -> DefinedParams.EN
+            else -> {
+                DefinedParams.EN
+            }
         }
     }
 

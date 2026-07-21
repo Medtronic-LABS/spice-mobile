@@ -131,6 +131,7 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
                         }
                     }
                 }
+
                 else -> {
                     // Invoked if response state is not success
                 }
@@ -164,6 +165,7 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
                         }
                     }
                 }
+
                 else -> {
                     // Invoked if response state is not success
                 }
@@ -209,6 +211,7 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
                         }
                     }
                 }
+
                 else -> {
                     // Invoked if response state is not success
                 }
@@ -363,6 +366,7 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
                     (activity as HouseholdActivity).loadFragment(2)
                 }*/
             }
+
             R.id.btnCancel -> {
                 householdRegistrationViewModel.setUserJourney(AnalyticsDefinedParams.CANCELBUTTONTRIGGERED)
                 householdRegistrationViewModel.setAnalyticsData(
@@ -386,9 +390,11 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
                 HouseHoldRegistration.VILLAGE_ID -> {
                     householdRegistrationViewModel.loadDataCacheByType(id, localDataCache)
                 }
+
                 HouseHoldRegistration.SHASTHYA_SHEBIKA_ID -> {
                     householdRegistrationViewModel.loadShasthyaShebikaDataCacheByType()
                 }
+
                 HouseHoldRegistration.SUB_VILLAGE_ID -> {
                     // This will be triggered when shasthya shebika is selected (via dependentID)
                     // selectedParent should contain the shasthya shebika id
@@ -401,6 +407,7 @@ class HouseHoldRegistrationFragment : BaseFragment(), View.OnClickListener, Form
                         householdRegistrationViewModel.loadSubVillageDataCacheByType(shasthyaShebikaIdLong)
                     }
                 }
+
                 else -> {
                     householdRegistrationViewModel.loadDataCacheByType(id, localDataCache)
                 }

@@ -371,14 +371,17 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
                                 when (field.id) {
                                     // CHCP picks the Union directly, so hide SK/SS and surface Union;
                                     // FO/PO keep the Kormi-driven cascade with the Union hidden.
-                                    SHASTHYA_KORMI_ID ->
+                                    SHASTHYA_KORMI_ID -> {
                                         field.visibility = if (isChcp) FormDefinedParams.GONE else FormDefinedParams.VISIBLE
+                                    }
 
-                                    SHASTHYA_SHEBIKA_ID ->
+                                    SHASTHYA_SHEBIKA_ID -> {
                                         if (isChcp) field.visibility = FormDefinedParams.GONE
+                                    }
 
-                                    VILLAGE_ID ->
+                                    VILLAGE_ID -> {
                                         if (isChcp) field.visibility = FormDefinedParams.VISIBLE
+                                    }
                                 }
                             }
                             formResponse.formLayout.filterNot { it.id == MemberRegistration.ID_MARITAL_STATUS }

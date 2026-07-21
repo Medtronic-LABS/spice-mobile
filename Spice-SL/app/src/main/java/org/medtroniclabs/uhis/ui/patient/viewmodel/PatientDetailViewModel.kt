@@ -702,11 +702,13 @@ class PatientDetailViewModel @Inject constructor(
                 status = updateListItem(confirmedDiagnosisList, DefinedParams.TYPE_ONE)
                 isShowDiagnosis = confirmedDiagnosisList.contains(DefinedParams.DMT_ONE) == false
             }
+
             DefinedParams.TYPE_TWO -> {
                 status = updateListItem(confirmedDiagnosisList, DefinedParams.TYPE_TWO)
                 isShowDiagnosis =
                     confirmedDiagnosisList.contains(DefinedParams.DMT_TWO) == false
             }
+
             DefinedParams.GESTATIONAL_DIABETES -> {
                 status = updateListItem(confirmedDiagnosisList, DefinedParams.GESTATIONAL_DIABETES)
                 isShowDiagnosis =

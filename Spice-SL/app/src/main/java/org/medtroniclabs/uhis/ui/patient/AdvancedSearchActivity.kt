@@ -261,7 +261,9 @@ open class AdvancedSearchActivity : BaseActivity() {
             tabletSize &&
                 resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT &&
                 patientListViewModel.origin == UIConstants.FOLLOW_UP -> DefinedParams.SPAN_COUNT_2
+
             tabletSize -> DefinedParams.SPAN_COUNT_THREE
+
             else -> DefinedParams.span_count_1
         }
 

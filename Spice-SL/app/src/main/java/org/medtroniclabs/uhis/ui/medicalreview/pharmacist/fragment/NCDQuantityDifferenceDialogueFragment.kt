@@ -135,9 +135,6 @@ class NCDQuantityDifferenceDialogueFragment : DialogFragment(), View.OnClickList
                     }
 
                     override fun onNothingSelected(p0: AdapterView<*>?) {
-                        /**
-                         * this method is not used
-                         */
                     }
                 }
             binding.rvDifferenceList.addView(lifeStyleBinding.root)

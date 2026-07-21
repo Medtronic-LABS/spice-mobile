@@ -242,7 +242,9 @@ object MotherNeonateUtil {
     ): String {
         if (value == null) return context.getString(R.string.hyphen_symbol)
         val formattedValue = when {
-            value % 1 == 0.0 -> value.toInt().toString() // Convert whole numbers to Int
+            value % 1 == 0.0 -> value.toInt().toString()
+
+            // Convert whole numbers to Int
             else -> String.format("%.2f", value).trimEnd('0').trimEnd('.') // Format decimal
         }
 

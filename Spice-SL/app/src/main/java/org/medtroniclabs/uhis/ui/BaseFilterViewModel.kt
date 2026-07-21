@@ -107,8 +107,12 @@ open class BaseFilterViewModel(
             .distinctUntilChanged()
             .flatMapLatest { query ->
                 when {
-                    query.isEmpty() -> flowOf("") // reset immediately
-                    query.length < minLength -> emptyFlow() // ignore 1-2 chars
+                    query.isEmpty() -> flowOf("")
+
+                    // reset immediately
+                    query.length < minLength -> emptyFlow()
+
+                    // ignore 1-2 chars
                     else -> flow {
                         delay(debounceMillis)
                         emit(query)

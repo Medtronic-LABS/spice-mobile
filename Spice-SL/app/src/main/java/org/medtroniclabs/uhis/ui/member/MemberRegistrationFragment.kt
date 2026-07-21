@@ -368,6 +368,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                         }
                     }
                 }
+
                 else -> {}
             }
         }

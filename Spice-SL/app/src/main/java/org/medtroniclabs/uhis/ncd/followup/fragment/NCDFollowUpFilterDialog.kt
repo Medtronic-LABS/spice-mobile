@@ -397,14 +397,17 @@ class NCDFollowUpFilterDialog :
                     viewModel.dateRange = NCDFollowUpFilterEnum.DAILY.title
                     changeUIFromToDateVisibility(false)
                 }
+
                 binding.dataRangeWeeklyChip.id -> {
                     viewModel.dateRange = NCDFollowUpFilterEnum.WEEKLY.title
                     changeUIFromToDateVisibility(false)
                 }
+
                 binding.dataRangeMonthlyChip.id -> {
                     viewModel.dateRange = NCDFollowUpFilterEnum.MONTHLY.title
                     changeUIFromToDateVisibility(false)
                 }
+
                 binding.dataRangeCustomizeChip.id -> {
                     viewModel.dateRange = NCDFollowUpFilterEnum.CUSTOMISE.title
                     changeUIFromToDateVisibility(true)

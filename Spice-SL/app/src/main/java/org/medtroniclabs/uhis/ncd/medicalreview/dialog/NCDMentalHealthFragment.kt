@@ -762,6 +762,7 @@ class NCDMentalHealthFragment : DialogFragment(), View.OnClickListener {
             binding.btnCancel.id, binding.ivClose.id -> {
                 listener?.closePage()
             }
+
             binding.btnConfirm.id -> {
                 if (validateInput()) {
                     val request = NCDMentalHealthStatusRequest(
