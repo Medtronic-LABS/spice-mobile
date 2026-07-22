@@ -460,8 +460,6 @@ class HouseholdMemberRepository @Inject constructor(
         deceasedReason: String?,
     ) = roomHelper.updateMemberDeceasedReason(id, status, deceasedReason)
 
-    suspend fun getHouseholdHeadDob(householdId: Long): String = roomHelper.getHouseholdHeadDob(householdId)
-
     suspend fun getHouseholdHeadPhoneNumber(householdId: Long): String? =
         roomHelper
             .getAllHouseHoldMemberList(householdId)

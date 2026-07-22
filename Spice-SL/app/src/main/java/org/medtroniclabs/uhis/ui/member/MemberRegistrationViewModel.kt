@@ -42,23 +42,12 @@ class MemberRegistrationViewModel @Inject constructor(
     var addNewMember: Boolean = false
     var memberDob: String? = null
     var isPhuWalkInsFlow: Boolean? = null
-    val householdHeadDobLiveData = MutableLiveData<String?>()
     var householdHeadPhoneNumber: String? = null
 
     /**
      * Set of National IDs already registered in the database.
      */
     val nationalIdsSet = HashSet<String>()
-
-    fun getHouseholdHeadDob(householdId: Long?) {
-        if (householdId != null && householdId != -1L) {
-            viewModelScope.launch(dispatcherIO) {
-                householdHeadDobLiveData.postValue(memberRegistrationRepository.getHouseholdHeadDob(householdId))
-            }
-        } else {
-            householdHeadDobLiveData.postValue(null)
-        }
-    }
 
     /**
      * Loads the Household Head's phone number for the given household.

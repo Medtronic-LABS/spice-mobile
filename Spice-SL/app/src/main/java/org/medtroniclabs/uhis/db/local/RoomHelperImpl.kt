@@ -1192,8 +1192,6 @@ class RoomHelperImpl @Inject constructor(
         rxBuddyDetailsDAO.updateRxBuddyStatus(id, status)
     }
 
-    override suspend fun getHouseholdHeadDob(householdId: Long): String = memberDAO.getHouseholdHeadDob(householdId)
-
     override fun getFilterVillagesWithHouseholdsCount(searchInput: String): LiveData<List<CommunityProfileDetail>> =
         metaDataDAO.filterCommunityProfile(searchInput)
 

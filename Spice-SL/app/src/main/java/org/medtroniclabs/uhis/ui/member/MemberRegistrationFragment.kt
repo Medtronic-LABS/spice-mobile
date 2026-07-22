@@ -119,7 +119,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                 AnalyticsDefinedParams.MemberRegistration
             }
 
-        memberRegistrationViewModel.getHouseholdHeadDob(householdRegistrationViewModel.householdId)
         memberRegistrationViewModel.loadHouseholdHeadPhone(householdRegistrationViewModel.householdId)
         householdRegistrationViewModel.eventName = eventType
         memberRegistrationViewModel.setUserJourney(eventType)

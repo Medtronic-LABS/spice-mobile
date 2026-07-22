@@ -797,8 +797,6 @@ interface RoomHelper {
         deceasedReason: String?,
     )
 
-    suspend fun getHouseholdHeadDob(householdId: Long): String
-
     fun getFilterVillagesWithHouseholdsCount(searchInput: String): LiveData<List<CommunityProfileDetail>>
 
     suspend fun getCommunityStatistics(villageId: Long): CommunityPopulationStatistics

@@ -212,11 +212,6 @@ interface MemberDAO {
         updatedAt: Long = System.currentTimeMillis(),
     )
 
-    @Query("SELECT date_of_birth FROM HouseholdMember WHERE household_id = :householdId AND is_house_hold_head = 1 LIMIT 1")
-    suspend fun getHouseholdHeadDob(
-        householdId: Long,
-    ): String
-
     @Query("SELECT hm.* FROM HouseholdMember AS hm WHERE hm.household_id = :hhId")
     fun getHouseholdMemberWithTBContactTraceStatus(hhId: Long): LiveData<List<HouseholdMemberEntity>>
 
