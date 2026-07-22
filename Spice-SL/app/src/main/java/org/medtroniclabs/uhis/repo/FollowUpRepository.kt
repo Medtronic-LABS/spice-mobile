@@ -153,7 +153,7 @@ class FollowUpRepository @Inject constructor(
         totalTimeTaken: Double?,
         screeningRetryAttempts: Int,
     ) {
-        val followUp = roomHelper.getFollowUpById(followUpId)
+        val followUp = roomHelper.getFollowUpById(followUpId) ?: return
         followUp.syncStatus = OfflineSyncStatus.NotSynced
         followUp.attempts += 1
 

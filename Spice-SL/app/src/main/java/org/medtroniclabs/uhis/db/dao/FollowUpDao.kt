@@ -21,7 +21,7 @@ interface FollowUpDao {
     suspend fun deleteAllFollowUps()
 
     @Query("SELECT * FROM FollowUp WHERE id = :id")
-    suspend fun getFollowUpDetailsById(id: Long): FollowUp
+    suspend fun getFollowUpDetailsById(id: Long): FollowUp?
 
     @Transaction
     @Query(

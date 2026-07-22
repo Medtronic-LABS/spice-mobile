@@ -657,7 +657,7 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getAllFollowUpCalls(id: Long): List<FollowUpCall> = followUpCallsDao.getAllFollowUpCalls(id)
 
-    override suspend fun getFollowUpById(id: Long): FollowUp = followUpDao.getFollowUpDetailsById(id)
+    override suspend fun getFollowUpById(id: Long): FollowUp? = followUpDao.getFollowUpDetailsById(id)
 
     override suspend fun deleteAllFollowUpCalls() = followUpCallsDao.deleteAllFollowUpCalls()
 

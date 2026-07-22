@@ -406,7 +406,7 @@ interface RoomHelper {
 
     suspend fun deleteAllFollowUpCalls()
 
-    suspend fun getFollowUpById(id: Long): FollowUp
+    suspend fun getFollowUpById(id: Long): FollowUp?
 
     suspend fun getAllFollowUpRequests(): List<FollowUp>
 
