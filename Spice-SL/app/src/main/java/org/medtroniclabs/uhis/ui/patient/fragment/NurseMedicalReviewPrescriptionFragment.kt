@@ -1649,6 +1649,7 @@ class NurseMedicalReviewPrescriptionFragment :
 
         val prescriptionHistory = patientPrescriptionHistoryById ?: patientPrescriptionHistory
 
+        // prescribedSince is omitted because repeated prescriptions must pass the blank-date filter and remain visible for editing.
         medicalReviewPatientHistoryViewModel.prescriptionList = prescriptionHistory.orEmpty().map { prescription ->
             PrescriptionModel(
                 id = prescription.id,
@@ -1659,7 +1660,6 @@ class NurseMedicalReviewPrescriptionFragment :
                 dosageUnitName = prescription.dosageUnitName,
                 dosageFrequencyName = prescription.dosageFrequencyName,
                 prescribedDays = prescription.prescribedDays,
-                prescribedSince = prescription.prescribedSince,
                 dosageFormName = prescription.dosageFormName,
                 instructionNote = prescription.instructionNote,
                 classificationName = prescription.classificationName,
