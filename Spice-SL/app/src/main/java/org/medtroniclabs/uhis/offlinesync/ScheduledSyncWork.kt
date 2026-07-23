@@ -29,7 +29,7 @@ class ScheduledSyncWork @AssistedInject constructor(
     // For automatic
     private val syncDelay = 10 * 1000L // 10 Sec
 
-    private val fetchDelay = 30 * 1000L // 30 Sec
+    private val fetchDelay = 10 * 1000L // 10 Sec
 
     override suspend fun doWork(): Result {
         val context = applicationContext
