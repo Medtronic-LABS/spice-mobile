@@ -31,7 +31,6 @@ import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.model.ShasthyaKormi
 import org.medtroniclabs.uhis.data.model.ShasthyaShebika
 import org.medtroniclabs.uhis.data.model.SubVillage
-import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
 import org.medtroniclabs.uhis.db.entity.ConsentEntity
@@ -85,7 +84,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 class MetaRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
 ) {
@@ -147,8 +146,7 @@ class MetaRepository @Inject constructor(
                 if (response.isSuccessful && response.body()?.status == true) {
                     with(roomHelper) {
                         response.body()?.entity?.apply {
-                            val nurseVillages = filterVillagesForNurse(villages)
-                            val nurseVillageIds = nurseVillages?.map { it.id }?.toSet() ?: emptySet()
+                            val nurseVillageIds = villages?.map { it.id }?.toSet() ?: emptySet()
                             saveHealthFacilityInDb(
                                 filterNearestHealthFacilitiesByLinkedVillages(
                                     nearestHealthFacilities,
@@ -169,15 +167,12 @@ class MetaRepository @Inject constructor(
                                 }
 
                                 roomHelper.deleteChiefDoms()
-                                // roomHelper.saveChiefDoms(filterChiefdomsForNurse(chiefdomList))
                                 roomHelper.saveChiefDoms(chiefdomList)
                             }
 
                             deleteAllVillages()
-                            saveVillage(modifiedVillages(nurseVillages, userProfile.villages))
+                            saveVillage(modifiedVillages(villages, userProfile.villages))
                             if (CommonUtils.isNurse() || CommonUtils.isCHCP()) {
-                                // Save SubVillages which are linked to Nurse
-                                // saveSubVillages(filterSubVillagesForNurse(subVillages, nurseVillageIds))
                                 saveSubVillages(subVillages)
                             } else {
                                 // Save SubVillages which are linked to shasthya shebikas
@@ -489,7 +484,7 @@ class MetaRepository @Inject constructor(
 
     private fun updateCulturesMeta(cultureList: ArrayList<CulturesEntity>) {
         val currentLocaleId = SecuredPreference.getCultureId()
-        for (i in 0 until cultureList.size) {
+        for (i in cultureList.indices) {
             if (currentLocaleId <= 0) {
                 if (cultureList[i].name.contains(DefinedParams.EN_LOCALE, ignoreCase = true)) {
                     SecuredPreference.setUserPreference(
@@ -1487,27 +1482,6 @@ class MetaRepository @Inject constructor(
         return chipItemList
     }
 
-    private fun filterChiefdomsForNurse(chiefdoms: List<ChiefDomEntity>): List<ChiefDomEntity> {
-        if (!CommonUtils.isNurse()) return chiefdoms
-        return chiefdoms.filter { it.isDistrictChiefdom != true }
-    }
-
-    private fun filterVillagesForNurse(villages: List<VillageEntity>?): List<VillageEntity>? {
-//        if (!CommonUtils.isNurse()) return villages
-//        return villages?.filter { it.isDistrictVillage != true }
-        return villages
-    }
-
-    private fun filterSubVillagesForNurse(
-        subVillages: List<SubVillage>?,
-        villageIds: Set<Long> = emptySet(),
-    ): List<SubVillage>? {
-        if (!CommonUtils.isNurse()) return subVillages
-        return subVillages
-            ?.filter { it.isDistrictSubVillage != true }
-            ?.filter { villageIds.isEmpty() || it.villageId in villageIds }
-    }
-
     private suspend fun saveSubVillages(subVillages: List<SubVillage>?) {
         subVillages?.let { list ->
             val subVillageEntities = list.map { subVillage ->
@@ -1567,6 +1541,7 @@ class MetaRepository @Inject constructor(
                     phoneNumber = shebika.phoneNumber,
                     ssId = shebika.ssId,
                     shasthyaKormiId = shebika.shasthyaKormiId,
+                    isActive = shebika.isActive,
                 )
             }
             roomHelper.deleteAllShasthyaShebikas()

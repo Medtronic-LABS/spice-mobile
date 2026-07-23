@@ -15,4 +15,6 @@ data class ShasthyaShebika(
     val shasthyaKormiId: Long? = null,
     @SerializedName("subVillages")
     val subVillages: List<SubVillage>? = null,
+    @SerializedName("isActive")
+    val isActive: Boolean? = null,
 )
