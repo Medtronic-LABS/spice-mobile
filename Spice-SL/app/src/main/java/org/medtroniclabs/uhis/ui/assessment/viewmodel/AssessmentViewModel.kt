@@ -154,6 +154,7 @@ class AssessmentViewModel @Inject constructor(
     private val houseHoldRepository: HouseHoldRepository,
     private val rxBuddyRepository: RxBuddyRepository,
     private val treatmentDetailsRepository: TreatmentDetailsRepository,
+    private val isNonProd: Boolean,
 ) : BaseViewModel(dispatcherIO) {
     var selectedHouseholdMemberId = -1L
     var memberFhirId: String? = null
@@ -244,6 +245,11 @@ class AssessmentViewModel @Inject constructor(
 
     @Inject
     lateinit var connectivityManager: ConnectivityManager
+
+    /**
+     * A dummy flag for non prod, to do assessment on back tracked date
+     */
+    var assessmentDateReverse = 0L
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->
@@ -372,6 +378,7 @@ class AssessmentViewModel @Inject constructor(
                     otherDetails,
                     followUpId = followUpId,
                     status = status,
+                    assessmentDateReverse,
                 )
 
                 if (menuId == PREGNANT_WOMEN_PROFILE &&
@@ -1598,6 +1605,7 @@ class AssessmentViewModel @Inject constructor(
                 null,
                 followUpId,
                 status = status,
+                assessmentDateReverse,
             )
             assessmentResult.data?.let {
                 val serviceProvider = getServiceProviderInfo()
@@ -2168,4 +2176,6 @@ class AssessmentViewModel @Inject constructor(
             }
         }
     }
+
+    fun isNonProdEnv() = isNonProd
 }

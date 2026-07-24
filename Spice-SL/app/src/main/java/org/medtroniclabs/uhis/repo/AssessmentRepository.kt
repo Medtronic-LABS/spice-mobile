@@ -37,7 +37,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 class AssessmentRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private var roomHelper: RoomHelper,
     private var apiHelper: ApiHelper,
 ) {
@@ -49,6 +49,7 @@ class AssessmentRepository @Inject constructor(
         otherDetails: HashMap<String, Any>? = null,
         followUpId: Long? = null,
         status: ArrayList<String>? = null,
+        assessmentDateReverse: Long,
     ): Resource<AssessmentEntity> {
         val latitude = SecuredPreference.getDouble(
             SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name,
@@ -59,6 +60,10 @@ class AssessmentRepository @Inject constructor(
             0.0,
         )
         return try {
+            var createdAt = System.currentTimeMillis()
+            if (assessmentDateReverse != 0L) {
+                createdAt += assessmentDateReverse
+            }
             val assessmentEntity = menuId?.let { menu ->
                 AssessmentEntity(
                     householdMemberLocalId = memberDetails.id,
@@ -82,7 +87,9 @@ class AssessmentRepository @Inject constructor(
                     status = status,
                     latitude = latitude,
                     longitude = longitude,
-                )
+                ).apply {
+                    this@apply.createdAt = createdAt
+                }
             }
             assessmentEntity?.let {
                 val id = roomHelper.saveAssessment(assessmentEntity)

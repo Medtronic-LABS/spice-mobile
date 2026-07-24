@@ -50,6 +50,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
     private val onBoardingRepo: OnBoardingRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+    private val isNonProd: Boolean,
 ) : BaseViewModel(dispatcherIO) {
     @Inject
     lateinit var connectivityManager: ConnectivityManager
@@ -544,4 +545,6 @@ class NurseMedicalReviewViewModel @Inject constructor(
             patientDetailsDiagnosisResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
+
+    fun isNonProdEnv() = isNonProd
 }

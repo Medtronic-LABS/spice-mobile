@@ -17,8 +17,6 @@ import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil.showDatePicker
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import java.util.Calendar
-import kotlin.getValue
-import kotlin.toString
 
 class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
     private lateinit var binding: FragmentNurseFollowUpBinding
@@ -106,9 +104,12 @@ class NurseFollowUpFragment : BaseFragment(), View.OnClickListener {
                 )
         }
         if (datePickerDialog == null) {
+            // Only for testing we want to send a back tracked next visit date to test tele support feature
+            // Hence allowing past date also only for non prod env.
+            val minDate = if (nurseViewModel.isNonProdEnv()) null else DateUtils.getTomorrowDate()
             datePickerDialog = showDatePicker(
                 context = requireContext(),
-                minDate = DateUtils.getTomorrowDate(),
+                minDate = minDate,
                 maxDate = DateUtils.getTwoYearsLater(),
                 date = yearMonthDate,
                 cancelCallBack = { datePickerDialog = null },

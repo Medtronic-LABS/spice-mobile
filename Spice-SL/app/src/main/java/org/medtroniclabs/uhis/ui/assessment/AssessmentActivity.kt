@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.ui.assessment
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
@@ -11,6 +12,7 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.MultiClickListener
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.databinding.ActivityAssessmentBinding
 import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
@@ -59,6 +61,7 @@ import org.medtroniclabs.uhis.ui.household.summary.HouseholdSummaryActivity
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import org.medtroniclabs.uhis.ui.membersearch.MemberSearchActivity
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
+import java.util.concurrent.TimeUnit
 
 @AndroidEntryPoint
 class AssessmentActivity : BaseActivity() {
@@ -89,6 +92,31 @@ class AssessmentActivity : BaseActivity() {
         }
         loadFragment()
         attachObservers()
+        setListeners()
+    }
+
+    private fun setListeners() {
+        if (viewModel.isNonProdEnv()) {
+            getTitleToolbar().setOnClickListener(
+                MultiClickListener(5, interval = 1000L) {
+                    reduceAssessmentDate(1L)
+                },
+            )
+            getTitleToolbar().setOnLongClickListener {
+                reduceAssessmentDate(5L)
+                true
+            }
+        }
+    }
+
+    fun reduceAssessmentDate(days: Long) {
+        viewModel.assessmentDateReverse -= TimeUnit.DAYS.toMillis(days)
+        Toast
+            .makeText(
+                this@AssessmentActivity,
+                "Reduced assessment date ${TimeUnit.MILLISECONDS.toDays(viewModel.assessmentDateReverse)}",
+                Toast.LENGTH_SHORT,
+            ).show()
     }
 
     private fun isCataractAccessDenied(): Boolean =
@@ -785,12 +813,18 @@ class AssessmentActivity : BaseActivity() {
     }
 
     private fun getUserJourneyName(it: String): String =
-        if (it == PNC) {
-            AnalyticsDefinedParams.PNCMOTHERASSESSMENT
-        } else if (it == ChildHoodVisit) {
-            AnalyticsDefinedParams.RMNCHCHILDASSESSMENT
-        } else {
-            it.plus(getString(R.string.assessment))
+        when (it) {
+            PNC -> {
+                AnalyticsDefinedParams.PNCMOTHERASSESSMENT
+            }
+
+            ChildHoodVisit -> {
+                AnalyticsDefinedParams.RMNCHCHILDASSESSMENT
+            }
+
+            else -> {
+                it.plus(getString(R.string.assessment))
+            }
         }
 
     private val onBackPressedCallback: OnBackPressedCallback =
