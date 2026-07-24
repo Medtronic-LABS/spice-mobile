@@ -387,7 +387,7 @@ interface RoomHelper {
         remainingAttempt: Int? = null,
         callStatus: String? = null,
         cvdRisk: String? = null,
-        cvdRiskStatus: String? = null,
+        riskStatus: String? = null,
         daysSinceLastCall: String? = null,
         sortOrder: FollowUpSortOrder,
     ): LiveData<List<FollowUpPatientModel>>

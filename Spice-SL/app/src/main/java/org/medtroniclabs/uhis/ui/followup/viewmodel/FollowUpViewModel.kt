@@ -103,7 +103,7 @@ class FollowUpViewModel @Inject constructor(
         remainingAttempt: List<ChipViewItemModel>? = null,
         callStatus: List<ChipViewItemModel>? = null,
         cvdRisk: List<ChipViewItemModel>? = null,
-        cvdRiskStatus: List<ChipViewItemModel>? = null,
+        riskStatus: List<ChipViewItemModel>? = null,
         daysSinceLastCall: List<ChipViewItemModel>? = null,
         sortOrder: FollowUpSortOrder? = null,
     ) {
@@ -171,8 +171,8 @@ class FollowUpViewModel @Inject constructor(
                 this.cvdRisk = cvdRisk
             }
 
-            cvdRiskStatus?.let {
-                this.cvdRiskStatus = cvdRiskStatus
+            riskStatus?.let {
+                this.riskStatus = riskStatus
             }
 
             daysSinceLastCall?.let {
@@ -266,15 +266,15 @@ class FollowUpViewModel @Inject constructor(
     fun getCvdRiskStatus() =
         listOf(
             ChipViewItemModel(
-                name = FollowUpDefinedParams.RISK_STATUS_CRISIS,
-                type = FollowUpDefinedParams.RISK_STATUS_CRISIS,
+                name = context.getString(R.string.crisis),
+                type = FollowUpDefinedParams.RISK_STATUS_HIGH,
             ),
             ChipViewItemModel(
-                name = FollowUpDefinedParams.RISK_STATUS_LOW,
+                name = context.getString(R.string.low),
                 type = FollowUpDefinedParams.RISK_STATUS_LOW,
             ),
             ChipViewItemModel(
-                name = FollowUpDefinedParams.RISK_STATUS_NORMAL,
+                name = context.getString(R.string.normal),
                 type = FollowUpDefinedParams.RISK_STATUS_NORMAL,
             ),
         )

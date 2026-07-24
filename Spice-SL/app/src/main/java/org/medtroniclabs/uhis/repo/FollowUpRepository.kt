@@ -81,7 +81,7 @@ class FollowUpRepository @Inject constructor(
                 ?.toInt(),
             filter.callStatus?.firstOrNull()?.type,
             filter.cvdRisk?.firstOrNull()?.type,
-            filter.cvdRiskStatus?.firstOrNull()?.type,
+            filter.riskStatus?.firstOrNull()?.type,
             filter.daysSinceLastCall?.firstOrNull()?.type,
             filter.sortOrder,
         )

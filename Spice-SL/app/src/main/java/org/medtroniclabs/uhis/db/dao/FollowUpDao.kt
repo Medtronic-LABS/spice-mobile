@@ -51,7 +51,38 @@ interface FollowUpDao {
             "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_20_TO_30}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 20 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 30) OR " +
             "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_30_AND_ABOVE}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 30)" +
             ") END AND " +
-            "CASE WHEN :cvdRiskStatus IS NULL OR :cvdRiskStatus = '' THEN 1 ELSE LOWER(json_extract(mah.observations, '$.cvdRiskLevel')) = LOWER(:cvdRiskStatus) END AND " +
+            "CASE WHEN :riskStatus IS NULL OR :riskStatus = '' THEN 1 ELSE (" +
+            "CASE " +
+            "WHEN (" +
+            "(json_extract(mah.observations, '$.bp') IS NOT NULL AND instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND (" +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) >= 160 OR " +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 100" +
+            ")) OR " +
+            "(json_extract(mah.observations, '$.bg') IS NOT NULL AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 15)" +
+            ") THEN 'high' " +
+            "WHEN (" +
+            "(json_extract(mah.observations, '$.bp') IS NOT NULL AND instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND (" +
+            "(CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) >= 140 AND " +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) <= 159) OR " +
+            "(CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 90 AND " +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) <= 99)" +
+            ")) OR " +
+            "(json_extract(mah.observations, '$.bg') IS NOT NULL AND (" +
+            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'rbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 11.1 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 14.9) OR " +
+            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'fbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 7.0 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 14.9)" +
+            "))" +
+            ") THEN 'low' " +
+            "WHEN (" +
+            "(json_extract(mah.observations, '$.bp') IS NULL OR (instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND " +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) < 140 AND " +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) < 90" +
+            ")) AND " +
+            "(json_extract(mah.observations, '$.bg') IS NULL OR (" +
+            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'rbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) < 11.1) OR " +
+            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'fbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) < 7.0)" +
+            "))" +
+            ") THEN 'normal' END" +
+            ") = LOWER(:riskStatus) END AND " +
             "CASE WHEN :daysSinceLastCall IS NULL OR :daysSinceLastCall = '' THEN 1 " +
             "ELSE (fu.calledAt IS NOT NULL AND (" +
             "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_EQ_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) = 10) OR " +
@@ -74,7 +105,7 @@ interface FollowUpDao {
         remainingAttempt: Int? = null,
         callStatus: String? = null,
         cvdRisk: String? = null,
-        cvdRiskStatus: String? = null,
+        riskStatus: String? = null,
         daysSinceLastCall: String? = null,
         sortOrder: FollowUpSortOrder,
     ): LiveData<List<FollowUpPatientModel>>

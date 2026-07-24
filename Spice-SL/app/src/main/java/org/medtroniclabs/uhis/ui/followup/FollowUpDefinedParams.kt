@@ -29,9 +29,9 @@ object FollowUpDefinedParams {
     const val CVD_RISK_20_TO_30 = "20_TO_30"
     const val CVD_RISK_30_AND_ABOVE = "30_AND_ABOVE"
 
-    const val RISK_STATUS_CRISIS = "Crisis"
-    const val RISK_STATUS_LOW = "Low"
-    const val RISK_STATUS_NORMAL = "Normal"
+    const val RISK_STATUS_HIGH = "HIGH"
+    const val RISK_STATUS_LOW = "LOW"
+    const val RISK_STATUS_NORMAL = "NORMAL"
 
     const val DAYS_SINCE_LAST_CALL_EQ_10 = "EQ_10"
     const val DAYS_SINCE_LAST_CALL_GT_10 = "GT_10"

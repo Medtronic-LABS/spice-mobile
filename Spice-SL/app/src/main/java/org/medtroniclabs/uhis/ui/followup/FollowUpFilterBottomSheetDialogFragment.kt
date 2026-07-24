@@ -39,7 +39,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
     private lateinit var remainingAttemptTagView: TagListCustomView
     private lateinit var callStatusTagView: TagListCustomView
     private lateinit var cvdRiskTagView: TagListCustomView
-    private lateinit var cvdRiskStatusTagView: TagListCustomView
+    private lateinit var riskStatusTagView: TagListCustomView
     private lateinit var daysSinceLastCallTagView: TagListCustomView
     private var datePickerDialog: DatePickerDialog? = null
     private val viewModel: FollowUpViewModel by activityViewModels()
@@ -159,8 +159,8 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             false
         }
 
-        val isValidCvdRiskStatus = if (isReferredTab()) {
-            cvdRiskStatusTagView.getSelectedTags().isNotEmpty()
+        val isValidRiskStatus = if (isReferredTab()) {
+            riskStatusTagView.getSelectedTags().isNotEmpty()
         } else {
             false
         }
@@ -182,7 +182,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             isValidRemainingAttempt ||
             isValidCallStatus ||
             isValidCvdRisk ||
-            isValidCvdRiskStatus ||
+            isValidRiskStatus ||
             isValidDaysSinceLastCall
     }
 
@@ -249,7 +249,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             hideCallStatus()
             // Hide CVD risk, risk status and days since last call for non referred tabs
             hideCvdRisk()
-            hideCvdRiskStatus()
+            hideRiskStatus()
             hideDaysSinceLastCall()
         }
 
@@ -305,7 +305,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             enableConfirm()
         }
 
-        cvdRiskStatusTagView = TagListCustomView(binding.root.context, binding.cgCvdRiskStatus, true) { _, _, _ ->
+        riskStatusTagView = TagListCustomView(binding.root.context, binding.cgRiskStatus, true) { _, _, _ ->
             enableConfirm()
         }
 
@@ -399,10 +399,10 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
         binding.cgCvdRisk.clearCheck()
     }
 
-    private fun hideCvdRiskStatus() {
-        binding.tvCvdRiskStatus.gone()
-        binding.cgCvdRiskStatus.gone()
-        binding.cgCvdRiskStatus.clearCheck()
+    private fun hideRiskStatus() {
+        binding.tvRiskStatus.gone()
+        binding.cgRiskStatus.gone()
+        binding.cgRiskStatus.clearCheck()
     }
 
     private fun hideDaysSinceLastCall() {
@@ -498,9 +498,9 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                 viewModel.getFilterData()?.cvdRisk,
             )
 
-            cvdRiskStatusTagView.addChipItemList(
+            riskStatusTagView.addChipItemList(
                 viewModel.getCvdRiskStatus(),
-                viewModel.getFilterData()?.cvdRiskStatus,
+                viewModel.getFilterData()?.riskStatus,
             )
 
             daysSinceLastCallTagView.addChipItemList(
@@ -550,7 +550,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                     remainingAttempt = listOf(),
                     callStatus = listOf(),
                     cvdRisk = listOf(),
-                    cvdRiskStatus = listOf(),
+                    riskStatus = listOf(),
                     daysSinceLastCall = listOf(),
                 )
                 viewModel.clearSubVillages()
@@ -564,7 +564,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                 remainingAttemptTagView.clearSelection()
                 callStatusTagView.clearSelection()
                 cvdRiskTagView.clearSelection()
-                cvdRiskStatusTagView.clearSelection()
+                riskStatusTagView.clearSelection()
                 daysSinceLastCallTagView.clearSelection()
                 dismiss()
             }
@@ -585,7 +585,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             remainingAttempt = remainingAttemptTagView.getSelectedTags(),
             callStatus = callStatusTagView.getSelectedTags(),
             cvdRisk = cvdRiskTagView.getSelectedTags(),
-            cvdRiskStatus = cvdRiskStatusTagView.getSelectedTags(),
+            riskStatus = riskStatusTagView.getSelectedTags(),
             daysSinceLastCall = daysSinceLastCallTagView.getSelectedTags(),
         )
         viewModel.setUserJourney(AnalyticsDefinedParams.APPLYBUTTONTRIGGERED)
@@ -652,6 +652,6 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
 
     private fun getMaxDate(): Long {
         val localDate = LocalDate.now().atStartOfDay()
-        return localDate.plusDays(6).toInstant(ZoneOffset.UTC).toEpochMilli()
+        return localDate.plusDays(2).toInstant(ZoneOffset.UTC).toEpochMilli()
     }
 }

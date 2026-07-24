@@ -232,7 +232,7 @@ class FollowUpMyPatientActivity : BaseActivity() {
                         remainingAttempt = listOf(),
                         callStatus = listOf(),
                         cvdRisk = listOf(),
-                        cvdRiskStatus = listOf(),
+                        riskStatus = listOf(),
                         daysSinceLastCall = listOf(),
                     )
                     viewModel.clearSubVillages()
@@ -331,7 +331,7 @@ class FollowUpMyPatientActivity : BaseActivity() {
                 if (!it.cvdRisk.isNullOrEmpty()) {
                     count++
                 }
-                if (!it.cvdRiskStatus.isNullOrEmpty()) {
+                if (!it.riskStatus.isNullOrEmpty()) {
                     count++
                 }
                 if (!it.daysSinceLastCall.isNullOrEmpty()) {

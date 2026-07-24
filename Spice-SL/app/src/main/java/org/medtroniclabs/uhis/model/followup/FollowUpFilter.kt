@@ -17,7 +17,7 @@ data class FollowUpFilter(
     var remainingAttempt: List<ChipViewItemModel>? = null,
     var callStatus: List<ChipViewItemModel>? = null,
     var cvdRisk: List<ChipViewItemModel>? = null,
-    var cvdRiskStatus: List<ChipViewItemModel>? = null,
+    var riskStatus: List<ChipViewItemModel>? = null,
     var daysSinceLastCall: List<ChipViewItemModel>? = null,
     var sortOrder: FollowUpSortOrder = FollowUpSortOrder.DEFAULT,
 )

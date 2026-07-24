@@ -590,7 +590,7 @@ class RoomHelperImpl @Inject constructor(
         remainingAttempt: Int?,
         callStatus: String?,
         cvdRisk: String?,
-        cvdRiskStatus: String?,
+        riskStatus: String?,
         daysSinceLastCall: String?,
         sortOrder: FollowUpSortOrder,
     ): LiveData<List<FollowUpPatientModel>> {
@@ -606,7 +606,7 @@ class RoomHelperImpl @Inject constructor(
                 remainingAttempt = remainingAttempt,
                 callStatus = callStatus,
                 cvdRisk = cvdRisk,
-                cvdRiskStatus = cvdRiskStatus,
+                riskStatus = riskStatus,
                 daysSinceLastCall = daysSinceLastCall,
                 sortOrder = sortOrder,
             )
