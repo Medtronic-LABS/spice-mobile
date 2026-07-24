@@ -54,30 +54,31 @@ interface FollowUpDao {
             "CASE WHEN :riskStatus IS NULL OR :riskStatus = '' THEN 1 ELSE (" +
             "CASE " +
             "WHEN (" +
-            "(json_extract(mah.observations, '$.bp') IS NOT NULL AND instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND (" +
+            "json_extract(mah.observations, '$.bp') IS NOT NULL AND instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND " +
+            "json_extract(mah.observations, '$.bg') IS NOT NULL AND (" +
             "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) >= 160 OR " +
-            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 100" +
-            ")) OR " +
-            "(json_extract(mah.observations, '$.bg') IS NOT NULL AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 15)" +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 100 OR " +
+            "CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 15" +
+            ")" +
             ") THEN 'high' " +
             "WHEN (" +
-            "(json_extract(mah.observations, '$.bp') IS NOT NULL AND instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND (" +
+            "json_extract(mah.observations, '$.bp') IS NOT NULL AND instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND " +
+            "json_extract(mah.observations, '$.bg') IS NOT NULL AND (" +
             "(CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) >= 140 AND " +
             "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) <= 159) OR " +
             "(CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 90 AND " +
-            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) <= 99)" +
-            ")) OR " +
-            "(json_extract(mah.observations, '$.bg') IS NOT NULL AND (" +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) <= 99) OR " +
             "(LOWER(json_extract(mah.observations, '$.bgType')) = 'rbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 11.1 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 14.9) OR " +
             "(LOWER(json_extract(mah.observations, '$.bgType')) = 'fbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 7.0 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 14.9)" +
-            "))" +
+            ")" +
             ") THEN 'low' " +
             "WHEN (" +
-            "(json_extract(mah.observations, '$.bp') IS NULL OR (instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND " +
+            "json_extract(mah.observations, '$.bp') IS NULL OR " +
+            "instr(json_extract(mah.observations, '$.bp'), '/') = 0 OR " +
+            "json_extract(mah.observations, '$.bg') IS NULL OR (" +
+            "(instr(json_extract(mah.observations, '$.bp'), '/') > 0 AND " +
             "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) < 140 AND " +
-            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) < 90" +
-            ")) AND " +
-            "(json_extract(mah.observations, '$.bg') IS NULL OR (" +
+            "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) < 90) AND (" +
             "(LOWER(json_extract(mah.observations, '$.bgType')) = 'rbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) < 11.1) OR " +
             "(LOWER(json_extract(mah.observations, '$.bgType')) = 'fbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) < 7.0)" +
             "))" +
