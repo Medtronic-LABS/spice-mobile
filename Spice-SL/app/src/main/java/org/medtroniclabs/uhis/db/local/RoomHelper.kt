@@ -254,7 +254,7 @@ interface RoomHelper {
 
     suspend fun insertClinicalWorkflowConditions(clinicalWorkflowConditions: List<ClinicalWorkflowConditionEntity>)
 
-    suspend fun getVillageByID(villageId: Long): VillageEntity
+    suspend fun getVillageByID(villageId: Long): VillageEntity?
 
     suspend fun getLastPatientId(patientIdStarts: String): String?
 
@@ -1050,8 +1050,6 @@ interface RoomHelper {
     ): List<SiteEntity>
 
     suspend fun getUpazilaById(upazilaId: Long): SiteEntity?
-
-    suspend fun getVillageById(villageId: Long): VillageEntity?
 
     suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity>
 

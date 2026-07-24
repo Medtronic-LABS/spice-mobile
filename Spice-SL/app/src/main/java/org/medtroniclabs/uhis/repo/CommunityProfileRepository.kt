@@ -42,9 +42,8 @@ class CommunityProfileRepository @Inject constructor(
         }
 
     suspend fun getNearestHealthFacility(villageId: Long? = null): Resource<ArrayList<Map<String, Any>>> {
-        val villageEntity = villageId?.let {
-            roomHelper.getVillageByID(villageId)
-        }
+        // Nullable DAO returns null when village is missing locally — do not crash or force a default.
+        val villageEntity = villageId?.let { roomHelper.getVillageByID(it) }
         val healthFacilityList = roomHelper.getNearestHealthFacility()
 
         val dropDownList = ArrayList<Map<String, Any>>()

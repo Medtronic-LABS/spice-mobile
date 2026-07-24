@@ -255,6 +255,7 @@ class HouseHoldRepository @Inject constructor(
 
     suspend fun getVillageByID(villageId: Long): Resource<VillageEntity> {
         val response = roomHelper.getVillageByID(villageId)
+            ?: return Resource(state = ResourceState.ERROR)
         return Resource(state = ResourceState.SUCCESS, data = response)
     }
 

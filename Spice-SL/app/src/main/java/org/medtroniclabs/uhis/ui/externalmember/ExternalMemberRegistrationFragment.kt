@@ -559,7 +559,8 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
      */
     private fun onChcpUnionSelected(selectedId: Any?) {
         val villageId = CommonUtils.getLongOrNull(selectedId) ?: return
-        if (villageId == 0L) return
+        // Skip placeholder "Please select" (DEFAULT_ID = -1) and invalid ids
+        if (villageId <= 0L) return
         householdRegistrationViewModel.loadSubVillageByVillageId(villageId)
         viewLifecycleOwner.lifecycleScope.launch {
             val village = householdRegistrationViewModel.getVillageEntity(villageId) ?: return@launch

@@ -380,7 +380,7 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getUserProfile(): UserProfileEntity = metaDataDAO.getUserProfile()
 
-    override suspend fun getVillageByID(villageId: Long): VillageEntity = metaDataDAO.getVillageByID(villageId)
+    override suspend fun getVillageByID(villageId: Long): VillageEntity? = metaDataDAO.getVillageByID(villageId)
 
     override suspend fun getMenuForClinicalWorkflows(): List<ClinicalWorkflowEntity> = metaDataDAO.getMenuForClinicalWorkflows()
 
@@ -1598,8 +1598,6 @@ class RoomHelperImpl @Inject constructor(
     ): List<SiteEntity> = metaDataDAO.getSiteEntityList(userSite, userId)
 
     override suspend fun getUpazilaById(upazilaId: Long): SiteEntity = metaDataDAO.getUpazilaById(upazilaId)
-
-    override suspend fun getVillageById(villageId: Long): VillageEntity = metaDataDAO.getVillageById(villageId)
 
     override suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity> = metaDataDAO.getTreatmentPlanData()
 

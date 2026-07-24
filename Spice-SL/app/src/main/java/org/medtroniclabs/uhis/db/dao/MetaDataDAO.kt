@@ -111,7 +111,7 @@ interface MetaDataDAO {
     suspend fun getVillages(): List<VillageEntity>
 
     @Query("SELECT * FROM VillageEntity where id = :villageId")
-    suspend fun getVillageByID(villageId: Long): VillageEntity
+    suspend fun getVillageByID(villageId: Long): VillageEntity?
 
     @Query("SELECT * FROM ClinicalWorkflowEntity")
     suspend fun getMenuForClinicalWorkflows(): List<ClinicalWorkflowEntity>
@@ -491,9 +491,6 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM SiteEntity where id=:upazilaId")
     suspend fun getUpazilaById(upazilaId: Long): SiteEntity
-
-    @Query("SELECT * FROM VillageEntity where id=:villageId")
-    suspend fun getVillageById(villageId: Long): VillageEntity
 
     @Query("SELECT * FROM TreatmentPlanEntity")
     suspend fun getTreatmentPlanData(): List<TreatmentPlanEntity>

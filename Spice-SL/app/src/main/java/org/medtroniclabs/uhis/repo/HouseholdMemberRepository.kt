@@ -355,7 +355,7 @@ class HouseholdMemberRepository @Inject constructor(
     }
 
     private suspend fun getNextPatientId(villageId: Long): String? {
-        val villageDetail = roomHelper.getVillageByID(villageId)
+        val villageDetail = roomHelper.getVillageByID(villageId) ?: return null
         if (villageDetail.chiefdomCode.isNullOrBlank()) {
             return null
         }
