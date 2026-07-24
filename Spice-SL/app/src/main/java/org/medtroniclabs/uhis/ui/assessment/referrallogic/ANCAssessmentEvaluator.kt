@@ -537,12 +537,22 @@ object ANCAssessmentEvaluator {
         if (fundalHeight == 0.0) return null
         gestationalAgeWeeks ?: return null
 
+        // Apply validation only between 24 and 36 weeks
+        if (gestationalAgeWeeks < AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_24 ||
+            gestationalAgeWeeks > AssessmentDefinedParams.GESTATIONAL_AGE_WEEK_36
+        ) {
+            return null
+        }
+
         // Expected fundal height = gestational age in weeks ± 2 cm
         val expectedMin = gestationalAgeWeeks - AssessmentDefinedParams.FUNDAL_HEIGHT_TOLERANCE_CM
         val expectedMax = gestationalAgeWeeks + AssessmentDefinedParams.FUNDAL_HEIGHT_TOLERANCE_CM
 
         return if (fundalHeight !in expectedMin..expectedMax) {
-            Pair(AssessmentDefinedParams.STATUS_HIGH_RISK, AssessmentDefinedParams.BN_STATUS_HIGH_RISK)
+            Pair(
+                AssessmentDefinedParams.STATUS_HIGH_RISK,
+                AssessmentDefinedParams.BN_STATUS_HIGH_RISK,
+            )
         } else {
             null
         }
