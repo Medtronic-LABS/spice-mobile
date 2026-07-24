@@ -25,20 +25,39 @@ interface FollowUpDao {
 
     @Transaction
     @Query(
-        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, " +
+        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, fu.referralFacilityType, " +
             "(SELECT status FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCallStatus, " +
             "CASE WHEN (:screeningRetryAttempts - fu.attempts) < 1 THEN 1 ELSE (:screeningRetryAttempts - fu.attempts) END AS remainingAttempts " +
             "FROM FollowUp AS fu INNER JOIN HouseholdMember AS hhm ON fu.memberId = hhm.fhir_id LEFT JOIN Household AS hh ON hhm.household_id = hh.id LEFT JOIN SubVillageEntity AS ve ON fu.villageId = ve.id " +
+            "LEFT JOIN MemberAssessmentHistory AS mah ON mah.encounterId = fu.encounterId " +
             "WHERE fu.isCompleted = 0 AND " +
             "hhm.isActive = 1 AND " +
             "fu.id IS NOT NULL AND " +
-            "CASE WHEN :villageIdsSize > 0 THEN fu.villageId IN (:villageIds) WHEN :shashthyaShebikaIdsSize > 0 THEN fu.villageId IN (SELECT DISTINCT sslv.subVillageId FROM ShasthyaShebikaLinkedVillageEntity AS sslv WHERE sslv.shasthyaShebikaId IN (:shashthyaShebikaIds)) ELSE 1 END AND " +
-            "((:selectedReferralReasonTypesSize = 0 AND (:ncdSelectedReason IS NULL OR :ncdSelectedReason= '') AND (:ncdSelectedReferralTo IS NULL OR :ncdSelectedReferralTo='')) OR (:selectedReferralReasonTypesSize > 0 AND LOWER(fu.encounterName) IN (:selectedReferralReasonTypes)) OR ((:ncdSelectedReason IS NOT NULL AND :ncdSelectedReason != '') OR (:ncdSelectedReferralTo IS NOT NULL AND :ncdSelectedReferralTo != '')) AND LOWER(fu.encounterName) = LOWER('${FollowUpDefinedParams.FILTER_NCD}') AND ((:ncdSelectedReason IS NULL OR :ncdSelectedReason = '') OR LOWER(fu.reason) LIKE '%' || :ncdSelectedReason || '%') AND ((:ncdSelectedReferralTo IS NULL OR :ncdSelectedReferralTo = '') OR LOWER(fu.referralFacilityType) = LOWER(:ncdSelectedReferralTo))) AND " +
+            "CASE WHEN :villageIdsSize > 0 THEN fu.villageId IN (:villageIds) ELSE 1 END AND " +
+            "(LOWER(fu.encounterName) = LOWER('${FollowUpDefinedParams.FILTER_NCD}')) AND " +
+            "(:ncdSelectedReferralTo IS NULL OR :ncdSelectedReferralTo = '' OR LOWER(fu.referralFacilityType) = LOWER(:ncdSelectedReferralTo)) AND " +
+            "(:ncdSelectedReason IS NULL OR :ncdSelectedReason = '' OR " +
+            "(LOWER(:ncdSelectedReason) = 'both' AND LOWER(fu.reason) LIKE '%high bp%' AND LOWER(fu.reason) LIKE '%high bg%') OR " +
+            "(LOWER(:ncdSelectedReason) = 'high bp' AND LOWER(fu.reason) LIKE '%high bp%' AND LOWER(fu.reason) NOT LIKE '%high bg%') OR " +
+            "(LOWER(:ncdSelectedReason) = 'high bg' AND LOWER(fu.reason) LIKE '%high bg%' AND LOWER(fu.reason) NOT LIKE '%high bp%')) AND " +
             "fu.type=:type AND " +
             "(hhm.name LIKE '%' || :search || '%' OR hhm.phone_number LIKE '%' || :search || '%' OR :search IS NULL) AND " +
-            "CASE WHEN :fromDate = '' THEN 1 ELSE date(fu.encounterDate) BETWEEN :fromDate AND :toDate END AND " +
             "CASE WHEN :remainingAttempt IS NULL THEN 1 ELSE remainingAttempts = :remainingAttempt END AND " +
-            "CASE WHEN :callStatus IS NULL OR :callStatus = '' THEN 1 ELSE recentCallStatus = :callStatus END " +
+            "CASE WHEN :callStatus IS NULL OR :callStatus = '' THEN 1 ELSE recentCallStatus = :callStatus END AND " +
+            "CASE WHEN :cvdRisk IS NULL OR :cvdRisk = '' THEN 1 " +
+            "ELSE ((:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_0_TO_LT_5}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 0 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 5) OR " +
+            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_5_TO_LT_10}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 5 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 10) OR " +
+            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_10_TO_20}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 10 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 20) OR " +
+            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_20_TO_30}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 20 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 30) OR " +
+            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_30_AND_ABOVE}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 30)" +
+            ") END AND " +
+            "CASE WHEN :cvdRiskStatus IS NULL OR :cvdRiskStatus = '' THEN 1 ELSE LOWER(json_extract(mah.observations, '$.cvdRiskLevel')) = LOWER(:cvdRiskStatus) END AND " +
+            "CASE WHEN :daysSinceLastCall IS NULL OR :daysSinceLastCall = '' THEN 1 " +
+            "ELSE (fu.calledAt IS NOT NULL AND (" +
+            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_EQ_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) = 10) OR " +
+            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_GT_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) > 10) OR " +
+            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_LT_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) < 10)" +
+            ")) END " +
             "ORDER BY " +
             "CASE WHEN :sortOrder = 'DEFAULT' THEN remainingAttempts END DESC, " +
             "CASE WHEN :sortOrder = 'LATEST_SCREENING_DATE' THEN fu.encounterDate END DESC, " +
@@ -47,19 +66,16 @@ interface FollowUpDao {
     fun getReferredFollowUpPatientListLiveData(
         type: String,
         search: String? = null,
-        shashthyaShebikaIds: List<Long>,
-        shashthyaShebikaIdsSize: Int,
         villageIds: List<Long> = listOf(),
         villageIdsSize: Int,
-        selectedReferralReasonTypes: List<String>,
-        selectedReferralReasonTypesSize: Int,
         ncdSelectedReason: String?,
         ncdSelectedReferralTo: String?,
-        fromDate: String = "",
-        toDate: String = "",
         screeningRetryAttempts: Int,
         remainingAttempt: Int? = null,
         callStatus: String? = null,
+        cvdRisk: String? = null,
+        cvdRiskStatus: String? = null,
+        daysSinceLastCall: String? = null,
         sortOrder: FollowUpSortOrder,
     ): LiveData<List<FollowUpPatientModel>>
 
@@ -73,7 +89,7 @@ interface FollowUpDao {
             "hhm.isActive = 1 AND " +
             "fu.id IS NOT NULL AND " +
             "CASE WHEN :villageIdsSize > 0 THEN fu.villageId IN (:villageIds) WHEN :shashthyaShebikaIdsSize > 0 THEN fu.villageId IN (SELECT DISTINCT sslv.subVillageId FROM ShasthyaShebikaLinkedVillageEntity AS sslv WHERE sslv.shasthyaShebikaId IN (:shashthyaShebikaIds)) ELSE 1 END AND " +
-            "((:selectedReferralReasonTypesSize = 0 AND (:ncdSelectedReason IS NULL OR :ncdSelectedReason= '') AND (:ncdSelectedReferralTo IS NULL OR :ncdSelectedReferralTo='')) OR (:selectedReferralReasonTypesSize > 0 AND LOWER(fu.encounterName) IN (:selectedReferralReasonTypes)) OR ((:ncdSelectedReason IS NOT NULL AND :ncdSelectedReason != '') OR (:ncdSelectedReferralTo IS NOT NULL AND :ncdSelectedReferralTo != '')) AND LOWER(fu.encounterName) = LOWER('${FollowUpDefinedParams.FILTER_NCD}') AND ((:ncdSelectedReason IS NULL OR :ncdSelectedReason = '') OR LOWER(fu.reason) LIKE '%' || :ncdSelectedReason || '%') AND ((:ncdSelectedReferralTo IS NULL OR :ncdSelectedReferralTo = '') OR LOWER(fu.referralFacilityType) = LOWER(:ncdSelectedReferralTo))) AND " +
+            "(:selectedReferralReasonTypesSize = 0 OR (:selectedReferralReasonTypesSize > 0 AND LOWER(fu.encounterName) IN (:selectedReferralReasonTypes))) AND " +
             "fu.type=:type AND " +
             "(hhm.name LIKE '%' || :search || '%' OR hhm.phone_number LIKE '%' || :search || '%' OR :search IS NULL) AND " +
             "CASE WHEN :fromDate = '' THEN 1 ELSE date(fu.nextVisitDate) BETWEEN :fromDate AND :toDate END " +
@@ -88,8 +104,6 @@ interface FollowUpDao {
         villageIdsSize: Int,
         selectedReferralReasonTypes: List<String>,
         selectedReferralReasonTypesSize: Int,
-        ncdSelectedReason: String?,
-        ncdSelectedReferralTo: String?,
         fromDate: String = "",
         toDate: String = "",
         screeningRetryAttempts: Int,

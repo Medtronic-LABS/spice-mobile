@@ -22,4 +22,18 @@ object FollowUpDefinedParams {
     const val HIGH_BP = "high bp"
     const val HIGH_BG = "high bg"
     const val BOTH = "both"
+
+    const val CVD_RISK_0_TO_LT_5 = "0_TO_LT_5"
+    const val CVD_RISK_5_TO_LT_10 = "5_TO_LT_10"
+    const val CVD_RISK_10_TO_20 = "10_TO_20"
+    const val CVD_RISK_20_TO_30 = "20_TO_30"
+    const val CVD_RISK_30_AND_ABOVE = "30_AND_ABOVE"
+
+    const val RISK_STATUS_CRISIS = "Crisis"
+    const val RISK_STATUS_LOW = "Low"
+    const val RISK_STATUS_NORMAL = "Normal"
+
+    const val DAYS_SINCE_LAST_CALL_EQ_10 = "EQ_10"
+    const val DAYS_SINCE_LAST_CALL_GT_10 = "GT_10"
+    const val DAYS_SINCE_LAST_CALL_LT_10 = "LT_10"
 }

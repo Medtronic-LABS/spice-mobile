@@ -1971,6 +1971,7 @@
     <string name="diagnosed">Diagnosed</string>
     <string name="risk_status">Risk Status</string>
     <string name="crisis">Crisis</string>
+    <string name="days_since_last_call">Days since last call</string>
     <string-array name="mode_of_delivery">
         <item>Normal Delivery</item>
         <item>Assisted Delivery</item>

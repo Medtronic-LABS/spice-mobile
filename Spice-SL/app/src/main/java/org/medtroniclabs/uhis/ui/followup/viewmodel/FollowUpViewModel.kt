@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.ui.followup.viewmodel
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.liveData
 import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,9 +46,10 @@ class FollowUpViewModel @Inject constructor(
 
     private val filterLiveData = MutableLiveData<FollowUpFilter>()
     val followUpPatientListLiveData: LiveData<List<FollowUpPatientModel>> =
-        filterLiveData.switchMap {
-            val referralLimit = referralDayLimitLiveData.value ?: 2
-            followUpRepository.getFollowUpListLiveData(it, referralLimit, screeningRetryAttempts)
+        filterLiveData.switchMap { filter ->
+            liveData(dispatcherIO) {
+                emitSource(followUpRepository.getFollowUpListLiveData(filter, screeningRetryAttempts))
+            }
         }
 
     val referralDayLimitLiveData = MutableLiveData<Int>()
@@ -64,6 +66,8 @@ class FollowUpViewModel @Inject constructor(
     var callStartTime: Long? = null
     var callEndTime: Long? = null
     val triggerCallLiveData = MutableLiveData<Boolean>()
+
+    val villagesLiveData = MutableLiveData<List<ChipViewItemModel>>()
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->
@@ -87,6 +91,7 @@ class FollowUpViewModel @Inject constructor(
     fun updateFollowUpFilter(
         pageType: Int? = null,
         search: String? = null,
+        selectedUnions: List<ChipViewItemModel>? = null,
         selectedVillages: List<ChipViewItemModel>? = null,
         selectedDateRange: List<ChipViewItemModel>? = null,
         selectedReferralReasons: List<ChipViewItemModel>? = null,
@@ -97,9 +102,10 @@ class FollowUpViewModel @Inject constructor(
         selectedShashthyaShebikas: List<ChipViewItemModel>? = null,
         remainingAttempt: List<ChipViewItemModel>? = null,
         callStatus: List<ChipViewItemModel>? = null,
+        cvdRisk: List<ChipViewItemModel>? = null,
+        cvdRiskStatus: List<ChipViewItemModel>? = null,
+        daysSinceLastCall: List<ChipViewItemModel>? = null,
         sortOrder: FollowUpSortOrder? = null,
-        updateRemainingAttempt: Boolean = false,
-        updateCallStatus: Boolean = false,
     ) {
         val filter = filterLiveData.value ?: FollowUpFilter()
         filter.apply {
@@ -115,6 +121,10 @@ class FollowUpViewModel @Inject constructor(
 
             selectedShashthyaShebikas?.let {
                 this.selectedShashtyaShebikas = it
+            }
+
+            selectedUnions?.let {
+                this.selectedUnions = it
             }
 
             // Update Village Ids
@@ -149,12 +159,24 @@ class FollowUpViewModel @Inject constructor(
                 this.toDate = it
             }
 
-            if (updateRemainingAttempt) {
+            remainingAttempt?.let {
                 this.remainingAttempt = remainingAttempt
             }
 
-            if (updateCallStatus) {
+            callStatus?.let {
                 this.callStatus = callStatus
+            }
+
+            cvdRisk?.let {
+                this.cvdRisk = cvdRisk
+            }
+
+            cvdRiskStatus?.let {
+                this.cvdRiskStatus = cvdRiskStatus
+            }
+
+            daysSinceLastCall?.let {
+                this.daysSinceLastCall = daysSinceLastCall
             }
 
             sortOrder?.let {
@@ -187,8 +209,6 @@ class FollowUpViewModel @Inject constructor(
         listOf(
             FollowUpDefinedParams.FILTER_ANC,
             FollowUpDefinedParams.FILTER_PNC,
-            FollowUpDefinedParams.FILTER_CHILD_HEALTH,
-            FollowUpDefinedParams.FILTER_NCD,
         )
 
     fun getNCDReason() =
@@ -216,6 +236,62 @@ class FollowUpViewModel @Inject constructor(
             ChipViewItemModel(
                 name = context.getString(R.string.upazilla_health_complex),
                 type = FACILITY_TYPE_UPAZILA,
+            ),
+        )
+
+    fun getCvdRisk() =
+        listOf(
+            ChipViewItemModel(
+                name = "0 to <5%",
+                type = FollowUpDefinedParams.CVD_RISK_0_TO_LT_5,
+            ),
+            ChipViewItemModel(
+                name = "5% to <10%",
+                type = FollowUpDefinedParams.CVD_RISK_5_TO_LT_10,
+            ),
+            ChipViewItemModel(
+                name = "10% to 20%",
+                type = FollowUpDefinedParams.CVD_RISK_10_TO_20,
+            ),
+            ChipViewItemModel(
+                name = "20% to 30%",
+                type = FollowUpDefinedParams.CVD_RISK_20_TO_30,
+            ),
+            ChipViewItemModel(
+                name = "30% and Above",
+                type = FollowUpDefinedParams.CVD_RISK_30_AND_ABOVE,
+            ),
+        )
+
+    fun getCvdRiskStatus() =
+        listOf(
+            ChipViewItemModel(
+                name = FollowUpDefinedParams.RISK_STATUS_CRISIS,
+                type = FollowUpDefinedParams.RISK_STATUS_CRISIS,
+            ),
+            ChipViewItemModel(
+                name = FollowUpDefinedParams.RISK_STATUS_LOW,
+                type = FollowUpDefinedParams.RISK_STATUS_LOW,
+            ),
+            ChipViewItemModel(
+                name = FollowUpDefinedParams.RISK_STATUS_NORMAL,
+                type = FollowUpDefinedParams.RISK_STATUS_NORMAL,
+            ),
+        )
+
+    fun getDaysSinceLastCall() =
+        listOf(
+            ChipViewItemModel(
+                name = "=10 days",
+                type = FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_EQ_10,
+            ),
+            ChipViewItemModel(
+                name = ">10 days",
+                type = FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_GT_10,
+            ),
+            ChipViewItemModel(
+                name = "<10 days",
+                type = FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_LT_10,
             ),
         )
 
@@ -272,5 +348,15 @@ class FollowUpViewModel @Inject constructor(
 
     fun callTriggered() {
         triggerCallLiveData.value = false
+    }
+
+    fun getVillages() {
+        launch {
+            villagesLiveData.postValue(
+                metaRepository.getAllVillageEntity().map {
+                    ChipViewItemModel(id = it.id, name = it.name)
+                },
+            )
+        }
     }
 }

@@ -589,25 +589,25 @@ class RoomHelperImpl @Inject constructor(
         screeningRetryAttempts: Int,
         remainingAttempt: Int?,
         callStatus: String?,
+        cvdRisk: String?,
+        cvdRiskStatus: String?,
+        daysSinceLastCall: String?,
         sortOrder: FollowUpSortOrder,
     ): LiveData<List<FollowUpPatientModel>> {
         if (type == FollowUpDefinedParams.FU_TYPE_REFERRED) {
             return followUpDao.getReferredFollowUpPatientListLiveData(
                 type = type,
                 search = search,
-                shashthyaShebikaIds = shashthyaShebikaIds,
-                shashthyaShebikaIdsSize = shashthyaShebikaIdsSize,
                 villageIds = villageIds,
                 villageIdsSize = villageIdsSize,
-                selectedReferralReasonTypes = selectedReferralReasonTypes,
-                selectedReferralReasonTypesSize = selectedReferralReasonTypesSize,
                 ncdSelectedReason = ncdSelectedReason,
                 ncdSelectedReferralTo = ncdSelectedReferralTo,
-                fromDate = fromDate,
-                toDate = toDate,
                 screeningRetryAttempts = screeningRetryAttempts,
                 remainingAttempt = remainingAttempt,
                 callStatus = callStatus,
+                cvdRisk = cvdRisk,
+                cvdRiskStatus = cvdRiskStatus,
+                daysSinceLastCall = daysSinceLastCall,
                 sortOrder = sortOrder,
             )
         } else {
@@ -620,8 +620,6 @@ class RoomHelperImpl @Inject constructor(
                 villageIdsSize = villageIdsSize,
                 selectedReferralReasonTypes = selectedReferralReasonTypes,
                 selectedReferralReasonTypesSize = selectedReferralReasonTypesSize,
-                ncdSelectedReason = ncdSelectedReason,
-                ncdSelectedReferralTo = ncdSelectedReferralTo,
                 fromDate = fromDate,
                 toDate = toDate,
                 screeningRetryAttempts = screeningRetryAttempts,
@@ -1693,6 +1691,8 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getAllChiefDoms(): List<ChiefDomEntity> = metaDataDAO.getAllChiefDoms()
 
     override suspend fun getSubVillage(villageId: Long): List<SubVillageEntity> = metaDataDAO.getSubVillage(villageId)
+
+    override suspend fun getSubVillage(villageIds: List<Long>): List<SubVillageEntity> = metaDataDAO.getSubVillage(villageIds)
 
     override suspend fun getMemberByQRCode(
         qrCode: String,

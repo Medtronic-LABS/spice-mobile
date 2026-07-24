@@ -29,6 +29,7 @@ import java.time.ZoneOffset
 
 class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), View.OnClickListener {
     private lateinit var binding: FollowupFilterBottomSheetDialogBinding
+    private lateinit var unionListTagView: TagListCustomView
     private lateinit var ssListTagView: TagListCustomView
     private lateinit var villageListTagView: TagListCustomView
     private lateinit var dataRangesListTagView: TagListCustomView
@@ -37,6 +38,9 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
     private lateinit var ncdReferralToTagView: TagListCustomView
     private lateinit var remainingAttemptTagView: TagListCustomView
     private lateinit var callStatusTagView: TagListCustomView
+    private lateinit var cvdRiskTagView: TagListCustomView
+    private lateinit var cvdRiskStatusTagView: TagListCustomView
+    private lateinit var daysSinceLastCallTagView: TagListCustomView
     private var datePickerDialog: DatePickerDialog? = null
     private val viewModel: FollowUpViewModel by activityViewModels()
 
@@ -70,7 +74,11 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
         initView()
         initializeListeners()
         attachObservers()
-        viewModel.getShashtyaShebikas()
+        if (isReferredTab()) {
+            viewModel.getVillages()
+        } else {
+            viewModel.getShashtyaShebikas()
+        }
     }
 
     private fun enableConfirm() {
@@ -89,10 +97,20 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             false
         }
 
-        val isSSValid = if (isCustomizedOptionSelected) {
-            isDateRangeValid && ssListTagView.getSelectedTags().isNotEmpty()
+        val isSSValid = if (!isReferredTab()) {
+            if (isCustomizedOptionSelected) {
+                isDateRangeValid && ssListTagView.getSelectedTags().isNotEmpty()
+            } else {
+                ssListTagView.getSelectedTags().isNotEmpty()
+            }
         } else {
-            ssListTagView.getSelectedTags().isNotEmpty()
+            false
+        }
+
+        val isUnionValid = if (isReferredTab()) {
+            unionListTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
         }
 
         val isVillageValid = if (isCustomizedOptionSelected) {
@@ -101,53 +119,71 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             villageListTagView.getSelectedTags().isNotEmpty()
         }
 
-        val isValidReferralReasons = if (isCustomizedOptionSelected) {
-            isDateRangeValid && referralReasonTagView.getSelectedTags().isNotEmpty()
-        } else {
-            referralReasonTagView.getSelectedTags().isNotEmpty()
-        }
-
-        val isValidReason = if (isCustomizedOptionSelected) {
-            isDateRangeValid && ncdReasonTagView.getSelectedTags().isNotEmpty()
-        } else {
-            ncdReasonTagView.getSelectedTags().isNotEmpty()
-        }
-
-        val isValidReferralTo = if (isCustomizedOptionSelected) {
-            isDateRangeValid && ncdReferralToTagView.getSelectedTags().isNotEmpty()
-        } else {
-            ncdReferralToTagView.getSelectedTags().isNotEmpty()
-        }
-
-        val isValidRemainingAttempt = if (isReferredTab()) {
+        val isValidReferralReasons = if (!isReferredTab()) {
             if (isCustomizedOptionSelected) {
-                isDateRangeValid && remainingAttemptTagView.getSelectedTags().isNotEmpty()
+                isDateRangeValid && referralReasonTagView.getSelectedTags().isNotEmpty()
             } else {
-                remainingAttemptTagView.getSelectedTags().isNotEmpty()
+                referralReasonTagView.getSelectedTags().isNotEmpty()
             }
         } else {
             false
         }
 
+        val isValidReason = if (isReferredTab()) {
+            ncdReasonTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
+        }
+
+        val isValidReferralTo = if (isReferredTab()) {
+            ncdReferralToTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
+        }
+
+        val isValidRemainingAttempt = if (isReferredTab()) {
+            remainingAttemptTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
+        }
+
         val isValidCallStatus = if (isReferredTab()) {
-            if (isCustomizedOptionSelected) {
-                isDateRangeValid && callStatusTagView.getSelectedTags().isNotEmpty()
-            } else {
-                callStatusTagView.getSelectedTags().isNotEmpty()
-            }
+            callStatusTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
+        }
+
+        val isValidCvdRisk = if (isReferredTab()) {
+            cvdRiskTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
+        }
+
+        val isValidCvdRiskStatus = if (isReferredTab()) {
+            cvdRiskStatusTagView.getSelectedTags().isNotEmpty()
+        } else {
+            false
+        }
+
+        val isValidDaysSinceLastCall = if (isReferredTab()) {
+            daysSinceLastCallTagView.getSelectedTags().isNotEmpty()
         } else {
             false
         }
 
         binding.btnApply.isEnabled =
             isSSValid ||
+            isUnionValid ||
             isVillageValid ||
             isDateRangeValid ||
             isValidReferralReasons ||
             isValidReason ||
             isValidReferralTo ||
             isValidRemainingAttempt ||
-            isValidCallStatus
+            isValidCallStatus ||
+            isValidCvdRisk ||
+            isValidCvdRiskStatus ||
+            isValidDaysSinceLastCall
     }
 
     private fun initializeListeners() {
@@ -156,6 +192,17 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
     }
 
     private fun attachObservers() {
+        viewModel.villagesLiveData.observe(viewLifecycleOwner) { unions ->
+            unionListTagView.addChipItemList(
+                unions,
+                viewModel.getFilterData()?.selectedUnions,
+            )
+            val selectedUnions = viewModel.getFilterData()?.selectedUnions
+            if (!selectedUnions.isNullOrEmpty()) {
+                viewModel.onVillageSelected(selectedUnions)
+            }
+            enableConfirm()
+        }
         viewModel.shashthyaShebikasLiveData.observe(viewLifecycleOwner) {
             ssListTagView.addChipItemList(
                 it,
@@ -181,22 +228,49 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
         viewModel.setUserJourney(AnalyticsDefinedParams.FollowUPFilter)
         // Hide village(sub-village) initially
         hideVillage()
-        // Hide NCD reason initially
-        hideReason()
-        // Hide NCD referral to initially
-        hideReferredTo()
+
         if (isReferredTab()) {
-            showReferredFilters()
+            // Hide SS for referred tabs
+            hideSS()
+            // Hide date range for referred tabs
+            hideDateRange()
+            // Hide referral reason, as NCD is only reason for referred tabs
+            hideReferralReason()
         } else {
-            hideReferredFilters()
+            // Hide Union for non referred tabs
+            hideUnion()
+            // Hide NCD reason for non referred tabs
+            hideReason()
+            // Hide NCD referral for nen referred tabs
+            hideReferredTo()
+            // Hide remaining attempt for non referred tabs
+            hideRemainingAttempt()
+            // Hide call status for non referred tabs
+            hideCallStatus()
+            // Hide CVD risk, risk status and days since last call for non referred tabs
+            hideCvdRisk()
+            hideCvdRiskStatus()
+            hideDaysSinceLastCall()
         }
 
         ssListTagView = TagListCustomView(binding.root.context, binding.ssChipGroup, true) { _, _, _ ->
             val selectedTags = ssListTagView.getSelectedTags()
             if (selectedTags.isEmpty()) {
+                viewModel.clearSubVillages()
                 hideVillage()
             } else {
                 viewModel.onShashtyaShebikaSelected(selectedTags)
+            }
+            enableConfirm()
+        }
+
+        unionListTagView = TagListCustomView(binding.root.context, binding.unionChipGroup) { _, _, _ ->
+            val selectedTags = unionListTagView.getSelectedTags()
+            if (selectedTags.isEmpty()) {
+                viewModel.clearSubVillages()
+                hideVillage()
+            } else {
+                viewModel.onVillageSelected(selectedTags)
             }
             enableConfirm()
         }
@@ -207,19 +281,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             }
 
         referralReasonTagView =
-            TagListCustomView(binding.root.context, binding.cgReferralReason) { _, _, _ ->
-                val selectedTags = referralReasonTagView.getSelectedTags()
-                val hasNCD = selectedTags.any { it.type == FollowUpDefinedParams.FILTER_NCD }
-                if (hasNCD) {
-                    binding.tvNcdReason.visible()
-                    binding.cgNcdReason.visible()
-
-                    binding.tvNcdReferral.visible()
-                    binding.cgNcdReferral.visible()
-                } else {
-                    hideReason()
-                    hideReferredTo()
-                }
+            TagListCustomView(binding.root.context, binding.cgReferralReason, true) { _, _, _ ->
                 enableConfirm()
             }
 
@@ -236,6 +298,18 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
         }
 
         callStatusTagView = TagListCustomView(binding.root.context, binding.cgCallStatus, true) { _, _, _ ->
+            enableConfirm()
+        }
+
+        cvdRiskTagView = TagListCustomView(binding.root.context, binding.cgCvdRisk, true) { _, _, _ ->
+            enableConfirm()
+        }
+
+        cvdRiskStatusTagView = TagListCustomView(binding.root.context, binding.cgCvdRiskStatus, true) { _, _, _ ->
+            enableConfirm()
+        }
+
+        daysSinceLastCallTagView = TagListCustomView(binding.root.context, binding.cgDaysSinceLastCall, true) { _, _, _ ->
             enableConfirm()
         }
 
@@ -284,6 +358,15 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
     }
 
     /**
+     * Hide referral reason, as this will be only NCD
+     */
+    private fun hideReferralReason() {
+        binding.tvReferralReason.gone()
+        binding.cgReferralReason.gone()
+        binding.cgReferralReason.clearCheck()
+    }
+
+    /**
      * Hide ncd referral to and clear selection
      */
     private fun hideReferredTo() {
@@ -292,20 +375,53 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
         binding.cgNcdReferral.clearCheck()
     }
 
-    private fun showReferredFilters() {
-        binding.tvRemainingAttemptTitle.visible()
-        binding.cgRemainingAttempt.visible()
-        binding.tvCallStatusTitle.visible()
-        binding.cgCallStatus.visible()
+    private fun hideUnion() {
+        binding.tvUnionTitle.gone()
+        binding.unionChipGroup.gone()
+        binding.unionChipGroup.clearCheck()
     }
 
-    private fun hideReferredFilters() {
+    private fun hideRemainingAttempt() {
         binding.tvRemainingAttemptTitle.gone()
         binding.cgRemainingAttempt.gone()
         binding.cgRemainingAttempt.clearCheck()
+    }
+
+    private fun hideCallStatus() {
         binding.tvCallStatusTitle.gone()
         binding.cgCallStatus.gone()
         binding.cgCallStatus.clearCheck()
+    }
+
+    private fun hideCvdRisk() {
+        binding.tvCvdRisk.gone()
+        binding.cgCvdRisk.gone()
+        binding.cgCvdRisk.clearCheck()
+    }
+
+    private fun hideCvdRiskStatus() {
+        binding.tvCvdRiskStatus.gone()
+        binding.cgCvdRiskStatus.gone()
+        binding.cgCvdRiskStatus.clearCheck()
+    }
+
+    private fun hideDaysSinceLastCall() {
+        binding.tvDaysSinceLastCall.gone()
+        binding.cgDaysSinceLastCall.gone()
+        binding.cgDaysSinceLastCall.clearCheck()
+    }
+
+    private fun hideDateRange() {
+        binding.tvDateRange.gone()
+        binding.dateRangeChipGroup.gone()
+        binding.dateRangeChipGroup.clearCheck()
+        binding.clDateRange.gone()
+    }
+
+    private fun hideSS() {
+        binding.tvSsTitle.gone()
+        binding.ssChipGroup.gone()
+        binding.ssChipGroup.clearCheck()
     }
 
     private fun isReferredTab(): Boolean = viewModel.getFilterData()?.type == FollowUpDefinedParams.FU_TYPE_REFERRED
@@ -376,6 +492,21 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                 ),
             )
             callStatusTagView.addChipItemList(callStatusItems, viewModel.getFilterData()?.callStatus)
+
+            cvdRiskTagView.addChipItemList(
+                viewModel.getCvdRisk(),
+                viewModel.getFilterData()?.cvdRisk,
+            )
+
+            cvdRiskStatusTagView.addChipItemList(
+                viewModel.getCvdRiskStatus(),
+                viewModel.getFilterData()?.cvdRiskStatus,
+            )
+
+            daysSinceLastCallTagView.addChipItemList(
+                viewModel.getDaysSinceLastCall(),
+                viewModel.getFilterData()?.daysSinceLastCall,
+            )
         }
     }
 
@@ -408,6 +539,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                 viewModel.setUserJourney(AnalyticsDefinedParams.CANCELBUTTONTRIGGERED)
                 viewModel.updateFollowUpFilter(
                     selectedShashthyaShebikas = listOf(),
+                    selectedUnions = listOf(),
                     selectedVillages = listOf(),
                     selectedDateRange = listOf(),
                     selectedReferralReasons = listOf(),
@@ -415,12 +547,15 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                     ncdSelectedReferralTo = listOf(),
                     fromDate = "",
                     toDate = "",
-                    remainingAttempt = null,
-                    callStatus = null,
-                    updateRemainingAttempt = true,
-                    updateCallStatus = true,
+                    remainingAttempt = listOf(),
+                    callStatus = listOf(),
+                    cvdRisk = listOf(),
+                    cvdRiskStatus = listOf(),
+                    daysSinceLastCall = listOf(),
                 )
+                viewModel.clearSubVillages()
                 ssListTagView.clearSelection()
+                unionListTagView.clearSelection()
                 villageListTagView.clearSelection()
                 dataRangesListTagView.clearSelection()
                 referralReasonTagView.clearSelection()
@@ -428,6 +563,9 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
                 ncdReferralToTagView.clearSelection()
                 remainingAttemptTagView.clearSelection()
                 callStatusTagView.clearSelection()
+                cvdRiskTagView.clearSelection()
+                cvdRiskStatusTagView.clearSelection()
+                daysSinceLastCallTagView.clearSelection()
                 dismiss()
             }
         }
@@ -436,6 +574,7 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
     private fun applyFilter() {
         viewModel.updateFollowUpFilter(
             selectedShashthyaShebikas = ssListTagView.getSelectedTags(),
+            selectedUnions = unionListTagView.getSelectedTags(),
             selectedVillages = villageListTagView.getSelectedTags(),
             selectedDateRange = dataRangesListTagView.getSelectedTags(),
             selectedReferralReasons = referralReasonTagView.getSelectedTags(),
@@ -445,8 +584,9 @@ class FollowUpFilterBottomSheetDialogFragment : BottomSheetDialogFragment(), Vie
             toDate = binding.etToDate.text.toString(),
             remainingAttempt = remainingAttemptTagView.getSelectedTags(),
             callStatus = callStatusTagView.getSelectedTags(),
-            updateRemainingAttempt = isReferredTab(),
-            updateCallStatus = isReferredTab(),
+            cvdRisk = cvdRiskTagView.getSelectedTags(),
+            cvdRiskStatus = cvdRiskStatusTagView.getSelectedTags(),
+            daysSinceLastCall = daysSinceLastCallTagView.getSelectedTags(),
         )
         viewModel.setUserJourney(AnalyticsDefinedParams.APPLYBUTTONTRIGGERED)
         dismiss()

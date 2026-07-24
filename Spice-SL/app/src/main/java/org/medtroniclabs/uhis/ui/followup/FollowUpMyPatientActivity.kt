@@ -1,17 +1,13 @@
 package org.medtroniclabs.uhis.ui.followup
 
 import android.content.Context
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.TextWatcher
-import android.view.MenuItem
-import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.core.widget.doOnTextChanged
@@ -26,7 +22,6 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.COUNTER_REFERRAL_TAB
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HH_VISIT_TAB
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MYFOLLOWUPPATIENTS
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.ONMOREBUTTONTRIGGERED
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.REFERRED_TAB
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
@@ -35,7 +30,6 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.ActivityFollowUpMyPatientBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
-import org.medtroniclabs.uhis.formgeneration.extension.safePopupMenuClickListener
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.ncd.followup.NCDFollowUpUtils
 import org.medtroniclabs.uhis.ncd.followup.adapter.NCDFollowUpAdapter
@@ -48,7 +42,6 @@ import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
 import org.medtroniclabs.uhis.ui.followup.adapter.FollowUpPatientListAdapter
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
-import org.medtroniclabs.uhis.ui.phuwalkins.activity.PhuWalkInsActivity
 import timber.log.Timber
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -75,12 +68,10 @@ class FollowUpMyPatientActivity : BaseActivity() {
             initView()
             initObserver()
             setTabLayout()
-            showHideVerticalIcon(true)
         } else {
             initViewForNcd()
             setNCDTabLayout()
             attachObserversForNcd()
-            showHideVerticalIcon(false)
         }
         setOrientation()
     }
@@ -227,7 +218,24 @@ class FollowUpMyPatientActivity : BaseActivity() {
             TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 tab?.let {
-                    viewModel.updateFollowUpFilter(pageType = it.position)
+                    viewModel.updateFollowUpFilter(
+                        pageType = it.position,
+                        selectedShashthyaShebikas = listOf(),
+                        selectedUnions = listOf(),
+                        selectedVillages = listOf(),
+                        selectedDateRange = listOf(),
+                        selectedReferralReasons = listOf(),
+                        ncdSelectedReason = listOf(),
+                        ncdSelectedReferralTo = listOf(),
+                        fromDate = "",
+                        toDate = "",
+                        remainingAttempt = listOf(),
+                        callStatus = listOf(),
+                        cvdRisk = listOf(),
+                        cvdRiskStatus = listOf(),
+                        daysSinceLastCall = listOf(),
+                    )
+                    viewModel.clearSubVillages()
                     binding.viewPager.currentItem = it.position
                     val tabName = viewModel.getFollowUpType(it.position)
                     if (tabName == FU_TYPE_REFERRED) {
@@ -311,10 +319,22 @@ class FollowUpMyPatientActivity : BaseActivity() {
                 count++
             }
             if (it.type == FU_TYPE_REFERRED) {
+                if (!it.selectedUnions.isNullOrEmpty()) {
+                    count++
+                }
                 if (!it.remainingAttempt.isNullOrEmpty()) {
                     count++
                 }
                 if (!it.callStatus.isNullOrEmpty()) {
+                    count++
+                }
+                if (!it.cvdRisk.isNullOrEmpty()) {
+                    count++
+                }
+                if (!it.cvdRiskStatus.isNullOrEmpty()) {
+                    count++
+                }
+                if (!it.daysSinceLastCall.isNullOrEmpty()) {
                     count++
                 }
             }
@@ -364,34 +384,6 @@ class FollowUpMyPatientActivity : BaseActivity() {
                 tabViewChild.typeface = typeface
             }
         }
-    }
-
-    private fun showHideVerticalIcon(visibility: Boolean) {
-        showVerticalMoreIcon(visibility) {
-            onMoreIconClicked(it)
-        }
-    }
-
-    private fun onMoreIconClicked(view: View) {
-        viewModel.setUserJourney(ONMOREBUTTONTRIGGERED)
-        val popupMenu = PopupMenu(this, view)
-        popupMenu.menuInflater.inflate(R.menu.mypatient_menu, popupMenu.menu)
-        popupMenu.safePopupMenuClickListener(object :
-            android.widget.PopupMenu.OnMenuItemClickListener,
-            PopupMenu.OnMenuItemClickListener {
-            override fun onMenuItemClick(menuItem: MenuItem): Boolean {
-                when (menuItem.itemId) {
-                    R.id.et_phuwalkins -> {
-                        val intent =
-                            Intent(this@FollowUpMyPatientActivity, PhuWalkInsActivity::class.java)
-                        startActivity(intent)
-                    }
-                }
-                return true
-            }
-        })
-        popupMenu.setForceShowIcon(true)
-        popupMenu.show()
     }
 
     private fun initViewForNcd() {

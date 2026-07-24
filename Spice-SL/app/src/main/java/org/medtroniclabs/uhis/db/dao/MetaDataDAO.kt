@@ -450,9 +450,6 @@ interface MetaDataDAO {
         formTypeTwo: String,
     ): List<FormEntity>
 
-    @Query("SELECT * FROM VillageEntity ORDER BY name ASC")
-    suspend fun getVillageList(): List<VillageEntity>
-
     @Query("SELECT * FROM VillageEntity")
     suspend fun getOtherVillage(): VillageEntity
 
@@ -587,4 +584,7 @@ interface MetaDataDAO {
 
     @Query("SELECT * FROM SubVillageEntity WHERE villageId =:villageId ORDER BY name ASC")
     suspend fun getSubVillage(villageId: Long): List<SubVillageEntity>
+
+    @Query("SELECT * FROM SubVillageEntity WHERE villageId IN (:villageIds) ORDER BY name ASC")
+    suspend fun getSubVillage(villageIds: List<Long>): List<SubVillageEntity>
 }

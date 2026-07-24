@@ -20,29 +20,46 @@ import javax.inject.Inject
 class FollowUpRepository @Inject constructor(
     private val roomHelper: RoomHelper,
 ) {
-    fun getFollowUpListLiveData(
+    suspend fun getFollowUpListLiveData(
         filter: FollowUpFilter,
-        referralLimit: Int,
         screeningRetryAttempts: Int,
     ): LiveData<List<FollowUpPatientModel>> {
-        val villageIds = filter.selectedVillages?.map { it.id!! } ?: listOf()
+        val villageIds = when {
+            !filter.selectedVillages.isNullOrEmpty() -> {
+                filter.selectedVillages!!.mapNotNull { it.id }
+            }
+
+            !filter.selectedUnions.isNullOrEmpty() -> {
+                roomHelper.getSubVillage(filter.selectedUnions!!.mapNotNull { it.id }).map { it.id }
+            }
+
+            else -> {
+                emptyList()
+            }
+        }
         val villageIdsSize = villageIds.size
         val shashthyaShebikaIds = filter.selectedShashtyaShebikas?.map { it.id!! } ?: listOf()
         val shashthyaShebikaIdsSize = shashthyaShebikaIds.size
-        // Filter out both from selected reason and get the first one, as it is single selection
-        val ncdSelectedReason = filter.ncdSelectedReasons
-            ?.map { it.type!! }
-            ?.filterNot { it == FollowUpDefinedParams.BOTH }
-            ?.firstOrNull()
-        // Get first referral facility as is single selection
-        val ncdSelectedReferralTo = filter.ncdSelectedReferralTo?.map { it.type!! }?.firstOrNull()
-        // If there is any ncd selected reason or ncd referral facility, then remove NCD from the selected referral reason
-        val selectedReferralReasonTypes = filter.selectedReferralReasons?.map { it.type!!.lowercase() }?.filterNot {
-            (ncdSelectedReason != null || ncdSelectedReferralTo != null) && it == FollowUpDefinedParams.FILTER_NCD.lowercase()
-        } ?: listOf()
+
+        // Get the first one as this is single selection
+        val ncdSelectedReason = filter.ncdSelectedReasons?.firstOrNull()?.type
+
+        // Get the first one as this is single selection
+        val ncdSelectedReferralTo = filter.ncdSelectedReferralTo?.firstOrNull()?.type
+
+        var selectedReferralReasonTypes = filter.selectedReferralReasons?.map { it.type!!.lowercase() }
+        // If there is no referral reason selected, then add both referral reason
+        // This filter is used for HH_VISIT and ANC/PNC is only supported
+        if (selectedReferralReasonTypes.isNullOrEmpty()) {
+            selectedReferralReasonTypes = listOf(
+                FollowUpDefinedParams.FILTER_ANC.lowercase(),
+                FollowUpDefinedParams.FILTER_PNC.lowercase(),
+            )
+        }
+
         val selectedReferralReasonTypesSize = selectedReferralReasonTypes.size
 
-        val fromAndToDate = getFromDateAndToDate(filter, referralLimit)
+        val fromAndToDate = getFromDateAndToDate(filter)
 
         val result = roomHelper.getFollowUpPatientListLiveData(
             filter.type,
@@ -63,78 +80,54 @@ class FollowUpRepository @Inject constructor(
                 ?.id
                 ?.toInt(),
             filter.callStatus?.firstOrNull()?.type,
+            filter.cvdRisk?.firstOrNull()?.type,
+            filter.cvdRiskStatus?.firstOrNull()?.type,
+            filter.daysSinceLastCall?.firstOrNull()?.type,
             filter.sortOrder,
         )
 
         return result
     }
 
-    private fun getFromDateAndToDate(
-        filter: FollowUpFilter,
-        referralLimit: Int,
-    ): Pair<String, String> {
+    private fun getFromDateAndToDate(filter: FollowUpFilter): Pair<String, String> {
         if (filter.selectedDateRange.isNullOrEmpty()) {
             return Pair("", "")
         }
 
         if (filter.selectedDateRange?.any { it.name == FollowUpDefinedParams.FILTER_TODAY } == true) {
-            val date = getTodayDateString(filter.type, referralLimit)
+            val date = getTodayDateString()
             return Pair(date, date)
         }
 
         if (filter.selectedDateRange?.any { it.name == FollowUpDefinedParams.FILTER_TOMORROW } == true) {
-            val date = getTomorrowDateString(filter.type, referralLimit)
+            val date = getTomorrowDateString()
             return Pair(date, date)
         }
 
         if (filter.selectedDateRange?.any { it.name == FollowUpDefinedParams.FILTER_CUSTOMIZE } == true) {
-            return getDateRange(filter, referralLimit)
+            return getDateRange(filter)
         }
 
         return Pair("", "")
     }
 
-    private fun getTodayDateString(
-        type: String,
-        referralLimit: Int,
-    ): String {
+    private fun getTodayDateString(): String {
         val format = DateTimeFormatter.ofPattern(DATE_FORMAT_yyyyMMdd)
-        var today = LocalDate.now().atStartOfDay()
-
-        if (type == FollowUpDefinedParams.FU_TYPE_REFERRED) {
-            today = today.minusDays(referralLimit.toLong())
-        }
-
+        val today = LocalDate.now().atStartOfDay()
         return today.format(format)
     }
 
-    private fun getTomorrowDateString(
-        type: String,
-        referralLimit: Int,
-    ): String {
+    private fun getTomorrowDateString(): String {
         val format = DateTimeFormatter.ofPattern(DATE_FORMAT_yyyyMMdd)
-        var tomorrow = LocalDate.now().atStartOfDay().plusDays(1)
-
-        if (type == FollowUpDefinedParams.FU_TYPE_REFERRED) {
-            tomorrow = tomorrow.minusDays(referralLimit.toLong())
-        }
-
+        val tomorrow = LocalDate.now().atStartOfDay().plusDays(1)
         return tomorrow.format(format)
     }
 
-    private fun getDateRange(
-        filter: FollowUpFilter,
-        referralLimit: Int,
-    ): Pair<String, String> {
+    private fun getDateRange(filter: FollowUpFilter): Pair<String, String> {
         val outputFormat = DateTimeFormatter.ofPattern(DATE_FORMAT_yyyyMMdd)
         val inputFormat = DateTimeFormatter.ofPattern(DATE_ddMMyyyy)
-        var fromDate = LocalDate.parse(filter.fromDate, inputFormat)
-        var toDate = LocalDate.parse(filter.toDate, inputFormat)
-
-        if (filter.type == FollowUpDefinedParams.FU_TYPE_REFERRED) {
-            fromDate = fromDate.minusDays(referralLimit.toLong())
-            toDate = toDate.minusDays(referralLimit.toLong())
-        }
+        val fromDate = LocalDate.parse(filter.fromDate, inputFormat)
+        val toDate = LocalDate.parse(filter.toDate, inputFormat)
 
         return Pair(fromDate.format(outputFormat), toDate.format(outputFormat))
     }

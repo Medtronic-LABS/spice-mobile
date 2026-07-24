@@ -386,6 +386,9 @@ interface RoomHelper {
         screeningRetryAttempts: Int,
         remainingAttempt: Int? = null,
         callStatus: String? = null,
+        cvdRisk: String? = null,
+        cvdRiskStatus: String? = null,
+        daysSinceLastCall: String? = null,
         sortOrder: FollowUpSortOrder,
     ): LiveData<List<FollowUpPatientModel>>
 
@@ -1115,6 +1118,8 @@ interface RoomHelper {
     suspend fun getAllChiefDoms(): List<ChiefDomEntity>
 
     suspend fun getSubVillage(villageId: Long): List<SubVillageEntity>
+
+    suspend fun getSubVillage(villageIds: List<Long>): List<SubVillageEntity>
 
     suspend fun getMemberByQRCode(
         qrCode: String,

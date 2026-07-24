@@ -406,7 +406,7 @@ class AssessmentViewModel @Inject constructor(
                         latestVisit = true,
                         referralStatus = referralStatus,
                         referralFacilityType = resolveReferralFacilityType(referralStatus, assessmentMap),
-                        referralReason = referralReason.toString(),
+                        referralReason = referralReason?.joinToString(),
                         nextFollowUpDate = getNextFollowUpDate(otherDetails),
                         serviceProvidedByName = serviceProvider.first,
                         serviceProvidedByRole = serviceProvider.second,

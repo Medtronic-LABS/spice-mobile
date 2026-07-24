@@ -1,6 +1,8 @@
 package org.medtroniclabs.uhis.ui.assessment.utils
 
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.DefinedParams.CVD_RISK_LEVEL
+import org.medtroniclabs.uhis.common.DefinedParams.CVD_RISK_SCORE
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentObservations
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.ui.MenuConstants
@@ -112,8 +114,10 @@ object AssessmentObservationUtils {
         service: String,
     ): MemberAssessmentObservations? {
         val vitalsMap = resolveVitalsMap(assessmentMap, service) ?: return null
-        val height = resolveObservationHeight(vitalsMap)
-        val weight = resolveObservationWeight(vitalsMap)
+        val height = resolveObservationNumber(vitalsMap, HEIGHT)
+        val weight = resolveObservationNumber(vitalsMap, WEIGHT)
+        val cvdRiskScore = formatNumericValue(vitalsMap[CVD_RISK_SCORE])
+        val cvdRiskLevel = stringValue(vitalsMap[CVD_RISK_LEVEL])
         val bp = resolveObservationBloodPressure(vitalsMap)
         val bg = resolveObservationBloodGlucose(vitalsMap)
         val bgType = resolveObservationBloodGlucoseType(vitalsMap)
@@ -126,6 +130,8 @@ object AssessmentObservationUtils {
             bp = bp,
             bg = bg,
             bgType = bgType,
+            cvdRiskScore = cvdRiskScore,
+            cvdRiskLevel = cvdRiskLevel,
         )
     }
 
@@ -364,10 +370,6 @@ object AssessmentObservationUtils {
             putAll(ncdSection)
         }
     }
-
-    private fun resolveObservationHeight(map: HashMap<String, Any>): String? = resolveObservationNumber(map, HEIGHT)
-
-    private fun resolveObservationWeight(map: HashMap<String, Any>): String? = resolveObservationNumber(map, WEIGHT)
 
     private fun resolveObservationNumber(
         map: HashMap<String, Any>,

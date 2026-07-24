@@ -20,9 +20,9 @@ import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
 import org.medtroniclabs.uhis.data.FollowUpPatientModel
 import org.medtroniclabs.uhis.databinding.LayoutItemMyPatientBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_HH_VISIT
-import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_MEDICAL_REVIEW
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -94,7 +94,7 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
 
                         callButton.gone()
                         tvRemainingCount.gone()
-                        setOverDueInfo(context, data.nextVisitDate, tvDueInformation)
+                        setOverDueInfo(context, data.type, data.nextVisitDate, tvDueInformation)
                     }
 
                     FU_TYPE_REFERRED -> {
@@ -107,13 +107,7 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
                                 DATE_ddMMyyyy,
                             )
                         } ?: context.getString(R.string.separator_double_hyphen)
-                        setOverDueInfo(context, data.encounterDate, tvDueInformation, referralDayLimit)
-                    }
-
-                    FU_TYPE_MEDICAL_REVIEW -> {
-                        assessmentButton.invisible()
-                        groupReason.gone()
-                        setOverDueInfo(context, data.nextVisitDate, tvDueInformation)
+                        setOverDueInfo(context, data.type, data.encounterDate, tvDueInformation, referralDayLimit, data.referralFacilityType)
                     }
                 }
 
@@ -175,9 +169,11 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
 
     private fun setOverDueInfo(
         context: Context,
+        type: String,
         dateString: String?,
         tv: TextView,
         adjust: Int = 0,
+        referralFacilityType: String? = null,
     ) {
         if (dateString != null) {
             val currentDate = LocalDate.now()
@@ -187,10 +183,20 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
 
             when {
                 daysBetween < 0L -> {
-                    val text = if (daysBetween == -1L) {
-                        context.getString(R.string.day_overdue, CommonUtils.formatCountForCurrentLocale(-daysBetween.toInt()))
+                    // For referral, we want to display different dues message
+                    val text = if (type == FU_TYPE_REFERRED && !referralFacilityType.isNullOrBlank()) {
+                        val shortReferralFacilityType = if (AssessmentDefinedParams.FACILITY_TYPE_UPAZILA.equals(referralFacilityType, true)) {
+                            "UHC"
+                        } else {
+                            "CC"
+                        }
+                        "${-daysBetween} days due at $shortReferralFacilityType"
                     } else {
-                        context.getString(R.string.days_overdue, CommonUtils.formatCountForCurrentLocale(-daysBetween.toInt()))
+                        if (daysBetween == -1L) {
+                            context.getString(R.string.day_overdue, CommonUtils.formatCountForCurrentLocale(-daysBetween.toInt()))
+                        } else {
+                            context.getString(R.string.days_overdue, CommonUtils.formatCountForCurrentLocale(-daysBetween.toInt()))
+                        }
                     }
 
                     tv.text = text
@@ -207,13 +213,8 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
                     tv.setTextColor("#54CC90".toColorInt())
                 }
 
-                daysBetween > 1L -> {
-                    tv.text = context.getString(R.string.upcoming_in_days, CommonUtils.formatCountForCurrentLocale(daysBetween.toInt()))
-                    tv.setTextColor("#54CC90".toColorInt())
-                }
-
                 else -> {
-                    tv.text = "--"
+                    tv.text = context.getString(R.string.upcoming_in_days, CommonUtils.formatCountForCurrentLocale(daysBetween.toInt()))
                     tv.setTextColor("#54CC90".toColorInt())
                 }
             }

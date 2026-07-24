@@ -65,17 +65,38 @@ open class BaseFilterViewModel(
      * Shashthya shebikas selected, do some action
      */
     fun onShashtyaShebikaSelected(tags: List<ChipViewItemModel>) {
-        getSubVillages(tags.mapNotNull { it.id })
+        getSubVillagesBasedShasthyaShebikas(tags.mapNotNull { it.id })
     }
 
     /**
      * Fetches subvillage based on shashtya shebikas
      */
-    private fun getSubVillages(ssIds: List<Long>) =
+    private fun getSubVillagesBasedShasthyaShebikas(ssIds: List<Long>) =
         launch {
             subVillagesLiveData.postValue(
                 metaRepository
                     .getSubVillagesByShasthyaShebikaIds(ssIds)
+                    .map {
+                        ChipViewItemModel(
+                            id = it.id,
+                            name = it.name,
+                        )
+                    },
+            )
+        }
+
+    /**
+     * Fetch subvillages based on village
+     */
+    fun onVillageSelected(tags: List<ChipViewItemModel>) {
+        getSubVillagesBasedVillages(tags.mapNotNull { it.id })
+    }
+
+    private fun getSubVillagesBasedVillages(villageIds: List<Long>) =
+        launch {
+            subVillagesLiveData.postValue(
+                metaRepository
+                    .getSubVillagesByVillageIds(villageIds)
                     .map {
                         ChipViewItemModel(
                             id = it.id,
@@ -120,4 +141,8 @@ open class BaseFilterViewModel(
                 }
             }.onEach(onSearch)
             .launchIn(viewModelScope)
+
+    fun clearSubVillages() {
+        subVillagesLiveData.value = emptyList()
+    }
 }

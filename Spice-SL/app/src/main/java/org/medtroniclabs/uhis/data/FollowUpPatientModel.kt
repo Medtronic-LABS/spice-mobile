@@ -41,6 +41,7 @@ data class FollowUpPatientModel(
     val updatedAt: Long,
     val recentCallStatus: String? = null,
     val remainingAttempts: Int = 0,
+    val referralFacilityType: String?,
     @Relation(
         parentColumn = "id",
         entityColumn = "followUpId",
