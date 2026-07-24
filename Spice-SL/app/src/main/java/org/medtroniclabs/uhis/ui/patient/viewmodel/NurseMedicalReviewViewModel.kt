@@ -241,7 +241,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
     }
 
     private fun evaluateControlStatus(): PatientStatusEvaluator.ControlStatus {
-        // Match spice-service: merge visit + last-month history, sort taken-on DESC, keep latest 2.
+        // Match spice-service: merge visit + last-month history; anyMatch on the full set (not latest-2).
         val nowMillis = System.currentTimeMillis()
         val visitBp = nurseMrRequestModel.bpLog?.let {
             PatientStatusEvaluator.BpReading(
@@ -250,7 +250,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
                 takenOnMillis = parseToMillisOrNow(it.bpTakenOn, nowMillis),
             )
         }
-        val bpReadings = PatientStatusEvaluator.selectLatestBp(
+        val bpReadings = PatientStatusEvaluator.dedupeBp(
             buildList {
                 if (visitBp != null) add(visitBp)
                 addAll(historyBpReadings)
@@ -265,7 +265,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
                     takenOnMillis = parseToMillisOrNow(it.glucoseDate, nowMillis),
                 )
             }.orEmpty()
-        val glucoseReadings = PatientStatusEvaluator.selectLatestGlucose(visitGlucose + historyGlucose)
+        val glucoseReadings = PatientStatusEvaluator.dedupeGlucose(visitGlucose + historyGlucose)
 
         val symptomsLog = nurseMrRequestModel.symptomsLog
         val existingSymptoms = patientDetailsValue
@@ -273,7 +273,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
             ?.filter { it.isNotBlank() }
             ?.toSet()
             .orEmpty()
-        // Null means the symptoms step was not captured this visit (skip name-diff, like backend).
+        // Null means the symptoms step was not captured this visit (skip, like null complications).
         val visitSymptoms = symptomsLog?.symptoms?.mapNotNull { it.name?.takeIf(String::isNotBlank) }
         val compliance = symptomsLog?.compliance ?: patientDetailsValue?.compliance
 

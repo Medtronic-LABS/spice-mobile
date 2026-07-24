@@ -1,16 +1,21 @@
 package org.medtroniclabs.uhis.common
 
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+
 /**
  * Derives Controlled / Uncontrolled patient status to match spice-service [NcdAlgorithm].
  *
  * Uncontrolled when ANY of the following is true:
- *  - BP (any of last-month readings, typically last 2): Sys > 140 OR Dia > 90
- *  - BG (any of last-month readings, typically last 2): RBS >= 11.1 OR FBS > 7
- *  - New symptom names/codes on this visit that are not in existing patientDetails.symptoms
+ *  - BP (any reading in the last month, including this visit): Sys > 140 OR Dia > 90
+ *  - BG (any reading in the last month, including this visit): RBS >= 11.1 OR FBS > 7
+ *  - Complications (mobile = symptoms list): any new visit symptom not already on patientDetails
  *  - Latest compliance name is present and not "Yes"
  *  - Prescription list is available and empty, OR the ~90-day same-regimen check fails
  *
- * Comorbidities are skipped on mobile (not available on the nurse flow).
+ * Intentional mobile exception vs backend:
+ *  - Comorbidities are skipped (not available on the nurse flow).
+ *  - Backend complications (IDs) are mapped to the nurse symptoms list (name/code diff).
  *
  * Otherwise Controlled.
  */
@@ -48,34 +53,26 @@ object PatientStatusEvaluator {
     private const val MEDICAL_COMPLIANCE_YES = "Yes"
     private const val NINETY = 90
     private const val TWO = 2
-    const val LATEST_READING_LIMIT = 2
-    private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
 
     /**
-     * Mirrors spice-service BpLogService / GlucoseLogService: sort by taken-on DESC, keep latest N.
      * Dedupes identical timestamps so a visit reading already present in history is not counted twice.
+     * Unlike a "latest N" helper, this keeps the full last-month set to match [NcdAlgorithm] anyMatch.
      */
-    fun selectLatestBp(
-        readings: List<BpReading>,
-        limit: Int = LATEST_READING_LIMIT,
-    ): List<BpReading> =
+    fun dedupeBp(readings: List<BpReading>): List<BpReading> =
         readings
             .sortedByDescending { it.takenOnMillis ?: Long.MIN_VALUE }
             .distinctBy { reading ->
                 reading.takenOnMillis
                     ?: "bp_${reading.systolic}_${reading.diastolic}"
-            }.take(limit)
+            }
 
-    fun selectLatestGlucose(
-        readings: List<GlucoseReading>,
-        limit: Int = LATEST_READING_LIMIT,
-    ): List<GlucoseReading> =
+    fun dedupeGlucose(readings: List<GlucoseReading>): List<GlucoseReading> =
         readings
             .sortedByDescending { it.takenOnMillis ?: Long.MIN_VALUE }
             .distinctBy { reading ->
                 reading.takenOnMillis
                     ?: "bg_${reading.type}_${reading.value}"
-            }.take(limit)
+            }
 
     fun evaluate(
         bpReadings: List<BpReading>,
@@ -92,6 +89,8 @@ object PatientStatusEvaluator {
         if (hasHighBg(glucoseReadings)) {
             return ControlStatus.UNCONTROLLED
         }
+        // Comorbidities skipped (mobile exception).
+        // Complications on mobile = symptoms list (new names/codes vs existing).
         if (hasNewSymptoms(existingSymptoms, visitSymptoms)) {
             return ControlStatus.UNCONTROLLED
         }
@@ -104,6 +103,7 @@ object PatientStatusEvaluator {
         return ControlStatus.CONTROLLED
     }
 
+    /** Mirrors NcdAlgorithm: Sys > 140 OR Dia > 90 on any reading. */
     private fun hasHighBp(bpReadings: List<BpReading>): Boolean =
         bpReadings.any { reading ->
             val sys = reading.systolic
@@ -112,6 +112,7 @@ object PatientStatusEvaluator {
                 (dia != null && dia > BP_THRESHOLD_DIASTOLIC)
         }
 
+    /** Mirrors NcdAlgorithm: RBS >= 11.1 OR FBS > 7 on any reading. */
     private fun hasHighBg(glucoseReadings: List<GlucoseReading>): Boolean =
         glucoseReadings.any { reading ->
             val value = reading.value ?: return@any false
@@ -123,8 +124,9 @@ object PatientStatusEvaluator {
         }
 
     /**
-     * True when this visit has any symptom name/code not already present on patientDetails.
-     * Comparison is normalized so "Nausea/Vomiting" matches "nauseavomiting".
+     * Mobile stand-in for backend "new complications":
+     * true when this visit has any symptom name/code not already on patientDetails.symptoms.
+     * Null visitSymptoms means the symptoms step was not captured (skip, like null complications).
      */
     private fun hasNewSymptoms(
         existingSymptoms: Set<String>,
@@ -137,6 +139,10 @@ object PatientStatusEvaluator {
 
     fun normalizeSymptom(value: String): String = value.lowercase().filter { it.isLetterOrDigit() }
 
+    /**
+     * Mirrors NcdAlgorithm latest medical compliance:
+     * blank/missing → not uncontrolled; any present name other than "Yes" → uncontrolled.
+     */
     private fun isNonYesCompliance(complianceName: String?): Boolean {
         if (complianceName.isNullOrBlank()) return false
         return !complianceName.equals(MEDICAL_COMPLIANCE_YES, ignoreCase = true)
@@ -209,8 +215,9 @@ object PatientStatusEvaluator {
             one.dosageUnitName == two.dosageUnitName &&
             one.dosageUnitValue == two.dosageUnitValue
 
+    /** Matches [DateUtil.getCalendarDiff] via ChronoUnit.DAYS. */
     private fun calendarDiffDays(
         fromMillis: Long,
         toMillis: Long,
-    ): Int = ((toMillis - fromMillis) / DAY_MILLIS).toInt()
+    ): Int = ChronoUnit.DAYS.between(Instant.ofEpochMilli(fromMillis), Instant.ofEpochMilli(toMillis)).toInt()
 }
