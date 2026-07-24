@@ -1,87 +1,216 @@
 package org.medtroniclabs.uhis.common
 
-import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
-
 /**
- * Derives the Controlled / Uncontrolled patient status from the clinical signals collected during
- * a nurse medical review.
+ * Derives Controlled / Uncontrolled patient status to match spice-service [NcdAlgorithm].
  *
- * Business rules:
- *  - Uncontrolled: meeting ANY one of the listed conditions qualifies a patient as Uncontrolled.
- *      BP:  Sys >= 141 OR Dia >= 91 (latest reading)
- *      BG:  RBS >= 11.1 OR FBS >= 7.1 (either of the last two readings)
- *      Complications present (new/worsening symptoms captured during the review)
- *      "Are you taking medication" = No
- *  - Controlled: ALL listed conditions must be met to classify as Controlled.
- *      BP:  Sys <= 140 AND Dia <= 90 (latest reading)
- *      BG:  RBS <= 11 AND FBS <= 7.0 (last two readings)
- *      No complications
- *      "Are you taking medication" is not "No" (an explicit "No" is Uncontrolled above; an
- *      unknown answer - e.g. follow-up reviews that don't ask it - does not block Controlled)
+ * Uncontrolled when ANY of the following is true:
+ *  - BP (any of last-month readings, typically last 2): Sys > 140 OR Dia > 90
+ *  - BG (any of last-month readings, typically last 2): RBS >= 11.1 OR FBS > 7
+ *  - New symptom names/codes on this visit that are not in existing patientDetails.symptoms
+ *  - Latest compliance name is present and not "Yes"
+ *  - Prescription list is available and empty, OR the ~90-day same-regimen check fails
  *
- * Comorbidities are intentionally not part of the calculation: the nurse flow has no reliable data
- * source for them (patient/details omits the field), so they never contributed a signal.
+ * Comorbidities are skipped on mobile (not available on the nurse flow).
  *
- * The medication-change rule is intentionally skipped. BP / BG triggers are evaluated directly from
- * the readings (the diagnosis flags on patient/details are frequently null, so they aren't used as a
- * gate). When the available data isn't enough to positively assert either status (e.g. no readings
- * or an unknown medication answer) the result is null so the caller can fall back to a hyphen.
+ * Otherwise Controlled.
  */
 object PatientStatusEvaluator {
     enum class ControlStatus { CONTROLLED, UNCONTROLLED }
 
-    data class GlucoseReading(val type: String?, val value: Double?)
+    data class BpReading(
+        val systolic: Double?,
+        val diastolic: Double?,
+        val takenOnMillis: Long? = null,
+    )
+
+    data class GlucoseReading(
+        val type: String?,
+        val value: Double?,
+        val takenOnMillis: Long? = null,
+    )
+
+    data class PrescriptionHistoryEntry(
+        val prescriptionId: String?,
+        val createdAtMillis: Long?,
+        val endDateMillis: Long?,
+        val dosageFormName: String?,
+        val dosageFrequencyName: String?,
+        val dosageUnitName: String?,
+        val dosageUnitValue: String?,
+    )
+
+    private const val RBS = "RBS"
+    private const val FBS = "FBS"
+    private const val BP_THRESHOLD_SYSTOLIC = 140.0
+    private const val BP_THRESHOLD_DIASTOLIC = 90.0
+    private const val BG_RBS_THRESHOLD = 11.1
+    private const val BG_FBS_THRESHOLD = 7.0
+    private const val MEDICAL_COMPLIANCE_YES = "Yes"
+    private const val NINETY = 90
+    private const val TWO = 2
+    const val LATEST_READING_LIMIT = 2
+    private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
+
+    /**
+     * Mirrors spice-service BpLogService / GlucoseLogService: sort by taken-on DESC, keep latest N.
+     * Dedupes identical timestamps so a visit reading already present in history is not counted twice.
+     */
+    fun selectLatestBp(
+        readings: List<BpReading>,
+        limit: Int = LATEST_READING_LIMIT,
+    ): List<BpReading> =
+        readings
+            .sortedByDescending { it.takenOnMillis ?: Long.MIN_VALUE }
+            .distinctBy { reading ->
+                reading.takenOnMillis
+                    ?: "bp_${reading.systolic}_${reading.diastolic}"
+            }.take(limit)
+
+    fun selectLatestGlucose(
+        readings: List<GlucoseReading>,
+        limit: Int = LATEST_READING_LIMIT,
+    ): List<GlucoseReading> =
+        readings
+            .sortedByDescending { it.takenOnMillis ?: Long.MIN_VALUE }
+            .distinctBy { reading ->
+                reading.takenOnMillis
+                    ?: "bg_${reading.type}_${reading.value}"
+            }.take(limit)
 
     fun evaluate(
-        latestSystolic: Int?,
-        latestDiastolic: Int?,
-        lastTwoGlucose: List<GlucoseReading>,
-        hasComplications: Boolean,
-        takingMedication: Boolean?,
-    ): ControlStatus? {
-        val bpUncontrolled = (latestSystolic != null && latestSystolic >= AssessmentDefinedParams.UpperLimitSystolic) ||
-            (latestDiastolic != null && latestDiastolic >= AssessmentDefinedParams.UpperLimitDiastolic)
-        val bgUncontrolled = lastTwoGlucose.any { it.isUncontrolled() }
-        val conditionsUncontrolled = hasComplications
-        val medicationUncontrolled = takingMedication == false
-        if (bpUncontrolled || bgUncontrolled || conditionsUncontrolled || medicationUncontrolled) {
+        bpReadings: List<BpReading>,
+        glucoseReadings: List<GlucoseReading>,
+        existingSymptoms: Set<String>,
+        visitSymptoms: List<String>?,
+        complianceName: String?,
+        prescriptions: List<PrescriptionHistoryEntry>?,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): ControlStatus {
+        if (hasHighBp(bpReadings)) {
             return ControlStatus.UNCONTROLLED
         }
-
-        // Controlled requires positive confirmation: at least one in-band clinical reading, every
-        // present reading in band and no complications. The medication answer only gates when it is
-        // explicitly "No" (which is already handled as Uncontrolled above); an unknown answer - e.g.
-        // follow-up reviews that don't ask the adherence question - must not block Controlled,
-        // otherwise those patients could never be classified as Controlled.
-        val bpPresent = latestSystolic != null && latestDiastolic != null
-        val bpControlled =
-            !bpPresent || (latestSystolic!! < AssessmentDefinedParams.UpperLimitSystolic && latestDiastolic!! < AssessmentDefinedParams.UpperLimitDiastolic)
-        val bgControlled = lastTwoGlucose.isEmpty() || lastTwoGlucose.all { it.isControlled() }
-        val hasAnyReading = bpPresent || lastTwoGlucose.isNotEmpty()
-        val conditionsControlled = !hasComplications
-        val medicationControlled = takingMedication != false
-        if (hasAnyReading && bpControlled && bgControlled && conditionsControlled && medicationControlled) {
-            return ControlStatus.CONTROLLED
+        if (hasHighBg(glucoseReadings)) {
+            return ControlStatus.UNCONTROLLED
         }
-        return null
+        if (hasNewSymptoms(existingSymptoms, visitSymptoms)) {
+            return ControlStatus.UNCONTROLLED
+        }
+        if (isNonYesCompliance(complianceName)) {
+            return ControlStatus.UNCONTROLLED
+        }
+        if (prescriptions != null && !isPrescriptionStable(prescriptions, nowMillis)) {
+            return ControlStatus.UNCONTROLLED
+        }
+        return ControlStatus.CONTROLLED
     }
 
-    private fun GlucoseReading.isUncontrolled(): Boolean {
-        val v = value ?: return false
-        return when {
-            DefinedParams.RBS.equals(type, ignoreCase = true) -> v > 11
-            DefinedParams.FBS.equals(type, ignoreCase = true) -> v > 7
-            else -> false
+    private fun hasHighBp(bpReadings: List<BpReading>): Boolean =
+        bpReadings.any { reading ->
+            val sys = reading.systolic
+            val dia = reading.diastolic
+            (sys != null && sys > BP_THRESHOLD_SYSTOLIC) ||
+                (dia != null && dia > BP_THRESHOLD_DIASTOLIC)
         }
+
+    private fun hasHighBg(glucoseReadings: List<GlucoseReading>): Boolean =
+        glucoseReadings.any { reading ->
+            val value = reading.value ?: return@any false
+            when {
+                RBS.equals(reading.type, ignoreCase = true) -> value >= BG_RBS_THRESHOLD
+                FBS.equals(reading.type, ignoreCase = true) -> value > BG_FBS_THRESHOLD
+                else -> false
+            }
+        }
+
+    /**
+     * True when this visit has any symptom name/code not already present on patientDetails.
+     * Comparison is normalized so "Nausea/Vomiting" matches "nauseavomiting".
+     */
+    private fun hasNewSymptoms(
+        existingSymptoms: Set<String>,
+        visitSymptoms: List<String>?,
+    ): Boolean {
+        if (visitSymptoms == null) return false
+        val existingNormalized = existingSymptoms.map { normalizeSymptom(it) }.toSet()
+        return visitSymptoms.any { normalizeSymptom(it) !in existingNormalized }
     }
 
-    private fun GlucoseReading.isControlled(): Boolean {
-        val v = value ?: return false
-        return when {
-            DefinedParams.RBS.equals(type, ignoreCase = true) -> v <= 11
-            DefinedParams.FBS.equals(type, ignoreCase = true) -> v <= 7
-            else -> false
-        }
+    fun normalizeSymptom(value: String): String = value.lowercase().filter { it.isLetterOrDigit() }
+
+    private fun isNonYesCompliance(complianceName: String?): Boolean {
+        if (complianceName.isNullOrBlank()) return false
+        return !complianceName.equals(MEDICAL_COMPLIANCE_YES, ignoreCase = true)
     }
+
+    /**
+     * Mirrors [NcdAlgorithm] prescription rules:
+     * empty list → uncontrolled; every prescriptionId group must pass the 90-day regimen check.
+     */
+    private fun isPrescriptionStable(
+        prescriptions: List<PrescriptionHistoryEntry>,
+        nowMillis: Long,
+    ): Boolean {
+        if (prescriptions.isEmpty()) return false
+        val byId = prescriptions.groupBy { it.prescriptionId }
+        for ((_, histories) in byId) {
+            if (prescriptionHistoryCheck(histories.toMutableList(), nowMillis) == null) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun prescriptionHistoryCheck(
+        histories: MutableList<PrescriptionHistoryEntry>,
+        nowMillis: Long,
+    ): PrescriptionHistoryEntry? {
+        val latestHistories = ArrayList<PrescriptionHistoryEntry>()
+        histories.removeAll { entry ->
+            val end = entry.endDateMillis
+            val isLatest = end != null && end > nowMillis
+            if (isLatest) {
+                latestHistories.add(entry)
+            }
+            isLatest
+        }
+        if (histories.isEmpty()) {
+            return null
+        }
+
+        var result: PrescriptionHistoryEntry? = null
+        var temp = histories.first()
+        // Matches NcdAlgorithm: end date is taken from the first past row and not updated in the loop.
+        val prescriptionEndDate = temp.endDateMillis
+        for (history in histories) {
+            val createdAt = history.createdAtMillis
+            val durationOk = createdAt != null &&
+                prescriptionEndDate != null &&
+                NINETY <= calendarDiffDays(createdAt, prescriptionEndDate) + TWO
+            if (compareMedications(temp, history) && durationOk) {
+                for (latestHistory in latestHistories) {
+                    if (!compareMedications(latestHistory, history)) {
+                        return result
+                    }
+                }
+                result = history
+                break
+            }
+            temp = history
+        }
+        return result
+    }
+
+    private fun compareMedications(
+        one: PrescriptionHistoryEntry,
+        two: PrescriptionHistoryEntry,
+    ): Boolean =
+        one.dosageFormName == two.dosageFormName &&
+            one.dosageFrequencyName == two.dosageFrequencyName &&
+            one.dosageUnitName == two.dosageUnitName &&
+            one.dosageUnitValue == two.dosageUnitValue
+
+    private fun calendarDiffDays(
+        fromMillis: Long,
+        toMillis: Long,
+    ): Int = ((toMillis - fromMillis) / DAY_MILLIS).toInt()
 }

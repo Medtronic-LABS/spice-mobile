@@ -102,6 +102,8 @@ data class PatientDetailsModel(
     val nextMedicalReviewDate: String? = null,
     val compliance: String? = null,
     val hasSymptoms: Boolean? = null,
+    /** Existing NCD symptom names/codes used for Controlled/Uncontrolled status. */
+    val symptoms: ArrayList<String>? = null,
     val initialReview: Boolean = false,
     val unselectedDiagnosis: ArrayList<UnselectedDiagnosis>? = null,
     var eyeCare: EyeCare? = null,

@@ -566,12 +566,13 @@ class NurseMedicalReviewPrescriptionFragment :
             if (model.id == null) {
                 model.medicationName?.let { checkedMedication ->
                     if (!checkedMedication.equals(DefinedParams.OTHER, true)) {
-                        activityTagListCustomView.populateChipByName(
+                        activityTagListCustomView.deselectChipByID(
                             chipGroup = binding.prescribeMedicationChipGroup,
-                            medicalReviewPatientHistoryViewModel.chipList,
-                            checkedMedication,
-                        ) {}
+                            chipText = checkedMedication,
+                        )
                     }
+                    medicalReviewPatientHistoryViewModel.activityList
+                        ?.removeAll { it.value.equals(checkedMedication, true) }
                 }
             }
             prescriptionViewModel.prescriptionUIModel?.remove(model)
@@ -1503,6 +1504,8 @@ class NurseMedicalReviewPrescriptionFragment :
             )
         } as ArrayList<PrescriptionItem>
         nurseViewModel.nurseMrRequestModel.prescription?.prescriptionList = prescriptionItems
+        // Prescription stability is part of Controlled/Uncontrolled; keep bio-data in sync.
+        nurseViewModel.recomputePatientStatus()
     }
 
     private fun prescriptionValidation(prescriptionModel: PrescriptionModel): Pair<Boolean, ArrayList<String>> {
