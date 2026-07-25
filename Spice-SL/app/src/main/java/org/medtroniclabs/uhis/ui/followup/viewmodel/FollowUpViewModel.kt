@@ -30,7 +30,6 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.FACILITY_TYP
 import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_HH_VISIT
-import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_MEDICAL_REVIEW
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -68,6 +67,11 @@ class FollowUpViewModel @Inject constructor(
     val triggerCallLiveData = MutableLiveData<Boolean>()
 
     val villagesLiveData = MutableLiveData<List<ChipViewItemModel>>()
+
+    /**
+     * A flag which tells whether user is CHCP or SK
+     */
+    val isChcp = CommonUtils.isCHCP()
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->
@@ -187,11 +191,13 @@ class FollowUpViewModel @Inject constructor(
         }
     }
 
+    /**
+     * For CHCP, only REFERRED tab is required, hence for 0 and CHCP, we are returning REFERRED
+     */
     fun getFollowUpType(type: Int): String =
         when (type) {
-            1 -> FU_TYPE_REFERRED
-            2 -> FU_TYPE_MEDICAL_REVIEW
-            else -> FU_TYPE_HH_VISIT
+            0 -> if (isChcp) FU_TYPE_REFERRED else FU_TYPE_HH_VISIT
+            else -> FU_TYPE_REFERRED
         }
 
     fun getFilterData(): FollowUpFilter? = filterLiveData.value

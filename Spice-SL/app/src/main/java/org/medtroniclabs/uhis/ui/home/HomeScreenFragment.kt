@@ -262,14 +262,23 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             }
 
             MenuConstants.TELE_SUPPORT -> {
-                withNetworkAvailability(online = {
-                    val bundle = Bundle().apply {
-                        putString(DefinedParams.ORIGIN, UIConstants.FOLLOW_UP)
-                    }
-                    val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
-                    intent.putExtras(bundle)
-                    startActivity(intent)
-                })
+                if (CommonUtils.isCHCP()) {
+                    startActivity(
+                        Intent(
+                            requireContext(),
+                            FollowUpMyPatientActivity::class.java,
+                        ),
+                    )
+                } else {
+                    withNetworkAvailability(online = {
+                        val bundle = Bundle().apply {
+                            putString(DefinedParams.ORIGIN, UIConstants.FOLLOW_UP)
+                        }
+                        val intent = Intent(requireContext(), AdvancedSearchActivity::class.java)
+                        intent.putExtras(bundle)
+                        startActivity(intent)
+                    })
+                }
             }
         }
     }

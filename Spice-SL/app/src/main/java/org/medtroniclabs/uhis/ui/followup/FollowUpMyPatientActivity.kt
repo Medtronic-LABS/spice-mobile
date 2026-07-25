@@ -19,7 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.COUNTER_REFERRAL_TAB
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HH_VISIT_TAB
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MYFOLLOWUPPATIENTS
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.REFERRED_TAB
@@ -59,7 +58,11 @@ class FollowUpMyPatientActivity : BaseActivity() {
             binding.root,
             isToolbarVisible = true,
             title = if (CommonUtils.isCommunity()) {
-                getString(R.string.my_patients)
+                if (viewModel.isChcp) {
+                    getString(R.string.tele_support)
+                } else {
+                    getString(R.string.my_patients)
+                }
             } else {
                 getString(R.string.search_patient)
             },
@@ -191,13 +194,29 @@ class FollowUpMyPatientActivity : BaseActivity() {
     }
 
     private fun setTabLayout() {
-        binding.viewPager.adapter = FollowUpPatientListAdapter(supportFragmentManager, lifecycle)
+        // For CHCP only referred tab is needed for tele support,
+        // hence keeping count to 1
+        binding.viewPager.adapter = FollowUpPatientListAdapter(
+            supportFragmentManager,
+            lifecycle,
+            if (viewModel.isChcp) {
+                1
+            } else {
+                2
+            },
+        )
         TabLayoutMediator(binding.llExactSearch.tabLayout, binding.viewPager) { tab, position ->
             when (position) {
-                0 -> tab.text = getString(R.string.scheduled_visit)
+                0 -> tab.text = if (viewModel.isChcp) getString(R.string.referred) else getString(R.string.scheduled_visit)
                 1 -> tab.text = getString(R.string.referred)
             }
         }.attach()
+        // For CHCP since there will be only 1 tab, hide tab layout
+        if (viewModel.isChcp) {
+            binding.llExactSearch.tabLayout.gone()
+        } else {
+            binding.llExactSearch.tabLayout.visible()
+        }
 
         binding.llExactSearch.tabLayout
             .getTabAt(0)
@@ -207,12 +226,6 @@ class FollowUpMyPatientActivity : BaseActivity() {
             .getTabAt(1)
             ?.view
             ?.setBackgroundResource(R.drawable.mental_health_button_bg)
-        binding.llExactSearch.tabLayout
-            .getTabAt(2)
-            ?.view
-            ?.setBackgroundResource(R.drawable.right_mh_view_selector)
-        val tabView3 = (binding.llExactSearch.tabLayout.getChildAt(0) as? ViewGroup)?.getChildAt(2)
-        tabView3?.setPadding(0, 0, 0, 0)
 
         binding.llExactSearch.tabLayout.addOnTabSelectedListener(object :
             TabLayout.OnTabSelectedListener {
@@ -243,8 +256,8 @@ class FollowUpMyPatientActivity : BaseActivity() {
                     } else {
                         binding.llFilter.btnSort.gone()
                     }
-                    getTabScreenName(it.position)?.let { tabName ->
-                        viewModel.setUserJourney(tabName)
+                    getUserJourney(it.position)?.let { userJourney ->
+                        viewModel.setUserJourney(userJourney)
                     }
                     setTabTypeface(
                         it,
@@ -263,16 +276,20 @@ class FollowUpMyPatientActivity : BaseActivity() {
         })
 
         binding.llExactSearch.tabLayout.getTabAt(0)?.let {
-            viewModel.setUserJourney(HH_VISIT_TAB)
+            getUserJourney(0)?.let { userJourney -> viewModel.setUserJourney(userJourney) }
             setTabTypeface(it, ResourcesCompat.getFont(applicationContext, R.font.inter_bold))
+        }
+        // Since there is only referred tab,
+        // we are making sorting button visible by default
+        if (viewModel.isChcp) {
+            binding.llFilter.btnSort.visible()
         }
     }
 
-    private fun getTabScreenName(position: Int): String? =
+    private fun getUserJourney(position: Int): String? =
         when (position) {
-            0 -> HH_VISIT_TAB
+            0 -> if (viewModel.isChcp) REFERRED_TAB else HH_VISIT_TAB
             1 -> REFERRED_TAB
-            2 -> COUNTER_REFERRAL_TAB
             else -> null
         }
 
