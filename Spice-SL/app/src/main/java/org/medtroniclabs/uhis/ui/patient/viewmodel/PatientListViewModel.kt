@@ -9,6 +9,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -29,12 +30,13 @@ import org.medtroniclabs.uhis.data.model.PatientDetailsFollowUp
 import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse
-import org.medtroniclabs.uhis.data.model.ResponseDivisionDistrictUpazilas
 import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -55,6 +57,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PatientListViewModel @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val apiHelper: ApiHelper,
     private val medicalReviewRepo: MedicalReviewRepository,
     private val onBoardingRepo: OnBoardingRepository,
@@ -93,7 +96,8 @@ class PatientListViewModel @Inject constructor(
     var villageListResponse = MutableLiveData<Resource<List<SubVillageEntity>>>()
     var userUnionListResponse = MutableLiveData<List<Long>>()
 
-    val upazilaListLiveData = MutableLiveData<Resource<List<ResponseDivisionDistrictUpazilas>>>()
+    val districtListLiveData = MutableLiveData<List<DistrictEntity>>()
+    val upazilaListLiveData = MutableLiveData<List<ChiefDomEntity>>()
 
     val tcPatientDetailLiveData = MutableLiveData<Resource<List<PatientHistoryData>>>()
 
@@ -107,8 +111,6 @@ class PatientListViewModel @Inject constructor(
     var followUpType: String = ""
 
     var isCallRegistered = MutableLiveData(false)
-
-    var userTouchMade: Boolean = false
 
     // Add variables for call result dialog state
     var callResultStatus: String = ""
@@ -126,6 +128,8 @@ class PatientListViewModel @Inject constructor(
 
     private val refreshTrigger = MutableSharedFlow<Int>(replay = 1)
     private var triggerCount = 0
+
+    private var allUpazila = listOf<ChiefDomEntity>()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val patientsDataSource: Flow<PagingData<PatientListResModel>> = refreshTrigger.flatMapLatest {
@@ -207,6 +211,10 @@ class PatientListViewModel @Inject constructor(
                     else -> FilterEnum.NOT_ENROLLED.name
                 },
             )
+        }.apply {
+            if (CommonUtils.isHealthEducator()) {
+                this?.allUpazila = this@PatientListViewModel.allUpazila
+            }
         }
     }
 
@@ -279,7 +287,7 @@ class PatientListViewModel @Inject constructor(
                 it.assessmentDate != null,
                 it.labTestReferredDate != null,
                 it.medicationPrescribedDate != null,
-                it.diagnosis != null,
+                it.referralReason != null,
                 it.dateRange != null,
                 it.registrationDate != null,
                 it.customRegistrationDate != null,
@@ -295,9 +303,9 @@ class PatientListViewModel @Inject constructor(
                 it.selectedParaCounselor != null,
                 it.callStatus != null,
                 it.patientType != null,
-                it.countyId != null,
-                it.subCountyId != null,
-                it.countyId != null && it.subCountyId != null && !it.accountIds.isNullOrEmpty(),
+                it.divisionId != null,
+                it.districtId != null,
+                it.divisionId != null && it.districtId != null && !it.upazilaIds.isNullOrEmpty(),
                 it.cvdRisk != null,
                 it.diagnosisType != null,
             ).count { item -> item }
@@ -326,22 +334,20 @@ class PatientListViewModel @Inject constructor(
             } catch (e: Exception) {
                 tcPatientDetailLiveData.postError(e.localizedMessage)
             }
-
-            tcPatientDetailLiveData.postError()
         }
     }
 
     fun fetchUnionOrAccountIdList() {
         viewModelScope.launch(dispatcherIO) {
-            // TODO get site details from BE
-//            if (CommonUtils.isHealthEducator()) {
-//                medicalReviewRepo.getAssignedCountSubCountyAccountIds().let { list ->
-//                    heAllAccountIds = list.map { it.accountId }.toSet()
-//                }
-//            }
-            val chiefDomId = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
-            val response = onBoardingRepo.getVillageList(chiefDomId)
-            userUnionListResponse.postValue(response.map { it.id })
+            if (CommonUtils.isHealthEducator()) {
+                allUpazila = medicalReviewRepo.getAllChiefDoms()
+                // For HE, it is not based on villages(unions) hence setting empty list
+                userUnionListResponse.postValue(emptyList())
+            } else {
+                val chiefDomId = SecuredPreference.getLong(SecuredPreference.EnvironmentKey.DEFAULT_CHIEFDOM_ID_FOR_NURSE.name)
+                val response = onBoardingRepo.getVillageList(chiefDomId)
+                userUnionListResponse.postValue(response.map { it.id })
+            }
         }
     }
 
@@ -459,18 +465,16 @@ class PatientListViewModel @Inject constructor(
         }
     }
 
-    fun getAllDivisionList() {
-//        viewModelScope.launch(dispatcherIO) {
-//            if (CommonUtils.isHealthEducator()) {
-//                medicalReviewRepo.getAssignedCountSubCountyAccountIds().let { list ->
-//                    heAssignedCounties = list.map { it.countyId }.toSet()
-//                    heAssignedSubCounties = list.map { it.subCountyId }.toSet()
-//                    heAssignedUpazila = list.map { it.accountId }.toSet()
-//                }
-//            }
-//
-//            divisionListLiveData.postValue(medicalReviewRepo.getAllCounty(heAssignedCounties))
-//        }
+    fun getDistrictList() {
+        launch(dispatcherIO) {
+            districtListLiveData.postValue(medicalReviewRepo.getDistrictList())
+        }
+    }
+
+    fun getUpazilaList(districtId: Long) {
+        launch(dispatcherIO) {
+            upazilaListLiveData.postValue(medicalReviewRepo.getChiefDomsByDistrictId(districtId))
+        }
     }
 
     fun getAllUnionList() {
@@ -508,7 +512,7 @@ class PatientListViewModel @Inject constructor(
             }
 
             if (res.lastTenClinicalInformation.isNotEmpty()) {
-                val items = res.lastTenClinicalInformation.map { it.getPatientHistoryDataItems() }.toList()
+                val items = res.lastTenClinicalInformation.map { it.getPatientHistoryDataItems(context) }.toList()
                 history.add(PatientHistoryData(title = R.string.clinical_information, items = items))
             }
 

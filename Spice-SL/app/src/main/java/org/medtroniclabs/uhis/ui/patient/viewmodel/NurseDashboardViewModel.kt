@@ -55,14 +55,12 @@ class NurseDashboardViewModel @Inject constructor(
             if (it.customRegistrationDate != null) count++
             if (it.labTestReferredDate != null) count++
             if (it.medicationPrescribedDate != null) count++
-            if (!it.diagnosis.isNullOrEmpty()) count++
             if (it.dateRange != null) count++
             if (it.customDate != null) count++
             if (it.subVillageId != null) count++
             if (it.referredSite != null) count++
             if (!it.remainingAttempts.isNullOrEmpty()) count++
             if (it.shasthyaShebikaId != null) count++
-            if (it.upazilaTenantId != null) count++
         }
         return count
     }

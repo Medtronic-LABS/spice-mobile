@@ -7,7 +7,6 @@ enum class FilterEnum(val title: String) {
     ENROLLED("ENROLLED"),
     NOT_ENROLLED("NOT_ENROLLED"),
     HIGH("high"),
-    MEDIUM("medium"),
     NORMAL("normal"),
     LOW("low"),
     DAILY("daily"),

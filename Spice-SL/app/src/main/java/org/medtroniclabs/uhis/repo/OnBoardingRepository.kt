@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import org.medtroniclabs.uhis.data.registration.QRCodeRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
@@ -65,7 +66,7 @@ class OnBoardingRepository @Inject constructor(
 
     suspend fun getUpazilaList(): Any = roomHelper.getUpazilaList()
 
-    suspend fun getAllChiefDoms(): Any = roomHelper.getAllChiefDoms()
+    suspend fun getAllChiefDoms(): List<ChiefDomEntity> = roomHelper.getAllChiefDoms()
 
     suspend fun validateQRCodeValidation(qrCodeRequest: QRCodeRequest) = apiHelper.validateQRCodeValidation(qrCodeRequest)
 

@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import org.medtroniclabs.uhis.data.CulturesEntity
+import org.medtroniclabs.uhis.data.District
 import org.medtroniclabs.uhis.data.DosageFrequency
 import org.medtroniclabs.uhis.data.ProgramEntity
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
@@ -204,14 +205,20 @@ interface MetaDataDAO {
     @Query("DELETE FROM DistrictEntity")
     suspend fun deleteCounties()
 
+    @Query("SELECT * FROM DistrictEntity")
+    suspend fun getAllDistricts(): List<DistrictEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertChiefDoms(counties: List<ChiefDomEntity>)
 
     @Query("SELECT * FROM ChiefDomEntity where districtId=:districtId ORDER BY name ASC")
     suspend fun getChiefDoms(districtId: Long): List<ChiefDomEntity>
 
-    @Query("SELECT * FROM ChiefDomEntity")
+    @Query("SELECT * FROM ChiefDomEntity ORDER BY name ASC")
     suspend fun getAllChiefDoms(): List<ChiefDomEntity>
+
+    @Query("SELECT * FROM ChiefDomEntity WHERE :districtId = districtId ORDER BY name ASC")
+    suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity>
 
     @Query("DELETE FROM ChiefDomEntity")
     suspend fun deleteChiefDoms()

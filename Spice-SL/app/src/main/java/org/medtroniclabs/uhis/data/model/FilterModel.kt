@@ -1,11 +1,12 @@
 package org.medtroniclabs.uhis.data.model
 
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+
 data class FilterModel(
     var origin: String? = null,
     var selectedTab: String? = null,
     var screeningReferral: Boolean? = null,
     var isFromPcFilter: Boolean? = null,
-    var villagePreFilled: Boolean? = null,
     // filterTypeA
     var medicalReviewDate: String? = null,
     var isRedRiskPatient: Boolean? = null,
@@ -13,11 +14,9 @@ data class FilterModel(
     var cvdRiskLevel: String? = null,
     var riskStatus: String? = null,
     var assessmentDate: String? = null,
-    var upazilaTenantId: Long? = null,
     var villageId: Long? = null,
     var cvdRisk: String? = null,
     var diagnosisType: String? = null,
-    var filterUnionId: Long? = null,
     var selectedParaCounselor: SiteRoleResponse? = null,
     var sessionDate: String? = null,
     var paraCounsellingStatus: ArrayList<String>? = null,
@@ -30,7 +29,7 @@ data class FilterModel(
     var labTestReferredDate: String? = null,
     var medicationPrescribedDate: String? = null,
     // filterTypeC
-    var diagnosis: ArrayList<String>? = null,
+    var referralReason: String? = null,
     var dateRange: String? = null,
     var customOption: Boolean? = null,
     var customDate: CustomDate? = null,
@@ -40,16 +39,16 @@ data class FilterModel(
     var shasthyaShebikaId: Long? = null,
     var callStatus: String? = null,
     var patientType: String? = null,
-    var countyId: Long? = null,
-    var subCountyId: Long? = null,
-    var accountIds: List<Long>? = null,
-    var allAccountIds: List<Long>? = null,
+    var divisionId: Long? = null,
+    var districtId: Long? = null,
+    var upazilaIds: List<Long>? = null,
+    var allUpazila: List<ChiefDomEntity>? = null,
 )
 
 data class PatientFilterByDivisionDistrictUpazila(
-    val countyId: Long? = null,
-    val subCountyId: Long? = null,
-    val accountIds: List<Long>? = null,
+    val divisionId: Long? = null,
+    val districtId: Long? = null,
+    val upazilaIds: List<Long>? = null,
 )
 
 class CustomDate(var startDate: String? = null, var endDate: String? = null)

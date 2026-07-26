@@ -346,7 +346,9 @@ class MetaRepository @Inject constructor(
                         if (!meta.contains(DefinedParams.META_RISK_ALGORITHM)) {
                             meta.add(DefinedParams.META_RISK_ALGORITHM)
                         }
-                        if (meta.isNotEmpty()) {
+                        // For HE role, we don't need to trigger any form meta API since
+                        // they will not be providing any service.
+                        if (!CommonUtils.isHealthEducator() && meta.isNotEmpty()) {
                             val metadataResponse =
                                 async { apiHelper.getFormMetadata(FormMetaRequest(meta)) }.await()
                             if (metadataResponse.isSuccessful && metadataResponse.body()?.status == true) {

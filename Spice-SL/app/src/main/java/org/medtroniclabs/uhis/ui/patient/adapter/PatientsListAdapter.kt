@@ -20,6 +20,7 @@ import org.medtroniclabs.uhis.data.model.PatientListResModel
 import org.medtroniclabs.uhis.databinding.BdListItemPatientBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.patient.PatientSelectionListener
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 
@@ -129,8 +130,22 @@ class PatientsListAdapter(
                 tvBPStatus.visibility = View.INVISIBLE
                 binding.tvBPStatus.text = ""
             }
+            val referredDateSince = if (selectedTab.equals(DefinedParams.SCREENED, true)) {
+                item.screeningDateTime
+            } else {
+                item.nextMedicalReviewDate
+            }?.let {
+                DateUtils.getDaysDifference(DateUtils.getLastMenstrualDate(it).timeInMillis)?.toLong()
+            }
+            val referredSite = item.referredSite?.let {
+                if (AssessmentDefinedParams.FACILITY_TYPE_UPAZILA.equals(it, true)) {
+                    "UHC"
+                } else {
+                    "CC"
+                }
+            }
             when {
-                item.referredSite != null && item.referredDateSince != null -> {
+                referredSite != null && referredDateSince != null -> {
                     binding.dueDateContainer.visibility = View.VISIBLE
                     if (selectedTab.equals(DefinedParams.RED_RISK, true)) {
                         binding.tvDueDate.visibility = View.INVISIBLE
@@ -140,37 +155,37 @@ class PatientsListAdapter(
                     if (selectedTab.equals(DefinedParams.SCREENED, true)) {
                         tvDueDate.text =
                             context.getString(
-                                getDaysString(item.referredDateSince),
-                                item.referredDateSince.toString(),
-                                item.referredSite,
+                                getDaysString(referredDateSince),
+                                referredDateSince.toString(),
+                                referredSite,
                             )
                     } else {
                         tvDueDate.text =
                             context.getString(
-                                getDaysStringMR(item.referredDateSince),
-                                item.referredDateSince.toString(),
+                                getDaysStringMR(referredDateSince),
+                                referredDateSince.toString(),
                             )
                     }
                 }
 
-                item.referredDateSince != null -> {
+                referredDateSince != null -> {
                     binding.dueDateContainer.visibility = View.VISIBLE
                     if (selectedTab.equals(DefinedParams.RED_RISK, true)) {
                         binding.tvDueDate.visibility = View.INVISIBLE
                     } else {
                         binding.tvDueDate.visibility = View.VISIBLE
-                        tvDueDate.text = context.getString(R.string.overdue_days, item.referredDateSince.toString())
+                        tvDueDate.text = context.getString(R.string.overdue_days, referredDateSince.toString())
                     }
                 }
 
-                item.referredSite != null -> {
+                referredSite != null -> {
                     binding.dueDateContainer.visibility = View.VISIBLE
                     binding.tvDueDate.visibility = View.VISIBLE
                     if (selectedTab.equals(DefinedParams.RED_RISK, true)) {
                         binding.tvDueDate.visibility = View.INVISIBLE
                     } else {
                         binding.tvDueDate.visibility = View.VISIBLE
-                        tvDueDate.text = context.getString(R.string.referred_to, item.referredSite)
+                        tvDueDate.text = context.getString(R.string.referred_to, referredSite)
                     }
                 }
 

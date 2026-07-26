@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.ui.patient
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.FilterEnum
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.APIResponse
@@ -39,7 +40,7 @@ class PatientsDataSource(
     private fun setQRValue(): String? = searchModel.searchQRValue
 
     private fun defaultRequest(): PatientDataModel {
-        val filteredUnion = searchModel.patientFilter?.filterUnionId ?: 0
+        val filteredUnion = searchModel.patientFilter?.villageId ?: 0
 
         return PatientDataModel(
             skip = loadedCount,
@@ -67,8 +68,7 @@ class PatientsDataSource(
 
     private fun isTelesupportMenuSupported(): Boolean =
         CommonUtils.isHealthEducator() ||
-            CommonUtils.isNurse() ||
-            CommonUtils.isCHCP()
+            CommonUtils.isNurse()
 
     private fun searchStatusForOrigin(patientStatusFromFilter: String?): String? =
         when {
@@ -132,11 +132,29 @@ class PatientsDataSource(
                 isFollowUp -> {
                     val isTeleSupport = isTelesupportMenuSupported()
                     val modifiedPatientFilter = if (isTeleSupport) {
+                        val upazilaIds = mutableListOf<Long>()
+                        searchModel.patientFilter?.upazilaIds?.takeIf { it.isNotEmpty() }?.let {
+                            upazilaIds.addAll(it)
+                        } ?: searchModel.patientFilter?.districtId?.let { selectedDistrictId ->
+                            searchModel.patientFilter
+                                ?.allUpazila
+                                ?.filter { upazila ->
+                                    upazila.districtId == selectedDistrictId
+                                }?.let { filteredUpazila ->
+                                    upazilaIds.addAll(filteredUpazila.map { upazila -> upazila.id })
+                                }
+                        } ?: run {
+                            searchModel.patientFilter?.allUpazila?.let { allUpazila ->
+                                upazilaIds.addAll(allUpazila.map { upazila -> upazila.id })
+                            }
+                        }
                         FilterModel(
-                            countyId = searchModel.patientFilter?.countyId,
-                            subCountyId = searchModel.patientFilter?.subCountyId,
-                            accountIds = searchModel.patientFilter?.accountIds ?: searchModel.patientFilter?.allAccountIds,
-                            diagnosisType = searchModel.patientFilter?.diagnosisType,
+                            upazilaIds = upazilaIds,
+                            diagnosisType = if (followUpType == DefinedParams.SCREENED) {
+                                searchModel.patientFilter?.referralReason
+                            } else {
+                                searchModel.patientFilter?.diagnosisType
+                            },
                             patientType = searchModel.patientFilter?.patientType,
                             cvdRisk = searchModel.patientFilter?.cvdRisk,
                             riskStatus = searchModel.patientFilter?.riskStatus,
@@ -152,18 +170,13 @@ class PatientsDataSource(
                         phoneNumber = searchModel.phoneNumber,
                         isSearchUserOrgPatient = isSiteBasedSearch,
                         patientFilter = modifiedPatientFilter,
-                        diagnosis = searchModel.patientFilter?.diagnosis,
                         dateRange = searchModel.patientFilter?.dateRange,
                         customDate = searchModel.patientFilter?.customDate,
                         villageId = searchModel.patientFilter?.subVillageId,
                         referredSite = searchModel.patientFilter?.referredSite,
                         remainingAttempts = searchModel.patientFilter?.remainingAttempts,
                     )
-                    when (followUpType) {
-                        // DefinedParams.MEDICAL_REVIEW_FOLLOW_UP -> apiHelper.medicalReviewFollowUpList(payLoad)
-                        // DefinedParams.ASSESSMENT_FOLLOW_UP -> apiHelper.assessmentFollowUpList(payLoad)
-                        else -> apiHelper.patientFollowUpList(payLoad)
-                    }
+                    apiHelper.patientFollowUpList(payLoad)
                 }
 
                 isExactSearch -> {

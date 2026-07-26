@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.data.telesupport
 
+import android.content.Context
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
@@ -178,13 +179,16 @@ data class TCClinicalInformation(
     val performedBy: String?,
     val bloodPressure: String?,
     val bgFbs: String?,
-    val symptoms: String?,
+    val symptoms: List<String>?,
     val medications: List<String>?,
     val referredToCc: String?,
     val performedByRole: String?,
 ) {
-    fun getPatientHistoryDataItems(): List<PatientHistoryDataItem> {
+    fun getPatientHistoryDataItems(context: Context): List<PatientHistoryDataItem> {
         val items = mutableListOf<PatientHistoryDataItem>()
+        val referredToCcDisplay = referredToCc?.let {
+            if (it == "true") context.getString(R.string.yes) else context.getString(R.string.no)
+        }
 
         items.add(
             PatientHistoryDataItem(
@@ -202,9 +206,9 @@ data class TCClinicalInformation(
         items.add(PatientHistoryDataItem(R.string.performed_by, "$performedByRole ${RoleConstant.getRoleInDisplayFormatWithBraces(performedByRole)}"))
         items.add(PatientHistoryDataItem(R.string.blood_pressure, bloodPressure))
         items.add(PatientHistoryDataItem(R.string.bg_fbs, bgFbs))
-        items.add(PatientHistoryDataItem(R.string.symptoms, symptoms))
+        items.add(PatientHistoryDataItem(R.string.symptoms, symptoms?.joinToString()))
         items.add(PatientHistoryDataItem(R.string.medication, medications?.joinToString(", ")))
-        items.add(PatientHistoryDataItem(R.string.referred_to_cc, referredToCc))
+        items.add(PatientHistoryDataItem(R.string.referred_to_cc, referredToCcDisplay))
 
         return items
     }

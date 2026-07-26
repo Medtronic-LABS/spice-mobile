@@ -94,7 +94,6 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                             DefinedParams.OVERDUE,
                             DefinedParams.MISSED_VISIT,
                             DefinedParams.LTF,
-                            DefinedParams.RED_RISK,
                         ),
                     )
                 }.toTypedArray()
@@ -140,14 +139,14 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                     origin = keyOrigin
                 }
                 it.getString(SELECTED_TAB)?.let { keySelectedTab ->
-                    followUpType = if (keySelectedTab == DefinedParams.SCREENING) DefinedParams.SCREENED else keySelectedTab.uppercase().replace(" ", "_")
+                    followUpType = keySelectedTab.uppercase().replace(" ", "_")
                 }
             }
         }
 
         binding.btnEnrol.visibility = handleRegistrationBtnVisibility(fragmentVm.origin == UIConstants.ENROLLMENT_UNIQUE_ID)
 
-        binding.llExactSearch.qrSearchGrp.visibility = if (fragmentVm.origin == UIConstants.FOLLOW_UP) View.GONE else View.VISIBLE
+        binding.llExactSearch.qrSearchGrp.visibility = if (isFollowUp()) View.GONE else View.VISIBLE
     }
 
     override fun onResume() {
@@ -159,7 +158,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         if (fragmentVm.isCallRegistered.value == true && isVisible) {
             fragmentVm.isCallRegistered.postValue(false)
             callPatientsAPI()
-        } else if (fragmentVm.origin == UIConstants.FOLLOW_UP) {
+        } else if (isFollowUp()) {
             getPatients()
         }
         binding.llExactSearch.etPatientSearch.text
@@ -556,29 +555,6 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                 }
             }
         }
-
-//        if (CommonUtils.isHRIO() && fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID) {
-//            val intent = Intent(requireContext(), PatientEditActivity::class.java)
-//            intent.putExtra(DefinedParams.Patient_Id, item.patientId)
-//            intent.putExtra(DefinedParams.PATIENT_TRACK_ID, item.id)
-//            refreshPatientList.launch(intent)
-//        } else if (fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID && CommonUtils.isCHCP()) {
-//            val intent = Intent(requireContext(), ContinuousMedicalReviewBaseActivity::class.java)
-//            intent.putExtra(IntentConstants.INTENT_PATIENT_ID, item.id)
-//            // send a patient Tenant Id
-//            intent.putExtra(DefinedParams.Patient_Tenant_Id, item.tenantId)
-//            intent.putExtra(DefinedParams.ORIGIN, fragmentVm.origin)
-//            refreshPatientList.launch(intent)
-//        }
-//        else if (fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID && CommonUtils.isPsychologist()) {
-//            val intent = Intent(requireContext(), SessionEncounterBaseActivity::class.java)
-//            intent.putExtra(IntentConstants.INTENT_PATIENT_ID, item.id)
-//            intent.putExtra(DefinedParams.ORIGIN, fragmentVm.origin)
-//            intent.putExtra(DefinedParams.Age, item.age)
-//            patientListLauncher.launch(intent)
-//        } else {
-//            createPatientVisit(item.initialReview, item.id, item.age)
-//        }
     }
 
     private fun startNewReviewActivity(details: PatientDetails) {
@@ -615,83 +591,14 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                 intent.putExtra(CommonDefinedParams.ORIGIN, fragmentVm.origin)
                 startActivity(intent)
             }
-
-//            UIConstants.INVESTIGATION -> {
-//                val intent = Intent(requireContext(), LabTestListActivity::class.java)
-//                intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                refreshPatientList.launch(intent)
-//            }
-//
-//            UIConstants.LIFESTYLE -> {
-//                val intent = Intent(requireContext(), NutritionistActivity::class.java)
-//                intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                startActivity(intent)
-//            }
-//
-//            UIConstants.PSYCHOLOGICAL -> {
-//                val intent = Intent(requireContext(), CounselorActivity::class.java)
-//                intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                startActivity(intent)
-//            }
-//
-//            UIConstants.MY_PATIENTS_UNIQUE_ID -> {
-//                when {
-//                    CommonUtils.isNurse() -> {
-//
-//                    }
-//
-//                    CommonUtils.isParaCounselor() -> {
-//                        val intent =
-//                            Intent(requireContext(), SessionEncounterBaseActivity::class.java)
-//                        intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                        intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                        intent.putExtra(DefinedParams.ORIGIN, fragmentVm.origin)
-//                        intent.putExtra(DefinedParams.Age, details.age)
-//                        patientListLauncher.launch(intent)
-//                    }
-//
-//                    (CommonUtils.isAfricaAndNutritionist() || details.initialReview) -> {
-//                        val intent = Intent(
-//                            requireContext(), ContinuousMedicalReviewBaseActivity::class.java
-//                        )
-//                        intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                        intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                        intent.putExtra(DefinedParams.ORIGIN, fragmentVm.origin)
-//                        refreshPatientList.launch(intent)
-//                    }
-//
-//                    else -> {
-//                        val intent = Intent(requireContext(), MedicalReviewBaseActivity::class.java)
-//                        intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                        intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                        intent.putExtra(IntentConstants.SHOW_CONTINUOUS_MEDICAL_REVIEW, false)
-//                        intent.putExtra(DefinedParams.ORIGIN, fragmentVm.origin)
-//                        refreshPatientList.launch(intent)
-//                    }
-//                }
-//            }
-//
-//            UIConstants.MEDICAL_REVIEW_UNIQUE_ID -> {
-//                val intent = Intent(requireContext(), MedicalReviewBaseActivity::class.java)
-//                intent.putExtra(IntentConstants.INTENT_PATIENT_ID, details.patientID)
-//                intent.putExtra(IntentConstants.INTENT_VISIT_ID, details.visitID)
-//                intent.putExtra(DefinedParams.ORIGIN, fragmentVm.origin)
-//                intent.putExtra(IntentConstants.SHOW_CONTINUOUS_MEDICAL_REVIEW, details.initialReview)
-//                refreshPatientList.launch(intent)
-//            }
         }
     }
 
     private fun getPatients() {
-        fragmentVm.let {
-            if (it.origin == UIConstants.FOLLOW_UP) {
-                it.fetchUnionOrAccountIdList()
-            } else {
-                fetchPatientList()
-            }
+        if (isFollowUp()) {
+            fragmentVm.fetchUnionOrAccountIdList()
+        } else {
+            fetchPatientList()
         }
     }
 
@@ -710,13 +617,13 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             binding.llSortFilter.btnSort.visibility = needSort()
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
         } else if (showSortPharmacistLabTestFilter(hasPatients) ||
-            fragmentVm.origin == UIConstants.FOLLOW_UP ||
+            isFollowUp() ||
             CommonUtils.isOnlyParaCounselor() ||
             CommonUtils.isPsychologist()
         ) {
             binding.llSortFilter.root.visibility = View.VISIBLE
             binding.llSortFilter.btnSort.visibility =
-                if (fragmentVm.origin == UIConstants.FOLLOW_UP) View.VISIBLE else View.GONE
+                if (isFollowUp()) View.VISIBLE else View.GONE
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
         } else {
             binding.llSortFilter.root.visibility = View.GONE
@@ -737,7 +644,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                 binding.btnScreening.visibility = View.GONE
             } else if (fragmentVm.origin == UIConstants.PSYCHOLOGICAL) {
                 binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
-            } else if (fragmentVm.origin == UIConstants.FOLLOW_UP) {
+            } else if (isFollowUp()) {
                 binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
             } else if (fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID) {
                 binding.tvNoPatientsFound.text = getString(R.string.no_patient_found)
@@ -852,9 +759,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         patientsListAdapter.submitData(lifecycle, PagingData.empty())
         if (displayPatients()) {
             if (isFollowUp()) {
-                // TODO : Actual call is getPatientCallRegister(). But, triggering getPatients() for testing
-//                getPatientCallRegister()
-                getPatients()
+                getPatientCallRegister()
             } else {
                 getPatients()
             }

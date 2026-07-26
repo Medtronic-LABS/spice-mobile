@@ -40,7 +40,8 @@
         android:text="@string/district"
         android:textColor="@color/b_w_black"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/spinnerDivision" />
+        app:layout_constraintTop_toBottomOf="@id/spinnerDivision"
+        app:layout_goneMarginTop="@dimen/_0dp" />
 
     <androidx.appcompat.widget.AppCompatSpinner
         android:id="@+id/spinnerDistrict"

@@ -66,7 +66,6 @@ object DefinedParams {
     const val OVERDUE = "OVERDUE"
     const val MISSED_VISIT = "MISSED VISIT"
 
-    const val SCREENING = "Screening"
     const val LTF = "LTF"
     const val ENROLLED = "ENROLLED"
 

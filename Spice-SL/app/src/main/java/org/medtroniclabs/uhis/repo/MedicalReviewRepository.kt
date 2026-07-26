@@ -32,6 +32,9 @@ import org.medtroniclabs.uhis.data.registration.SiteRoleModel
 import org.medtroniclabs.uhis.data.registration.TerminateSessionModel
 import org.medtroniclabs.uhis.data.registration.TransferCreateRequest
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.model.LabTestListRequest
@@ -82,9 +85,11 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getUpazilaList(): Any = roomHelper.getUpazilaList()
 
-    suspend fun getCountyById(countyId: Long) = 0
+    suspend fun getAllChiefDoms(): List<ChiefDomEntity> = roomHelper.getAllChiefDoms()
 
-    suspend fun getSubCountyById(subCountyId: Long) = 0
+    suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity> = roomHelper.getChiefDomsByDistrictId(districtId)
+
+    suspend fun getDistrictList(): List<DistrictEntity> = roomHelper.getAllDistricts()
 
     suspend fun createBpLog(request: HashMap<String, Any>) = apiHelper.createBpLog(request)
 

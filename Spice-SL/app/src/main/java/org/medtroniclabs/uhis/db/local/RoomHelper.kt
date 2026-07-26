@@ -1117,6 +1117,10 @@ interface RoomHelper {
 
     suspend fun getAllChiefDoms(): List<ChiefDomEntity>
 
+    suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity>
+
+    suspend fun getAllDistricts(): List<DistrictEntity>
+
     suspend fun getSubVillage(villageId: Long): List<SubVillageEntity>
 
     suspend fun getSubVillage(villageIds: List<Long>): List<SubVillageEntity>
