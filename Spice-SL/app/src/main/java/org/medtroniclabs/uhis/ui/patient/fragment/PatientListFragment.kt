@@ -127,7 +127,10 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         initView()
         setListeners()
         setObserver()
-        callPatientsAPI()
+        // For followup callPatientsAPI() is getting called in onResume
+        if (!isFollowUp()) {
+            callPatientsAPI()
+        }
     }
 
     fun initView() {
@@ -157,9 +160,9 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         dialerOpened = false // Reset so next event can open dialer
         if (fragmentVm.isCallRegistered.value == true && isVisible) {
             fragmentVm.isCallRegistered.postValue(false)
+        }
+        if (isFollowUp()) {
             callPatientsAPI()
-        } else if (isFollowUp()) {
-            getPatients()
         }
         binding.llExactSearch.etPatientSearch.text
             ?.clear()

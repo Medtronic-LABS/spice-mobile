@@ -74,8 +74,9 @@ class PatientsListAdapter(
                             text = it.toString()
                         }
                     } ?: kotlin.run { binding.ivRecentAttemptCount.visibility = View.GONE }
-                    binding.callContainer.isEnabled = !item.callInitiated
-                    binding.tvCallBtn.isEnabled = !item.callInitiated
+                    val callButtonEnabled = !item.phoneNumber.isNullOrBlank() && item.phoneNumber != "0" && !item.callInitiated
+                    binding.callContainer.isEnabled = callButtonEnabled
+                    binding.tvCallBtn.isEnabled = callButtonEnabled
                 } else {
                     patientFollowupGroup.visibility = View.GONE
                 }
@@ -123,9 +124,12 @@ class PatientsListAdapter(
         binding: BdListItemPatientBinding,
     ) {
         with(binding) {
-            if (!item.referredReasons.isNullOrEmpty() && selectedTab.isNotEmpty()) {
+            if (!item.referredReasons.isNullOrEmpty() && selectedTab.equals(DefinedParams.SCREENED, true)) {
                 tvBPStatus.visibility = View.VISIBLE
                 setBpStatus(item.referredReasons, context, binding)
+            } else if (!item.patientType.isNullOrBlank()) {
+                tvBPStatus.visibility = View.VISIBLE
+                tvBPStatus.text = getPatientType(tvBPStatus.context, item.patientType)
             } else {
                 tvBPStatus.visibility = View.INVISIBLE
                 binding.tvBPStatus.text = ""
@@ -222,6 +226,16 @@ class PatientsListAdapter(
     private fun getDaysStringMR(it: Long): Int = if (it == 1L) R.string.day_due_at_mr else R.string.days_due_at_mr
 
     private fun getDaysString(it: Long): Int = if (it == 1L) R.string.day_due_at else R.string.days_due_at
+
+    private fun getPatientType(
+        context: Context,
+        it: String?,
+    ): String =
+        when (it) {
+            DefinedParams.CONTROLLED -> context.getString(R.string.controlled)
+            DefinedParams.UN_CONTROLLED -> context.getString(R.string.un_controlled)
+            else -> context.getString(R.string.hyphen_symbol)
+        }
 
     object PatientListComparator : DiffUtil.ItemCallback<PatientListResModel>() {
         override fun areItemsTheSame(

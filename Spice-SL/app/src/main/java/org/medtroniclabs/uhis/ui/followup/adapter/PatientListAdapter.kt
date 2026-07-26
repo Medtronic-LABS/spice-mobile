@@ -107,7 +107,7 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
                                 DATE_ddMMyyyy,
                             )
                         } ?: context.getString(R.string.separator_double_hyphen)
-                        setOverDueInfo(context, data.type, data.encounterDate, tvDueInformation, referralDayLimit, data.referralFacilityType)
+                        setOverDueInfo(context, data.type, data.encounterDate, tvDueInformation, referralFacilityType = data.referralFacilityType)
                     }
                 }
 
