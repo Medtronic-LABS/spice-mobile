@@ -394,6 +394,14 @@ object AssessmentUtil {
                 context.getString(R.string.high_risk_pw)
             }
 
+            AssessmentStatus.HIGH_RISK_PW_EMERGENCY -> {
+                context.getString(R.string.high_risk_pw_emergency)
+            }
+
+            AssessmentStatus.HIGH_RISK_PW_NON_EMERGENCY -> {
+                context.getString(R.string.high_risk_pw_non_emergency)
+            }
+
             AssessmentStatus.USING_MODERN_FP -> {
                 context.getString(R.string.using_modern_family_planning_methods)
             }
@@ -537,7 +545,10 @@ object AssessmentUtil {
      * Reuses HIGH_RISK_PW customStatus set by AssessmentStatusGenerator (same rule as summary UI).
      */
     fun getAncMenuRevisitDays(customStatus: ArrayList<String>?): Long =
-        if (customStatus?.contains(AssessmentStatus.HIGH_RISK_PW.name) == true) {
+        if (customStatus?.contains(AssessmentStatus.HIGH_RISK_PW.name) == true ||
+            customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_EMERGENCY.name) == true ||
+            customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_NON_EMERGENCY.name) == true
+        ) {
             AssessmentDefinedParams.ANC_MENU_REVISIT_DAYS_HIGH_RISK
         } else {
             AssessmentDefinedParams.ANC_MENU_REVISIT_DAYS_NORMAL
@@ -557,7 +568,10 @@ object AssessmentUtil {
             }
 
             RMNCH.ANC.lowercase() -> {
-                if (service.customStatus?.contains(AssessmentStatus.HIGH_RISK_PW.name) == true) {
+                if (service.customStatus?.contains(AssessmentStatus.HIGH_RISK_PW.name) == true ||
+                    service.customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_EMERGENCY.name) == true ||
+                    service.customStatus?.contains(AssessmentStatus.HIGH_RISK_PW_NON_EMERGENCY.name) == true
+                ) {
                     R.drawable.ic_services_anc_high_risk
                 } else {
                     R.drawable.ic_services_anc

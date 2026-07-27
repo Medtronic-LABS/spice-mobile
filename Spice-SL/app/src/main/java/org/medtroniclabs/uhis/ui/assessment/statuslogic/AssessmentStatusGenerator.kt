@@ -168,8 +168,13 @@ object AssessmentStatusGenerator {
                 val ancMap = map[RMNCH.ANC] as Map<*, *>
                 val statusList = arrayListOf<AssessmentStatus>()
                 val summaryGroup = ancMap[AssessmentDefinedParams.GROUP_SUMMARY] as? Map<*, *>
-                if (summaryGroup?.containsKey(AssessmentDefinedParams.HIGH_RISK_PREGNANT_WOMAN) == true) {
-                    statusList.add(AssessmentStatus.HIGH_RISK_PW)
+                val highRiskData = summaryGroup?.get(AssessmentDefinedParams.HIGH_RISK_PREGNANT_WOMAN) as? Map<*, *>
+                if (!highRiskData.isNullOrEmpty()) {
+                    if (highRiskData.containsKey(RMNCH.AncPncReferralType.URGENT.name)) {
+                        statusList.add(AssessmentStatus.HIGH_RISK_PW_EMERGENCY)
+                    } else if (highRiskData.containsKey(RMNCH.AncPncReferralType.NON_URGENT.name)) {
+                        statusList.add(AssessmentStatus.HIGH_RISK_PW_NON_EMERGENCY)
+                    }
                 } else {
                     statusList.add(AssessmentStatus.NORMAL_PREGNANCY)
                 }

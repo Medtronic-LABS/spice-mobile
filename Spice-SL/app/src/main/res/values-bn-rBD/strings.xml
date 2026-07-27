@@ -1709,6 +1709,8 @@
     <string name="abortion">গর্ভপাত</string>
     <string name="normal_pregnancy">স্বাভাবিক গর্ভাবস্থা</string>
     <string name="high_risk_pw">উচ্চ ঝুঁকিপূর্ণ</string>
+    <string name="high_risk_pw_emergency">উচ্চ ঝুঁকিপূর্ণ - জরুরি রেফারেল</string>
+    <string name="high_risk_pw_non_emergency">উচ্চ ঝুঁকিপূর্ণ - জরুরি নয় এমন রেফারেল</string>
     <string name="using_modern_family_planning_methods">আধুনিক পরিবার পরিকল্পনা পদ্ধতি ব্যবহার করে</string>
     <string name="not_using_modern_family_planning_methods">আধুনিক পরিবার পরিকল্পনা পদ্ধতি ব্যবহার না করা</string>
     <string name="high_risk_pnc">উচ্চ ঝুঁকিপূর্ণ প্রসব-পরবর্তী সেবা</string>

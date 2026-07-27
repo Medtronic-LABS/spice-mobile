@@ -198,30 +198,24 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
             // Show High risk pregnant woman and Gaps in ANC only if visit count > 1 and values exist
             // Display these BEFORE Date of Visit (only for ANC workflow)
             if (visitCount > 1) {
-                // High risk pregnant woman
-                val highRiskList = arrayListOf<String>()
-                pregnancyDetail?.highRiskPregnantWoman?.let { highRiskJson ->
-                    val highRisk = StringConverter.convertStringToMap(highRiskJson)
-                    highRisk?.forEach { (_, value) ->
-                        (value as? List<String>)?.let {
-                            highRiskList.addAll(it)
-                        }
-                    }
+                // High risk pregnant woman - Separate Emergency and Non-Emergency
+                val highRiskMap = pregnancyDetail?.highRiskPregnantWoman?.let {
+                    StringConverter.convertStringToMap(it)
                 }
-                if (highRiskList.isNotEmpty()) {
-                    val highRiskDisplay = highRiskList.joinToString { condition ->
-                        RMNCH.getDisplayCondition(condition, isTranslationEnabled)
-                    }
-                    createSummary(
-                        getString(R.string.highrisk_pregnant_women),
-                        highRiskDisplay,
-                    )
-                } else {
-                    createSummary(
-                        getString(R.string.highrisk_pregnant_women),
-                        getString(R.string.na),
-                    )
-                }
+
+                // Emergency Referral
+                val urgentConditions = highRiskMap?.get(RMNCH.AncPncReferralType.URGENT.name) as? List<String>
+                val urgentDisplay = urgentConditions?.takeIf { it.isNotEmpty() }?.joinToString { condition ->
+                    RMNCH.getDisplayCondition(condition, isTranslationEnabled)
+                } ?: getString(R.string.na)
+                createSummary(getString(R.string.high_risk_pw_emergency), urgentDisplay)
+
+                // Non-Emergency Referral
+                val nonUrgentConditions = highRiskMap?.get(RMNCH.AncPncReferralType.NON_URGENT.name) as? List<String>
+                val nonUrgentDisplay = nonUrgentConditions?.takeIf { it.isNotEmpty() }?.joinToString { condition ->
+                    RMNCH.getDisplayCondition(condition, isTranslationEnabled)
+                } ?: getString(R.string.na)
+                createSummary(getString(R.string.high_risk_pw_non_emergency), nonUrgentDisplay)
 
                 // Gaps in ANC
                 val gapsList = arrayListOf<String>()

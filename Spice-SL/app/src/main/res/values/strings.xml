@@ -1755,6 +1755,8 @@
     <string name="abortion">Abortion</string>
     <string name="normal_pregnancy">Normal Pregnancy</string>
     <string name="high_risk_pw">High Risk PW</string>
+    <string name="high_risk_pw_emergency">High Risk PW - Emergency Referral</string>
+    <string name="high_risk_pw_non_emergency">High Risk PW - Non-Emergency Referral</string>
     <string name="using_modern_family_planning_methods">Using modern family planning methods</string>
     <string name="not_using_modern_family_planning_methods">Not using modern family planning methods</string>
     <string name="high_risk_pnc">High Risk PNC</string>

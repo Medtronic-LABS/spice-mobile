@@ -10,6 +10,16 @@ enum class AssessmentStatus {
     HIGH_RISK_PW,
 
     /**
+     * High risk PW Emergency : ANC
+     */
+    HIGH_RISK_PW_EMERGENCY,
+
+    /**
+     * High risk PW Non Emergency : ANC
+     */
+    HIGH_RISK_PW_NON_EMERGENCY,
+
+    /**
      * Normal Pregnancy : Pregnancy Registration, ANC
      */
     NORMAL_PREGNANCY,
