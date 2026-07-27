@@ -27,9 +27,8 @@ data class FollowUpCall(
     val status: FollowUpCallStatus = FollowUpCallStatus.UNSUCCESSFUL,
     val callType: String?,
     val isWillingToVisitUHC: Boolean?,
-    val visitRejectReason: String?,
-    val otherVisitRejectReason: String?,
-    val unSuccessfulCallReason: String?,
+    val reason: String?,
+    val otherReason: String?,
     val wrongNumber: Boolean = false,
     val isSynced: Boolean = false,
     val latitude: Double = 0.0,
@@ -54,7 +53,7 @@ data class FollowUpCall(
         items.add(PatientHistoryDataItem(R.string.call_category, getCallCategory(callType)))
         items.add(PatientHistoryDataItem(R.string.call_status, status.name))
         items.add(PatientHistoryDataItem(R.string.agreed_to_visit, getAgreedToVisit(isWillingToVisitUHC)))
-        items.add(PatientHistoryDataItem(R.string.reason, visitRejectReason))
+        items.add(PatientHistoryDataItem(R.string.reason, reason))
         return items
     }
 

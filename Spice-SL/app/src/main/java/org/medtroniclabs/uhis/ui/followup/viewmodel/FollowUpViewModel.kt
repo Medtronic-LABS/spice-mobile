@@ -58,9 +58,8 @@ class FollowUpViewModel @Inject constructor(
     var callType: String? = null
     var isSuccessful: Boolean? = null
     var callResultStatus: FollowUpCallStatus = FollowUpCallStatus.SUCCESSFUL
-    var visitRejectReason: String? = null
-    var otherVisitRejectReason: String? = null
-    var unSuccessfulCallReason: String? = null
+    var reason: String? = null
+    var otherReason: String? = null
     var isWillingToVisitUHC: Boolean? = null
     var callStartTime: Long? = null
     var callEndTime: Long? = null
@@ -306,7 +305,7 @@ class FollowUpViewModel @Inject constructor(
             selectedFollowUpDetail?.let {
                 addCallHistoryLiveData.postLoading()
                 val wrongNumber = if (!CommonUtils.isHealthScreener()) {
-                    unSuccessfulCallReason?.equals(
+                    reason?.equals(
                         DefinedParams.WRONG_NUMBER,
                         ignoreCase = true,
                     ) == true
@@ -318,9 +317,8 @@ class FollowUpViewModel @Inject constructor(
                     callType,
                     callResultStatus,
                     isWillingToVisitUHC,
-                    visitRejectReason,
-                    otherVisitRejectReason,
-                    unSuccessfulCallReason,
+                    reason,
+                    otherReason,
                     wrongNumber,
                     calculateTotalTimeTaken(),
                     screeningRetryAttempts,
@@ -330,7 +328,7 @@ class FollowUpViewModel @Inject constructor(
                     it.patientId,
                     callResultStatus,
                     it.patientStatus,
-                    visitRejectReason ?: unSuccessfulCallReason,
+                    reason,
                     SecuredPreference.getString(DefinedParams.FollowUpStartTiming),
                 )
                 addCallHistoryLiveData.postSuccess(true)

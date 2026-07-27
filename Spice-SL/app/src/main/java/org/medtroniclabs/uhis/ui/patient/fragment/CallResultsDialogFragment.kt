@@ -288,7 +288,6 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                     callViewModel.isWillingToVisit,
                     callViewModel.reason,
                     callViewModel.otherReason,
-                    null,
                     totalTimeTaken = totalTimeTaken,
                 )
             } else {
@@ -296,7 +295,6 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                     updateValueForSuccessful()
                 } else {
                     callViewModel.callResultStatus = FollowUpCallStatus.UNSUCCESSFUL.name
-                    callViewModel.reason = null
                     callViewModel.otherReason = null
                     val reasonsArray = arrayOf(
                         getString(R.string.please_select),
@@ -305,20 +303,17 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                     )
                     val selectedReasonPosition = binding.spUnsuccessfulReason.selectedItemPosition
 
-                    val unsuccessfulReason = if (selectedReasonPosition != 0) {
+                    callViewModel.reason = if (selectedReasonPosition != 0) {
                         reasonsArray[selectedReasonPosition]
                     } else {
-                        null // "--Select--" selected
+                        null
                     }
-
-                    callViewModel.unsuccessfulReason = unsuccessfulReason
                 }
                 updateStatus(
                     callViewModel.callResultStatus,
                     callViewModel.isWillingToVisit,
                     callViewModel.reason,
                     callViewModel.otherReason,
-                    callViewModel.unsuccessfulReason,
                     totalTimeTaken = totalTimeTaken,
                 )
             }
@@ -350,7 +345,6 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
             callViewModel.reason = null
             callViewModel.otherReason = null
         }
-        callViewModel.unsuccessfulReason = null
     }
 
     override fun onClick(view: View) {
@@ -539,7 +533,6 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
         willingToVisit: Boolean?,
         reason: String?,
         otherReason: String?,
-        unsuccessfulReason: String?,
         totalTimeTaken: Double? = null,
     ) {
         callViewModel.callId?.let {
@@ -549,11 +542,10 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                     status = status,
                     callType = CommonUtils.getCallType(callViewModel.callType) ?: DefinedParams.SCREENED,
                     isWillingToVisitUHC = willingToVisit,
-                    visitRejectReason = reason,
-                    otherVisitRejectReason = otherReason,
-                    unSuccessfulCallReason = unsuccessfulReason,
+                    reason = reason,
+                    otherReason = otherReason,
                     wrongNumber = if (!CommonUtils.isHealthScreener()) {
-                        unsuccessfulReason?.equals(
+                        reason?.equals(
                             DefinedParams.WRONG_NUMBER,
                             ignoreCase = true,
                         ) == true

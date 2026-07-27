@@ -531,6 +531,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                     requireContext(),
                     it,
                     CommonUtils.getCallType(fragmentVm.followUpType),
+                    item.encounterId,
                 )
             }
         } else {

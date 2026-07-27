@@ -3,7 +3,11 @@ package org.medtroniclabs.uhis.data.model
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
-data class RegisterCallRequest(var patientTrackId: Long, val callType: String?)
+data class RegisterCallRequest(
+    var patientTrackId: Long,
+    val callType: String?,
+    val encounterId: String?,
+)
 
 @Parcelize
 data class PatientDetailsFollowUp(

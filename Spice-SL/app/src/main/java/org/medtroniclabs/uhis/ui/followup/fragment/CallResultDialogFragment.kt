@@ -68,8 +68,8 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
         // Reset data when again showing the popup
         callViewModel.isSuccessful = null
         callViewModel.isWillingToVisitUHC = null
-        callViewModel.visitRejectReason = null
-        callViewModel.otherVisitRejectReason = null
+        callViewModel.reason = null
+        callViewModel.otherReason = null
         setObserver()
         prefillData()
         setListeners()
@@ -228,8 +228,8 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
                     updateValueForSuccessful()
                 } else {
                     callViewModel.callResultStatus = FollowUpCallStatus.UNSUCCESSFUL
-                    callViewModel.visitRejectReason = null
-                    callViewModel.otherVisitRejectReason = null
+                    callViewModel.reason = null
+                    callViewModel.otherReason = null
                     val reasonsArray = arrayOf(
                         getString(R.string.please_select),
                         DefinedParams.WRONG_NUMBER,
@@ -243,7 +243,7 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
                         "" // "--Select--" selected
                     }
 
-                    callViewModel.unSuccessfulCallReason = unsuccessfulReason
+                    callViewModel.reason = unsuccessfulReason
                 }
                 updateStatus()
             }
@@ -262,8 +262,8 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
                 null // "--Select--" selected
             }
 
-            callViewModel.visitRejectReason = selectedReason
-            callViewModel.otherVisitRejectReason = if (binding.etOtherNotes.isVisible) {
+            callViewModel.reason = selectedReason
+            callViewModel.otherReason = if (binding.etOtherNotes.isVisible) {
                 binding.etOtherNotes.text
                     ?.toString()
                     ?.takeIf { it.isNotBlank() }
@@ -271,10 +271,9 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
                 null
             }
         } else {
-            callViewModel.visitRejectReason = null
-            callViewModel.otherVisitRejectReason = null
+            callViewModel.reason = null
+            callViewModel.otherReason = null
         }
-        callViewModel.unSuccessfulCallReason = null
     }
 
     override fun onClick(view: View) {

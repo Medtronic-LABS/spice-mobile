@@ -139,9 +139,8 @@ class FollowUpRepository @Inject constructor(
         callType: String?,
         status: FollowUpCallStatus,
         isWillingToVisitUHC: Boolean?,
-        visitRejectReason: String?,
-        otherVisitRejectReason: String?,
-        unSuccessfulCallReason: String?,
+        reason: String?,
+        otherReason: String?,
         wrongNumber: Boolean,
         totalTimeTaken: Double?,
         screeningRetryAttempts: Int,
@@ -163,9 +162,8 @@ class FollowUpRepository @Inject constructor(
             longitude = lng,
             callType = callType,
             isWillingToVisitUHC = isWillingToVisitUHC,
-            visitRejectReason = visitRejectReason,
-            otherVisitRejectReason = otherVisitRejectReason,
-            unSuccessfulCallReason = unSuccessfulCallReason,
+            reason = reason,
+            otherReason = otherReason,
             wrongNumber = wrongNumber,
         )
 

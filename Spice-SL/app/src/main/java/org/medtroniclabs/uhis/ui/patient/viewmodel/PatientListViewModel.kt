@@ -116,7 +116,6 @@ class PatientListViewModel @Inject constructor(
     var callResultStatus: String = ""
     var reason: String? = null
     var otherReason: String? = null
-    var unsuccessfulReason: String? = null
     var isWillingToVisit: Boolean? = null
     var isCalled: Boolean? = null
 
@@ -317,6 +316,7 @@ class PatientListViewModel @Inject constructor(
         ctx: Context,
         patientTrackId: Long,
         callType: String? = null,
+        encounterId: String? = null,
     ) {
         viewModelScope.launch(dispatcherIO) {
             tcPatientDetailLiveData.postLoading()
@@ -326,7 +326,7 @@ class PatientListViewModel @Inject constructor(
                 if (response.isSuccessful && response.body()?.entity != null) {
                     tcPatientDetailLiveData.postSuccess(getFormattedPatientHistory(response.body()?.entity))
                     if (callType != null) {
-                        patientCallRegister(ctx, RegisterCallRequest(patientTrackId, callType))
+                        patientCallRegister(ctx, RegisterCallRequest(patientTrackId, callType, encounterId))
                     }
                 } else {
                     tcPatientDetailLiveData.postError()

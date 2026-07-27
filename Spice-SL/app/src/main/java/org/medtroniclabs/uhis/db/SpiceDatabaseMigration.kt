@@ -98,4 +98,20 @@ object SpiceDatabaseMigration {
             db.execSQL("ALTER TABLE $HOUSEHOLD ADD COLUMN $HH_COLUMN_MONTHLY_INCOME_RANGE TEXT;")
         }
     }
+
+    /**
+     * Database migration from version 7 to 8.
+     *
+     * [FOLLOW_UP_CALL]: merge visitRejectReason and unSuccessfulCallReason into reason;
+     * rename otherVisitRejectReason to otherReason.
+     */
+    val MIGRATION_7_8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE $FOLLOW_UP_CALL ADD COLUMN reason TEXT;")
+            db.execSQL("ALTER TABLE $FOLLOW_UP_CALL ADD COLUMN otherReason TEXT;")
+            db.execSQL("ALTER TABLE $FOLLOW_UP_CALL DROP COLUMN visitRejectReason;")
+            db.execSQL("ALTER TABLE $FOLLOW_UP_CALL DROP COLUMN unSuccessfulCallReason;")
+            db.execSQL("ALTER TABLE $FOLLOW_UP_CALL DROP COLUMN otherVisitRejectReason;")
+        }
+    }
 }

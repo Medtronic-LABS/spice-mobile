@@ -36,6 +36,7 @@ data class PatientListResModel(
     val qrCode: String? = null,
     val phoneNumber: String? = null,
     val patientType: String? = null,
+    val encounterId: String? = null,
 ) {
     fun resolvedNationalId(): String? =
         nationalId?.takeIf { it.isNotBlank() }

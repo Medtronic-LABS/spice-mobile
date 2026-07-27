@@ -31,7 +31,6 @@ data class FollowUpPatientDetailsResponse(
     val callCompleted: Boolean? = null,
     val callInitiated: Boolean? = null,
     val lastReviewDate: String? = null,
-    val visitRejectReason: String? = null,
-    val otherVisitRejectReason: String? = null,
-    val unSuccessfulCallReason: String? = null,
+    val reason: String? = null,
+    val otherReason: String? = null,
 )

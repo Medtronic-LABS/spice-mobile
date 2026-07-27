@@ -7,8 +7,7 @@ data class UpdatePatientCallRegister(
     val notes: String? = null,
     val callType: String? = null,
     var isWillingToVisitUHC: Boolean? = null,
-    val visitRejectReason: String? = null,
-    val otherVisitRejectReason: String? = null,
-    val unSuccessfulCallReason: String? = null,
+    val reason: String? = null,
+    val otherReason: String? = null,
     val wrongNumber: Boolean = false,
 )
