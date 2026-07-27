@@ -1526,8 +1526,6 @@ class NurseMedicalReviewPrescriptionFragment :
             )
         } as ArrayList<PrescriptionItem>
         nurseViewModel.nurseMrRequestModel.prescription?.prescriptionList = prescriptionItems
-        // Prescription stability is part of Controlled/Uncontrolled; keep bio-data in sync.
-        nurseViewModel.recomputePatientStatus()
     }
 
     private fun prescriptionValidation(prescriptionModel: PrescriptionModel): Pair<Boolean, ArrayList<String>> {

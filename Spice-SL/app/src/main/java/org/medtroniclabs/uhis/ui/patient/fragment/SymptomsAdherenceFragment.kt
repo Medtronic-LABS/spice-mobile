@@ -149,9 +149,6 @@ class SymptomsAdherenceFragment : BaseFragment() {
                 model.mapTo(ArrayList()) {
                     Symptom(name = it.symptom, type = it.type, id = it.id)
                 }
-            // Symptoms stand in for complications in the patient-status calculation, so refresh the
-            // shared status as the selection changes to keep bio-data in sync with the submitted value.
-            nurseMedicalReviewViewModel.recomputePatientStatus()
         }
     }
 
@@ -245,12 +242,8 @@ class SymptomsAdherenceFragment : BaseFragment() {
                             binding.tvTakenMedicationErrorMessage.visibility = View.GONE
                             nurseMedicalReviewViewModel.selectedSymptomsAndAdherence = null
                         }
-                        // Mirror the adherence answer into the request model as it is selected (it is
-                        // otherwise only written on submit) and refresh the shared status, so bio-data
-                        // shows the same Controlled / Uncontrolled value that gets sent to the backend.
                         nurseMedicalReviewViewModel.nurseMrRequestModel.symptomsLog?.compliance =
                             nurseMedicalReviewViewModel.selectedSymptomsAndAdherence
-                        nurseMedicalReviewViewModel.recomputePatientStatus()
                     }
                 }
 
@@ -302,10 +295,7 @@ class SymptomsAdherenceFragment : BaseFragment() {
                 binding.symptomsSpinner.visibility = View.GONE
                 binding.tvSelectSymptoms.visibility = View.GONE
             }
-            // New/worsening symptoms stand in for complications in the patient-status calculation,
-            // so mirror the answer into the request model and refresh the shared status live.
             nurseMedicalReviewViewModel.nurseMrRequestModel.symptomsLog?.hasSymptoms = hasYes
-            nurseMedicalReviewViewModel.recomputePatientStatus()
         }
 
     private fun getData(): ArrayList<Map<String, Any>> {

@@ -18,7 +18,6 @@ import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
-import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
 import org.medtroniclabs.uhis.data.registration.PatientHistoryModel
@@ -184,29 +183,6 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
             }
         }
 
-        // Shared status computed from this visit's readings merged with history; this is the same
-        // value stamped onto the submit payload, so the display can never disagree with what is sent.
-        // When it can't be positively determined we fall back to the backend ncdStatus.
-        nurseViewModel.patientControlStatus.observe(viewLifecycleOwner) { status ->
-            when (status) {
-                PatientStatusEvaluator.ControlStatus.UNCONTROLLED -> {
-                    binding.tvPatientStatus.text = getString(R.string.un_controlled)
-                    binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.attention_color))
-                }
-
-                PatientStatusEvaluator.ControlStatus.CONTROLLED -> {
-                    binding.tvPatientStatus.text = getString(R.string.controlled)
-                    binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.secondary_green_color))
-                }
-
-                null -> {
-                    binding.tvPatientStatus.text =
-                        nurseViewModel.patientDetailsValue?.ncdStatus?.let { getPatientType(it) }
-                            ?: getString(R.string.hyphen_symbol)
-                }
-            }
-        }
-
         nurseBioDataViewModel.patientDetailsResponse.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -295,8 +271,7 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
 
             tvProgramId.text = data.programId.toString().takeIf { data.programId != null }
                 ?: getString(R.string.hyphen_symbol)
-            tvPatientStatus.text =
-                data.ncdStatus?.let { getPatientType(it) } ?: getString(R.string.hyphen_symbol)
+            bindPatientStatus(data.ncdStatus)
 
             confirmedDiagnosis(diagnosesToShow)
 
@@ -323,10 +298,8 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
                 nurseViewModel.clinicalBpHistory.value.orEmpty(),
             )
 
-            // Load prior-visit BP/BG once and derive the shared Controlled / Uncontrolled status.
-            // The computation merges this visit's readings with history and reads
-            // comorbidities/complications/medication adherence from the shared review state, so it
-            // stays in sync with the value sent on submit.
+            // Prior-visit BP for on-device CVD when the backend score is missing.
+            // Controlled/Uncontrolled is shown from API ncdStatus and only recomputed at submit.
             nurseViewModel.loadClinicalHistoryIfNeeded(data.memberId)
 
             tvDateOfLastVisit.text = data.lastReviewDate
@@ -376,6 +349,24 @@ class NurseBioDataFragment : BaseFragment(), View.OnClickListener {
                 index,
             )
             binding.tvDiagnosesText.movementMethod = LinkMovementMethod.getInstance()
+        }
+    }
+
+    private fun bindPatientStatus(ncdStatus: String?) {
+        binding.tvPatientStatus.text =
+            ncdStatus?.let { getPatientType(it) } ?: getString(R.string.hyphen_symbol)
+        when (ncdStatus) {
+            DefinedParams.UN_CONTROLLED -> {
+                binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.attention_color))
+            }
+
+            DefinedParams.CONTROLLED -> {
+                binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.secondary_green_color))
+            }
+
+            else -> {
+                binding.tvPatientStatus.setTextColor(requireContext().getColor(R.color.secondary_black))
+            }
         }
     }
 

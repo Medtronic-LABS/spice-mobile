@@ -94,7 +94,7 @@ data class PatientDetailsModel(
     val languages: String? = null,
     val otherLanguages: String? = null,
     val piScore: String? = null,
-    val ncdStatus: String? = null,
+    var ncdStatus: String? = null,
     val patientHealthHistory: PatientHistoryModel? = null,
     val familyHealthHistory: FamilyHealthModel? = null,
     val lastReviewDate: String? = null,

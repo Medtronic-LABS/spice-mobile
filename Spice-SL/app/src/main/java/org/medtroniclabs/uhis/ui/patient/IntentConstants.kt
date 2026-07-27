@@ -13,6 +13,9 @@ object IntentConstants {
     const val INTENT_PATIENT_REFERENCE = "patientReference"
     const val INTENT_PATIENT_INITIAL = "intentPatientInitial"
     const val INTENT_INITIAL_REVIEW = "initialReview"
+
+    /** Controlled / Uncontrolled computed at MR submit; Summary prefers this over a fresh GET. */
+    const val INTENT_NCD_STATUS = "ncdStatus"
     const val INTENT_SPINNER_ITEMS = "intent_spinner_items"
     const val INTENT_SPINNER_SELECTED_ITEM = "intent_spinner_selected_item"
     const val INTENT_ID = "intent_id"

@@ -129,7 +129,6 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
             avgSystolic = systolic
             avgDiastolic = diastolic
         }
-        nurseMedicalReviewViewModel.recomputePatientStatus()
     }
 
     override fun onClick(view: View?) {

@@ -125,6 +125,12 @@ class NurseMedicalReviewSummaryActivity : BaseActivity(), View.OnClickListener {
                         viewModel.initialReview = resolvedInitialReview
                         nurseViewModel.initialReview = resolvedInitialReview
                         nurseViewModel.unselectedDiagnosis = data.unselectedDiagnosis
+                        // Prefer the status computed at create submit over a fresh GET (backend may
+                        // still return the previous ncdStatus).
+                        intent
+                            .getStringExtra(IntentConstants.INTENT_NCD_STATUS)
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { data.ncdStatus = it }
                         nurseViewModel.patientDetailsValue = data
                         loadFragment()
                         nurseViewModel.patientTrackId = data._id

@@ -179,6 +179,11 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
                         // patient/details (re-fetched on the summary) may not carry the initial-review
                         // flag, so forward the resolved value used during the review.
                         bundle.putBoolean(IntentConstants.INTENT_INITIAL_REVIEW, nurseViewModel.initialReview)
+                        // Forward submit-time Controlled/Uncontrolled so Summary matches the create payload
+                        // (fresh patient/details may still return the previous ncdStatus).
+                        nurseViewModel.nurseMrRequestModel.patientStatus?.let { ncdStatus ->
+                            bundle.putString(IntentConstants.INTENT_NCD_STATUS, ncdStatus)
+                        }
                         // The UHIS medical-review/create response is references-only, so build the
                         // summary result from the data the user just submitted.
                         bundle.putSerializable(NURSE_RESPONE, buildResultFromRequest())
@@ -411,8 +416,7 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
 
                 if (isValid) {
                     investigationNurseFragment?.validation(isValid)
-                    // Stamp the Controlled / Uncontrolled status onto the request from the same
-                    // computation that drives the bio-data display, so the two always agree.
+                    // Stamp Controlled / Uncontrolled once at create (bio-data shows API ncdStatus until then).
                     nurseViewModel.applyPatientStatusForSubmit()
                     nurseViewModel.createNurseMedicalReview(
                         this,
