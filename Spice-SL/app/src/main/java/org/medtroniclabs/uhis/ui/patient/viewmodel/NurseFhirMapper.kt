@@ -32,6 +32,8 @@ object NurseFhirMapper {
         source?.forEach { item ->
             result.add(
                 PrescriptionModel(
+                    medicationId = item.medicationId.toLongOrNull(),
+                    prescriptionId = item.prescriptionId?.toLongOrNull(),
                     medicationName = item.medicationName,
                     prescribedDays = item.prescribedDays?.toInt(),
                     prescribedSince = item.prescribedSince,
@@ -57,6 +59,8 @@ object NurseFhirMapper {
             prescriptions.add(
                 PatientPrescription(
                     id = null,
+                    medicationId = item.medicationId?.toLongOrNull(),
+                    prescriptionId = item.prescriptionId?.toLongOrNull(),
                     medicationName = item.medicationName,
                     dosageUnitValue = item.dosageUnitValue,
                     dosageUnitName = item.dosageUnitName,

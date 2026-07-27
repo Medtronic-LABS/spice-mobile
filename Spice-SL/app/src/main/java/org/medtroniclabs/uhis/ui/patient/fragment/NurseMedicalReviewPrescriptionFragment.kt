@@ -75,6 +75,9 @@ class NurseMedicalReviewPrescriptionFragment :
     private var listPopupWindow: PopupWindow? = null
     private var canSearch: Boolean = true
 
+    /** Avoids re-adding meds while programmatically selecting recommended chips after repeat. */
+    private var suppressChipSelectionSideEffects = false
+
     companion object {
         const val TAG = "NurseMedicalReviewPrescriptionFragment"
 
@@ -160,6 +163,7 @@ class NurseMedicalReviewPrescriptionFragment :
                                 .forEach { item ->
                                     item.medicationName?.let { medicationName ->
                                         val activityModel = ChipViewItemModel(
+                                            id = item.id,
                                             name = medicationName,
                                             value = medicationName,
                                             type = medicationName,
@@ -169,7 +173,13 @@ class NurseMedicalReviewPrescriptionFragment :
                                 }
 
                             recommendations.forEach { data ->
-                                if (!medicalReviewPatientHistoryViewModel.chipList.contains(data)) {
+                                val existingIndex =
+                                    medicalReviewPatientHistoryViewModel.chipList.indexOfFirst {
+                                        it.name.equals(data.name, ignoreCase = true)
+                                    }
+                                if (existingIndex >= 0) {
+                                    medicalReviewPatientHistoryViewModel.chipList[existingIndex] = data
+                                } else {
                                     medicalReviewPatientHistoryViewModel.chipList.add(data)
                                 }
                             }
@@ -188,7 +198,9 @@ class NurseMedicalReviewPrescriptionFragment :
                                     other,
                                 )
                             }
-                            updateChipList(medicalReviewPatientHistoryViewModel.chipList)
+                            // Highlight chips if "Repeat Same Prescription Today" already ran.
+                            syncRecommendedChipsWithCurrentMedications()
+                            updateChipListWithSelectionSuppressed()
                         }
                     }
                 }
@@ -326,6 +338,7 @@ class NurseMedicalReviewPrescriptionFragment :
         ) { name, _, isChecked ->
             viewModel.selectedChipMedications =
                 ArrayList(activityTagListCustomView.getSelectedTags())
+            if (suppressChipSelectionSideEffects) return@TagListCustomView
             if (isChecked) {
                 setPrescribeMedicationView()
             } else {
@@ -336,6 +349,15 @@ class NurseMedicalReviewPrescriptionFragment :
             medicalReviewPatientHistoryViewModel.chipList,
             viewModel.selectedChipMedications,
         )
+    }
+
+    private fun updateChipListWithSelectionSuppressed() {
+        suppressChipSelectionSideEffects = true
+        try {
+            updateChipList(medicalReviewPatientHistoryViewModel.chipList)
+        } finally {
+            suppressChipSelectionSideEffects = false
+        }
     }
 
     private fun removeCheckList(name: List<String>) {
@@ -1624,7 +1646,27 @@ class NurseMedicalReviewPrescriptionFragment :
             loadMedicationEdit(model = it, false)
         }
         medicalReviewPatientHistoryViewModel.prescriptionList = emptyList()
-        // (activity as? NurseMedicalReviewActivity)?.goToPrescriptionList()
+        syncRecommendedChipsWithCurrentMedications()
+        updateChipListWithSelectionSuppressed()
+    }
+
+    /** Selects recommended chips whose id matches prescription medicationId after repeat. */
+    private fun syncRecommendedChipsWithCurrentMedications() {
+        val medicationIds = prescriptionViewModel.prescriptionUIModel
+            ?.mapNotNull { it.medicationId }
+            ?.filter { it > 0 }
+            ?.toSet()
+            .orEmpty()
+        if (medicationIds.isEmpty() || medicalReviewPatientHistoryViewModel.chipList.isEmpty()) {
+            return
+        }
+        val matchingChips = medicalReviewPatientHistoryViewModel.chipList.filter { chip ->
+            chip.id != null && medicationIds.contains(chip.id)
+        }
+        if (matchingChips.isEmpty()) return
+        viewModel.selectedChipMedications = ArrayList(matchingChips)
+        // Keep activityList in sync so checked-change does not add duplicate meds.
+        medicalReviewPatientHistoryViewModel.activityList = matchingChips.toMutableList()
     }
 
     private fun removePrevHistory() {
@@ -1652,12 +1694,11 @@ class NurseMedicalReviewPrescriptionFragment :
 
         val prescriptionHistory = patientPrescriptionHistoryById ?: patientPrescriptionHistory
 
-        // prescribedSince is omitted because repeated prescriptions must pass the blank-date filter and remain visible for editing.
+        // Repeated prescriptions are new for today's visit: omit id/prescriptionId/prescribedSince
+        // so create sends them without old ids (not as updates to a prior encounter).
         medicalReviewPatientHistoryViewModel.prescriptionList = prescriptionHistory.orEmpty().map { prescription ->
             PrescriptionModel(
-                id = prescription.id,
                 medicationId = prescription.medicationId,
-                prescriptionId = prescription.prescriptionId,
                 medicationName = prescription.medicationName,
                 dosageUnitValue = prescription.dosageUnitValue,
                 dosageUnitName = prescription.dosageUnitName,
