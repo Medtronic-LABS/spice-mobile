@@ -25,10 +25,10 @@ interface FollowUpDao {
 
     @Transaction
     @Query(
-        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, fu.referralFacilityType, " +
+        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, sve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, fu.referralFacilityType, ve.name AS unionName, " +
             "(SELECT status FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCallStatus, " +
             "CASE WHEN (:screeningRetryAttempts - fu.attempts) < 0 THEN 0 ELSE (:screeningRetryAttempts - fu.attempts) END AS remainingAttempts " +
-            "FROM FollowUp AS fu INNER JOIN HouseholdMember AS hhm ON fu.memberId = hhm.fhir_id LEFT JOIN Household AS hh ON hhm.household_id = hh.id LEFT JOIN SubVillageEntity AS ve ON fu.villageId = ve.id " +
+            "FROM FollowUp AS fu INNER JOIN HouseholdMember AS hhm ON fu.memberId = hhm.fhir_id LEFT JOIN Household AS hh ON hhm.household_id = hh.id LEFT JOIN SubVillageEntity AS sve ON fu.villageId = sve.id LEFT JOIN VillageEntity AS ve ON hhm.villageId = ve.id " +
             "LEFT JOIN MemberAssessmentHistory AS mah ON mah.encounterId = fu.encounterId " +
             "WHERE fu.isCompleted = 0 AND " +
             "hhm.isActive = 1 AND " +

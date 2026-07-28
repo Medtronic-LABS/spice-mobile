@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Relation
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.getPatientStatus
+import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
@@ -42,6 +43,7 @@ data class FollowUpPatientModel(
     val recentCallStatus: String? = null,
     val remainingAttempts: Int = 0,
     val referralFacilityType: String?,
+    val unionName: String?,
     @Relation(
         parentColumn = "id",
         entityColumn = "followUpId",
@@ -73,9 +75,8 @@ data class FollowUpPatientModel(
                         phoneNumber?.let {
                             add(PatientHistoryDataItem(R.string.mobile_number, it))
                         }
-                        village?.let {
-                            add(PatientHistoryDataItem(R.string.village, it))
-                        }
+                        val fullAddress = listOfNotNull(unionName, village.orEmpty()).joinToString(", ")
+                        add(PatientHistoryDataItem(R.string.address, fullAddress))
                         reason?.let {
                             add(PatientHistoryDataItem(R.string.referred_reason, it))
                         }
@@ -108,6 +109,21 @@ data class FollowUpPatientModel(
                             PatientHistoryDataItem(
                                 R.string.current_status,
                                 context.getPatientStatus(patientStatus) ?: context.getString(R.string.hyphen_symbol),
+                            ),
+                        )
+                        val observation = assessment?.observations
+                        val cvdRisk = observation?.cvdRiskScore?.takeIf { it.isNotEmpty() }?.let { "$it%" }
+                        val weight = observation?.weight?.toDoubleOrNull()
+                        val height = observation?.height?.toDoubleOrNull()
+                        val bmi = if (weight != null && height != null) {
+                            CommonUtils.getBMIForNcd(height, weight)
+                        } else {
+                            null
+                        }
+                        add(
+                            PatientHistoryDataItem(
+                                R.string.cvd_risk_bmi,
+                                "${cvdRisk ?: "--"} , ${bmi ?: "--"}",
                             ),
                         )
                         assessment?.observations?.let { safeObservation ->

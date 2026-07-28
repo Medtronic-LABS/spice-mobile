@@ -627,7 +627,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
         ) {
             binding.llSortFilter.root.visibility = View.VISIBLE
             binding.llSortFilter.btnSort.visibility =
-                if (isFollowUp()) View.VISIBLE else View.GONE
+                if (isFollowUp() && DefinedParams.SCREENED.equals(fragmentVm.followUpType, true)) View.VISIBLE else View.GONE
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
         } else {
             binding.llSortFilter.root.visibility = View.GONE
