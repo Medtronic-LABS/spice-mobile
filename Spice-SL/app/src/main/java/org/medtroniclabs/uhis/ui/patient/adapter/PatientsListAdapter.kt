@@ -134,11 +134,7 @@ class PatientsListAdapter(
                 tvBPStatus.visibility = View.INVISIBLE
                 binding.tvBPStatus.text = ""
             }
-            val referredDateSince = if (selectedTab.equals(DefinedParams.SCREENED, true)) {
-                item.screeningDateTime
-            } else {
-                item.nextMedicalReviewDate
-            }?.let {
+            val referredDateSince = item.referredDateSince?.let {
                 DateUtils.getDaysDifference(DateUtils.getLastMenstrualDate(it).timeInMillis)?.toLong()
             }
             val referredSite = item.referredSite?.let {

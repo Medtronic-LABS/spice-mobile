@@ -38,7 +38,7 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
     }
 
     private val listOfPatient = mutableListOf<FollowUpPatientModel>()
-    private var referralDayLimit = 2
+    private var referralDayLimit = 5
 
     fun updateReferralDayLimit(limit: Int) {
         referralDayLimit = limit
@@ -107,7 +107,14 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
                                 DATE_ddMMyyyy,
                             )
                         } ?: context.getString(R.string.separator_double_hyphen)
-                        setOverDueInfo(context, data.type, data.encounterDate, tvDueInformation, referralFacilityType = data.referralFacilityType)
+                        setOverDueInfo(
+                            context,
+                            data.type,
+                            data.encounterDate,
+                            tvDueInformation,
+                            referralDayLimit,
+                            data.referralFacilityType,
+                        )
                     }
                 }
 

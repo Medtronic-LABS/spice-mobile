@@ -22,8 +22,6 @@ data class PatientListResModel(
     val riskPatient: Boolean? = false,
     val isConfirmDiagnosis: Boolean = false,
     val referAssessment: Boolean? = null,
-    val screeningDateTime: String? = null,
-    val nextMedicalReviewDate: String? = null,
     val referredReasons: List<String>? = null,
     val referredSite: String? = null,
     val callCompleted: Boolean? = null,
@@ -37,6 +35,7 @@ data class PatientListResModel(
     val phoneNumber: String? = null,
     val patientType: String? = null,
     val encounterId: String? = null,
+    val referredDateSince: String? = null,
 ) {
     fun resolvedNationalId(): String? =
         nationalId?.takeIf { it.isNotBlank() }

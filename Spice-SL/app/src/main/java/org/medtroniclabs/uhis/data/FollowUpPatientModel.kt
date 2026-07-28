@@ -53,12 +53,15 @@ data class FollowUpPatientModel(
     )
     val memberAssessmentHistory: List<MemberAssessmentHistoryEntity> = emptyList(),
 ) {
-    fun getReason(default: String): String =
-        if (!reason?.trim().isNullOrEmpty()) {
-            reason.trim()
-        } else {
-            default
-        }
+    fun getReason(default: String): String {
+        val cleanedReason = reason
+            ?.trim()
+            ?.split(",")
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() && it != "Symptoms" }
+            ?.joinToString(", ")
+        return if (!cleanedReason.isNullOrEmpty()) cleanedReason else default
+    }
 
     fun toPatientHistoryData(context: Context): List<PatientHistoryData> {
         val historyData = mutableListOf<PatientHistoryData>()
