@@ -9,6 +9,7 @@ import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryDataItem
+import org.medtroniclabs.uhis.ui.assessment.utils.EnrollmentObservationFormatter
 import java.util.Locale
 
 data class TCPatientDetailsResponse(
@@ -91,7 +92,15 @@ data class TCBioData(
             val fullAddress = listOfNotNull(unionName, villageName).joinToString(", ")
             add(PatientHistoryDataItem(R.string.address, fullAddress))
 
-            diagnosis?.let { add(PatientHistoryDataItem(R.string.diagnosis, it)) }
+            diagnosis?.let {
+                val diagnosisList = diagnosis
+                    .trim()
+                    .split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotBlank() }
+                val displayDiagnosisList = EnrollmentObservationFormatter.formatDiagnosisList(diagnosisList)
+                add(PatientHistoryDataItem(R.string.diagnosis, displayDiagnosisList))
+            }
             referredReason?.let { add(PatientHistoryDataItem(R.string.referred_reason, it)) }
 
             enrolledDate?.let {

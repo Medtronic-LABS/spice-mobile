@@ -13,4 +13,5 @@ data class RegisterCallRequest(
 data class PatientDetailsFollowUp(
     var patientTrackId: Long? = null,
     var callRegisterId: Long? = null,
+    var type: String? = null,
 ) : Parcelable

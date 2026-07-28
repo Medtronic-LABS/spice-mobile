@@ -322,7 +322,7 @@ class PatientListViewModel @Inject constructor(
             tcPatientDetailLiveData.postLoading()
             try {
                 val response =
-                    medicalReviewRepo.getTCPatientRecord(PatientDetailsFollowUp(patientTrackId = patientTrackId, callRegisterId = null))
+                    medicalReviewRepo.getTCPatientRecord(PatientDetailsFollowUp(patientTrackId = patientTrackId, callRegisterId = null, type = followUpType))
                 if (response.isSuccessful && response.body()?.entity != null) {
                     tcPatientDetailLiveData.postSuccess(getFormattedPatientHistory(response.body()?.entity))
                     if (callType != null) {
