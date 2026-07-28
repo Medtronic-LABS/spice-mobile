@@ -135,7 +135,8 @@ class PatientsListAdapter(
                 binding.tvBPStatus.text = ""
             }
             val referredDateSince = item.referredDateSince?.let {
-                DateUtils.getDaysDifference(DateUtils.getLastMenstrualDate(it).timeInMillis)?.toLong()
+                val referredDateSince = if (it.endsWith("+00:00")) it else it.plus("+00:00")
+                DateUtils.getDaysDifference(DateUtils.getLastMenstrualDate(referredDateSince).timeInMillis)?.toLong()
             }
             val referredSite = item.referredSite?.let {
                 if (AssessmentDefinedParams.FACILITY_TYPE_UPAZILA.equals(it, true)) {
