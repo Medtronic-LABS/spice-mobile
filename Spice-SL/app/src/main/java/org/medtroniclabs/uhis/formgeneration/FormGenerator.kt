@@ -150,6 +150,7 @@ import org.medtroniclabs.uhis.mappingkey.CommunityDetails
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration.DATE_OF_BIRTH
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration.PHONE_NUMBER
+import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.mappingkey.RxBuddy
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.mappingkey.Screening.DateOfBirth
@@ -4253,7 +4254,7 @@ class FormGenerator(
                     } else {
                         hideValidationField(formLayout)
                     }
-                    // Custom handling for validating systolic diastolic range
+                    // Custom handling for validating interdependent field ranges
                     if (id == AssessmentDefinedParams.SYSTOLIC && isMinMaxValid) {
                         val diastolicValue = CommonUtils.getDoubleOrNull(resultHashMap[AssessmentDefinedParams.DIASTOLIC])
                         if (diastolicValue != null) {
@@ -4269,6 +4270,15 @@ class FormGenerator(
                                     getString(R.string.systolic_diastolic_error),
                                 )
                             }
+                        }
+                    } else if (id == PregnantWomen.ID_PARITY && isMinMaxValid) {
+                        val gravidaValue = CommonUtils.getDoubleOrNull(resultHashMap[PregnantWomen.ID_GRAVIDA])
+                        if (gravidaValue != null && value > gravidaValue) {
+                            isValid = false
+                            requestFocusView(
+                                formLayout,
+                                getString(R.string.parity_gravida_error),
+                            )
                         }
                     }
                 } else {

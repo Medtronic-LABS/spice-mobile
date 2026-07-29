@@ -449,6 +449,7 @@
     <string name="pulse_error_max">নাড়ি 300 এর চেয়ে কম হতে হবে</string>
     <string name="systolic_error_max">সিস্টোলিক চাপ 300 এর চেয়ে কম হতে হবে</string>
     <string name="systolic_diastolic_error">সিস্টোলিক চাপ ডায়াস্টোলিক চাপের চেয়ে বড় হতে হবে</string>
+    <string name="parity_gravida_error">জন্ম সংখ্যা গর্ভসংখ্যার চেয়ে বেশি হতে পারবে না</string>
     <string name="call_result">কল ফলাফল</string>
     <string name="un_successful">ব্যর্থ</string>
     <string name="successful">সফল</string>

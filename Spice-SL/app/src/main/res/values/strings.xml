@@ -453,6 +453,7 @@
     <string name="pulse_error_max">Pulse should  be lesser than 300</string>
     <string name="systolic_error_max">Systolic pressure should be lesser than 300</string>
     <string name="systolic_diastolic_error">Systolic pressure should be greater than Diastolic pressure</string>
+    <string name="parity_gravida_error">Parity cannot be greater than Gravida</string>
     <string name="call_result">Call Result</string>
     <string name="un_successful">Unsuccessful</string>
     <string name="successful">Successful</string>
