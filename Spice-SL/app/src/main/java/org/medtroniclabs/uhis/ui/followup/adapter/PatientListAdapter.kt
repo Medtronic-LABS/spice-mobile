@@ -24,10 +24,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_HH_VISIT
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
-import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
+import java.util.concurrent.TimeUnit
 
 class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Unit) :
     RecyclerView.Adapter<PatientListAdapter.PatientViewHolder>() {
@@ -183,10 +180,8 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
         referralFacilityType: String? = null,
     ) {
         if (dateString != null) {
-            val currentDate = LocalDate.now()
-            val dateTime = OffsetDateTime.parse(dateString, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-            val date = dateTime.toLocalDate().plusDays(adjust.toLong())
-            val daysBetween = ChronoUnit.DAYS.between(currentDate, date)
+            val date = DateUtils.getLastMenstrualDate(dateString).timeInMillis + TimeUnit.DAYS.toMillis(adjust.toLong())
+            val daysBetween = -(DateUtils.getDaysDifference(date)?.toLong() ?: 0)
 
             when {
                 daysBetween < 0L -> {
