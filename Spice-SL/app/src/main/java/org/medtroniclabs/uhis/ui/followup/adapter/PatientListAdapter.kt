@@ -24,6 +24,10 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_HH_VISIT
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
 class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Unit) :
@@ -180,8 +184,19 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
         referralFacilityType: String? = null,
     ) {
         if (dateString != null) {
-            val date = DateUtils.getLastMenstrualDate(dateString).timeInMillis + TimeUnit.DAYS.toMillis(adjust.toLong())
-            val daysBetween = -(DateUtils.getDaysDifference(date)?.toLong() ?: 0)
+            // Referred patients always display an "X days due" message.
+            // Use an absolute day difference and negate it to force the overdue display path.
+            val daysBetween = if (type == FU_TYPE_REFERRED) {
+                val date = DateUtils.getLastMenstrualDate(dateString).timeInMillis + TimeUnit.DAYS.toMillis(adjust.toLong())
+                -(DateUtils.getDaysDifference(date)?.toLong() ?: 0)
+            } else {
+                // Other follow-up types retain a signed difference so the UI can display
+                // overdue, today, tomorrow, or upcoming states.
+                val currentDate = LocalDate.now()
+                val dateTime = OffsetDateTime.parse(dateString, DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+                val date = dateTime.toLocalDate().plusDays(adjust.toLong())
+                ChronoUnit.DAYS.between(currentDate, date)
+            }
 
             when {
                 daysBetween < 0L -> {
