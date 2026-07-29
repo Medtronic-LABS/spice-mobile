@@ -58,7 +58,7 @@ interface FollowUpDao {
             "json_extract(mah.observations, '$.bg') IS NOT NULL AND (" +
             "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) >= 160 OR " +
             "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 100 OR " +
-            "CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 15" +
+            "CAST(json_extract(mah.observations, '$.bg') AS REAL) > 15" +
             ")" +
             ") THEN 'high' " +
             "WHEN (" +
@@ -68,8 +68,8 @@ interface FollowUpDao {
             "CAST(substr(json_extract(mah.observations, '$.bp'), 1, instr(json_extract(mah.observations, '$.bp'), '/') - 1) AS REAL) <= 159) OR " +
             "(CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) >= 90 AND " +
             "CAST(substr(json_extract(mah.observations, '$.bp'), instr(json_extract(mah.observations, '$.bp'), '/') + 1) AS REAL) <= 99) OR " +
-            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'rbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 11.1 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 14.9) OR " +
-            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'fbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 7.0 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 14.9)" +
+            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'rbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 11.1 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 15) OR " +
+            "(LOWER(json_extract(mah.observations, '$.bgType')) = 'fbs' AND CAST(json_extract(mah.observations, '$.bg') AS REAL) >= 7.0 AND CAST(json_extract(mah.observations, '$.bg') AS REAL) <= 15)" +
             ")" +
             ") THEN 'low' " +
             "WHEN (" +
