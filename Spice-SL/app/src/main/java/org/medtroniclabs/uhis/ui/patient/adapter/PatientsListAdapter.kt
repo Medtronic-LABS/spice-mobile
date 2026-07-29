@@ -162,10 +162,7 @@ class PatientsListAdapter(
                             )
                     } else {
                         tvDueDate.text =
-                            context.getString(
-                                getDaysStringMR(referredDateSince),
-                                referredDateSince.toString(),
-                            )
+                            context.getString(R.string.overdue_days, referredDateSince.toString())
                     }
                 }
 
@@ -219,8 +216,6 @@ class PatientsListAdapter(
         }
         binding.tvBPStatus.text = bpStatus.trim()
     }
-
-    private fun getDaysStringMR(it: Long): Int = if (it == 1L) R.string.day_due_at_mr else R.string.days_due_at_mr
 
     private fun getDaysString(it: Long): Int = if (it == 1L) R.string.day_due_at else R.string.days_due_at
 

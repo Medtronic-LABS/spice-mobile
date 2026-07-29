@@ -91,7 +91,11 @@ interface FollowUpDao {
             "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_LT_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) < 10)" +
             ")) END " +
             "ORDER BY " +
+            "CASE WHEN :sortOrder = 'DEFAULT' THEN CASE " +
+            "WHEN fu.calledAt IS NOT NULL AND date(fu.calledAt / 1000, 'unixepoch', 'localtime') = date('now', 'localtime') THEN 1 " +
+            "ELSE 0 END END ASC, " +
             "CASE WHEN :sortOrder = 'DEFAULT' THEN remainingAttempts END DESC, " +
+            "CASE WHEN :sortOrder = 'DEFAULT' THEN fu.encounterDate END ASC, " +
             "CASE WHEN :sortOrder = 'LATEST_SCREENING_DATE' THEN fu.encounterDate END DESC, " +
             "CASE WHEN :sortOrder = 'OLDEST_SCREENING_DATE' THEN fu.encounterDate END ASC",
     )

@@ -104,6 +104,8 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
             else -> getString(R.string.hyphen_symbol)
         }
 
+    private fun shouldShowNotWillingReason(): Boolean = callViewModel.callType != DefinedParams.SCREENED
+
     private fun setupSpinner() {
         val reasonStrings = resources.getStringArray(R.array.call_failure_reason_for_sk)
         val reasonsList = ArrayList<Map<String, Any>>()
@@ -252,7 +254,7 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
 
     private fun updateValueForSuccessful() {
         callViewModel.callResultStatus = FollowUpCallStatus.SUCCESSFUL
-        if (callViewModel.isWillingToVisitUHC == false) {
+        if (shouldShowNotWillingReason() && callViewModel.isWillingToVisitUHC == false) {
             val reasonsArray = notWillingToVisitReasonArray
             val selectedReasonPosition = binding.spReason.selectedItemPosition
 
@@ -352,8 +354,10 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
             R.id.tvNo -> {
                 callViewModel.isWillingToVisitUHC = false
                 updateButtonStates()
-                binding.dialogScrollView.post {
-                    binding.dialogScrollView.smoothScrollTo(0, binding.spReason.top)
+                if (shouldShowNotWillingReason()) {
+                    binding.dialogScrollView.post {
+                        binding.dialogScrollView.smoothScrollTo(0, binding.spReason.top)
+                    }
                 }
             }
         }
@@ -389,7 +393,7 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
             }
         }
 
-        if (callViewModel.isWillingToVisitUHC == false) {
+        if (shouldShowNotWillingReason() && callViewModel.isWillingToVisitUHC == false) {
             binding.reasonGroup.visibility = View.VISIBLE
         } else {
             binding.reasonGroup.visibility = View.GONE
@@ -420,7 +424,8 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
             (callViewModel.isSuccessful == false && selectedUnsuccessfulReason != getString(R.string.please_select))
 
         val canEnable =
-            if (selectedReason.equals(DefinedParams.COMPLIANCE_TYPE_OTHER) &&
+            if (shouldShowNotWillingReason() &&
+                selectedReason.equals(DefinedParams.COMPLIANCE_TYPE_OTHER) &&
                 binding.etOtherNotes.isVisible &&
                 binding.etOtherNotes.text?.isEmpty() == true
             ) {
@@ -433,7 +438,7 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
     }
 
     private fun canAllowForNo(): Boolean =
-        if (binding.spReason.isVisible) {
+        if (shouldShowNotWillingReason() && binding.spReason.isVisible) {
             binding.spReason.selectedItemPosition > 0
         } else {
             true
