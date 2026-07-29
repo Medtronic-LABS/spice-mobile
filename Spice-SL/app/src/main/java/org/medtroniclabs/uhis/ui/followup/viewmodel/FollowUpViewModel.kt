@@ -40,6 +40,7 @@ class FollowUpViewModel @Inject constructor(
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val followUpRepository: FollowUpRepository,
     override val metaRepository: MetaRepository,
+    private val isNonProd: Boolean,
 ) : BaseFilterViewModel(dispatcherIO, metaRepository) {
     var selectedFollowUpDetail: FollowUpPatientModel? = null
 
@@ -72,6 +73,11 @@ class FollowUpViewModel @Inject constructor(
      * A flag which tells whether user is CHCP or SK
      */
     val isChcp = CommonUtils.isCHCP()
+
+    /**
+     * A dummy flag for non prod, to do call on back tracked date
+     */
+    var callDateDays = 0L
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->
@@ -323,6 +329,7 @@ class FollowUpViewModel @Inject constructor(
                     wrongNumber,
                     calculateTotalTimeTaken(),
                     screeningRetryAttempts,
+                    callDateDays,
                 )
                 setAnalyticsFollowUpData(
                     it.id,
@@ -364,4 +371,6 @@ class FollowUpViewModel @Inject constructor(
             )
         }
     }
+
+    fun isNonProdEnv() = isNonProd
 }

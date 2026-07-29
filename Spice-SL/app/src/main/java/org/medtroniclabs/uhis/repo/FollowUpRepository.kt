@@ -144,6 +144,7 @@ class FollowUpRepository @Inject constructor(
         wrongNumber: Boolean,
         totalTimeTaken: Double?,
         screeningRetryAttempts: Int,
+        callDateDays: Long,
     ) {
         val followUp = roomHelper.getFollowUpById(followUpId) ?: return
         followUp.syncStatus = OfflineSyncStatus.NotSynced
@@ -154,7 +155,7 @@ class FollowUpRepository @Inject constructor(
 
         val callDetail = FollowUpCall(
             followUpId = followUpId,
-            callDate = DateUtils.formatDate(System.currentTimeMillis()) ?: "",
+            callDate = DateUtils.formatDate(System.currentTimeMillis() + callDateDays) ?: "",
             duration = totalTimeTaken,
             attempts = followUp.attempts,
             status = status,
