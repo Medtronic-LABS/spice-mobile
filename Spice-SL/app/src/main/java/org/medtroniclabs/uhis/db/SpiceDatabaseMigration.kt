@@ -104,6 +104,8 @@ object SpiceDatabaseMigration {
      *
      * [FOLLOW_UP_CALL]: merge visitRejectReason and unSuccessfulCallReason into reason;
      * rename otherVisitRejectReason to otherReason.
+     *
+     * [HealthFacilityEntity]: add type and linkedVillageIds.
      */
     val MIGRATION_7_8 = object : Migration(7, 8) {
         override fun migrate(db: SupportSQLiteDatabase) {
@@ -112,6 +114,9 @@ object SpiceDatabaseMigration {
             db.execSQL("ALTER TABLE $FOLLOW_UP_CALL DROP COLUMN visitRejectReason;")
             db.execSQL("ALTER TABLE $FOLLOW_UP_CALL DROP COLUMN unSuccessfulCallReason;")
             db.execSQL("ALTER TABLE $FOLLOW_UP_CALL DROP COLUMN otherVisitRejectReason;")
+
+            db.execSQL("ALTER TABLE HealthFacilityEntity ADD COLUMN type TEXT;")
+            db.execSQL("ALTER TABLE HealthFacilityEntity ADD COLUMN linkedVillageIds TEXT;")
         }
     }
 }

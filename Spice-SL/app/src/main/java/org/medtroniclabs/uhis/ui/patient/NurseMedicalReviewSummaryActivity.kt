@@ -28,7 +28,6 @@ import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import org.medtroniclabs.uhis.ui.patient.IntentConstants.NURSE_RESPONE
 import org.medtroniclabs.uhis.ui.patient.fragment.NurseBioDataFragment
 import org.medtroniclabs.uhis.ui.patient.fragment.PatientTypeDialog
-import org.medtroniclabs.uhis.ui.patient.util.CommonDialogInterface
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import kotlin.getValue
@@ -87,22 +86,11 @@ class NurseMedicalReviewSummaryActivity : BaseActivity(), View.OnClickListener {
                     hideLoading()
                     val sites = resourceState.data
                     if (!sites.isNullOrEmpty()) {
-                        (intent.extras?.customGetSerializable(NURSE_RESPONE) as Any?)?.let { mrResponse ->
-                            if (mrResponse is NurseCreateResponse) {
-                                val hashMap = HashMap<String, Any>()
-                                mrResponse.id.toString().toLongOrNull()?.let { respId ->
-                                    hashMap[DefinedParams.ID] = respId
-                                }
-                                mrResponse.patientTrackId.toString().toLongOrNull()?.let { respPatientTrackId ->
-                                    hashMap[DefinedParams.PATIENT_TRACK_ID] = respPatientTrackId
-                                }
-                                mrResponse.tenantId.toString().toLongOrNull()?.let { respTenantId ->
-                                    hashMap[DefinedParams.TENANT_ID] = respTenantId
-                                }
-                                PatientTypeDialog
-                                    .newInstance(hashMap, sites, commonDialogInterface)
-                                    .show(supportFragmentManager, PatientTypeDialog.TAG)
-                            }
+                        val memberId = nurseViewModel.patientDetailsValue?.memberId
+                        if (!memberId.isNullOrBlank()) {
+                            PatientTypeDialog
+                                .newInstance(memberId, sites)
+                                .show(supportFragmentManager, PatientTypeDialog.TAG)
                         }
                     }
                 }
@@ -138,7 +126,9 @@ class NurseMedicalReviewSummaryActivity : BaseActivity(), View.OnClickListener {
                         nurseViewModel.nurseMrRequestModel.patientVisitId =
                             intent.getLongExtra(IntentConstants.INTENT_VISIT_ID, -1L)
                         nurseViewModel.nurseMrRequestModel.tenantId = data.tenantId
-                        if (!data.ncdStatus.isNullOrBlank() && data.ncdStatus.equals(DefinedParams.CONTROLLED, true)) {
+                        if (!data.ncdStatus.isNullOrBlank() &&
+                            data.ncdStatus.equals(DefinedParams.CONTROLLED, true)
+                        ) {
                             nurseViewModel.fetchOUSiteList()
                         }
 
@@ -212,15 +202,6 @@ class NurseMedicalReviewSummaryActivity : BaseActivity(), View.OnClickListener {
             resultCardIndex -> {
                 addResultCardDetails(llFamilyRoot, responseModel)
             }
-        }
-    }
-
-    private val commonDialogInterface = object : CommonDialogInterface {
-        override fun onSuccess(
-            confirmedDiagnoses: ArrayList<String>?,
-            diagnosisNotes: String?,
-        ) {
-            showReviewStatus()
         }
     }
 

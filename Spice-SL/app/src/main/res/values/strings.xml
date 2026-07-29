@@ -1337,6 +1337,7 @@
     <string name="add_height" translatable="false">Add Height</string>
     <string name="edit_disease" translatable="false">Edit Disease</string>
     <string name="patient_type" translatable="false">Patient Type</string>
+    <string name="downward_referral" translatable="false">Downward Referral</string>
     <string name="edit_type" translatable="false">Edit Patient Type</string>
 
     <string name="community_profile" translatable="false">Community Profile</string>

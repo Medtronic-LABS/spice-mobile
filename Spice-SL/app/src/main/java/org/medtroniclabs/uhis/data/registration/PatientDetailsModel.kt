@@ -75,6 +75,7 @@ data class PatientDetailsModel(
     var sdoh: SDOHModel? = null,
     var emrNumber: String? = null,
     var village: String? = null,
+    var villageId: Long? = null,
     var isGestationalDiabetes: Boolean? = null,
     var siteId: Long? = null,
     var comorbidities: ArrayList<InitialEncounterRequest>? = null,

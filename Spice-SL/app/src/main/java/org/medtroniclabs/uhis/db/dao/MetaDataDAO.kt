@@ -583,6 +583,9 @@ interface MetaDataDAO {
     @Query("SELECT * FROM SiteEntity where siteLevel = 'Level 6'")
     suspend fun getOperatingUnitSites(): List<SiteEntity>
 
+    @Query("SELECT * FROM HealthFacilityEntity WHERE LOWER(type) = LOWER(:type) ORDER BY name ASC")
+    suspend fun getHealthFacilitiesByType(type: String): List<HealthFacilityEntity>
+
     @Query("DELETE FROM SiteEntity")
     suspend fun deleteSiteList()
 

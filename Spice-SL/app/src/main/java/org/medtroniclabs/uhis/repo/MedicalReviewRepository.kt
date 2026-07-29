@@ -31,10 +31,12 @@ import org.medtroniclabs.uhis.data.registration.SingleWindowModel
 import org.medtroniclabs.uhis.data.registration.SiteRoleModel
 import org.medtroniclabs.uhis.data.registration.TerminateSessionModel
 import org.medtroniclabs.uhis.data.registration.TransferCreateRequest
+import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.model.LabTestListRequest
@@ -44,6 +46,7 @@ import org.medtroniclabs.uhis.ncd.data.BPBGListModel
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisRequestResponse
 import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.network.ApiHelper
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import retrofit2.Response
 import javax.inject.Inject
 
@@ -155,6 +158,9 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getOperatingUnitSites(): List<SiteEntity> = roomHelper.getOperatingUnitSites()
 
+    suspend fun getCommunityClinicFacilities(): List<HealthFacilityEntity> =
+        roomHelper.getHealthFacilitiesByType(AssessmentDefinedParams.FACILITY_TYPE_COMMUNITY_CLINIC)
+
     suspend fun getPrescriptionList(request: PrescriptionListRequest) = apiHelper.getPrescriptionList(request)
 
     suspend fun removePrescription(request: PatientPrescriptionModel) = apiHelper.removePrescription(request)
@@ -199,7 +205,7 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun reviewLabTestResult(request: HashMap<String, Any>) = apiHelper.reviewLabTestResult(request)
 
-    suspend fun updatePatientType(request: HashMap<String, Any>) = apiHelper.updatePatientType(request)
+    suspend fun updatePrescribedFacility(request: UpdatePrescribedFacilityRequest) = apiHelper.updatePrescribedFacility(request)
 
     suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest) = apiHelper.getPatientFillPrescriptionList(request)
 

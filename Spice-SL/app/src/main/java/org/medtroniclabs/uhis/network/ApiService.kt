@@ -149,6 +149,7 @@ import org.medtroniclabs.uhis.data.registration.SiteRoleModel
 import org.medtroniclabs.uhis.data.registration.SummaryResponse
 import org.medtroniclabs.uhis.data.registration.TerminateSessionModel
 import org.medtroniclabs.uhis.data.registration.TransferCreateRequest
+import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.CD4DetailsRequest
@@ -1395,9 +1396,9 @@ interface ApiService {
         @Body request: HashMap<String, Any>,
     ): Response<APIResponse<HashMap<String, Any>>>
 
-    @PUT("/spice-service/medical-review/update-prescribed-site")
-    suspend fun updatePatientType(
-        @Body request: HashMap<String, Any>,
+    @PUT("/spice-service/medical-review/update-prescribed-facility")
+    suspend fun updatePrescribedFacility(
+        @Body request: UpdatePrescribedFacilityRequest,
     ): Response<APIResponse<Boolean>>
 
     @POST("/spice-service/fill-prescription/update")

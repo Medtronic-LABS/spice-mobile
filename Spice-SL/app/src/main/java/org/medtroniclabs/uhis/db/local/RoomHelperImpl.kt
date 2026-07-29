@@ -1676,6 +1676,8 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getOperatingUnitSites(): List<SiteEntity> = metaDataDAO.getOperatingUnitSites()
 
+    override suspend fun getHealthFacilitiesByType(type: String): List<HealthFacilityEntity> = metaDataDAO.getHealthFacilitiesByType(type)
+
     override suspend fun saveDiagnosis(diseaseEntityList: ArrayList<DiagnosisEntity>) {
         metaDataDAO.saveDiagnosis(diseaseEntityList)
     }

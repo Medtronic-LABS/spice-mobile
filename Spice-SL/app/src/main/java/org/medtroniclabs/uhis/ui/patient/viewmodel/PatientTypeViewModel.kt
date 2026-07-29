@@ -11,6 +11,7 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.StringConverter
+import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
@@ -28,15 +29,15 @@ class PatientTypeViewModel @Inject constructor(
     @Inject
     lateinit var connectivityManager: ConnectivityManager
 
-    fun updatePatientType(
+    fun updatePrescribedFacility(
         context: Context,
-        request: HashMap<String, Any>,
+        request: UpdatePrescribedFacilityRequest,
     ) {
         viewModelScope.launch(dispatcherIO) {
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     patientTypeMap.postLoading()
-                    val response = medicalReviewRepo.updatePatientType(request)
+                    val response = medicalReviewRepo.updatePrescribedFacility(request)
                     if (response.isSuccessful) {
                         val body = response.body()
                         if (body?.status == true) {

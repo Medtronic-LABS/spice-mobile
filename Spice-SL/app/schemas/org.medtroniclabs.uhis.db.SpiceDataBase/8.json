@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 8,
-    "identityHash": "eb167b4a92277ff354102b756d7cbb83",
+    "identityHash": "2b3e27e02d8db211aad02368c760dd26",
     "entities": [
       {
         "tableName": "Household",
@@ -783,7 +783,7 @@
       },
       {
         "tableName": "HealthFacilityEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `tenantId` INTEGER NOT NULL, `districtId` INTEGER NOT NULL, `chiefdomId` INTEGER NOT NULL, `fhirId` TEXT, `isDefault` INTEGER NOT NULL, `isUserSite` INTEGER NOT NULL, `phoneNumber` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `tenantId` INTEGER NOT NULL, `districtId` INTEGER NOT NULL, `chiefdomId` INTEGER NOT NULL, `fhirId` TEXT, `type` TEXT, `isDefault` INTEGER NOT NULL, `isUserSite` INTEGER NOT NULL, `phoneNumber` TEXT, `linkedVillageIds` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -821,6 +821,11 @@
             "affinity": "TEXT"
           },
           {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT"
+          },
+          {
             "fieldPath": "isDefault",
             "columnName": "isDefault",
             "affinity": "INTEGER",
@@ -835,6 +840,11 @@
           {
             "fieldPath": "phoneNumber",
             "columnName": "phoneNumber",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "linkedVillageIds",
+            "columnName": "linkedVillageIds",
             "affinity": "TEXT"
           }
         ],
@@ -4202,7 +4212,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'eb167b4a92277ff354102b756d7cbb83')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2b3e27e02d8db211aad02368c760dd26')"
     ]
   }
 }

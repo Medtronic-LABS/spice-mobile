@@ -79,15 +79,16 @@ class OfflineStatusTypeConverter {
     }
 
     @TypeConverter
-    fun toLongList(value: String): ArrayList<Long> {
+    fun toLongList(value: String?): ArrayList<Long>? {
+        if (value.isNullOrBlank()) return null
         val listType: Type = object : TypeToken<ArrayList<Long>>() {}.type
         return Gson().fromJson(value, listType)
     }
 
     @TypeConverter
-    fun fromLongList(list: ArrayList<Long>): String {
-        val gson = Gson()
-        return gson.toJson(list)
+    fun fromLongList(list: ArrayList<Long>?): String? {
+        if (list == null) return null
+        return Gson().toJson(list)
     }
 
     @TypeConverter

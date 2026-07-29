@@ -666,43 +666,50 @@ class MetaRepository @Inject constructor(
         roomHelper.deleteAllHealthFacility()
         list.forEach { healthFacility ->
             roomHelper.saveHealthFacility(
-                HealthFacilityEntity(
-                    id = healthFacility.id,
-                    name = healthFacility.name,
-                    districtId = healthFacility.district.id,
-                    chiefdomId = healthFacility.chiefdom?.id ?: healthFacility.chiefdomId,
-                    tenantId = healthFacility.tenantId,
-                    fhirId = healthFacility.fhirId,
-                    isDefault = if (healthFacility.id == defaultId) {
-                        SecuredPreference.putString(
-                            SecuredPreference.EnvironmentKey.IS_DEFAULT_SITE_ID.name,
-                            healthFacility.fhirId,
-                        )
-                        true
-                    } else {
-                        false
-                    },
-                    isUserSite = userHealthFacilities?.any { userSiteFacility -> userSiteFacility.id == healthFacility.id } ?: false,
-                    phoneNumber = healthFacility.phuFocalPersonNumber?.toString() ?: "",
+                mapToHealthFacilityEntity(
+                    healthFacility = healthFacility,
+                    defaultId = defaultId,
+                    isUserSite = userHealthFacilities?.any { it.id == healthFacility.id } ?: false,
                 ),
             )
         }
         val otherUserHealthFacility = userHealthFacilities?.filterNot { it in list }
         otherUserHealthFacility?.forEach { healthFacility ->
             roomHelper.saveHealthFacility(
-                HealthFacilityEntity(
-                    id = healthFacility.id,
-                    name = healthFacility.name,
-                    districtId = healthFacility.district.id,
-                    chiefdomId = healthFacility.chiefdom?.id ?: healthFacility.chiefdomId,
-                    tenantId = healthFacility.tenantId,
-                    fhirId = healthFacility.fhirId,
-                    isDefault = healthFacility.id == defaultId,
-                    isUserSite = userHealthFacilities.any { userSiteFacility -> userSiteFacility.id == healthFacility.id },
-                    phoneNumber = healthFacility.phuFocalPersonNumber?.toString(),
+                mapToHealthFacilityEntity(
+                    healthFacility = healthFacility,
+                    defaultId = defaultId,
+                    isUserSite = true,
                 ),
             )
         }
+    }
+
+    private fun mapToHealthFacilityEntity(
+        healthFacility: HealthFacility,
+        defaultId: Long,
+        isUserSite: Boolean,
+    ): HealthFacilityEntity {
+        val isDefault = healthFacility.id == defaultId
+        if (isDefault) {
+            SecuredPreference.putString(
+                SecuredPreference.EnvironmentKey.IS_DEFAULT_SITE_ID.name,
+                healthFacility.fhirId,
+            )
+        }
+        return HealthFacilityEntity(
+            id = healthFacility.id,
+            name = healthFacility.name,
+            districtId = healthFacility.district.id,
+            chiefdomId = healthFacility.chiefdom?.id ?: healthFacility.chiefdomId,
+            tenantId = healthFacility.tenantId,
+            fhirId = healthFacility.fhirId,
+            type = healthFacility.type,
+            isDefault = isDefault,
+            isUserSite = isUserSite,
+            phoneNumber = healthFacility.phuFocalPersonNumber?.toString(),
+            linkedVillageIds = ArrayList(healthFacility.linkedVillages.map { it.id }),
+        )
     }
 
     private fun saveFhirId(

@@ -11,24 +11,24 @@ import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
+import org.medtroniclabs.uhis.appextensions.setDialogPercentForWidth
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.checkIsTablet
+import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.databinding.DialogControlledPatientStatusBinding
-import org.medtroniclabs.uhis.db.entity.SiteEntity
+import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
-import org.medtroniclabs.uhis.ui.patient.util.CommonDialogInterface
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientTypeViewModel
 import kotlin.getValue
 
 @AndroidEntryPoint
 class PatientTypeDialog(
-    private val hMap: HashMap<String, Any>,
-    private val sites: ArrayList<SiteEntity>,
-    private val commonDialogInterface: CommonDialogInterface,
+    private val memberId: String,
+    private val sites: ArrayList<HealthFacilityEntity>,
 ) :
     DialogFragment(), View.OnClickListener {
     private lateinit var binding: DialogControlledPatientStatusBinding
@@ -40,10 +40,9 @@ class PatientTypeDialog(
         const val TAG = "PatientTypeDialog"
 
         fun newInstance(
-            hMap: HashMap<String, Any>,
-            sites: ArrayList<SiteEntity>,
-            commonDialogInterface: CommonDialogInterface,
-        ) = PatientTypeDialog(hMap, sites, commonDialogInterface)
+            memberId: String,
+            sites: ArrayList<HealthFacilityEntity>,
+        ) = PatientTypeDialog(memberId, sites)
     }
 
     override fun onCreateView(
@@ -72,7 +71,8 @@ class PatientTypeDialog(
         if (CommonUtils.checkIsLargeTablet(requireContext()) || checkIsTablet(requireContext())) {
             setDialogPercent(getWidthPercentage(), getHeightPercentage())
         } else {
-            setDialogPercent(45, 80)
+            // Phone: wide enough for status text; height wraps to content (avoids tall empty dialog).
+            setDialogPercentForWidth(90)
         }
     }
 
@@ -122,12 +122,10 @@ class PatientTypeDialog(
 
     private fun closeDialog() {
         dismiss()
-        commonDialogInterface.onSuccess(null, null)
     }
 
-    private fun loadSites(data: ArrayList<SiteEntity>) {
-        adapter =
-            CustomSpinnerAdapter(requireContext())
+    private fun loadSites(data: ArrayList<HealthFacilityEntity>) {
+        adapter = CustomSpinnerAdapter(requireContext())
         val dropDownList = ArrayList<Map<String, Any>>()
         dropDownList.add(
             hashMapOf<String, Any>(
@@ -135,34 +133,36 @@ class PatientTypeDialog(
                 DefinedParams.ID to DefinedParams.DEFAULT_SELECT_ID,
             ),
         )
-        data.forEach {
+        data.forEach { facility ->
+            // API expects healthFacilityId as the facility fhirId (numeric).
+            val healthFacilityId = facility.fhirId?.toLongOrNull() ?: facility.id
             dropDownList.add(
                 hashMapOf<String, Any>(
-                    DefinedParams.NAME to it.name,
-                    DefinedParams.ID to it.id,
+                    DefinedParams.NAME to facility.name,
+                    DefinedParams.ID to healthFacilityId,
                 ),
             )
-            adapter?.setData(dropDownList)
-            binding.etSitesSpinner.adapter = adapter
-            binding.etSitesSpinner.onItemSelectedListener =
-                object : AdapterView.OnItemSelectedListener {
-                    override fun onItemSelected(
-                        adapterView: AdapterView<*>?,
-                        view: View?,
-                        pos: Int,
-                        itemId: Long,
-                    ) {
-                        binding.btnSubmit.isEnabled = pos > 0
-                    }
-
-                    override fun onNothingSelected(p0: AdapterView<*>?) {
-                    }
-                }
         }
+        adapter?.setData(dropDownList)
+        binding.etSitesSpinner.adapter = adapter
+        binding.etSitesSpinner.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    adapterView: AdapterView<*>?,
+                    view: View?,
+                    pos: Int,
+                    itemId: Long,
+                ) {
+                    binding.btnSubmit.isEnabled = pos > 0
+                }
+
+                override fun onNothingSelected(p0: AdapterView<*>?) {
+                }
+            }
     }
 
     private fun initViews() {
-        binding.labelHeader.ivClose.safeClickListener(this)
+        binding.labelHeader.ivClose.visibility = View.GONE
         binding.btnCancel.safeClickListener(this)
         binding.btnSubmit.safeClickListener(this)
         loadSites(sites)
@@ -170,17 +170,26 @@ class PatientTypeDialog(
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnCancel.id, binding.labelHeader.ivClose.id -> {
+            binding.btnCancel.id -> {
                 closeDialog()
             }
 
             binding.btnSubmit.id -> {
                 val selectedItem =
                     adapter?.getData(position = binding.etSitesSpinner.selectedItemPosition)
-                selectedItem?.let {
-                    hMap[DefinedParams.PRESCRIBED_SITE_ID] =
-                        it[DefinedParams.ID].toString().toLong()
-                    viewModel.updatePatientType(requireContext(), hMap)
+                val healthFacilityId = selectedItem
+                    ?.get(DefinedParams.ID)
+                    ?.toString()
+                    ?.toLongOrNull()
+                    ?.takeIf { it != DefinedParams.DEFAULT_SELECT_ID }
+                if (healthFacilityId != null) {
+                    viewModel.updatePrescribedFacility(
+                        requireContext(),
+                        UpdatePrescribedFacilityRequest(
+                            memberId = memberId,
+                            healthFacilityId = healthFacilityId,
+                        ),
+                    )
                 }
             }
         }

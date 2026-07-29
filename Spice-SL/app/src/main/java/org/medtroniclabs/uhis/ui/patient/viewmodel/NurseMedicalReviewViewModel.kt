@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.data.registration.NurseCreateResponse
 import org.medtroniclabs.uhis.data.registration.NurseMrRequestModel
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
 import org.medtroniclabs.uhis.data.registration.UnselectedDiagnosis
-import org.medtroniclabs.uhis.db.entity.SiteEntity
+import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.SymptomEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
@@ -71,7 +71,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
     var nurseCreateResponse = MutableLiveData<Resource<NurseCreateResponse>>()
     var newPatientId: Long? = null
     var glucoseType = HashMap<String, Any>()
-    var ouSitesLiveData = MutableLiveData<Resource<ArrayList<SiteEntity>>>()
+    var ouSitesLiveData = MutableLiveData<Resource<ArrayList<HealthFacilityEntity>>>()
     var selectedSymptomsAndAdherenceLiveData = MutableLiveData<String>()
     var glucoseLog: GlucoseLog? = null
     var glucoseLogList: ArrayList<GlucoseLog>? = null
@@ -402,8 +402,13 @@ class NurseMedicalReviewViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             ouSitesLiveData.postLoading()
             try {
-                val ouSiteList = medicalReviewRepo.getOperatingUnitSites()
-                val siteList = Resource(ResourceState.SUCCESS, ArrayList(ouSiteList))
+                val villageId = patientDetailsValue?.villageId
+                val communityClinics = medicalReviewRepo
+                    .getCommunityClinicFacilities()
+                    .filter { facility ->
+                        villageId != null && facility.linkedVillageIds?.contains(villageId) == true
+                    }
+                val siteList = Resource(ResourceState.SUCCESS, ArrayList(communityClinics))
                 ouSitesLiveData.postValue(siteList)
             } catch (e: Exception) {
                 ouSitesLiveData.postValue(Resource(ResourceState.ERROR))

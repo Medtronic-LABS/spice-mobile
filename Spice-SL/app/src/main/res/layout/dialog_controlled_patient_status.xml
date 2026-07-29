@@ -2,12 +2,12 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:id="@+id/llRoot"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_margin="@dimen/_10sdp"
         android:animateLayoutChanges="true"
         android:orientation="vertical"
@@ -18,13 +18,14 @@
 
         <com.google.android.material.card.MaterialCardView
             style="@style/CardView_Style"
-            android:layout_height="match_parent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginVertical="@dimen/_6sdp"
             app:cardUseCompatPadding="true">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:id="@+id/titleCard"
@@ -40,7 +41,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        app:dialogTitle="@string/patient_type"
+                        app:dialogTitle="@string/downward_referral"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -51,17 +52,16 @@
                     android:id="@+id/contentCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
                     android:padding="@dimen/_15sdp"
                     app:layout_constraintTop_toBottomOf="@id/titleCard">
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvLbl"
                         style="@style/TextStyle_Regular_16"
-                        android:layout_width="@dimen/_0dp"
-                        android:text="@string/current_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/patient_status"
                         app:layout_constraintBottom_toBottomOf="@id/tvValue"
-                        app:layout_constraintEnd_toStartOf="@id/tvSeparator"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="@id/tvValue" />
 
@@ -70,18 +70,21 @@
                         style="@style/TextStyle_Regular_16"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_4sdp"
                         android:text="@string/separator_colon"
                         app:layout_constraintBottom_toBottomOf="@id/tvValue"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/tvLbl"
                         app:layout_constraintTop_toTopOf="@id/tvValue" />
 
                     <androidx.appcompat.widget.AppCompatTextView
                         android:id="@+id/tvValue"
                         style="@style/TextStyle_18_NavyBlue"
                         android:layout_width="0dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/_10sdp"
                         android:layout_marginTop="@dimen/_5sdp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="@string/controlled"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/tvSeparator"
@@ -90,6 +93,8 @@
                     <TextView
                         android:id="@+id/tvReasonLbl"
                         style="@style/TextStyle_Regular_16"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_20sdp"
                         android:text="@string/community_clinic"
                         app:layout_constraintStart_toStartOf="parent"
@@ -112,7 +117,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_1sdp"
                     android:background="@color/edittext_stroke"
-                    app:layout_constraintBottom_toTopOf="@+id/clFooter" />
+                    app:layout_constraintBottom_toTopOf="@+id/clFooter"
+                    app:layout_constraintTop_toBottomOf="@id/contentCard" />
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/clFooter"
@@ -120,7 +126,8 @@
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="@dimen/_15sdp"
                     android:paddingVertical="@dimen/_10sdp"
-                    app:layout_constraintBottom_toBottomOf="parent">
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/bottomDivider">
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnCancel"

@@ -152,6 +152,7 @@ import org.medtroniclabs.uhis.data.registration.SiteRoleModel
 import org.medtroniclabs.uhis.data.registration.SummaryResponse
 import org.medtroniclabs.uhis.data.registration.TerminateSessionModel
 import org.medtroniclabs.uhis.data.registration.TransferCreateRequest
+import org.medtroniclabs.uhis.data.registration.UpdatePrescribedFacilityRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardRequest
 import org.medtroniclabs.uhis.data.registration.UserDashboardResponse
 import org.medtroniclabs.uhis.data.resource.CD4DetailsRequest
@@ -877,7 +878,8 @@ class ApiHelperImpl @Inject constructor(
     override suspend fun reviewLabTestResult(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> =
         apiService.reviewLabTestResult(request)
 
-    override suspend fun updatePatientType(request: HashMap<String, Any>): Response<APIResponse<Boolean>> = apiService.updatePatientType(request)
+    override suspend fun updatePrescribedFacility(request: UpdatePrescribedFacilityRequest): Response<APIResponse<Boolean>> =
+        apiService.updatePrescribedFacility(request)
 
     override suspend fun getPatientFillPrescriptionList(request: FillPrescriptionRequest): Response<APIResponse<ArrayList<FillPrescriptionListResponse>>> =
         apiService.getPatientFillPrescriptionList(request)

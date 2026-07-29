@@ -12,7 +12,10 @@ data class HealthFacilityEntity(
     val districtId: Long,
     val chiefdomId: Long,
     val fhirId: String? = null,
+    val type: String? = null,
     val isDefault: Boolean = false,
     val isUserSite: Boolean = false,
     val phoneNumber: String? = null,
+    /** Village ids from user-data `linkedVillages`; used to scope Patient Type site list. */
+    val linkedVillageIds: ArrayList<Long>? = null,
 )

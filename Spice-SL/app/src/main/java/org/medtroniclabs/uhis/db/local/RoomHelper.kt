@@ -1107,6 +1107,8 @@ interface RoomHelper {
 
     suspend fun getOperatingUnitSites(): List<SiteEntity>
 
+    suspend fun getHealthFacilitiesByType(type: String): List<HealthFacilityEntity>
+
     suspend fun saveDiagnosis(diseaseEntityList: ArrayList<DiagnosisEntity>)
 
     suspend fun deleteDiagnosisList()
