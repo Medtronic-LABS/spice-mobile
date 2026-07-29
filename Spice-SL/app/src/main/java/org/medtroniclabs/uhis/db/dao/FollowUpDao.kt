@@ -47,8 +47,8 @@ interface FollowUpDao {
             "CASE WHEN :cvdRisk IS NULL OR :cvdRisk = '' THEN 1 " +
             "ELSE ((:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_0_TO_LT_5}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 0 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 5) OR " +
             "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_5_TO_LT_10}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 5 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 10) OR " +
-            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_10_TO_20}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 10 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 20) OR " +
-            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_20_TO_30}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 20 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 30) OR " +
+            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_10_TO_LT_20}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 10 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 20) OR " +
+            "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_20_TO_LT_30}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 20 AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) < 30) OR " +
             "(:cvdRisk = '${FollowUpDefinedParams.CVD_RISK_30_AND_ABOVE}' AND CAST(json_extract(mah.observations, '$.cvdRiskScore') AS REAL) >= 30)" +
             ") END AND " +
             "CASE WHEN :riskStatus IS NULL OR :riskStatus = '' THEN 1 ELSE (" +

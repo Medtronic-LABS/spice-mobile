@@ -262,12 +262,12 @@ class FollowUpViewModel @Inject constructor(
                 type = FollowUpDefinedParams.CVD_RISK_5_TO_LT_10,
             ),
             ChipViewItemModel(
-                name = "10% to 20%",
-                type = FollowUpDefinedParams.CVD_RISK_10_TO_20,
+                name = "10% to <20%",
+                type = FollowUpDefinedParams.CVD_RISK_10_TO_LT_20,
             ),
             ChipViewItemModel(
-                name = "20% to 30%",
-                type = FollowUpDefinedParams.CVD_RISK_20_TO_30,
+                name = "20% to <30%",
+                type = FollowUpDefinedParams.CVD_RISK_20_TO_LT_30,
             ),
             ChipViewItemModel(
                 name = "30% and Above",
