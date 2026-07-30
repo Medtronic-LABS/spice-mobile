@@ -34,7 +34,7 @@ data class FollowUpPatientModel(
     val encounterType: String?,
     val encounterName: String?,
     val encounterId: String? = null,
-    val calledAt: Long? = null,
+    val recentCalledAt: Long? = null,
     val attempts: Int = 0,
     val nextVisitDate: String? = null,
     val encounterDate: String? = null,
