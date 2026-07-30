@@ -8,7 +8,8 @@ import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import kotlin.collections.get
-import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Utility class for evaluating ANC assessment conditions
@@ -319,9 +320,10 @@ object ANCAssessmentEvaluator {
             conditions.add(ANCUrgentReferrals.ABNORMAL_FUNDAL_HEIGHT.value + "::" + ANCUrgentReferrals.ABNORMAL_FUNDAL_HEIGHT.cultureValue)
         }
 
-        // 4. Abnormal weight gain
+        // 4. Abnormal weight gain (More than expected)
         val weightValue = getValueFromNestedMap(resultMap, AssessmentDefinedParams.WEIGHT)
-        if (evaluateAncWeightStatus(weightValue, ancVisitNumber, pregnancyDetail)?.first == AssessmentDefinedParams.STATUS_ABNORMAL) {
+        val weightStatus = evaluateAncWeightStatus(weightValue, ancVisitNumber, pregnancyDetail, gestationalAgeWeeks)?.first
+        if (weightStatus == AssessmentDefinedParams.STATUS_WEIGHT_GAIN_MORE) {
             conditions.add(ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.value + "::" + ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.cultureValue)
         }
 
@@ -362,6 +364,8 @@ object ANCAssessmentEvaluator {
         dateOfBirth: String?,
         hasOtherSelected: Boolean = false,
         pregnancyDetail: PregnancyDetail?,
+        ancVisitNumber: Int = 0,
+        gestationalAgeWeeks: Double? = null,
     ): List<String> {
         val conditions = mutableListOf<String>()
 
@@ -435,6 +439,14 @@ object ANCAssessmentEvaluator {
                     ANCNonUrgentReferrals.LOW_WEIGHT.cultureValue,
             )
         }
+
+        // Inadequate weight gain
+        val weightValue = getValueFromNestedMap(resultMap, AssessmentDefinedParams.WEIGHT)
+        val weightStatus = evaluateAncWeightStatus(weightValue, ancVisitNumber, pregnancyDetail, gestationalAgeWeeks)?.first
+        if (weightStatus == AssessmentDefinedParams.STATUS_WEIGHT_GAIN_LESS) {
+            conditions.add(ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.value + "::" + ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.cultureValue)
+        }
+
         // 9. Any Other - if "other" option is selected in danger signs
         if (hasOtherSelected) {
             conditions.add(ANCNonUrgentReferrals.OTHER.value + "::" + ANCNonUrgentReferrals.OTHER.cultureValue)
@@ -559,36 +571,66 @@ object ANCAssessmentEvaluator {
     }
 
     /**
-     * Evaluate : From 2nd ANC visit onwards – Auto-calculate difference in weight from previous ANC visit and highlight abnormal weight gain between ANC visits
-     * i.e, less or more than expected weight gain of 1 kg per 15 days
+     * Evaluate weight gain based on trimester-specific thresholds (on monthly basis):
+     * 1st Trimester (0-12 weeks): < 0.5 kg and > 2kg per month
+     * 2nd Trimester (12-24 weeks): < 1 kg and > 2 kg per month
+     * 3rd Trimester (> 24 weeks): < 1.5 kg and > 2 kg per month
      */
     fun evaluateAncWeightStatus(
         value: Any?,
         ancVisitNumber: Int,
         pregnancyDetail: PregnancyDetail?,
+        gestationalAgeWeeks: Double? = null,
     ): Pair<String?, String?>? =
         if (ancVisitNumber < 2) {
             // If visit is less than 2 then no need to calculate risk
             null
         } else {
-            val weight = CommonUtils.getDouble(value).takeIf { it > 0 }
+            val weight = CommonUtils.getDoubleOrNull(value).takeIf { it != null && it > 0 }
+            val previousWeight = pregnancyDetail?.ancWeight?.takeIf { it > 0 }
             val daysSinceLastVisit = pregnancyDetail
                 ?.ancVisitDate
                 ?.let { DateUtils.parseDate(it) }
                 ?.getLongTime()
                 ?.let { DateUtils.getDaysDifference(it) }
-            val previousWeight = pregnancyDetail
-                ?.ancWeight
-                ?.takeIf { it > 0 }
-            if (weight == null || daysSinceLastVisit == null || previousWeight == null) {
+
+            if (weight == null || daysSinceLastVisit == null || daysSinceLastVisit <= 0 || previousWeight == null || gestationalAgeWeeks == null) {
                 null
             } else {
-                val weightDiff = abs(weight - previousWeight)
-                val daysForCalculate = daysSinceLastVisit / 15
-                if (weightDiff != daysForCalculate.toDouble()) {
-                    AssessmentDefinedParams.STATUS_ABNORMAL to AssessmentDefinedParams.BN_STATUS_ABNORMAL
-                } else {
-                    null
+                // Segmented Weekly Rates (based on 28-day month / 4-week month)
+                // T1: 0.5kg/month = 0.125 kg/week
+                // T2: 1.0kg/month = 0.250 kg/week
+                // T3: 1.5kg/month = 0.375 kg/week
+                // Max: 2.0kg/month = 0.500 kg/week
+                val rateT1 = 0.125
+                val rateT2 = 0.250
+                val rateT3 = 0.375
+                val rateMax = 0.500
+
+                val endWeeks = gestationalAgeWeeks
+                val startWeeks = max(0.0, endWeeks - (daysSinceLastVisit / 7.0))
+
+                val weeksInT1 = max(0.0, min(12.0, endWeeks) - max(0.0, startWeeks))
+                val weeksInT2 = max(0.0, min(24.0, endWeeks) - max(12.0, startWeeks))
+                val weeksInT3 = max(0.0, endWeeks - max(24.0, startWeeks))
+
+                val expectedMinGain = (weeksInT1 * rateT1) + (weeksInT2 * rateT2) + (weeksInT3 * rateT3)
+                val expectedMaxGain = (endWeeks - startWeeks) * rateMax
+
+                val actualGain = weight - previousWeight
+
+                when {
+                    actualGain < expectedMinGain -> {
+                        AssessmentDefinedParams.STATUS_WEIGHT_GAIN_LESS to AssessmentDefinedParams.BN_STATUS_WEIGHT_GAIN_LESS
+                    }
+
+                    actualGain > expectedMaxGain -> {
+                        AssessmentDefinedParams.STATUS_WEIGHT_GAIN_MORE to AssessmentDefinedParams.BN_STATUS_WEIGHT_GAIN_MORE
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
             }
         }

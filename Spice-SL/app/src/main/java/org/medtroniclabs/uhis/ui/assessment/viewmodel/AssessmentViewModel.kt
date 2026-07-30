@@ -5,6 +5,7 @@ import android.location.Location
 import android.text.SpannableStringBuilder
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.text.color
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -249,7 +250,13 @@ class AssessmentViewModel @Inject constructor(
     /**
      * A dummy flag for non prod, to do assessment on back tracked date
      */
-    var assessmentDateReverse = 0L
+    private val _assessmentDateReverse = MutableLiveData(0L)
+    val assessmentDateReverseLiveData: LiveData<Long> = _assessmentDateReverse
+    var assessmentDateReverse: Long
+        get() = _assessmentDateReverse.value ?: 0L
+        set(value) {
+            _assessmentDateReverse.value = value
+        }
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->

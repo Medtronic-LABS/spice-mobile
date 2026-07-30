@@ -927,6 +927,8 @@
     <string name="pending_registration">বিচারাধীন নিবন্ধন</string>
     <string name="cvd_risk">সিভিডি ঝুঁকি</string>
     <string name="high_risk">উচ্চ ঝুঁকি</string>
+    <string name="weight_gain_less_than_expected">ওজন বৃদ্ধি প্রত্যাশার চেয়ে কম</string>
+    <string name="weight_gain_more_than_expected">ওজন বৃদ্ধি প্রত্যাশার চেয়ে বেশি</string>
     <string name="comorbidities">সহ-রোগ</string>
     <string name="lifestyle_assessment">জীবনযাত্রার মূল্যায়ন</string>
     <string name="lifestyle_assessment_mandatory">জীবনযাত্রার মূল্যায়ন</string>

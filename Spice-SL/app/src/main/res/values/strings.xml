@@ -954,6 +954,8 @@
     <string name="pending_registration">Pending Registration</string>
     <string name="cvd_risk">CVD Risk</string>
     <string name="high_risk">High Risk</string>
+    <string name="weight_gain_less_than_expected">Weight gain less than expected</string>
+    <string name="weight_gain_more_than_expected">Weight gain more than expected</string>
     <string name="comorbidities">Comorbidities</string>
     <string name="lifestyle_assessment">Lifestyle Assessment</string>
     <string name="lifestyle_assessment_mandatory">Lifestyle Assessment<font fgcolor='#FFFF0000'> *</font></string>

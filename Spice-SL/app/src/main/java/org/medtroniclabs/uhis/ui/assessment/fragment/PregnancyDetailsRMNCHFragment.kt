@@ -14,7 +14,6 @@ import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_DD_MMMM_YYYY
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
 import org.medtroniclabs.uhis.common.DateUtils.calculateAge
-import org.medtroniclabs.uhis.common.DateUtils.calculateGestationalAge
 import org.medtroniclabs.uhis.common.DateUtils.formatGestationalAge
 import org.medtroniclabs.uhis.common.DateUtils.getLastMenstrualDate
 import org.medtroniclabs.uhis.common.DateUtils.getV2YearMonthAndWeek
@@ -27,6 +26,8 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
 
 class PregnancyDetailsRMNCHFragment : BaseFragment() {
     private lateinit var binding: FragmentPregnancyDetailsRmnchBinding
@@ -59,12 +60,20 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
         viewModel.pregnancyDetailLiveData.observe(viewLifecycleOwner) { details ->
             showPregnancyDetails(details)
         }
+        viewModel.assessmentDateReverseLiveData.observe(viewLifecycleOwner) {
+            if (viewModel.pregnancyDetailLiveData.isInitialized) {
+                showPregnancyDetails(viewModel.pregnancyDetailLiveData.value)
+            }
+        }
     }
 
     private fun showPregnancyDetails(pregnancyDetail: PregnancyDetail?) {
         binding.llPregnancyInfo.removeAllViews()
 
-        val formattedCurrentDate = DateUtils.getTodayDateDDMMYYYY(DATE_ddMMyyyy)
+        val formattedCurrentDate = DateUtils.getDateString(
+            Calendar.getInstance().timeInMillis + viewModel.assessmentDateReverse,
+            inputFormat = DATE_ddMMyyyy,
+        )
 
         if (viewModel.workflowName == RMNCH.ANC) {
             // Calculate visit count once for ANC workflow
@@ -100,10 +109,13 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
                 detail.lastMenstrualPeriod?.let { lmp ->
                     try {
                         val lmpDate = getLastMenstrualDate(lmp)
+                        val gestationalAgeInDays = TimeUnit.MILLISECONDS.toDays(
+                            Calendar.getInstance().timeInMillis +
+                                viewModel.assessmentDateReverse -
+                                lmpDate.timeInMillis,
+                        )
                         val gestationalAgeWeekString = formatGestationalAge(
-                            calculateGestationalAge(
-                                lmpDate,
-                            ),
+                            Pair(gestationalAgeInDays / 7, gestationalAgeInDays % 7),
                             requireContext(),
                         )
                         createSummary(

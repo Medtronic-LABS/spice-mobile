@@ -1820,17 +1820,28 @@ class AssessmentRMNCHFragment :
 
         if (weight == 0.0) return null
 
-        return if (weight < 45.0) {
-            Pair(
-                AssessmentDefinedParams.STATUS_HIGH_RISK,
-                AssessmentDefinedParams.BN_STATUS_HIGH_RISK,
-            )
+        val statuses = mutableListOf<String>()
+        val bnStatuses = mutableListOf<String>()
+
+        if (weight < 45.0) {
+            statuses.add(AssessmentDefinedParams.STATUS_NON_EMERGENCY_REFERRAL)
+            bnStatuses.add(AssessmentDefinedParams.BN_STATUS_NON_EMERGENCY_REFERRAL)
+        }
+
+        val weightGainStatus = ANCAssessmentEvaluator.evaluateAncWeightStatus(
+            value,
+            getANCVisitNumber(),
+            viewModel.pregnancyDetailLiveData.value,
+            calculateGestationalAgeInWeeks(),
+        )
+
+        weightGainStatus?.first?.let { statuses.add(it) }
+        weightGainStatus?.second?.let { bnStatuses.add(it) }
+
+        return if (statuses.isNotEmpty()) {
+            Pair(statuses.joinToString(", "), bnStatuses.joinToString(", "))
         } else {
-            ANCAssessmentEvaluator.evaluateAncWeightStatus(
-                value,
-                getANCVisitNumber(),
-                viewModel.pregnancyDetailLiveData.value,
-            )
+            null
         }
     }
 
@@ -2102,7 +2113,7 @@ class AssessmentRMNCHFragment :
 
         // Store anc visit date
         ancHashMap[AssessmentDefinedParams.ANC_VISIT_DATE] = DateUtils.getDateString(
-            Calendar.getInstance().timeInMillis,
+            Calendar.getInstance().timeInMillis + viewModel.assessmentDateReverse,
             inputFormat = DateUtils.DATE_FORMAT_yyyyMMdd,
             outputFormat = DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
         )
