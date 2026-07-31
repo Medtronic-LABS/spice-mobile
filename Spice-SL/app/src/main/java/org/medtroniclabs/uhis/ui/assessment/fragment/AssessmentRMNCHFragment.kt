@@ -24,6 +24,8 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DateUtils.calculateAgeInMonths
+import org.medtroniclabs.uhis.common.DateUtils.formatGestationalAge
+import org.medtroniclabs.uhis.common.DateUtils.getLastMenstrualDate
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.EntityMapper
 import org.medtroniclabs.uhis.common.StringConverter
@@ -60,6 +62,7 @@ import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
 import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class AssessmentRMNCHFragment :
     BaseFragment(),
@@ -1168,9 +1171,13 @@ class AssessmentRMNCHFragment :
         try {
             // Try to get from pregnancy detail
             viewModel.pregnancyDetailLiveData.value?.lastMenstrualPeriod?.let { lmp ->
-                val lmpCalendar = DateUtils.getLastMenstrualDate(lmp)
-                val gestationalAge = DateUtils.calculateGestationalAge(lmpCalendar)
-                gestationalAge.first.toDouble() + (gestationalAge.second / AssessmentDefinedParams.DAYS_PER_WEEK)
+                val lmpDate = getLastMenstrualDate(lmp)
+                val gestationalAgeInDays = TimeUnit.MILLISECONDS.toDays(
+                    Calendar.getInstance().timeInMillis +
+                        viewModel.assessmentDateReverse -
+                        lmpDate.timeInMillis,
+                )
+                (gestationalAgeInDays / 7) + ((gestationalAgeInDays % 7) / AssessmentDefinedParams.DAYS_PER_WEEK)
             }
         } catch (_: Exception) {
             null
