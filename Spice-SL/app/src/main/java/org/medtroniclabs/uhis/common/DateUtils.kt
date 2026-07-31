@@ -1360,6 +1360,15 @@ object DateUtils {
         return SimpleDateFormat(inputFormat, Locale.ENGLISH).format(calendar.time)
     }
 
+    fun getFormattedDate(
+        timeInMillis: Long,
+        inputFormat: String,
+    ): String {
+        val calendar = Calendar.getInstance()
+        calendar.timeInMillis = timeInMillis
+        return SimpleDateFormat(inputFormat, Locale.ENGLISH).format(calendar.time)
+    }
+
     fun getTwoYearsLater(): Long {
         val chosenDate = Calendar.getInstance().apply {
             add(Calendar.YEAR, 2)

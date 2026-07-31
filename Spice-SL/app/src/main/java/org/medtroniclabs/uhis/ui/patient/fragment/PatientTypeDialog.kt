@@ -162,7 +162,7 @@ class PatientTypeDialog(
     }
 
     private fun initViews() {
-        binding.labelHeader.ivClose.visibility = View.GONE
+        binding.labelHeader.ivClose.safeClickListener(this)
         binding.btnCancel.safeClickListener(this)
         binding.btnSubmit.safeClickListener(this)
         loadSites(sites)
@@ -170,7 +170,7 @@ class PatientTypeDialog(
 
     override fun onClick(mView: View?) {
         when (mView?.id) {
-            binding.btnCancel.id -> {
+            binding.labelHeader.ivClose.id, binding.btnCancel.id -> {
                 closeDialog()
             }
 
