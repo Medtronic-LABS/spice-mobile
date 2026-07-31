@@ -121,7 +121,7 @@ class PatientListAdapter(private val callback: (Int, FollowUpPatientModel) -> Un
 
                 tvReason.text = data.getReason(context.getString(R.string.hyphen_symbol))
                 tvPatientStatus.text = context.getPatientStatus(data.patientStatus) ?: context.getString(R.string.hyphen_symbol)
-                tvLastCallAtValue.text = data.calledAt?.convertToLocalDateTime(format = DATE_TIME_CALL_DISPLAY_FORMAT) ?: "--"
+                tvLastCallAtValue.text = data.recentCalledAt?.convertToLocalDateTime(format = DATE_TIME_CALL_DISPLAY_FORMAT) ?: "--"
                 tvRemainingCount.text = CommonUtils.formatCountForCurrentLocale(data.remainingAttempts)
 
                 root.safeClickListener {

@@ -25,8 +25,11 @@ interface FollowUpDao {
 
     @Transaction
     @Query(
-        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, sve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, fu.referralFacilityType, ve.name AS unionName, " +
+        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, sve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, fu.referralFacilityType, ve.name AS unionName, " +
             "(SELECT status FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCallStatus, " +
+            // callDate is always UTC but its offset suffix varies (+0000, Z, +00:00), so only the
+            // offset-free part is parsed to keep SQLite from rejecting the RFC 822 style suffix.
+            "(SELECT CAST(strftime('%s', substr(callDate, 1, 19)) AS INTEGER) * 1000 FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCalledAt, " +
             "CASE WHEN (:screeningRetryAttempts - fu.attempts) < 0 THEN 0 ELSE (:screeningRetryAttempts - fu.attempts) END AS remainingAttempts " +
             "FROM FollowUp AS fu INNER JOIN HouseholdMember AS hhm ON fu.memberId = hhm.fhir_id LEFT JOIN Household AS hh ON hhm.household_id = hh.id LEFT JOIN SubVillageEntity AS sve ON fu.villageId = sve.id LEFT JOIN VillageEntity AS ve ON hhm.villageId = ve.id " +
             "LEFT JOIN MemberAssessmentHistory AS mah ON mah.encounterId = fu.encounterId " +
@@ -85,14 +88,14 @@ interface FollowUpDao {
             ") THEN 'normal' END" +
             ") = LOWER(:riskStatus) END AND " +
             "CASE WHEN :daysSinceLastCall IS NULL OR :daysSinceLastCall = '' THEN 1 " +
-            "ELSE (fu.calledAt IS NOT NULL AND (" +
-            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_EQ_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) = 10) OR " +
-            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_GT_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) > 10) OR " +
-            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_LT_10}' AND CAST((strftime('%s','now') * 1000 - fu.calledAt) / 86400000 AS INTEGER) < 10)" +
+            "ELSE (recentCalledAt IS NOT NULL AND (" +
+            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_EQ_10}' AND CAST((strftime('%s','now') * 1000 - recentCalledAt) / 86400000 AS INTEGER) = 10) OR " +
+            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_GT_10}' AND CAST((strftime('%s','now') * 1000 - recentCalledAt) / 86400000 AS INTEGER) > 10) OR " +
+            "(:daysSinceLastCall = '${FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_LT_10}' AND CAST((strftime('%s','now') * 1000 - recentCalledAt) / 86400000 AS INTEGER) < 10)" +
             ")) END " +
             "ORDER BY " +
             "CASE WHEN :sortOrder = 'DEFAULT' THEN CASE " +
-            "WHEN fu.calledAt IS NOT NULL AND date(fu.calledAt / 1000, 'unixepoch', 'localtime') = date('now', 'localtime') THEN 1 " +
+            "WHEN recentCalledAt IS NOT NULL AND date(recentCalledAt / 1000, 'unixepoch', 'localtime') = date('now', 'localtime') THEN 1 " +
             "ELSE 0 END END ASC, " +
             "CASE WHEN :sortOrder = 'DEFAULT' THEN remainingAttempts END DESC, " +
             "CASE WHEN :sortOrder = 'DEFAULT' THEN fu.encounterDate END ASC, " +
@@ -117,7 +120,7 @@ interface FollowUpDao {
 
     @Transaction
     @Query(
-        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, " +
+        "SELECT fu.id, hhm.id AS localPatientId, hhm.name, fu.patientId, hhm.phone_number as phoneNumber, hhm.date_of_birth as dateOfBirth, hhm.gender, fu.reason, fu.patientStatus, ve.name AS village, hh.id as householdId, hh.name AS householdName, NULL as landmark, fu.type, fu.encounterType, fu.calledAt AS recentCalledAt, fu.successfulAttempts, fu.unsuccessfulAttempts, fu.nextVisitDate, fu.encounterDate, fu.isWrongNumber, fu.updatedAt, fu.encounterName, fu.encounterId, fu.attempts, " +
             "(SELECT status FROM FollowUpCall WHERE followUpId = fu.id ORDER BY callDate DESC LIMIT 1) AS recentCallStatus, " +
             "CASE WHEN (:screeningRetryAttempts - fu.attempts) < 1 THEN 1 ELSE (:screeningRetryAttempts - fu.attempts) END AS remainingAttempts, hh.id AS householdLocalId " +
             "FROM FollowUp AS fu INNER JOIN HouseholdMember AS hhm ON fu.memberId = hhm.fhir_id LEFT JOIN Household AS hh ON hhm.household_id = hh.id LEFT JOIN SubVillageEntity AS ve ON fu.villageId = ve.id " +
