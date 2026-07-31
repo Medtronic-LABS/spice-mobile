@@ -324,7 +324,9 @@ object ANCAssessmentEvaluator {
         val weightValue = getValueFromNestedMap(resultMap, AssessmentDefinedParams.WEIGHT)
         val weightStatus = evaluateAncWeightStatus(weightValue, ancVisitNumber, pregnancyDetail, gestationalAgeWeeks)?.first
         if (weightStatus == AssessmentDefinedParams.STATUS_WEIGHT_GAIN_MORE) {
-            conditions.add(ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.value + "::" + ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.cultureValue)
+            conditions.add(ANCUrgentReferrals.WEIGHT_GAIN_MORE_THAN_EXPECTED.value + "::" + ANCUrgentReferrals.WEIGHT_GAIN_MORE_THAN_EXPECTED.cultureValue)
+        } else if (weightStatus == AssessmentDefinedParams.STATUS_WEIGHT_GAIN_LESS) {
+            conditions.add(ANCUrgentReferrals.WEIGHT_GAIN_LESS_THAN_EXPECTED.value + "::" + ANCUrgentReferrals.WEIGHT_GAIN_LESS_THAN_EXPECTED.cultureValue)
         }
 
         // 5. Pulse - >90 or <60
@@ -438,13 +440,6 @@ object ANCAssessmentEvaluator {
                     "::" +
                     ANCNonUrgentReferrals.LOW_WEIGHT.cultureValue,
             )
-        }
-
-        // Inadequate weight gain
-        val weightValue = getValueFromNestedMap(resultMap, AssessmentDefinedParams.WEIGHT)
-        val weightStatus = evaluateAncWeightStatus(weightValue, ancVisitNumber, pregnancyDetail, gestationalAgeWeeks)?.first
-        if (weightStatus == AssessmentDefinedParams.STATUS_WEIGHT_GAIN_LESS) {
-            conditions.add(ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.value + "::" + ANCUrgentReferrals.ABNORMAL_WEIGHT_GAIN.cultureValue)
         }
 
         // 9. Any Other - if "other" option is selected in danger signs

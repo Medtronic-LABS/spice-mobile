@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.ui.assessment.referrallogic
 
+import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BN_CONDITION_ANY_OTHER
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.CONDITION_ANY_OTHER
 
@@ -10,7 +11,16 @@ enum class ANCUrgentReferrals(val value: String, val cultureValue: String) {
     SUSPECTED_PRE_ECLAMPSIA("Suspected Pre-eclampsia", "সম্ভাব্য প্রি-এক্লাম্পসিয়া"),
     HIGH_FEVER("High Fever", "তীব্র জ্বর"),
     ABNORMAL_FUNDAL_HEIGHT("Abnormal fundal height", "অস্বাভাবিক জরায়ুর উচ্চতা"),
-    ABNORMAL_WEIGHT_GAIN("Abnormal weight gain", "অস্বাভাবিক ওজন বৃদ্ধি"),
+
+    WEIGHT_GAIN_LESS_THAN_EXPECTED(
+        AssessmentDefinedParams.STATUS_WEIGHT_GAIN_LESS,
+        AssessmentDefinedParams.BN_STATUS_WEIGHT_GAIN_LESS,
+    ),
+
+    WEIGHT_GAIN_MORE_THAN_EXPECTED(
+        AssessmentDefinedParams.STATUS_WEIGHT_GAIN_MORE,
+        AssessmentDefinedParams.BN_STATUS_WEIGHT_GAIN_MORE,
+    ),
     ABNORMAL_PULSE("Abnormal Pulse", "অস্বাভাবিক নাড়ির গতি"),
     SEVERE_ANEMIA("Severe Anemia", "মারাত্মক রক্তশূন্যতা"),
     URINARY_BILIRUBIN("Urinary Bilirubin present", "প্রস্রাবে বিলিরুবিন পাওয়া গেছে"),
