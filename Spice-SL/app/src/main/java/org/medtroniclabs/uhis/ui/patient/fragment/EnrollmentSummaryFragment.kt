@@ -14,7 +14,7 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.PatientDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.InitialDiagnosis
 import org.medtroniclabs.uhis.data.registration.PatientCreateResponse
 import org.medtroniclabs.uhis.databinding.CardLayoutBinding
@@ -33,7 +33,6 @@ import org.medtroniclabs.uhis.ui.patient.NurseMedicalReviewActivity
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.viewmodel.EnrollmentFormBuilderViewModel
 import kotlin.getValue
-import kotlin.toString
 
 class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
     lateinit var binding: FragmentEnrollmentSummaryBinding
@@ -397,7 +396,7 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                         PatientVisitRequest(
                             patientReference = patientTrackIdString,
                             memberReference = memberReference,
-                            provenance = ProvanceDto(),
+                            provenance = ProvenanceDto(),
                         ),
                         patientId = patientTrackId,
                         patientIdString = patientUniqueId,

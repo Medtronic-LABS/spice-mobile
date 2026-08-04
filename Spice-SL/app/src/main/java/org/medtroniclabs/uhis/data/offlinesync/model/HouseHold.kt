@@ -50,7 +50,7 @@ data class HouseHold(
     val otherOccupation: String? = null,
 ) {
     @Ignore
-    var provenance: ProvanceDto = ProvanceDto(modifiedDate = updatedAt.convertToUtcDateTime())
+    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime())
 
     @Ignore
     var householdMembers: MutableList<HouseHoldMember> = mutableListOf()

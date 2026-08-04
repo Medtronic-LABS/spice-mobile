@@ -37,7 +37,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.Assessment
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.Validator
 import org.medtroniclabs.uhis.common.ViewUtils
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdBloodPressureVitalsDialogBinding
 import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
 import org.medtroniclabs.uhis.formgeneration.extension.dp
@@ -546,7 +546,7 @@ class NCDBloodPressureVitalsDialog(private val callback: () -> Unit) : DialogFra
                         DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                     ),
                 )
-                put(AssessmentDefinedParams.encounter, hashMapOf<String, Any?>(DefinedParams.Provenance to ProvanceDto()))
+                put(AssessmentDefinedParams.encounter, hashMapOf<String, Any?>(DefinedParams.Provenance to ProvenanceDto()))
                 put(Screening.DateOfBirth, patientData.dateOfBirth ?: "")
                 put(AssessmentDefinedParams.assessmentType, Assessment)
                 put(DefinedParams.ASSESSMENT_ORGANIZATION_ID, SecuredPreference.getOrganizationFhirId())

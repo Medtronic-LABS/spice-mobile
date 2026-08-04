@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.data.registration
 
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import java.io.Serializable
 
 data class NurseMrRequestModel(
@@ -22,7 +23,8 @@ data class NurseMrRequestModel(
     var labTest: ArrayList<LabTest>? = null,
     var symptomsLog: SymptomsLog? = null,
     var patientStatus: String? = null,
-) : java.io.Serializable
+    var provenance: ProvenanceDto? = null,
+) : Serializable
 
 data class BpLog(
     var avgSystolic: Double? = null,

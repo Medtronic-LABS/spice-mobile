@@ -31,7 +31,7 @@ import org.medtroniclabs.uhis.data.PrescriptionListRequest
 import org.medtroniclabs.uhis.data.PrescriptionRequest
 import org.medtroniclabs.uhis.data.RemovePrescriptionRequest
 import org.medtroniclabs.uhis.data.model.ReasonForChangeParams
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.FrequencyEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -240,7 +240,7 @@ class PrescriptionViewModel @Inject constructor(
                         patientReference = data.id,
                         patientId = data.patientId ?: "",
                         memberId = data.memberId ?: "",
-                        provenance = ProvanceDto(),
+                        provenance = ProvenanceDto(),
                     ),
                     prescriptions = prescriptionList,
                     reasonsForChange = if (isHiv) reason else null,
@@ -336,7 +336,7 @@ class PrescriptionViewModel @Inject constructor(
             val response = medicationRepository.removePrescription(
                 RemovePrescriptionRequest(
                     prescriptionId,
-                    ProvanceDto(),
+                    ProvenanceDto(),
                     reason,
                 ),
             )

@@ -19,7 +19,7 @@ import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.data.model.ChipResponse
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
 import org.medtroniclabs.uhis.data.model.TbMedicalReviewCreateRequest
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityTbMedicalReviewBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -453,7 +453,7 @@ class TBMedicalReviewActivity :
         return MedicalReviewEncounter(
             id = encounterId,
             patientId = viewModel.patientId,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             memberId = memberId,
             latitude = viewModel.lastLocation?.latitude ?: 0.0,
             longitude = viewModel.lastLocation?.longitude ?: 0.0,

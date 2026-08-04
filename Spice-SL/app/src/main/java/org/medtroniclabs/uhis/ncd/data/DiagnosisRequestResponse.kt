@@ -1,10 +1,10 @@
 package org.medtroniclabs.uhis.ncd.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import java.io.Serializable
 
 data class NCDDiagnosisRequestResponse(
-    val provenanceDTO: ProvanceDto? = null,
+    val provenanceDTO: ProvenanceDto? = null,
     val confirmDiagnosis: List<NCDDiagnosisItem>? = null,
     val diagnosis: List<NCDDiagnosisItem>? = null,
     val diagnosisNotes: String? = null,

@@ -7,7 +7,6 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.location.LocationManagerCompat.getCurrentLocation
 import androidx.core.view.isVisible
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,7 +21,7 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.data.MedicalReviewSummarySubmitRequest
 import org.medtroniclabs.uhis.data.model.CreateLabourDeliveryRequest
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityMedicalReviewLabourDeliveryactivityBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -461,7 +460,7 @@ class LabourDeliveryBaseActivity :
                     memberId = patientDetails.memberId,
                     patientReference = it.patientReference,
                     patientStatus = DefinedParams.Postnatal,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                     householdId = patientDetails.houseHoldId,
                     villageId = patientDetails.villageId,
                     category = MedicalReviewTypeEnums.RMNCH.name,

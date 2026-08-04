@@ -2,7 +2,7 @@ package org.medtroniclabs.uhis.data.model
 
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.history.Investigation
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class CreateLabourDeliveryRequest(
     val motherDTO: MotherDTO?,
@@ -18,7 +18,7 @@ data class Child(
     val dateOfBirth: String?,
     val patientId: String?,
     val gender: String? = null,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
     val phoneNumber: String?,
     val phoneNumberCategory: String?,
     val householdId: String?,

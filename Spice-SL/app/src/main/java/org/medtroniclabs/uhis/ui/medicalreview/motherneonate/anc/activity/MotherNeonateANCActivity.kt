@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.data.model.BpAndWeightRequestModel
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityMedicalReviewAncactivityBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -662,7 +662,7 @@ class MotherNeonateANCActivity :
         householdId: String?,
     ): MedicalReviewEncounter =
         MedicalReviewEncounter(
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             latitude = viewModel.lastLocation?.latitude,
             longitude = viewModel.lastLocation?.longitude,
             patientId = viewModel.patientId,

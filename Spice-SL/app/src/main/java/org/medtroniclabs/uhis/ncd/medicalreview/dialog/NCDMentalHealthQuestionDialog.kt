@@ -26,7 +26,7 @@ import org.medtroniclabs.uhis.common.FormAutofill
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNCDMentalHealthQuestionDialogBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -441,7 +441,7 @@ class NCDMentalHealthQuestionDialog(private val callback: ((successDialog: Pair<
 
         // Encounter object [Encounter ID and Provance]
         val provenance = HashMap<String, Any>()
-        provenance[DefinedParams.Provenance] = ProvanceDto()
+        provenance[DefinedParams.Provenance] = ProvenanceDto()
         map[AssessmentDefinedParams.encounter] = provenance
 
         when (myFormType()) {

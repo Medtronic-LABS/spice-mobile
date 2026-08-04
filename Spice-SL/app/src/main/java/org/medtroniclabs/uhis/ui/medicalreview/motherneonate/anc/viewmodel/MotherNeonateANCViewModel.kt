@@ -11,7 +11,7 @@ import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
 import org.medtroniclabs.uhis.data.model.MotherNeonateAncRequest
 import org.medtroniclabs.uhis.data.model.PatientEncounterResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.MedicalReviewSummaryRepository
@@ -74,7 +74,7 @@ class MotherNeonateANCViewModel @Inject constructor(
         return MedicalReviewEncounter(
             id = encounterId,
             patientId = this@MotherNeonateANCViewModel.patientId,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             memberId = memberId,
             latitude = lastLocation?.latitude ?: 0.0,
             longitude = lastLocation?.longitude ?: 0.0,

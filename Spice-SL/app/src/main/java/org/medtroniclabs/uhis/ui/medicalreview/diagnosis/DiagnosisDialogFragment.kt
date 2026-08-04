@@ -24,7 +24,7 @@ import org.medtroniclabs.uhis.data.DiagnosisDiseaseModel
 import org.medtroniclabs.uhis.data.DiagnosisSaveUpdateRequest
 import org.medtroniclabs.uhis.data.DiseaseCategoryItems
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentDiagnosisDialogBinding
 import org.medtroniclabs.uhis.formgeneration.DiagnosisGenerator
 import org.medtroniclabs.uhis.formgeneration.DiagnosisListener
@@ -360,7 +360,7 @@ class DiagnosisDialogFragment : DialogFragment(), View.OnClickListener, Diagnosi
                                 patientId = patientId,
                                 patientReference = details.id,
                                 diseases = getDiagnosisDiseaseList(),
-                                provenance = ProvanceDto(),
+                                provenance = ProvenanceDto(),
                                 otherNotes = binding.etOtherDiagnosisNotes.text
                                     ?.trim()
                                     ?.takeIf { it.isNotEmpty() }

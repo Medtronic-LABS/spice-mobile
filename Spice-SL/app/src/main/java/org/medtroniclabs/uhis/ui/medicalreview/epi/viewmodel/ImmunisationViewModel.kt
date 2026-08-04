@@ -11,7 +11,7 @@ import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
 import org.medtroniclabs.uhis.common.EpiGroupName
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.medicalreview.EpiCatchUpPolicyItem
 import org.medtroniclabs.uhis.model.medicalreview.EpiNextVaccinationDetails
@@ -245,7 +245,7 @@ class ImmunisationViewModel @Inject constructor(
                     patientReference = id,
                     patientId = patientId,
                     memberId = memberId,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                     latitude = SecuredPreference.getDouble(SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name),
                     longitude = SecuredPreference.getDouble(SecuredPreference.EnvironmentKey.CURRENT_LONGITUDE.name),
                     villageId = villageId,
@@ -287,7 +287,7 @@ class ImmunisationViewModel @Inject constructor(
                     nextVaccinationDuration = nextVaccinationDetails?.nextVaccinationDuration,
                     nextVaccinationDose = nextVaccinationDetails?.nextVaccinationDose,
                     nextVaccinationDate = nextVisitDate,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                     villageId = villageId,
                     patientReference = id,
                 )

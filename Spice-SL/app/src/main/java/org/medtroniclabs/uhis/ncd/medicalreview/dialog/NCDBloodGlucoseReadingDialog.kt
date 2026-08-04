@@ -26,7 +26,7 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.ViewUtils
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdBloodGlucoseReadingDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -277,7 +277,7 @@ class NCDBloodGlucoseReadingDialog(private val callback: () -> Unit) : DialogFra
 
                 putAll(
                     mapOf(
-                        AssessmentDefinedParams.encounter to hashMapOf<String, Any?>(DefinedParams.Provenance to ProvanceDto()),
+                        AssessmentDefinedParams.encounter to hashMapOf<String, Any?>(DefinedParams.Provenance to ProvenanceDto()),
                         AssessmentDefinedParams.assessmentType to DefinedParams.Assessment,
                         DefinedParams.ASSESSMENT_ORGANIZATION_ID to SecuredPreference.getOrganizationFhirId(),
                         AssessmentDefinedParams.assessmentProcessType to CommonUtils.requestFrom(),

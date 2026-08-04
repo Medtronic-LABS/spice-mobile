@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.ncd.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class NCDMRSummaryRequestResponse(
     val memberReference: String? = null,
@@ -8,7 +8,7 @@ data class NCDMRSummaryRequestResponse(
     val encounterReference: String? = null,
     val nextMedicalReviewDate: String? = null,
     val villageId: String? = null,
-    val provenance: ProvanceDto? = null,
+    val provenance: ProvenanceDto? = null,
     val patientVisitId: String? = null,
     val enrollmentType: String? = null,
     val identityValue: String? = null,

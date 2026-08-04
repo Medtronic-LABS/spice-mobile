@@ -4,7 +4,7 @@ import org.medtroniclabs.uhis.data.DiagnosisDiseaseModel
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.history.Investigation
 import org.medtroniclabs.uhis.data.history.PatientStatus
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class HivScreeningRequest(
     private val historyList: List<String>? = null,
@@ -67,7 +67,7 @@ data class HivMedicalReviewSummaryRequest(
     val patientId: String? = null,
     val patientReference: String? = null,
     val patientStatus: String? = null,
-    val provenance: ProvanceDto? = null,
+    val provenance: ProvenanceDto? = null,
     val villageId: String? = null,
 )
 
@@ -96,7 +96,7 @@ data class MedicalReviewEntity(
     val type: Any? = null,
     val reason: Any? = null,
     val category: String? = null,
-    val provenance: ProvanceDto? = null,
+    val provenance: ProvenanceDto? = null,
     val referralDetails: Any? = null,
 )
 

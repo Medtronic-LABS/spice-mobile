@@ -32,7 +32,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCriteria
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberLinkCallDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseInitialDownload
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseMemberDetails
@@ -131,7 +131,7 @@ class OfflineSyncRepository @Inject constructor(
                     memberId = entity.memberId,
                     referred = entity.isReferred,
                     patientId = entity.patientId,
-                    provenance = ProvanceDto(modifiedDate = entity.createdAt.convertToUtcDateTime()),
+                    provenance = ProvenanceDto(modifiedDate = entity.createdAt.convertToUtcDateTime()),
                     latitude = entity.latitude,
                     longitude = entity.longitude,
                     customStatus = entity.status?.filter { it.isNotBlank() },
@@ -773,7 +773,7 @@ class OfflineSyncRepository @Inject constructor(
             followUpId = rx.followUpId,
             latitude = rx.latitude,
             longitude = rx.longitude,
-            provenance = ProvanceDto(modifiedDate = rx.updatedAt.convertToUtcDateTime()),
+            provenance = ProvenanceDto(modifiedDate = rx.updatedAt.convertToUtcDateTime()),
         )
 
         if (!isForHouseholdMember) {
@@ -888,7 +888,7 @@ class OfflineSyncRepository @Inject constructor(
             followUpId = followUpId,
             latitude = latitude,
             longitude = longitude,
-            provenance = ProvanceDto(modifiedDate = updatedAt.convertToUtcDateTime()),
+            provenance = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime()),
         )
     }
 
@@ -947,7 +947,7 @@ class OfflineSyncRepository @Inject constructor(
         val communityProfiles = roomHelper.getUnSyncedCommunityDetails()
         val communityProfilesRequests = mutableListOf<JsonObject>()
         communityProfiles.forEach { community ->
-            val provenance = ProvanceDto(modifiedDate = community.updatedAt.convertToUtcDateTime())
+            val provenance = ProvenanceDto(modifiedDate = community.updatedAt.convertToUtcDateTime())
             val json = JsonParser.parseString(community.payload).asJsonObject
             community.fhirId?.let {
                 json.addProperty(DefinedParams.ID, it)

@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.ncd.data.NcdPatientStatus
 
 data class PregnancyDetailsModel(
@@ -29,7 +29,7 @@ data class PregnancyDetailsModel(
     var neonatalOutcomes: String? = null,
     var temperature: Double? = null,
     var ncdPatientStatus: NcdPatientStatus? = null,
-    var provenance: ProvanceDto = ProvanceDto(),
+    var provenance: ProvenanceDto = ProvenanceDto(),
     var patientVisitId: String? = null,
     var pregnancyHistory: List<String>? = null,
     var pregnancyHistoryNotes: String? = null,

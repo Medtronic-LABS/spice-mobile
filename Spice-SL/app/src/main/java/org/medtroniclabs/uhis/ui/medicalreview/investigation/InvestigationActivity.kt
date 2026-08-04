@@ -16,7 +16,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.GENE_EXPERT
 import org.medtroniclabs.uhis.common.DefinedParams.MTB_Detected
 import org.medtroniclabs.uhis.common.DefinedParams.RIF_RESISTANCE
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityInvestigationBinding
 import org.medtroniclabs.uhis.model.medicalreview.InvestigationModel
 import org.medtroniclabs.uhis.model.medicalreview.SearchLabTestResponse
@@ -386,7 +386,7 @@ class InvestigationActivity :
                 MarkAsReviewedConfirmationDialog.newInstance { userConfirmed ->
                     if (userConfirmed) {
                         val requestMap = HashMap<String, Any>()
-                        requestMap[DefinedParams.Provenance] = ProvanceDto()
+                        requestMap[DefinedParams.Provenance] = ProvenanceDto()
                         id?.let { requestMap[DefinedParams.ID] = it }
                         comments?.let { requestMap[DefinedParams.COMMENTS] = it }
                         investigationViewModel.markAsReviewed(requestMap)

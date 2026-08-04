@@ -31,7 +31,7 @@ import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
 import org.medtroniclabs.uhis.common.qrscanner.QRScannerActivity
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.RequestPatientDetail
 import org.medtroniclabs.uhis.databinding.FragmentEnrollmentFormBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
@@ -486,7 +486,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                 }
             }
 
-            map[DefinedParams.PROVENANCE] = ProvanceDto(modifiedDate = System.currentTimeMillis().convertToUtcDateTime())
+            map[DefinedParams.PROVENANCE] = ProvenanceDto(modifiedDate = System.currentTimeMillis().convertToUtcDateTime())
 
             changeToBoolean(map, IS_REGULAR_SMOKER)
             changeToBoolean(map, IS_HTN_DIAGNOSIS)

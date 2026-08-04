@@ -1,7 +1,7 @@
 package org.medtroniclabs.uhis.ncd.data
 
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class NCDCounselingModel(
     val id: String? = null,
@@ -9,7 +9,7 @@ data class NCDCounselingModel(
     val memberReference: String? = null,
     val visitId: String? = null,
     val patientVisitId: String? = null,
-    val provenance: ProvanceDto = ProvanceDto(),
+    val provenance: ProvenanceDto = ProvenanceDto(),
     val lifestyles: List<String>? = null,
     val cultureLifestyles: List<String>? = null,
     val clinicianNote: String? = null,
@@ -41,7 +41,7 @@ data class AssessmentResultModel(
     val assessedDate: String? = null,
     val assessedBy: String? = null,
     val assessedByDisplay: String? = null,
-    val provenance: ProvanceDto = ProvanceDto(),
+    val provenance: ProvenanceDto = ProvenanceDto(),
     val isNutritionist: Boolean = CommonUtils.isNonCommunity() && CommonUtils.isNutritionist(),
 )
 

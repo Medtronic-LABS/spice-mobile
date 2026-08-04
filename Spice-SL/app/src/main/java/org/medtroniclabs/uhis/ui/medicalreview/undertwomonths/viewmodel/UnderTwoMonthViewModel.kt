@@ -11,7 +11,7 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.mappingkey.UnderTwoExaminationKeyMapping
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -117,7 +117,7 @@ class UnderTwoMonthViewModel @Inject constructor(
             patientId = patientId,
             memberId = memberId,
             referred = true,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             villageId = villageId,
         )
     }

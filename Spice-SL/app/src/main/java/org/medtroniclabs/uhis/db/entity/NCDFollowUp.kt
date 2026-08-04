@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.db.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.model.PatientListRespModel
 
 @Entity(tableName = "NCDFollowUp")
@@ -128,7 +128,7 @@ data class NCDFollowUpRequestCreate(
     val updatedBy: Long? = null,
     val isInitiated: Boolean = false,
     val followUpDetails: List<NCDCallDetails>? = null,
-    val provenance: ProvanceDto = ProvanceDto(),
+    val provenance: ProvenanceDto = ProvenanceDto(),
 )
 
 @Entity(tableName = "NCDPatientDetailsEntity")

@@ -6,7 +6,7 @@ import org.medtroniclabs.uhis.data.ReferPatientHealthFacilityItem
 import org.medtroniclabs.uhis.data.ReferPatientNameNumber
 import org.medtroniclabs.uhis.data.ReferPatientRequest
 import org.medtroniclabs.uhis.data.ReferPatientResult
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.network.ApiHelper
@@ -103,7 +103,7 @@ class ReferPatientRepository @Inject constructor(
             referredClinicianId = selectedItems.second,
             patientReference = patientReference,
             referred = true,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             patientStatus = DefinedParams.REFERRED,
             currentPatientStatus = DefinedParams.REFERRED,
             assessmentName = assessmentName.first,

@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.model.medicalreview
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class RequestImmunisationSummaryCreate(
     val vaccinated: List<String>,
@@ -14,7 +14,7 @@ data class RequestImmunisationSummaryCreate(
     val nextVaccinationDuration: String?,
     val nextVaccinationDose: List<String>?,
     val nextVaccinationDate: String?,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
     val villageId: String?,
     val patientReference: String?,
 )

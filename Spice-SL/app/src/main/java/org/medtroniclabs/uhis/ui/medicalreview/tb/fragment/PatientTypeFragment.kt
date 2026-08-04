@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
 import org.medtroniclabs.uhis.data.model.MotherNeonateAncRequest
 import org.medtroniclabs.uhis.data.model.PatientTypeCreateRequest
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentPatientStatusDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -172,7 +172,7 @@ class PatientTypeFragment : DialogFragment(), View.OnClickListener {
 
     private fun createEncounter(): MedicalReviewEncounter =
         MedicalReviewEncounter(
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             latitude = viewModel.lastLocation?.latitude,
             longitude = viewModel.lastLocation?.longitude,
             patientId = patientViewModel.getPatientId(),

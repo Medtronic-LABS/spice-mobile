@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class PatientStatusRequest(
     val patientId: String? = null,
@@ -10,5 +10,5 @@ data class PatientStatusRequest(
     val ticketType: String,
     val isPregnant: Boolean,
     val encounterType: String? = null,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
 )

@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.data.resource
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class LabourDeliverySummaryRequest(
     var motherDTO: MotherDTO?,
@@ -14,7 +14,7 @@ data class MotherDTO(
     val memberId: String? = null,
     var nextVisitDate: String? = null,
     val householdId: String? = null,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
     val patientStatus: String? = null,
 )
 
@@ -24,6 +24,6 @@ data class NeonateDTO(
     val patientId: String? = null,
     val memberId: String? = null,
     val householdId: String? = null,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
     val patientStatus: String? = null,
 )

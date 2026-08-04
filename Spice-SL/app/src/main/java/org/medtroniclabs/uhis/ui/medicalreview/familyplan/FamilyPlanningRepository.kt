@@ -12,7 +12,7 @@ import org.medtroniclabs.uhis.data.model.FamilyPlanningContraceptivesRequest
 import org.medtroniclabs.uhis.data.model.FamilyPlanningCreateResponse
 import org.medtroniclabs.uhis.data.model.FamilyPlanningSummaryResponse
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.network.ApiHelper
@@ -139,7 +139,7 @@ class FamilyPlanningRepository @Inject constructor(
             encounter = MedicalReviewEncounter(
                 id = encounterId,
                 patientId = details.patientId,
-                provenance = ProvanceDto(),
+                provenance = ProvenanceDto(),
                 latitude = lastLocation?.latitude ?: 0.0,
                 longitude = lastLocation?.longitude ?: 0.0,
                 householdId = details.houseHoldId,

@@ -31,7 +31,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.OCCUPATION
 import org.medtroniclabs.uhis.common.DefinedParams.OTHER_NOTES
 import org.medtroniclabs.uhis.common.DefinedParams.TB
 import org.medtroniclabs.uhis.common.StringConverter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentPatientInfoBinding
 import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
 import org.medtroniclabs.uhis.mappingkey.Screening
@@ -666,7 +666,7 @@ class PatientInfoFragment : BaseFragment() {
                             memberReference = viewModel.getPatientFHIRId(),
                             patientReference = viewModel.getPatientId(),
                             isPregnancyRisk = it,
-                            provenance = ProvanceDto(),
+                            provenance = ProvenanceDto(),
                         )
                         viewModel.ncdUpdatePregnancyRisk(request)
                     })

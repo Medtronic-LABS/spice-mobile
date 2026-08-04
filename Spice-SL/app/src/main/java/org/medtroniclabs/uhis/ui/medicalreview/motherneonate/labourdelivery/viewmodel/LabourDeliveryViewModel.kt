@@ -25,7 +25,7 @@ import org.medtroniclabs.uhis.data.model.LabourDTO
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
 import org.medtroniclabs.uhis.data.model.MotherDTO
 import org.medtroniclabs.uhis.data.model.NeonateDTO
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.resource.LabourDeliverySummaryRequest
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -316,7 +316,7 @@ class LabourDeliveryViewModel @Inject constructor(
             ),
             householdId = patientDetailModel?.houseHoldId,
             patientId = patientId,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             memberId = patientDetailModel?.memberId.toString(),
             villageId = patientDetailModel?.villageId,
         )
@@ -331,12 +331,12 @@ class LabourDeliveryViewModel @Inject constructor(
                 DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
             ),
             householdId = patientDetailModel?.houseHoldId,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             villageId = patientDetailModel?.villageId,
         )
         val motherModel = createMotherModel(encounter, prescriptionEncounterId)
         val neonateModel = createNeonateModel(encounterChild)
-        val childModel = createChildModel(ProvanceDto())
+        val childModel = createChildModel(ProvenanceDto())
         val createLabourMedicalReviewRequest = CreateLabourDeliveryRequest(
             motherDTO = motherModel,
             neonateDTO = if (neonateModel.neonateOutcome?.contains(MedicalReviewDefinedParams.MaceratedStillBirth) == true ||
@@ -361,7 +361,7 @@ class LabourDeliveryViewModel @Inject constructor(
         return createLabourMedicalReviewRequest
     }
 
-    private fun createChildModel(provanceDto: ProvanceDto): Child {
+    private fun createChildModel(provenanceDto: ProvenanceDto): Child {
         val motherName = patientDetailModel?.name
         val childName =
             if (name != null) {
@@ -387,7 +387,7 @@ class LabourDeliveryViewModel @Inject constructor(
             patientId = null,
             isChild = true,
             gender = genderValue,
-            provenance = provanceDto,
+            provenance = provenanceDto,
             householdId = patientDetailModel?.houseHoldId,
             phoneNumber = patientDetailModel?.phoneNumber,
             householdHeadRelationship = patientDetailModel?.relationship,

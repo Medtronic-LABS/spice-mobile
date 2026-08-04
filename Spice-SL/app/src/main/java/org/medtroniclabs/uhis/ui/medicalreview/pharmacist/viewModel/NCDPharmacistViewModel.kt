@@ -18,7 +18,7 @@ import org.medtroniclabs.uhis.data.DispenseUpdateRequest
 import org.medtroniclabs.uhis.data.DispenseUpdateResponse
 import org.medtroniclabs.uhis.data.EncounterDetails
 import org.medtroniclabs.uhis.data.ShortageReasonEntity
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.ui.BaseViewModel
@@ -85,7 +85,7 @@ class NCDPharmacistViewModel @Inject constructor(
                     memberId = memberId,
                     patientReference = patientReference,
                     patientVisitId = patientVisitId,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                 ),
                 prescriptions = request,
             )

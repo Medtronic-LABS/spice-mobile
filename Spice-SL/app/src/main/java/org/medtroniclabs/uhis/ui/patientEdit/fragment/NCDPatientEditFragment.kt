@@ -30,7 +30,7 @@ import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
 import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
 import org.medtroniclabs.uhis.common.qrscanner.QRScannerActivity
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdPatientEditBinding
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
@@ -359,7 +359,7 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
         val patientReference = patientViewModel.getPatientFHIRId()
         memberReference?.let { map[AssessmentDefinedParams.memberReference] = it }
         patientReference?.let { map[AssessmentDefinedParams.patientReference] = it }
-        map[DefinedParams.Provenance] = ProvanceDto()
+        map[DefinedParams.Provenance] = ProvenanceDto()
         if (connectivityManager.isNetworkAvailable()) {
             viewModel.ncdUpdatePatientDetail(map)
         } else {

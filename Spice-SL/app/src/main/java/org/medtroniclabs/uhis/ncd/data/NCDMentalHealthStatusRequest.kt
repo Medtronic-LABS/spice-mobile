@@ -1,12 +1,12 @@
 package org.medtroniclabs.uhis.ncd.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class NCDMentalHealthStatusRequest(
     val id: String? = null,
     val mentalHealthStatus: MentalHealthStatus? = null,
     val substanceUseStatus: MentalHealthStatus? = null,
-    val provenance: ProvanceDto? = null,
+    val provenance: ProvenanceDto? = null,
     val ncdPatientStatus: NcdPatientStatus? = null,
     val patientReference: String? = null,
     val memberReference: String? = null,

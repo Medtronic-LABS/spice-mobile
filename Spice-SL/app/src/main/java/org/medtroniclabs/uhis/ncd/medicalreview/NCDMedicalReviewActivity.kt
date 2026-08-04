@@ -23,7 +23,7 @@ import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.ORIGIN
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityNcdMrBaseBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.extension.safePopupMenuClickListener
@@ -894,7 +894,7 @@ class NCDMedicalReviewActivity :
                     inUTC = true,
                 ),
                 villageId = patientDetailViewModel.getPatientVillageId(),
-                provenance = ProvanceDto(),
+                provenance = ProvenanceDto(),
             )
             summaryViewModel.createNCDMRSummaryCreate(request, intent.getStringExtra(NCDMRUtil.MENU_ID))
         })
@@ -997,7 +997,7 @@ class NCDMedicalReviewActivity :
             identityValue = patientDetailViewModel.getIdentityValue(),
             patientReference = patientDetailViewModel.getPatientId(),
             memberReference = patientDetailViewModel.getPatientFHIRId(),
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             encounterReference = getEncounterReference(),
         ).apply {
             initialMedicalReview = InitialMedicalReview().apply {

@@ -27,7 +27,7 @@ import org.medtroniclabs.uhis.data.ShortageReasonEntity
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallReason
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdCallResultBottomDialogBinding
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.NCDCallDetails
@@ -543,7 +543,7 @@ class NCDCallResultBottomDialog : BottomSheetDialogFragment(), View.OnClickListe
                             type = viewModel.type,
                             villageId = data.villageId,
                             isInitiated = false,
-                            provenance = ProvanceDto(),
+                            provenance = ProvenanceDto(),
                             followUpDetails = listOf(callDetails),
                         )
                         // Proceed with the request object

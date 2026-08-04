@@ -16,7 +16,7 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.Diagnosis
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
 import org.medtroniclabs.uhis.databinding.FragmentConfirmDiagnosisBinding
@@ -360,7 +360,7 @@ class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? =
                         )
                     }
                 val request = NCDDiagnosisRequestResponse(
-                    provenanceDTO = ProvanceDto(),
+                    provenanceDTO = ProvenanceDto(),
                     confirmDiagnosis = selectedDiagnoses,
                     diagnosisNotes = viewModel.confirmDiagnosisRequestData.diagnosisComments,
                     patientReference = nurseViewModel.nurseMrRequestModel.patientReference,

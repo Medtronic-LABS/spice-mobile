@@ -24,7 +24,7 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.data.model.BpAndWeightRequestModel
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentAddBpDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -307,7 +307,7 @@ class AddBpDialog : DialogFragment(), View.OnClickListener {
 
     private fun createMedicalReviewEncounter(): MedicalReviewEncounter =
         MedicalReviewEncounter(
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             latitude = viewModel.lastLocation?.latitude,
             longitude = viewModel.lastLocation?.longitude,
             patientId = arguments?.getString(DefinedParams.PatientId, ""),

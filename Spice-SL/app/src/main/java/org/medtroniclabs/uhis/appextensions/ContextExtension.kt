@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.location.LocationManager
 import android.os.Build
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -242,3 +243,10 @@ fun Context.openPlayStore(): Boolean =
     } catch (_: Exception) {
         false
     }
+
+fun Context.showToast(
+    message: String,
+    length: Int = Toast.LENGTH_SHORT,
+) {
+    Toast.makeText(this, message, length).show()
+}

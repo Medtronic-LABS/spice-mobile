@@ -8,7 +8,7 @@ import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentFollowUpSearchBinding
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.ncd.data.FollowUpUpdateRequest
@@ -111,7 +111,7 @@ class NCDFollowUpScreenedFragment : BaseFragment(), PatientSelectionListenerForF
                     memberId = item.memberId,
                     isInitiated = true,
                     phoneNumber = item.phoneNumber,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                 )
                 withNetworkAvailability(online = {
                     viewModel.updatePatientCallRegister(request)

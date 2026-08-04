@@ -17,7 +17,7 @@ import org.medtroniclabs.uhis.data.model.MotherNeonatePncRequest
 import org.medtroniclabs.uhis.data.model.PncChild
 import org.medtroniclabs.uhis.data.model.PncMother
 import org.medtroniclabs.uhis.data.model.PncSubmitResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -128,7 +128,7 @@ class MotherNeonatePNCViewModel @Inject constructor(
                 encounterType = MedicalReviewTypeEnums.PNC_MOTHER_REVIEW.name,
                 householdId = houseHoldId,
                 villageId = villageId,
-                provenance = ProvanceDto(),
+                provenance = ProvenanceDto(),
                 patientReference = motherDetails?.patientReference.toString(),
             )
             viewModelScope.launch(dispatcherIO) {
@@ -205,7 +205,7 @@ class MotherNeonatePNCViewModel @Inject constructor(
     ) = MedicalReviewEncounter(
         id = encounterId,
         patientId = patientId,
-        provenance = ProvanceDto(),
+        provenance = ProvenanceDto(),
         latitude = lastLocation?.latitude ?: 0.0,
         longitude = lastLocation?.longitude ?: 0.0,
         startTime = DateUtils.getCurrentDateAndTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ),

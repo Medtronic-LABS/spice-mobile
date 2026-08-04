@@ -7,7 +7,7 @@ data class AssessmentEncounter(
     val memberId: String?,
     val referred: Boolean,
     val patientId: String?,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
     val latitude: Double,
     val longitude: Double,
     val visitNumber: Long? = null,

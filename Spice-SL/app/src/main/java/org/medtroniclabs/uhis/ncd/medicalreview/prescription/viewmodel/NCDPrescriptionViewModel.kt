@@ -28,7 +28,7 @@ import org.medtroniclabs.uhis.data.RemovePrescriptionRequest
 import org.medtroniclabs.uhis.data.ResponseDataModel
 import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.data.UpdatePrescriptionModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.DosageDurationEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.ncd.data.PredictionRequest
@@ -106,7 +106,7 @@ class NCDPrescriptionViewModel @Inject constructor(
             val response = prescriptionRepository.removePrescription(
                 RemovePrescriptionRequest(
                     prescriptionId,
-                    ProvanceDto(),
+                    ProvenanceDto(),
                     reason,
                     requestFrom = DefinedParams.AFRICA,
                 ),
@@ -239,7 +239,7 @@ class NCDPrescriptionViewModel @Inject constructor(
                     patientVisitId = patient_visit_id,
                     memberId = memberReference,
                     patientReference = patientReference,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                 ),
                 prescriptions = it,
             )

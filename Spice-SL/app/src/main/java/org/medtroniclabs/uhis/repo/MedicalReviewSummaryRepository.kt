@@ -1,7 +1,7 @@
 package org.medtroniclabs.uhis.repo
 
 import org.medtroniclabs.uhis.data.MedicalReviewSummarySubmitRequest
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -39,7 +39,7 @@ class MedicalReviewSummaryRepository @Inject constructor(
                 encounterType = assessmentName,
                 householdId = householdId,
                 villageId = villageId,
-                provenance = ProvanceDto(),
+                provenance = ProvenanceDto(),
                 cost = cost,
                 medicalSupplies = medicalSupplies,
                 patientReference = patientReference,

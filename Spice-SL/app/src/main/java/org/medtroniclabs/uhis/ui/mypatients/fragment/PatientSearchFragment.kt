@@ -28,7 +28,7 @@ import org.medtroniclabs.uhis.appextensions.setVisible
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentPatientSearchBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -354,7 +354,7 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                     patientListViewModel.createPatientVisit(
                         PatientVisitRequest(
                             patientReference = item.patientId,
-                            provenance = ProvanceDto(),
+                            provenance = ProvenanceDto(),
                             memberReference = item.id,
                         ),
                     )
@@ -470,7 +470,7 @@ class PatientSearchFragment : BaseFragment(), PatientSelectionListener, View.OnC
                                 patientListViewModel.createPatientVisit(
                                     PatientVisitRequest(
                                         patientReference = item.patientId,
-                                        provenance = ProvanceDto(),
+                                        provenance = ProvenanceDto(),
                                         memberReference = item.id,
                                     ),
                                 )

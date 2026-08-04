@@ -8,11 +8,11 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_ddMMMyyyy
@@ -28,6 +28,7 @@ import org.medtroniclabs.uhis.ncd.data.BPLogList
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.UpperLimitDiastolic
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.UpperLimitSystolic
 import org.medtroniclabs.uhis.ui.common.GeneralInfoDialog
@@ -41,9 +42,9 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
     private val nurseMedicalReviewViewModel: NurseMedicalReviewViewModel by activityViewModels()
 
     /**
-     * A non prod flag to send a back dated BP log
+     * A non prod flag for BP log magnitude
      */
-    private var adjustDays = 0L
+    private var bpLogMagnitude = 0
 
     companion object {
         const val TAG = "BloodPressureFragment"
@@ -79,16 +80,11 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
 
     private fun setListeners() {
         if (nurseMedicalReviewViewModel.isNonProdEnv()) {
-            binding.tvSystolic.setOnLongClickListener {
-                manipulateBPDays(5)
-                true
-            }
-            binding.tvDiastolic.setOnLongClickListener {
-                manipulateBPDays(10)
-                true
-            }
-            binding.tvAddBpTittle.setOnLongClickListener {
-                manipulateBPDays(1)
+            binding.clTittle.setOnLongClickListener {
+                SignedNumberDialog.show(requireContext(), bpLogMagnitude) {
+                    bpLogMagnitude = it
+                    requireContext().showToast("BP log magnitude : $bpLogMagnitude")
+                }
                 true
             }
         }
@@ -203,16 +199,6 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
                 binding.tvSystolicErrorMessage.gone()
             }
         }
-    }
-
-    fun manipulateBPDays(days: Long) {
-        adjustDays -= TimeUnit.DAYS.toMillis(days)
-        Toast
-            .makeText(
-                requireContext(),
-                "BP manipulation by ${TimeUnit.MILLISECONDS.toDays(adjustDays)}",
-                Toast.LENGTH_SHORT,
-            ).show()
     }
 
     private fun validateDiastolicOnTextChange() {
@@ -403,7 +389,7 @@ class BloodPressureFragment : BaseFragment(), View.OnClickListener {
                 .takeIf { it.isNotBlank() }
                 ?.toDoubleOrNull()
             if (nurseMedicalReviewViewModel.isNonProdEnv()) {
-                val currentTime = System.currentTimeMillis() + adjustDays
+                val currentTime = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(bpLogMagnitude.toLong())
                 bpTakenOn = DateUtils.getFormattedDate(currentTime, DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
             } else {
                 bpTakenOn = DateUtils.getCurrentDateTime(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ)

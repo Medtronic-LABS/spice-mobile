@@ -3,7 +3,7 @@ package org.medtroniclabs.uhis.repo
 import org.medtroniclabs.uhis.common.CommonUtils.getTicketType
 import org.medtroniclabs.uhis.data.PatientStatusRequest
 import org.medtroniclabs.uhis.data.PatientStatusResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
@@ -48,7 +48,7 @@ class PatientStatusRepository @Inject constructor(
                     ticketType = workflowType,
                     isPregnant = patientDetails.isPregnant ?: false,
                     encounterType = menuType,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                 )
             }
         }

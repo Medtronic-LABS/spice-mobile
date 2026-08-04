@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.model.medicalreview
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class AddMemberRegRequest(
     var dateOfBirth: String? = null,
@@ -13,7 +13,7 @@ data class AddMemberRegRequest(
     var isPregnant: Boolean? = null,
     var phoneNumber: String? = null,
     var phoneNumberCategory: String? = null,
-    var provenance: ProvanceDto? = null,
+    var provenance: ProvenanceDto? = null,
     var village: String? = null,
     var villageId: String? = null,
     var latitude: Double = 0.0,

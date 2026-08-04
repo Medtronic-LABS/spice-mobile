@@ -1,7 +1,7 @@
 package org.medtroniclabs.uhis.ncd.data
 
 import org.medtroniclabs.uhis.data.history.Prescription
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class MedicalReviewRequestResponse(
     var initialMedicalReview: InitialMedicalReview? = null,
@@ -11,7 +11,7 @@ data class MedicalReviewRequestResponse(
     val encounterReference: String? = null,
     val enrollmentType: String? = null,
     var identityValue: String? = null,
-    var provenance: ProvanceDto? = null,
+    var provenance: ProvenanceDto? = null,
     val memberReference: String? = null,
 )
 
@@ -81,7 +81,7 @@ data class MRSummaryResponse(
 )
 
 data class Diagnosis(
-    val provenanceDTO: ProvanceDto? = null,
+    val provenanceDTO: ProvenanceDto? = null,
     val diagnosis: List<NCDDiagnosisItem>? = null,
     val diagnosisNotes: String? = null,
     val patientReference: String? = null,

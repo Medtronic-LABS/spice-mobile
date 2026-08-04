@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.PatientId
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.data.MedicalReviewSummarySubmitRequest
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityHivMedicalReviewBaseBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.PatientListRespModel
@@ -557,7 +557,7 @@ class HivMedicalReviewBaseActivity :
             id = hivViewModel.getSubmitCreateId(),
             villageId = hivViewModel.villageId,
             memberId = hivViewModel.memberId,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             patientId = hivViewModel.patientId,
             patientStatus = hivViewModel.selectedPatientStatus,
             nextVisitDate = DateUtils

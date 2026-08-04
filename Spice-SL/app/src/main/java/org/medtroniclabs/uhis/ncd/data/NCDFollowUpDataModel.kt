@@ -1,7 +1,7 @@
 package org.medtroniclabs.uhis.ncd.data
 
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.model.SortModel
 
 data class CustomDate(var startDate: String? = null, var endDate: String? = null)
@@ -63,7 +63,7 @@ data class FollowUpUpdateRequest(
     val villageId: String? = null,
     val isInitiated: Boolean = false,
     val followUpDetails: List<CallDetails>? = null,
-    val provenance: ProvanceDto? = null,
+    val provenance: ProvenanceDto? = null,
 )
 
 data class PatientFollowUpEntity(

@@ -76,7 +76,7 @@ data class HouseHoldMember(
     var isChild: Boolean? = false
 
     @Ignore
-    var provenance: ProvanceDto = ProvanceDto(modifiedDate = updatedAt.convertToUtcDateTime())
+    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime())
 
     @Ignore
     var assessments = listOf<Assessment>()

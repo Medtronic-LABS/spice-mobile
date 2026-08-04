@@ -10,7 +10,9 @@ import androidx.annotation.RequiresApi
 import androidx.core.view.isVisible
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.MultiClickListener
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.registration.InvestigationModels
@@ -22,6 +24,7 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import org.medtroniclabs.uhis.ui.patient.IntentConstants.NURSE_RESPONE
 import org.medtroniclabs.uhis.ui.patient.fragment.BloodGlucoseFragment
@@ -62,6 +65,24 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
         initView()
         attachObserver()
         swipeRefresh()
+        setListeners()
+    }
+
+    fun setListeners() {
+        if (nurseViewModel.isNonProdEnv()) {
+            getTitleToolbar().setOnClickListener {
+                MultiClickListener(5, 100L) {
+                    showToast("Review days magnitude : ${nurseViewModel.medicalReviewDaysMagnitude}")
+                }
+            }
+            getTitleToolbar().setOnLongClickListener {
+                SignedNumberDialog.show(this, nurseViewModel.medicalReviewDaysMagnitude) {
+                    nurseViewModel.medicalReviewDaysMagnitude = it
+                    showToast("Review days magnitude : ${nurseViewModel.medicalReviewDaysMagnitude}")
+                }
+                true
+            }
+        }
     }
 
     override fun consumeImeInsets() = true

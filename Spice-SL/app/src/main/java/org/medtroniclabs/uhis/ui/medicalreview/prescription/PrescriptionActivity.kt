@@ -27,7 +27,7 @@ import org.medtroniclabs.uhis.data.MedicationResponse
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.RemovePrescriptionRequest
 import org.medtroniclabs.uhis.data.model.ReasonForChangeParams
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.ActivityPrescriptionBinding
 import org.medtroniclabs.uhis.databinding.PrescriptionGroupingLayoutBinding
 import org.medtroniclabs.uhis.databinding.RowDiscontinedMedicationBinding
@@ -319,7 +319,7 @@ class PrescriptionActivity :
                                     removeMedicationsList.add(
                                         RemovePrescriptionRequest(
                                             prescriptionId = it,
-                                            provenance = ProvanceDto(),
+                                            provenance = ProvenanceDto(),
                                             discontinuedReason = params.discontinuedReason,
                                             regimenLine = params.regimenLine?.plus(1),
                                             reasonsForChange = changeReason,
@@ -334,7 +334,7 @@ class PrescriptionActivity :
                                                 memberId = patientViewModel.patientDetailsLiveData.value
                                                     ?.data
                                                     ?.memberId ?: "",
-                                                provenance = ProvanceDto(),
+                                                provenance = ProvenanceDto(),
                                             ),
                                         ),
                                     )
@@ -602,7 +602,7 @@ class PrescriptionActivity :
                                                         removeMedicationsList.add(
                                                             RemovePrescriptionRequest(
                                                                 prescriptionId = it,
-                                                                provenance = ProvanceDto(),
+                                                                provenance = ProvenanceDto(),
                                                                 discontinuedReason = reason,
                                                                 encounter = EncounterDetails(
                                                                     id = patientViewModel.encounterId,
@@ -615,7 +615,7 @@ class PrescriptionActivity :
                                                                     memberId = patientViewModel.patientDetailsLiveData.value
                                                                         ?.data
                                                                         ?.memberId ?: "",
-                                                                    provenance = ProvanceDto(),
+                                                                    provenance = ProvenanceDto(),
                                                                 ),
                                                             ),
                                                         )
@@ -837,7 +837,7 @@ class PrescriptionActivity :
                                             removeMedicationsList.add(
                                                 RemovePrescriptionRequest(
                                                     prescriptionId = prescriptionId,
-                                                    provenance = ProvanceDto(),
+                                                    provenance = ProvenanceDto(),
                                                     discontinuedReason = reason,
                                                     encounter = EncounterDetails(
                                                         id = patientViewModel.encounterId,
@@ -852,7 +852,7 @@ class PrescriptionActivity :
                                                             ?.data
                                                             ?.memberId
                                                             ?: "",
-                                                        provenance = ProvanceDto(),
+                                                        provenance = ProvenanceDto(),
                                                     ),
                                                 ),
                                             )

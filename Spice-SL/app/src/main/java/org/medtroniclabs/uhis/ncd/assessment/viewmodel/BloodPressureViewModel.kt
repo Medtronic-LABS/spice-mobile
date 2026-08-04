@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.common.CommonUtils.getBMIInformation
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.APIResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.RiskFactorEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
@@ -192,7 +192,7 @@ class BloodPressureViewModel @Inject constructor(
             }
             put(AssessmentDefinedParams.assessmentProcessType, CommonUtils.requestFrom())
             put(DefinedParams.ASSESSMENT_ORGANIZATION_ID, SecuredPreference.getOrganizationFhirId())
-            put(DefinedParams.Provenance, ProvanceDto())
+            put(DefinedParams.Provenance, ProvenanceDto())
         }
         viewModelScope.launch(dispatcherIO) {
             bpLogCreateResponseLiveData.postLoading()

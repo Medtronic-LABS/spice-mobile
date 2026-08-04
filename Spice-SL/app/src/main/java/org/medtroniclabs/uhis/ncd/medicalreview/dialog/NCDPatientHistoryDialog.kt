@@ -24,7 +24,7 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils.getCurrentYearAsDouble
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdPatientHistoryDialogBinding
 import org.medtroniclabs.uhis.db.entity.NCDDiagnosisEntity
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
@@ -473,7 +473,7 @@ class NCDPatientHistoryDialog : DialogFragment(), View.OnClickListener {
                     // Do the API call
                     val request = NCDPatientStatusRequest(
                         id = viewModel.patientStatusId,
-                        provenance = ProvanceDto(),
+                        provenance = ProvenanceDto(),
                         patientReference = getPatientReference(),
                         memberReference = getMemberReference(),
                         patientVisitId = getVisitId(),

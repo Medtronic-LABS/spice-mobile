@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.ncd.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class BadgeNotificationModel(
     val patientReference: String? = null,
@@ -9,5 +9,5 @@ data class BadgeNotificationModel(
     val psychologicalCount: Int = 0,
     val nonReviewedTestCount: Int = 0,
     val prescriptionDaysCompletedCount: Int = 0,
-    val provenance: ProvanceDto = ProvanceDto(),
+    val provenance: ProvenanceDto = ProvenanceDto(),
 )

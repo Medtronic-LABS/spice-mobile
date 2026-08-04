@@ -29,7 +29,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.TB
 import org.medtroniclabs.uhis.data.DiagnosisDiseaseModel
 import org.medtroniclabs.uhis.data.DiagnosisSaveUpdateRequest
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentPatientStatusDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -380,7 +380,7 @@ class TbConfirmDiagnosisAndSiteOfDiseaseDialog : DialogFragment(), View.OnClickL
                         patientId = patientId,
                         patientReference = details.id,
                         diseases = getDiagnosisDiseaseList().toCollection(arrayListOf()),
-                        provenance = ProvanceDto(),
+                        provenance = ProvenanceDto(),
                         type = MenuConstants.TB_MENU_ID.uppercase(),
                         otherNotes = binding.etOtherDiagnosisNotes.text
                             .toString()

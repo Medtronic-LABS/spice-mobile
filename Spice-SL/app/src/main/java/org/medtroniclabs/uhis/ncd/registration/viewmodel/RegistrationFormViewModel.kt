@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.model.RegistrationResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.mappingkey.Screening
@@ -111,7 +111,7 @@ class RegistrationFormViewModel @Inject constructor(
             put(DefinedParams.TENANT_ID, SecuredPreference.getTenantId())
             put(DefinedParams.HEALTH_FACILITY_ID, SecuredPreference.getOrganizationId())
             put(DefinedParams.HealthFacilityFhirId, SecuredPreference.getOrganizationFhirId())
-            put(DefinedParams.Provenance, ProvanceDto())
+            put(DefinedParams.Provenance, ProvenanceDto())
         }
         StringConverter.convertGivenMapToString(hashMap)?.let { req ->
             builder.addFormDataPart("registrationRequest", req)

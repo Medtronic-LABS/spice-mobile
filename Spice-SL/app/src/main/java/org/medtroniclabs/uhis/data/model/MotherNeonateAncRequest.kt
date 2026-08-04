@@ -1,7 +1,7 @@
 package org.medtroniclabs.uhis.data.model
 
 import org.medtroniclabs.uhis.data.PregnancyDetailsModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class MotherNeonateAncRequest(
     var id: String? = null,
@@ -33,7 +33,7 @@ data class MedicalReviewEncounter(
     val longitude: Double? = null,
     val referred: Boolean? = null,
     val patientReference: String? = null,
-    val provenance: ProvanceDto? = null,
+    val provenance: ProvenanceDto? = null,
     val startTime: String? = null,
     val endTime: String? = null,
     val householdId: String? = null,

@@ -25,7 +25,7 @@ import org.medtroniclabs.uhis.data.model.MultiSelectDropDownModel
 import org.medtroniclabs.uhis.data.model.PatientEncounterResponse
 import org.medtroniclabs.uhis.data.model.ViralLoadRequest
 import org.medtroniclabs.uhis.data.model.ViralLoadResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.resource.CD4DetailsRequest
 import org.medtroniclabs.uhis.data.resource.CD4DetailsResponse
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -139,7 +139,7 @@ class HivViewModel @Inject constructor(
                             longitude = lastLocation?.longitude ?: 0.0,
                             memberId = patientListRespModel.memberId,
                             patientId = patientListRespModel.patientId,
-                            provenance = ProvanceDto(),
+                            provenance = ProvenanceDto(),
                         ),
                         entryPoint = entryPoint,
                         otherEntryPoint = otherEntryPoint,

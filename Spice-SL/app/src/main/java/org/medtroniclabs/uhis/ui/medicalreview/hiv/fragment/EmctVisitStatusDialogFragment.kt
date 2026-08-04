@@ -13,7 +13,7 @@ import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentEmctVisitStatusDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.medicalreview.EMTCTVisitStatusRequest
@@ -164,7 +164,7 @@ class EmctVisitStatusDialogFragment : DialogFragment(), View.OnClickListener {
             EMTCTVisitStatusRequest(
                 MedicalReviewEncounter(
                     patientId = hivViewModel.patientId,
-                    provenance = ProvanceDto(),
+                    provenance = ProvenanceDto(),
                     villageId = hivViewModel.villageId,
                     longitude = hivViewModel.lastLocation?.longitude,
                     latitude = hivViewModel.lastLocation?.latitude,

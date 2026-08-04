@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 
@@ -43,7 +43,7 @@ data class FollowUp(
     var followUpDetails: List<FollowUpCall>? = null
 
     @Ignore
-    var provenance: ProvanceDto = ProvanceDto(modifiedDate = System.currentTimeMillis().convertToUtcDateTime())
+    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = System.currentTimeMillis().convertToUtcDateTime())
 }
 
 const val FU_COLUMN_REFERRAL_FACILITY_TYPE = "referralFacilityType"

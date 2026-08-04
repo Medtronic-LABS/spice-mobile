@@ -32,7 +32,7 @@ import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse
 import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
@@ -434,7 +434,7 @@ class PatientListViewModel @Inject constructor(
                     val request = PatientVisitRequest(
                         patientReference = patientReference,
                         memberReference = memberRef,
-                        provenance = ProvanceDto(),
+                        provenance = ProvenanceDto(),
                     )
 
                     val response = medicalReviewRepo.createPatientVisit(request)

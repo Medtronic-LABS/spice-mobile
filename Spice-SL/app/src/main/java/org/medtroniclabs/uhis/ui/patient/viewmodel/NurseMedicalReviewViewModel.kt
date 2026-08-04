@@ -9,6 +9,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
@@ -16,6 +17,7 @@ import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.GlucoseLog
 import org.medtroniclabs.uhis.data.registration.NurseCreateResponse
 import org.medtroniclabs.uhis.data.registration.NurseMrRequestModel
@@ -40,6 +42,7 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -87,6 +90,11 @@ class NurseMedicalReviewViewModel @Inject constructor(
     val clinicalBpHistory = MutableLiveData<List<BPLogList>>()
     val clinicalGlucoseHistory = MutableLiveData<List<GlucoseLogList>>()
 
+    /**
+     * A flag to mutate the medical review date based on given magnitude
+     */
+    var medicalReviewDaysMagnitude = 0
+
     fun getPatientDetails(
         context: Context,
         patientId: String,
@@ -113,38 +121,6 @@ class NurseMedicalReviewViewModel @Inject constructor(
             }
         } else {
             patientDetailsResponse.setError(context.getString(R.string.no_internet_error))
-        }
-    }
-
-    fun getLatestDiagnoses(
-        context: Context,
-        request: PatientDetailsModel,
-    ) {
-        if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(dispatcherIO) {
-                latestConfirmDiagnosesList.postLoading()
-                try {
-                    val response = medicalReviewRepo.getPatientDetails(PatientDetailRequest(patientId = patientIdString))
-                    if (response.isSuccessful) {
-                        val res = response.body()
-                        if (res?.status == true) {
-                            // Keep in-memory patient details in sync so bio-data and the
-                            // edit-diagnosis dialog both see the latest confirmations.
-                            patientDetailsValue = res.entity
-                            patientDetailsDiagnosisResponse.postSuccess(res.entity)
-                            latestConfirmDiagnosesList.postSuccess(res.entity)
-                        } else {
-                            latestConfirmDiagnosesList.postError()
-                        }
-                    } else {
-                        latestConfirmDiagnosesList.postError()
-                    }
-                } catch (e: Exception) {
-                    latestConfirmDiagnosesList.postError()
-                }
-            }
-        } else {
-            latestConfirmDiagnosesList.setError(context.getString(R.string.no_internet_error))
         }
     }
 
@@ -369,6 +345,11 @@ class NurseMedicalReviewViewModel @Inject constructor(
                     // Confirm diagnosis is persisted separately via the confirm-diagnosis
                     // endpoint, so it is sent as null here for the backend to skip it.
                     nurseMrRequestModel.confirmDiagnosis = null
+                    if (isNonProdEnv()) {
+                        nurseMrRequestModel.provenance = ProvenanceDto(
+                            modifiedDate = (System.currentTimeMillis() + TimeUnit.DAYS.toMillis(medicalReviewDaysMagnitude.toLong())).convertToUtcDateTime(),
+                        )
+                    }
                     val response = medicalReviewRepo.createNurseMedicalReview(nurseMrRequestModel)
 
                     if (response.isSuccessful) {

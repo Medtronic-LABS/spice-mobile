@@ -16,7 +16,7 @@ import org.medtroniclabs.uhis.appextensions.resetImageView
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.ViewUtils
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNcdScheduleDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ncd.data.NCDMedicalReviewUpdateModel
@@ -141,7 +141,7 @@ class NCDScheduleDialog : DialogFragment(), View.OnClickListener {
                                     DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
                                     inUTC = true,
                                 ),
-                                provenance = ProvanceDto(),
+                                provenance = ProvenanceDto(),
                             )
                             if (connectivityManager.isNetworkAvailable()) {
                                 viewModel.ncdUpdateNextVisitDate(request)

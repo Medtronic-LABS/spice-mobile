@@ -21,7 +21,7 @@ import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.CodeDetailsObject
 import org.medtroniclabs.uhis.data.EncounterDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.LabTestModel
 import org.medtroniclabs.uhis.databinding.AddLabTestResultBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
@@ -247,7 +247,7 @@ class AddLabTestResultDialog(
             patientReference = nurseMr.patientReference,
             patientId = patient?.patientId,
             memberId = nurseMr.memberReference,
-            provenance = ProvanceDto(),
+            provenance = ProvenanceDto(),
             visitId = nurseMr.patientVisitId?.takeIf { it > 0L }?.toString(),
         )
         return LabTestCreateRequest(

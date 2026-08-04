@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.ncd.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.TreatmentPlanEntity
 
 data class NCDTreatmentPlanModel(
@@ -11,7 +11,7 @@ data class NCDTreatmentPlanModel(
     val bgCheckFrequency: TreatmentPlanEntity? = null,
     val hba1cCheckFrequency: TreatmentPlanEntity? = null,
     val choCheckFrequency: TreatmentPlanEntity? = null,
-    val provenance: ProvanceDto = ProvanceDto(),
+    val provenance: ProvenanceDto = ProvenanceDto(),
     val carePlanId: String? = null,
 )
 

@@ -23,7 +23,7 @@ import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.model.PatientDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.PatientCreateResponse
 import org.medtroniclabs.uhis.data.registration.QRCodeRequest
 import org.medtroniclabs.uhis.data.registration.QRCodeResponse
@@ -456,7 +456,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         val request = PatientVisitRequest(
                             patientReference = patientRef.toString(),
                             memberReference = memberRef,
-                            provenance = ProvanceDto(),
+                            provenance = ProvenanceDto(),
                         )
 
                         val response = medicalReviewRepo.createPatientVisit(request)

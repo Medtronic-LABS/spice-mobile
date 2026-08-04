@@ -1,6 +1,6 @@
 package org.medtroniclabs.uhis.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class ReferPatientResult(
     val encounterId: String?,
@@ -10,7 +10,7 @@ data class ReferPatientResult(
     val referredClinicianId: String?,
     val patientReference: String?,
     val referred: Boolean = true,
-    val provenance: ProvanceDto?,
+    val provenance: ProvenanceDto?,
     val patientStatus: String?,
     val currentPatientStatus: String?,
     val assessmentName: String?,

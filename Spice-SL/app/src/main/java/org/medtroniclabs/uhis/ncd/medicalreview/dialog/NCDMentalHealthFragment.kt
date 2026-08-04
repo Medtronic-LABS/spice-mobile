@@ -27,7 +27,7 @@ import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.MultiSelectDropDownModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.FragmentNCDMentalHealthBinding
 import org.medtroniclabs.uhis.db.entity.NCDDiagnosisEntity
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
@@ -768,7 +768,7 @@ class NCDMentalHealthFragment : DialogFragment(), View.OnClickListener {
                     val request = NCDMentalHealthStatusRequest(
                         id = viewModel.patientStatusId,
                         patientVisitId = getEncounterReference(),
-                        provenance = ProvanceDto(),
+                        provenance = ProvenanceDto(),
                         memberReference = getMemberReference(),
                         patientReference = getPatientReference(),
                         ncdPatientStatus = NcdPatientStatus(

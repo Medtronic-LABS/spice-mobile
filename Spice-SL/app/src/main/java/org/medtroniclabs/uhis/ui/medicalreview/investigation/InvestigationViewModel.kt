@@ -19,7 +19,7 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.CodeDetailsObject
 import org.medtroniclabs.uhis.data.EncounterDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
@@ -194,7 +194,7 @@ class InvestigationViewModel @Inject constructor(
                         patientReference = if (CommonUtils.isNonCommunity()) patientDetail.patientId.orEmpty() else patientDetail.id,
                         patientId = if (CommonUtils.isNonCommunity()) null else patientDetail.patientId.orEmpty(),
                         memberId = if (!CommonUtils.isNonCommunity()) patientDetail.memberId.orEmpty() else patientDetail.id.orEmpty(),
-                        provenance = ProvanceDto(),
+                        provenance = ProvenanceDto(),
                         visitId = visitId,
                     ),
                     labTestList,

@@ -11,7 +11,7 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams.HouseholdHead
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
@@ -173,7 +173,7 @@ class MemberRegistrationViewModel @Inject constructor(
             gender = map[MemberRegistration.GENDER]?.toString().orEmpty()
             phoneNumber = map[MemberRegistration.PHONE_NUMBER]?.toString().orEmpty()
             phoneNumberCategory = null
-            provenance = ProvanceDto()
+            provenance = ProvenanceDto()
             isPregnant = null
             location?.let {
                 longitude = location.longitude

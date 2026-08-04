@@ -18,7 +18,7 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.databinding.DialogNcdDiagnosisBinding
 import org.medtroniclabs.uhis.db.entity.NCDDiagnosisEntity
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
@@ -322,7 +322,7 @@ class NCDDiagnosisDialogFragment : DialogFragment(), View.OnClickListener {
 
     private fun createDiagonsis() {
         val request = NCDDiagnosisRequestResponse(
-            ProvanceDto(),
+            ProvenanceDto(),
             diagnosisNotes = viewModel.comments.takeIf { it.isNotBlank() },
             confirmDiagnosis = viewModel.selectedChips.map { chip ->
                 NCDDiagnosisItem(type = chip.type, value = chip.value)

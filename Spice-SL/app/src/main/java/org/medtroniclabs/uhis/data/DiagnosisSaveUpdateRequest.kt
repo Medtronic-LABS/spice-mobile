@@ -1,12 +1,12 @@
 package org.medtroniclabs.uhis.data
 
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvanceDto
+import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 
 data class DiagnosisSaveUpdateRequest(
     val patientId: String,
     val patientReference: String?,
     val diseases: ArrayList<DiagnosisDiseaseModel>,
-    val provenance: ProvanceDto,
+    val provenance: ProvenanceDto,
     val otherNotes: String? = null,
     val type: String,
 )
