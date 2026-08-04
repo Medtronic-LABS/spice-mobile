@@ -413,12 +413,16 @@ class NurseMedicalReviewPrescriptionFragment :
                 loadPrescriptionData(list)
             } else {
                 hideRecyclerView()
+                // Re-enable Repeat only after medicines are cleared so it can be used again in-session.
+                binding.tvRepeatPrescription.isEnabled = true
             }
         }
     }
 
     private fun hideRecyclerView() {
         binding.apply {
+            // Clear views so a later Repeat does not keep an orphan row (duplicate med).
+            llMedicationList.removeAllViews()
             llMedicationList.visibility = View.GONE
             tvNoData.visibility = View.VISIBLE
             addCardPrescriptionLayout.visibility = View.GONE
