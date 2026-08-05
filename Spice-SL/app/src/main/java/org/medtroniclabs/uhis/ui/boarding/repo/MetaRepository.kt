@@ -149,7 +149,7 @@ class MetaRepository @Inject constructor(
                             val nurseVillageIds = villages?.map { it.id }?.toSet() ?: emptySet()
                             saveHealthFacilityInDb(
                                 filterNearestHealthFacilitiesByLinkedVillages(
-                                    nearestHealthFacilities,
+                                    nearestHealthFacilities.orEmpty(),
                                     nurseVillageIds,
                                 ),
                                 defaultHealthFacility?.id ?: 0,
@@ -213,10 +213,14 @@ class MetaRepository @Inject constructor(
                             } else {
                                 handleMeta(menu, meta)
                             }
-                            workflowNames.addAll(workflowIds)
+                            workflowNames.addAll(workflowIds.orEmpty())
                             savePregnancyAncStatus(userHealthFacilities?.find { it.id == SecuredPreference.getOrganizationId() })
                             identityTypes?.let { types ->
                                 SecuredPreference.putIdentityTypes(types)
+                            }
+                            divisions?.let { divisionList ->
+                                roomHelper.deleteDivisions()
+                                roomHelper.saveDivisions(divisionList)
                             }
                             districts?.let { districtList ->
                                 roomHelper.deleteDistricts()
@@ -255,9 +259,9 @@ class MetaRepository @Inject constructor(
                         }
                         onProgress?.invoke(ResourceLoadingSyncProgress.USER_DATA_COMPLETE)
 
-                        // For health educators, since there will only be tele support.
-                        // Ignored triggering the API as is not required.
-                        if (CommonUtils.isHealthEducator()) {
+                        // Health educators and tele-counselors provide only tele-support,
+                        // so forms are not required for these roles.
+                        if (CommonUtils.isHealthEducator() || CommonUtils.isTeleCounselor()) {
                             onProgress?.invoke(ResourceLoadingSyncProgress.FORMS_COMPLETE)
                         } else {
                             val formsResponse = async {
@@ -346,9 +350,9 @@ class MetaRepository @Inject constructor(
                         if (!meta.contains(DefinedParams.META_RISK_ALGORITHM)) {
                             meta.add(DefinedParams.META_RISK_ALGORITHM)
                         }
-                        // For HE role, we don't need to trigger any form meta API since
-                        // they will not be providing any service.
-                        if (!CommonUtils.isHealthEducator() && meta.isNotEmpty()) {
+                        // Health educators and tele-counselors do not use service forms,
+                        // so form metadata is not required for these roles.
+                        if (!CommonUtils.isHealthEducator() && !CommonUtils.isTeleCounselor() && meta.isNotEmpty()) {
                             val metadataResponse =
                                 async { apiHelper.getFormMetadata(FormMetaRequest(meta)) }.await()
                             if (metadataResponse.isSuccessful && metadataResponse.body()?.status == true) {

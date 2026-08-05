@@ -119,4 +119,24 @@ object SpiceDatabaseMigration {
             db.execSQL("ALTER TABLE HealthFacilityEntity ADD COLUMN linkedVillageIds TEXT;")
         }
     }
+
+    /**
+     * Database migration from version 8 to 9.
+     *
+     * [DistrictEntity]: add nullable divisionId.
+     * DivisionEntity: add the divisions table.
+     */
+    val MIGRATION_8_9 = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE DistrictEntity ADD COLUMN divisionId INTEGER;")
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS DivisionEntity (" +
+                    "id INTEGER NOT NULL, " +
+                    "name TEXT NOT NULL, " +
+                    "code TEXT, " +
+                    "countryId INTEGER NOT NULL, " +
+                    "PRIMARY KEY(id))",
+            )
+        }
+    }
 }

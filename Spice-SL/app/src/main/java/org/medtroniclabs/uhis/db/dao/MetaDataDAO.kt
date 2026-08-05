@@ -23,6 +23,7 @@ import org.medtroniclabs.uhis.db.entity.ConsentEntity
 import org.medtroniclabs.uhis.db.entity.CurrentMedicationEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.DosageDurationEntity
 import org.medtroniclabs.uhis.db.entity.FormEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
@@ -195,6 +196,15 @@ interface MetaDataDAO {
 
     @Query("DELETE FROM MedicalComplianceEntity")
     suspend fun deleteMedicalComplianceList()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDivisions(divisions: List<DivisionEntity>)
+
+    @Query("SELECT * FROM DivisionEntity where countryId=:countryId ORDER BY name ASC")
+    suspend fun getDivisions(countryId: Long): List<DivisionEntity>
+
+    @Query("DELETE FROM DivisionEntity")
+    suspend fun deleteDivisions()
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDistricts(counties: List<DistrictEntity>)

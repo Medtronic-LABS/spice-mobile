@@ -74,6 +74,7 @@ import org.medtroniclabs.uhis.db.entity.ConsentForm
 import org.medtroniclabs.uhis.db.entity.CurrentMedicationEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.DosageDurationEntity
 import org.medtroniclabs.uhis.db.entity.EntitiesName
 import org.medtroniclabs.uhis.db.entity.FollowUp
@@ -902,6 +903,16 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteMedicalCompliance() {
         metaDataDAO.deleteMedicalComplianceList()
+    }
+
+    override suspend fun saveDivisions(divisions: List<DivisionEntity>) {
+        metaDataDAO.insertDivisions(divisions)
+    }
+
+    override suspend fun getDivisions(countryId: Long): List<DivisionEntity> = metaDataDAO.getDivisions(countryId)
+
+    override suspend fun deleteDivisions() {
+        metaDataDAO.deleteDivisions()
     }
 
     override suspend fun saveDistricts(districts: List<DistrictEntity>) {

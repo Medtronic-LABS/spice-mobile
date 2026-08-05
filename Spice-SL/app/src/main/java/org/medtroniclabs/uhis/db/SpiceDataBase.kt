@@ -58,6 +58,7 @@ import org.medtroniclabs.uhis.db.entity.ConsentForm
 import org.medtroniclabs.uhis.db.entity.CurrentMedicationEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.DosageDurationEntity
 import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
@@ -117,9 +118,9 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
         MemberAssessmentHistoryEntity::class, DiagnosisEntity::class,
         SiteEntity::class, ComorbidityEntity::class,
         ComplicationEntity::class, CurrentMedicationEntity::class, PhysicalExaminationEntity::class, ComplaintsEntity::class,
-        SymptomEntity::class, ShasthyaKormiEntity::class, ShasthyaKormiLinkedVillageEntity::class,
+        SymptomEntity::class, ShasthyaKormiEntity::class, ShasthyaKormiLinkedVillageEntity::class, DivisionEntity::class,
     ],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -203,6 +204,7 @@ abstract class SpiceDataBase : RoomDatabase() {
                 ).addMigrations(SpiceDatabaseMigration.MIGRATION_3_4)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_5_6)
                 .addMigrations(SpiceDatabaseMigration.MIGRATION_7_8)
+                .addMigrations(SpiceDatabaseMigration.MIGRATION_8_9)
             if (!BuildConfig.DEBUG) {
                 db.openHelperFactory(factory)
             }

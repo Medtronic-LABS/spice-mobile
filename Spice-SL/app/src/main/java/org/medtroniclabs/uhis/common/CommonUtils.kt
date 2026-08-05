@@ -40,6 +40,7 @@ import org.medtroniclabs.uhis.common.RoleConstant.LAB_ASSISTANT
 import org.medtroniclabs.uhis.common.RoleConstant.MCHA
 import org.medtroniclabs.uhis.common.RoleConstant.MEDICAL_DOCTOR
 import org.medtroniclabs.uhis.common.RoleConstant.MID_WIFE
+import org.medtroniclabs.uhis.common.RoleConstant.NON_TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.common.RoleConstant.PARAMEDIC
 import org.medtroniclabs.uhis.common.RoleConstant.PARA_COUNSELLOR
 import org.medtroniclabs.uhis.common.RoleConstant.PEER_SUPERVISOR
@@ -52,6 +53,7 @@ import org.medtroniclabs.uhis.common.RoleConstant.PSYCHOLOGIST
 import org.medtroniclabs.uhis.common.RoleConstant.SECHN
 import org.medtroniclabs.uhis.common.RoleConstant.SHASTIYA_KORMI
 import org.medtroniclabs.uhis.common.RoleConstant.SRN
+import org.medtroniclabs.uhis.common.RoleConstant.TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.history.Investigation
@@ -2499,6 +2501,11 @@ object CommonUtils {
         }
         return false
     }
+
+    fun isTeleCounselor(): Boolean =
+        SecuredPreference.getUserDetails()?.roles?.any { role ->
+            role.name == TECHNICAL_TELECOUNSELOR || role.name == NON_TECHNICAL_TELECOUNSELOR
+        } ?: false
 
     fun isParamedic(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }

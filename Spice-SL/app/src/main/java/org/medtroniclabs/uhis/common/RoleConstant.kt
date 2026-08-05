@@ -41,6 +41,8 @@ object RoleConstant {
     const val PROGRAM_ORGANIZER = "PROGRAM_ORGANIZER"
     const val FIELD_ORGANIZER = "FIELD_ORGANIZER"
     const val HEALTH_EDUCATOR = "HEALTH_EDUCATOR"
+    const val TECHNICAL_TELECOUNSELOR = "TECHNICAL_TELECOUNSELOR"
+    const val NON_TECHNICAL_TELECOUNSELOR = "NON_TECHNICAL_TELECOUNSELOR"
 
     /**
      * [HEALTH_EDUCATOR]
@@ -64,6 +66,8 @@ object RoleConstant {
         PROGRAM_ORGANIZER to "Program Organizer",
         MEDICAL_DOCTOR to "TC Tech",
         HEALTH_EDUCATOR to "Health Educator",
+        TECHNICAL_TELECOUNSELOR to "Technical Telecounselor",
+        NON_TECHNICAL_TELECOUNSELOR to "Non Technical Telecounselor",
         HE to "Health Educator",
         PSYCHOLOGIST to "Psychologist",
         PARAMEDIC to "TC Non Tech",

@@ -9,5 +9,6 @@ data class DistrictEntity(
     val id: Long,
     val name: String,
     val code: String? = null,
+    val divisionId: Long? = null,
     val countryId: Long,
 )
