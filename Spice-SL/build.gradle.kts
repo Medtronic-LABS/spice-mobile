@@ -3,14 +3,19 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
-    id("com.android.application") version "8.13.0" apply false
-    id("com.android.library") version "8.13.0" apply false
-    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
-    id("com.google.dagger.hilt.android") version "2.57.1" apply false
+    // AGP 9.2.1 required for API 37; AGP 8.13 cannot officially compile/target SDK 37.
+    id("com.android.application") version "9.2.1" apply false
+    id("com.android.library") version "9.2.1" apply false
+    // kotlin-android removed: AGP 9 built-in Kotlin — re-adding it fails configure.
+    // Compose + Parcelize still need explicit plugins (Kotlin 2.4.10).
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.10" apply false
+    id("org.jetbrains.kotlin.plugin.parcelize") version "2.4.10" apply false
+    // Hilt 2.60.1 required for AGP 9; ≤2.58 fails with "Android BaseExtension not found".
+    id("com.google.dagger.hilt.android") version "2.60.1" apply false
     id("com.google.gms.google-services") version "4.4.2" apply false
     id("com.google.firebase.crashlytics") version "3.0.2" apply false
-    id("com.google.devtools.ksp") version "2.0.21-1.0.28" apply false
+    // KSP 2.3.11 required for Kotlin 2.4 / AGP 9; old 2.0.21-1.0.x KSP will not work.
+    id("com.google.devtools.ksp") version "2.3.11" apply false
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
 }
 

@@ -703,6 +703,10 @@ class MedicalReviewPatientDiagnosisFragment :
         })
     }
 
+    /**
+     * Kotlin 2.4: do not pass a shared `dialog` into reified showDialogIfNotPresent —
+     * AddBpDialog/AddBMIDialog form an intersection type and fail compile. Explicit branches only.
+     */
     private fun showAddBpOrWeightDialog(isBp: Boolean) {
         val dialog = if (isBp) {
             AddBpDialog
@@ -725,8 +729,15 @@ class MedicalReviewPatientDiagnosisFragment :
                     listener = this@MedicalReviewPatientDiagnosisFragment
                 }
         }
-        showDialogIfNotPresent(if (isBp) AddBpDialog.TAG else AddBMIDialog.TAG) {
-            dialog
+        // Explicit types required for reified showDialogIfNotPresent (Kotlin 2.4).
+        if (isBp) {
+            showDialogIfNotPresent(AddBpDialog.TAG) {
+                dialog as AddBpDialog
+            }
+        } else {
+            showDialogIfNotPresent(AddBMIDialog.TAG) {
+                dialog as AddBMIDialog
+            }
         }
     }
 

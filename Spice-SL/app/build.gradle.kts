@@ -8,12 +8,12 @@ if (envFile.exists()) {
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    // kotlin-android removed: AGP 9 built-in Kotlin — re-adding it fails configure.
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.parcelize")
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-    id("kotlin-parcelize")
     id("org.jlleitschuh.gradle.ktlint")
     id("com.google.devtools.ksp")
 }
@@ -21,13 +21,13 @@ plugins {
 android {
 
     namespace = "org.medtroniclabs.uhis"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = "26.1.10909125"
 
     defaultConfig {
         applicationId = "org.medtroniclabs.uhis"
         minSdk = 23
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 36
         versionName = "1.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -38,10 +38,11 @@ android {
     // Make exported Room schemas available to tests
     sourceSets {
         getByName("androidTest") {
-            assets.srcDir("$projectDir/schemas")
+            // AGP 9 / Kotlin 2.4 compatibility: replaced deprecated 'assets.srcDir' with 'assets.directories.add()'
+            assets.directories.add("$projectDir/schemas")
         }
         maybeCreate("bracStaging").apply {
-            res.srcDir("src/staging/res")
+            res.directories.add("src/staging/res")
         }
     }
 
@@ -94,12 +95,22 @@ android {
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "UHIS Dev")
             signingConfig = signingConfigs.getByName("nonProd")
+            // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
+            buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_DEV_API_BASE_URL"]}\"")
+            buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_DEV_ADMIN_BASE_URL"]}\"")
+            buildConfigField("String", "SALT", "\"${envProperties["UHIS_DEV_SALT_KEY"]}\"")
+            buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_DEV_DB_ENCRYPTION_KEY"]}\"")
         }
         create("qa") {
             dimension = "version"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "UHIS QA")
             signingConfig = signingConfigs.getByName("nonProd")
+            // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
+            buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_QA_API_BASE_URL"]}\"")
+            buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_QA_ADMIN_BASE_URL"]}\"")
+            buildConfigField("String", "SALT", "\"${envProperties["UHIS_QA_SALT_KEY"]}\"")
+            buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_QA_DB_ENCRYPTION_KEY"]}\"")
         }
         create("staging") {
             dimension = "version"
@@ -107,6 +118,11 @@ android {
             signingConfig = signingConfigs.getByName("staging")
             resValue("string", "app_name", "UHIS Training")
             resValue("color", "toolbar_color", "#f1b192")
+            // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
+            buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_STAGE_API_BASE_URL"]}\"")
+            buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_STAGE_ADMIN_BASE_URL"]}\"")
+            buildConfigField("String", "SALT", "\"${envProperties["UHIS_STAGE_SALT_KEY"]}\"")
+            buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_STAGE_DB_ENCRYPTION_KEY"]}\"")
         }
         create("bracStaging") {
             dimension = "version"
@@ -114,10 +130,20 @@ android {
             signingConfig = signingConfigs.getByName("staging")
             resValue("string", "app_name", "UHIS Training")
             resValue("color", "toolbar_color", "#f1b192")
+            // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
+            buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_BRAC_STAGE_API_BASE_URL"]}\"")
+            buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_BRAC_STAGE_ADMIN_BASE_URL"]}\"")
+            buildConfigField("String", "SALT", "\"${envProperties["UHIS_BRAC_STAGE_SALT_KEY"]}\"")
+            buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_BRAC_STAGE_DB_ENCRYPTION_KEY"]}\"")
         }
         create("production") {
             dimension = "version"
             signingConfig = signingConfigs.getByName("production")
+            // AGP 9: moved from applicationVariants.all (legacy API unavailable). Same env values.
+            buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_PROD_API_BASE_URL"]}\"")
+            buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_PROD_ADMIN_BASE_URL"]}\"")
+            buildConfigField("String", "SALT", "\"${envProperties["UHIS_PROD_SALT_KEY"]}\"")
+            buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_PROD_DB_ENCRYPTION_KEY"]}\"")
         }
     }
 
@@ -134,25 +160,9 @@ android {
         debug {
             // This helps to use the signingConfig added for different variants
             // instead of using default android debug keystore
+            // AGP 9: applicationVariants.all removed from here — BuildConfig set on flavors above.
             signingConfig = null
             isDebuggable = true
-            applicationVariants.all {
-                when (productFlavors[0].name) {
-                    "dev" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_DEV_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_DEV_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_DEV_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_DEV_DB_ENCRYPTION_KEY"]}\"")
-                    }
-
-                    "qa" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_QA_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_QA_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_QA_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_QA_DB_ENCRYPTION_KEY"]}\"")
-                    }
-                }
-            }
         }
         release {
             isMinifyEnabled = true
@@ -160,44 +170,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            applicationVariants.all {
-                when (productFlavors[0].name) {
-                    "dev" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_DEV_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_DEV_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_DEV_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_DEV_DB_ENCRYPTION_KEY"]}\"")
-                    }
-
-                    "qa" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_QA_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_QA_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_QA_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_QA_DB_ENCRYPTION_KEY"]}\"")
-                    }
-
-                    "staging" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_STAGE_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_STAGE_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_STAGE_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_STAGE_DB_ENCRYPTION_KEY"]}\"")
-                    }
-
-                    "bracStaging" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_BRAC_STAGE_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_BRAC_STAGE_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_BRAC_STAGE_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_BRAC_STAGE_DB_ENCRYPTION_KEY"]}\"")
-                    }
-
-                    "production" -> {
-                        buildConfigField("String", "API_BASE_URL", "\"${envProperties["UHIS_PROD_API_BASE_URL"]}\"")
-                        buildConfigField("String", "ADMIN_BASE_URL", "\"${envProperties["UHIS_PROD_ADMIN_BASE_URL"]}\"")
-                        buildConfigField("String", "SALT", "\"${envProperties["UHIS_PROD_SALT_KEY"]}\"")
-                        buildConfigField("String", "ROOM_DB_ENCRYPTION_KEY", "\"${envProperties["UHIS_PROD_DB_ENCRYPTION_KEY"]}\"")
-                    }
-                }
-            }
         }
     }
 
@@ -206,14 +178,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // kotlinOptions removed: AGP 9 built-in Kotlin — jvmTarget follows compileOptions above.
 
     buildFeatures {
         viewBinding = true
         buildConfig = true
         compose = true
+        // AGP 9 defaults resValues=false; without this, resValue() fails configure.
+        resValues = true
     }
 
     packaging {
@@ -259,13 +231,16 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 
     // Dagger-Hilt
-    implementation("com.google.dagger:hilt-android:2.57.2")
-    ksp("com.google.dagger:hilt-compiler:2.57.2")
+    // Hilt 2.60.1 required for AGP 9; ≤2.58 fails with "Android BaseExtension not found".
+    implementation("com.google.dagger:hilt-android:2.60.1")
+    ksp("com.google.dagger:hilt-compiler:2.60.1")
     ksp("androidx.hilt:hilt-compiler:1.2.0")
 
     // Retrofit & OkHttp
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    // Pin Gson explicitly: converter-gson 2.9.0 resolves 2.8.5, which lacks ToNumberPolicy / JsonParser.parseString
+    implementation("com.google.code.gson:gson:2.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
 
     // Room

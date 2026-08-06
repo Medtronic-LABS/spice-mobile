@@ -1,13 +1,12 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
     id("org.jlleitschuh.gradle.ktlint")
     id("com.google.devtools.ksp")
 }
 
 android {
     namespace = "org.medtroniclabs.uhis.app.analytics"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 23
@@ -17,7 +16,8 @@ android {
     // Make exported Room schemas available to androidTest
     sourceSets {
         getByName("androidTest") {
-            assets.srcDir("$projectDir/schemas")
+            // AGP 9 / Kotlin 2.4 compatibility: replaced deprecated 'assets.srcDir' with 'assets.directories.add()'.
+            assets.directories.add("$projectDir/schemas")
         }
     }
 
@@ -36,9 +36,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    // kotlinOptions removed: AGP 9 built-in Kotlin — jvmTarget follows compileOptions above.
 }
 
 ksp {
