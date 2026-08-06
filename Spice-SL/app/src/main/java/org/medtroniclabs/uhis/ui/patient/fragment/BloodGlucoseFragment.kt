@@ -276,9 +276,16 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
         }
 
         if (datePickerDialog == null) {
+            // For non-prod env for testing purpose of tele support specifically LTF we don't to restrict the date to 6months.
+            // Hence, setting null so that we can test LTF tele support
+            val minDate = if (nurseViewModel.isNonProdEnv()) {
+                null
+            } else {
+                Calendar.getInstance().apply { add(Calendar.MONTH, -6) }.timeInMillis
+            }
             datePickerDialog = ViewUtil.showDatePicker(
                 context = requireContext(),
-                minDate = Calendar.getInstance().apply { add(Calendar.MONTH, -6) }.timeInMillis,
+                minDate = minDate,
                 maxDate = System.currentTimeMillis(),
                 date = yearMonthDate,
                 cancelCallBack = { datePickerDialog = null },
