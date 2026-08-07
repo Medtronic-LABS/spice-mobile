@@ -345,8 +345,9 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
                         if (existingDialog == null) {
                             val callResultsDialogFragment = CallResultsDialogFragment.newInstance(fragmentVm.followUpType)
                             val bundle = Bundle()
+                            val fullName = listOfNotNull(resourceState.data.firstName, resourceState.data.lastName).joinToString(" ")
                             bundle.putLong(CommonDefinedParams.id, resourceState.data.id)
-                            bundle.putString(DefinedParams.NAME, "${resourceState.data.firstName} ${resourceState.data.lastName}")
+                            bundle.putString(DefinedParams.NAME, fullName)
                             bundle.putLong(CommonDefinedParams.AGE, resourceState.data.age)
                             bundle.putString(CommonDefinedParams.GENDER, resourceState.data.gender)
                             bundle.putString(CommonDefinedParams.PHONE_NUMBER, resourceState.data.phoneNumber)
@@ -626,8 +627,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             CommonUtils.isPsychologist()
         ) {
             binding.llSortFilter.root.visibility = View.VISIBLE
-            binding.llSortFilter.btnSort.visibility =
-                if (isFollowUp() && DefinedParams.SCREENED.equals(fragmentVm.followUpType, true)) View.VISIBLE else View.GONE
+            binding.llSortFilter.btnSort.visibility = View.GONE
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
         } else {
             binding.llSortFilter.root.visibility = View.GONE
