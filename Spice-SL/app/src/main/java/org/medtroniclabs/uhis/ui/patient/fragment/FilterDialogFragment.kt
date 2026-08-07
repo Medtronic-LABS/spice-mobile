@@ -849,6 +849,10 @@ class FilterDialogFragment : DialogFragment() {
                 lHealthCondition.bothChip.id -> {
                     changeChipView(binding.lHealthCondition.bothChip, isChecked)
                 }
+
+                lDateRange.customizeChip.id -> {
+                    handleFollowupCustomizedView(isChecked)
+                }
             }
         }
         enableApplyBtn()
@@ -859,6 +863,15 @@ class FilterDialogFragment : DialogFragment() {
             tvRegistrationFromDate.text = ""
             tvRegistrationToDate.text = ""
             tvRegistrationToDate.isEnabled = false
+            clFromToDate.visibility = if (isChecked) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun handleFollowupCustomizedView(isChecked: Boolean) {
+        binding.lDateRange.apply {
+            tvFromDate.text = ""
+            tvToDate.text = ""
+            tvToDate.isEnabled = false
             clFromToDate.visibility = if (isChecked) View.VISIBLE else View.GONE
         }
     }
@@ -1065,6 +1078,22 @@ class FilterDialogFragment : DialogFragment() {
                     ?.toString(),
                 binding.lRegistrationDate.tvRegistrationFromDate,
                 binding.lRegistrationDate.tvRegistrationToDate,
+            )
+
+            R.id.tvFromDate -> showDatePickerDialog(
+                true,
+                binding.lDateRange.tvFromDate.text
+                    ?.toString(),
+                binding.lDateRange.tvFromDate,
+                binding.lDateRange.tvToDate,
+            )
+
+            R.id.tvToDate -> showDatePickerDialog(
+                false,
+                binding.lDateRange.tvFromDate.text
+                    ?.toString(),
+                binding.lDateRange.tvFromDate,
+                binding.lDateRange.tvToDate,
             )
         }
     }
