@@ -106,7 +106,6 @@ class PatientsDataSource(
             prescribedSiteId = searchModel.prescribedSiteId,
             followUpType = followUpType,
             callStatus = searchModel.patientFilter?.callStatus,
-            daysSinceLastCall = searchModel.patientFilter?.daysSinceLastCall,
             patientType = searchModel.patientFilter?.patientType,
         )
     }
@@ -192,6 +191,7 @@ class PatientsDataSource(
                             patientType = searchModel.patientFilter?.patientType,
                             cvdRisk = searchModel.patientFilter?.cvdRisk,
                             riskStatus = searchModel.patientFilter?.riskStatus,
+                            daysSinceLastCall = searchModel.patientFilter?.daysSinceLastCall,
                         )
                     } else {
                         null

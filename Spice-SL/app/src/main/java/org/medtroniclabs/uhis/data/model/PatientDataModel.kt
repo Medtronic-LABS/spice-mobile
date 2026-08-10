@@ -36,7 +36,6 @@ data class PatientDataModel(
     val isPsychologist: Boolean? = null,
     val followUpType: String? = null,
     val callStatus: String? = null,
-    val daysSinceLastCall: String? = null,
     val patientType: String? = null,
     val isParaCounsellingDisabled: Boolean? = null,
     var status: String? = null,

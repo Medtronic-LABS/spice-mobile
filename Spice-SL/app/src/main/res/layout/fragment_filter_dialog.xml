@@ -162,6 +162,17 @@
                     app:layout_constraintTop_toBottomOf="@id/lUnionVillage" />
 
                 <include
+                    android:id="@+id/lDaysSinceLastCall"
+                    layout="@layout/filter_dialog_days_since_last_call"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/_12sdp"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
+                    app:layout_constraintStart_toEndOf="@id/startGuideline"
+                    app:layout_constraintTop_toBottomOf="@id/lDateRange" />
+
+                <include
                     android:id="@+id/lReferredTo"
                     layout="@layout/filter_dialog_referred_to"
                     android:layout_width="0dp"
@@ -170,7 +181,7 @@
                     android:visibility="gone"
                     app:layout_constraintEnd_toStartOf="@id/endGuideline"
                     app:layout_constraintStart_toEndOf="@id/startGuideline"
-                    app:layout_constraintTop_toBottomOf="@id/lDateRange" />
+                    app:layout_constraintTop_toBottomOf="@id/lDaysSinceLastCall" />
 
                 <include
                     android:id="@+id/lRetryAttempts"
@@ -194,22 +205,11 @@
                     app:layout_constraintStart_toEndOf="@id/startGuideline"
                     app:layout_constraintTop_toBottomOf="@id/lRetryAttempts" />
 
-                <include
-                    android:id="@+id/lDaysSinceLastCall"
-                    layout="@layout/filter_dialog_days_since_last_call"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/_12sdp"
-                    android:visibility="gone"
-                    app:layout_constraintEnd_toStartOf="@id/endGuideline"
-                    app:layout_constraintStart_toEndOf="@id/startGuideline"
-                    app:layout_constraintTop_toBottomOf="@id/lCallStatus" />
-
                 <View
                     android:id="@+id/viewSpace"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_60sdp"
-                    app:layout_constraintTop_toBottomOf="@+id/lDaysSinceLastCall" />
+                    app:layout_constraintTop_toBottomOf="@+id/lCallStatus" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
