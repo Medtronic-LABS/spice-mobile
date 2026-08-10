@@ -24,7 +24,6 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DateUtils.calculateAgeInMonths
-import org.medtroniclabs.uhis.common.DateUtils.formatGestationalAge
 import org.medtroniclabs.uhis.common.DateUtils.getLastMenstrualDate
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.EntityMapper
@@ -1174,7 +1173,7 @@ class AssessmentRMNCHFragment :
                 val lmpDate = getLastMenstrualDate(lmp)
                 val gestationalAgeInDays = TimeUnit.MILLISECONDS.toDays(
                     Calendar.getInstance().timeInMillis +
-                        viewModel.assessmentDateReverse -
+                        TimeUnit.DAYS.toMillis(viewModel.assessmentDaysMagnitude.toLong()) -
                         lmpDate.timeInMillis,
                 )
                 (gestationalAgeInDays / 7) + ((gestationalAgeInDays % 7) / AssessmentDefinedParams.DAYS_PER_WEEK)
@@ -2120,7 +2119,7 @@ class AssessmentRMNCHFragment :
 
         // Store anc visit date
         ancHashMap[AssessmentDefinedParams.ANC_VISIT_DATE] = DateUtils.getDateString(
-            Calendar.getInstance().timeInMillis + viewModel.assessmentDateReverse,
+            Calendar.getInstance().timeInMillis + TimeUnit.DAYS.toMillis(viewModel.assessmentDaysMagnitude.toLong()),
             inputFormat = DateUtils.DATE_FORMAT_yyyyMMdd,
             outputFormat = DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
         )

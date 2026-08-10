@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.getLongTime
@@ -55,33 +54,13 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
         attachObserver()
-        setListeners()
-    }
-
-    private fun setListeners() {
-        if (viewModel.isNonProdEnv()) {
-            binding.pregnancyDetailsCardTitle.setOnLongClickListener {
-                reduceAssessmentDate(28)
-                true
-            }
-        }
-    }
-
-    fun reduceAssessmentDate(days: Long) {
-        viewModel.assessmentDateReverse -= TimeUnit.DAYS.toMillis(days)
-        Toast
-            .makeText(
-                requireContext(),
-                "Reduced assessment date ${TimeUnit.MILLISECONDS.toDays(viewModel.assessmentDateReverse)}",
-                Toast.LENGTH_SHORT,
-            ).show()
     }
 
     private fun attachObserver() {
         viewModel.pregnancyDetailLiveData.observe(viewLifecycleOwner) { details ->
             showPregnancyDetails(details)
         }
-        viewModel.assessmentDateReverseLiveData.observe(viewLifecycleOwner) {
+        viewModel.assessmentDaysMagnitudeLiveData.observe(viewLifecycleOwner) {
             if (viewModel.pregnancyDetailLiveData.isInitialized) {
                 showPregnancyDetails(viewModel.pregnancyDetailLiveData.value)
             }
@@ -92,7 +71,7 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
         binding.llPregnancyInfo.removeAllViews()
 
         val formattedCurrentDate = DateUtils.getDateString(
-            Calendar.getInstance().timeInMillis + viewModel.assessmentDateReverse,
+            Calendar.getInstance().timeInMillis + TimeUnit.DAYS.toMillis(viewModel.assessmentDaysMagnitude.toLong()),
             inputFormat = DATE_ddMMyyyy,
         )
 
@@ -132,7 +111,7 @@ class PregnancyDetailsRMNCHFragment : BaseFragment() {
                         val lmpDate = getLastMenstrualDate(lmp)
                         val gestationalAgeInDays = TimeUnit.MILLISECONDS.toDays(
                             Calendar.getInstance().timeInMillis +
-                                viewModel.assessmentDateReverse -
+                                viewModel.assessmentDaysMagnitude -
                                 lmpDate.timeInMillis,
                         )
                         val gestationalAgeWeekString = formatGestationalAge(

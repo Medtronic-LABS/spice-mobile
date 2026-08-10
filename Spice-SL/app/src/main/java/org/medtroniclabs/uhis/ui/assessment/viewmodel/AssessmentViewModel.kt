@@ -250,12 +250,12 @@ class AssessmentViewModel @Inject constructor(
     /**
      * A dummy flag for non prod, to do assessment on back tracked date
      */
-    private val _assessmentDateReverse = MutableLiveData(0L)
-    val assessmentDateReverseLiveData: LiveData<Long> = _assessmentDateReverse
-    var assessmentDateReverse: Long
-        get() = _assessmentDateReverse.value ?: 0L
+    private val _assessmentDaysMagnitude = MutableLiveData(0)
+    val assessmentDaysMagnitudeLiveData: LiveData<Int> = _assessmentDaysMagnitude
+    var assessmentDaysMagnitude: Int
+        get() = _assessmentDaysMagnitude.value ?: 0
         set(value) {
-            _assessmentDateReverse.value = value
+            _assessmentDaysMagnitude.value = value
         }
 
     init {
@@ -385,7 +385,7 @@ class AssessmentViewModel @Inject constructor(
                     otherDetails,
                     followUpId = followUpId,
                     status = status,
-                    assessmentDateReverse,
+                    assessmentDaysMagnitude,
                 )
 
                 if (menuId == PREGNANT_WOMEN_PROFILE &&
@@ -1612,7 +1612,7 @@ class AssessmentViewModel @Inject constructor(
                 null,
                 followUpId,
                 status = status,
-                assessmentDateReverse,
+                assessmentDaysMagnitude,
             )
             assessmentResult.data?.let {
                 val serviceProvider = getServiceProviderInfo()

@@ -403,13 +403,13 @@ interface MemberAssessmentHistoryDao {
                     '%Y-%m-%dT%H:%M:%S+00:00',
                     datetime(
                         visitDate,
-                        '-' || :noOfDays || ' day'
+                        :noOfDays || ' day'
                     )
                 )
             WHERE memberId = :memberId
         """,
     )
-    suspend fun decrementDateByDays(
+    suspend fun mutateDateByDays(
         memberId: Long,
         noOfDays: Int,
     )

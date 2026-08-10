@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.net.toUri
@@ -17,10 +16,10 @@ import org.medtroniclabs.uhis.app.analytics.model.UserDetail
 import org.medtroniclabs.uhis.appextensions.getStringForLocale
 import org.medtroniclabs.uhis.appextensions.hideKeyboard
 import org.medtroniclabs.uhis.appextensions.openPlayStore
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.AppConstants.IS_DIFFERENT_LOGIN
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.EncryptionUtil
-import org.medtroniclabs.uhis.common.MultiClickListener
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.ActivityLoginBinding
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
@@ -158,15 +157,11 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         binding.btnLogin.safeClickListener(this)
         binding.tvForgotPassword.safeClickListener(this)
         if (viewModel.isNonProdEnv()) {
-            binding.ivPrevious.setOnClickListener(
-                MultiClickListener(
-                    targetClicks = 5,
-                    interval = 1000L,
-                ) {
-                    val uri = BuildConfig.API_BASE_URL.toUri()
-                    Toast.makeText(this, uri.host?.substringBefore('.') ?: "", Toast.LENGTH_SHORT).show()
-                },
-            )
+            binding.ivPrevious.setOnLongClickListener {
+                val uri = BuildConfig.API_BASE_URL.toUri()
+                showToast(uri.host?.substringBefore('.') ?: "")
+                true
+            }
         }
     }
 

@@ -48,9 +48,9 @@ class MemberSummaryViewModel @Inject constructor(
         }
     }
 
-    fun decrementAssessmentHistoryDate(noOfDays: Int = 1) =
+    fun mutateAssessmentHistoryDate(noOfDays: Int) =
         viewModelScope.launch(dispatcherIO) {
-            roomHelper.decrementAssessmentHistoryVisitDate(memberId, noOfDays)
+            roomHelper.mutateAssessmentHistoryVisitDate(memberId, noOfDays)
         }
 
     fun isNonProdEnv() = isNonProd

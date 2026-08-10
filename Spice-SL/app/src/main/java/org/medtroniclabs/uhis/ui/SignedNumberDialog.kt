@@ -11,6 +11,7 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.databinding.DialogSignedNumberBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
+import kotlin.math.abs
 
 /**
  * Dialog to select Positive/Negative and enter a positive integer magnitude.
@@ -56,7 +57,9 @@ class SignedNumberDialog(
         binding.labelHeader.titleView.text = context.getString(R.string.enter_value)
         initialValue?.takeIf { it != 0 }?.let { value ->
             isPositive = value > 0
-            binding.etNumber.setText(kotlin.math.abs(value).toString())
+            binding.etNumber.setText(abs(value).toString())
+        } ?: run {
+            isPositive = false
         }
     }
 
@@ -110,7 +113,7 @@ class SignedNumberDialog(
                 .orEmpty()
         if (text.isEmpty()) return null
         val value = text.toIntOrNull() ?: return null
-        return value.takeIf { it > 0 }
+        return value.takeIf { it >= 0 }
     }
 
     private fun submitValue() {

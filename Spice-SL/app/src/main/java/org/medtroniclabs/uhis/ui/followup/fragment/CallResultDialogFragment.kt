@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.AdapterView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
@@ -17,14 +16,15 @@ import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCallStatus
 import org.medtroniclabs.uhis.databinding.CallResultsDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
-import java.util.concurrent.TimeUnit
 
 /**
  * In followup after a call completes, this dialog gets displayed
@@ -49,7 +49,7 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
                 callType = bundle.getString(DefinedParams.CALL_TYPE)
             }
         }
-        callViewModel.callDateDays = 0
+        callViewModel.callDateDaysMagnitude = 0
     }
 
     override fun onCreateView(
@@ -254,33 +254,14 @@ class CallResultDialogFragment : DialogFragment(), View.OnClickListener {
             }
         }
         if (callViewModel.isNonProdEnv()) {
-            binding.tvNameKey.setOnLongClickListener {
-                manipulateCallDays(5)
-                true
-            }
-            binding.tvNameValue.setOnLongClickListener {
-                manipulateCallDays(-5)
-                true
-            }
-            binding.tvMobileNumberKey.setOnLongClickListener {
-                manipulateCallDays(1)
-                true
-            }
-            binding.tvMobileNumberValue.setOnLongClickListener {
-                manipulateCallDays(-1)
+            binding.labelHeader.titleView.setOnLongClickListener {
+                SignedNumberDialog.show(requireContext(), callViewModel.callDateDaysMagnitude) {
+                    callViewModel.callDateDaysMagnitude = it
+                    requireContext().showToast("Call date days magnitude : ${callViewModel.callDateDaysMagnitude}")
+                }
                 true
             }
         }
-    }
-
-    fun manipulateCallDays(days: Long) {
-        callViewModel.callDateDays -= TimeUnit.DAYS.toMillis(days)
-        Toast
-            .makeText(
-                requireContext(),
-                "Call date manipulation by ${TimeUnit.MILLISECONDS.toDays(callViewModel.callDateDays)}",
-                Toast.LENGTH_SHORT,
-            ).show()
     }
 
     private fun updateValueForSuccessful() {

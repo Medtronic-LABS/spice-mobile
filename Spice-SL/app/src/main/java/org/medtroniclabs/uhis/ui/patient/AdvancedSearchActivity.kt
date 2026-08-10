@@ -10,12 +10,14 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.viewpager2.widget.ViewPager2
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.ActivityAdvancedSearchBinding
 import org.medtroniclabs.uhis.databinding.ActivityAdvancedSearchMobileBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.patient.adapter.PatientsPagerAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 import kotlin.getValue
@@ -66,6 +68,19 @@ open class AdvancedSearchActivity : BaseActivity() {
         getIntentValues()
         initViews()
         setPager()
+        setListeners()
+    }
+
+    private fun setListeners() {
+        if (patientListViewModel.isNonProdEnv()) {
+            getTitleToolbar().setOnLongClickListener {
+                SignedNumberDialog.show(this, patientListViewModel.patientVisitCreateDaysMagnitude) {
+                    patientListViewModel.patientVisitCreateDaysMagnitude = it
+                    showToast("Patient visit create magnitude : ${patientListViewModel.patientVisitCreateDaysMagnitude}")
+                }
+                true
+            }
+        }
     }
 
     private fun getIntentValues() {

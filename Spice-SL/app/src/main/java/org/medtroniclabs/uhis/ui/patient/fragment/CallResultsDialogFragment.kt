@@ -20,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
+import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
@@ -30,6 +31,7 @@ import org.medtroniclabs.uhis.databinding.CallResultsDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.network.resource.ResourceState
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.followup.fragment.PatientDetailHistoryDialogFragment
 import org.medtroniclabs.uhis.ui.patient.CallRegisterInterface
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
@@ -90,6 +92,7 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                 patientHistoryDetail = bundle.getString(DefinedParams.PATIENT_HISTORY)
             }
         }
+        callViewModel.callDateDaysMagnitude = 0
     }
 
     override fun onCreateView(
@@ -319,6 +322,15 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
             }
         }
         updateButtonStates()
+        if (callViewModel.isNonProdEnv()) {
+            binding.labelHeader.titleView.setOnLongClickListener {
+                SignedNumberDialog.show(requireContext(), callViewModel.callDateDaysMagnitude) {
+                    callViewModel.callDateDaysMagnitude = it
+                    requireContext().showToast("Call date days magnitude : ${callViewModel.callDateDaysMagnitude}")
+                }
+                true
+            }
+        }
     }
 
     private fun updateValueForSuccessful() {

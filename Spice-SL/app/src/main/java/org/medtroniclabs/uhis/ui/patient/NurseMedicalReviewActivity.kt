@@ -12,7 +12,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.showToast
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.common.MultiClickListener
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.registration.InvestigationModels
@@ -37,7 +36,6 @@ import org.medtroniclabs.uhis.ui.patient.fragment.NurseMedicalReviewPrescription
 import org.medtroniclabs.uhis.ui.patient.fragment.SymptomsAdherenceFragment
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
-import kotlin.getValue
 
 @AndroidEntryPoint
 class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
@@ -70,11 +68,6 @@ class NurseMedicalReviewActivity : BaseActivity(), View.OnClickListener {
 
     fun setListeners() {
         if (nurseViewModel.isNonProdEnv()) {
-            getTitleToolbar().setOnClickListener {
-                MultiClickListener(5, 100L) {
-                    showToast("Review days magnitude : ${nurseViewModel.medicalReviewDaysMagnitude}")
-                }
-            }
             getTitleToolbar().setOnLongClickListener {
                 SignedNumberDialog.show(this, nurseViewModel.medicalReviewDaysMagnitude) {
                     nurseViewModel.medicalReviewDaysMagnitude = it

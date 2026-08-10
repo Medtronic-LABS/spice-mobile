@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.model.followup.FollowUpFilter
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class FollowUpRepository @Inject constructor(
@@ -144,7 +145,7 @@ class FollowUpRepository @Inject constructor(
         wrongNumber: Boolean,
         totalTimeTaken: Double?,
         screeningRetryAttempts: Int,
-        callDateDays: Long,
+        callDateDaysMagnitude: Int,
     ) {
         val followUp = roomHelper.getFollowUpById(followUpId) ?: return
         followUp.syncStatus = OfflineSyncStatus.NotSynced
@@ -155,7 +156,7 @@ class FollowUpRepository @Inject constructor(
 
         val callDetail = FollowUpCall(
             followUpId = followUpId,
-            callDate = DateUtils.formatDate(System.currentTimeMillis() + callDateDays) ?: "",
+            callDate = DateUtils.formatDate(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(callDateDaysMagnitude.toLong())) ?: "",
             duration = totalTimeTaken,
             attempts = followUp.attempts,
             status = status,

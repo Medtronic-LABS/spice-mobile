@@ -24,12 +24,12 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils.getAgeFromDOB
 import org.medtroniclabs.uhis.common.CommonUtils.getGenderText
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.MultiClickListener
 import org.medtroniclabs.uhis.databinding.ActivityMemberSummaryBinding
 import org.medtroniclabs.uhis.databinding.PopupMemberSummaryDateSelectionBinding
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.ui.BaseActivity
+import org.medtroniclabs.uhis.ui.SignedNumberDialog
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
 import org.medtroniclabs.uhis.ui.household.adapter.DateSelectionAdapter
 import org.medtroniclabs.uhis.ui.household.adapter.MemberAssessmentHistoryAdapter
@@ -127,18 +127,13 @@ class MemberSummaryActivity : BaseActivity(), View.OnClickListener {
         binding.ivDate.setOnClickListener(this)
         binding.ivRightArrow.setOnClickListener(this)
         if (memberSummaryViewModel.isNonProdEnv()) {
-            getTitleToolbar().setOnClickListener(
-                MultiClickListener(5, interval = 1000L) {
-                    Toast.makeText(this@MemberSummaryActivity, "Updating date", Toast.LENGTH_SHORT).show()
-                    memberSummaryViewModel.decrementAssessmentHistoryDate()
-                },
-            )
-            binding.tvServiceHistoryTitle.setOnClickListener(
-                MultiClickListener(5, interval = 1000L) {
-                    Toast.makeText(this@MemberSummaryActivity, "Updating date by -14 days", Toast.LENGTH_SHORT).show()
-                    memberSummaryViewModel.decrementAssessmentHistoryDate(14)
-                },
-            )
+            getTitleToolbar().setOnLongClickListener {
+                SignedNumberDialog.show(this) {
+                    Toast.makeText(this@MemberSummaryActivity, "Updating date by $it days", Toast.LENGTH_SHORT).show()
+                    memberSummaryViewModel.mutateAssessmentHistoryDate(it)
+                }
+                true
+            }
         }
     }
 

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
+import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
@@ -54,6 +55,7 @@ import org.medtroniclabs.uhis.ui.patient.GetPatientsCount
 import org.medtroniclabs.uhis.ui.patient.LIST_LIMIT
 import org.medtroniclabs.uhis.ui.patient.PatientsDataSource
 import org.medtroniclabs.uhis.ui.patient.UIConstants
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -63,6 +65,7 @@ class PatientListViewModel @Inject constructor(
     private val medicalReviewRepo: MedicalReviewRepository,
     private val onBoardingRepo: OnBoardingRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
+    private val isNonProd: Boolean,
 ) : BaseViewModel(dispatcherIO), GetPatientsCount {
     // Origin
     var origin = ""
@@ -132,6 +135,16 @@ class PatientListViewModel @Inject constructor(
 
     private var allUpazila = listOf<ChiefDomEntity>()
     private var allDistricts = listOf<DistrictEntity>()
+
+    /**
+     * A flag to mutate the patient visit create date based on given magnitude
+     */
+    var patientVisitCreateDaysMagnitude = 0
+
+    /**
+     * A dummy flag for non prod, to do call on back tracked date
+     */
+    var callDateDaysMagnitude = 0
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val patientsDataSource: Flow<PagingData<PatientListResModel>> = refreshTrigger.flatMapLatest {
@@ -406,6 +419,12 @@ class PatientListViewModel @Inject constructor(
             try {
                 if (connectivityManager.isNetworkAvailable()) {
                     statusUpdateResponse.postLoading()
+                    if (isNonProdEnv()) {
+                        val callDateMillis = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(callDateDaysMagnitude.toLong())
+                        request.apply {
+                            callDate = callDateMillis.convertToUtcDateTime()
+                        }
+                    }
                     val response = medicalReviewRepo.updatePatientCallRegister(request)
                     if (response.isSuccessful) {
                         response.body()?.let {
@@ -429,15 +448,20 @@ class PatientListViewModel @Inject constructor(
         memberRef: String,
         patientId: String,
         patientReference: String,
+        patientVisitMagnitude: Int,
     ) {
         if (connectivityManager.isNetworkAvailable()) {
             patientVisitResponse.postLoading()
             viewModelScope.launch(dispatcherIO) {
                 try {
+                    var modifiedDate = System.currentTimeMillis()
+                    if (isNonProdEnv()) {
+                        modifiedDate = System.currentTimeMillis() + TimeUnit.DAYS.toMillis(patientVisitMagnitude.toLong())
+                    }
                     val request = PatientVisitRequest(
                         patientReference = patientReference,
                         memberReference = memberRef,
-                        provenance = ProvenanceDto(),
+                        provenance = ProvenanceDto(modifiedDate = modifiedDate.convertToUtcDateTime()),
                     )
 
                     val response = medicalReviewRepo.createPatientVisit(request)
@@ -543,4 +567,6 @@ class PatientListViewModel @Inject constructor(
 
         return history
     }
+
+    fun isNonProdEnv(): Boolean = isNonProd
 }

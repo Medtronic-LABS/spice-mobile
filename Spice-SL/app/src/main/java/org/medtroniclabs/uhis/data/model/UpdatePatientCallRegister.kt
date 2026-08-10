@@ -10,4 +10,5 @@ data class UpdatePatientCallRegister(
     val reason: String? = null,
     val otherReason: String? = null,
     val wrongNumber: Boolean = false,
+    var callDate: String? = null,
 )

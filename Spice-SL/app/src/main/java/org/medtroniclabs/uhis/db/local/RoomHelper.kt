@@ -1009,7 +1009,7 @@ interface RoomHelper {
         serviceTypeFor: String,
     ): MemberAssessmentHistoryEntity?
 
-    suspend fun decrementAssessmentHistoryVisitDate(
+    suspend fun mutateAssessmentHistoryVisitDate(
         memberId: Long,
         noOfDays: Int,
     )

@@ -538,7 +538,14 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             item.memberReference?.let { memberRef ->
                 item.patientId?.let { patientId ->
                     item.patientReference?.let { patientReference ->
-                        fragmentVm.createPatientVisit(requireContext(), patientRef, memberRef, patientId, patientReference)
+                        fragmentVm.createPatientVisit(
+                            requireContext(),
+                            patientRef,
+                            memberRef,
+                            patientId,
+                            patientReference,
+                            activityVm.patientVisitCreateDaysMagnitude,
+                        )
                     }
                 }
             }

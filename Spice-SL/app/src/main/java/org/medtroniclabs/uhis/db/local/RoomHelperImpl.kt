@@ -1553,10 +1553,10 @@ class RoomHelperImpl @Inject constructor(
         serviceTypeFor: String,
     ): MemberAssessmentHistoryEntity? = memberAssessmentHistoryDao.getLatestMemberAssessmentHistoryByMemberLocalIdAndType(memberLocalId, serviceTypeFor)
 
-    override suspend fun decrementAssessmentHistoryVisitDate(
+    override suspend fun mutateAssessmentHistoryVisitDate(
         memberId: Long,
         noOfDays: Int,
-    ) = memberAssessmentHistoryDao.decrementDateByDays(memberId, noOfDays)
+    ) = memberAssessmentHistoryDao.mutateDateByDays(memberId, noOfDays)
 
     override suspend fun deleteDuplicateAssessmentHistory(date: String) {
         memberAssessmentHistoryDao.deleteDuplicateRecords(date)

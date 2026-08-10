@@ -77,7 +77,7 @@ class FollowUpViewModel @Inject constructor(
     /**
      * A dummy flag for non prod, to do call on back tracked date
      */
-    var callDateDays = 0L
+    var callDateDaysMagnitude = 0
 
     init {
         SecuredPreference.getFollowUpCriteria()?.let { followUpCriteria ->
@@ -329,7 +329,7 @@ class FollowUpViewModel @Inject constructor(
                     wrongNumber,
                     calculateTotalTimeTaken(),
                     screeningRetryAttempts,
-                    callDateDays,
+                    callDateDaysMagnitude,
                 )
                 setAnalyticsFollowUpData(
                     it.id,

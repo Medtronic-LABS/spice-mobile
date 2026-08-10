@@ -34,6 +34,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class AssessmentRepository @Inject constructor(
@@ -49,7 +50,7 @@ class AssessmentRepository @Inject constructor(
         otherDetails: HashMap<String, Any>? = null,
         followUpId: Long? = null,
         status: ArrayList<String>? = null,
-        assessmentDateReverse: Long,
+        assessmentDaysMagnitude: Int,
     ): Resource<AssessmentEntity> {
         val latitude = SecuredPreference.getDouble(
             SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name,
@@ -61,8 +62,8 @@ class AssessmentRepository @Inject constructor(
         )
         return try {
             var createdAt = System.currentTimeMillis()
-            if (assessmentDateReverse != 0L) {
-                createdAt += assessmentDateReverse
+            if (assessmentDaysMagnitude != 0) {
+                createdAt += TimeUnit.DAYS.toMillis(assessmentDaysMagnitude.toLong())
             }
             val assessmentEntity = menuId?.let { menu ->
                 AssessmentEntity(
