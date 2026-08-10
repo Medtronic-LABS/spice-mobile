@@ -725,7 +725,7 @@ class LandingActivity :
             }
         }
 
-        if (CommonUtils.isFoPoOrChcp() || CommonUtils.isHealthEducator() || CommonUtils.isNurse()) {
+        if (CommonUtils.isFoPoOrChcp() || CommonUtils.isHealthEducator() || CommonUtils.isNurse() || CommonUtils.isTeleCounselor()) {
             menu.findItem(R.id.external_member)?.let { menu.removeItem(it.itemId) }
         }
 

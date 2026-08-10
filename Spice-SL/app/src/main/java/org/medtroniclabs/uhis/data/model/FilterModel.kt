@@ -38,6 +38,7 @@ data class FilterModel(
     var remainingAttempts: List<Int>? = null,
     var shasthyaShebikaId: Long? = null,
     var callStatus: String? = null,
+    var daysSinceLastCall: String? = null,
     var patientType: String? = null,
     var divisionId: Long? = null,
     var districtId: Long? = null,

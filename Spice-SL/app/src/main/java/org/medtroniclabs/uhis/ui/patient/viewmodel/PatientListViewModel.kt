@@ -37,6 +37,7 @@ import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
@@ -96,6 +97,7 @@ class PatientListViewModel @Inject constructor(
     var villageListResponse = MutableLiveData<Resource<List<SubVillageEntity>>>()
     var userUnionListResponse = MutableLiveData<List<Long>>()
 
+    val divisionListLiveData = MutableLiveData<List<DivisionEntity>>()
     val districtListLiveData = MutableLiveData<List<DistrictEntity>>()
     val upazilaListLiveData = MutableLiveData<List<ChiefDomEntity>>()
 
@@ -119,7 +121,7 @@ class PatientListViewModel @Inject constructor(
     var isWillingToVisit: Boolean? = null
     var isCalled: Boolean? = null
 
-    var selectedNavTab: Int? = null
+    var selectedNavTab: String? = null
     var callStartTime: Long? = null
 
     @Inject
@@ -129,6 +131,7 @@ class PatientListViewModel @Inject constructor(
     private var triggerCount = 0
 
     private var allUpazila = listOf<ChiefDomEntity>()
+    private var allDistricts = listOf<DistrictEntity>()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val patientsDataSource: Flow<PagingData<PatientListResModel>> = refreshTrigger.flatMapLatest {
@@ -158,6 +161,8 @@ class PatientListViewModel @Inject constructor(
                     origin = origin,
                     isPsychologist = null,
                     followUpType = if (origin == UIConstants.FOLLOW_UP) followUpType else null,
+                    allUpazila = allUpazila,
+                    allDistricts = allDistricts,
                 )
             },
         ).flow.cachedIn(viewModelScope)
@@ -210,10 +215,6 @@ class PatientListViewModel @Inject constructor(
                     else -> FilterEnum.NOT_ENROLLED.name
                 },
             )
-        }.apply {
-            if (CommonUtils.isHealthEducator()) {
-                this?.allUpazila = this@PatientListViewModel.allUpazila
-            }
         }
     }
 
@@ -301,6 +302,7 @@ class PatientListViewModel @Inject constructor(
                 it.remainingAttempts != null,
                 it.selectedParaCounselor != null,
                 it.callStatus != null,
+                it.daysSinceLastCall != null,
                 it.patientType != null,
                 it.divisionId != null,
                 it.districtId != null,
@@ -339,8 +341,9 @@ class PatientListViewModel @Inject constructor(
 
     fun fetchUnionOrAccountIdList() {
         viewModelScope.launch(dispatcherIO) {
-            if (CommonUtils.isHealthEducator()) {
+            if (CommonUtils.isHealthEducator() || CommonUtils.isTeleCounselor()) {
                 allUpazila = medicalReviewRepo.getAllChiefDoms()
+                allDistricts = medicalReviewRepo.getDistrictList()
                 // For HE, it is not based on villages(unions) hence setting empty list
                 userUnionListResponse.postValue(emptyList())
             } else {
@@ -462,6 +465,22 @@ class PatientListViewModel @Inject constructor(
             }
         } else {
             patientVisitResponse.postError(context.getString(R.string.no_internet_error))
+        }
+    }
+
+    fun getDivisionList() {
+        SecuredPreference.getCountryId()?.let { countryId ->
+            launch(dispatcherIO) {
+                divisionListLiveData.postValue(medicalReviewRepo.getDivisionList(countryId))
+            }
+        }
+    }
+
+    fun getDistrictList(divisionId: Long) {
+        launch(dispatcherIO) {
+            districtListLiveData.postValue(
+                medicalReviewRepo.getDistrictList().filter { it.divisionId == divisionId },
+            )
         }
     }
 

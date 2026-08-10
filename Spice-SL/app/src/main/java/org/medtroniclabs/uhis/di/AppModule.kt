@@ -106,13 +106,10 @@ object AppModule {
             var request: Request = chain.request()
             val requestBuilder = request
                 .newBuilder()
-                .header(
-                    "Authorization",
-                    token
-                        ?: "",
-                ).header("client", AppConstants.CLIENT_CONSTANT)
+                .header(DefinedParams.AUTHORIZATION, token ?: "")
+                .header("client", AppConstants.CLIENT_CONSTANT)
                 .header("organizationId", SecuredPreference.getOrganizationFhirId())
-                .header("tenantId", SecuredPreference.getTenantId().toString())
+                .header(DefinedParams.TENANT_ID, SecuredPreference.getTenantId().toString())
                 .header("App-Version", getAppVersionName())
                 .header("App-Version-Code", getAppVersionCode().toString())
 

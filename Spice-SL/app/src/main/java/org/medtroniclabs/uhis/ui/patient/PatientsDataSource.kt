@@ -10,10 +10,43 @@ import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.model.FilterModel
 import org.medtroniclabs.uhis.data.model.PatientDataModel
 import org.medtroniclabs.uhis.data.model.PatientListResModel
+import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
+import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.network.ApiHelper
 
 private const val PAGE_INDEX = 0
 const val LIST_LIMIT = 15
+
+internal fun resolveUpazilaIds(
+    filter: FilterModel?,
+    allUpazila: List<ChiefDomEntity>,
+    allDistricts: List<DistrictEntity>,
+): List<Long> =
+    when {
+        !filter?.upazilaIds.isNullOrEmpty() -> {
+            filter.upazilaIds.orEmpty()
+        }
+
+        filter?.districtId != null -> {
+            allUpazila
+                .filter { it.districtId == filter.districtId }
+                .map { it.id }
+        }
+
+        filter?.divisionId != null -> {
+            val districtIds = allDistricts
+                .filter { it.divisionId == filter.divisionId }
+                .mapTo(mutableSetOf()) { it.id }
+
+            allUpazila
+                .filter { it.districtId in districtIds }
+                .map { it.id }
+        }
+
+        else -> {
+            allUpazila.map { it.id }
+        }
+    }.distinct()
 
 class PatientsDataSource(
     private val isSiteBasedSearch: Boolean,
@@ -23,6 +56,8 @@ class PatientsDataSource(
     private val origin: String,
     private val isPsychologist: Boolean?,
     private val followUpType: String? = null,
+    private val allUpazila: List<ChiefDomEntity> = emptyList(),
+    private val allDistricts: List<DistrictEntity> = emptyList(),
 ) : PagingSource<Int, PatientListResModel>() {
     private var loadedCount = 0
     private var totalCount = 0
@@ -33,7 +68,16 @@ class PatientsDataSource(
                 ?: state.closestPageToPosition(anchorPosition)?.nextKey?.minus(1)
         }
 
-    private fun getTenantId(): Long = SecuredPreference.getTenantId()
+    /**
+     * Check if we got tenant id from default health facility in user-data API,
+     * otherwise fallback to log in response tenantId.
+     *
+     * e.g, for telecounselor there won't be any default health facility,
+     * the tenantId will always be login response tenantId
+     */
+    private fun getTenantId(): Long =
+        SecuredPreference.getTenantId().takeIf { it > 0 } ?: SecuredPreference.getString(SecuredPreference.EnvironmentKey.TENANT_ID.toString())?.toLongOrNull()
+            ?: 0
 
     private fun setQRCode(): String? = null
 
@@ -62,13 +106,15 @@ class PatientsDataSource(
             prescribedSiteId = searchModel.prescribedSiteId,
             followUpType = followUpType,
             callStatus = searchModel.patientFilter?.callStatus,
+            daysSinceLastCall = searchModel.patientFilter?.daysSinceLastCall,
             patientType = searchModel.patientFilter?.patientType,
         )
     }
 
     private fun isTelesupportMenuSupported(): Boolean =
         CommonUtils.isHealthEducator() ||
-            CommonUtils.isNurse()
+            CommonUtils.isNurse() ||
+            CommonUtils.isTeleCounselor()
 
     private fun searchStatusForOrigin(patientStatusFromFilter: String?): String? =
         when {
@@ -132,24 +178,12 @@ class PatientsDataSource(
                 isFollowUp -> {
                     val isTeleSupport = isTelesupportMenuSupported()
                     val modifiedPatientFilter = if (isTeleSupport) {
-                        val upazilaIds = mutableListOf<Long>()
-                        searchModel.patientFilter?.upazilaIds?.takeIf { it.isNotEmpty() }?.let {
-                            upazilaIds.addAll(it)
-                        } ?: searchModel.patientFilter?.districtId?.let { selectedDistrictId ->
-                            searchModel.patientFilter
-                                ?.allUpazila
-                                ?.filter { upazila ->
-                                    upazila.districtId == selectedDistrictId
-                                }?.let { filteredUpazila ->
-                                    upazilaIds.addAll(filteredUpazila.map { upazila -> upazila.id })
-                                }
-                        } ?: run {
-                            searchModel.patientFilter?.allUpazila?.let { allUpazila ->
-                                upazilaIds.addAll(allUpazila.map { upazila -> upazila.id })
-                            }
-                        }
                         FilterModel(
-                            upazilaIds = upazilaIds,
+                            upazilaIds = resolveUpazilaIds(
+                                filter = searchModel.patientFilter,
+                                allUpazila = allUpazila,
+                                allDistricts = allDistricts,
+                            ),
                             diagnosisType = if (followUpType == DefinedParams.SCREENED) {
                                 searchModel.patientFilter?.referralReason
                             } else {

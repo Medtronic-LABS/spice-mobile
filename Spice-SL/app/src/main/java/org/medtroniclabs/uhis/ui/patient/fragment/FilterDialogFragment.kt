@@ -22,9 +22,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.setDialogPercent
-import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.FilterEnum
@@ -38,6 +36,7 @@ import org.medtroniclabs.uhis.data.model.PatientFilterByDivisionDistrictUpazila
 import org.medtroniclabs.uhis.databinding.FragmentFilterDialogBinding
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
+import org.medtroniclabs.uhis.db.entity.DivisionEntity
 import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
@@ -47,6 +46,7 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.TagListCustomView
+import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 import org.medtroniclabs.uhis.ui.patient.FilterSortInterface
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.util.ViewUtil
@@ -66,6 +66,7 @@ class FilterDialogFragment : DialogFragment() {
     private var cvdCategoryAdapter: CustomSpinnerAdapter? = null
 
     private lateinit var tagListCustomView: TagListCustomView
+    private lateinit var daysSinceLastCallTagView: TagListCustomView
 
     private var unionsAdapter: CustomSpinnerAdapter? = null
     private var villagesAdapter: CustomSpinnerAdapter? = null
@@ -162,6 +163,10 @@ class FilterDialogFragment : DialogFragment() {
                     // Else block
                 }
             }
+        }
+
+        viewModel.divisionListLiveData.observe(this) {
+            loadDivisionList(it)
         }
 
         viewModel.districtListLiveData.observe(this) {
@@ -390,11 +395,12 @@ class FilterDialogFragment : DialogFragment() {
 
     private fun filterTypeC(action: String) {
         if (CommonUtils.isNurse() ||
-            CommonUtils.isHealthEducator()
+            CommonUtils.isHealthEducator() ||
+            CommonUtils.isTeleCounselor()
         ) {
             when (action) {
                 DefinedParams.FILTER_INIT_PREFILL -> {
-                    if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != 0) {
+                    if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != DefinedParams.SCREENED) {
                         binding.lDateRange.apply {
                             root.visibility = View.VISIBLE
 
@@ -443,7 +449,7 @@ class FilterDialogFragment : DialogFragment() {
                     }
 
                     // District & Upazila
-                    if (CommonUtils.isHealthEducator()) {
+                    if (CommonUtils.isHealthEducator() || CommonUtils.isTeleCounselor()) {
                         binding.lDivisionDistrictUpazila.apply {
                             root.visibility = View.VISIBLE
 
@@ -455,10 +461,15 @@ class FilterDialogFragment : DialogFragment() {
                             spinnerDistrict.onItemSelectedListener = itemSelectedListener
                             spinnerUpazila.onItemSelectedListener = itemSelectedListener
 
-                            binding.lDivisionDistrictUpazila.tvDivision.gone()
-                            binding.lDivisionDistrictUpazila.spinnerDivision.gone()
-                            binding.lDivisionDistrictUpazila.spinnerDistrict.visible()
-                            viewModel.getDistrictList()
+                            groupUpazila.visibility = View.GONE
+                            if (CommonUtils.isTeleCounselor()) {
+                                groupDistrict.visibility = View.GONE
+                                viewModel.getDivisionList()
+                            } else {
+                                tvDivision.visibility = View.GONE
+                                spinnerDivision.visibility = View.GONE
+                                viewModel.getDistrictList()
+                            }
                         }
                     } else { // Union and Village
                         binding.lUnionVillage.apply {
@@ -526,7 +537,23 @@ class FilterDialogFragment : DialogFragment() {
                         }
                     }
 
-                    if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != 0) {
+                    binding.lDaysSinceLastCall.apply {
+                        root.visibility = View.VISIBLE
+                        daysSinceLastCallTagView = TagListCustomView(
+                            requireContext(),
+                            cgDaysSinceLastCall,
+                            true,
+                        ) { _, _, _ ->
+                            enableApplyBtn()
+                        }
+                        val items = composeDaysSinceLastCallItems()
+                        daysSinceLastCallTagView.addChipItemList(
+                            items,
+                            items.filter { it.type == filterModel.daysSinceLastCall },
+                        )
+                    }
+
+                    if (viewModel.selectedNavTab != null && viewModel.selectedNavTab != DefinedParams.SCREENED) {
                         binding.lPatientType.apply {
                             root.visibility = View.VISIBLE
 
@@ -622,6 +649,7 @@ class FilterDialogFragment : DialogFragment() {
                         referralReason = if (filterModel.selectedTab == DefinedParams.SCREENED) getDiagnosedCondition() else filterModel.referralReason,
                         riskStatus = getCVDRiskStatus(),
                         callStatus = getCallStatus(),
+                        daysSinceLastCall = getDaysSinceLastCall(),
                         divisionId = divDisUpsId?.divisionId,
                         districtId = divDisUpsId?.districtId,
                         upazilaIds = divDisUpsId?.upazilaIds,
@@ -640,6 +668,7 @@ class FilterDialogFragment : DialogFragment() {
                         lDiagnosedType.healthConditionChipGroup.clearCheck()
                         lRetryAttempts.cgRetryAttempts.clearCheck()
                         lCallStatus.callStatusChipGroup.clearCheck()
+                        lDaysSinceLastCall.cgDaysSinceLastCall.clearCheck()
                         lPatientType.patientTypeChipGroup.clearCheck()
                         lRiskStatus.cvdChipGroup.clearCheck()
                     }
@@ -760,7 +789,16 @@ class FilterDialogFragment : DialogFragment() {
                             }
                         }
                     } else {
-                        binding.lDivisionDistrictUpazila.groupUpazila.visibility = View.GONE
+                        clearUpazilaSelection()
+                    }
+                }
+
+                R.id.spinnerDivision -> {
+                    clearDistrictSelection()
+                    if (position != 0) {
+                        divisionSpinnerAdapter?.getData(position)?.let {
+                            viewModel.getDistrictList(getItemId(it))
+                        }
                     }
                 }
             }
@@ -959,7 +997,8 @@ class FilterDialogFragment : DialogFragment() {
                 chipGroupAnySelected(binding.lRiskStatus.cvdChipGroup) ||
                 chipGroupAnySelected(binding.lReferredTo.referredToChipGroup) ||
                 chipGroupAnySelected(binding.lRetryAttempts.cgRetryAttempts) ||
-                chipGroupAnySelected(binding.lCallStatus.callStatusChipGroup)
+                chipGroupAnySelected(binding.lCallStatus.callStatusChipGroup) ||
+                chipGroupAnySelected(binding.lDaysSinceLastCall.cgDaysSinceLastCall)
 
             val hasInputs = customRegistrationDateRange || anySpinnerSelected || anyChipGroupSelected
             coreFunction(DefinedParams.FILTER_EQUALITY_CHECK)
@@ -1169,6 +1208,28 @@ class FilterDialogFragment : DialogFragment() {
 
     private fun populateSelectedAttempt(): List<ChipViewItemModel>? = filterModel.remainingAttempts?.map { ChipViewItemModel(id = it.toLong(), it.toString()) }
 
+    private fun composeDaysSinceLastCallItems(): List<ChipViewItemModel> =
+        listOf(
+            ChipViewItemModel(
+                name = "=10 days",
+                type = FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_EQ_10,
+            ),
+            ChipViewItemModel(
+                name = ">10 days",
+                type = FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_GT_10,
+            ),
+            ChipViewItemModel(
+                name = "<10 days",
+                type = FollowUpDefinedParams.DAYS_SINCE_LAST_CALL_LT_10,
+            ),
+        )
+
+    private fun getDaysSinceLastCall(): String? =
+        daysSinceLastCallTagView
+            .getSelectedTags()
+            .firstOrNull()
+            ?.type
+
     private fun loadCVDCategoryDetails() {
         val mapList = ArrayList<Map<String, Any>>()
         mapList.add(
@@ -1265,7 +1326,18 @@ class FilterDialogFragment : DialogFragment() {
         }
 
     private fun getPatientFilter(): PatientFilterByDivisionDistrictUpazila? =
-        if (CommonUtils.isHealthEducator()) {
+        if (CommonUtils.isTeleCounselor()) {
+            val divisionId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDivision, divisionSpinnerAdapter)
+            if (divisionId != null) {
+                PatientFilterByDivisionDistrictUpazila(
+                    divisionId = divisionId,
+                    districtId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDistrict, districtSpinnerAdapter),
+                    upazilaIds = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerUpazila, upazilaSpinnerAdapter)?.let { listOf(it) },
+                )
+            } else {
+                null
+            }
+        } else if (CommonUtils.isHealthEducator()) {
             val districtId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDistrict, districtSpinnerAdapter)
             if (districtId != null) {
                 PatientFilterByDivisionDistrictUpazila(
@@ -1277,16 +1349,7 @@ class FilterDialogFragment : DialogFragment() {
                 null
             }
         } else {
-            val divisionId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDivision, divisionSpinnerAdapter)
-            if (divisionId != null) {
-                PatientFilterByDivisionDistrictUpazila(
-                    divisionId = divisionId,
-                    districtId = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerDistrict, districtSpinnerAdapter),
-                    upazilaIds = getSpinnerItemId(binding.lDivisionDistrictUpazila.spinnerUpazila, upazilaSpinnerAdapter)?.let { listOf(it) },
-                )
-            } else {
-                null
-            }
+            null
         }
 
     private fun getSpinnerItemId(
@@ -1413,6 +1476,45 @@ class FilterDialogFragment : DialogFragment() {
                 }
                 binding.lDivisionDistrictUpazila.spinnerDistrict.setSelection(index, true)
             }
+        }
+    }
+
+    private fun loadDivisionList(data: List<DivisionEntity>?) {
+        val list = ArrayList<Map<String, Any>>()
+        list.add(
+            hashMapOf(
+                DefinedParams.NAME to DefinedParams.DEFAULT_ID_LABEL,
+                DefinedParams.ID to DefinedParams.DEFAULT_SELECT_ID,
+            ),
+        )
+        data?.forEach { division ->
+            convertUnionModelToMap(division)?.let(list::add)
+        }
+        divisionSpinnerAdapter?.setData(list)
+        binding.lDivisionDistrictUpazila.spinnerDivision.adapter = divisionSpinnerAdapter
+
+        filterModel.divisionId?.let { divisionId ->
+            val index = list.indexOfFirst { map ->
+                map[DefinedParams.ID]?.let { CommonUtils.convertType(it) } == divisionId
+            }
+            if (index > 0) {
+                binding.lDivisionDistrictUpazila.spinnerDivision.setSelection(index, true)
+            }
+        }
+    }
+
+    private fun clearDistrictSelection() {
+        binding.lDivisionDistrictUpazila.apply {
+            spinnerDistrict.adapter = null
+            groupDistrict.visibility = View.GONE
+        }
+        clearUpazilaSelection()
+    }
+
+    private fun clearUpazilaSelection() {
+        binding.lDivisionDistrictUpazila.apply {
+            spinnerUpazila.adapter = null
+            groupUpazila.visibility = View.GONE
         }
     }
 

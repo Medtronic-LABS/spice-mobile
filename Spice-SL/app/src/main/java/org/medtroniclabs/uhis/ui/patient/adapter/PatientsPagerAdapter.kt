@@ -9,11 +9,11 @@ import org.medtroniclabs.uhis.ui.patient.fragment.PatientListFragment
 class PatientsPagerAdapter(
     fragmentManager: FragmentManager,
     lifecycle: Lifecycle,
-    private val tabs: Array<String>,
+    private val tabs: List<String>,
     private val origin: String,
 ) :
     FragmentStateAdapter(fragmentManager, lifecycle) {
     override fun getItemCount(): Int = tabs.size
 
-    override fun createFragment(position: Int): Fragment = PatientListFragment.newInstance(origin, position)
+    override fun createFragment(position: Int): Fragment = PatientListFragment.newInstance(origin, tabs[position])
 }

@@ -92,6 +92,8 @@ class MedicalReviewRepository @Inject constructor(
 
     suspend fun getChiefDomsByDistrictId(districtId: Long): List<ChiefDomEntity> = roomHelper.getChiefDomsByDistrictId(districtId)
 
+    suspend fun getDivisionList(countryId: Long) = roomHelper.getDivisions(countryId)
+
     suspend fun getDistrictList(): List<DistrictEntity> = roomHelper.getAllDistricts()
 
     suspend fun createBpLog(request: HashMap<String, Any>) = apiHelper.createBpLog(request)

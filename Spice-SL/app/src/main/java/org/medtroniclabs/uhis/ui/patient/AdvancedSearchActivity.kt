@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.activity.viewModels
@@ -18,6 +19,7 @@ import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.patient.adapter.PatientsPagerAdapter
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
 import kotlin.getValue
+import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as ConfigDefinedParams
 
 open class AdvancedSearchActivity : BaseActivity() {
     private lateinit var binding: Any // Will be ActivityAdvancedSearchBinding or ActivityAdvancedSearchMobileBinding
@@ -26,6 +28,10 @@ open class AdvancedSearchActivity : BaseActivity() {
     private val tvTabs = mutableListOf<TextView>()
     private lateinit var viewPager: ViewPager2
     private lateinit var switchTabLayout: View
+
+    private val tabs by lazy(LazyThreadSafetyMode.NONE) {
+        buildTabs()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,7 +85,7 @@ open class AdvancedSearchActivity : BaseActivity() {
         tabIds.forEachIndexed { index, id ->
             val tv = switchTabLayout.findViewById<TextView>(id)
             tv.safeClickListener {
-                patientListViewModel.selectedNavTab = index
+                patientListViewModel.selectedNavTab = tabs.getOrNull(index)
                 changeTab(index)
                 scrollToTab(tv, offset = 50 * index)
             }
@@ -88,14 +94,6 @@ open class AdvancedSearchActivity : BaseActivity() {
 
         equalizeTabWidths()
         handleOrientation()
-        if ((CommonUtils.isHealthScreener() || CommonUtils.isCHCP()) && patientListViewModel.origin == UIConstants.FOLLOW_UP) {
-            viewPager.isUserInputEnabled = false // Restrict scroll
-        } else if (patientListViewModel.origin != UIConstants.FOLLOW_UP) {
-            viewPager.isUserInputEnabled = false // Restrict scroll
-        } else {
-            viewPager.registerOnPageChangeCallback(pagerListener)
-            viewPager.isUserInputEnabled = true // Allow scroll for others
-        }
     }
 
     private fun scrollToTab(
@@ -114,10 +112,18 @@ open class AdvancedSearchActivity : BaseActivity() {
 
     private fun equalizeTabWidths() {
         switchTabLayout.post {
-            val maxWidth = tvTabs.maxOf { it.measuredWidth }
-            tvTabs.forEach {
+            val visibleTabs = tvTabs.take(tabs.size)
+            val tabContainer = (switchTabLayout as? ViewGroup)?.getChildAt(0)
+            val availableWidth =
+                switchTabLayout.width -
+                    (tabContainer?.paddingStart ?: 0) -
+                    (tabContainer?.paddingEnd ?: 0)
+            val contentWidth = visibleTabs.maxOf { it.measuredWidth }
+            val tabWidth = maxOf(contentWidth, availableWidth / visibleTabs.size)
+
+            visibleTabs.forEach {
                 it.layoutParams = it.layoutParams.apply {
-                    width = maxWidth
+                    width = tabWidth
                 }
             }
         }
@@ -170,8 +176,9 @@ open class AdvancedSearchActivity : BaseActivity() {
 
         override fun onPageSelected(position: Int) {
             super.onPageSelected(position)
-            patientListViewModel.selectedNavTab = position
-            if (position == 0) {
+            val tabType = tabs.getOrNull(position)
+            patientListViewModel.selectedNavTab = tabType
+            if (tabType == ConfigDefinedParams.SCREENED) {
                 patientListViewModel.filter?.patientType = null
             }
         }
@@ -191,22 +198,16 @@ open class AdvancedSearchActivity : BaseActivity() {
         switchTabLayout.visibility = if (patientListViewModel.origin != UIConstants.FOLLOW_UP) {
             View.GONE
         } else {
-            if (CommonUtils.isHealthScreener() || CommonUtils.isCHCP()) {
-                View.GONE
-            } else {
-                View.VISIBLE
-            }
+            View.VISIBLE
         }
 
-        val tabs = tabs()
         if (tabs.isNotEmpty()) {
             applyBg(tabs)
-            if ((CommonUtils.isHealthScreener() || CommonUtils.isCHCP()) && patientListViewModel.origin == UIConstants.FOLLOW_UP) {
-                viewPager.isUserInputEnabled = false // Restrict scroll
-            } else if (patientListViewModel.origin != UIConstants.FOLLOW_UP) {
+            if (patientListViewModel.origin != UIConstants.FOLLOW_UP) {
                 viewPager.isUserInputEnabled = false // Restrict scroll
             } else {
                 viewPager.isUserInputEnabled = tabs.size > 1 // Allow scroll for others
+                viewPager.registerOnPageChangeCallback(pagerListener)
             }
 
             val adapter = PatientsPagerAdapter(
@@ -217,29 +218,59 @@ open class AdvancedSearchActivity : BaseActivity() {
             )
             viewPager.adapter = adapter
             if (patientListViewModel.selectedNavTab == null) {
-                patientListViewModel.selectedNavTab = 0
+                patientListViewModel.selectedNavTab = tabs.first()
             }
         }
     }
 
-    private fun tabs(): Array<String> =
-        buildList {
-            add(getString(R.string.screening))
-            addAll(
+    private fun buildTabs(): List<String> =
+        if (patientListViewModel.origin == UIConstants.FOLLOW_UP) {
+            if (CommonUtils.isNurse() || CommonUtils.isHealthEducator()) {
                 listOf(
-                    getString(R.string.overdue),
-                    getString(R.string.missed_visit),
-                    getString(R.string.ltf),
-                ),
-            )
-        }.toTypedArray()
-
-    private fun applyBg(tabs: Array<String>) {
-        if (tabs.size == tvTabs.size) {
-            tvTabs.forEachIndexed { i, tv ->
-                tv.visibility = View.VISIBLE
-                tv.text = tabs[i]
+                    ConfigDefinedParams.SCREENED,
+                    ConfigDefinedParams.OVERDUE,
+                    ConfigDefinedParams.MISSED_VISIT,
+                    ConfigDefinedParams.LTF,
+                )
+            } else {
+                listOf(
+                    ConfigDefinedParams.OVERDUE,
+                    ConfigDefinedParams.MISSED_VISIT,
+                    ConfigDefinedParams.LTF,
+                )
             }
+        } else {
+            listOf(ConfigDefinedParams.SCREENED)
+        }
+
+    fun tabText(tabType: String): String =
+        when (tabType) {
+            ConfigDefinedParams.SCREENED -> {
+                getString(R.string.screening)
+            }
+
+            ConfigDefinedParams.OVERDUE -> {
+                getString(R.string.overdue)
+            }
+
+            ConfigDefinedParams.MISSED_VISIT -> {
+                getString(R.string.missed_visit)
+            }
+
+            ConfigDefinedParams.LTF -> {
+                getString(R.string.ltf)
+            }
+
+            else -> {
+                ""
+            }
+        }
+
+    private fun applyBg(tabs: List<String>) {
+        tabs.forEachIndexed { index, tabType ->
+            val tv = tvTabs[index]
+            tv.visibility = View.VISIBLE
+            tv.text = tabText(tabType)
         }
     }
 

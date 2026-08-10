@@ -82,28 +82,11 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
 
         fun newInstance(
             origin: String,
-            position: Int,
+            selectedTab: String,
         ): PatientListFragment {
             val args = Bundle()
             args.putString(ORIGIN, origin)
-            val selectedTab =
-                buildList {
-                    add(DefinedParams.SCREENED)
-                    addAll(
-                        listOf(
-                            DefinedParams.OVERDUE,
-                            DefinedParams.MISSED_VISIT,
-                            DefinedParams.LTF,
-                        ),
-                    )
-                }.toTypedArray()
-
-            if (CommonUtils.isHealthScreener() || CommonUtils.isCHCP()) {
-                args.putString(SELECTED_TAB, DefinedParams.SCREENED)
-            } else {
-                args.putString(SELECTED_TAB, selectedTab[position])
-            }
-
+            args.putString(SELECTED_TAB, selectedTab)
             val fragment = PatientListFragment()
             fragment.arguments = args
             return fragment
