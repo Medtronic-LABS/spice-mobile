@@ -469,7 +469,10 @@ interface RoomHelper {
         syncStatus: String,
     )
 
-    suspend fun changeFollowUpCallStatus(idList: List<Long>)
+    suspend fun changeFollowUpCallStatus(
+        idList: List<Long>,
+        isSynced: Int = 1,
+    )
 
     suspend fun changeHHMLinkCallStatus(
         idList: List<String>,

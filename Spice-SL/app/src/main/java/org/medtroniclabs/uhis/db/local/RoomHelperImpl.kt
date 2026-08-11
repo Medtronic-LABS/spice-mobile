@@ -810,8 +810,11 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun deleteModelQuestions() = metaDataDAO.deleteModelQuestions()
 
-    override suspend fun changeFollowUpCallStatus(idList: List<Long>) {
-        followUpCallsDao.updateSyncSuccess(idList)
+    override suspend fun changeFollowUpCallStatus(
+        idList: List<Long>,
+        isSynced: Int,
+    ) {
+        followUpCallsDao.updateSyncSuccess(idList, isSynced)
     }
 
     override suspend fun updateNeonatePatientId(

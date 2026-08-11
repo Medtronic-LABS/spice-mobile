@@ -50,9 +50,9 @@ class OfflineSyncViewModel @Inject constructor(
 
     val lastSyncedAtLiveData = MutableLiveData<String>()
     val unSyncedCountLiveData = MutableLiveData<List<OfflineSyncEntityDetail>>()
-    val oldRequestIdsLiveData = MutableLiveData<Array<String>?>()
+    val oldRequestIdsLiveData = MutableLiveData<List<String?>>()
     val progressLiveData = MutableLiveData<Int>()
-    val postRequestIdsLiveData = MutableLiveData<List<String>>()
+    val postRequestIdsLiveData = MutableLiveData<List<String?>>()
     val statusLiveData = MutableLiveData<Pair<Boolean, String?>>()
 
     private var progressJob: Job? = null
@@ -67,7 +67,7 @@ class OfflineSyncViewModel @Inject constructor(
             val requestIds =
                 SecuredPreference.getStringArray(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
             requestIds?.let {
-                oldRequestIdsLiveData.postValue(it)
+                oldRequestIdsLiveData.postValue(it.toList())
             }
         }
     }
@@ -111,16 +111,10 @@ class OfflineSyncViewModel @Inject constructor(
         if (isPostOfflineSyncAlreadyRunning()) return
         viewModelScope.launch(dispatcherIO) {
             startProgress(minutes)
+            // OFFLINE_SYNC_REQUEST_ID is already saved by postOfflineUnSyncedChangesWithMutex()
+            // itself, before it even attempts the post - no need to save it again here.
             val requestIds = offlineSyncRepository.postOfflineUnSyncedChangesWithMutex(OfflineConstant.SYNC_MODE_MANUAL)
-            if (requestIds.isNotEmpty()) { // Has some changes in local
-                SecuredPreference.saveStringArray(
-                    SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name,
-                    requestIds.toTypedArray(),
-                )
-                postRequestIdsLiveData.postValue(requestIds)
-            } else { // no changes in local. Need to download data from server.
-                postRequestIdsLiveData.postValue(listOf())
-            }
+            postRequestIdsLiveData.postValue(requestIds)
         }
     }
 

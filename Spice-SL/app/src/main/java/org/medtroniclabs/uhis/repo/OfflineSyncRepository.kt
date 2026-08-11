@@ -43,6 +43,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyMember
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegister
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegisterDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.SavedMemberDetails
+import org.medtroniclabs.uhis.data.offlinesync.model.SyncEntityList
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.TreatmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
@@ -85,6 +86,26 @@ import java.lang.reflect.Type
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+
+// Bookkeeping for a batch whose post outcome isn't fully confirmed yet - either no response came
+// back at all (the call threw, so it's unknown whether the server actually received it, e.g. a
+// timeout after the server already committed the write), or a response did come back but didn't
+// resolve every submitted entity. Persisted (before the post is even attempted) so this pending
+// state survives across separate worker runs/process restarts until the status-check poll
+// resolves it.
+private data class PendingOfflineSyncBatch(
+    val requestId: String,
+    val householdIds: List<String>,
+    val householdMemberIds: List<String>,
+    val assessmentIds: List<String>,
+    val followUpIds: List<Long>,
+    val followUpCallIds: List<Long>,
+    val assignedMemberIds: List<String>,
+    val householdLinkCallsMemberIds: List<String>,
+    val communityProfileIds: List<Long>,
+    val rxBuddyRegisterIds: List<Long>,
+    val rxBuddyFollowUpIds: List<Long>,
+)
 
 @Singleton
 class OfflineSyncRepository @Inject constructor(
@@ -514,7 +535,7 @@ class OfflineSyncRepository @Inject constructor(
         // Set FollowUpCriteria in Preference
         requestInitialDownload.followUpCriteria?.let {
             SecuredPreference.putFollowUpCriteria(it)
-        } ?: kotlin.run {
+        } ?: run {
             val followUpCriteria = FollowUpCriteria(3, 5, 3, 7, 7, 5)
             SecuredPreference.putFollowUpCriteria(followUpCriteria)
         }
@@ -986,35 +1007,147 @@ class OfflineSyncRepository @Inject constructor(
         val data = Gson().toJson(request)
         Timber.tag("post data here").d(data)
 
+        // This endpoint always responds HTTP 200 regardless of outcome, and the body's `status`
+        // flag isn't a reliable accept/reject signal either (confirmed against actual backend
+        // behavior) - so there's no way to react differently to success vs. failure here. Mark
+        // everything InProgress and save the request id / pending batch BEFORE making the call
+        // (not after), so tracking survives even if the process dies anywhere between sending the
+        // request and getting a response back. The separate status-check poll is what actually
+        // resolves this batch - see resolveInconclusiveSyncStatus.
+        //
+        // OFFLINE_SYNC_REQUEST_ID is saved here, once, for every sync mode - callers (ScheduledSyncWork,
+        // OfflineSyncViewModel, ResourceLoadingViewModel) used to each save it themselves after this
+        // function returned, which was both duplicated and inconsistent (a couple of call sites
+        // never saved it at all), and left the same process-death gap this function otherwise closes.
+        val requestId = request[OfflineConstant.REQUEST_ID] as String
+        roomHelper.changeHouseholdStatus(householdIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.changeHouseholdMemberStatus(householdMemberIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.changeAssessmentStatus(assessmentIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.changeFollowUpStatus(followUpIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.changeFollowUpCallStatus(followUpCallIds)
+        roomHelper.changeAssignHHMStatus(assignedMemberIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.changeHHMLinkCallStatus(householdLinkCallsMemberIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.changeCommunityProfileStatus(communityProfileIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.updateRxBuddyRegisterSyncStatus(rxBuddyRegisterIds, OfflineSyncStatus.InProgress.name)
+        roomHelper.updateRxBuddyFollowUpSyncStatus(rxBuddyFollowUpIds, OfflineSyncStatus.InProgress.name)
+
+        savePendingSyncBatch(
+            PendingOfflineSyncBatch(
+                requestId = requestId,
+                householdIds = householdIds,
+                householdMemberIds = householdMemberIds,
+                assessmentIds = assessmentIds,
+                followUpIds = followUpIds,
+                followUpCallIds = followUpCallIds,
+                assignedMemberIds = assignedMemberIds,
+                householdLinkCallsMemberIds = householdLinkCallsMemberIds,
+                communityProfileIds = communityProfileIds,
+                rxBuddyRegisterIds = rxBuddyRegisterIds,
+                rxBuddyFollowUpIds = rxBuddyFollowUpIds,
+            ),
+        )
+        SecuredPreference.saveStringArray(
+            SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name,
+            arrayOf(requestId),
+        )
+
         try {
-            val apiResponse = apiHelper.postOfflineSync(request)
-            if (apiResponse.isSuccessful) {
-                roomHelper.changeHouseholdStatus(householdIds, OfflineSyncStatus.InProgress.name) // Change Status to InProgress
-                roomHelper.changeHouseholdMemberStatus(householdMemberIds, OfflineSyncStatus.InProgress.name) // Change Status to InProgress
-                roomHelper.changeAssessmentStatus(assessmentIds, OfflineSyncStatus.InProgress.name) // Change status to InProgress
-                roomHelper.changeFollowUpStatus(followUpIds, OfflineSyncStatus.InProgress.name) // Change status to InProgress
-                roomHelper.changeFollowUpCallStatus(followUpCallIds) // Change isSynced Status to True
-                roomHelper.changeAssignHHMStatus(assignedMemberIds, OfflineSyncStatus.InProgress.name)
-                roomHelper.changeHHMLinkCallStatus(householdLinkCallsMemberIds, OfflineSyncStatus.InProgress.name)
-                roomHelper.changeCommunityProfileStatus(communityProfileIds, OfflineSyncStatus.InProgress.name)
-                roomHelper.updateRxBuddyRegisterSyncStatus(rxBuddyRegisterIds, OfflineSyncStatus.InProgress.name)
-                roomHelper.updateRxBuddyFollowUpSyncStatus(rxBuddyFollowUpIds, OfflineSyncStatus.InProgress.name)
-                return listOf(request[OfflineConstant.REQUEST_ID] as String)
-            }
+            apiHelper.postOfflineSync(request)
         } catch (_: Exception) {
-            roomHelper.changeHouseholdStatus(householdIds, OfflineSyncStatus.NetworkError.name) // Change Status to InProgress
-            roomHelper.changeHouseholdMemberStatus(householdMemberIds, OfflineSyncStatus.NetworkError.name) // Change Status to InProgress
-            roomHelper.changeAssessmentStatus(assessmentIds, OfflineSyncStatus.NetworkError.name) // Change status to InProgress
-            roomHelper.changeFollowUpStatus(followUpIds, OfflineSyncStatus.NetworkError.name) // Change status to InProgress
-            roomHelper.changeAssignHHMStatus(assignedMemberIds, OfflineSyncStatus.NetworkError.name)
-            roomHelper.changeHHMLinkCallStatus(householdLinkCallsMemberIds, OfflineSyncStatus.NetworkError.name)
-            roomHelper.changeCommunityProfileStatus(communityProfileIds, OfflineSyncStatus.NetworkError.name)
-            roomHelper.updateRxBuddyRegisterSyncStatus(rxBuddyRegisterIds, OfflineSyncStatus.NetworkError.name)
-            roomHelper.updateRxBuddyFollowUpSyncStatus(rxBuddyFollowUpIds, OfflineSyncStatus.NetworkError.name)
-            return listOf(request[OfflineConstant.REQUEST_ID] as String)
+            // Nothing more to do here - the pending batch is already saved either way, and the
+            // status-check poll is what determines the real outcome, not this call's result.
         }
 
-        return listOf(request[OfflineConstant.REQUEST_ID] as String)
+        return listOf(requestId)
+    }
+
+    private fun savePendingSyncBatch(batch: PendingOfflineSyncBatch) {
+        SecuredPreference.putString(
+            SecuredPreference.EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name,
+            Gson().toJson(batch),
+        )
+    }
+
+    private fun getPendingSyncBatch(requestId: String): PendingOfflineSyncBatch? {
+        val json = SecuredPreference.getString(SecuredPreference.EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name)
+            ?: return null
+        return try {
+            Gson().fromJson(json, PendingOfflineSyncBatch::class.java)?.takeIf { it.requestId == requestId }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun clearPendingSyncBatch() {
+        SecuredPreference.remove(SecuredPreference.EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name)
+    }
+
+    // Called when a status check comes back with no evidence either way (null/empty entityList) -
+    // treated as "the request never went through," so the batch is reverted to NetworkError and
+    // made retryable again right away.
+    private suspend fun resolveInconclusiveSyncStatus(requestId: String): Boolean? {
+        val pending = getPendingSyncBatch(requestId)
+        if (pending == null) {
+            // Should not normally happen: the pending batch is saved before postOfflineSync() is
+            // even called, so every requestId reaching this point should have one. Don't pretend
+            // this resolved cleanly by returning true here - that would let the caller clear its
+            // tracking and move on while we have no idea whether the underlying records (still
+            // marked InProgress) ever actually got confirmed. Report inconclusive instead so the
+            // caller keeps retrying rather than silently abandoning them.
+            Timber.tag("OfflineSync").w("No pending batch found for requestId=$requestId while resolving an inconclusive sync status")
+            return null
+        }
+        roomHelper.changeHouseholdStatus(pending.householdIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.changeHouseholdMemberStatus(pending.householdMemberIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.changeAssessmentStatus(pending.assessmentIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.changeFollowUpStatus(pending.followUpIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.changeFollowUpCallStatus(pending.followUpCallIds, 0)
+        roomHelper.changeAssignHHMStatus(pending.assignedMemberIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.changeHHMLinkCallStatus(pending.householdLinkCallsMemberIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.changeCommunityProfileStatus(pending.communityProfileIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.updateRxBuddyRegisterSyncStatus(pending.rxBuddyRegisterIds, OfflineSyncStatus.NetworkError.name)
+        roomHelper.updateRxBuddyFollowUpSyncStatus(pending.rxBuddyFollowUpIds, OfflineSyncStatus.NetworkError.name)
+        clearPendingSyncBatch()
+        return true
+    }
+
+    // Applies whatever per-entity results a SyncResponse carries (Success/Failed persisted via
+    // updateFhirId, InProgress left alone) and reports whether every entity in the list has
+    // reached a terminal state. Shared because the create (postOfflineSync) and status-check
+    // (getSyncStatus) endpoints return the same SyncResponse/entityList shape, and the create
+    // response can already carry real results for whatever the server resolved synchronously.
+    private suspend fun applyEntityStatuses(entityList: List<SyncEntityList>?): Boolean {
+        var isAllEntitiesSynced = true
+        entityList?.forEach { entity ->
+            when (entity.status) {
+                OfflineSyncStatus.Success.name -> {
+                    if (entity.referenceId != null && (entity.type == COMMUNITY_PROFILE || (entity.type != null && entity.fhirId != null))) {
+                        updateFhirId(
+                            entity.type,
+                            entity.referenceId,
+                            entity.fhirId,
+                            OfflineSyncStatus.Success.name,
+                        )
+                    }
+                }
+
+                OfflineSyncStatus.Failed.name -> {
+                    if (entity.type != null && entity.referenceId != null) {
+                        updateFhirId(
+                            entity.type,
+                            entity.referenceId,
+                            entity.fhirId,
+                            OfflineSyncStatus.Failed.name,
+                        )
+                    }
+                }
+
+                OfflineSyncStatus.InProgress.name -> {
+                    isAllEntitiesSynced = false
+                }
+            }
+        }
+        return isAllEntitiesSynced
     }
 
     suspend fun getSyncStatusForOffline(id: String): Boolean {
@@ -1023,37 +1156,20 @@ class OfflineSyncRepository @Inject constructor(
             // Get Sync Status
             val response = getSyncStatus(req)
             if (response.isSuccessful) {
-                var isAllEntitiesSynced = true
-                response.body()?.entityList?.forEach { entity ->
-                    when (entity.status) {
-                        OfflineSyncStatus.Success.name -> {
-                            if (entity.referenceId != null && (entity.type == COMMUNITY_PROFILE || entity.type != null && entity.fhirId != null)) {
-                                updateFhirId(
-                                    entity.type,
-                                    entity.referenceId,
-                                    entity.fhirId,
-                                    OfflineSyncStatus.Success.name,
-                                )
-                            }
-                        }
-
-                        OfflineSyncStatus.Failed.name -> {
-                            if (entity.type != null && entity.referenceId != null) {
-                                updateFhirId(
-                                    entity.type,
-                                    entity.referenceId,
-                                    entity.fhirId,
-                                    OfflineSyncStatus.Failed.name,
-                                )
-                            }
-                        }
-
-                        OfflineSyncStatus.InProgress.name -> {
-                            isAllEntitiesSynced = false
-                        }
+                val entityList = response.body()?.entityList
+                if (entityList.isNullOrEmpty()) {
+                    // No evidence either way - do NOT assume this means everything's already
+                    // synced (see resolveInconclusiveSyncStatus for why that used to be wrong).
+                    val inconclusiveSyncStatus = resolveInconclusiveSyncStatus(id)
+                    if (inconclusiveSyncStatus != null) {
+                        return inconclusiveSyncStatus
                     }
                 }
 
+                val isAllEntitiesSynced = applyEntityStatuses(entityList)
+                if (isAllEntitiesSynced) {
+                    clearPendingSyncBatch()
+                }
                 return isAllEntitiesSynced
             } else {
                 return false

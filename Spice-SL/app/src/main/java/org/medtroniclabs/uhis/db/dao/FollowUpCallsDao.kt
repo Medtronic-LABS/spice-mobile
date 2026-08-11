@@ -17,8 +17,11 @@ interface FollowUpCallsDao {
     @Query("DELETE FROM FollowUpCall")
     suspend fun deleteAllFollowUpCalls()
 
-    @Query("UPDATE FollowUpCall SET isSynced = 1 WHERE id IN (:ids)")
-    suspend fun updateSyncSuccess(ids: List<Long>)
+    @Query("UPDATE FollowUpCall SET isSynced = :isSynced WHERE id IN (:ids)")
+    suspend fun updateSyncSuccess(
+        ids: List<Long>,
+        isSynced: Int = 1,
+    )
 
     @Query("SELECT * FROM FollowUpCall WHERE followUpId = :followUpId AND callDate = :callDate AND calledByUserId =:userId")
     suspend fun getFollowupCall(

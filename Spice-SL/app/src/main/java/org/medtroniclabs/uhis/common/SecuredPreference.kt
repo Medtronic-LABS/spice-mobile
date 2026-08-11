@@ -34,6 +34,8 @@ object SecuredPreference {
         IS_UNDER_TWO_MONTHS_LOADED,
         IS_LABOUR_DELIVERY_LOADED,
         OFFLINE_SYNC_REQUEST_ID,
+        PENDING_OFFLINE_SYNC_BATCH,
+        LAST_AUTOMATIC_SYNC_TRIGGERED_AT,
         FOLLOW_UP_CRITERIA,
         DEFAULT_SITE_ID,
         IS_UNDER_FIVE_YEARS_LOADED,
@@ -479,6 +481,7 @@ object SecuredPreference {
         val password = getString(EnvironmentKey.PASSWORD.name)
         val requestIds =
             getStringArray(EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
+        val pendingOfflineSyncBatch = getString(EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name)
         val followUpCriteria = getString(EnvironmentKey.FOLLOW_UP_CRITERIA.name)
         val villageIds = getString(EnvironmentKey.VILLAGE_IDS.name)
         val serverLastSyncedTime = getString(EnvironmentKey.SERVER_LAST_SYNCED.name)
@@ -504,6 +507,7 @@ object SecuredPreference {
             putLong(EnvironmentKey.USER_ID.name, spiceUserId)
             putString(EnvironmentKey.FOLLOW_UP_CRITERIA.name, followUpCriteria)
             requestIds?.let { saveStringArray(EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name, it) }
+            putString(EnvironmentKey.PENDING_OFFLINE_SYNC_BATCH.name, pendingOfflineSyncBatch)
             putString(EnvironmentKey.VILLAGE_IDS.name, villageIds)
             putString(EnvironmentKey.SERVER_LAST_SYNCED.name, serverLastSyncedTime)
             putString(EnvironmentKey.DEVICE_ID.name, deviceId)

@@ -279,7 +279,8 @@ dependencies {
     implementation("androidx.security:security-crypto-ktx:1.1.0-alpha06")
 
     // WorkManager
-    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // work-runtime-ktx is empty since 2.10; coroutine APIs live in work-runtime
+    implementation("androidx.work:work-runtime:2.11.2")
 
     // Desugaring
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.2")

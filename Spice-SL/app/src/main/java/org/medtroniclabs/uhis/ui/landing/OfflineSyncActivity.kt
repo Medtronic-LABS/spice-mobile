@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.ui.landing
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.Constraints
 import androidx.work.Data
@@ -68,7 +69,7 @@ class OfflineSyncActivity : BaseActivity() {
                 val requestIds =
                     SecuredPreference.getStringArray(SecuredPreference.EnvironmentKey.OFFLINE_SYNC_REQUEST_ID.name)
                 requestIds?.let {
-                    initiateGetStatus(it)
+                    initiateGetStatus(it.toList())
                 }
             } else {
                 viewModel.setUserJourney(AnalyticsDefinedParams.OKAYBUTTONTRIGGERED)
@@ -127,17 +128,15 @@ class OfflineSyncActivity : BaseActivity() {
         }
 
         viewModel.oldRequestIdsLiveData.observe(this) {
-            it?.let {
-                if (viewModel.connectivityManager.isNetworkAvailable()) {
-                    initiateGetStatus(it)
-                } else {
-                    showErrorDialogue(
-                        getString(R.string.title_no_network),
-                        getString(R.string.message_no_network),
-                        isNegativeButtonNeed = false,
-                    ) { _ ->
-                        finish()
-                    }
+            if (viewModel.connectivityManager.isNetworkAvailable()) {
+                initiateGetStatus(it)
+            } else {
+                showErrorDialogue(
+                    getString(R.string.title_no_network),
+                    getString(R.string.message_no_network),
+                    isNegativeButtonNeed = false,
+                ) { _ ->
+                    finish()
                 }
             }
         }
@@ -170,14 +169,14 @@ class OfflineSyncActivity : BaseActivity() {
         }
     }
 
-    private fun initiateGetStatus(arr: Array<String>) {
+    private fun initiateGetStatus(arr: List<String?>) {
         showProgressView()
         viewModel.startProgress(getStatusStartTimer)
-        startGetSyncStatusWorkManager(arr, 0)
+        startGetSyncStatusWorkManager(arr.toTypedArray(), 0)
     }
 
     private fun startGetSyncStatusWorkManager(
-        requestIds: Array<String>,
+        requestIds: Array<String?>,
         duration: Long,
     ) {
         val workManager = WorkManager.getInstance(this)
@@ -201,6 +200,7 @@ class OfflineSyncActivity : BaseActivity() {
         workManager.enqueue(getSyncStatusWorker)
 
         workManager.getWorkInfoByIdLiveData(getSyncStatusWorker.id).observe(this) { workerInfo ->
+            workerInfo ?: return@observe
             if (workerInfo.state == WorkInfo.State.SUCCEEDED) {
                 binding.btnOkay.text = getString(R.string.okay)
                 viewModel.syncCompleted(true)
@@ -231,10 +231,10 @@ class OfflineSyncActivity : BaseActivity() {
         binding.clSyncInProgress.gone()
         binding.clAfterSync.visible()
         if (isSuccess) {
-            binding.statusImage.setImageDrawable(getDrawable(R.drawable.success_icon))
+            binding.statusImage.setImageDrawable(AppCompatResources.getDrawable(this, R.drawable.success_icon))
             binding.tvOfflineSyncCompleted.text = getString(R.string.offline_data_completion)
         } else {
-            binding.statusImage.setImageDrawable(getDrawable(R.drawable.ic_failed))
+            binding.statusImage.setImageDrawable(AppCompatResources.getDrawable(this, R.drawable.ic_failed))
             binding.tvOfflineSyncCompleted.text = message ?: getString(R.string.offline_data_failed)
         }
     }

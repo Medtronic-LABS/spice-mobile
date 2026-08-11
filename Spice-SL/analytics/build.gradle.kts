@@ -62,8 +62,8 @@ dependencies {
 
     implementation("com.google.code.gson:gson:2.10.1")
 
-    // Align with app
-    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // Align with app (work-runtime-ktx is empty since 2.10)
+    implementation("androidx.work:work-runtime:2.11.2")
 
     // Retrofit
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
