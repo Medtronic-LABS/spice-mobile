@@ -297,11 +297,6 @@ class HouseHoldRepository @Inject constructor(
             roomHelper.getConsentFormByType(ConsentFormType.HouseHoldCulture)
         }
 
-    suspend fun updateHouseholdMemberTbContactTraceStatus(
-        hhmId: Long,
-        tbContactTracingStatus: Int,
-    ) = roomHelper.updateTBContactTraceStatus(hhmId, tbContactTracingStatus)
-
     suspend fun getHouseholdsCountBasedSubVillage(subVillageId: Long) = roomHelper.getHouseholdsCountBasedSubVillage(subVillageId)
 
     /**

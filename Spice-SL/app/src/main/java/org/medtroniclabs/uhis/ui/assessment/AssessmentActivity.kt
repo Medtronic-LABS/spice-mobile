@@ -24,29 +24,20 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.OtherSymptom
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.Summary
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentICCMFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentICCMSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentNCDFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentNCDSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentOtherSymptomSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentOtherSymptomsFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnancyOutcomeFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnancyOutcomeSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnantWomenRegistrationFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnantWomenRegistrationSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentRMNCHFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentRMNCHSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentSLNCDFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentSLNCDSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentTBFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentTBSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDCataractAssessmentFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDCataractAssessmentSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDEyeCareAssessmentFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDEyeCareAssessmentSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDNCDAssessmentFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDNCDAssessmentSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.RxBuddySummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.DEATH_OF_MOTHER
@@ -149,22 +140,6 @@ class AssessmentActivity : BaseActivity() {
                 return Pair(fragment.getCurrentAnsweredStatus(), false)
             }
 
-            is AssessmentICCMFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), false)
-            }
-
-            is AssessmentOtherSymptomsFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), false)
-            }
-
-            is AssessmentICCMSummaryFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), true)
-            }
-
-            is AssessmentOtherSymptomSummaryFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), true)
-            }
-
             is AssessmentRMNCHSummaryFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
@@ -173,24 +148,8 @@ class AssessmentActivity : BaseActivity() {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
-            is AssessmentTBFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), false)
-            }
-
-            is AssessmentTBSummaryFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), true)
-            }
-
             is AssessmentNCDSummaryFragment -> {
                 return Pair(false, false)
-            }
-
-            is AssessmentSLNCDFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), false)
-            }
-
-            is AssessmentSLNCDSummaryFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
             is AssessmentFamilyPlanningFragment -> {
@@ -284,16 +243,8 @@ class AssessmentActivity : BaseActivity() {
 
     private fun setupAnalytic(btnClickType: String) {
         val type = when (supportFragmentManager.findFragmentById(R.id.formsFragmentContainer)) {
-            is AssessmentICCMFragment -> {
-                AnalyticsDefinedParams.ICCMAssessment
-            }
-
             is AssessmentRMNCHFragment -> {
                 viewModel.workflowName.plus(AnalyticsDefinedParams.RMNCHAssessment)
-            }
-
-            is AssessmentOtherSymptomsFragment -> {
-                AnalyticsDefinedParams.OtherSymptoms
             }
 
             is AssessmentPregnantWomenRegistrationFragment -> {
@@ -321,33 +272,6 @@ class AssessmentActivity : BaseActivity() {
         val bundle = Bundle()
         bundle.putString(MenuConstants.WORKFLOW_NAME, viewModel.workflowName)
         when (viewModel.menuId) {
-            MenuConstants.ICCM_MENU_ID -> {
-                setTitle(Summary.capitalizeFirstChar())
-                hideBackButton()
-                replaceFragmentInId<AssessmentICCMSummaryFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentICCMSummaryFragment.TAG,
-                )
-            }
-
-            MenuConstants.TB_MENU_ID -> {
-                setTitle(Summary.capitalizeFirstChar())
-                hideBackButton()
-                replaceFragmentInId<AssessmentTBSummaryFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentTBSummaryFragment.TAG,
-                )
-            }
-
-            MenuConstants.OTHER_SYMPTOMS -> {
-                setTitle(Summary.capitalizeFirstChar())
-                hideBackButton()
-                replaceFragmentInId<AssessmentOtherSymptomSummaryFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentOtherSymptomSummaryFragment::class.simpleName,
-                )
-            }
-
             MenuConstants.RMNCH_MENU_ID -> {
                 setTitle(Summary.capitalizeFirstChar())
                 hideBackButton()
@@ -374,24 +298,6 @@ class AssessmentActivity : BaseActivity() {
                         tag = BDNCDAssessmentSummaryFragment.TAG,
                     )
                 }
-            }
-
-            MenuConstants.MATERNAL_HEALTH -> {
-                setTitle(getString(R.string.assessment_summary))
-                showBackButton()
-                replaceFragmentInId<AssessmentNCDSummaryFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentNCDSummaryFragment.TAG,
-                )
-            }
-
-            MenuConstants.MENTAL_HEALTH -> {
-                setTitle(getString(R.string.assessment_summary))
-                showBackButton()
-                replaceFragmentInId<AssessmentNCDSummaryFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentNCDSummaryFragment.TAG,
-                )
             }
 
             MenuConstants.FP_MENU_ID -> {
@@ -447,39 +353,11 @@ class AssessmentActivity : BaseActivity() {
         bundle.putString(DefinedParams.ORIGIN, intent.getStringExtra(DefinedParams.ORIGIN))
         bundle.putBoolean(MenuConstants.FOLLOW_UP, intent.getBooleanExtra(MenuConstants.FOLLOW_UP, false))
         when (viewModel.menuId) {
-            MenuConstants.ICCM_MENU_ID -> {
-                setTitle(MenuConstants.ICCM_MENU_ID.uppercase())
-                replaceFragmentInId<AssessmentICCMFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentICCMFragment.TAG,
-                )
-            }
-
-            MenuConstants.TB_MENU_ID -> {
-                bundle.putBoolean(DefinedParams.CONTACT_TRACING, intent.getBooleanExtra(DefinedParams.CONTACT_TRACING, false))
-                bundle.putLong(DefinedParams.HOUSEHOLD_ID, viewModel.selectedHouseholdId)
-                bundle.putBoolean(DefinedParams.isTbPatient, true)
-                setTitle(MenuConstants.TB_MENU_ID.uppercase())
-                replaceFragmentInId<AssessmentTBFragment>(
-                    binding.formsFragmentContainer.id,
-                    bundle = bundle,
-                    tag = AssessmentTBFragment.TAG,
-                )
-            }
-
             MenuConstants.RMNCH_MENU_ID -> {
                 setTitle(getRMNCHScreenTitle())
                 replaceFragmentInId<AssessmentRMNCHFragment>(
                     binding.formsFragmentContainer.id,
                     tag = AssessmentRMNCHFragment.TAG,
-                )
-            }
-
-            MenuConstants.OTHER_SYMPTOMS -> {
-                setTitle(OtherSymptoms)
-                replaceFragmentInId<AssessmentOtherSymptomsFragment>(
-                    binding.formsFragmentContainer.id,
-                    tag = AssessmentOtherSymptomsFragment::class.simpleName,
                 )
             }
 
@@ -524,28 +402,6 @@ class AssessmentActivity : BaseActivity() {
                     binding.formsFragmentContainer.id,
                     bundle = bundle,
                     tag = BDCataractAssessmentFragment.TAG,
-                )
-            }
-
-            MenuConstants.MATERNAL_HEALTH -> {
-                setTitle(AssessmentDefinedParams.MaternalHealth)
-                bundle.putString(Screening.type, MenuConstants.MATERNAL_HEALTH)
-                showLoading()
-                replaceFragmentInId<AssessmentNCDFragment>(
-                    binding.formsFragmentContainer.id,
-                    bundle = bundle,
-                    tag = AssessmentNCDFragment.TAG,
-                )
-            }
-
-            MenuConstants.MENTAL_HEALTH -> {
-                setTitle(this.getString(R.string.mental_health))
-                bundle.putString(Screening.type, MenuConstants.MENTAL_HEALTH)
-                showLoading()
-                replaceFragmentInId<AssessmentNCDFragment>(
-                    binding.formsFragmentContainer.id,
-                    bundle = bundle,
-                    tag = AssessmentNCDFragment.TAG,
                 )
             }
 
@@ -637,69 +493,6 @@ class AssessmentActivity : BaseActivity() {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     loadSummaryFragment()
-                }
-            }
-        }
-
-        viewModel.saveRxBuddyDetails.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        showErrorDialogue(
-                            getString(R.string.error),
-                            it,
-                            isNegativeButtonNeed = false,
-                        ) {}
-                    }
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    setTitle(Summary.capitalizeFirstChar())
-                    hideBackButton()
-                    replaceFragmentInId<RxBuddySummaryFragment>(
-                        binding.formsFragmentContainer.id,
-                        tag = RxBuddySummaryFragment.TAG,
-                    )
-                }
-            }
-        }
-
-        viewModel.saveRxBuddyFollowUpLiveData.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        showErrorDialogue(
-                            getString(R.string.error),
-                            it,
-                            isNegativeButtonNeed = false,
-                        ) {}
-                    }
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    val bundle = Bundle().apply {
-                        putBoolean(DefinedParams.isRxBuddyFollowUp, true)
-                        putBoolean(MenuConstants.FOLLOW_UP, intent.getBooleanExtra(MenuConstants.FOLLOW_UP, false))
-                    }
-                    setTitle(Summary.capitalizeFirstChar())
-                    hideBackButton()
-                    replaceFragmentInId<RxBuddySummaryFragment>(
-                        binding.formsFragmentContainer.id,
-                        bundle = bundle,
-                        tag = RxBuddySummaryFragment.TAG,
-                    )
                 }
             }
         }

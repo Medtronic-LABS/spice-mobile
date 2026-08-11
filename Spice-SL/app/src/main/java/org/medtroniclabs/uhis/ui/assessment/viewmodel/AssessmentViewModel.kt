@@ -25,18 +25,7 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.DefinedParams.CBS
-import org.medtroniclabs.uhis.common.DefinedParams.CONTACT_TRACING
-import org.medtroniclabs.uhis.common.DefinedParams.CbsNotifiableCondition
-import org.medtroniclabs.uhis.common.DefinedParams.ICCM_DIARRHEA_NOTIFIABLE_CONDITION
-import org.medtroniclabs.uhis.common.DefinedParams.ICCM_FEVER_NOTIFIABLE_CONDITION
-import org.medtroniclabs.uhis.common.DefinedParams.NOTIFIABLE_CONDITIONS
-import org.medtroniclabs.uhis.common.DefinedParams.OTHER_NOTIFIABLE_CONDITIONS
-import org.medtroniclabs.uhis.common.DefinedParams.OtherNotifiableConditionsForDiarrhoea
-import org.medtroniclabs.uhis.common.DefinedParams.OtherNotifiableConditionsForFever
 import org.medtroniclabs.uhis.common.DefinedParams.RmnchNotifiableCondition
-import org.medtroniclabs.uhis.common.DefinedParams.RxBuddyId
-import org.medtroniclabs.uhis.common.DefinedParams.TB
 import org.medtroniclabs.uhis.common.DefinedParams.surveillanceDetails
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
@@ -45,7 +34,6 @@ import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.data.model.SymptomModel
-import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
@@ -53,9 +41,7 @@ import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
 import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
-import org.medtroniclabs.uhis.db.entity.RxBuddyDetails
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
-import org.medtroniclabs.uhis.db.entity.TreatmentDetailsEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.config.ViewType
@@ -65,39 +51,22 @@ import org.medtroniclabs.uhis.formgeneration.model.FormResponse
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.hasCough
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.hasProvidedMonitoringSheet
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.otherRelationShip
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.relationshipToPatient
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.rxBuddy
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.rxBuddyMonitoringDates
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.rxBuddyName
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.rxBuddyPhoneNumber
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.selectHouseholdMember
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.tbScreening
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.mappingkey.Screening.BMI_CATEGORY
-import org.medtroniclabs.uhis.mappingkey.UnderFiveYearExaminationKeyMapping.DiseaseName.fever
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.AssessmentRepository
-import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
-import org.medtroniclabs.uhis.repo.RxBuddyRepository
-import org.medtroniclabs.uhis.repo.TreatmentDetailsRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.MenuConstants.CATARACT_MENU_ID
 import org.medtroniclabs.uhis.ui.MenuConstants.EYE_CARE_MENU_ID
-import org.medtroniclabs.uhis.ui.MenuConstants.ICCM_MENU_ID
 import org.medtroniclabs.uhis.ui.MenuConstants.NCD_MENU_ID
-import org.medtroniclabs.uhis.ui.MenuConstants.OTHER_SYMPTOMS
 import org.medtroniclabs.uhis.ui.MenuConstants.PNC_MOTHER
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANCY_OUTCOME
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANT_WOMEN_PROFILE
-import org.medtroniclabs.uhis.ui.MenuConstants.TB_MENU_ID
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BIO_METRICS
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.BP_LOG
@@ -118,18 +87,12 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.OPERATION_NA
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REASON_
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.REFERRED_SITE
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBContactTracing
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBRxBuddyFollowUp
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBRxBuddyRegister
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBScreening
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ncd
-import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.otherSymptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.signsAndSymptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptomsDTO
 import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
-import org.medtroniclabs.uhis.ui.assessment.referrallogic.model.ReferralDefinedParams.Diarrhoea
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralReasons
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
@@ -152,9 +115,6 @@ class AssessmentViewModel @Inject constructor(
     private var memberRegistrationRepository: HouseholdMemberRepository,
     private var assessmentRepository: AssessmentRepository,
     private val metaRepository: MetaRepository,
-    private val houseHoldRepository: HouseHoldRepository,
-    private val rxBuddyRepository: RxBuddyRepository,
-    private val treatmentDetailsRepository: TreatmentDetailsRepository,
     private val isNonProd: Boolean,
 ) : BaseViewModel(dispatcherIO) {
     var selectedHouseholdMemberId = -1L
@@ -167,7 +127,6 @@ class AssessmentViewModel @Inject constructor(
     val assessmentStringLiveData = MutableLiveData<String?>()
     val assessmentUpdateLiveData = MutableLiveData<Resource<String>>()
     val memberDetailsLiveData = MutableLiveData<Resource<AssessmentMemberDetails>>()
-    val assessmentTBType = MutableLiveData<String>()
     var menuId: String? = null
     var workflowName: String? = null
     var symptomTypeListResponse = MutableLiveData<List<SignsAndSymptomsEntity>>()
@@ -199,28 +158,16 @@ class AssessmentViewModel @Inject constructor(
         MutableLiveData<Resource<Pair<AssessmentNCDEntity, HashMap<String, Any>?>>>()
     var mentalHealthQuestions = MutableLiveData<Resource<HashMap<String, LocalSpinnerResponse>>>()
     private var phQ4Score: Int? = null
-    var isDangerSignFlow: Boolean = false
     var ageInMonth = MutableLiveData<String>()
     var formRenderedLiveData = MutableLiveData<Boolean>()
-    var muacColor: String? = null
-    var hasDiarrhoea: Boolean = false
     val userProfileLiveData = MutableLiveData<Resource<UserProfile>>()
     val callResultHashMap = HashMap<String, Any>()
     val patientHealthFacility = MutableLiveData<Resource<List<HealthFacilityEntity>>>()
     val callResultSaveLiveData = MutableLiveData<Resource<Pair<List<FormLayout>?, AssessmentEntity>>>()
     val getAssessmentDetails = MutableLiveData<Resource<AssessmentEntity>>()
     var motherID: Long? = null
-    val otherHouseholdMemberLiveData = MutableLiveData<Resource<ArrayList<Map<String, Any>>>>()
-    val saveRxBuddyDetails = MutableLiveData<Resource<Long>>()
-    val treatmentDetailsLiveData = MutableLiveData<TreatmentDetailsEntity>()
-    val rxBuddyDetailsLiveData = MutableLiveData<RxBuddyDetails>()
-    val saveRxBuddyFollowUpLiveData = MutableLiveData<Resource<Long>>()
-
-    var dangerSingsKey: String? = null
 
     var isAssessmentCancelLiveData = MutableLiveData<Boolean>()
-
-    var nameOfDangerSignClicked: String? = null
 
     /**
      * Flag related to whether given lmp date
@@ -281,88 +228,11 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun saveTbAssessment(
-        serverData: List<FormLayout>,
-        assessmentMap: HashMap<String, Any>,
-        referralResult: Pair<String?, ArrayList<String>>?,
-        tbType: String,
-        menuId: String?,
-    ) {
-        when (tbType) {
-            TBScreening -> {
-                saveAssessment(serverData, assessmentMap, referralResult, menuId, tbType)
-            }
-
-            TBContactTracing -> {
-                saveAssessment(serverData, assessmentMap, referralResult, menuId, tbType)
-            }
-
-            TBRxBuddyRegister -> {
-                saveRxBuddyRegister(assessmentMap)
-            }
-
-            TBRxBuddyFollowUp -> {
-                insertRxBuddyFollowUp(assessmentMap)
-            }
-        }
-    }
-
-    private fun saveRxBuddyRegister(resultMap: HashMap<String, Any>) {
-        viewModelScope.launch(dispatcherIO) {
-            val tb = resultMap[TB_MENU_ID.lowercase()] as HashMap<String, Any>
-            if (tb.containsKey(TBRxBuddyRegister)) {
-                val rxBuddy = tb[TBRxBuddyRegister] as HashMap<String, Any>
-
-                val isSheetProvider = rxBuddy[hasProvidedMonitoringSheet] as Boolean
-                val relationShip = rxBuddy[relationshipToPatient] as String
-                val otherRelationShip =
-                    if (rxBuddy.containsKey(otherRelationShip)) rxBuddy[otherRelationShip] as String else null
-                val memberId = rxBuddy[selectHouseholdMember] as Long
-
-                var name: String? = null
-                var phoneNumber: String? = null
-                if (memberId != 0L) {
-                    val hhm = memberRegistrationRepository.getMemberDetails(memberId)
-                    rxBuddy[rxBuddyName] = hhm.name
-                    rxBuddy[rxBuddyPhoneNumber] = hhm.phoneNumber ?: ""
-                } else {
-                    name =
-                        if (rxBuddy.containsKey(rxBuddyName)) rxBuddy[rxBuddyName] as String else null
-                    val phone =
-                        if (rxBuddy.containsKey(rxBuddyPhoneNumber)) rxBuddy[rxBuddyPhoneNumber] as String else null
-                    phoneNumber = if (phone.isNullOrEmpty()) null else phone
-                }
-
-                val patientMemberId = memberDetailsLiveData.value?.data?.memberId!!
-                val nextVisitDate = getNextVisitForConfirmedTbPatient()
-                nextVisitDateForTBPatientLiveData.postValue(nextVisitDate)
-
-                val rxBuddyId = rxBuddyRepository.insertRxBuddyDetails(
-                    0L,
-                    patientMemberId,
-                    if (memberId == 0L) null else memberId,
-                    name,
-                    phoneNumber,
-                    relationShip,
-                    otherRelationShip,
-                    isSheetProvider,
-                    nextVisitDate,
-                    followUpId = followUpId,
-                )
-
-                val assessmentDetail = StringConverter.convertGivenMapToString(resultMap) ?: ""
-                assessmentStringLiveData.postValue(assessmentDetail)
-                saveRxBuddyDetails.postValue(rxBuddyId)
-            }
-        }
-    }
-
     fun saveAssessment(
         serverData: List<FormLayout>?,
         assessmentMap: HashMap<String, Any>,
         referralResult: Pair<String?, ArrayList<String>>?,
         menuId: String?,
-        tbType: String? = null,
     ) {
         viewModelScope.launch(dispatcherIO) {
             memberDetailsLiveData.value?.data?.let { details ->
@@ -373,10 +243,6 @@ class AssessmentViewModel @Inject constructor(
                 assessmentStringLiveData.postValue(assessmentDetail.first)
                 referralReason = referralResult?.second
                 val otherDetails = calculateOtherDetails(assessmentMap, referralStatus, menuId)
-                if (tbType == TBContactTracing) {
-                    memberRegistrationRepository.updateContactTracingStatus(details.id, OfflineConstant.CONTACT_TRACING_DONE)
-                }
-
                 val assessmentResult = assessmentRepository.saveAssessment(
                     assessmentDetail.second,
                     details,
@@ -736,11 +602,6 @@ class AssessmentViewModel @Inject constructor(
     ): HashMap<String, Any>? {
         var otherDetails = HashMap<String, Any>()
 
-        SecuredPreference.getOrganizationId()
-        if (menuId == ICCM_MENU_ID) {
-            otherDetails = otherAssessmentDetails
-        }
-
         if (referralStatus != null && referralStatus == ReferralStatus.Referred.name) {
             // Add referralFacilityType to otherDetails if it does NOT exist in otherAssessmentDetails
             if (!otherAssessmentDetails.containsKey(REFERRAL_FACILITY_TYPE)) {
@@ -843,59 +704,6 @@ class AssessmentViewModel @Inject constructor(
         val assessmentDetail = StringConverter.convertGivenMapToString(map) ?: ""
         modifyDialogCheckboxValues(map, serverData)
 
-        // Request modification for syncing ICCM to Backend
-        if (map.containsKey(ICCM_MENU_ID)) {
-            val iccm = map[ICCM_MENU_ID] as HashMap<*, *>
-            if (iccm.containsKey(Diarrhoea)) {
-                val diarrhoea = iccm[Diarrhoea] as HashMap<Any, Any>
-
-                if (diarrhoea.containsKey(ICCM_DIARRHEA_NOTIFIABLE_CONDITION)) {
-                    val cbsData = hashMapOf<String, Any>()
-                    diarrhoea[ICCM_DIARRHEA_NOTIFIABLE_CONDITION]?.let {
-                        cbsData[NOTIFIABLE_CONDITIONS] = it
-                    }
-                    if (diarrhoea.containsKey(OtherNotifiableConditionsForDiarrhoea)) {
-                        cbsData[OTHER_NOTIFIABLE_CONDITIONS] =
-                            diarrhoea[OtherNotifiableConditionsForDiarrhoea] as String
-                    }
-                    diarrhoea.remove(ICCM_DIARRHEA_NOTIFIABLE_CONDITION)
-                    diarrhoea.remove(OtherNotifiableConditionsForDiarrhoea)
-                    diarrhoea[CBS.lowercase()] = cbsData
-                }
-            }
-
-            if (iccm.containsKey(fever.lowercase())) {
-                val fever = iccm[fever.lowercase()] as HashMap<Any, Any>
-                if (fever.containsKey(ICCM_FEVER_NOTIFIABLE_CONDITION)) {
-                    val cbsData = hashMapOf<String, Any>()
-                    fever[ICCM_FEVER_NOTIFIABLE_CONDITION]?.let {
-                        cbsData[NOTIFIABLE_CONDITIONS] = it
-                    }
-                    if (fever.containsKey(OtherNotifiableConditionsForFever)) {
-                        cbsData[OTHER_NOTIFIABLE_CONDITIONS] =
-                            fever[OtherNotifiableConditionsForFever] as String
-                    }
-                    fever.remove(ICCM_FEVER_NOTIFIABLE_CONDITION)
-                    fever.remove(OtherNotifiableConditionsForFever)
-                    fever[CBS.lowercase()] = cbsData
-                }
-            }
-        }
-
-        // Request modification for syncing Other Symptoms to Backend
-        if (map.containsKey(OTHER_SYMPTOMS)) {
-            val otherSymptom = map[OTHER_SYMPTOMS] as HashMap<Any, Any>
-            if (otherSymptom.containsKey(signsAndSymptoms)) {
-                val signsAndSymptom = otherSymptom[signsAndSymptoms] as HashMap<Any, Any>
-                signsAndSymptom[otherSymptoms]?.let {
-                    signsAndSymptom[symptoms] = it
-                }
-                signsAndSymptom.remove(otherSymptoms)
-            }
-            map.remove(OTHER_SYMPTOMS)
-            map[otherSymptoms] = otherSymptom
-        }
-
         // Request modification for syncing NCD Symptoms to Backend
         if (map.containsKey(ncd)) {
             val ncdMap = map[ncd] as HashMap<Any, Any>
@@ -933,43 +741,6 @@ class AssessmentViewModel @Inject constructor(
                 val eyeTestOutCome = eyeCareMap[EYE_TEST_OUTCOME] as String
                 eyeCareMap[EYE_TEST_OUTCOMES] = listOf(eyeTestOutCome)
                 eyeCareMap.remove(EYE_TEST_OUTCOME)
-            }
-        }
-
-        // Request modification for syncing TB to Backend
-        if (map.containsKey(TB.lowercase())) {
-            val result = map[TB.lowercase()] as? HashMap<Any, Any>
-            val contactTracing = result?.get(CONTACT_TRACING) as? HashMap<Any, Any>
-            if (contactTracing?.size == 0) {
-                result.remove(CONTACT_TRACING)
-            }
-        }
-
-        // Request modification for CBS Register
-        if (map.containsKey(CBS.lowercase())) {
-            val result = map[CBS.lowercase()] as? HashMap<Any, Any>
-            if (result != null && result.containsKey(surveillanceDetails)) {
-                val value = result[surveillanceDetails] as? HashMap<*, *>
-                value?.takeIf { it.isNotEmpty() }?.let {
-                    val conditions = mutableListOf<String>()
-                    (value[CbsNotifiableCondition] as? List<String>)?.let { condition ->
-                        conditions.addAll(condition)
-                    }
-                    (value[RmnchNotifiableCondition] as? List<String>)?.let { condition ->
-                        conditions.addAll(condition)
-                    }
-
-                    val cbs = it.toMutableMap()
-                    if (conditions.contains(DEATH_OF_MOTHER)) {
-                        cbs[DEATH_OF_MOTHER] = true
-                    }
-
-                    cbs.remove(CbsNotifiableCondition)
-                    cbs.remove(RmnchNotifiableCondition)
-                    cbs[NOTIFIABLE_CONDITIONS] = conditions
-
-                    map[CBS.lowercase()] = cbs
-                }
             }
         }
 
@@ -1174,26 +945,6 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun getFormData(
-        formType: String,
-        isContactTracking: Boolean?,
-        isTbPatient: Boolean?,
-        isRxBuddy: Boolean,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            formLayoutsLiveData.postLoading()
-            val formData = assessmentRepository.getFormData(formType)
-            if (isContactTracking == true) {
-                updateFieldViewStatus(formData)
-            } else if (isTbPatient == true) {
-                updateRxBuddyFieldViewStatus(formData, isRxBuddy)
-            }
-            applyBdCampFieldVisibility(formData, formType)
-
-            formLayoutsLiveData.postValue(formData)
-        }
-    }
-
     /**
      * Bangladesh FO/PO flows: show camp date (cataract) or camp type (eye care / NCD)
      * from assets JSON where those rows default to [gone].
@@ -1250,47 +1001,6 @@ class AssessmentViewModel @Inject constructor(
                     if (showCampType) {
                         field.visibility = "visible"
                     }
-                }
-            }
-        }
-    }
-
-    private fun updateFieldViewStatus(formResponse: Resource<FormResponse>) {
-        formResponse.data?.formLayout?.forEach { field ->
-            if (field.id == CONTACT_TRACING || field.family == CONTACT_TRACING) {
-                field.visibility = "visible"
-                field.isMandatory = true
-            } else {
-                field.isMandatory = false
-            }
-        }
-    }
-
-    private fun updateRxBuddyFieldViewStatus(
-        formResponse: Resource<FormResponse>,
-        isRxBuddy: Boolean,
-    ) {
-        formResponse.data?.formLayout?.forEach { field ->
-            when (field.id) {
-                tbScreening -> {
-                    field.visibility = "gone"
-                    field.isMandatory = false
-                }
-
-                hasCough -> {
-                    field.visibility = "gone"
-                    field.isMandatory = false
-                }
-
-                rxBuddyName, rxBuddyPhoneNumber -> {
-                    field.visibility = "gone"
-                }
-
-                rxBuddy, selectHouseholdMember,
-                relationshipToPatient,
-                hasProvidedMonitoringSheet,
-                -> {
-                    field.visibility = if (isRxBuddy) "gone" else "visible"
                 }
             }
         }
@@ -1814,18 +1524,6 @@ class AssessmentViewModel @Inject constructor(
         birthLiveData.postValue(Resource(ResourceState.SUCCESS, Triple(birth, false, false)))
     }
 
-    fun updateTBContactTraceStatus(
-        hhmId: Long,
-        tbContactTracingStatus: Int,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            houseHoldRepository.updateHouseholdMemberTbContactTraceStatus(
-                hhmId,
-                tbContactTracingStatus,
-            )
-        }
-    }
-
     fun renderBMIValue(
         context: Context,
         formGenerator: FormGenerator,
@@ -1897,176 +1595,6 @@ class AssessmentViewModel @Inject constructor(
             symptomTypeListResponse.postValue(assessmentRepository.getSymptomListByTypes(types))
         }
     }
-
-    fun getOtherHouseholdMemberExcludeTBPatient() {
-        val memberId = memberDetailsLiveData.value?.data?.id
-        val householdId = memberDetailsLiveData.value?.data?.householdLocalId
-        viewModelScope.launch(dispatcherIO) {
-            if (memberId != null && householdId != null) {
-                otherHouseholdMemberLiveData.postValue(
-                    rxBuddyRepository.getOtherHouseholdMembersExcludeTBPatient(
-                        householdId,
-                        memberId,
-                    ),
-                )
-            }
-        }
-    }
-
-    fun getTbType(
-        memberId: Long,
-        isContactTracking: Boolean?,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            formLayoutsLiveData.postLoading()
-            memberDetailsLiveData.postLoading()
-            val assessmentMemberDetails =
-                memberRegistrationRepository.getAssessmentMemberDetails(memberId)
-            memberDetailsLiveData.postValue(assessmentMemberDetails)
-
-            assessmentMemberDetails.data?.memberId?.let { memberId ->
-                // 1. Get Treatment details
-                treatmentDetailsRepository.getTreatmentDetails(memberId)?.let { treatmentDetail ->
-                    // 1.1. Treatment details not null. Proceed with Rx Buddy
-                    treatmentDetailsLiveData.postValue(treatmentDetail)
-
-                    // 2. Get RX Buddy Details
-                    rxBuddyRepository.getRxBuddyDetails(memberId)?.let { rxBuddy ->
-                        // 2.1.Rx Buddy Details not null. Proceed with Rx Buddy Followup
-                        if (rxBuddy.householdMemberId != null) {
-                            val member =
-                                memberRegistrationRepository.getMemberDetails(rxBuddy.householdMemberId!!)
-                            rxBuddy.name = member.name
-                            rxBuddy.phoneNumber = member.phoneNumber
-                        }
-                        rxBuddyDetailsLiveData.postValue(rxBuddy)
-                        assessmentTBType.postValue(TBRxBuddyFollowUp)
-                    } ?: run {
-                        // 2.2.Rx Buddy Details null. Proceed with Rx Buddy Register
-                        assessmentTBType.postValue(TBRxBuddyRegister)
-                    }
-                } ?: run {
-                    // 1.2. Treatment details null. Proceed with TB Screening or Contact Tracing
-                    if (isContactTracking == true || assessmentMemberDetails.data.contactTracingStatus == 0) {
-                        assessmentTBType.postValue(TBContactTracing)
-                    } else {
-                        assessmentTBType.postValue(TBScreening)
-                    }
-                }
-            } ?: run {
-                // If Fhir id not available for member proceed with TB Screening or Contact Tracing
-                if (isContactTracking == true || assessmentMemberDetails.data?.contactTracingStatus == 0) {
-                    assessmentTBType.postValue(TBContactTracing)
-                } else {
-                    assessmentTBType.postValue(TBScreening)
-                }
-            }
-        }
-    }
-
-    private fun insertRxBuddyFollowUp(map: HashMap<String, Any>) {
-        viewModelScope.launch {
-            saveRxBuddyFollowUpLiveData.postLoading()
-            val tb = map[TB_MENU_ID.lowercase()] as HashMap<String, Any>
-            if (tb.containsKey(TBRxBuddyFollowUp)) {
-                val rxBuddyFollowUp = tb[TBRxBuddyFollowUp] as HashMap<String, Any>
-                val rxBuddyLocalId = rxBuddyDetailsLiveData.value?.id ?: 0
-                val rxBuddyId = rxBuddyDetailsLiveData.value?.rxBuddyId
-
-                if (rxBuddyFollowUp.containsKey(rxBuddyMonitoringDates)) {
-                    val dates = rxBuddyFollowUp[rxBuddyMonitoringDates] as List<Long>
-                    val updatedDates = dates.map { date ->
-                        DateUtils.getDateString(
-                            date,
-                            inputFormat = DateUtils.DATE_FORMAT_yyyyMMdd,
-                            outputFormat = DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                        )
-                    }
-
-                    rxBuddyFollowUp[rxBuddyMonitoringDates] = updatedDates
-                }
-
-                rxBuddyId?.let {
-                    rxBuddyFollowUp[RxBuddyId] = it
-                }
-
-                val patientMemberId = memberDetailsLiveData.value?.data?.memberId!!
-                val nextVisitDate = getNextVisitForConfirmedTbPatient()
-                nextVisitDateForTBPatientLiveData.postValue(nextVisitDate)
-
-                saveRxBuddyFollowUpLiveData.postValue(
-                    rxBuddyRepository.insertRxBuddyFollowUp(
-                        rxBuddyLocalId = rxBuddyLocalId,
-                        rxBuddyId = rxBuddyId,
-                        patientMemberId = patientMemberId,
-                        map = rxBuddyFollowUp,
-                        nextVisitDate = nextVisitDate,
-                        followUpId = followUpId,
-                    ),
-                )
-            }
-            val assessmentDetail = StringConverter.convertGivenMapToString(map) ?: ""
-            assessmentStringLiveData.postValue(assessmentDetail)
-        }
-    }
-
-    fun updateNextVisitDateForRxBuddyRegister(
-        nextVisitDate: String,
-        id: Long,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            assessmentUpdateLiveData.postValue(
-                rxBuddyRepository.updateNextVisitDateRxBuddyRegister(
-                    nextVisitDate,
-                    id,
-                ),
-            )
-        }
-    }
-
-    fun updateNextVisitDateForRxBuddyFollowUp(
-        nextVisitDate: String,
-        id: Long,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            assessmentUpdateLiveData.postValue(
-                rxBuddyRepository.updateNextVisitDateRxBuddyFollowUp(
-                    nextVisitDate,
-                    id,
-                ),
-            )
-        }
-    }
-
-    val nextVisitDateForTBPatientLiveData = MutableLiveData<LocalDate>()
-
-    private fun getNextVisitForConfirmedTbPatient(): LocalDate {
-        val startDate = treatmentDetailsLiveData.value?.tbConfirmationDate
-        val visitList = getTBNextVisitSchedule()
-        if (startDate != null && startDate.trim().isNotEmpty()) {
-            val today = LocalDate.now()
-            val dStartDate = startDate.getLocalDate()
-            visitList.forEach { visit ->
-                val nextVisit = dStartDate.plusMonths(visit.first).plusWeeks(visit.second)
-                if (nextVisit.isAfter(today)) {
-                    return nextVisit
-                }
-            }
-        }
-        return LocalDate.now().plusDays(1)
-    }
-
-    private fun getTBNextVisitSchedule(): List<Pair<Long, Long>> =
-        listOf(
-            Pair(0, 1), // 1st Month, 1st Week
-            Pair(0, 3), // 1st Month, 3rd Week
-            Pair(1, 1), // 2nd Month, 1st Week
-            Pair(1, 3), // 2nd Month, 3rd Week
-            Pair(2, 2), // 3rd Month, 2nd Week
-            Pair(3, 3), // 4th Month, 3rd Week
-            Pair(4, 4), // 5th Month, 4th Week
-            Pair(5, 1), // 6th Month, 1st Week
-        )
 
     /**
      * Identifies fields of type DialogCheckbox from the server data and initiates the transformation

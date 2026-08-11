@@ -832,13 +832,6 @@ interface RoomHelper {
 
     suspend fun insertOrUpdateFromBE(communityProfile: CommunityProfile): Long
 
-    fun householdMemberWithTbStatus(hhId: Long): LiveData<List<HouseholdMemberEntity>>
-
-    suspend fun updateTBContactTraceStatus(
-        hhmId: Long,
-        tbContactTracingStatus: Int,
-    )
-
     suspend fun updatePregnantStatus(
         memberId: Long,
         isPregnant: Boolean,

@@ -1228,13 +1228,6 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun insertOrUpdateFromBE(communityProfile: CommunityProfile): Long = communityDAO.insertOrUpdateFromBE(communityProfile)
 
-    override fun householdMemberWithTbStatus(hhId: Long): LiveData<List<HouseholdMemberEntity>> = memberDAO.getHouseholdMemberWithTBContactTraceStatus(hhId)
-
-    override suspend fun updateTBContactTraceStatus(
-        hhmId: Long,
-        tbContactTracingStatus: Int,
-    ) = memberDAO.updateTBContactTraceStatus(hhmId, tbContactTracingStatus)
-
     override suspend fun updatePregnantStatus(
         memberId: Long,
         isPregnant: Boolean,

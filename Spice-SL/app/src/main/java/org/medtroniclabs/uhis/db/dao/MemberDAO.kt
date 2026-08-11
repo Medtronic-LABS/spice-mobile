@@ -212,15 +212,6 @@ interface MemberDAO {
         updatedAt: Long = System.currentTimeMillis(),
     )
 
-    @Query("SELECT hm.* FROM HouseholdMember AS hm WHERE hm.household_id = :hhId")
-    fun getHouseholdMemberWithTBContactTraceStatus(hhId: Long): LiveData<List<HouseholdMemberEntity>>
-
-    @Query("UPDATE PregnancyDetail SET tbContactTraceStatus = :tbContactTraceStatus WHERE householdMemberLocalId = :householdMemberId")
-    suspend fun updateTBContactTraceStatus(
-        householdMemberId: Long,
-        tbContactTraceStatus: Int,
-    )
-
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus WHERE id = :memberId AND (:isPregnant IS NULL OR :isPregnant IS NOT NULL)")
     suspend fun updatePregnantStatus(
         memberId: Long,

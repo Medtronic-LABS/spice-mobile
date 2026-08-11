@@ -783,13 +783,6 @@
     <file name="src/main/java/org/medtroniclabs/uhis/ui/assessment/ComplianceChooseDialog.kt">
         <error line="1" column="1" source="standard:filename" />
     </file>
-    <file name="src/main/java/org/medtroniclabs/uhis/ui/assessment/fragment/AssessmentICCMFragment.kt">
-        <error line="173" column="13" source="standard:kdoc" />
-        <error line="201" column="13" source="standard:kdoc" />
-    </file>
-    <file name="src/main/java/org/medtroniclabs/uhis/ui/assessment/fragment/AssessmentOtherSymptomsFragment.kt">
-        <error line="214" column="9" source="standard:kdoc" />
-    </file>
     <file name="src/main/java/org/medtroniclabs/uhis/ui/assessment/referrallogic/NCDReferralColorEvaluator.kt">
         <error line="221" column="17" source="standard:mixed-condition-operators" />
     </file>
