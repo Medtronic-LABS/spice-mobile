@@ -128,7 +128,7 @@ data class FollowUpPatientModel(
                         )
                         assessment?.observations?.let { safeObservation ->
                             safeObservation.bp?.let {
-                                add(PatientHistoryDataItem(R.string.average_blood_pressure, it, R.string.mm_HG))
+                                add(PatientHistoryDataItem(R.string.screening_blood_pressure, it, R.string.mm_HG))
                             }
                             safeObservation.bg?.let {
                                 val formatted = if (it.contains("mmol", ignoreCase = true)) {

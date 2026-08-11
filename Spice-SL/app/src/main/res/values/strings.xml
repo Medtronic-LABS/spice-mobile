@@ -1979,6 +1979,7 @@
     <string name="crisis">Crisis</string>
     <string name="days_since_last_call">Days since last call</string>
     <string name="tele_support">Tele Support</string>
+    <string name="screening_blood_pressure">Screening Blood Pressure</string>
     <string-array name="mode_of_delivery">
         <item>Normal Delivery</item>
         <item>Assisted Delivery</item>
