@@ -208,7 +208,7 @@ class PatientListViewModel @Inject constructor(
         if (isQRSearch) {
             return null
         }
-        return SortModel().apply {
+        return sort ?: SortModel().apply {
             this.isCVDRisk = true
         }
     }

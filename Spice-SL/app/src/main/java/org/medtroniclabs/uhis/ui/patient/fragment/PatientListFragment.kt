@@ -617,7 +617,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             CommonUtils.isPsychologist()
         ) {
             binding.llSortFilter.root.visibility = View.VISIBLE
-            binding.llSortFilter.btnSort.visibility = View.GONE
+            binding.llSortFilter.btnSort.visibility = if (isFollowUp()) View.VISIBLE else View.GONE
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
         } else {
             binding.llSortFilter.root.visibility = View.GONE
