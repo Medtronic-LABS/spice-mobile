@@ -14,6 +14,7 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
+import org.medtroniclabs.uhis.common.CVDRiskCalculator
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
@@ -345,6 +346,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
                     // Confirm diagnosis is persisted separately via the confirm-diagnosis
                     // endpoint, so it is sent as null here for the backend to skip it.
                     nurseMrRequestModel.confirmDiagnosis = null
+                    attachCvdRiskForNewReading(nurseMrRequestModel)
                     if (isNonProdEnv()) {
                         nurseMrRequestModel.provenance = ProvenanceDto(
                             modifiedDate = (System.currentTimeMillis() + TimeUnit.DAYS.toMillis(medicalReviewDaysMagnitude.toLong())).convertToUtcDateTime(),
@@ -377,6 +379,35 @@ class NurseMedicalReviewViewModel @Inject constructor(
         } else {
             nurseCreateResponse.setError(context.getString(R.string.no_internet_error))
         }
+    }
+
+    /**
+     * Computes the CVD risk from the new BP reading entered this visit averaged together with
+     * prior-visit readings (same averaging approach as [NurseBioDataViewModel.computeCvdRiskIfNeeded]),
+     * and stamps it onto [NurseMrRequestModel] so the create payload carries an up-to-date score.
+     */
+    private suspend fun attachCvdRiskForNewReading(request: NurseMrRequestModel) {
+        val newSystolic = request.bpLog?.avgSystolic
+        val systolicReadings = buildList {
+            if (newSystolic != null) add(newSystolic)
+            addAll(historyBpReadings.mapNotNull { it.systolic })
+        }
+        if (systolicReadings.isEmpty()) return
+        val avgSystolic = systolicReadings.average().toInt()
+        val riskList = medicalReviewRepo.loadRiskClassificationModels()
+        if (riskList.isEmpty()) return
+        CVDRiskCalculator
+            .calculateCVDRiskScore(
+                list = riskList,
+                age = patientDetailsValue?.age,
+                gender = patientDetailsValue?.gender,
+                bmiValue = patientDetailsValue?.bmi,
+                avgSystolic = avgSystolic,
+                isSmoker = patientDetailsValue?.isRegularSmoker == true,
+            )?.let { result ->
+                request.cvdRiskLevel = result.level
+                request.cvdRiskScore = result.score
+            }
     }
 
     fun fetchOUSiteList() {

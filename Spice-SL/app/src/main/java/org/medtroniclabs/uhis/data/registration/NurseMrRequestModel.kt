@@ -24,6 +24,8 @@ data class NurseMrRequestModel(
     var symptomsLog: SymptomsLog? = null,
     var patientStatus: String? = null,
     var provenance: ProvenanceDto? = null,
+    var cvdRiskLevel: String? = null,
+    var cvdRiskScore: Int? = null,
 ) : Serializable
 
 data class BpLog(
@@ -37,12 +39,12 @@ data class BpLog(
     val height: Double? = null,
     val bmi: Double? = null,
     val weight: Double? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class BpLogDetails(
     var diastolic: Double? = null,
     var systolic: Double? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class GlucoseLog(
     var refId: String? = null,
@@ -51,16 +53,11 @@ data class GlucoseLog(
     var ogtt: Double? = null,
     var glucoseValue: Double? = null,
     var glucoseDate: String? = null,
-) : java.io.Serializable
+) : Serializable
 
-// var glucoseType: String? = null,
-// var hba1c: Double? = null,
-// var ogtt:   Double? = null,
-// var glucoseValue: Double? = null,
-// var date: String? = null
 data class Prescription(
     var prescriptionList: ArrayList<PrescriptionItem>? = ArrayList<PrescriptionItem>(),
-) : java.io.Serializable
+) : Serializable
 
 data class PrescriptionItem(
     var id: Long? = null,
@@ -80,7 +77,7 @@ data class PrescriptionItem(
     var prescribedSince: String? = null,
     var prescriptionRemainingDays: Int? = null,
     var discontinuedOn: String? = null,
-) : java.io.Serializable
+) : Serializable
 
 data class LabTest(
     var id: Long? = null,
@@ -92,7 +89,7 @@ data class LabTest(
     var isAbnormal: Boolean? = null,
     var comment: String? = null,
     var patientLabTestResults: ArrayList<LabTestResults>? = arrayListOf(),
-) : java.io.Serializable
+) : Serializable
 
 data class LabTestResults(
     val id: Long? = null,

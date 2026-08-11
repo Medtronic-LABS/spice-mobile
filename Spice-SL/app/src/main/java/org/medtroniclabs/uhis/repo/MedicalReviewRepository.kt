@@ -1,5 +1,7 @@
 package org.medtroniclabs.uhis.repo
 
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import okhttp3.RequestBody
 import org.medtroniclabs.uhis.data.APIResponse
 import org.medtroniclabs.uhis.data.PatientPrescriptionModel
@@ -37,6 +39,7 @@ import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.db.entity.DistrictEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
+import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
 import org.medtroniclabs.uhis.db.entity.SiteEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.model.LabTestListRequest
@@ -48,6 +51,7 @@ import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import retrofit2.Response
+import java.lang.reflect.Type
 import javax.inject.Inject
 
 class MedicalReviewRepository @Inject constructor(
@@ -59,6 +63,16 @@ class MedicalReviewRepository @Inject constructor(
     suspend fun bpLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>> = apiHelper.bpLogList(request)
 
     suspend fun riskFactorListing() = roomHelper.getAllRiskFactorEntityList()
+
+    suspend fun loadRiskClassificationModels(): ArrayList<RiskClassificationModel> {
+        val riskFactors = riskFactorListing()
+        if (riskFactors.isEmpty()) return arrayListOf()
+        val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
+        return Gson().fromJson<ArrayList<RiskClassificationModel>>(
+            riskFactors[0].nonLabEntity,
+            baseType,
+        ) ?: arrayListOf()
+    }
 
     suspend fun glucoseLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>> = apiHelper.glucoseLogList(request)
 

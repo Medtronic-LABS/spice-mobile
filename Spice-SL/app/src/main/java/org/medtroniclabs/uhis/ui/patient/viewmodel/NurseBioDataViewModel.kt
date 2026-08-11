@@ -3,8 +3,6 @@ package org.medtroniclabs.uhis.ui.patient.viewmodel
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
@@ -15,7 +13,6 @@ import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.common.CVDRiskCalculator
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
-import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.ncd.data.BPLogList
@@ -23,7 +20,6 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltViewModel
@@ -86,7 +82,7 @@ class NurseBioDataViewModel @Inject constructor(
         cvdRiskComputed = true
         viewModelScope.launch(dispatcherIO) {
             try {
-                val riskList = loadRiskClassificationModels()
+                val riskList = medicalReviewRepo.loadRiskClassificationModels()
                 if (riskList.isEmpty()) {
                     cvdRiskComputed = false
                     return@launch
@@ -104,15 +100,5 @@ class NurseBioDataViewModel @Inject constructor(
                 cvdRiskComputed = false
             }
         }
-    }
-
-    private suspend fun loadRiskClassificationModels(): ArrayList<RiskClassificationModel> {
-        val riskFactors = medicalReviewRepo.riskFactorListing()
-        if (riskFactors.isEmpty()) return arrayListOf()
-        val baseType: Type = object : TypeToken<ArrayList<RiskClassificationModel>>() {}.type
-        return Gson().fromJson<ArrayList<RiskClassificationModel>>(
-            riskFactors[0].nonLabEntity,
-            baseType,
-        ) ?: arrayListOf()
     }
 }
