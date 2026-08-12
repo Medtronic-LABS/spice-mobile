@@ -1225,10 +1225,14 @@ class FilterDialogFragment : DialogFragment() {
         )
 
     private fun getDaysSinceLastCall(): String? =
-        daysSinceLastCallTagView
-            .getSelectedTags()
-            .firstOrNull()
-            ?.type
+        if (::daysSinceLastCallTagView.isInitialized) {
+            daysSinceLastCallTagView
+                .getSelectedTags()
+                .firstOrNull()
+                ?.type
+        } else {
+            null
+        }
 
     private fun loadCVDCategoryDetails() {
         val mapList = ArrayList<Map<String, Any>>()
