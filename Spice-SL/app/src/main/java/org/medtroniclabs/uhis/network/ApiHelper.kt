@@ -378,14 +378,6 @@ interface ApiHelper {
 
     suspend fun getMedicalReviewHistoryPNC(request: ReferralDetailRequest): Response<APIResponse<PncChildMedicalReview>>
 
-    suspend fun getPeerSupervisorLinkedChwList(): Response<APIResponse<List<ChwVillageFilterModel>>>
-
-    suspend fun getPeerSupervisorReport(request: PerformanceReportRequest): Response<APIResponse<List<CHWPerformanceMonitoring>>>
-
-    suspend fun getUserFilterPreference(request: FilterPreference): Response<APIResponse<FilterPreference>>
-
-    suspend fun saveUserFilterPreference(request: FilterPreference): Response<APIResponse<FilterPreference>>
-
     suspend fun forgotPassword(
         email: String,
         clientConstant: String,
@@ -549,12 +541,6 @@ interface ApiHelper {
     suspend fun getImmunisationSummaryDetails(request: RequestImmunisationSummaryDetail): Response<APIResponse<ResponseImmunisationSummaryDetails>>
 
     suspend fun saveImmunisationSummaryDetails(request: RequestImmunisationSummaryCreate): Response<APIResponse<ResponseImmunisationSummaryCreate>>
-
-    suspend fun createCommunityProfile(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun updateCommunityProfile(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun getCommunityProfile(request: HashMap<String, Any>): Response<APIResponse<CommunityProfileDetails>>
 
     suspend fun createSupportRequest(request: NCDSupportRequest): Response<APIResponse<String>>
 

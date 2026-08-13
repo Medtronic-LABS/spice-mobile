@@ -23,7 +23,6 @@ import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.common.PatientSearchActivity
-import org.medtroniclabs.uhis.ui.communityprofile.CommunityProfileActivity
 import org.medtroniclabs.uhis.ui.dashboard.ncd.NCDDashboardViewActivity
 import org.medtroniclabs.uhis.ui.followup.FollowUpMyPatientActivity
 import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
@@ -33,7 +32,6 @@ import org.medtroniclabs.uhis.ui.membersearch.MemberSearchActivity
 import org.medtroniclabs.uhis.ui.patient.AdvancedSearchActivity
 import org.medtroniclabs.uhis.ui.patient.NurseDashboardActivity
 import org.medtroniclabs.uhis.ui.patient.UIConstants
-import org.medtroniclabs.uhis.ui.peersupervisor.PerformanceMonitoringActivity
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
 
 @AndroidEntryPoint
@@ -168,23 +166,6 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                             startActivity(intent)
                         })
                     }
-                }
-            }
-
-            MenuConstants.COMMUNITY_PROFILE -> {
-                startActivity(Intent(requireContext(), CommunityProfileActivity::class.java))
-            }
-
-            MenuConstants.PERFORMANCE_MONITORING_ID -> {
-                if (connectivityManager.isNetworkAvailable()) {
-                    val intent = Intent(requireContext(), PerformanceMonitoringActivity::class.java)
-                    startActivity(intent)
-                } else {
-                    (activity as BaseActivity?)?.showErrorDialogue(
-                        getString(R.string.title_no_network),
-                        getString(R.string.message_no_network),
-                        isNegativeButtonNeed = false,
-                    ) { _ -> }
                 }
             }
 

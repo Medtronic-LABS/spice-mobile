@@ -99,10 +99,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSignatureUpload
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
-import org.medtroniclabs.uhis.data.performance.CHWPerformanceMonitoring
-import org.medtroniclabs.uhis.data.performance.ChwVillageFilterModel
 import org.medtroniclabs.uhis.data.performance.FilterPreference
-import org.medtroniclabs.uhis.data.performance.PerformanceReportRequest
 import org.medtroniclabs.uhis.data.registration.AssessmentListRequest
 import org.medtroniclabs.uhis.data.registration.BadgeModel
 import org.medtroniclabs.uhis.data.registration.BadgeResponseModel
@@ -173,7 +170,6 @@ import org.medtroniclabs.uhis.model.ReferralData
 import org.medtroniclabs.uhis.model.ReferralDetailRequest
 import org.medtroniclabs.uhis.model.RemoveLabTestRequest
 import org.medtroniclabs.uhis.model.SearchAndListResponse
-import org.medtroniclabs.uhis.model.communityprofile.CommunityProfileDetails
 import org.medtroniclabs.uhis.model.medicalreview.AddMemberRegRequest
 import org.medtroniclabs.uhis.model.medicalreview.CreateUnderFiveYearsRequest
 import org.medtroniclabs.uhis.model.medicalreview.CreateUnderTwoMonthsRequest
@@ -537,24 +533,6 @@ interface ApiService {
     suspend fun summaryCreateMotherNeonate(
         @Body request: LabourDeliverySummaryRequest,
     ): Response<APIResponse<HashMap<String, Any>>>
-
-    @GET("user-service/user/peer-supervisor/linked-chw")
-    suspend fun getPeerSupervisorLinkedChwList(): Response<APIResponse<List<ChwVillageFilterModel>>>
-
-    @POST("spice-service/report/chw-performance")
-    suspend fun getPeerSupervisorReport(
-        @Body request: PerformanceReportRequest,
-    ): Response<APIResponse<List<CHWPerformanceMonitoring>>>
-
-    @POST("user-service/user/preferences")
-    suspend fun getUserFilterPreference(
-        @Body request: FilterPreference,
-    ): Response<APIResponse<FilterPreference>>
-
-    @POST("user-service/user/preferences/save")
-    suspend fun saveUserFilterPreference(
-        @Body request: FilterPreference,
-    ): Response<APIResponse<FilterPreference>>
 
     @POST("/spice-service/medical-review/pnc-history")
     suspend fun getMedicalReviewHistoryPNC(
@@ -944,21 +922,6 @@ interface ApiService {
     suspend fun saveImmunisationSummaryDetails(
         @Body request: RequestImmunisationSummaryCreate,
     ): Response<APIResponse<ResponseImmunisationSummaryCreate>>
-
-    @POST("/spice-service/community-profile/get-community-profile")
-    suspend fun getCommunityProfileDetails(
-        @Body request: HashMap<String, Any>,
-    ): Response<APIResponse<CommunityProfileDetails>>
-
-    @POST("/spice-service/community-profile/create")
-    suspend fun createCommunityProfile(
-        @Body request: HashMap<String, Any>,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("/spice-service/community-profile/update")
-    suspend fun updateCommunityProfile(
-        @Body request: HashMap<String, Any>,
-    ): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/user-service/user/support")
     suspend fun createSupportRequest(

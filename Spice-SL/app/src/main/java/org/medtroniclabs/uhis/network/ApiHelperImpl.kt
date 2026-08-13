@@ -422,17 +422,6 @@ class ApiHelperImpl @Inject constructor(
     override suspend fun createSummaryMotherNeonate(request: LabourDeliverySummaryRequest): Response<APIResponse<HashMap<String, Any>>> =
         apiService.summaryCreateMotherNeonate(request)
 
-    override suspend fun getPeerSupervisorLinkedChwList(): Response<APIResponse<List<ChwVillageFilterModel>>> = apiService.getPeerSupervisorLinkedChwList()
-
-    override suspend fun getPeerSupervisorReport(request: PerformanceReportRequest): Response<APIResponse<List<CHWPerformanceMonitoring>>> =
-        apiService.getPeerSupervisorReport(request)
-
-    override suspend fun getUserFilterPreference(request: FilterPreference): Response<APIResponse<FilterPreference>> =
-        apiService.getUserFilterPreference(request)
-
-    override suspend fun saveUserFilterPreference(request: FilterPreference): Response<APIResponse<FilterPreference>> =
-        apiService.saveUserFilterPreference(request)
-
     override suspend fun getInvestigation(request: ReferralDetailRequest): Response<APIResponse<HistoryEntity>> =
         apiService.getInvestigationHistoryList(request)
 
@@ -644,15 +633,6 @@ class ApiHelperImpl @Inject constructor(
 
     override suspend fun saveImmunisationSummaryDetails(request: RequestImmunisationSummaryCreate): Response<APIResponse<ResponseImmunisationSummaryCreate>> =
         apiService.saveImmunisationSummaryDetails(request)
-
-    override suspend fun createCommunityProfile(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> =
-        apiService.createCommunityProfile(request)
-
-    override suspend fun getCommunityProfile(request: HashMap<String, Any>): Response<APIResponse<CommunityProfileDetails>> =
-        apiService.getCommunityProfileDetails(request)
-
-    override suspend fun updateCommunityProfile(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>> =
-        apiService.updateCommunityProfile(request)
 
     override suspend fun createSupportRequest(request: NCDSupportRequest): Response<APIResponse<String>> = apiService.createSupportRequest(request)
 
