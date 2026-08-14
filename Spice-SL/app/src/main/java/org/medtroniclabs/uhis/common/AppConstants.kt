@@ -9,7 +9,7 @@ object AppConstants {
 
     const val CONFLICT_ERROR_CODE = 409
 
-    val exemptionList = listOf("HouseholdActivity", "AssessmentActivity", "FollowUpMyPatientActivity", "ScreeningActivity")
+    val exemptionList = listOf("HouseholdActivity", "AssessmentActivity", "FollowUpMyPatientActivity")
 
     const val IS_DIFFERENT_LOGIN = "isDifferentLogin"
 

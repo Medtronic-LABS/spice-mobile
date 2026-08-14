@@ -89,7 +89,6 @@ import org.medtroniclabs.uhis.model.assessment.AssessmentDetails
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
-import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 
 interface RoomHelper {
     suspend fun saveHouseHoldEntry(householdEntity: HouseholdEntity): Long
@@ -588,10 +587,6 @@ interface RoomHelper {
 
     suspend fun saveMedicalCompliance(list: List<MedicalComplianceEntity>)
 
-    suspend fun getMedicalParentComplianceList(): List<MedicalComplianceEntity>
-
-    suspend fun getMedicalChildComplianceList(parentId: Long): List<MedicalComplianceEntity>
-
     suspend fun deleteMedicalCompliance()
 
     suspend fun saveDivisions(divisions: List<DivisionEntity>)
@@ -618,33 +613,9 @@ interface RoomHelper {
 
     suspend fun deletePrograms()
 
-    fun getMentalQuestion(formType: String): LiveData<MentalHealthEntity?>
-
     fun getSites(): LiveData<List<HealthFacilityEntity>>
 
     suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity): ScreeningEntity
-
-    fun getScreenedPatientCount(
-        startDate: Long,
-        endDate: Long,
-        userId: String,
-    ): LiveData<Long>
-
-    fun getScreenedPatientReferredCount(
-        startDate: Long,
-        endDate: Long,
-        userId: String,
-        isReferred: Boolean,
-    ): LiveData<Long>
-
-    suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity>?
-
-    suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long)
-
-    suspend fun updateScreeningRecordById(
-        id: Long,
-        uploadStatus: Boolean,
-    )
 
     suspend fun insertRiskFactor(riskFactorEntity: RiskFactorEntity)
 
@@ -668,13 +639,6 @@ interface RoomHelper {
 
     suspend fun insertLifestyle(items: List<LifestyleEntity>)
 
-    fun getComorbidities(
-        type: String?,
-        category: String,
-    ): LiveData<List<NCDMedicalReviewMetaEntity>>
-
-    fun getLifeStyle(): LiveData<List<LifestyleEntity>>
-
     suspend fun getLifeStyleList(): List<LifestyleEntity>
 
     fun getAssessmentFormData(
@@ -688,17 +652,6 @@ interface RoomHelper {
     ): LiveData<String>
 
     suspend fun getSymptomList(): List<SignsAndSymptomsEntity>
-
-    suspend fun saveAssessmentInformation(assessmentEntity: AssessmentNCDEntity): AssessmentNCDEntity
-
-    suspend fun getAllAssessmentRecords(uploadStatus: Boolean): List<AssessmentNCDEntity>
-
-    suspend fun updateAssessmentUploadStatus(
-        id: Long,
-        uploadStatus: Boolean,
-    )
-
-    suspend fun deleteAssessmentList(isUploaded: Boolean)
 
     suspend fun getAssessmentClinicalWorkflow(
         gender: String,
@@ -726,8 +679,6 @@ interface RoomHelper {
         gender: String,
         isPregnant: Boolean,
     ): LiveData<List<NCDDiagnosisEntity>>
-
-    fun getFrequencies(): LiveData<List<TreatmentPlanEntity>>
 
     suspend fun getNCDShortageReason(type: String): List<ShortageReasonEntity>
 
@@ -757,34 +708,9 @@ interface RoomHelper {
 
     suspend fun insertDosageDurations(items: List<DosageDurationEntity>)
 
-    suspend fun getDosageDurations(): List<DosageDurationEntity>
-
     suspend fun deleteAllNCDFollowUp()
 
     suspend fun insertNCDFollowUp(followUp: NCDFollowUp): Long
-
-    fun getNCDFollowUpData(
-        type: String,
-        searchText: String,
-        dateBasedOnChip: Pair<Long?, Long?>?,
-        isScreened: Boolean?,
-        reason: String?,
-    ): LiveData<List<NCDFollowUp>>
-
-    suspend fun updatedCallInitiatedCall(ncdFollowUp: NCDFollowUp): NCDFollowUp
-
-    suspend fun getNCDInitiatedCallFollowUp(): NCDFollowUp?
-
-    suspend fun insertNCDCallDetails(followUp: NCDCallDetails): NCDCallDetails?
-
-    suspend fun updateRetryAttempts(
-        id: Long,
-        retryAttempts: Long,
-    )
-
-    suspend fun getAttemptsById(id: Long): Long?
-
-    suspend fun getNCDFollowUpById(id: Long): NCDFollowUp
 
     suspend fun getAllNCDCallDetails(): List<NCDCallDetails>
 

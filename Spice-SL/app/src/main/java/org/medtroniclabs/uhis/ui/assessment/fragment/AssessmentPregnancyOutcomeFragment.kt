@@ -1,15 +1,12 @@
 package org.medtroniclabs.uhis.ui.assessment.fragment
 
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import org.medtroniclabs.uhis.R
@@ -22,7 +19,6 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.CardLayoutBinding
 import org.medtroniclabs.uhis.databinding.CheckboxDialogSpinnerLayoutBinding
-import org.medtroniclabs.uhis.databinding.EdittextLayoutBinding
 import org.medtroniclabs.uhis.databinding.FragmentAssessmentBinding
 import org.medtroniclabs.uhis.databinding.LayoutSingleSelectionBinding
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
@@ -387,38 +383,6 @@ class AssessmentPregnancyOutcomeFragment :
 
         selectionBinding.selectionGroup.addView(singleSelectionView)
         parent.addView(selectionBinding.root)
-    }
-
-    private fun addBirthWeightField(
-        parent: LinearLayout,
-        babyIndex: Int,
-    ) {
-        val editBinding = EdittextLayoutBinding.inflate(LayoutInflater.from(requireContext()))
-        editBinding.root.tag = "birthWeight_${babyIndex}_root"
-        editBinding.tvTitle.text = getString(R.string.birth_weight_in_kg)
-        editBinding.etUserInput.tag = "birthWeight_$babyIndex"
-        editBinding.etUserInput.hint = getString(R.string.enter_weight_in_kg)
-        editBinding.etUserInput.inputType =
-            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        editBinding.etUserInput.filters = arrayOf(android.text.InputFilter.LengthFilter(6))
-
-        (editBinding.etUserInput.background as? GradientDrawable)?.apply {
-            setStroke(
-                resources.getDimensionPixelSize(R.dimen._1sdp),
-                requireContext().getColor(R.color.edittext_stroke),
-            )
-        }
-
-        editBinding.etUserInput.addTextChangedListener { editable ->
-            val value = editable?.toString()?.trim()?.toDoubleOrNull()
-            if (value != null) {
-                babyDataMap[babyIndex]?.set(AssessmentDefinedParams.BIRTH_WEIGHT, value)
-            } else {
-                babyDataMap[babyIndex]?.remove(AssessmentDefinedParams.BIRTH_WEIGHT)
-            }
-        }
-
-        parent.addView(editBinding.root)
     }
 
     private fun addCauseOfDeathField(

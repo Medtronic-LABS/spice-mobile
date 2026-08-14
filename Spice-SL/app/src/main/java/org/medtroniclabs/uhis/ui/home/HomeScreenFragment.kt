@@ -16,13 +16,10 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentHomeScreenBinding
 import org.medtroniclabs.uhis.db.entity.MenuEntity
-import org.medtroniclabs.uhis.ncd.followup.activity.NCDFollowUpActivity
-import org.medtroniclabs.uhis.ncd.screening.ui.ScreeningActivity
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
-import org.medtroniclabs.uhis.ui.common.PatientSearchActivity
 import org.medtroniclabs.uhis.ui.dashboard.ncd.NCDDashboardViewActivity
 import org.medtroniclabs.uhis.ui.followup.FollowUpMyPatientActivity
 import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
@@ -149,38 +146,14 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                     val bundle = Bundle().apply {
                         putString(DefinedParams.ORIGIN, MenuConstants.MY_PATIENTS_MENU_ID)
                     }
-                    val intent = if (CommonUtils.isCommunity()) {
-                        Intent(
-                            requireContext(),
-                            FollowUpMyPatientActivity::class.java,
-                        )
-                    } else {
-                        Intent(requireContext(), PatientSearchActivity::class.java)
-                    }
+                    val intent = Intent(
+                        requireContext(),
+                        FollowUpMyPatientActivity::class.java,
+                    )
 
                     intent.putExtras(bundle)
-                    if (CommonUtils.isCommunity()) {
-                        startActivity(intent)
-                    } else {
-                        withNetworkAvailability(online = {
-                            startActivity(intent)
-                        })
-                    }
+                    startActivity(intent)
                 }
-            }
-
-            // NCD WorkFlow
-            MenuConstants.SCREENING -> {
-                startActivity(Intent(requireContext(), ScreeningActivity::class.java))
-            }
-
-            MenuConstants.ASSESSMENT -> {
-                val bundle = Bundle().apply {
-                    putString(DefinedParams.ORIGIN, MenuConstants.ASSESSMENT.lowercase())
-                }
-                val intent = Intent(requireContext(), PatientSearchActivity::class.java)
-                intent.putExtras(bundle)
-                startActivity(intent)
             }
 
             MenuConstants.DASHBOARD -> {
@@ -201,41 +174,9 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
                 }
             }
 
-            MenuConstants.LIFESTYLE -> {
-                val bundle = Bundle().apply {
-                    putString(DefinedParams.ORIGIN, MenuConstants.LIFESTYLE.lowercase())
-                }
-                val intent = Intent(requireContext(), PatientSearchActivity::class.java)
-                intent.putExtras(bundle)
-                startActivity(intent)
-            }
-
-            MenuConstants.PSYCHOLOGICAL -> {
-                val bundle = Bundle().apply {
-                    putString(DefinedParams.ORIGIN, MenuConstants.PSYCHOLOGICAL.lowercase())
-                }
-                val intent = Intent(requireContext(), PatientSearchActivity::class.java)
-                intent.putExtras(bundle)
-                startActivity(intent)
-            }
-
-            MenuConstants.INVESTIGATION -> {
-                val bundle = Bundle().apply {
-                    putString(DefinedParams.ORIGIN, MenuConstants.INVESTIGATION.lowercase())
-                }
-                val intent = Intent(requireContext(), PatientSearchActivity::class.java)
-                intent.putExtras(bundle)
-                startActivity(intent)
-            }
-
             MenuConstants.FOLLOW_UP -> {
-                if ((CommonUtils.isChp())) {
-                    val intent = Intent(requireContext(), FollowUpMyPatientActivity::class.java)
-                    startActivity(intent)
-                } else {
-                    val intent = Intent(requireContext(), NCDFollowUpActivity::class.java)
-                    startActivity(intent)
-                }
+                val intent = Intent(requireContext(), FollowUpMyPatientActivity::class.java)
+                startActivity(intent)
             }
 
             MenuConstants.SERVICE_RECIPIENT -> {
@@ -270,21 +211,13 @@ class HomeScreenFragment : BaseFragment(), MenuSelectionListener {
             val bundle = Bundle().apply {
                 putString(DefinedParams.ORIGIN, MenuConstants.MY_PATIENTS_MENU_ID)
             }
-            val intent = if (CommonUtils.isCommunity()) {
-                Intent(
-                    requireContext(),
-                    FollowUpMyPatientActivity::class.java,
-                )
-            } else {
-                Intent(requireContext(), PatientSearchActivity::class.java)
-            }
+            val intent = Intent(
+                requireContext(),
+                FollowUpMyPatientActivity::class.java,
+            )
 
             intent.putExtras(bundle)
-            if (CommonUtils.isCommunity()) {
-                startActivity(intent)
-            } else {
-                startActivity(intent)
-            }
+            startActivity(intent)
         }
     }
 }

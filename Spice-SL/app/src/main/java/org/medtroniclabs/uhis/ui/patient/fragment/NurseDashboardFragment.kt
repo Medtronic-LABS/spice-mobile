@@ -340,12 +340,6 @@ class NurseDashboardFragment : Fragment(), View.OnClickListener, FilterSortInter
         return dateFormat.format(calendar.time)
     }
 
-    private fun hideDatePicker() {
-        binding.customiseGroup.visibility = View.GONE
-        binding.etFrom.text = ""
-        binding.etTo.text = ""
-    }
-
     override fun onClick(v: View?) {
         when (v) {
             binding.etFrom -> {

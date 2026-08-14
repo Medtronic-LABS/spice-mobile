@@ -809,19 +809,4 @@ class MotherNeonateEMTCTActivity :
             binding.nestedScrollViewID.fullScroll(View.FOCUS_UP)
         }
     }
-
-    private fun isPregnancyDetailsAndHistoryValidation(): Boolean {
-        val model = pregnancyDetailsViewModel.pregnancyDetailsModel
-        return model.height != null ||
-            model.weight != null ||
-            model.pulse != null ||
-            model.lastMenstrualPeriod != null ||
-            model.estimatedDeliveryDate != null ||
-            model.noOfFetus != null ||
-            model.gravida != null ||
-            model.parity != null ||
-            model.patientBloodGroup != null ||
-            model.systolic != null ||
-            model.diastolic != null
-    }
 }

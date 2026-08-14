@@ -39,7 +39,6 @@ import org.medtroniclabs.uhis.data.NeonatePncResponse
 import org.medtroniclabs.uhis.data.PatientPrescriptionModel
 import org.medtroniclabs.uhis.data.PatientStatusRequest
 import org.medtroniclabs.uhis.data.PatientStatusResponse
-import org.medtroniclabs.uhis.data.PncChildMedicalReview
 import org.medtroniclabs.uhis.data.PregnancyDetailsModel
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
@@ -56,7 +55,6 @@ import org.medtroniclabs.uhis.data.UnderFiveYearsMetaResponse
 import org.medtroniclabs.uhis.data.UnderTwoMonthsMetaResponse
 import org.medtroniclabs.uhis.data.UserSymptomsEntity
 import org.medtroniclabs.uhis.data.WhoClinicalStageCreateRequest
-import org.medtroniclabs.uhis.data.history.BirthDetails
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.history.MedicalReviewHistory
 import org.medtroniclabs.uhis.data.history.NCDMedicalReviewHistory
@@ -170,7 +168,6 @@ import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.model.PatientsDataModel
 import org.medtroniclabs.uhis.model.PregnancySummaryRequest
-import org.medtroniclabs.uhis.model.ReferralData
 import org.medtroniclabs.uhis.model.ReferralDetailRequest
 import org.medtroniclabs.uhis.model.RemoveLabTestRequest
 import org.medtroniclabs.uhis.model.SearchAndListResponse
@@ -183,7 +180,6 @@ import org.medtroniclabs.uhis.model.medicalreview.EMTCTVisitStatusRequest
 import org.medtroniclabs.uhis.model.medicalreview.EMTCTVisitStatusResponse
 import org.medtroniclabs.uhis.model.medicalreview.HivVitalsRequest
 import org.medtroniclabs.uhis.model.medicalreview.HivVitalsResponse
-import org.medtroniclabs.uhis.model.medicalreview.RequestBirthDetails
 import org.medtroniclabs.uhis.model.medicalreview.RequestCreateImmunisation
 import org.medtroniclabs.uhis.model.medicalreview.RequestImmunisationSummaryCreate
 import org.medtroniclabs.uhis.model.medicalreview.RequestImmunisationSummaryDetail
@@ -197,18 +193,14 @@ import org.medtroniclabs.uhis.model.medicalreview.SummaryDetails
 import org.medtroniclabs.uhis.model.medicalreview.VaccinationDetail
 import org.medtroniclabs.uhis.model.medicalreview.WazWhzScoreRequest
 import org.medtroniclabs.uhis.model.medicalreview.WazWhzScoreResponse
-import org.medtroniclabs.uhis.ncd.data.AssessmentResultModel
 import org.medtroniclabs.uhis.ncd.data.BPBGListModel
 import org.medtroniclabs.uhis.ncd.data.BadgeNotificationModel
 import org.medtroniclabs.uhis.ncd.data.DeviceDetails
-import org.medtroniclabs.uhis.ncd.data.FollowUpRequest
-import org.medtroniclabs.uhis.ncd.data.FollowUpUpdateRequest
 import org.medtroniclabs.uhis.ncd.data.LifeStyleRequest
 import org.medtroniclabs.uhis.ncd.data.LifeStyleResponse
 import org.medtroniclabs.uhis.ncd.data.MRSummaryResponse
 import org.medtroniclabs.uhis.ncd.data.MedicalReviewRequestResponse
 import org.medtroniclabs.uhis.ncd.data.MedicalReviewResponse
-import org.medtroniclabs.uhis.ncd.data.NCDCounselingModel
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisGetRequest
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisGetResponse
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisRequestResponse
@@ -229,9 +221,6 @@ import org.medtroniclabs.uhis.ncd.data.NCDSiteRoleModel
 import org.medtroniclabs.uhis.ncd.data.NCDSiteRoleResponse
 import org.medtroniclabs.uhis.ncd.data.NCDSupportRequest
 import org.medtroniclabs.uhis.ncd.data.NCDTransferCreateRequest
-import org.medtroniclabs.uhis.ncd.data.NCDTreatmentPlanModel
-import org.medtroniclabs.uhis.ncd.data.NCDTreatmentPlanModelDetails
-import org.medtroniclabs.uhis.ncd.data.PatientFollowUpEntity
 import org.medtroniclabs.uhis.ncd.data.PatientTransferListResponse
 import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.ncd.data.PatientVisitResponse
@@ -240,7 +229,6 @@ import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.ncd.data.PredictionRequest
 import org.medtroniclabs.uhis.ncd.data.PrescriptionNudgeResponse
 import org.medtroniclabs.uhis.ncd.data.RegionSiteResponse
-import org.medtroniclabs.uhis.ncd.data.RegisterCallResponse
 import org.medtroniclabs.uhis.ncd.data.ScreeningPatientResponse
 import org.medtroniclabs.uhis.ncd.data.TermsAndConditionsModel
 import retrofit2.Response
@@ -275,8 +263,6 @@ interface ApiHelper {
     suspend fun getPatient(request: PatientDetailRequest): Response<APIResponse<PatientListRespModel>>
 
     suspend fun getAboveFiveYearsMetaData(): Response<APIResponse<AboveFiveYearsMetaResponse>>
-
-    suspend fun getReferralsDetails(request: ReferralDetailRequest): Response<APIResponse<ReferralData>>
 
     suspend fun createAboveFiveYearsResult(request: AboveFiveYearsSubmitRequest): Response<APIResponse<AboveFiveYearsSummaryDetails>>
 
@@ -376,8 +362,6 @@ interface ApiHelper {
 
     suspend fun getInvestigation(request: ReferralDetailRequest): Response<APIResponse<HistoryEntity>>
 
-    suspend fun getMedicalReviewHistoryPNC(request: ReferralDetailRequest): Response<APIResponse<PncChildMedicalReview>>
-
     suspend fun forgotPassword(
         email: String,
         clientConstant: String,
@@ -396,23 +380,13 @@ interface ApiHelper {
 
     suspend fun registerPatient(hashMap: RequestBody): Response<APIResponse<RegistrationResponse>>
 
-    suspend fun createScreening(createRequest: RequestBody): Response<APIResponse<HashMap<String, Any>>>
-
     suspend fun getNcdMRStaticData(): Response<APIResponse<NcdMRStaticDataModel>>
 
     suspend fun bpLogCreate(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
-    suspend fun glucoseLogCreate(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
-
     suspend fun bpLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>>
 
     suspend fun glucoseLogList(request: BPBGListModel): Response<APIResponse<BPBGListModel>>
-
-    suspend fun createAssessmentNCD(request: JsonObject): Response<HashMap<String, Any>>
-
-    suspend fun ncdPregnancyCreate(request: PregnancyDetailsModel): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun ncdPregnancyDetails(request: HashMap<String, Any>): Response<APIResponse<PregnancyDetailsModel>>
 
     suspend fun createPatientVisit(request: PatientVisitRequest): Response<APIResponse<PatientVisitResponse>>
 
@@ -420,41 +394,17 @@ interface ApiHelper {
 
     suspend fun createNCDMedicalReview(request: MedicalReviewRequestResponse): Response<APIResponse<MedicalReviewResponse>>
 
-    suspend fun fetchNCDMRSummary(request: MedicalReviewResponse): Response<APIResponse<MRSummaryResponse>>
-
     suspend fun createConfirmDiagonsis(request: NCDDiagnosisRequestResponse): Response<APIResponse<HashMap<String, Any>>>
 
     suspend fun getConfirmDiagonsis(request: NCDDiagnosisGetRequest): Response<APIResponse<NCDDiagnosisGetResponse>>
 
     suspend fun createNCDPatientStatus(request: NCDPatientStatusRequest): Response<APIResponse<HashMap<String, Any>>>
 
-    suspend fun updateNCDTreatmentPlan(request: NCDTreatmentPlanModel): Response<APIResponse<NCDTreatmentPlanModel>>
-
-    suspend fun getNCDTreatmentPlan(request: NCDTreatmentPlanModelDetails): Response<APIResponse<NCDTreatmentPlanModelDetails>>
-
-    suspend fun createNCDMRSummaryCreate(request: NCDMRSummaryRequestResponse): Response<APIResponse<HashMap<String, Any>>>
-
     suspend fun getPrescriptionDispenseList(request: DispenseUpdateRequest): Response<APIResponse<ArrayList<DispensePrescriptionResponse>>>
 
     suspend fun updateDispensePrescription(request: DispensePrescriptionRequest): Response<APIResponse<DispenseUpdateResponse>>
 
     suspend fun getDispensePrescriptionHistory(request: DispenseUpdateRequest): Response<APIResponse<ArrayList<DispensePrescriptionResponse>>>
-
-    suspend fun createLifestyle(request: NCDCounselingModel): Response<APIResponse<NCDCounselingModel>>
-
-    suspend fun updateLifestyle(request: AssessmentResultModel): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun getLifestyleList(request: NCDCounselingModel): Response<APIResponse<ArrayList<NCDCounselingModel>>>
-
-    suspend fun removeLifestyle(request: NCDCounselingModel): Response<APIResponse<NCDCounselingModel>>
-
-    suspend fun createPsychological(request: NCDCounselingModel): Response<APIResponse<NCDCounselingModel>>
-
-    suspend fun updatePsychological(request: AssessmentResultModel): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun getPsychological(request: NCDCounselingModel): Response<APIResponse<ArrayList<NCDCounselingModel>>>
-
-    suspend fun removePsychological(request: NCDCounselingModel): Response<APIResponse<NCDCounselingModel>>
 
     suspend fun getPatientPrescriptionHistoryList(request: RemovePrescriptionRequest): Response<APIResponse<ArrayList<Prescription>>>
 
@@ -477,8 +427,6 @@ interface ApiHelper {
     suspend fun getNcdLifeStyleDetails(request: LifeStyleRequest): Response<APIResponse<ArrayList<LifeStyleResponse>>>
 
     suspend fun ncdPatientRemove(request: NCDPatientRemoveRequest): Response<APIResponse<Boolean>>
-
-    suspend fun bpLogCreateForNurse(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
     suspend fun glucoseLogCreateForNurse(request: HashMap<String, Any>): Response<APIResponse<HashMap<String, Any>>>
 
@@ -509,12 +457,6 @@ interface ApiHelper {
     suspend fun getNudgesList(prescriptionNudgeRequest: PredictionRequest): Response<APIResponse<PrescriptionNudgeResponse>>
 
     suspend fun getLabTestNudgeList(predictionRequest: PredictionRequest): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun ncdFollowUpList(request: FollowUpRequest): APIResponse<List<PatientFollowUpEntity>>
-
-    suspend fun getPatientCallRegister(): Response<APIResponse<RegisterCallResponse>>
-
-    suspend fun updatePatientCallRegister(request: FollowUpUpdateRequest): Response<APIResponse<HashMap<String, Any>>>
 
     suspend fun updateDeviceDetails(request: DeviceDetails): Response<APIResponse<DeviceDetails>>
 
@@ -561,8 +503,6 @@ interface ApiHelper {
     suspend fun createPatientType(request: PatientTypeCreateRequest): Response<APIResponse<HashMap<String, Any>>>
 
     suspend fun getPatientType(request: MotherNeonateAncRequest): Response<APIResponse<HashMap<String, Any>>>
-
-    suspend fun getBirthDetails(request: RequestBirthDetails): Response<APIResponse<BirthDetails>>
 
     suspend fun getCBSNotificationDetails(request: PeerSupervisorNotificationRequest): Response<APIResponse<ArrayList<PeerSupervisorNotificationResponse>>>
 

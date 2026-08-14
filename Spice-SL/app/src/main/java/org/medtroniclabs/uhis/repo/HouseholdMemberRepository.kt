@@ -4,9 +4,6 @@ import android.location.Location
 import androidx.lifecycle.LiveData
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.getStringOrEmptyString
-import org.medtroniclabs.uhis.common.DefinedParams.CHIEF_DOM_CODE_LENGTH
-import org.medtroniclabs.uhis.common.DefinedParams.PATIENT_NUMBER_LENGTH
-import org.medtroniclabs.uhis.common.DefinedParams.VILLAGE_CODE_LENGTH
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberFhirId
@@ -352,28 +349,6 @@ class HouseholdMemberRepository @Inject constructor(
         if (chiefdomIdFromMap != null) {
             householdMemberEntity.chiefdomId = chiefdomIdFromMap
         }
-    }
-
-    private suspend fun getNextPatientId(villageId: Long): String? {
-        val villageDetail = roomHelper.getVillageByID(villageId) ?: return null
-        if (villageDetail.chiefdomCode.isNullOrBlank()) {
-            return null
-        }
-        if (villageDetail.villagecode.isNullOrBlank()) {
-            return null
-        }
-        val chiefDomCode = villageDetail.chiefdomCode.padStart(CHIEF_DOM_CODE_LENGTH, '0')
-        val villageCode = villageDetail.villagecode.padStart(VILLAGE_CODE_LENGTH, '0')
-        val chwUserId = SecuredPreference.getUserId().toString()
-        val startIndex = chiefDomCode.length + villageCode.length + chwUserId.length
-
-        val lastPatientId =
-            roomHelper
-                .getLastPatientId("$chiefDomCode$villageCode$chwUserId%")
-                ?.let { it.substring(startIndex, it.length) }
-                ?.toInt() ?: 0
-        val nextPatientId = (lastPatientId + 1).toString().padStart(PATIENT_NUMBER_LENGTH, '0')
-        return "$chiefDomCode$villageCode$chwUserId$nextPatientId"
     }
 
     suspend fun getMemberDetailsByID(memberId: Long): Resource<HouseholdMemberEntity> =

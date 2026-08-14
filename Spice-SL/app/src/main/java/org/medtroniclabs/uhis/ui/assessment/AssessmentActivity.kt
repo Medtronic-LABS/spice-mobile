@@ -24,8 +24,6 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.OtherSymptom
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.Summary
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentFamilyPlanningSummaryFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentNCDFragment
-import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentNCDSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnancyOutcomeFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnancyOutcomeSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.AssessmentPregnantWomenRegistrationFragment
@@ -40,11 +38,8 @@ import org.medtroniclabs.uhis.ui.assessment.fragment.BDNCDAssessmentFragment
 import org.medtroniclabs.uhis.ui.assessment.fragment.BDNCDAssessmentSummaryFragment
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
-import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.DEATH_OF_MOTHER
-import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.DEATH_OF_NEWBORN
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
-import org.medtroniclabs.uhis.ui.cbs.activity.CbsActivity
 import org.medtroniclabs.uhis.ui.followup.FollowUpMyPatientActivity
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams
@@ -144,14 +139,6 @@ class AssessmentActivity : BaseActivity() {
                 return Pair(fragment.getCurrentAnsweredStatus(), true)
             }
 
-            is AssessmentNCDFragment -> {
-                return Pair(fragment.getCurrentAnsweredStatus(), true)
-            }
-
-            is AssessmentNCDSummaryFragment -> {
-                return Pair(false, false)
-            }
-
             is AssessmentFamilyPlanningFragment -> {
                 return Pair(fragment.getCurrentAnsweredStatus(), false)
             }
@@ -223,13 +210,6 @@ class AssessmentActivity : BaseActivity() {
         } else {
             setupAnalytic(AnalyticsDefinedParams.BackButtonClicked)
             when (supportFragmentManager.findFragmentById(R.id.formsFragmentContainer)) {
-                is AssessmentNCDSummaryFragment -> {
-                    val intent = Intent(this, LandingActivity::class.java)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    startActivity(intent)
-                    finish()
-                }
-
                 else -> {
                     if (isFromSummary) {
                         finishSuccessFlow()
@@ -283,21 +263,12 @@ class AssessmentActivity : BaseActivity() {
             }
 
             MenuConstants.NCD_MENU_ID -> {
-                if (CommonUtils.isNonCommunity()) {
-                    setTitle(getString(R.string.assessment_summary))
-                    showBackButton()
-                    replaceFragmentInId<AssessmentNCDSummaryFragment>(
-                        binding.formsFragmentContainer.id,
-                        tag = AssessmentNCDSummaryFragment.TAG,
-                    )
-                } else {
-                    setTitle(Summary.capitalizeFirstChar())
-                    hideBackButton()
-                    replaceFragmentInId<BDNCDAssessmentSummaryFragment>(
-                        binding.formsFragmentContainer.id,
-                        tag = BDNCDAssessmentSummaryFragment.TAG,
-                    )
-                }
+                setTitle(Summary.capitalizeFirstChar())
+                hideBackButton()
+                replaceFragmentInId<BDNCDAssessmentSummaryFragment>(
+                    binding.formsFragmentContainer.id,
+                    tag = BDNCDAssessmentSummaryFragment.TAG,
+                )
             }
 
             MenuConstants.FP_MENU_ID -> {
@@ -362,25 +333,14 @@ class AssessmentActivity : BaseActivity() {
             }
 
             MenuConstants.NCD_MENU_ID -> {
-                if (CommonUtils.isNonCommunity()) {
-                    setTitle(getString(R.string.ncd))
-                    bundle.putString(Screening.type, MenuConstants.NCD_MENU_ID)
-                    showLoading()
-                    replaceFragmentInId<AssessmentNCDFragment>(
-                        binding.formsFragmentContainer.id,
-                        bundle = bundle,
-                        tag = AssessmentNCDFragment.TAG,
-                    )
-                } else {
-                    setTitle(getString(R.string.ncd))
-                    bundle.putString(Screening.type, MenuConstants.NCD_MENU_ID)
-                    showLoading()
-                    replaceFragmentInId<BDNCDAssessmentFragment>(
-                        binding.formsFragmentContainer.id,
-                        bundle = bundle,
-                        tag = BDNCDAssessmentFragment.TAG,
-                    )
-                }
+                setTitle(getString(R.string.ncd))
+                bundle.putString(Screening.type, MenuConstants.NCD_MENU_ID)
+                showLoading()
+                replaceFragmentInId<BDNCDAssessmentFragment>(
+                    binding.formsFragmentContainer.id,
+                    bundle = bundle,
+                    tag = BDNCDAssessmentFragment.TAG,
+                )
             }
 
             MenuConstants.EYE_CARE_MENU_ID -> {
@@ -472,51 +432,6 @@ class AssessmentActivity : BaseActivity() {
                 else -> {}
             }
         }
-
-        viewModel.assessmentSaveResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                    resourceState.message?.let {
-                        showErrorDialogue(
-                            getString(R.string.error),
-                            it,
-                            isNegativeButtonNeed = false,
-                        ) {}
-                    }
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    loadSummaryFragment()
-                }
-            }
-        }
-    }
-
-    private fun startCbsActivity(
-        workFlowName: String,
-        memberId: Long?,
-        assessmentId: Long?,
-        deathOfMother: Boolean = false,
-        deathOfNewborn: Boolean = false,
-        motherId: Long? = null,
-    ) {
-        val intent = Intent(this, CbsActivity::class.java).apply {
-            putExtra(DefinedParams.MEMBER_ID, memberId)
-            putExtra(DefinedParams.DOB, viewModel.selectedMemberDob)
-            putExtra(MenuConstants.WORKFLOW_NAME, workFlowName)
-            putExtra(DefinedParams.MENU_ID, DefinedParams.CBS.lowercase())
-            putExtra(DefinedParams.MOTHER_ID, motherId)
-            if (assessmentId != null) putExtra(DefinedParams.ASSESSMENT_ID, assessmentId)
-            if (deathOfMother) putExtra(DEATH_OF_MOTHER, true)
-            if (deathOfNewborn) putExtra(DEATH_OF_NEWBORN, true)
-        }
-        startActivity(intent)
     }
 
     fun finishSuccessFlow() {

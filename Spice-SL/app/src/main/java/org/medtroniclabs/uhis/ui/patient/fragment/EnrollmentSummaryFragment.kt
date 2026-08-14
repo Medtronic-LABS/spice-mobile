@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.PatientDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
-import org.medtroniclabs.uhis.data.registration.InitialDiagnosis
 import org.medtroniclabs.uhis.data.registration.PatientCreateResponse
 import org.medtroniclabs.uhis.databinding.CardLayoutBinding
 import org.medtroniclabs.uhis.databinding.FragmentEnrollmentSummaryBinding
@@ -410,21 +409,5 @@ class EnrollmentSummaryFragment : BaseFragment(), View.OnClickListener {
                 }
             }
         }
-    }
-
-    private fun getDiagnoses(diagnosis: InitialDiagnosis): String {
-        val diagnoses = mutableListOf<String>()
-
-        // Check if diabetes diagnosis is true
-        if (diagnosis.isDiabetesDiagnosis == true) {
-            diagnoses.add(DefinedParams.DIABETES)
-        }
-
-        // Check if hypertension diagnosis is true
-        if (diagnosis.isHtnDiagnosis == true) {
-            diagnoses.add(DefinedParams.HYPERTENSION)
-        }
-
-        return if (diagnoses.isEmpty()) getString(R.string.hyphen_symbol) else diagnoses.joinToString(", ")
     }
 }

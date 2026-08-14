@@ -94,7 +94,6 @@ import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
 import org.medtroniclabs.uhis.ui.landing.adapter.PeerSupervisorNotificationAdapter
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
-import org.medtroniclabs.uhis.ui.mypatients.fragment.PatientSearchFragment
 import org.medtroniclabs.uhis.ui.patientTransfer.NCDApproveRejectListener
 import org.medtroniclabs.uhis.ui.patientTransfer.adapter.NCDIncomingRequestAdapter
 import org.medtroniclabs.uhis.ui.patientTransfer.adapter.NCDInformationMessageAdapter
@@ -218,7 +217,7 @@ class LandingActivity :
     private fun syncScreeningAndAssessment() {
         val screening = offlineDataViewModel.screeningCount.value ?: 0
         val assessment = offlineDataViewModel.assessmentType.value ?: 0
-        if (CommonUtils.isNonCommunity() && (!CommonUtils.isCha() && screening > 0 || assessment > 0)) {
+        if (CommonUtils.isNonCommunity() && ((!CommonUtils.isCha() && screening > 0) || assessment > 0)) {
             withNetworkAvailability(online = {
                 this.triggerOneTimeWorker()
                 checkBGSyncStatusForNCD()
@@ -493,7 +492,7 @@ class LandingActivity :
             }
         }
 
-        /**
+        /*
          * Observes the language selected from LanguagePreferenceDialog.
          * Displays the re-login confirmation dialog before initiating
          * the locale update request.
@@ -520,7 +519,7 @@ class LandingActivity :
             }
         }
 
-        /**
+        /*
          * Updates the local language preference only after the
          * locale update API succeeds, then logs out the user so
          * the new language is applied on the next login.
@@ -843,7 +842,7 @@ class LandingActivity :
                 return true
             }
 
-            /**
+            /*
              * Opens the language selection dialog.
              * Language update is handled after user confirmation.
              */
@@ -928,31 +927,18 @@ class LandingActivity :
 
     @SuppressLint("SourceLockedOrientationActivity")
     private fun handleNavigation(isDeepLink: Boolean = false) {
-        if (CommonUtils.isCommunity() && CommonUtils.isRolePresent()) {
-            setToolbarTitle(getString(R.string.search_patient))
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            val bundle = Bundle().apply {
-                putString(DefinedParams.ORIGIN, MenuConstants.MY_PATIENTS_MENU_ID)
-            }
-            replaceFragmentIfExists<PatientSearchFragment>(
-                R.id.fragmentContainerView,
-                bundle = bundle,
-                tag = PatientSearchFragment.TAG,
-            )
-        } else {
-            setToolbarTitle(getString(R.string.home_title), R.dimen._20ssp)
-            if (CommonUtils.isChwChp()) {
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            }
-            val bundle = Bundle().apply {
-                putBoolean(DefinedParams.IS_DEEP_LINK, isDeepLink)
-            }
-            replaceFragmentInId<HomeScreenFragment>(
-                R.id.fragmentContainerView,
-                bundle = bundle,
-                tag = HomeScreenFragment.TAG,
-            )
+        setToolbarTitle(getString(R.string.home_title), R.dimen._20ssp)
+        if (CommonUtils.isChwChp()) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
+        val bundle = Bundle().apply {
+            putBoolean(DefinedParams.IS_DEEP_LINK, isDeepLink)
+        }
+        replaceFragmentInId<HomeScreenFragment>(
+            R.id.fragmentContainerView,
+            bundle = bundle,
+            tag = HomeScreenFragment.TAG,
+        )
     }
 
     private fun selectNavigationMenu(item: MenuItem) {
@@ -1045,21 +1031,10 @@ class LandingActivity :
             // PatientSearchFragment is the home only for community role-based users.
             // FO/PO/CHCP are community but not role-based, so route them the same way
             // handleNavigation() does (HomeScreenFragment) to keep the home icon consistent.
-            if (CommonUtils.isCommunity() && CommonUtils.isRolePresent()) {
-                val fragment = supportFragmentManager.findFragmentByTag(PatientSearchFragment.TAG)
-                fragment?.let {
-                    supportFragmentManager.beginTransaction().remove(it).commit()
-                }
-                replaceFragmentInId<PatientSearchFragment>(
-                    R.id.fragmentContainerView,
-                    tag = PatientSearchFragment.TAG,
-                )
-            } else {
-                supportFragmentManager.fragments.forEach { fragment ->
-                    supportFragmentManager.beginTransaction().remove(fragment).commit()
-                }
-                handleNavigation()
+            supportFragmentManager.fragments.forEach { fragment ->
+                supportFragmentManager.beginTransaction().remove(fragment).commit()
             }
+            handleNavigation()
         }
     }
 

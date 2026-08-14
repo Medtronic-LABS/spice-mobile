@@ -594,22 +594,6 @@ class LabourOrDeliveryFragment : BaseFragment() {
             }
     }
 
-    private fun valid12ClockMinuteRange(minute: String?): Boolean {
-        if (minute.isNullOrEmpty()) {
-            return false
-        }
-        val minuteInt = minute.toInt()
-        return minuteInt in 0..59
-    }
-
-    private fun valid12ClockHourRange(hour: String?): Boolean {
-        if (hour.isNullOrEmpty()) {
-            return false
-        }
-        val hourInt = hour.toInt()
-        return hourInt in 1..12
-    }
-
     fun validate(): Boolean {
         val isValidDateTimeDelivery = labourDeliveryValidation()
         return isValidDateTimeDelivery
@@ -681,12 +665,17 @@ class LabourOrDeliveryFragment : BaseFragment() {
         val deliveryByOthers = viewModel.deliveryByOthers
         val deliveryOthers = viewModel.deliveryBy
         val deliveryOther =
-            (deliveryOthers == DefinedParams.OTHERS_SPECIFY && deliveryByOthers?.isNotEmpty() == true || deliveryOthers != DefinedParams.OTHERS_SPECIFY)
+            (
+                (deliveryOthers == DefinedParams.OTHERS_SPECIFY && deliveryByOthers?.isNotEmpty() == true) ||
+                    deliveryOthers != DefinedParams.OTHERS_SPECIFY
+            )
         val otherDeliveryPlace = viewModel.deliveryPlaceOthers
         val otherDeliveryAt =
             (
-                viewModel.deliveryAt?.contains(DefinedParams.OTHER, true) == true &&
-                    otherDeliveryPlace?.isNotEmpty() == true ||
+                (
+                    viewModel.deliveryAt?.contains(DefinedParams.OTHER, true) == true &&
+                        otherDeliveryPlace?.isNotEmpty() == true
+                ) ||
                     (
                         viewModel.deliveryAt != null &&
                             viewModel.deliveryAt?.contains(DefinedParams.OTHER, true) != true
@@ -755,23 +744,29 @@ class LabourOrDeliveryFragment : BaseFragment() {
             }
 
             if (viewModel.dateOfDelivery == viewModel.dateOfLabourOnset) {
-                if (viewModel.timeOfLabourOnsetMap[DefinedParams.TIME_OF_LABOUR_ONSET] == getString(
-                        R.string.am,
-                    ) &&
-                    viewModel.timeOfDeliveryMap[DefinedParams.TIME_OF_DELIVERY] == getString(
-                        R.string.am,
+                if ((
+                        viewModel.timeOfLabourOnsetMap[DefinedParams.TIME_OF_LABOUR_ONSET] == getString(
+                            R.string.am,
+                        ) &&
+                            viewModel.timeOfDeliveryMap[DefinedParams.TIME_OF_DELIVERY] == getString(
+                                R.string.am,
+                            )
                     ) ||
-                    viewModel.timeOfLabourOnsetMap[DefinedParams.TIME_OF_LABOUR_ONSET] == getString(
-                        R.string.pm,
-                    ) &&
-                    viewModel.timeOfDeliveryMap[DefinedParams.TIME_OF_DELIVERY] == getString(
-                        R.string.pm,
+                    (
+                        viewModel.timeOfLabourOnsetMap[DefinedParams.TIME_OF_LABOUR_ONSET] == getString(
+                            R.string.pm,
+                        ) &&
+                            viewModel.timeOfDeliveryMap[DefinedParams.TIME_OF_DELIVERY] == getString(
+                                R.string.pm,
+                            )
                     ) ||
-                    viewModel.timeOfLabourOnsetMap[DefinedParams.TIME_OF_LABOUR_ONSET] == getString(
-                        R.string.pm,
-                    ) &&
-                    viewModel.timeOfDeliveryMap[DefinedParams.TIME_OF_DELIVERY] == getString(
-                        R.string.am,
+                    (
+                        viewModel.timeOfLabourOnsetMap[DefinedParams.TIME_OF_LABOUR_ONSET] == getString(
+                            R.string.pm,
+                        ) &&
+                            viewModel.timeOfDeliveryMap[DefinedParams.TIME_OF_DELIVERY] == getString(
+                                R.string.am,
+                            )
                     )
                 ) {
                     if (etHourTimeOfLabourOnset.isEmpty() &&

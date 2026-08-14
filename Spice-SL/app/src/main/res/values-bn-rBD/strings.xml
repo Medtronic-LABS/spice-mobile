@@ -782,33 +782,17 @@
     <string name="date_of_registration">নিবন্ধনের তারিখ</string>
     <string name="facility_name">সুবিধার নাম</string>
     <string name="screening">স্ক্রিনিং</string>
-    <string name="general_details_label">স্ক্রিন করা অংশগ্রহণকারীদের সাইটের সাথে লিংক করা হবে:</string>
-    <string name="screening_catagory">স্ক্রিনিং বিভাগ</string>
     <string name="clinic">ক্লিনিক</string>
-    <string name="camp">ক্যাম্প</string>
     <string name="community">সম্প্রদায়</string>
-    <string name="door_to_door">খানা পরিদর্শন</string>
-    <string name="pharmacy">ফার্মেসি</string>
-    <string name="screening_type">বিভাগ/স্ক্রিনিং প্রকার</string>
     <string name="type_your_comments">আপনার মন্তব্য লিখুন</string>
-    <string name="Other">অন্যান্য</string>
-    <string name="outpatient">আউটপেশেন্ট</string>
-    <string name="inpatient">ইনপেশেন্ট</string>
-    <string name="opd_triage">ট্রায়েজ</string>
     <string name="facility_error">অনুগ্রহ করে একটি সুবিধা নির্বাচন করুন।</string>
-    <string name="people_screened">স্ক্রিন করা হয়েছে</string>
     <string name="people_referred">রেফার করা হয়েছে</string>
-    <string name="screening_category">স্ক্রিনিং বিভাগ</string>
-    <string name="screen_next_patient">রোগী স্ক্রিন করুন</string>
-    <string name="today_s_stats">আজকের স্ক্রিনিং তথ্য</string>
-    <string name="zero_label" translatable="false">0</string>
     <string name="dot" translatable="false">•</string>
     <string name="under_weight">ওজন কম</string>
     <string name="normal_weight">স্বাভাবিক ওজন</string>
     <string name="over_weight">ওজন বেশি</string>
     <string name="obese">স্থূল</string>
     <string name="extremely_obese">অত্যন্ত স্থূল</string>
-    <string name="facility_referred_to">রেফার করা হয়েছে</string>
     <string name="average_blood_pressure">গড় রক্তচাপ</string>
     <string name="average_mmhg_string" translatable="false">%1$s/%2$s mmHg</string>
     <string name="blood_glucose">রক্তে গ্লুকোজ</string>
@@ -1181,7 +1165,6 @@
     <string name="job_aid_convulsions">Job Aid (Convulsions)</string>
     <string name="job_aid_unconscious_unusually_sleepy">Job Aid (Unconscious/unusually sleepy)</string>
     <string name="job_aid_not_able_to_breastfeed_drink">Job Aid (Not able to breastfeed/drink)</string>
-    <string name="latest_screening_due_date">Oldest Screening Date</string>
     <string name="oldest_assessment_due_date">Oldest Assessment Date</string>
     <string name="daily">Daily</string>
     <string name="retry_attempts">Remaining Attempts</string>

@@ -72,12 +72,8 @@ class RegistrationActivity : BaseActivity() {
 
     private fun loadTermsAndConditionsFragment() {
         setTitle(getString(R.string.terms_and_conditions))
-        val bundle = Bundle().apply {
-            putString(TermsAndConditionsFragment.FORM_TYPE, DefinedParams.Registration)
-        }
         replaceFragmentInId<TermsAndConditionsFragment>(
             binding.formsFragmentContainer.id,
-            bundle = bundle,
             tag = TermsAndConditionsFragment.TAG,
         )
     }

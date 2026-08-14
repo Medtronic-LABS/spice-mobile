@@ -125,7 +125,6 @@ import org.medtroniclabs.uhis.model.assessment.AssessmentDetails
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
-import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.boarding.MenuTypeEnums
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
@@ -900,10 +899,6 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.insertMedicalCompliance(list)
     }
 
-    override suspend fun getMedicalParentComplianceList(): List<MedicalComplianceEntity> = metaDataDAO.getMedicalComplianceList()
-
-    override suspend fun getMedicalChildComplianceList(parentId: Long): List<MedicalComplianceEntity> = metaDataDAO.getMedicalComplianceList(parentId)
-
     override suspend fun deleteMedicalCompliance() {
         metaDataDAO.deleteMedicalComplianceList()
     }
@@ -948,37 +943,12 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.deletePrograms()
     }
 
-    override fun getMentalQuestion(formType: String): LiveData<MentalHealthEntity?> = metaDataDAO.getMentalQuestion(formType)
-
     override fun getSites(): LiveData<List<HealthFacilityEntity>> = metaDataDAO.getSites()
 
     override suspend fun savePatientScreeningInformation(screeningEntity: ScreeningEntity): ScreeningEntity {
         val id = screeningDAO.insertScreening(screeningEntity)
         return screeningDAO.getScreeningById(id)
     }
-
-    override fun getScreenedPatientCount(
-        startDate: Long,
-        endDate: Long,
-        userId: String,
-    ): LiveData<Long> = screeningDAO.getScreenedPatientCount(startDate, endDate, userId)
-
-    override fun getScreenedPatientReferredCount(
-        startDate: Long,
-        endDate: Long,
-        userId: String,
-        isReferred: Boolean,
-    ): LiveData<Long> = screeningDAO.getScreenedPatientReferredCount(startDate, endDate, userId, isReferred)
-
-    override suspend fun getAllScreeningRecords(uploadStatus: Boolean): List<ScreeningEntity> = screeningDAO.getAllScreeningRecords(uploadStatus)
-
-    override suspend fun deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds: Long) =
-        screeningDAO.deleteUploadedScreeningRecords(todayDateTimeInMilliSeconds)
-
-    override suspend fun updateScreeningRecordById(
-        id: Long,
-        uploadStatus: Boolean,
-    ) = screeningDAO.updateScreeningRecordById(id, uploadStatus)
 
     override fun getAssessmentFormData(
         formType: String,
@@ -1005,16 +975,9 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun insertNCDMedicalReviewMeta(items: List<NCDMedicalReviewMetaEntity>) = ncdMedicalReviewDao.insertNCDMedicalReviewMeta(items)
 
-    override fun getComorbidities(
-        type: String?,
-        category: String,
-    ): LiveData<List<NCDMedicalReviewMetaEntity>> = ncdMedicalReviewDao.getComorbidities(type, category)
-
     override suspend fun deleteLifestyle() = ncdMedicalReviewDao.deleteLifestyle()
 
     override suspend fun insertLifestyle(items: List<LifestyleEntity>) = ncdMedicalReviewDao.insertLifestyle(items)
-
-    override fun getLifeStyle(): LiveData<List<LifestyleEntity>> = ncdMedicalReviewDao.getLifeStyle()
 
     override suspend fun getLifeStyleList(): List<LifestyleEntity> = ncdMedicalReviewDao.getLifeStyleList()
 
@@ -1024,20 +987,6 @@ class RoomHelperImpl @Inject constructor(
     ): List<String> = metaDataDAO.getAssessmentFormData(formTypes, workFlow)
 
     override suspend fun getSymptomList(): List<SignsAndSymptomsEntity> = assessmentDAO.getSymptomList()
-
-    override suspend fun saveAssessmentInformation(assessmentEntity: AssessmentNCDEntity): AssessmentNCDEntity {
-        val id = assessmentDAO.saveAssessmentInformation(assessmentEntity)
-        return assessmentDAO.getAssessmentById(id)
-    }
-
-    override suspend fun getAllAssessmentRecords(uploadStatus: Boolean): List<AssessmentNCDEntity> = assessmentDAO.getAllAssessmentRecords(uploadStatus)
-
-    override suspend fun updateAssessmentUploadStatus(
-        id: Long,
-        uploadStatus: Boolean,
-    ) = assessmentDAO.updateAssessmentUploadStatus(id, uploadStatus)
-
-    override suspend fun deleteAssessmentList(isUploaded: Boolean) = assessmentDAO.deleteAssessmentList()
 
     override suspend fun getAssessmentClinicalWorkflow(
         gender: String,
@@ -1058,8 +1007,6 @@ class RoomHelperImpl @Inject constructor(
         isPregnant: Boolean,
     ): LiveData<List<NCDDiagnosisEntity>> = ncdMedicalReviewDao.getNCDDiagnosisList(types, gender, isPregnant)
 
-    override fun getFrequencies(): LiveData<List<TreatmentPlanEntity>> = ncdMedicalReviewDao.getFrequencies()
-
     override suspend fun getNCDShortageReason(type: String): List<ShortageReasonEntity> = ncdMedicalReviewDao.getNCDShortageEntries(type)
 
     override suspend fun deleteNCDShortageReason() = ncdMedicalReviewDao.deleteNCDShortageReason()
@@ -1077,8 +1024,6 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun deleteDosageDurations() = metaDataDAO.deleteDosageDurations()
 
     override suspend fun insertDosageDurations(items: List<DosageDurationEntity>) = metaDataDAO.insertDosageDurations(items)
-
-    override suspend fun getDosageDurations(): List<DosageDurationEntity> = metaDataDAO.getDosageDurationsList()
 
     override suspend fun getUnitList(type: String): List<UnitMetricEntity> = metaDataDAO.getUnitList(type)
 
@@ -1120,50 +1065,6 @@ class RoomHelperImpl @Inject constructor(
     }
 
     override suspend fun insertNCDFollowUp(followUp: NCDFollowUp): Long = ncdFollowUpDao.insertNCDFollowUp(followUp)
-
-    override fun getNCDFollowUpData(
-        type: String,
-        searchText: String,
-        dateBasedOnChip: Pair<Long?, Long?>?,
-        isScreened: Boolean?,
-        reason: String?,
-    ): LiveData<List<NCDFollowUp>> =
-        ncdFollowUpDao.getFilteredNCDFollowUp(
-            type,
-            searchText,
-            dateBasedOnChip?.first,
-            dateBasedOnChip?.second,
-            isScreened,
-            reason,
-            DateUtils.dateToLong(),
-        )
-
-    override suspend fun updatedCallInitiatedCall(ncdFollowUp: NCDFollowUp): NCDFollowUp {
-        ncdFollowUpDao.updatedCallInitiated(ncdFollowUp) // Perform the update/insert
-        return ncdFollowUpDao.getNCDFollowUpById(ncdFollowUp.id) // Retrieve the updated object
-    }
-
-    override suspend fun getNCDInitiatedCallFollowUp(): NCDFollowUp? = ncdFollowUpDao.getNCDInitiatedCallFollowUp()
-
-    @Transaction
-    override suspend fun insertNCDCallDetails(followUp: NCDCallDetails): NCDCallDetails? {
-        val id = ncdFollowUpDao.insertNCDCallDetails(followUp)
-        if (followUp.reason == FollowUpDefinedParams.WRONG_NUMBER) {
-            // Update isWrongNumber in NCDFollowUp
-            ncdFollowUpDao.markAsWrongNumber(followUp.id)
-        }
-        ncdFollowUpDao.updateNCDInitiatedCallFollowUp(followUp.id)
-        return ncdFollowUpDao.getNCDCallDetails(id)
-    }
-
-    override suspend fun updateRetryAttempts(
-        id: Long,
-        retryAttempts: Long,
-    ) = ncdFollowUpDao.updateRetryAttempts(id, retryAttempts)
-
-    override suspend fun getAttemptsById(id: Long): Long? = ncdFollowUpDao.getAttemptsById(id)
-
-    override suspend fun getNCDFollowUpById(id: Long): NCDFollowUp = ncdFollowUpDao.getNCDFollowUpById(id)
 
     override suspend fun getAllNCDCallDetails(): List<NCDCallDetails> = ncdFollowUpDao.getAllNCDCallDetails()
 

@@ -25,15 +25,6 @@ interface NcdMedicalReviewDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLifestyle(items: List<LifestyleEntity>)
 
-    @Query("SELECT * FROM NCDMedicalReviewMetaEntity WHERE (LOWER(:type) IS NULL OR LOWER(type) = LOWER(:type)) AND LOWER(category) = LOWER(:category)  ORDER BY displayOrder ASC")
-    fun getComorbidities(
-        type: String?,
-        category: String,
-    ): LiveData<List<NCDMedicalReviewMetaEntity>>
-
-    @Query("SELECT * FROM lifestyleentity ORDER BY displayOrder ASC")
-    fun getLifeStyle(): LiveData<List<LifestyleEntity>>
-
     @Query("SELECT * FROM lifestyleentity ORDER BY displayOrder ASC")
     suspend fun getLifeStyleList(): List<LifestyleEntity>
 
@@ -62,9 +53,6 @@ interface NcdMedicalReviewDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTreatmentPlan(items: List<TreatmentPlanEntity>)
-
-    @Query("SELECT * FROM TreatmentPlanEntity ORDER BY displayOrder ASC")
-    fun getFrequencies(): LiveData<List<TreatmentPlanEntity>>
 
     @Query("SELECT * FROM shortageReason where type=:type")
     suspend fun getNCDShortageEntries(type: String): List<ShortageReasonEntity>

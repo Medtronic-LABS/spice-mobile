@@ -47,12 +47,6 @@
             android:windowSoftInputMode="adjustPan"/>
 
         <activity
-            android:name=".ui.communityprofile.CommunityProfileActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustPan" />
-        <activity
             android:name=".ui.cbs.activity.CbsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -64,26 +58,9 @@
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan" />
         <activity
-            android:name=".ncd.medicalreview.NCDHrioBaseActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustPan" />
-        <activity
-            android:name=".ncd.followup.activity.NCDFollowUpActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:windowSoftInputMode="adjustPan" />
-        <activity
             android:name=".ncd.landing.ui.UserTermsConditionsActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
-            android:windowSoftInputMode="adjustPan" />
-        <activity
-            android:name=".ncd.medicalreview.NCDMedicalReviewCMRActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustPan" />
         <activity
             android:name=".ui.patientEdit.NCDPatientEditActivity"
@@ -96,31 +73,17 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ncd.assessment.ui.AssessmentReadingActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".ui.dashboard.ncd.NCDDashboardViewActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.common.PatientSearchActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
             android:name=".ui.medicalreview.investigation.InvestigationActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="landscape" />
-        <activity
-            android:name=".ui.peersupervisor.PerformanceMonitoringActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" /> <!-- Common Activities -->
+        <!-- Common Activities -->
         <activity
             android:name=".ui.boarding.ForgetPasswordActivity"
             android:configChanges="orientation|screenSize"
@@ -281,11 +244,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" /> <!-- Medical Review Activities -->
         <activity
-            android:name=".ui.home.MedicalReviewToolsActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="sensorLandscape" />
-        <activity
             android:name=".ui.medicalreview.prescription.PrescriptionActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
@@ -305,10 +263,6 @@
             android:exported="false"
             android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustPan" />
-        <activity
-            android:name=".ui.referralhistory.activity.ReferralHistoryActivity"
-            android:exported="false"
-            android:screenOrientation="sensorLandscape" />
         <activity
             android:name=".ui.medicalreview.abovefiveyears.AboveFiveYearsBaseActivity"
             android:exported="false"
@@ -355,12 +309,6 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
-            android:name=".ncd.medicalreview.NCDMedicalReviewActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            android:windowSoftInputMode="adjustPan" />
-        <activity
             android:name=".ui.medicalreview.motherneonate.pnc.activity.MotherNeonatePncActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape" />
@@ -369,46 +317,12 @@
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
             android:exported="false"
-            tools:node="remove" /> <!-- NCD WorkFlow -->
-        <activity
-            android:name=".ncd.screening.ui.ScreeningActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:windowSoftInputMode="adjustPan" />
+            tools:node="remove" />
         <activity
             android:name=".ui.medicalreview.pharmacist.activity.NCDPharmacistActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".ncd.medicalreview.prescription.activity.NCDPrescriptionActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".ncd.counseling.activity.NCDLifestyleActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            android:windowSoftInputMode="stateHidden|adjustPan" />
-        <activity
-            android:name=".ncd.counseling.activity.NCDNutritionistActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden|adjustPan" />
-        <activity
-            android:name=".ncd.counseling.activity.NCDCounselingActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            android:windowSoftInputMode="stateHidden|adjustPan" />
-        <activity
-            android:name=".ncd.counseling.activity.NCDCounselorActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden|adjustPan" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

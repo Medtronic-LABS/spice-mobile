@@ -38,7 +38,6 @@ import org.medtroniclabs.uhis.data.NeonatePncResponse
 import org.medtroniclabs.uhis.data.PatientPrescriptionModel
 import org.medtroniclabs.uhis.data.PatientStatusRequest
 import org.medtroniclabs.uhis.data.PatientStatusResponse
-import org.medtroniclabs.uhis.data.PncChildMedicalReview
 import org.medtroniclabs.uhis.data.PregnancyDetailsModel
 import org.medtroniclabs.uhis.data.Prescription
 import org.medtroniclabs.uhis.data.PrescriptionListRequest
@@ -55,7 +54,6 @@ import org.medtroniclabs.uhis.data.UnderFiveYearsMetaResponse
 import org.medtroniclabs.uhis.data.UnderTwoMonthsMetaResponse
 import org.medtroniclabs.uhis.data.UserSymptomsEntity
 import org.medtroniclabs.uhis.data.WhoClinicalStageCreateRequest
-import org.medtroniclabs.uhis.data.history.BirthDetails
 import org.medtroniclabs.uhis.data.history.HistoryEntity
 import org.medtroniclabs.uhis.data.history.MedicalReviewHistory
 import org.medtroniclabs.uhis.data.history.NCDMedicalReviewHistory
@@ -99,7 +97,10 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseSignatureUpload
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
+import org.medtroniclabs.uhis.data.performance.CHWPerformanceMonitoring
+import org.medtroniclabs.uhis.data.performance.ChwVillageFilterModel
 import org.medtroniclabs.uhis.data.performance.FilterPreference
+import org.medtroniclabs.uhis.data.performance.PerformanceReportRequest
 import org.medtroniclabs.uhis.data.registration.AssessmentListRequest
 import org.medtroniclabs.uhis.data.registration.BadgeModel
 import org.medtroniclabs.uhis.data.registration.BadgeResponseModel
@@ -166,10 +167,10 @@ import org.medtroniclabs.uhis.model.PatientDetailRequest
 import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.model.PatientsDataModel
 import org.medtroniclabs.uhis.model.PregnancySummaryRequest
-import org.medtroniclabs.uhis.model.ReferralData
 import org.medtroniclabs.uhis.model.ReferralDetailRequest
 import org.medtroniclabs.uhis.model.RemoveLabTestRequest
 import org.medtroniclabs.uhis.model.SearchAndListResponse
+import org.medtroniclabs.uhis.model.communityprofile.CommunityProfileDetails
 import org.medtroniclabs.uhis.model.medicalreview.AddMemberRegRequest
 import org.medtroniclabs.uhis.model.medicalreview.CreateUnderFiveYearsRequest
 import org.medtroniclabs.uhis.model.medicalreview.CreateUnderTwoMonthsRequest
@@ -178,7 +179,6 @@ import org.medtroniclabs.uhis.model.medicalreview.EMTCTVisitStatusRequest
 import org.medtroniclabs.uhis.model.medicalreview.EMTCTVisitStatusResponse
 import org.medtroniclabs.uhis.model.medicalreview.HivVitalsRequest
 import org.medtroniclabs.uhis.model.medicalreview.HivVitalsResponse
-import org.medtroniclabs.uhis.model.medicalreview.RequestBirthDetails
 import org.medtroniclabs.uhis.model.medicalreview.RequestCreateImmunisation
 import org.medtroniclabs.uhis.model.medicalreview.RequestImmunisationSummaryCreate
 import org.medtroniclabs.uhis.model.medicalreview.RequestImmunisationSummaryDetail
@@ -192,18 +192,14 @@ import org.medtroniclabs.uhis.model.medicalreview.SummaryDetails
 import org.medtroniclabs.uhis.model.medicalreview.VaccinationDetail
 import org.medtroniclabs.uhis.model.medicalreview.WazWhzScoreRequest
 import org.medtroniclabs.uhis.model.medicalreview.WazWhzScoreResponse
-import org.medtroniclabs.uhis.ncd.data.AssessmentResultModel
 import org.medtroniclabs.uhis.ncd.data.BPBGListModel
 import org.medtroniclabs.uhis.ncd.data.BadgeNotificationModel
 import org.medtroniclabs.uhis.ncd.data.DeviceDetails
-import org.medtroniclabs.uhis.ncd.data.FollowUpRequest
-import org.medtroniclabs.uhis.ncd.data.FollowUpUpdateRequest
 import org.medtroniclabs.uhis.ncd.data.LifeStyleRequest
 import org.medtroniclabs.uhis.ncd.data.LifeStyleResponse
 import org.medtroniclabs.uhis.ncd.data.MRSummaryResponse
 import org.medtroniclabs.uhis.ncd.data.MedicalReviewRequestResponse
 import org.medtroniclabs.uhis.ncd.data.MedicalReviewResponse
-import org.medtroniclabs.uhis.ncd.data.NCDCounselingModel
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisGetRequest
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisGetResponse
 import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisRequestResponse
@@ -224,9 +220,6 @@ import org.medtroniclabs.uhis.ncd.data.NCDSiteRoleModel
 import org.medtroniclabs.uhis.ncd.data.NCDSiteRoleResponse
 import org.medtroniclabs.uhis.ncd.data.NCDSupportRequest
 import org.medtroniclabs.uhis.ncd.data.NCDTransferCreateRequest
-import org.medtroniclabs.uhis.ncd.data.NCDTreatmentPlanModel
-import org.medtroniclabs.uhis.ncd.data.NCDTreatmentPlanModelDetails
-import org.medtroniclabs.uhis.ncd.data.PatientFollowUpEntity
 import org.medtroniclabs.uhis.ncd.data.PatientTransferListResponse
 import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.ncd.data.PatientVisitResponse
@@ -235,7 +228,6 @@ import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.ncd.data.PredictionRequest
 import org.medtroniclabs.uhis.ncd.data.PrescriptionNudgeResponse
 import org.medtroniclabs.uhis.ncd.data.RegionSiteResponse
-import org.medtroniclabs.uhis.ncd.data.RegisterCallResponse
 import org.medtroniclabs.uhis.ncd.data.ScreeningPatientResponse
 import org.medtroniclabs.uhis.ncd.data.TermsAndConditionsModel
 import retrofit2.Response
@@ -313,11 +305,6 @@ interface ApiService {
 
     @POST("/spice-service/static-data/meta-data/iccm-under-five-years")
     suspend fun getUnderFiveYearsMetaData(): Response<APIResponse<UnderFiveYearsMetaResponse>>
-
-    @POST("/spice-service/patient/referral-tickets")
-    suspend fun getReferralsDetails(
-        @Body request: ReferralDetailRequest,
-    ): Response<APIResponse<ReferralData>>
 
     @POST("/spice-service/medical-review/iccm-general/create")
     suspend fun createAboveFiveYearsResult(
@@ -534,11 +521,6 @@ interface ApiService {
         @Body request: LabourDeliverySummaryRequest,
     ): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("/spice-service/medical-review/pnc-history")
-    suspend fun getMedicalReviewHistoryPNC(
-        @Body request: ReferralDetailRequest,
-    ): Response<APIResponse<PncChildMedicalReview>>
-
     @POST("/spice-service/investigation/history-list")
     suspend fun getInvestigationHistoryList(
         @Body request: ReferralDetailRequest,
@@ -569,11 +551,6 @@ interface ApiService {
     @POST("spice-service/static-data/app-version")
     suspend fun checkAppVersion(): Response<APIResponse<Boolean>>
 
-    @POST("/spice-service/screening/create")
-    suspend fun createScreening(
-        @Body createRequest: RequestBody,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
     @POST("spice-service/patient/register")
     suspend fun registerPatient(
         @Body request: RequestBody,
@@ -587,11 +564,6 @@ interface ApiService {
         @Body request: HashMap<String, Any>,
     ): Response<APIResponse<HashMap<String, Any>>>
 
-    @POST("spice-service/glucoselog/create")
-    suspend fun glucoseLogCreate(
-        @Body request: HashMap<String, Any>,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
     @POST("spice-service/bplog/list")
     suspend fun bpLogList(
         @Body request: BPBGListModel,
@@ -602,21 +574,6 @@ interface ApiService {
         @Body request: BPBGListModel,
     ): Response<APIResponse<BPBGListModel>>
 
-    @POST("spice-service/assessment/create")
-    suspend fun createAssessmentNCD(
-        @Body request: JsonObject,
-    ): Response<HashMap<String, Any>>
-
-    @POST("spice-service/patient/pregnancy/create")
-    suspend fun ncdPregnancyCreate(
-        @Body request: PregnancyDetailsModel,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("spice-service/patient/pregnancy/details")
-    suspend fun ncdPregnancyDetails(
-        @Body request: HashMap<String, Any>,
-    ): Response<APIResponse<PregnancyDetailsModel>>
-
     @POST("/spice-service/patientvisit/create")
     suspend fun createPatientVisit(
         @Body request: PatientVisitRequest,
@@ -626,11 +583,6 @@ interface ApiService {
     suspend fun createNCDMedicalReview(
         @Body request: MedicalReviewRequestResponse,
     ): Response<APIResponse<MedicalReviewResponse>>
-
-    @POST("/spice-service/medical-review/ncd/details")
-    suspend fun fetchNCDMRSummary(
-        @Body request: MedicalReviewResponse,
-    ): Response<APIResponse<MRSummaryResponse>>
 
     @POST("spice-service/prescription-request/history-list")
     suspend fun getPatientPrescriptionHistoryList(
@@ -651,61 +603,6 @@ interface ApiService {
     suspend fun createNCDPatientStatus(
         @Body request: NCDPatientStatusRequest,
     ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("/spice-service/patient-treatment-plan/update")
-    suspend fun updateNCDTreatmentPlan(
-        @Body request: NCDTreatmentPlanModel,
-    ): Response<APIResponse<NCDTreatmentPlanModel>>
-
-    @POST("/spice-service/patient-treatment-plan/details")
-    suspend fun getNCDTreatmentPlan(
-        @Body request: NCDTreatmentPlanModelDetails,
-    ): Response<APIResponse<NCDTreatmentPlanModelDetails>>
-
-    @POST("/spice-service/medical-review/ncd/summary-create")
-    suspend fun createNCDMRSummaryCreate(
-        @Body request: NCDMRSummaryRequestResponse,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("spice-service/patient-nutrition-lifestyle/create")
-    suspend fun createLifestyle(
-        @Body request: NCDCounselingModel,
-    ): Response<APIResponse<NCDCounselingModel>>
-
-    @PUT("spice-service/patient-nutrition-lifestyle/update")
-    suspend fun updateLifestyle(
-        @Body request: AssessmentResultModel,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("spice-service/patient-nutrition-lifestyle/list")
-    suspend fun getLifestyleList(
-        @Body request: NCDCounselingModel,
-    ): Response<APIResponse<ArrayList<NCDCounselingModel>>>
-
-    @POST("spice-service/patient-nutrition-lifestyle/remove")
-    suspend fun removeLifestyle(
-        @Body request: NCDCounselingModel,
-    ): Response<APIResponse<NCDCounselingModel>>
-
-    @POST("spice-service/medical-review/patient-psychology/create")
-    suspend fun createPsychological(
-        @Body request: NCDCounselingModel,
-    ): Response<APIResponse<NCDCounselingModel>>
-
-    @PUT("spice-service/medical-review/patient-psychology/update")
-    suspend fun updatePsychological(
-        @Body request: AssessmentResultModel,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("spice-service/medical-review/patient-psychology/list")
-    suspend fun getPsychological(
-        @Body request: NCDCounselingModel,
-    ): Response<APIResponse<ArrayList<NCDCounselingModel>>>
-
-    @POST("spice-service/medical-review/patient-psychology/remove")
-    suspend fun removePsychological(
-        @Body request: NCDCounselingModel,
-    ): Response<APIResponse<NCDCounselingModel>>
 
     @POST("/spice-service/prescription-request/fill-prescription/list")
     suspend fun getPrescriptionDispenseList(
@@ -769,11 +666,6 @@ interface ApiService {
     suspend fun ncdPatientRemove(
         @Body request: NCDPatientRemoveRequest,
     ): Response<APIResponse<Boolean>>
-
-    @POST("/spice-service/assessment/bp-log-create")
-    suspend fun bpLogCreateForNurse(
-        @Body request: HashMap<String, Any>,
-    ): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/spice-service/assessment/glucose-log-create")
     suspend fun glucoseLogCreateForNurse(
@@ -843,19 +735,6 @@ interface ApiService {
     @POST("/spice-service/investigation/prediction")
     suspend fun getLabTestNudgeList(
         @Body predictionRequest: PredictionRequest,
-    ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("/spice-service/follow-up/ncd/list")
-    suspend fun ncdFollowUpList(
-        @Body request: FollowUpRequest,
-    ): APIResponse<List<PatientFollowUpEntity>>
-
-    @GET("/spice-service/follow-up")
-    suspend fun getPatientCallRegister(): Response<APIResponse<RegisterCallResponse>>
-
-    @POST("/spice-service/follow-up/ncd/update")
-    suspend fun updatePatientCallRegister(
-        @Body request: FollowUpUpdateRequest,
     ): Response<APIResponse<HashMap<String, Any>>>
 
     @POST("/spice-service/devicedetails")
@@ -970,11 +849,6 @@ interface ApiService {
     suspend fun getPatientType(
         @Body request: MotherNeonateAncRequest,
     ): Response<APIResponse<HashMap<String, Any>>>
-
-    @POST("/spice-service/medical-review/birth-details")
-    suspend fun getBirthDetails(
-        @Body request: RequestBirthDetails,
-    ): Response<APIResponse<BirthDetails>>
 
     @POST("spice-service/static-data/meta-data/hiv")
     suspend fun getHIVStaticData(): Response<APIResponse<HivMetaResponse>>

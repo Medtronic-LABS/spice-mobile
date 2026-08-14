@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.ncd.registration.ui.RegistrationActivity
 import org.medtroniclabs.uhis.ncd.registration.viewmodel.TermsAndConditionsViewModel
-import org.medtroniclabs.uhis.ncd.screening.fragment.ScreeningFormBuilderFragment
 import org.medtroniclabs.uhis.ncd.screening.ui.ESignatureDialog
 import org.medtroniclabs.uhis.ncd.screening.utils.SignatureInterface
 import org.medtroniclabs.uhis.ui.BaseFragment
@@ -43,15 +42,9 @@ class TermsAndConditionsFragment : BaseFragment(), View.OnClickListener {
     }
 
     private fun initViews() {
-        if (isRegistration()) {
-            binding.tvTermsAndConditionInfo.text =
-                getString(R.string.terms_condition_info_enrollment)
-            viewModel.getConsentForm(DefinedParams.Registration)
-        } else {
-            binding.tvTermsAndConditionInfo.text =
-                getString(R.string.terms_condition_info_screening)
-            viewModel.getConsentForm(DefinedParams.Screening)
-        }
+        binding.tvTermsAndConditionInfo.text =
+            getString(R.string.terms_condition_info_enrollment)
+        viewModel.getConsentForm(DefinedParams.Registration)
 
         binding.btnAccept.safeClickListener(this)
     }
@@ -97,22 +90,11 @@ class TermsAndConditionsFragment : BaseFragment(), View.OnClickListener {
                 }
                 putString(Screening.Initial, initial)
             }
-            if (isRegistration()) {
-                (activity as RegistrationActivity?)?.loadRegistrationFormFragment(bundle)
-            } else {
-                replaceFragmentIfExists<ScreeningFormBuilderFragment>(
-                    R.id.screeningParentLayout,
-                    bundle = bundle,
-                    tag = ScreeningFormBuilderFragment.TAG,
-                )
-            }
+            (activity as RegistrationActivity?)?.loadRegistrationFormFragment(bundle)
         }
     }
 
-    private fun isRegistration(): Boolean = arguments?.let { it.getString(FORM_TYPE)?.equals(DefinedParams.Registration) } == true
-
     companion object {
-        const val FORM_TYPE = "FormType"
         const val TAG = "TermsAndConditionsFragment"
     }
 }

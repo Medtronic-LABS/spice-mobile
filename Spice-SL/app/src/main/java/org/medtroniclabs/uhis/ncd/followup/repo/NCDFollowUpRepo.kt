@@ -1,6 +1,5 @@
 package org.medtroniclabs.uhis.ncd.followup.repo
 
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -21,10 +20,7 @@ import org.medtroniclabs.uhis.db.entity.NCDFollowUpDownload
 import org.medtroniclabs.uhis.db.entity.NCDFollowUpRequestCreate
 import org.medtroniclabs.uhis.db.entity.NCDPatientDetailsEntity
 import org.medtroniclabs.uhis.db.entity.ResponseNCDFollowUp
-import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
-import org.medtroniclabs.uhis.ncd.data.FollowUpUpdateRequest
-import org.medtroniclabs.uhis.ncd.data.RegisterCallResponse
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -38,32 +34,6 @@ class NCDFollowUpRepo @Inject constructor(
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
 ) {
-    suspend fun getPatientCallRegister(): Resource<RegisterCallResponse> =
-        try {
-            val response = apiHelper.getPatientCallRegister()
-            if (response.isSuccessful) {
-                Resource(state = ResourceState.SUCCESS, response.body()?.entity)
-            } else {
-                Resource(state = ResourceState.ERROR)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Resource(state = ResourceState.ERROR)
-        }
-
-    suspend fun updatePatientCallRegister(request: FollowUpUpdateRequest): Resource<HashMap<String, Any>> =
-        try {
-            val response = apiHelper.updatePatientCallRegister(request)
-            if (response.isSuccessful) {
-                Resource(state = ResourceState.SUCCESS, response.body()?.entity)
-            } else {
-                Resource(state = ResourceState.ERROR)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Resource(state = ResourceState.ERROR)
-        }
-
     suspend fun fetchSyncNcdFollowUpData(
         villageIds: List<Long> = emptyList(),
         serverLastSyncedAt: String? = null,
@@ -108,6 +78,7 @@ class NCDFollowUpRepo @Inject constructor(
         }
 
         // Placeholder: Add logic to handle unsynced data download
+
         /* if (!fetchUnSyncedData()) {
              liveData.postError("Something went wrong")
          }*/
@@ -260,41 +231,6 @@ class NCDFollowUpRepo @Inject constructor(
                     followUpDetails = details, // Use all grouped elements as `followUpDetails`
                 )
             }
-
-    fun getNCDFollowUpData(
-        type: String,
-        searchText: String,
-        dateBasedOnChip: Pair<Long?, Long?>?,
-        isScreened: Boolean?,
-        reason: String?,
-    ): LiveData<List<NCDFollowUp>> =
-        roomHelper.getNCDFollowUpData(
-            type,
-            searchText,
-            dateBasedOnChip,
-            isScreened,
-            reason,
-        )
-
-    suspend fun updatedCallInitiatedCall(id: NCDFollowUp) = roomHelper.updatedCallInitiatedCall(id)
-
-    suspend fun getNCDInitiatedCallFollowUp() = roomHelper.getNCDInitiatedCallFollowUp()
-
-    suspend fun insertNCDCallDetails(followUp: NCDCallDetails): NCDCallDetails? = roomHelper.insertNCDCallDetails(followUp)
-
-    suspend fun updateRetryAttempts(
-        id: Long,
-        retryAttempts: Long,
-    ) = roomHelper.updateRetryAttempts(id, retryAttempts)
-
-    suspend fun getAttemptsById(id: Long): Long? = roomHelper.getAttemptsById(id)
-
-    suspend fun getNCDFollowUpById(id: Long): NCDFollowUp = roomHelper.getNCDFollowUpById(id)
-
-    suspend fun getAllVillagesName(): Resource<List<VillageEntity>> {
-        val response = roomHelper.getUserVillages()
-        return Resource(state = ResourceState.SUCCESS, data = response)
-    }
 
     suspend fun getSyncStatusForOffline(id: String): Boolean {
         val req = RequestGetSyncStatus(requestId = id)

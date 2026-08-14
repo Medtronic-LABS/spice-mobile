@@ -14,8 +14,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
-import org.medtroniclabs.uhis.app.analytics.model.UserDetail
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.getLocalDate
 import org.medtroniclabs.uhis.appextensions.postError
@@ -36,7 +34,6 @@ import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.data.model.SymptomModel
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -56,7 +53,6 @@ import org.medtroniclabs.uhis.mappingkey.Screening.BMI_CATEGORY
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
-import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.AssessmentRepository
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
@@ -91,7 +87,6 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ncd
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.signsAndSymptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptoms
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.symptomsDTO
-import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferralResultGenerator
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralReasons
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
@@ -145,17 +140,8 @@ class AssessmentViewModel @Inject constructor(
     var pregnancyDetailForMother: PregnancyDetail? = null
     var selectedMemberDob: String? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
-    var medicationParentComplianceResponse = MutableLiveData<List<MedicalComplianceEntity>>()
-    var selectedMedication = MutableLiveData<MedicalComplianceEntity?>()
-    var medicationChildComplianceResponse = MutableLiveData<List<MedicalComplianceEntity>>()
-    var complianceMap: ArrayList<HashMap<String, Any>>? = null
-    var bioDataMap: HashMap<String, Any>? = null
-    var bioMetric: HashMap<String, Any>? = null
     private var fbsBloodGlucose: Double? = null
     private var rbsBloodGlucose: Double? = null
-    var assessmentType: String? = null
-    val assessmentSaveResponse =
-        MutableLiveData<Resource<Pair<AssessmentNCDEntity, HashMap<String, Any>?>>>()
     var mentalHealthQuestions = MutableLiveData<Resource<HashMap<String, LocalSpinnerResponse>>>()
     private var phQ4Score: Int? = null
     var ageInMonth = MutableLiveData<String>()
@@ -190,9 +176,6 @@ class AssessmentViewModel @Inject constructor(
      * Pregnancy detail pregnancy episodeId
      */
     private var pregnancyEpisodeId: String? = ""
-
-    @Inject
-    lateinit var connectivityManager: ConnectivityManager
 
     /**
      * A dummy flag for non prod, to do assessment on back tracked date
@@ -1175,70 +1158,6 @@ class AssessmentViewModel @Inject constructor(
     fun getSymptomList() {
         viewModelScope.launch(dispatcherIO) {
             symptomListResponse.postValue(assessmentRepository.getSymptomList())
-        }
-    }
-
-    fun getMedicationParentComplianceList() {
-        viewModelScope.launch(dispatcherIO) {
-            medicationParentComplianceResponse.postValue(assessmentRepository.getMedicationParentComplianceList())
-        }
-    }
-
-    fun getMedicationChildComplianceList(parentId: Long) {
-        viewModelScope.launch(dispatcherIO) {
-            try {
-                medicationChildComplianceResponse.postValue(
-                    assessmentRepository.getMedicationChildComplianceList(
-                        parentId,
-                    ),
-                )
-            } catch (_: Exception) {
-                // Exception - Catch block
-            }
-        }
-    }
-
-    fun saveAssessmentInformation(
-        request: String,
-        uploadStatus: Boolean,
-        isRecursion: Boolean,
-        onlineSaveResponse: HashMap<String, Any>? = null,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            assessmentSaveResponse.postLoading()
-            try {
-                if (!isRecursion && connectivityManager.isNetworkAvailable()) {
-                    val reqMap = StringConverter.convertStringToMap(request)
-                    val response = assessmentRepository.createAssessmentNCD(
-                        StringConverter.getJsonObject(
-                            Gson().toJson(reqMap),
-                        ),
-                    )
-                    val success = response.isSuccessful
-                    saveAssessmentInformation(
-                        request,
-                        uploadStatus = success,
-                        isRecursion = true,
-                        onlineSaveResponse = if (success) response.body() else null,
-                    )
-                } else {
-                    val assessmentEntity = AssessmentNCDEntity(
-                        assessmentDetails = request,
-                        uploadStatus = uploadStatus,
-                        userId = SecuredPreference.getUserId(),
-                    )
-                    val rowId = assessmentRepository.saveAssessmentInformation(assessmentEntity)
-                    setAnalyticsData(
-                        UserDetail.startDateTime,
-                        eventName = AnalyticsDefinedParams.NCDAssessmentCreation + " " + menuId,
-                        isCompleted = true,
-                    )
-                    assessmentSaveResponse.postSuccess(Pair(rowId, onlineSaveResponse))
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-                assessmentSaveResponse.postError()
-            }
         }
     }
 

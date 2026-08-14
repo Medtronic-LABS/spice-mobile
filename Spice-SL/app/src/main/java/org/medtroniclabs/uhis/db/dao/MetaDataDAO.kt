@@ -188,12 +188,6 @@ interface MetaDataDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMedicalCompliance(list: List<MedicalComplianceEntity>)
 
-    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id IS NULL OR parent_compliance_id = '' ORDER BY display_order")
-    suspend fun getMedicalComplianceList(): List<MedicalComplianceEntity>
-
-    @Query("SELECT * FROM MedicalComplianceEntity where parent_compliance_id =:parentId ORDER BY display_order")
-    suspend fun getMedicalComplianceList(parentId: Long): List<MedicalComplianceEntity>
-
     @Query("DELETE FROM MedicalComplianceEntity")
     suspend fun deleteMedicalComplianceList()
 
@@ -232,9 +226,6 @@ interface MetaDataDAO {
 
     @Query("DELETE FROM ChiefDomEntity")
     suspend fun deleteChiefDoms()
-
-    @Query("SELECT * FROM MentalHealthEntity where formType=:formType")
-    fun getMentalQuestion(formType: String): LiveData<MentalHealthEntity?>
 
     @Query("SELECT * FROM HealthFacilityEntity Order by isDefault DESC")
     fun getSites(): LiveData<List<HealthFacilityEntity>>

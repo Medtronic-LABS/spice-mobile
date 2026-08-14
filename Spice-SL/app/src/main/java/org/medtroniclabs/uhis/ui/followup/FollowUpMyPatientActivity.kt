@@ -9,15 +9,9 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.widget.addTextChangedListener
 import androidx.core.widget.doOnTextChanged
-import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.HH_VISIT_TAB
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.MYFOLLOWUPPATIENTS
@@ -26,28 +20,19 @@ import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.ActivityFollowUpMyPatientBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
-import org.medtroniclabs.uhis.ncd.followup.NCDFollowUpUtils
-import org.medtroniclabs.uhis.ncd.followup.adapter.NCDFollowUpAdapter
-import org.medtroniclabs.uhis.ncd.followup.fragment.NCDCallResultBottomDialog
-import org.medtroniclabs.uhis.ncd.followup.fragment.NCDFollowUpOfflineBottomDialogFilter
-import org.medtroniclabs.uhis.ncd.followup.fragment.NCDFollowUpSortDialog
-import org.medtroniclabs.uhis.ncd.followup.viewmodel.NCDFollowUpViewModel
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams.FU_TYPE_REFERRED
 import org.medtroniclabs.uhis.ui.followup.adapter.FollowUpPatientListAdapter
 import org.medtroniclabs.uhis.ui.followup.viewmodel.FollowUpViewModel
 import timber.log.Timber
-import kotlin.time.Duration.Companion.milliseconds
 
 class FollowUpMyPatientActivity : BaseActivity() {
     private lateinit var binding: ActivityFollowUpMyPatientBinding
     private val viewModel: FollowUpViewModel by viewModels()
-    private val ncdFollowUpViewModel: NCDFollowUpViewModel by viewModels()
 
     private lateinit var textChange: TextWatcher
 
@@ -67,15 +52,9 @@ class FollowUpMyPatientActivity : BaseActivity() {
                 getString(R.string.search_patient)
             },
         )
-        if (CommonUtils.isCommunity()) {
-            initView()
-            initObserver()
-            setTabLayout()
-        } else {
-            initViewForNcd()
-            setNCDTabLayout()
-            attachObserversForNcd()
-        }
+        initView()
+        initObserver()
+        setTabLayout()
         setOrientation()
     }
 
@@ -92,99 +71,6 @@ class FollowUpMyPatientActivity : BaseActivity() {
             ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
-    }
-
-    private fun setNCDTabLayout() {
-        binding.llExactSearch.etSearchTerm.hint = getString(R.string.search_by_national_id)
-        binding.viewPager.adapter = NCDFollowUpAdapter(supportFragmentManager, lifecycle)
-        TabLayoutMediator(binding.llExactSearch.tabLayout, binding.viewPager) { tab, position ->
-            val tabTitles = listOf(
-                getString(R.string.referred),
-                getString(R.string.assessment),
-                getString(R.string.defaulters),
-                getString(R.string.LTFU),
-            )
-            tab.text = tabTitles.getOrNull(position) ?: ""
-        }.attach()
-        binding.llExactSearch.tabLayout
-            .getTabAt(0)
-            ?.view
-            ?.setBackgroundResource(R.drawable.left_mh_view_selector)
-        binding.llExactSearch.tabLayout
-            .getTabAt(1)
-            ?.view
-            ?.setBackgroundResource(R.drawable.mental_health_button_bg)
-        binding.llExactSearch.tabLayout
-            .getTabAt(2)
-            ?.view
-            ?.setBackgroundResource(R.drawable.mental_health_button_bg)
-        binding.llExactSearch.tabLayout
-            .getTabAt(3)
-            ?.view
-            ?.setBackgroundResource(R.drawable.right_mh_view_selector)
-        val tabView1 = (binding.llExactSearch.tabLayout.getChildAt(0) as? ViewGroup)?.getChildAt(0)
-        tabView1?.setPadding(0, 0, 0, 0)
-        val tabView2 = (binding.llExactSearch.tabLayout.getChildAt(0) as? ViewGroup)?.getChildAt(1)
-        tabView2?.setPadding(0, 0, 0, 0)
-        val tabView3 = (binding.llExactSearch.tabLayout.getChildAt(0) as? ViewGroup)?.getChildAt(2)
-        tabView3?.setPadding(0, 0, 0, 0)
-        ncdFollowUpViewModel.typeOffline = NCDFollowUpUtils.SCREENED
-        binding.llExactSearch.tabLayout.addOnTabSelectedListener(object :
-            TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab?) {
-                showLoading()
-                tab?.let {
-                    ncdFollowUpViewModel.customDate = null
-                    ncdFollowUpViewModel.sortModel = null
-                    binding.llFilter.btnSort.gone()
-                    ncdFollowUpViewModel.filterByDateRange = listOf()
-                    ncdFollowUpViewModel.filterByVillage = listOf()
-                    binding.llExactSearch.etSearchTerm.setText("")
-                    ncdFollowUpViewModel.filterCount.postValue(0)
-                    ncdFollowUpViewModel.sortCount.postValue(0)
-                    ncdFollowUpViewModel.typeOffline = when (it.position) {
-                        0 -> NCDFollowUpUtils.SCREENED
-                        1 -> NCDFollowUpUtils.Assessment_Type
-                        2 -> NCDFollowUpUtils.Defaulters_Type
-                        3 -> NCDFollowUpUtils.LTFU_Type
-                        else -> ""
-                    }
-                    binding.viewPager.currentItem = it.position
-
-                    setTabTypeface(
-                        it,
-                        ResourcesCompat.getFont(applicationContext, R.font.inter_bold),
-                    )
-                }
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab?) {
-                setTabTypeface(
-                    tab,
-                    ResourcesCompat.getFont(applicationContext, R.font.inter_regular),
-                )
-            }
-
-            override fun onTabReselected(tab: TabLayout.Tab?) {
-                // No action needed
-            }
-        })
-        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                hideProgressAfterDelay() // Hide loading once transition is complete
-            }
-        })
-        binding.llExactSearch.tabLayout.getTabAt(0)?.let {
-            setTabTypeface(it, ResourcesCompat.getFont(applicationContext, R.font.inter_bold))
-        }
-    }
-
-    private fun hideProgressAfterDelay() {
-        CoroutineScope(Dispatchers.Main).launch {
-            delay(1500.milliseconds) // Wait for 3 seconds
-            hideLoading()
         }
     }
 
@@ -399,149 +285,6 @@ class FollowUpMyPatientActivity : BaseActivity() {
             val tabViewChild = tab?.view?.getChildAt(i)
             if (tabViewChild != null && tabViewChild is TextView) {
                 tabViewChild.typeface = typeface
-            }
-        }
-    }
-
-    private fun initViewForNcd() {
-        with(binding) {
-            llFilter.btnFilter.gone()
-            llFilter.btnSort.gone()
-            tvPatientNoFound.gone()
-            llFilter.btnFilter.text = getString(R.string.filter)
-            llFilter.btnSort.text = getString(R.string.sort)
-
-            llFilter.btnFilter.safeClickListener {
-                val fragment =
-                    supportFragmentManager.findFragmentByTag(NCDFollowUpOfflineBottomDialogFilter.TAG)
-                if (fragment == null) {
-                    NCDFollowUpOfflineBottomDialogFilter
-                        .newInstance()
-                        .show(supportFragmentManager, NCDFollowUpOfflineBottomDialogFilter.TAG)
-                }
-            }
-
-            llFilter.btnSort.safeClickListener {
-                val fragment =
-                    supportFragmentManager.findFragmentByTag(NCDFollowUpSortDialog.TAG)
-                if (fragment == null) {
-                    NCDFollowUpSortDialog
-                        .newInstance()
-                        .show(supportFragmentManager, NCDFollowUpSortDialog.TAG)
-                }
-            }
-
-            llExactSearch.etSearchTerm.addTextChangedListener {
-                val search = it?.trim().toString()
-                llExactSearch.btnSearch.isEnabled = search.isNotEmpty()
-                if (search.isEmpty()) {
-                    ncdFollowUpViewModel.searchLiveDataForOffline("")
-                }
-            }
-
-            llExactSearch.btnSearch.setOnClickListener {
-                ncdFollowUpViewModel.searchLiveDataForOffline(
-                    llExactSearch.etSearchTerm.text
-                        ?.trim()
-                        .toString(),
-                )
-            }
-        }
-    }
-
-    private fun attachObserversForNcd() {
-        ncdFollowUpViewModel.totalPatientCountOffline.observe(this) { count ->
-            if (count > 0) {
-                binding.tvHPatientCount.apply {
-                    text = if (count == 1) {
-                        getString(R.string.patient_found)
-                    } else {
-                        getString(
-                            R.string.patients_found,
-                            count,
-                        )
-                    }
-                    visible()
-                }
-                binding.tvPatientNoFound.gone()
-                binding.llFilter.btnFilter.visible()
-                binding.llFilter.btnSort.visible()
-            } else {
-                ncdFollowUpViewModel.filterCount.value?.let { count ->
-                    if (count == 0) {
-                        binding.llFilter.btnFilter.gone()
-                    } else {
-                        binding.llFilter.btnFilter.visible()
-                    }
-                } ?: binding.llFilter.btnFilter.gone()
-                ncdFollowUpViewModel.sortCount.value?.let { count ->
-                    if (count == 0) {
-                        binding.llFilter.btnSort.gone()
-                    } else {
-                        binding.llFilter.btnSort.visible()
-                    }
-                } ?: binding.llFilter.btnSort.gone()
-                binding.tvHPatientCount.text = getString(R.string.no_patients_found)
-                binding.tvPatientNoFound.visible()
-            }
-        }
-        ncdFollowUpViewModel.sortCount.observe(this) { count ->
-            if (count > 0) {
-                binding.llFilter.btnSort.text = this.getString(R.string.sort_count, CommonUtils.formatCountForCurrentLocale(count))
-            } else {
-                binding.llFilter.btnSort.text = getString(R.string.sort)
-            }
-        }
-        ncdFollowUpViewModel.getInitialLiveData.observe(this) { resources ->
-            when (resources.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resources.data?.let {
-                        val fragment =
-                            supportFragmentManager.findFragmentByTag(NCDCallResultBottomDialog.TAG)
-                        if (fragment == null) {
-                            NCDCallResultBottomDialog
-                                .newInstance(it)
-                                .show(supportFragmentManager, NCDCallResultBottomDialog.TAG)
-                        }
-                    }
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-            }
-        }
-        ncdFollowUpViewModel.saveCallDetails.observe(this) { resources ->
-            when (resources.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    SecuredPreference.putBoolean(SecuredPreference.EnvironmentKey.INITIAL_CALL.name, false)
-                    val fragment =
-                        supportFragmentManager.findFragmentByTag(NCDCallResultBottomDialog.TAG)
-                    fragment?.let { fragment ->
-                        (fragment as? NCDCallResultBottomDialog)?.dismiss()
-                    }
-                }
-
-                ResourceState.ERROR -> {
-                    hideLoading()
-                }
-            }
-        }
-        ncdFollowUpViewModel.filterCount.observe(this) { count ->
-            if (count > 0) {
-                binding.llFilter.btnFilter.text = this.getString(R.string.filter_count, CommonUtils.formatCountForCurrentLocale(count))
-            } else {
-                binding.llFilter.btnFilter.text = getString(R.string.filter)
             }
         }
     }

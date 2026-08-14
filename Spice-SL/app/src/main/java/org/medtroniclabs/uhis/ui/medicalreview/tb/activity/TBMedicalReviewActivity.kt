@@ -14,7 +14,6 @@ import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.data.model.ChipResponse
 import org.medtroniclabs.uhis.data.model.MedicalReviewEncounter
@@ -256,14 +255,6 @@ class TBMedicalReviewActivity :
 
     private fun onBackPressPopStack() {
         this@TBMedicalReviewActivity.finish()
-    }
-
-    private fun initStaticDataCall() {
-        if (!SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_TB_LOADED.name)) {
-            viewModel.getTbStaticData()
-        } else {
-            initView()
-        }
     }
 
     private fun initView() {

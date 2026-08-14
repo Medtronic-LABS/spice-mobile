@@ -4,7 +4,6 @@ import android.content.Context
 import android.location.Location
 import androidx.lifecycle.LiveData
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +15,6 @@ import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
-import org.medtroniclabs.uhis.db.entity.MedicalComplianceEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MentalHealthEntity
 import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
@@ -30,7 +28,6 @@ import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBContactTracing
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBScreening
-import org.medtroniclabs.uhis.ui.assessment.AssessmentNCDEntity
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import java.util.Locale
@@ -259,25 +256,6 @@ class AssessmentRepository @Inject constructor(
     ): LiveData<String> = roomHelper.getAssessmentFormData(formType, workFlow)
 
     suspend fun getSymptomList(): List<SignsAndSymptomsEntity> = roomHelper.getSymptomList()
-
-    suspend fun getMedicationParentComplianceList(): List<MedicalComplianceEntity> = roomHelper.getMedicalParentComplianceList()
-
-    suspend fun getMedicationChildComplianceList(parentId: Long): List<MedicalComplianceEntity> = roomHelper.getMedicalChildComplianceList(parentId)
-
-    suspend fun saveAssessmentInformation(createRequest: AssessmentNCDEntity) = roomHelper.saveAssessmentInformation(createRequest)
-
-    suspend fun getAllAssessmentRecords(uploadStatus: Boolean) = roomHelper.getAllAssessmentRecords(uploadStatus)
-
-    suspend fun deleteAssessmentList(isUploaded: Boolean) = roomHelper.deleteAssessmentList(isUploaded)
-
-    suspend fun updateAssessmentUploadStatus(
-        id: Long,
-        uploadStatus: Boolean,
-    ) = roomHelper.updateAssessmentUploadStatus(id, uploadStatus)
-
-    suspend fun getAssessmentOfflineList(uploadStatus: Boolean) = roomHelper.getAllAssessmentRecords(uploadStatus)
-
-    suspend fun createAssessmentNCD(request: JsonObject) = apiHelper.createAssessmentNCD(request)
 
     suspend fun getMentalQuestion(type: String): MentalHealthEntity = roomHelper.getModelQuestions(type)
 

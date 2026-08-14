@@ -37,7 +37,6 @@ import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.ncd.data.NCDPregnancyRiskUpdate
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMedicalReviewActivity
 import org.medtroniclabs.uhis.ncd.medicalreview.dialog.NCDMentalHealthQuestionDialog
 import org.medtroniclabs.uhis.ncd.medicalreview.dialog.NCDPatientHistoryDialog
 import org.medtroniclabs.uhis.network.resource.ResourceState
@@ -520,14 +519,6 @@ class PatientInfoFragment : BaseFragment() {
                     DefinedParams.LABEL to requireContext().getString(R.string.household_location),
                     DefinedParams.Value to stringOrHyphen(patient.village),
                 ),
-                /*mapOf(
-                    DefinedParams.label to requireContext().getString(R.string.chw),
-                    DefinedParams.Value to stringOrHyphen(chwValue)
-                ),*/
-                /*mapOf(
-                    DefinedParams.label to requireContext().getString(R.string.marital_status),
-                    DefinedParams.Value to stringOrHyphen(patient.maritalStatus)
-                ),*/
                 mapOf(
                     DefinedParams.LABEL to requireContext().getString(R.string.population_type),
                     DefinedParams.Value to combineText(
@@ -594,14 +585,6 @@ class PatientInfoFragment : BaseFragment() {
                     DefinedParams.LABEL to requireContext().getString(R.string.household_location),
                     DefinedParams.Value to stringOrHyphen(patient.village),
                 ),
-                /*mapOf(
-                    DefinedParams.label to requireContext().getString(R.string.chw),
-                    DefinedParams.Value to stringOrHyphen(chwValue)
-                ),*/
-                /*mapOf(
-                    DefinedParams.label to requireContext().getString(R.string.marital_status_summary),
-                    DefinedParams.Value to stringOrHyphen(patient.maritalStatus)
-                ),*/
                 mapOf(
                     DefinedParams.LABEL to requireContext().getString(R.string.emtct_enrolment_date),
                     DefinedParams.Value to (
@@ -786,9 +769,8 @@ class PatientInfoFragment : BaseFragment() {
                                     title = response.first,
                                     message = response.second,
                                     okayButton = getString(R.string.done),
-                                ) {
-                                    (requireActivity() as? NCDMedicalReviewActivity)?.swipeRefresh()
-                                }.show(childFragmentManager, GeneralSuccessDialog.TAG)
+                                ) {}
+                                .show(childFragmentManager, GeneralSuccessDialog.TAG)
                         }
                     } else {
                         (activity as BaseActivity?)?.showErrorDialogue(

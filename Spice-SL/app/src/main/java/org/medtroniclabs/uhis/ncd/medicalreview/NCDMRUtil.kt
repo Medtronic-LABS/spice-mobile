@@ -184,76 +184,6 @@ object NCDMRUtil {
         return true // If no other conditions matched, input is considered valid
     }
 
-    fun validateInputForCommentOption(
-        isMandatory: Boolean = false,
-        chips: ArrayList<ChipViewItemModel>,
-        etPhysicalExaminationComments: AppCompatEditText,
-        tvErrorMessage: TextView,
-    ): Boolean {
-        val hasChips = chips.isNotEmpty() // Check if there are any chips selected
-        val commentsNotBlank =
-            etPhysicalExaminationComments.text?.isNotBlank() == true // Check if the comments are not blank
-
-        // If input is mandatory, additional validation is required
-        if (isMandatory) {
-            // If there are chips, we need to check further
-            if (hasChips || commentsNotBlank) {
-                // If no 'Other' chip is selected, input is valid
-                tvErrorMessage.gone()
-                return true
-            } else {
-                // If no chips are selected and mandatory, show error
-                tvErrorMessage.visible()
-                return false
-            }
-        }
-
-        // If chips are empty and comments are blank, input is valid
-        if (!hasChips && etPhysicalExaminationComments.text?.isBlank() == true) {
-            tvErrorMessage.gone()
-            return true
-        }
-
-        // If chips are not empty, check for 'Other' chip and non-blank comments
-        if (hasChips || commentsNotBlank) {
-            tvErrorMessage.gone()
-            return true
-        }
-
-        return true // If no other conditions matched, input is considered valid
-    }
-
-    fun getTypeForDiagnoses(menu: String?): ArrayList<String> =
-        when (menu?.lowercase()) {
-            NCD.lowercase() -> arrayListOf(HYPERTENSION, DIABETES, OTHER, HIV_DIAGNOSIS)
-            MENTAL_HEALTH.lowercase() -> arrayListOf(SUBSTANCE_DISORDER, MENTALHEALTH, OTHER, HIV_DIAGNOSIS)
-            DefinedParams.PregnancyANC.lowercase() -> arrayListOf(PREGNANCY, OTHER, HIV_DIAGNOSIS)
-            else -> arrayListOf()
-        }
-
-    fun getConfirmDiagnoses(menu: String?): ArrayList<String> =
-        when (menu?.lowercase()) {
-            NCD.lowercase() -> arrayListOf(NCD, HIV)
-            MENTAL_HEALTH.lowercase() -> arrayListOf(MENTALHEALTH, HIV)
-            DefinedParams.PregnancyANC.lowercase() -> arrayListOf(maternalHealth, HIV)
-            else -> arrayListOf()
-        }
-
-    fun requestTypeForConfirmDiagnoses(menu: String?): String? =
-        when (menu?.lowercase()) {
-            NCD.lowercase() -> NCD
-            MENTAL_HEALTH.lowercase() -> MENTALHEALTH
-            DefinedParams.PregnancyANC.lowercase() -> maternalHealth
-            else -> null
-        }
-
-    fun isNCDMRMetaLoaded(): Boolean = SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_NCD_MEDICAL_REVIEW_LOADED.name)
-
-    fun getUserName(): String {
-        val userDetails = SecuredPreference.getUserDetails()
-        return "${userDetails?.firstName} ${userDetails?.lastName}"
-    }
-
     private val dosageValuePattern = Regex("^\\d*(\\.\\d*)?$")
 
     fun isValidDosageValue(value: String?): Boolean {
@@ -313,26 +243,6 @@ object NCDMRUtil {
         } else {
             context.getString(R.string.days)
         }
-
-    fun printNumberedListString(
-        items: List<String>?,
-        context: Context,
-    ): String {
-        if (items.isNullOrEmpty()) {
-            return context.getString(R.string.hyphen_symbol)
-        }
-
-        if (items.all { it.isBlank() }) {
-            return context.getString(R.string.hyphen_symbol)
-        }
-
-        return items
-            .filter { it.isNotBlank() }
-            .mapIndexed { index, item -> "${index + 1}. $item" }
-            .joinToString("\n")
-    }
-
-    fun currentUserId() = SecuredPreference.getUserFhirId()
 
     fun getBioDataBioMetrics(
         result: HashMap<String, Any>,

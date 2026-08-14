@@ -262,15 +262,6 @@ class ARTRegimenFragment : BaseFragment() {
         const val TAG = "ARTRegimenFragment"
     }
 
-    private fun getOrdinal(number: Int): String =
-        when {
-            number % 100 in 11..13 -> "${number}th"
-            number % 10 == 1 -> "${number}st"
-            number % 10 == 2 -> "${number}nd"
-            number % 10 == 3 -> "${number}rd"
-            else -> "${number}th"
-        }
-
     fun refreshFragment(
         patientReference: String?,
         id: String?,

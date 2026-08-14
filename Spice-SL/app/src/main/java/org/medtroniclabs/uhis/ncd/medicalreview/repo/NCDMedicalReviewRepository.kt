@@ -44,13 +44,6 @@ class NCDMedicalReviewRepository @Inject constructor(
     private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
 ) {
-    fun getComorbiditiesBasedOnType(
-        type: String? = null,
-        category: String,
-    ) = roomHelper.getComorbidities(type, category)
-
-    fun getLifeStyle() = roomHelper.getLifeStyle()
-
     fun getNCDDiagnosisList(
         types: List<String>,
         gender: String,
@@ -161,21 +154,6 @@ class NCDMedicalReviewRepository @Inject constructor(
             Resource(state = ResourceState.ERROR)
         }
 
-    suspend fun fetchNCDMRSummary(request: MedicalReviewResponse): Resource<MRSummaryResponse> =
-        try {
-            val response = apiHelper.fetchNCDMRSummary(request)
-            if (response.isSuccessful) {
-                response.body()?.entity?.let {
-                    Resource(state = ResourceState.SUCCESS, it)
-                } ?: Resource(state = ResourceState.ERROR)
-            } else {
-                Resource(state = ResourceState.ERROR)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Resource(state = ResourceState.ERROR)
-        }
-
     suspend fun createConfirmDiagonsis(request: NCDDiagnosisRequestResponse): Resource<HashMap<String, Any>> =
         try {
             val response = apiHelper.createConfirmDiagonsis(request)
@@ -207,19 +185,6 @@ class NCDMedicalReviewRepository @Inject constructor(
     suspend fun createNCDPatientStatus(request: NCDPatientStatusRequest): Resource<HashMap<String, Any>> =
         try {
             val response = apiHelper.createNCDPatientStatus(request)
-            if (response.isSuccessful) {
-                Resource(state = ResourceState.SUCCESS, response.body()?.entity)
-            } else {
-                Resource(state = ResourceState.ERROR)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Resource(state = ResourceState.ERROR)
-        }
-
-    suspend fun createNCDMRSummaryCreate(request: NCDMRSummaryRequestResponse): Resource<HashMap<String, Any>> =
-        try {
-            val response = apiHelper.createNCDMRSummaryCreate(request)
             if (response.isSuccessful) {
                 Resource(state = ResourceState.SUCCESS, response.body()?.entity)
             } else {
@@ -277,18 +242,6 @@ class NCDMedicalReviewRepository @Inject constructor(
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            Resource(state = ResourceState.ERROR)
-        }
-
-    suspend fun getNCDInvestigation(request: ReferralDetailRequest): Resource<HistoryEntity> =
-        try {
-            val response = apiHelper.getInvestigation(request)
-            if (response.isSuccessful) {
-                Resource(state = ResourceState.SUCCESS, data = response.body()?.entity)
-            } else {
-                Resource(state = ResourceState.ERROR)
-            }
-        } catch (e: Exception) {
             Resource(state = ResourceState.ERROR)
         }
 

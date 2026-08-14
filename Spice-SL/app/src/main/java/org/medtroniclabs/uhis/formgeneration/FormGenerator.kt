@@ -677,22 +677,6 @@ class FormGenerator(
         }
     }
 
-    private fun lastNameError(
-        errorVisibility: Int,
-        errorMessage: String,
-    ) {
-        getViewByTag("${Screening.lastName}$errorSuffix")?.let { tvError ->
-            (tvError as TextView).apply {
-                text = errorMessage
-                visibility = errorVisibility
-                if (errorVisibility == View.VISIBLE && focusNeeded == null) {
-                    focusNeeded =
-                        getViewByTag("${Screening.lastName}$titleSuffix") ?: this
-                }
-            }
-        }
-    }
-
     private fun phoneNumber(nationalId: String): Pair<String?, Int?> {
         var nId = nationalId
         var errorVisibility: Int? = null

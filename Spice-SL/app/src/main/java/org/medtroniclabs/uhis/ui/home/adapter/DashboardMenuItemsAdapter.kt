@@ -267,13 +267,6 @@ class DashboardMenuItemsAdapter(
                 )
             }
 
-            MenuConstants.SCREENING -> {
-                ContextCompat.getDrawable(
-                    context,
-                    R.drawable.ic_screening,
-                )
-            }
-
             MenuConstants.REGISTRATION, MenuConstants.CONFIRM_DIAGNOSIS -> {
                 ContextCompat.getDrawable(
                     context,

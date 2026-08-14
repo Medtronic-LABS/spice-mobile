@@ -19,12 +19,8 @@ import org.medtroniclabs.uhis.appextensions.isFineAndCoarseLocationPermissionGra
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.ncd.data.PatientFollowUpEntity
-import org.medtroniclabs.uhis.ncd.followup.fragment.NCDFollowUpDialogFragment
 import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
-import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
-import org.medtroniclabs.uhis.ui.mypatients.PatientSelectionListenerForFollowUp
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -154,27 +150,6 @@ open class BaseFragment : Fragment() {
     fun hasTelephonyFeature(context: Context): Boolean {
         val packageManager = context.packageManager
         return packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
-    }
-
-    fun launchAssessment(
-        item: PatientFollowUpEntity,
-        context: Context,
-    ) {
-        val intent = Intent(requireContext(), AssessmentToolsActivity::class.java)
-        intent.putExtra(DefinedParams.FhirId, item.memberId)
-        intent.putExtra(DefinedParams.PatientId, item.patientId)
-        intent.putExtra(DefinedParams.ORIGIN, MenuConstants.ASSESSMENT.lowercase())
-        intent.putExtra(DefinedParams.GENDER, item.gender)
-        startActivity(intent)
-    }
-
-    fun launchPatientDetailsDialog(listener: PatientSelectionListenerForFollowUp) {
-        val fragment = childFragmentManager.findFragmentByTag(NCDFollowUpDialogFragment.TAG)
-        if (fragment == null) {
-            NCDFollowUpDialogFragment
-                .newInstance(listener)
-                .show(childFragmentManager, NCDFollowUpDialogFragment.TAG)
-        }
     }
 
     fun handleChipType(

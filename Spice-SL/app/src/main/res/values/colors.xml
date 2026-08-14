@@ -47,9 +47,6 @@
     <color name="dim_gray">#646464</color>
     <color name="grey_bg">#F6F6F6</color>
 
-    <color name="screening_sold_bg">#F5F7FD</color>
-    <color name="screening_stroke_bg">#2514BE</color>
-
     <color name="card_color">#994242</color>
     <color name="TextColor1">#001E46</color>
     <color name="TextColor2">#E8E8E7</color>

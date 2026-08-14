@@ -16,8 +16,6 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentToolsMenuBinding
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil.EncounterReference
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil.MENU_ID
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMedicalReviewActivity
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
@@ -69,19 +67,7 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
 
         // Deeplink directly goes to Medical review
         if (requireArguments().getBoolean(DefinedParams.IS_DEEP_LINK)) {
-            if (getOrigin().equals(MenuConstants.MY_PATIENTS_MENU_ID, true)) {
-                val intent =
-                    Intent(requireContext(), NCDMedicalReviewActivity::class.java).apply {
-                        putExtra(EncounterReference, getEncounterReference())
-                        putExtra(MENU_ID, "ncd")
-                        putExtra(DefinedParams.FhirId, getMemberReference())
-                        putExtra(DefinedParams.PatientId, getPatientReference())
-                        putExtra(DefinedParams.ORIGIN, getOrigin())
-                    }
-                startActivity(intent)
-            } else {
-                startAssessmentActivity("ncd", null)
-            }
+            startAssessmentActivity("ncd", null)
         }
     }
 
@@ -220,19 +206,7 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
             }
 
             else -> {
-                if (getOrigin().equals(MenuConstants.MY_PATIENTS_MENU_ID, true)) {
-                    val intent =
-                        Intent(requireContext(), NCDMedicalReviewActivity::class.java).apply {
-                            putExtra(EncounterReference, getEncounterReference())
-                            putExtra(MENU_ID, menuId)
-                            putExtra(DefinedParams.FhirId, getMemberReference())
-                            putExtra(DefinedParams.PatientId, getPatientReference())
-                            putExtra(DefinedParams.ORIGIN, getOrigin())
-                        }
-                    startActivity(intent)
-                } else {
-                    startAssessmentActivity(menuId, null)
-                }
+                startAssessmentActivity(menuId, null)
             }
         }
     }
@@ -267,8 +241,6 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
         }
         startActivity(intent)
     }
-
-    private fun getPatientReference(): String? = requireArguments().getString(DefinedParams.PatientId)
 
     private fun getMemberReference(): String? = requireArguments().getString(DefinedParams.FhirId)
 
