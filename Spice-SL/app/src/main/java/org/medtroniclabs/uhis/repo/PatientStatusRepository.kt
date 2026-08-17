@@ -1,6 +1,7 @@
 package org.medtroniclabs.uhis.repo
 
 import org.medtroniclabs.uhis.common.CommonUtils.getTicketType
+import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.data.PatientStatusRequest
 import org.medtroniclabs.uhis.data.PatientStatusResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
@@ -8,7 +9,6 @@ import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 import javax.inject.Inject
 
 class PatientStatusRepository @Inject constructor(

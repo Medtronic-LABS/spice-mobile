@@ -102,7 +102,6 @@ object AssessmentCommonUtils {
         isCallShown: Boolean = false,
         callBtnTag: String? = null,
         callback: ((String?, String?) -> Unit)? = null,
-        forCbs: Boolean = false,
         countryCode: String? = null,
     ): ConstraintLayout {
         val summaryBinding = AssessmentSummaryLayoutBinding.inflate(LayoutInflater.from(context))
@@ -115,15 +114,6 @@ object AssessmentCommonUtils {
             summaryBinding.tvValue.typeface = Typeface.defaultFromStyle(Typeface.BOLD)
         }
         summaryBinding.callButton.setVisible(isCallShown)
-        if (forCbs) {
-            val params = summaryBinding.tvKey.layoutParams as ConstraintLayout.LayoutParams
-            params.horizontalWeight = 0.4f
-            summaryBinding.tvKey.layoutParams = params
-            val paramsSep =
-                summaryBinding.tvRowSeparator.layoutParams as ConstraintLayout.LayoutParams
-            paramsSep.horizontalWeight = 0.125f
-            summaryBinding.tvRowSeparator.layoutParams = paramsSep
-        }
         callBtnTag?.let {
             summaryBinding.callButton.tag = callBtnTag
             summaryBinding.callButton.safeClickListener {

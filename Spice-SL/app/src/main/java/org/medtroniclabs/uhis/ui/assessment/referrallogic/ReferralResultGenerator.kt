@@ -4,7 +4,6 @@ import android.content.Context
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
-import org.medtroniclabs.uhis.common.DefinedParams.CBS_Referral
 import org.medtroniclabs.uhis.common.DefinedParams.Referred_NCD
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.NO_SYMPTOMS
 import org.medtroniclabs.uhis.mappingkey.Screening
@@ -237,12 +236,6 @@ class ReferralResultGenerator {
                 addReferralReason("TB Symptoms")
             }
         }
-        return Pair(checkStatus(), referralReason)
-    }
-
-    fun calculateCBSReferralResult(map: HashMap<String, Any>): Pair<String?, ArrayList<String>> {
-        addResultMap(CBS_Referral, ReferralStatus.Referred.name)
-        addReferralReason(CBS_Referral)
         return Pair(checkStatus(), referralReason)
     }
 

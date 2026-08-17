@@ -11,8 +11,6 @@ import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
-import org.medtroniclabs.uhis.common.DateUtils.DATE_ddMMyyyy
-import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentBioDataBinding
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -32,16 +30,8 @@ class BioDataFragment : BaseFragment() {
 
     private val viewModel: AssessmentViewModel by activityViewModels()
 
-    private var isCbs: Boolean = false
-
     companion object {
         const val TAG = "BioDataFragment"
-
-        fun newInstance(isCbs: Boolean): BioDataFragment {
-            val fragment = BioDataFragment()
-            fragment.isCbs = isCbs
-            return fragment
-        }
     }
 
     override fun onCreateView(
@@ -128,13 +118,7 @@ class BioDataFragment : BaseFragment() {
 
     private fun showPatientBioData(data: AssessmentMemberDetails?) {
         data?.apply {
-            if (isCbs) {
-                binding.householdNo.root.visible()
-                binding.householdNo.tvKey.text = getString(R.string.household_no)
-                binding.householdNo.tvValue.text = householdNo?.toString() ?: getString(R.string.separator_double_hyphen)
-            } else {
-                binding.householdNo.root.gone()
-            }
+            binding.householdNo.root.gone()
 
             binding.patientName.tvKey.text = getString(R.string.name)
             binding.patientName.tvValue.text = name.capitalizeFirstChar()
@@ -160,45 +144,17 @@ class BioDataFragment : BaseFragment() {
                 binding.mobileNumber.root.gone()
             }
 
-            if (viewModel.menuId.equals(MenuConstants.CBS_MENU_ID, true)) {
-                binding.dateOfOccurrence.root.visible()
-                binding.dateOfOccurrence.tvKey.text = getString(R.string.date_of_occurrence)
-                binding.dateOfOccurrence.tvValue.text = DateUtils.getTodayDateDDMMYYYY(DATE_ddMMyyyy)
-                if (gender.equals(DefinedParams.GENDER_FEMALE, true) &&
-                    doesShowPregnant(dateOfBirth)
-                ) {
-                    binding.pregnancy.root.visible()
-                    binding.pregnancy.tvKey.text = getString(R.string.pregnant)
-                    binding.pregnancy.tvValue.text = CommonUtils.getBooleanAsString(isPregnant ?: false).capitalizeFirstChar()
-                } else {
-                    binding.pregnancy.root.gone()
-                }
-                viewModel.triggerGetForm()
-            } else {
-                binding.dateOfOccurrence.root.gone()
-                binding.pregnancy.root.gone()
+            binding.dateOfOccurrence.root.gone()
+            binding.pregnancy.root.gone()
 
-                viewModel.ageInMonth.postValue(age)
-                viewModel.workflowName?.let { viewModel.getPatientVisitCountByType(it, id) }
-            }
+            viewModel.ageInMonth.postValue(age)
+            viewModel.workflowName?.let { viewModel.getPatientVisitCountByType(it, id) }
 
             if (viewModel.menuId == MenuConstants.PREGNANCY_OUTCOME) {
                 binding.gender.root.gone()
                 binding.mobileNumber.root.gone()
             }
         }
-    }
-
-    private fun doesShowPregnant(dateOfBirth: String): Boolean {
-        val ageAndWeek = DateUtils.getV2YearMonthAndWeek(dateOfBirth)
-        val ageYears = ageAndWeek.years
-        val ageMonths = ageAndWeek.months
-        val ageWeeks = ageAndWeek.weeks
-        val ageDays = ageAndWeek.days
-        return !(
-            (ageYears !in RMNCH.PREGNANCY_MIN_AGE..RMNCH.PREGNANCY_MAX_AGE) ||
-                (ageYears == RMNCH.PREGNANCY_MAX_AGE && (ageMonths + ageWeeks + ageDays) != 0)
-        )
     }
 
     private fun getAgeValue(ageFromDob: String): String =

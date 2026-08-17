@@ -17,12 +17,10 @@ import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
-import org.medtroniclabs.uhis.ui.phuwalkins.listener.LinkSuccessListener
 
 class LinkPatientDialogFragment : DialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentLinkpatientDialogBinding
     private var onDismissListener: OnDialogDismissListener? = null
-    private var onLinkSuccessListener: LinkSuccessListener? = null
 
     private val householdSummaryViewModel: HouseHoldSummaryViewModel by activityViewModels()
 

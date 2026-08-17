@@ -92,7 +92,6 @@ import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.ncd.screening.utils.ReferredReason
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.math.RoundingMode

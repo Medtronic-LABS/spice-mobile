@@ -162,8 +162,6 @@ object DefinedParams {
     const val LAST_SYNC_DATE = "lastSyncDate"
     const val FollowUpStartTiming = "followUpStartTiming"
 
-    const val HOUSE_HOLD_LINK_START_TIMING = "houseHoldLinkStartTiming"
-
     const val BuildConfigs = "BuildConfiguration"
     const val HOSUE_HOLD_HEAD = "HouseholdHead"
 
@@ -287,21 +285,8 @@ object DefinedParams {
     const val CBS = "CBS"
     const val IS_DEFAULT = "isDefault"
     const val PHONE_NUMBER = "phoneNumber"
-    const val surveillanceDetails = "surveillanceDetails"
     const val ASSESSMENT_ID = "AssessmentId"
     const val type = "type"
-    const val ps = "ps"
-    const val phu = "phu"
-    const val CBS_Referral = "CBS Referral"
-
-    const val NOTIFIABLE_CONDITIONS = "notifiableConditions"
-    const val ICCM_DIARRHEA_NOTIFIABLE_CONDITION = "iccmDiarrheaNotifiableCondition"
-    const val ICCM_FEVER_NOTIFIABLE_CONDITION = "iccmFeverNotifiableCondition"
-    const val OtherNotifiableConditionsForFever = "otherNotifiableConditionsForFever"
-    const val OtherNotifiableConditionsForDiarrhoea = "otherNotifiableConditionsForDiarrhoea"
-    const val CbsNotifiableCondition = "cbsNotifiableCondition"
-    const val RmnchNotifiableCondition = "rmnchNotifiableCondition"
-    const val OTHER_NOTIFIABLE_CONDITIONS = "otherNotifiableConditions"
 
     const val IS_DEEP_LINK = "isDeepLink"
 
@@ -310,14 +295,9 @@ object DefinedParams {
     const val Uom = "uom"
     const val Test_Name = "Test Name"
     const val BIRTH = "birth"
-    const val ANC_CBS = "anc_cbs"
     const val BOY = "Boy"
     const val GIRL = "Girl"
     const val IS_FAMILY_PLAN_SUMMARY = "isFamilyPlanSummary"
-    const val notifiableConditions = "notifiableConditions"
-    const val otherNotifiableConditions = "otherNotifiableConditions"
-    const val PEER_SUPERVISOR = "PeerSupervisor"
-    const val PHU = "PHU"
     const val FollowUp = "followUp"
     const val FollowUpDetails = "followUpDetails"
 

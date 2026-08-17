@@ -10,8 +10,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.TextUtils
-import android.view.Menu
-import android.view.MenuInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -505,12 +503,6 @@ open class BaseActivity : SpiceRootActivity(), ImeInset {
                 resourceState.data?.let(onSuccessParam)
             }
         }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        val inflater: MenuInflater = menuInflater
-        inflater.inflate(R.menu.mypatient_menu, menu)
-        return true
     }
 
     fun onHomeClick(callbackHome: (() -> Unit?)? = null) {

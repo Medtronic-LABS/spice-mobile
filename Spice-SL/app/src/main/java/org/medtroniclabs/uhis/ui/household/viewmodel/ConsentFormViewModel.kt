@@ -14,38 +14,30 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import org.medtroniclabs.uhis.ui.medicalreview.hiv.repo.HivMedicalReviewRepo
 import javax.inject.Inject
 
 @HiltViewModel
 class ConsentFormViewModel @Inject constructor(
     @IoDispatcher override var dispatcherIO: CoroutineDispatcher,
     private val houseHoldRepository: HouseHoldRepository,
-    private val hivRepository: HivMedicalReviewRepo,
     @ApplicationContext private val context: Context,
 ) : BaseViewModel(dispatcherIO) {
     var enableConfirmLiveData = MutableLiveData<Pair<Boolean, Boolean>>()
     val termsAndConditionStringLiveData = MutableLiveData<String>()
-    var isHivFlow: Boolean = false
     var isHouseHoldFlow: Boolean = false
 
     init {
         viewModelScope.launch(dispatcherIO) {
-            if (isHivFlow) {
-                val content = hivRepository.getConsentForm()?.content ?: ""
-                termsAndConditionStringLiveData.postValue(CommonUtils.formatConsent(content))
-            } else {
-                val content = houseHoldRepository.getConsentForm()?.content ?: ""
-                val formattedConsent = CommonUtils.formatConsent(content)
-                val userProfile = SecuredPreference.getUserDetails()
-                val name = context.getString(
-                    R.string.firstname_lastname,
-                    userProfile?.firstName.textOrEmpty(),
-                    userProfile?.lastName.textOrEmpty(),
-                )
-                val tnc = formattedConsent.replace("##LOGGEDIN_USER_NAME##", name)
-                termsAndConditionStringLiveData.postValue(tnc)
-            }
+            val content = houseHoldRepository.getConsentForm()?.content ?: ""
+            val formattedConsent = CommonUtils.formatConsent(content)
+            val userProfile = SecuredPreference.getUserDetails()
+            val name = context.getString(
+                R.string.firstname_lastname,
+                userProfile?.firstName.textOrEmpty(),
+                userProfile?.lastName.textOrEmpty(),
+            )
+            val tnc = formattedConsent.replace("##LOGGEDIN_USER_NAME##", name)
+            termsAndConditionStringLiveData.postValue(tnc)
         }
     }
 

@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.dialog
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,7 +21,6 @@ import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_HOUSEHOLD_M
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
-import org.medtroniclabs.uhis.ui.phuwalkins.activity.PhuWalkInsActivity
 
 class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
     private lateinit var binding: FragmentSuccessDialogBinding
@@ -115,17 +113,10 @@ class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
         when (view.id) {
             binding.btnDone.id -> {
                 viewModel.setUserJourney(AnalyticsDefinedParams.OKAYBUTTONTRIGGERED)
-                if (arguments?.getBoolean(IS_PHU_WALK_INS_FLOW) == true) {
-                    val intent = Intent(requireContext(), PhuWalkInsActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
-                    startActivity(intent)
-                    requireActivity().finish()
-                } else {
-                    onDismissListener?.onDialogDismissListener(
-                        arguments?.getBoolean(IS_HOUSEHOLD) == true,
-                    )
-                    dismiss()
-                }
+                onDismissListener?.onDialogDismissListener(
+                    arguments?.getBoolean(IS_HOUSEHOLD) == true,
+                )
+                dismiss()
             }
         }
     }

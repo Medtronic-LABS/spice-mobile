@@ -15,16 +15,11 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
-import org.medtroniclabs.uhis.appextensions.getLocalDate
-import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
-import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.DefinedParams.RmnchNotifiableCondition
-import org.medtroniclabs.uhis.common.DefinedParams.surveillanceDetails
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
 import org.medtroniclabs.uhis.common.StringConverter
@@ -137,7 +132,6 @@ class AssessmentViewModel @Inject constructor(
     var instructionId: String? = null
     val treatmentDays = HashMap<String, Int>()
     var referralReason: ArrayList<String>? = null
-    var pregnancyDetailForMother: PregnancyDetail? = null
     var selectedMemberDob: String? = null
     var selectedSymptoms = MutableLiveData<List<SymptomModel>>()
     private var fbsBloodGlucose: Double? = null
@@ -147,11 +141,7 @@ class AssessmentViewModel @Inject constructor(
     var ageInMonth = MutableLiveData<String>()
     var formRenderedLiveData = MutableLiveData<Boolean>()
     val userProfileLiveData = MutableLiveData<Resource<UserProfile>>()
-    val callResultHashMap = HashMap<String, Any>()
     val patientHealthFacility = MutableLiveData<Resource<List<HealthFacilityEntity>>>()
-    val callResultSaveLiveData = MutableLiveData<Resource<Pair<List<FormLayout>?, AssessmentEntity>>>()
-    val getAssessmentDetails = MutableLiveData<Resource<AssessmentEntity>>()
-    var motherID: Long? = null
 
     var isAssessmentCancelLiveData = MutableLiveData<Boolean>()
 
@@ -531,53 +521,6 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun saveCallResult(
-        serverData: List<FormLayout>?,
-        assessmentEntity: AssessmentEntity,
-        assessmentMap: HashMap<String, Any>? = null,
-        memberId: Long? = null,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            assessmentMap?.let {
-                val assessmentDetail =
-                    getAssessmentDetails(serverData, it as HashMap<Any, Any>)
-                assessmentStringLiveData.postValue(assessmentDetail.first)
-            }
-            memberId?.let {
-                val pregnancyDetail = memberRegistrationRepository.getPregnancyDetailByPatientId(it)
-                savePatientClinicalInformation(
-                    getUpdatedPregnancyDetail(
-                        memberId,
-                        pregnancyDetail,
-                        true,
-                    ),
-                )
-            }
-            val saveResult = assessmentRepository.saveCallResult(assessmentEntity)
-            callResultSaveLiveData.postValue(
-                when (saveResult.state) {
-                    ResourceState.LOADING -> {
-                        Resource(state = ResourceState.LOADING)
-                    }
-
-                    ResourceState.ERROR -> {
-                        Resource(state = ResourceState.ERROR)
-                    }
-
-                    ResourceState.SUCCESS -> {
-                        Resource(state = ResourceState.SUCCESS, data = Pair(serverData, saveResult.data!!))
-                    }
-                },
-            )
-        }
-    }
-
-    fun getAssessmentDetailsById(assessmentId: Long) {
-        viewModelScope.launch(dispatcherIO) {
-            getAssessmentDetails.postValue(assessmentRepository.getAssessmentById(assessmentId))
-        }
-    }
-
     private fun calculateOtherDetails(
         assessmentMap: HashMap<String, Any>,
         referralStatus: String?,
@@ -840,20 +783,6 @@ class AssessmentViewModel @Inject constructor(
             is Boolean -> value
             else -> false
         }
-
-    fun getFormatedNotifiableCondition(
-        map: HashMap<*, *>,
-        key: String,
-    ): List<String> {
-        val conditions = mutableListOf<String>()
-        val list = map[key] as List<*>
-        list.forEach { condition ->
-            if (condition is HashMap<*, *>) {
-                conditions.add(condition[DefinedParams.Value] as String)
-            }
-        }
-        return conditions
-    }
 
     fun updateOtherAssessmentDetails() {
         viewModelScope.launch(dispatcherIO) {
@@ -1322,127 +1251,6 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    val triggerGetForm = MutableLiveData<Boolean>()
-
-    fun triggerGetForm() {
-        triggerGetForm.value = true
-    }
-
-    val formLayoutsCbsLiveData = MutableLiveData<Resource<FormResponse>>()
-
-    fun getFormDataCbs(formType: String) {
-        viewModelScope.launch(dispatcherIO) {
-            formLayoutsCbsLiveData.postLoading()
-            formLayoutsCbsLiveData.postValue(assessmentRepository.getFormData(formType))
-        }
-    }
-
-    var assessmentMap: HashMap<String, Any> = hashMapOf()
-    var referralResult: Pair<String?, ArrayList<String>>? = Pair(null, ArrayList())
-    val birthLiveData = MutableLiveData<Resource<Triple<String, Boolean, Boolean>>>()
-    var cbsMemberIDAndPregnancyDetail: Pair<Long?, PregnancyDetail?> = Pair(null, null)
-
-    fun setBirth(
-        resultValue: HashMap<String, Any>,
-        referralResult: Pair<String?, ArrayList<String>>,
-        birth: String,
-        isDelete: Boolean,
-        memberId: Long? = null,
-    ) {
-        this.assessmentMap = resultValue
-        this.referralResult = referralResult
-        memberId?.let {
-            cbsMemberIDAndPregnancyDetail = Pair(memberId, pregnancyDetailLiveData.value)
-        }
-        birthLiveData.postValue(Resource(ResourceState.SUCCESS, Triple(birth, isDelete, true)))
-    }
-
-    fun getUpdatedPregnancyDetail(
-        memberId: Long,
-        pregnancyDetail: PregnancyDetail?,
-        isResetPregnancy: Boolean = false,
-    ): PregnancyDetail {
-        if (isResetPregnancy) {
-            updatePregnantStatus(memberId, false)
-        }
-        return (pregnancyDetail ?: PregnancyDetail(householdMemberLocalId = memberId)).apply {
-            this.pncVisitNo = 0
-            this.dateOfDelivery = null
-            this.noOfNeonates = null
-            this.neonatePatientId = null
-            this.isDeliveryAtHome = null
-            this.neonateHouseholdMemberLocalId = null
-            this.isNeonateDeathRecordedByPHU = null
-
-            this.ancVisitNo = 0
-            this.lastMenstrualPeriod = null
-            this.estimatedDeliveryDate = null
-        }
-    }
-
-    val memberCbsDetailsLiveData = MutableLiveData<Resource<Pair<List<FormLayout>?, AssessmentMemberDetails>>>()
-
-    fun saveMember(
-        serverData: List<FormLayout>?,
-        memberMap: HashMap<String, Any>,
-        householdId: Long,
-        motherID: Long,
-        location: Location?,
-    ) {
-        viewModelScope.launch(dispatcherIO) {
-            val id = memberRegistrationRepository.registerMember(
-                memberMap,
-                householdId,
-                null,
-                motherID,
-                location = location,
-            )
-            // Update Mother member details to NotSynced for PNC Flow
-            memberRegistrationRepository.changeMemberDetailsToNotSynced(motherID)
-            id.let {
-                val result = memberRegistrationRepository.getAssessmentMemberDetails(id)
-                memberCbsDetailsLiveData.postValue(
-                    when (result.state) {
-                        ResourceState.ERROR -> {
-                            Resource(state = ResourceState.ERROR)
-                        }
-
-                        ResourceState.SUCCESS -> {
-                            Resource(state = ResourceState.SUCCESS, data = Pair(serverData, result.data!!))
-                        }
-
-                        ResourceState.LOADING -> {
-                            Resource(state = ResourceState.LOADING)
-                        }
-                    },
-                )
-            }
-        }
-    }
-
-    var assessment: AssessmentEntity? = null
-    var resultValue: HashMap<String, Any> = hashMapOf()
-
-    fun saveAssessmentCbs(
-        data: AssessmentEntity,
-        resultValue: HashMap<String, Any>,
-        birth: String,
-        memberId: Long? = null,
-    ) {
-        this.assessment = data
-        this.resultValue = resultValue
-        memberId?.let {
-            savePatientClinicalInformation(
-                getUpdatedPregnancyDetail(
-                    memberId,
-                    pregnancyDetailLiveData.value,
-                    true,
-                ),
-            )
-        }
-        birthLiveData.postValue(Resource(ResourceState.SUCCESS, Triple(birth, false, false)))
-    }
-
     fun renderBMIValue(
         context: Context,
         formGenerator: FormGenerator,
@@ -1491,27 +1299,12 @@ class AssessmentViewModel @Inject constructor(
         }
     }
 
-    fun getPregnancyDetailInformationForMother() {
-        viewModelScope.launch(dispatcherIO) {
-            motherID?.let { id ->
-                pregnancyDetailForMother =
-                    memberRegistrationRepository.getPregnancyDetailByPatientId(id)
-            }
-        }
-    }
-
     fun updatePregnantStatus(
         memberId: Long,
         isPregnant: Boolean,
     ) {
         viewModelScope.launch(dispatcherIO) {
             memberRegistrationRepository.updatePregnantStatus(memberId, isPregnant)
-        }
-    }
-
-    fun getSymptomListByTypes(types: List<String>) {
-        viewModelScope.launch(dispatcherIO) {
-            symptomTypeListResponse.postValue(assessmentRepository.getSymptomListByTypes(types))
         }
     }
 

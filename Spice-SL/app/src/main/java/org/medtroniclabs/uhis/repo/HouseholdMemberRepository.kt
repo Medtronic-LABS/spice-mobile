@@ -1,17 +1,13 @@
 package org.medtroniclabs.uhis.repo
 
 import android.location.Location
-import androidx.lifecycle.LiveData
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.getStringOrEmptyString
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberFhirId
-import org.medtroniclabs.uhis.data.offlinesync.model.UnAssignedHouseholdMemberDetail
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
-import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant.CALL_TYPE_LINK_HHM
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
-import org.medtroniclabs.uhis.db.entity.CallHistory
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -407,22 +403,6 @@ class HouseholdMemberRepository @Inject constructor(
 
     suspend fun changeMemberDetailsToNotSynced(id: Long) {
         roomHelper.changeMemberDetailsToNotSynced(id)
-    }
-
-    fun getUnAssignedHouseholdMember(): LiveData<List<UnAssignedHouseholdMemberDetail>> = roomHelper.getUnAssignedHouseholdMembersLiveData()
-
-    suspend fun addLinkMemberCall(
-        memberId: String,
-        callStartTime: Long,
-        callEndTime: Long,
-    ): Long {
-        val callHistory = CallHistory(
-            type = CALL_TYPE_LINK_HHM,
-            referenceId = memberId,
-            callStartTime = callStartTime,
-            callEndTime = callEndTime,
-        )
-        return roomHelper.addLinkMemberCall(callHistory)
     }
 
     suspend fun updateMemberAsAssigned(memberId: String) {

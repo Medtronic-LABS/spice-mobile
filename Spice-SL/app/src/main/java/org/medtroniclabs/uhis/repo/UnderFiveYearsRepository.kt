@@ -1,5 +1,6 @@
 package org.medtroniclabs.uhis.repo
 
+import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.MedicalReviewMetaItems
@@ -12,7 +13,6 @@ import org.medtroniclabs.uhis.model.medicalreview.WazWhzScoreResponse
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 import javax.inject.Inject
 
 class UnderFiveYearsRepository @Inject constructor(

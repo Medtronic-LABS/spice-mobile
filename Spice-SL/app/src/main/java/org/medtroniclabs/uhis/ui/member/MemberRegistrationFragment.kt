@@ -47,6 +47,7 @@ import org.medtroniclabs.uhis.common.DefinedParams.HOUSEHOLD_MEMBER_REGISTRATION
 import org.medtroniclabs.uhis.common.DefinedParams.IS_MEMBER_REGISTRATION
 import org.medtroniclabs.uhis.common.DefinedParams.MEMBER_ID
 import org.medtroniclabs.uhis.common.EntityMapper.getResultSpinnerMapList
+import org.medtroniclabs.uhis.common.MedicalReviewDefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
 import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
@@ -73,7 +74,6 @@ import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams
 import org.medtroniclabs.uhis.ui.household.summary.HouseholdSummaryActivity
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewDefinedParams
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -300,7 +300,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                     setFragmentResult(
                         MedicalReviewDefinedParams.MEMBER_REG,
                         bundleOf(
-                            MedicalReviewDefinedParams.Notes to true,
+                            MedicalReviewDefinedParams.NOTES to true,
                         ),
                     )
                 }

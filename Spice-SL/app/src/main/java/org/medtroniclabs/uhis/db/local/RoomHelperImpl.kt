@@ -8,6 +8,7 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.common.DateUtils
+import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.CulturesEntity
 import org.medtroniclabs.uhis.data.DiseaseCategoryItems
@@ -31,7 +32,6 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyFollowUpDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegisterDetail
-import org.medtroniclabs.uhis.data.offlinesync.model.UnAssignedHouseholdMemberDetail
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.dao.AboveFiveYearsDAO
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
@@ -61,7 +61,6 @@ import org.medtroniclabs.uhis.db.dao.RxBuddyFollowUpDAO
 import org.medtroniclabs.uhis.db.dao.ScreeningDAO
 import org.medtroniclabs.uhis.db.dao.TreatmentDetailsDAO
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
-import org.medtroniclabs.uhis.db.entity.CallHistory
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
@@ -128,7 +127,6 @@ import org.medtroniclabs.uhis.model.services.ServiceStaticFilter
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.boarding.MenuTypeEnums
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 import javax.inject.Inject
 
 class RoomHelperImpl @Inject constructor(
@@ -880,11 +878,6 @@ class RoomHelperImpl @Inject constructor(
         linkHouseholdMemberDao.delete(deleteListIds)
     }
 
-    override fun getUnAssignedHouseholdMembersLiveData(): LiveData<List<UnAssignedHouseholdMemberDetail>> =
-        linkHouseholdMemberDao.getUnAssignedHouseholdMembersLiveData()
-
-    override suspend fun addLinkMemberCall(callHistory: CallHistory): Long = callHistoryDao.insert(callHistory)
-
     override suspend fun getUnSyncedCallHistoryForHHMLink(): List<HouseholdMemberCallRegisterDto> = callHistoryDao.getUnSyncedCallHistoryForHHMLink()
 
     override suspend fun changeMemberDetailsToNotSynced(id: Long) {
@@ -1136,8 +1129,6 @@ class RoomHelperImpl @Inject constructor(
         memberId: Long,
         isPregnant: Boolean,
     ) = memberDAO.updatePregnantStatus(memberId, isPregnant, syncStatus = OfflineSyncStatus.NotSynced.name)
-
-    override suspend fun getSymptomListByTypes(types: List<String>): List<SignsAndSymptomsEntity> = assessmentDAO.getSymptomListByTypes(types)
 
     override suspend fun insertRxBuddyDetails(rxBuddyDetails: RxBuddyDetails): Long = rxBuddyDetailsDAO.insertRxBuddyDetails(rxBuddyDetails)
 

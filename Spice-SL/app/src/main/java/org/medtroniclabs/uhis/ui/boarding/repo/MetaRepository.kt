@@ -12,6 +12,7 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.RoleConstant.PROVIDER
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ClinicalWorkflow
@@ -76,8 +77,6 @@ import org.medtroniclabs.uhis.ui.assessment.rmnch.PregnancyCohortRules
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.boarding.ResourceLoadingSyncProgress
-import org.medtroniclabs.uhis.ui.medicalreview.motherneonate.anc.MotherNeonateUtil
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.ui.patient.UIConstants.SCREENING_UNIQUE_ID
 import java.lang.reflect.Type
 import java.util.Locale
@@ -329,8 +328,8 @@ class MetaRepository @Inject constructor(
                                             ),
                                         )
                                         roomHelper.deleteDiagnosisList(MedicalReviewTypeEnums.TB.name)
-                                        roomHelper.deleteDiagnosisList(MotherNeonateUtil.TB_SITE_OF_DISEASE)
-                                        roomHelper.deleteDiagnosisList(MotherNeonateUtil.TB_ORGAN_AFFECTED)
+                                        roomHelper.deleteDiagnosisList("TB_SITE_OF_DISEASE")
+                                        roomHelper.deleteDiagnosisList("TB_ORGAN_AFFECTED")
                                         roomHelper.saveDiagnosisList(data.diseaseCategories)
                                         SecuredPreference.putBoolean(
                                             SecuredPreference.EnvironmentKey.IS_TB_LOADED.name,

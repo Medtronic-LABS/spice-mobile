@@ -13,12 +13,12 @@ import com.google.android.material.chip.ChipGroup
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DefinedParams.ENABLED
 import org.medtroniclabs.uhis.common.DefinedParams.OTHER
+import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.databinding.CustomLayoutTagviewComponentBinding
 import org.medtroniclabs.uhis.databinding.OtherChipLayoutBinding
 import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 
 class TagListCustomView(
     val context: Context,

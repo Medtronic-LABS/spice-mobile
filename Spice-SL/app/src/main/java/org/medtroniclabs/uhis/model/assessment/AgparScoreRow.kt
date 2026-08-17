@@ -1,7 +1,5 @@
 package org.medtroniclabs.uhis.model.assessment
 
-import org.medtroniclabs.uhis.ui.mypatients.enumType.AgparRowIdentifierType
-
 data class AgparScoreRow(
     val indicatorType: AgparRowIdentifierType,
     val indicatorName: Int,

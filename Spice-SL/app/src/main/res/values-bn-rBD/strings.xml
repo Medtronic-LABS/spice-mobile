@@ -751,15 +751,11 @@
     <string name="hbw">"High Birth Weight"</string>
     <string name="upload_log">আপলোড লগ</string>
     <string name="enter_less_than_2">অনুগ্রহ করে 2 এর চেয়ে কম বা সমান মান লিখুন</string>
-    <string name="phu_walk_ins">পিএইচইউ ওয়াক-ইন</string>
     <string name="link_patient">রোগী লিংক করুন</string>
     <string name="please_select_valid_input">অনুগ্রহ করে সঠিক তথ্য নির্বাচন করুন</string>
     <string name="search_by_hh_name_hh_no_mobile">খানার নাম, নম্বর, মোবাইল দিয়ে খুঁজুন</string>
     <string name="are_you_sure_you_want_to_link_this_patient_to_this_household">আপনি কি নিশ্চিত এই রোগীকে এই খানার সাথে লিংক করতে চান?</string>
     <string name="link">লিংক</string>
-    <string name="_patients">" Patients"</string>
-    <string name="phu_walk_ins_title">পিএইচইউ ওয়াক-ইন</string>
-    <string name="households_in">" Households in "</string>
     <string name="no_household_found">কোন খানা পাওয়া যায়নি।</string>
     <plurals name="plural_household_found">
         <item quantity="one">%s টি খানা পাওয়া গিয়েছে</item>
@@ -1326,19 +1322,6 @@
     <string name="reason_for_missed_vaccination" translatable="false">Please provide the reason for the missed vaccination - %s</string>
     <string name="date" translatable="false">Date</string>
     <string name="vaccination_done" translatable="false">Vaccination Done</string>
-    <string name="cbs_register" translatable="false">CBS Register</string>
-    <string name="date_of_occurrence" translatable="false">Date of Occurrence</string>
-    <string name="informed_ps" translatable="false">Informed PS</string>
-    <string name="ps_not_reachable" translatable="false">PS not Reachable</string>
-    <string name="informed_phu" translatable="false">Informed PHU</string>
-    <string name="phu_not_reachable" translatable="false">PHU not Reachable</string>
-    <string name="linked_phu" translatable="false">Linked PHU</string>
-    <string name="peer_supervisor_number" translatable="false">Peer Supervisor Number</string>
-    <string name="peer_supervisor_name" translatable="false">Peer Supervisor Name</string>
-    <string name="call_peer_supervisor" translatable="false">Call Peer supervisor</string>
-    <string name="emergency_contact_at_PHU" translatable="false">Emergency contact at PHU</string>
-    <string name="cbs_register_updated" translatable="false">CBS Register Updated!</string>
-    <string name="cbs" translatable="false">CBS</string>
     <string name="respiratory" translatable="false">Respiratory</string>
     <string name="enter_the_height" translatable="false">Enter the Height</string>
     <string name="height" translatable="false">Height (in cm)</string>
@@ -1348,7 +1331,6 @@
     <string name="lab_test_results" translatable="false">Lab Test Results</string>
     <string name="descriptive_result" translatable="false">Descriptive Result</string>
     <string name="test_name_" translatable="false">Test Name</string>
-    <string name="please_select_a_valid_value_age_cbs" translatable="false">"Please enter a valid age for a newborn child (must be less than 1 year)." </string>
     <string name="support_">সহায়তা</string>
     <string name="newly_Diagnosed" translatable="false">Newly Diagnosed</string>
     <string name="clear_all" translatable="false">Clear All</string>

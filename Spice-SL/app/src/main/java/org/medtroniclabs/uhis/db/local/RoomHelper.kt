@@ -23,10 +23,8 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyFollowUpDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegisterDetail
-import org.medtroniclabs.uhis.data.offlinesync.model.UnAssignedHouseholdMemberDetail
 import org.medtroniclabs.uhis.db.dao.HouseholdSortOrder
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
-import org.medtroniclabs.uhis.db.entity.CallHistory
 import org.medtroniclabs.uhis.db.entity.ChiefDomEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowConditionEntity
 import org.medtroniclabs.uhis.db.entity.ClinicalWorkflowEntity
@@ -561,10 +559,6 @@ interface RoomHelper {
 
     suspend fun deleteLinkHouseholdMembersById(deleteListIds: List<String>)
 
-    fun getUnAssignedHouseholdMembersLiveData(): LiveData<List<UnAssignedHouseholdMemberDetail>>
-
-    suspend fun addLinkMemberCall(callHistory: CallHistory): Long
-
     suspend fun getUnSyncedCallHistoryForHHMLink(): List<HouseholdMemberCallRegisterDto>
 
     suspend fun changeMemberDetailsToNotSynced(id: Long)
@@ -765,8 +759,6 @@ interface RoomHelper {
         memberId: Long,
         isPregnant: Boolean,
     )
-
-    suspend fun getSymptomListByTypes(types: List<String>): List<SignsAndSymptomsEntity>
 
     suspend fun insertRxBuddyDetails(rxBuddyDetails: RxBuddyDetails): Long
 

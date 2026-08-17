@@ -72,8 +72,8 @@ import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
  * @param maxDecimalPlaces Maximum number of decimal filter for view type **EditText**, **EditTextArea**. If [applyDecimalFilter] or [applyTwoDigitPrecision] are given then that precedes.
  * @param menstrualPeriod Needed to calculate minimum date for view type **DatePicker**. If this is true, then the min date for date picker is calculated based today's date - 287 days
  * @param minDays Needed to calculate minimum date for view type **DatePicker**. If > 0, then minimum date for the date picker will be today date - [minDays]. If [menstrualPeriod] is true, then that precedes.
- * @param maxDays Used in [org.medtroniclabs.uhis.ui.medicalreview.investigation.InvestigationGenerator] to calculate maximum date for view type **DatePicker**. If [maxDate] is not given and this is > 0, then the maximum date for the date picker will be today date + [maxDays].
- * @param unitList Used in [org.medtroniclabs.uhis.ui.medicalreview.investigation.InvestigationGenerator] for choosing unit for given value for view type **EditText**.
+ * @param maxDays Used to calculate the maximum date for view type **DatePicker**. If [maxDate] is not given and this is > 0, then the maximum date for the date picker will be today date + [maxDays].
+ * @param unitList Used to choose a unit for the given value for view type **EditText**.
  * @param maxAge Used to validate date of birth fields. If given and the selected date of birth crosses max age, then displays error message.
  * @param code TODO
  * @param url TODO

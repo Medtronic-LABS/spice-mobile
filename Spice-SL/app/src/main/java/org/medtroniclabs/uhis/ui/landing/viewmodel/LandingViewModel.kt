@@ -74,13 +74,6 @@ class LandingViewModel @Inject constructor(
         }
     }
 
-    fun getPatientListTransfer(request: NCDPatientTransferNotificationCountRequest) {
-        viewModelScope.launch(dispatcherIO) {
-            patientListResponse.postLoading()
-            patientListResponse.postValue(metaRepository.getPatientListTransfer(request))
-        }
-    }
-
     fun patientTransferNotificationCount(request: NCDPatientTransferNotificationCountRequest) {
         viewModelScope.launch(dispatcherIO) {
             patientTransferNotificationCountResponse.postLoading()

@@ -99,17 +99,6 @@ class AssessmentRepository @Inject constructor(
         }
     }
 
-    suspend fun saveCallResult(assessmentEntity: AssessmentEntity): Resource<AssessmentEntity> {
-        val id = roomHelper.saveAssessment(assessmentEntity)
-        assessmentEntity.id = id
-        return Resource(ResourceState.SUCCESS, assessmentEntity)
-    }
-
-    suspend fun getAssessmentById(assessmentId: Long): Resource<AssessmentEntity> {
-        val data = roomHelper.getAssessment(assessmentId)
-        return Resource(ResourceState.SUCCESS, data)
-    }
-
     private fun getReferralStatus(result: String?): ReferralStatus =
         when (result) {
             ReferralStatus.Referred.name -> {
@@ -258,13 +247,6 @@ class AssessmentRepository @Inject constructor(
     suspend fun getSymptomList(): List<SignsAndSymptomsEntity> = roomHelper.getSymptomList()
 
     suspend fun getMentalQuestion(type: String): MentalHealthEntity = roomHelper.getModelQuestions(type)
-
-    suspend fun getSymptomListByTypes(types: List<String>): List<SignsAndSymptomsEntity> =
-        try {
-            roomHelper.getSymptomListByTypes(types)
-        } catch (_: Exception) {
-            listOf()
-        }
 
     suspend fun saveAssessmentHistory(history: MemberAssessmentHistoryEntity): Resource<MemberAssessmentHistoryEntity> =
         try {

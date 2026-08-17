@@ -94,10 +94,6 @@ import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
 import org.medtroniclabs.uhis.ui.landing.adapter.PeerSupervisorNotificationAdapter
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LanguagePreferenceViewModel
-import org.medtroniclabs.uhis.ui.patientTransfer.NCDApproveRejectListener
-import org.medtroniclabs.uhis.ui.patientTransfer.adapter.NCDIncomingRequestAdapter
-import org.medtroniclabs.uhis.ui.patientTransfer.adapter.NCDInformationMessageAdapter
-import org.medtroniclabs.uhis.ui.patientTransfer.dialog.NCDPatientDetailDialogue
 import org.medtroniclabs.uhis.ui.services.ServicesActivity
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -110,7 +106,6 @@ class LandingActivity :
     DrawerLayout.DrawerListener,
     View.OnClickListener,
     OnDialogDismissListener,
-    NCDApproveRejectListener,
     NCDSupportDialogListener {
     lateinit var binding: ActivityLandingBinding
 
@@ -233,24 +228,7 @@ class LandingActivity :
         }
         offlineDataViewModel.followUpType.observe(this) {
         }
-        viewModel.patientListResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showHideList(false)
-                }
 
-                ResourceState.ERROR -> {
-                    showHideList(true)
-                }
-
-                ResourceState.SUCCESS -> {
-                    showHideList(true)
-                    resourceState.data?.let { data ->
-                        loadAdapterData(data)
-                    }
-                }
-            }
-        }
         viewModel.patientUpdateResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -559,45 +537,6 @@ class LandingActivity :
             return getString(R.string.notification_plus)
         }
         return transferCount.toString()
-    }
-
-    private fun loadAdapterData(data: PatientTransferListResponse) {
-        if (data.incomingPatientList.isNotEmpty()) {
-            binding.rvOutgoingList.visible()
-            binding.rvOutgoingList.addItemDecoration(
-                DividerItemDecoration(
-                    baseContext,
-                    LinearLayoutManager.VERTICAL,
-                ),
-            )
-            binding.rvOutgoingList.layoutManager = LinearLayoutManager(this@LandingActivity)
-            binding.rvOutgoingList.adapter = NCDIncomingRequestAdapter(data.incomingPatientList, this)
-        } else {
-            binding.rvOutgoingList.gone()
-        }
-        if (data.outgoingPatientList.isNotEmpty()) {
-            binding.rvInformationList.visible()
-            binding.rvInformationList.layoutManager = LinearLayoutManager(this@LandingActivity)
-            binding.rvInformationList.addItemDecoration(
-                DividerItemDecoration(
-                    baseContext,
-                    LinearLayoutManager.VERTICAL,
-                ),
-            )
-            binding.rvInformationList.adapter =
-                NCDInformationMessageAdapter(data.outgoingPatientList, this)
-        } else {
-            binding.rvInformationList.gone()
-        }
-        val totalCount = data.incomingPatientList.size + data.outgoingPatientList.size
-        if (totalCount > 0) {
-            binding.tvNoNotificationsFound.gone()
-            binding.tvDialogTitle.text =
-                getString(R.string.notification_count, totalCount.toString())
-        } else {
-            binding.tvNoNotificationsFound.visible()
-            binding.tvDialogTitle.text = getString(R.string.notification)
-        }
     }
 
     private fun showHideList(status: Boolean) {
@@ -958,18 +897,14 @@ class LandingActivity :
     override fun onDrawerOpened(drawerView: View) {
         when (drawerView.id) {
             R.id.nav_notification_view -> {
-                if (CommonUtils.isNonCommunity()) {
-                    viewModel.getPatientListTransfer(NCDPatientTransferNotificationCountRequest(SecuredPreference.getOrganizationId().toString()))
+                if (CommonUtils.isCommunity() && CommonUtils.isPeerSuperVisor()) {
+                    viewModel.notificationIsViewed = true
+                    val request = PeerSupervisorNotificationRequest(
+                        userId = SecuredPreference.getUserId().toString(),
+                    )
+                    viewModel.getCBSUpdatedNotificationList(request)
                 } else {
-                    if (CommonUtils.isCommunity() && CommonUtils.isPeerSuperVisor()) {
-                        viewModel.notificationIsViewed = true
-                        val request = PeerSupervisorNotificationRequest(
-                            userId = SecuredPreference.getUserId().toString(),
-                        )
-                        viewModel.getCBSUpdatedNotificationList(request)
-                    } else {
-                        viewModel.notificationIsViewed = false
-                    }
+                    viewModel.notificationIsViewed = false
                 }
             }
         }
@@ -1205,65 +1140,6 @@ class LandingActivity :
                     .gone()
             }
         }
-    }
-
-    override fun onTransferStatusUpdate(
-        status: String,
-        transfer: PatientTransfer,
-    ) {
-        when (status) {
-            TransferStatusEnum.REJECTED.name -> {
-                showAlertDialogWithComments(
-                    getString(R.string.reject),
-                    message = getString(R.string.reject_confirmation),
-                    true,
-                    errorMessage = getString(R.string.valid_reason),
-                    buttonName = Pair(
-                        getString(R.string.ok),
-                        getString(R.string.cancel),
-                    ),
-                ) { isPositiveResult, rejectionReason ->
-                    if (isPositiveResult) {
-                        viewModel.setAnalyticsData(
-                            UserDetail.startDateTime,
-                            eventName = AnalyticsDefinedParams.NCDTransferStatus + " " + TransferStatusEnum.REJECTED.name,
-                            isCompleted = true,
-                        )
-                        viewModel.patientTransferUpdate(
-                            NCDPatientTransferUpdateRequest(
-                                transfer.id,
-                                transferStatus = status,
-                                rejectReason = rejectionReason,
-                                memberReference = transfer.patient.id,
-                                transferSite = transfer.transferSite,
-                            ),
-                        )
-                    }
-                }
-            }
-
-            else -> {
-                viewModel.setAnalyticsData(
-                    UserDetail.startDateTime,
-                    eventName = AnalyticsDefinedParams.NCDTransferStatus + " " + status,
-                    isCompleted = true,
-                )
-                viewModel.patientTransferUpdate(
-                    NCDPatientTransferUpdateRequest(
-                        transfer.id,
-                        transferStatus = status,
-                        memberReference = transfer.patient.id,
-                        transferSite = transfer.transferSite,
-                    ),
-                )
-            }
-        }
-    }
-
-    override fun onViewDetail(patientID: Long) {
-        NCDPatientDetailDialogue
-            .newInstance(patientID)
-            .show(supportFragmentManager, NCDPatientDetailDialogue.TAG)
     }
 
     override fun onSubmitClicked(message: String?) {

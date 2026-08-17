@@ -156,13 +156,4 @@ object MemberRegistration {
         val age = Period.between(dateOfBirth, today).years
         return age >= MIN_AGE_HH_HEAD
     }
-
-    fun isValidMinAgeForCbsMemberAdd(dob: String): Boolean {
-        val memberDOB = LocalDate.parse(
-            dob,
-            DateTimeFormatter.ofPattern(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ),
-        )
-        val ageDifference = Period.between(memberDOB, LocalDate.now())
-        return ageDifference.years == 0
-    }
 }

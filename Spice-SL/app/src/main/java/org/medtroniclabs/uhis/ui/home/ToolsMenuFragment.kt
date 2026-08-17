@@ -24,7 +24,6 @@ import org.medtroniclabs.uhis.ui.MenuConstants.DIALOG_RESULT
 import org.medtroniclabs.uhis.ui.MenuConstants.WORKFLOW_NAME
 import org.medtroniclabs.uhis.ui.assessment.AssessmentActivity
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
-import org.medtroniclabs.uhis.ui.cbs.activity.CbsActivity
 import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
 
 class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
@@ -197,29 +196,10 @@ class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
 //                }
             }
 
-            MenuConstants.CBS_MENU_ID.uppercase() -> {
-                startCbsActivity(menuId)
-            }
-
-            MenuConstants.CBS_MENU_ID -> {
-                startCbsActivity(menuId)
-            }
-
             else -> {
                 startAssessmentActivity(menuId, null)
             }
         }
-    }
-
-    private fun startCbsActivity(menuId: String) {
-        val intent = Intent(requireContext(), CbsActivity::class.java)
-        intent.putExtra(DefinedParams.MEMBER_ID, viewModel.selectedHouseholdMemberID)
-        intent.putExtra(DefinedParams.DOB, viewModel.selectedMemberDob)
-        intent.putExtra(DefinedParams.FOLLOW_UP_ID, viewModel.followUpId)
-        intent.putExtra(DefinedParams.MENU_ID, menuId)
-        intent.putExtra(DefinedParams.FhirId, getMemberReference())
-        intent.putExtra(DefinedParams.ORIGIN, getOrigin())
-        startActivity(intent)
     }
 
     private fun startAssessmentActivity(

@@ -1,7 +1,6 @@
 package org.medtroniclabs.uhis.ui.assessment.fragment
 
 import android.app.DatePickerDialog
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -26,7 +25,6 @@ import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.DefinedParams.ASSESSMENT_ID
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.common.ViewUtils
@@ -41,7 +39,6 @@ import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapterCustomLayout
 import org.medtroniclabs.uhis.formgeneration.utility.InformationLayoutFragment
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentActivity
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils
 import org.medtroniclabs.uhis.ui.assessment.AssessmentCommonUtils.addViewSummaryLayout
@@ -49,10 +46,8 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
-import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.DEATH_OF_MOTHER
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.getValueFromMap
 import org.medtroniclabs.uhis.ui.assessment.viewmodel.AssessmentViewModel
-import org.medtroniclabs.uhis.ui.cbs.activity.CbsActivity
 import java.util.Calendar
 import kotlin.collections.get
 
@@ -105,7 +100,6 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
 
     private fun setListener() {
         binding.btnDone.safeClickListener(this)
-        binding.callSupervisor.safeClickListener(this)
         binding.etNextFollowUpDate.safeClickListener(this)
         binding.etNextFollowUpDate.addTextChangedListener {
             binding.btnDone.isEnabled = !it.isNullOrEmpty()
@@ -922,31 +916,10 @@ class AssessmentRMNCHSummaryFragment : BaseFragment(), View.OnClickListener {
                 withLocationCheck(::handleDoneButtonClick)
             }
 
-            R.id.callSupervisor -> {
-                viewModel.workflowName?.let { startCbsActivity(it) }
-            }
-
             binding.etNextFollowUpDate.id -> {
                 showDatePickerDialog()
             }
         }
-    }
-
-    private fun startCbsActivity(workFlowName: String) {
-        val intent = Intent(requireContext(), CbsActivity::class.java)
-        intent.putExtra(DefinedParams.MEMBER_ID, viewModel.selectedHouseholdMemberId)
-        intent.putExtra(DefinedParams.DOB, viewModel.selectedMemberDob)
-        intent.putExtra(MenuConstants.WORKFLOW_NAME, workFlowName)
-        viewModel.assessmentSaveLiveData.value?.data?.second?.id?.let {
-            intent.putExtra(ASSESSMENT_ID, it)
-        }
-        if (workFlowName.equals(ChildHoodVisit, true)) {
-            intent.putExtra(RMNCH.DEATH_OF_NEWBORN, true)
-        } else {
-            intent.putExtra(DEATH_OF_MOTHER, true)
-        }
-        intent.putExtra(DefinedParams.MENU_ID, DefinedParams.CBS.lowercase())
-        startActivity(intent)
     }
 
     private fun showDatePickerDialog() {

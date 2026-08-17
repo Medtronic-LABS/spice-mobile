@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.repo
 
 import android.location.Location
 import org.medtroniclabs.uhis.common.DateUtils
+import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.AboveFiveYearsSummaryDetails
 import org.medtroniclabs.uhis.data.AboveFiveYearsSummaryRequest
@@ -14,7 +15,6 @@ import org.medtroniclabs.uhis.model.PatientListRespModel
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
-import org.medtroniclabs.uhis.ui.medicalreview.utils.MedicalReviewTypeEnums
 import javax.inject.Inject
 
 class AboveFiveYearsRepository @Inject constructor(
