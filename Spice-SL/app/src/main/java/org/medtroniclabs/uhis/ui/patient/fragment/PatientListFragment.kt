@@ -611,11 +611,7 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
             binding.llSortFilter.root.visibility = View.VISIBLE
             binding.llSortFilter.btnSort.visibility = needSort()
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
-        } else if (showSortPharmacistLabTestFilter(hasPatients) ||
-            isFollowUp() ||
-            CommonUtils.isOnlyParaCounselor() ||
-            CommonUtils.isPsychologist()
-        ) {
+        } else if (isFollowUp()) {
             binding.llSortFilter.root.visibility = View.VISIBLE
             binding.llSortFilter.btnSort.visibility = if (isFollowUp()) View.VISIBLE else View.GONE
             binding.llSortFilter.btnFilter.visibility = View.VISIBLE
@@ -765,44 +761,12 @@ class PatientListFragment : BaseFragment(), PatientSelectionListener, CallRegist
     }
 
     private fun showSortFilter(hasPatients: Boolean): Boolean {
-        val role = SecuredPreference
-            .getUserDetails()
-            ?.roles
-            ?.first()
-            ?.name
         val havePermission =
-            fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID &&
-                (role == RoleConstant.PROVIDER || role == RoleConstant.PHYSICIAN_PRESCRIBER || role == RoleConstant.NURSE)
+            fragmentVm.origin == UIConstants.MY_PATIENTS_UNIQUE_ID && CommonUtils.isNurse()
         return if (havePermission) {
             val hasSortFilter = fragmentVm.sortCount() > 0 || fragmentVm.filterCount() > 0
             val isSearch =
                 if (fragmentVm.isOfflineEnabled || fragmentVm.isBangladesh) {
-                    binding.llExactSearch.btnSearch.isEnabled
-                } else {
-                    binding.llExactSearch.btnSearch.isEnabled
-                }
-            val hideSortFilterLayout = isSearch && !hasSortFilter && !hasPatients
-            !hideSortFilterLayout
-        } else {
-            false
-        }
-    }
-
-    private fun showSortPharmacistLabTestFilter(hasPatients: Boolean): Boolean {
-        val role = SecuredPreference
-            .getUserDetails()
-            ?.roles
-            ?.first()
-            ?.name
-        val havePermission =
-            (fragmentVm.origin == UIConstants.PRESCRIPTION_UNIQUE_ID || fragmentVm.origin == UIConstants.INVESTIGATION) &&
-                (role == RoleConstant.PHARMACIST || role == RoleConstant.LAB_TECHNICIAN)
-        return if (havePermission) {
-            val hasSortFilter = fragmentVm.sortCount() > 0 || fragmentVm.filterCount() > 0
-            val isSearch =
-                if (fragmentVm.isOfflineEnabled ||
-                    fragmentVm.isBangladesh
-                ) {
                     binding.llExactSearch.btnSearch.isEnabled
                 } else {
                     binding.llExactSearch.btnSearch.isEnabled

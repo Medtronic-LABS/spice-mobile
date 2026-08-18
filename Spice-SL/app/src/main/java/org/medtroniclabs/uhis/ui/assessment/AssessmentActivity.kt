@@ -197,7 +197,7 @@ class AssessmentActivity : BaseActivity() {
         isHome: Boolean,
         isFromSummary: Boolean,
     ) {
-        if (isFromSummary && !CommonUtils.isNonCommunity()) {
+        if (isFromSummary) {
             startBackgroundOfflineSync()
         }
 
@@ -424,9 +424,7 @@ class AssessmentActivity : BaseActivity() {
                 ResourceState.SUCCESS -> {
                     hideLoading()
                     finishSuccessFlow()
-                    if (!CommonUtils.isNonCommunity()) {
-                        startBackgroundOfflineSync()
-                    }
+                    startBackgroundOfflineSync()
                 }
 
                 else -> {}

@@ -3,6 +3,7 @@ package org.medtroniclabs.uhis.db.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.model.PatientListRespModel
 
@@ -48,7 +49,7 @@ data class NCDCallDetails(
     val villageId: String? = null,
     val patientId: String? = null,
     val memberId: String? = null,
-    val appType: String = CommonUtils.isCommunityOrNot(),
+    val appType: String = DefinedParams.COMMUNITY,
     val referredSiteId: String? = null,
     val callDate: String? = null,
     val duration: Double? = null,
@@ -117,7 +118,7 @@ data class NCDFollowUpCriteria(
 )
 
 data class NCDFollowUpRequestCreate(
-    val appType: String = CommonUtils.isCommunityOrNot(),
+    val appType: String = DefinedParams.COMMUNITY,
     val id: Long? = null,
     val patientId: String? = null,
     val memberId: String? = null,

@@ -15,7 +15,7 @@ object OfflineUtils {
         SecuredPreference.getDeviceId()?.let {
             map[OfflineConstant.DEVICE_ID] = it
         }
-        map[DefinedParams.APP_TYPE] = CommonUtils.isCommunityOrNot()
+        map[DefinedParams.APP_TYPE] = DefinedParams.COMMUNITY
         return map
     }
 }

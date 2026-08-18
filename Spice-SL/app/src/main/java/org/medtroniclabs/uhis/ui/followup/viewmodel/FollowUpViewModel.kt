@@ -311,14 +311,10 @@ class FollowUpViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             selectedFollowUpDetail?.let {
                 addCallHistoryLiveData.postLoading()
-                val wrongNumber = if (!CommonUtils.isHealthScreener()) {
-                    reason?.equals(
-                        DefinedParams.WRONG_NUMBER,
-                        ignoreCase = true,
-                    ) == true
-                } else {
-                    callResultStatus == FollowUpCallStatus.WRONG_NUMBER
-                }
+                val wrongNumber = reason?.equals(
+                    DefinedParams.WRONG_NUMBER,
+                    ignoreCase = true,
+                ) == true
                 followUpRepository.addCallHistory(
                     it.id,
                     callType,

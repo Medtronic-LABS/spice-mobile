@@ -25,34 +25,19 @@ import org.json.JSONObject
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.nullIfEmpty
 import org.medtroniclabs.uhis.common.DateUtils.calculateAge
-import org.medtroniclabs.uhis.common.RoleConstant.CHA
 import org.medtroniclabs.uhis.common.RoleConstant.CHCP
 import org.medtroniclabs.uhis.common.RoleConstant.CHWs
-import org.medtroniclabs.uhis.common.RoleConstant.COMMUNITY_HEALTH_ASSISTANT
 import org.medtroniclabs.uhis.common.RoleConstant.COMMUNITY_HEALTH_CARE_PROVIDER
-import org.medtroniclabs.uhis.common.RoleConstant.COMMUNITY_HEALTH_PROMOTER
 import org.medtroniclabs.uhis.common.RoleConstant.FIELD_ORGANIZER
 import org.medtroniclabs.uhis.common.RoleConstant.FO
 import org.medtroniclabs.uhis.common.RoleConstant.HE
 import org.medtroniclabs.uhis.common.RoleConstant.HEALTH_EDUCATOR
-import org.medtroniclabs.uhis.common.RoleConstant.HEALTH_SCREENER
-import org.medtroniclabs.uhis.common.RoleConstant.LAB_ASSISTANT
-import org.medtroniclabs.uhis.common.RoleConstant.MCHA
 import org.medtroniclabs.uhis.common.RoleConstant.MEDICAL_DOCTOR
-import org.medtroniclabs.uhis.common.RoleConstant.MID_WIFE
 import org.medtroniclabs.uhis.common.RoleConstant.NON_TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.common.RoleConstant.PARAMEDIC
-import org.medtroniclabs.uhis.common.RoleConstant.PARA_COUNSELLOR
-import org.medtroniclabs.uhis.common.RoleConstant.PEER_SUPERVISOR
-import org.medtroniclabs.uhis.common.RoleConstant.PHARMACIST
-import org.medtroniclabs.uhis.common.RoleConstant.PHYSICIAN_PRESCRIBER
 import org.medtroniclabs.uhis.common.RoleConstant.PO
 import org.medtroniclabs.uhis.common.RoleConstant.PROGRAM_ORGANIZER
-import org.medtroniclabs.uhis.common.RoleConstant.PROVIDER
-import org.medtroniclabs.uhis.common.RoleConstant.PSYCHOLOGIST
-import org.medtroniclabs.uhis.common.RoleConstant.SECHN
 import org.medtroniclabs.uhis.common.RoleConstant.SHASTIYA_KORMI
-import org.medtroniclabs.uhis.common.RoleConstant.SRN
 import org.medtroniclabs.uhis.common.RoleConstant.TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.Prescription
@@ -289,26 +274,9 @@ object CommonUtils {
 
     fun isChw(): Boolean = SecuredPreference.getUserDetails()?.roles?.any { it.name in CHWs } == true
 
-    fun offlineUsers(): Boolean = isNonCommunity() || (isCommunity() && (isChw() || isCHCP()))
+    fun offlineUsers(): Boolean = isChw() || isCHCP()
 
     fun isSk() = SecuredPreference.getUserDetails()?.roles?.any { it.name == SHASTIYA_KORMI } == true
-
-    fun isChwChp(): Boolean = isChw() || isChp()
-
-    fun isProvider(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PROVIDER)
-        }
-        return false
-    }
-
-    fun isRolePresent(): Boolean {
-        val roleList =
-            listOf(SECHN, MCHA, PROVIDER, CHA, MID_WIFE, LAB_ASSISTANT, SRN).map { it.lowercase() }
-        val currentRole = SecuredPreference.getRole().lowercase()
-        return roleList.contains(currentRole)
-    }
 
     fun getOptionMap(
         value: String,
@@ -1724,112 +1692,7 @@ object CommonUtils {
             else -> context.getColor(R.color.high_risk_color)
         }
 
-    fun isPatientListRequired(origin: String?): Boolean =
-        when (origin) {
-            null,
-            MenuConstants.LIFESTYLE.lowercase(),
-            MenuConstants.PSYCHOLOGICAL.lowercase(),
-            MenuConstants.DISPENSE.lowercase(),
-            MenuConstants.INVESTIGATION.lowercase(),
-            MenuConstants.MY_PATIENTS_MENU_ID.lowercase(),
-            -> true
-
-            else -> false
-        }
-
-    fun canShowToggle(
-        gender: String?,
-        pregnancyRisk: Boolean?,
-    ): Boolean {
-        val role = SecuredPreference.getRole()
-        return (role == PROVIDER || role == PHYSICIAN_PRESCRIBER) &&
-            gender.equals(Female, true) &&
-            (
-                pregnancyRisk != null &&
-                    ((!pregnancyRisk && SecuredPreference.isAncEnabled()) || pregnancyRisk)
-            )
-    }
-
-    fun requestFrom(): String =
-        when {
-            isCommunity() -> SPICE.SIERRA_LEONE.name
-            else -> SPICE.AFRICA.name
-        }
-
-    fun calculateProvisionalDiagnosis(
-        map: HashMap<String, Any>,
-        isConfirmDiagnosis: Boolean? = null,
-        avgSystolic: Int? = null,
-        avgDiastolic: Int? = null,
-        fbsValue: Double = 0.0,
-        rbsValue: Double = 0.0,
-        unitType: String,
-    ) {
-        if (isConfirmDiagnosis == false) {
-            val diagnosisMap = ArrayList<String>()
-
-            checkAvg(avgSystolic, avgDiastolic)?.let {
-                diagnosisMap.add(it)
-            }
-
-            when (unitType) {
-                Screening.mgdl -> {
-                    if (fbsValue > Screening.FBSMaximumMGDlValue || rbsValue >= Screening.RBSMaximumMGDlValue) {
-                        diagnosisMap.add(AssessmentDefinedParams.DM_Diagnosis)
-                    }
-                }
-
-                else -> {
-                    if (fbsValue > Screening.FBSMaximumValue || rbsValue >= Screening.RBSMaximumValue) {
-                        diagnosisMap.add(AssessmentDefinedParams.DM_Diagnosis)
-                    }
-                }
-            }
-            if (diagnosisMap.size > 0) {
-                map[AssessmentDefinedParams.Provisional_Diagnosis] = diagnosisMap
-            }
-        }
-    }
-
-    private fun checkAvg(
-        avgSystolic: Int?,
-        avgDiastolic: Int?,
-    ): String? {
-        if ((avgSystolic ?: 0) > AssessmentDefinedParams.UpperLimitSystolic ||
-            (
-                avgDiastolic
-                    ?: 0
-            ) > AssessmentDefinedParams.UpperLimitDiastolic
-        ) {
-            return AssessmentDefinedParams.HTN_Diagnosis
-        }
-        return null
-    }
-
-    fun formatListToString(
-        list: List<String?>?,
-        default: String,
-    ): String =
-        if (list.isNullOrEmpty()) {
-            default
-        } else {
-            list
-                .filter { !it.isNullOrBlank() }
-                .mapIndexed { index, item -> "${index + 1}. $item" }
-                .joinToString("\n")
-        }
-
-    fun getDialogValue(
-        value: Any?,
-        otherSymptoms: String? = null,
-    ): String {
-        val result = (value as? List<*>)?.mapNotNull { getListActual(it) }?.joinToString(", ") ?: ""
-        return if (result.isNotEmpty()) {
-            result + otherSymptoms?.let { " - $it" }.orEmpty()
-        } else {
-            ""
-        }
-    }
+    fun requestFrom(): String = SPICE.SIERRA_LEONE.name
 
     fun getListActual(map: Any?): String? {
         val mapData = map as? Map<*, *> ?: return null
@@ -1869,82 +1732,10 @@ object CommonUtils {
         return false
     }
 
-    fun isLabTechnician(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(RoleConstant.LAB_TECHNICIAN)
-        }
-        return false
-    }
-
-    fun isNCDProvider(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PROVIDER)
-        }
-        return false
-    }
-
-    fun isPsychologicalFlowEnabled(): Boolean = SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_PSYCHOLOGICAL_FLOW_ENABLED.name)
-
-    fun convertBitmapToByteArray(bitmap: Bitmap): ByteArray {
-        val byteArrayOutputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 20, byteArrayOutputStream)
-        return byteArrayOutputStream.toByteArray()
-    }
-
-    fun convertByteArrayToBitmap(byteArray: ByteArray?): Bitmap? = byteArray?.let { BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size) }
-
-    fun getIdentityValue(requestJson: Map<String, Any>?): String {
-        requestJson?.let { req ->
-            if (req.containsKey(Screening.bioData)) {
-                (req[Screening.bioData] as? Map<*, *>)?.let { bio ->
-                    if (bio.containsKey(Screening.identityValue)) {
-                        return bio[Screening.identityValue] as? String ?: ""
-                    }
-                }
-            }
-        }
-        return ""
-    }
-
-    fun addAncEnableOrNot(
-        map: HashMap<String, Any>,
-        key: String,
-        isPregnant: Boolean = false,
-    ) {
-        if (SecuredPreference.isAncEnabled()) {
-            (map[key] as? MutableMap<Any, Any>)?.let { pregnancyAnc ->
-                if (((pregnancyAnc[Screening.isPregnant] as? Boolean) == true) || isPregnant) {
-                    if (isPregnant) {
-                        pregnancyAnc[Screening.isPregnant] = true
-                    }
-                    pregnancyAnc[Screening.isPregnancyAnc] = true
-                }
-
-                (map[Screening.bioMetrics] as? HashMap<*, *>)?.let { bioMetricMap ->
-                    val isMale =
-                        bioMetricMap[DefinedParams.GENDER]?.toString().equals(Screening.Male, true)
-                    if (isMale) {
-                        map.remove(Screening.pregnancyAnc)
-                    }
-                }
-            }
-        }
-    }
-
     fun isNURSE(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
         if (userRole != null) {
             return userRole.contains(RoleConstant.NURSE)
-        }
-        return false
-    }
-
-    fun isHRIO(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(RoleConstant.HRIO)
         }
         return false
     }
@@ -1986,8 +1777,6 @@ object CommonUtils {
         return countryId
     }
 
-    fun canShowScheduleMenu(): Boolean = isNonCommunity() && isHRIO()
-
     fun capitalize(str: String): String {
         val words = str.lowercase().split(" ")
         val sb = StringBuilder()
@@ -1998,230 +1787,6 @@ object CommonUtils {
             sb.append(" ")
         }
         return sb.toString().trim { it <= ' ' }
-    }
-
-    fun canShowSort(origin: String?): Boolean {
-        if (isTiberbuUser()) {
-            return false
-        }
-
-        val isFromMyPatients: Boolean =
-            origin?.equals(MenuConstants.MY_PATIENTS_MENU_ID, true) ?: false
-
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-
-        if (userRole != null) {
-            return isFromMyPatients &&
-                (
-                    isChw() ||
-                        userRole.contains(PROVIDER) ||
-                        userRole.contains(
-                            PHYSICIAN_PRESCRIBER,
-                        )
-                )
-        }
-        return false
-    }
-
-    fun canShowFilter(origin: String?): Boolean {
-        if (isTiberbuUser()) {
-            return false
-        }
-
-        val isFromInvestigation: Boolean =
-            origin?.equals(MenuConstants.INVESTIGATION, true) ?: false
-        val isFromDispense: Boolean = origin?.equals(MenuConstants.DISPENSE, true) ?: false
-
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-
-        if (userRole != null) {
-            return canShowSort(origin) || isFromDispense || isFromInvestigation
-        }
-        return false
-    }
-
-    fun isCommunity(): Boolean = SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_COMMUNITY.name)
-
-    // Africa
-    fun isNonCommunity(): Boolean = SecuredPreference.getBoolean(SecuredPreference.EnvironmentKey.IS_NON_COMMUNITY.name)
-
-    fun isPharmacist(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        return userRole != null && userRole.contains(PHARMACIST)
-    }
-
-    fun isDispenseOrInvestigation(origin: String?): Boolean =
-        when (origin?.lowercase()) {
-            MenuConstants.DISPENSE.lowercase(), MenuConstants.INVESTIGATION.lowercase() -> true
-            else -> false
-        }
-
-    fun isPhysicianPrescriber(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PHYSICIAN_PRESCRIBER)
-        }
-        return false
-    }
-
-    fun getPhysicalExaminationTitle(
-        context: Context,
-        workflow: String,
-        isFemalePregnant: Boolean,
-    ): String {
-        if (workflow.equals(NCDMRUtil.MENTAL_HEALTH, true)) {
-            return context.getString(R.string.systemic_examinations)
-        }
-
-        if (workflow.equals(
-                DefinedParams.PregnancyANC,
-                true,
-            ) &&
-            SecuredPreference.isAncEnabled() &&
-            isFemalePregnant
-        ) {
-            return context.getString(R.string.obstetric_examination)
-        }
-
-        return context.getString(R.string.physical_examinations)
-    }
-
-    fun getAssessmentType(
-        context: Context,
-        type: String,
-    ): String =
-        when (type) {
-            context.getString(R.string.phq4_score) -> AssessmentDefinedParams.phq4
-            context.getString(R.string.phq9_score) -> AssessmentDefinedParams.phq9
-            context.getString(R.string.gad7_score) -> AssessmentDefinedParams.gad7
-            context.getString(R.string.suicidal_ideation) -> AssessmentDefinedParams.suicidalIdeation
-            context.getString(R.string.cage_aid) -> AssessmentDefinedParams.cageAid
-            else -> ""
-        }
-
-    fun mentalHealths(
-        questionarieId: String?,
-        observationId: String?,
-        result: Pair<String?, HashMap<String, Any>>,
-    ) {
-        result.second.let { mentalHealthMap ->
-            (mentalHealthMap[AssessmentDefinedParams.phq4] as? HashMap<String, Any>)?.let { phq4Map ->
-                if (phq4Map.isEmpty()) {
-                    mentalHealthMap.remove(AssessmentDefinedParams.phq4)
-                } else {
-                    questionarieId?.let { qId ->
-                        phq4Map[NCDMRUtil.questionnaireId] = qId
-                    }
-                }
-            }
-            (mentalHealthMap[AssessmentDefinedParams.phq9] as? HashMap<String, Any>)?.let { phq9Map ->
-                if (phq9Map.isEmpty()) {
-                    mentalHealthMap.remove(AssessmentDefinedParams.phq9)
-                } else {
-                    (phq9Map[AssessmentDefinedParams.PHQ9_Score] as? Int)?.let { phq9Score ->
-                        phq9Map[mentalHealthScore] = phq9Score
-                        phq9Map.remove(AssessmentDefinedParams.PHQ9_Score)
-                    }
-                    (phq9Map[AssessmentDefinedParams.PHQ9_Risk_Level] as? String)?.let { phq9RiskLevel ->
-                        phq9Map[RiskLevel] = phq9RiskLevel
-                        phq9Map.remove(AssessmentDefinedParams.PHQ9_Risk_Level)
-                    }
-                    (phq9Map[AssessmentDefinedParams.PHQ9_Mental_Health] as? ArrayList<*>)?.let { phq9MentalHealth ->
-                        phq9Map[MentalHealthDetails] = phq9MentalHealth
-                        phq9Map.remove(AssessmentDefinedParams.PHQ9_Mental_Health)
-                    }
-                    questionarieId?.let { qId ->
-                        phq9Map[NCDMRUtil.questionnaireId] = qId
-                    }
-                }
-            }
-            (mentalHealthMap[AssessmentDefinedParams.gad7] as? HashMap<String, Any>)?.let { gad7Map ->
-                if (gad7Map.isEmpty()) {
-                    mentalHealthMap.remove(AssessmentDefinedParams.gad7)
-                } else {
-                    (gad7Map[AssessmentDefinedParams.GAD7_Score] as? Int)?.let { gad7Score ->
-                        gad7Map[mentalHealthScore] = gad7Score
-                        gad7Map.remove(AssessmentDefinedParams.GAD7_Score)
-                    }
-                    (gad7Map[AssessmentDefinedParams.GAD7_Risk_Level] as? String)?.let { gad7RiskLevel ->
-                        gad7Map[RiskLevel] = gad7RiskLevel
-                        gad7Map.remove(AssessmentDefinedParams.GAD7_Risk_Level)
-                    }
-                    (gad7Map[AssessmentDefinedParams.GAD7_Mental_Health] as? ArrayList<*>)?.let { gad7MentalHealth ->
-                        gad7Map[MentalHealthDetails] = gad7MentalHealth
-                        gad7Map.remove(AssessmentDefinedParams.GAD7_Mental_Health)
-                    }
-                    questionarieId?.let { qId ->
-                        gad7Map[NCDMRUtil.questionnaireId] = qId
-                    }
-                }
-            }
-            (mentalHealthMap[AssessmentDefinedParams.suicidalIdeation] as? HashMap<String, Any>)?.let { suicideScreener ->
-                if (suicideScreener.isEmpty()) {
-                    mentalHealthMap.remove(AssessmentDefinedParams.suicidalIdeation)
-                } else {
-                    observationId?.let { oId ->
-                        suicideScreener[AssessmentDefinedParams.ObservationID] = oId
-                    }
-                }
-            }
-            (mentalHealthMap[AssessmentDefinedParams.cageAid] as? HashMap<String, Any>)?.let { substanceAbuse ->
-                if (substanceAbuse.isEmpty()) {
-                    mentalHealthMap.remove(AssessmentDefinedParams.cageAid)
-                } else {
-                    observationId?.let { oId ->
-                        substanceAbuse[AssessmentDefinedParams.ObservationID] = oId
-                    }
-                }
-            }
-        }
-    }
-
-    fun getModifiedResponse(response: List<VillageEntity>): List<VillageEntity> {
-        val (villages, otherVillage) = response.partition { it.chiefdomId != null }
-        return ArrayList<VillageEntity>().apply {
-            addAll(villages)
-            addAll(otherVillage)
-        }
-    }
-
-    fun isHealthScreener(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(HEALTH_SCREENER)
-        }
-        return false
-    }
-
-    fun isChp(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(COMMUNITY_HEALTH_PROMOTER)
-        }
-        return false
-    }
-
-    fun isCommunityOrNot(): String =
-        if (isCommunity()) {
-            DefinedParams.COMMUNITY
-        } else {
-            DefinedParams.NON_COMMUNITY
-        }
-
-    fun isNutritionist(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(RoleConstant.NUTRITIONIST)
-        }
-        return false
-    }
-
-    fun isCha(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(COMMUNITY_HEALTH_ASSISTANT)
-        }
-        return false
     }
 
     fun isFo(): Boolean = SecuredPreference.getUserDetails()?.roles?.any { it.name == FO } == true
@@ -2245,25 +1810,6 @@ object CommonUtils {
     fun isEyeCareWorkflowEnabledForUser(): Boolean = !isCHCP()
 
     fun isEyeCareMenuId(menuId: String?): Boolean = menuId.equals(MenuConstants.EYE_CARE_MENU_ID, ignoreCase = true)
-
-    fun gestationalWeekLimitCheck(date: String?): Boolean {
-        date?.let {
-            DateUtils.calculateGestationalWeeks(it)?.let { weeks ->
-                if (weeks in 4..40) {
-                    return true
-                }
-            }
-        }
-        return false
-    }
-
-    fun isTiberbuUser(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(RoleConstant.TIBERBU_PROVIDER)
-        }
-        return false
-    }
 
     fun parseUserLocale(): String {
         val preference = SecuredPreference.getCultureName()
@@ -2297,63 +1843,6 @@ object CommonUtils {
 
         return Period.between(birthDate, currentDate).years
     }
-
-    fun mandatoryNotRequired(): Boolean = isNonCommunity() && (isProvider() || isPhysicianPrescriber())
-
-    fun isDateHigherThanInput(
-        dateString: String,
-        noOfDayFever: Int,
-    ): Boolean {
-        // Parse the given date string
-        val formatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME
-            .withLocale(Locale.ENGLISH)
-        val givenDate = LocalDate.parse(dateString, formatter)
-
-        // Get the current date
-        val currentDate = LocalDate.now()
-
-        // Calculate the number of days between the current date and the given date
-        val daysDifference = ChronoUnit.DAYS.between(givenDate, currentDate).toInt()
-
-        // Check if the given date is not lesser than the noOfDayFever
-        return daysDifference >= noOfDayFever
-    }
-
-    fun formatDecimalValue(value: String?): String? {
-        if (value.isNullOrEmpty()) return null
-
-        return try {
-            val number = value.toDouble()
-            if (number % 1.0 == 0.0) {
-                number.toInt().toString()
-            } else {
-                number.toString()
-            }
-        } catch (e: NumberFormatException) {
-            null
-        }
-    }
-
-    fun isPeerSuperVisor(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PEER_SUPERVISOR)
-        }
-        return false
-    }
-
-    fun Map<String, String?>.toFormattedList(): List<String> =
-        this.map { (key, value) ->
-            if (value.isNullOrBlank()) key else "$key : $value"
-        }
-
-    fun Map<String, String>.toFormattedListWithHyphen(): List<String> = this.map { (key, value) -> "$key - $value" }
-
-    fun convertListToIndexedString(dispensedList: ArrayList<String>): String =
-        dispensedList
-            .nullIfEmpty()
-            ?.mapIndexed { index, item -> "${index + 1}. ${item.capitalizeFirstChar()}" }
-            ?.joinToString(separator = "\n") ?: "-"
 
     fun applyInsets(
         activity: Activity,
@@ -2453,46 +1942,6 @@ object CommonUtils {
         }
     }
 
-    fun isProgramOrganizer(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PROGRAM_ORGANIZER)
-        }
-        return false
-    }
-
-    fun isFieldOrganizer(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(FIELD_ORGANIZER)
-        }
-        return false
-    }
-
-    fun isParaCounselor(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PARA_COUNSELLOR) || isHealthScreener()
-        }
-        return false
-    }
-
-    fun isOnlyParaCounselor(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PARA_COUNSELLOR)
-        }
-        return false
-    }
-
-    fun isPsychologist(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PSYCHOLOGIST)
-        }
-        return false
-    }
-
     fun isHealthEducator(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
         if (userRole != null) {
@@ -2505,22 +1954,6 @@ object CommonUtils {
         SecuredPreference.getUserDetails()?.roles?.any { role ->
             role.name == TECHNICAL_TELECOUNSELOR || role.name == NON_TECHNICAL_TELECOUNSELOR
         } ?: false
-
-    fun isParamedic(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(PARAMEDIC)
-        }
-        return false
-    }
-
-    fun isMedicalDoctor(): Boolean {
-        val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
-        if (userRole != null) {
-            return userRole.contains(MEDICAL_DOCTOR)
-        }
-        return false
-    }
 
     fun isCHCP(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
@@ -2571,13 +2004,6 @@ object CommonUtils {
     }
 
     fun getCallType(selectedTab: String?): String? = selectedTab
-
-    fun loadableUser(loadDefaultsFor: ArrayList<String>? = null): Boolean {
-        val role = SecuredPreference.getUserDetails()?.roles?.first() ?: ""
-        return loadDefaultsFor?.contains(role) != true
-    }
-
-    fun validUserUnionIds(unionIds: List<Long>?): List<Long> = unionIds.orEmpty()
 
     fun getSpannableString(
         clickableSpan: ClickableSpan,

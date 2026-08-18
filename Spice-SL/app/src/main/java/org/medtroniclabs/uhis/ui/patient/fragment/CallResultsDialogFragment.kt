@@ -3,7 +3,6 @@ package org.medtroniclabs.uhis.ui.patient.fragment
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -192,9 +191,7 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                     null // "--Select--" selected or invalid index
                 }
 
-                if (selectedReason.equals(DefinedParams.COMPLIANCE_TYPE_OTHER) &&
-                    !CommonUtils.isHealthScreener()
-                ) {
+                if (selectedReason.equals(DefinedParams.COMPLIANCE_TYPE_OTHER)) {
                     binding.tvOtherReason.visibility = View.VISIBLE
                     binding.etOtherNotes.visibility = View.VISIBLE
                     binding.dialogScrollView.post {
@@ -251,75 +248,38 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
         binding.labelHeader.ivClose.visibility = View.INVISIBLE
         binding.tvSuccessful.safeClickListener(this)
         binding.tvUnsuccessful.safeClickListener(this)
-        binding.tvWrongNumber.safeClickListener(this)
-        val heightInPx = TypedValue
-            .applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                65f, // 65sdp
-                resources.displayMetrics,
-            ).toInt()
-
-        if (!CommonUtils.isHealthScreener()) {
-            binding.tvUnsuccessful.background =
-                ContextCompat.getDrawable(requireContext(), R.drawable.right_mh_view_selector)
-            binding.tvWrongNumber.visibility = View.GONE
-        } else {
-            val paramsSuccess = binding.tvSuccessful.layoutParams
-            paramsSuccess.height = heightInPx
-            binding.tvSuccessful.layoutParams = paramsSuccess
-
-            val paramsUn = binding.tvUnsuccessful.layoutParams
-            paramsUn.height = heightInPx
-            binding.tvUnsuccessful.layoutParams = paramsUn
-
-            val paramsWn = binding.tvWrongNumber.layoutParams
-            paramsWn.height = heightInPx
-            binding.tvWrongNumber.layoutParams = paramsWn
-        }
+        binding.tvUnsuccessful.background =
+            ContextCompat.getDrawable(requireContext(), R.drawable.right_mh_view_selector)
         binding.tvYes.safeClickListener(this)
         binding.tvNo.safeClickListener(this)
         binding.btnSubmit.setOnClickListener {
             val totalTimeTaken = calculateTotalTimeTaken()
 
-            if (CommonUtils.isHealthScreener()) {
-                if (callViewModel.callResultStatus == FollowUpCallStatus.SUCCESSFUL.name) {
-                    updateValueForSuccessful()
-                }
-
-                updateStatus(
-                    callViewModel.callResultStatus,
-                    callViewModel.isWillingToVisit,
-                    callViewModel.reason,
-                    callViewModel.otherReason,
-                    totalTimeTaken = totalTimeTaken,
-                )
+            if (callViewModel.isCalled == true) {
+                updateValueForSuccessful()
             } else {
-                if (callViewModel.isCalled == true) {
-                    updateValueForSuccessful()
-                } else {
-                    callViewModel.callResultStatus = FollowUpCallStatus.UNSUCCESSFUL.name
-                    callViewModel.otherReason = null
-                    val reasonsArray = arrayOf(
-                        getString(R.string.please_select),
-                        DefinedParams.WRONG_NUMBER,
-                        DefinedParams.UNREACHABLE,
-                    )
-                    val selectedReasonPosition = binding.spUnsuccessfulReason.selectedItemPosition
-
-                    callViewModel.reason = if (selectedReasonPosition != 0) {
-                        reasonsArray[selectedReasonPosition]
-                    } else {
-                        null
-                    }
-                }
-                updateStatus(
-                    callViewModel.callResultStatus,
-                    callViewModel.isWillingToVisit,
-                    callViewModel.reason,
-                    callViewModel.otherReason,
-                    totalTimeTaken = totalTimeTaken,
+                callViewModel.callResultStatus = FollowUpCallStatus.UNSUCCESSFUL.name
+                callViewModel.otherReason = null
+                val reasonsArray = arrayOf(
+                    getString(R.string.please_select),
+                    DefinedParams.WRONG_NUMBER,
+                    DefinedParams.UNREACHABLE,
                 )
+                val selectedReasonPosition = binding.spUnsuccessfulReason.selectedItemPosition
+
+                callViewModel.reason = if (selectedReasonPosition != 0) {
+                    reasonsArray[selectedReasonPosition]
+                } else {
+                    null
+                }
             }
+            updateStatus(
+                callViewModel.callResultStatus,
+                callViewModel.isWillingToVisit,
+                callViewModel.reason,
+                callViewModel.otherReason,
+                totalTimeTaken = totalTimeTaken,
+            )
         }
         updateButtonStates()
         if (callViewModel.isNonProdEnv()) {
@@ -375,18 +335,6 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                 binding.dialogScrollView.post {
                     binding.dialogScrollView.smoothScrollTo(0, binding.tvYes.top)
                 }
-
-                if (CommonUtils.isHealthScreener()) {
-                    callViewModel.callResultStatus = FollowUpCallStatus.SUCCESSFUL.name
-                    binding.tvSuccessful.isSelected = true
-                    binding.tvUnsuccessful.isSelected = false
-                    binding.tvWrongNumber.isSelected = false
-                    // binding.tvUHC.visibility = View.GONE
-                    // binding.visitBtn.visibility = View.GONE
-                    binding.spUnsuccessfulReason.visibility = View.GONE
-                    binding.tvReasonUnsuccess.visibility = View.GONE
-                    //  binding.btnSubmit.isEnabled = true
-                }
             }
 
             R.id.tvUnsuccessful -> {
@@ -399,33 +347,6 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                 updateButtonStates()
                 binding.dialogScrollView.post {
                     binding.dialogScrollView.smoothScrollTo(0, binding.spUnsuccessfulReason.top)
-                }
-
-                if (CommonUtils.isHealthScreener()) {
-                    callViewModel.callResultStatus = FollowUpCallStatus.UNSUCCESSFUL.name
-                    binding.tvSuccessful.isSelected = false
-                    binding.tvUnsuccessful.isSelected = true
-                    binding.tvWrongNumber.isSelected = false
-                    binding.tvUHC.visibility = View.GONE
-                    binding.visitBtn.visibility = View.GONE
-                    binding.spUnsuccessfulReason.visibility = View.GONE
-                    binding.tvReasonUnsuccess.visibility = View.GONE
-                    binding.btnSubmit.isEnabled = true
-                }
-            }
-
-            R.id.tvWrongNumber -> {
-                callViewModel.isWillingToVisit = null
-                if (CommonUtils.isHealthScreener()) {
-                    callViewModel.callResultStatus = FollowUpCallStatus.WRONG_NUMBER.name
-                    binding.tvSuccessful.isSelected = false
-                    binding.tvUnsuccessful.isSelected = false
-                    binding.tvWrongNumber.isSelected = true
-                    binding.tvUHC.visibility = View.GONE
-                    binding.visitBtn.visibility = View.GONE
-                    binding.spUnsuccessfulReason.visibility = View.GONE
-                    binding.tvReasonUnsuccess.visibility = View.GONE
-                    binding.btnSubmit.isEnabled = true
                 }
             }
 
@@ -556,14 +477,10 @@ class CallResultsDialogFragment : DialogFragment(), View.OnClickListener {
                     isWillingToVisitUHC = willingToVisit,
                     reason = reason,
                     otherReason = otherReason,
-                    wrongNumber = if (!CommonUtils.isHealthScreener()) {
-                        reason?.equals(
-                            DefinedParams.WRONG_NUMBER,
-                            ignoreCase = true,
-                        ) == true
-                    } else {
-                        status.equals(FollowUpCallStatus.WRONG_NUMBER.name, ignoreCase = true)
-                    },
+                    wrongNumber = reason?.equals(
+                        DefinedParams.WRONG_NUMBER,
+                        ignoreCase = true,
+                    ) == true,
                     duration = totalTimeTaken,
                 ),
             )

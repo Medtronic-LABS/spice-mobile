@@ -105,11 +105,7 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
                 IDENTITY_TYPE_FIELD -> onIdentityTypeSelected(map[id] as? String)
             }
         }
-        if (CommonUtils.isCommunity()) {
-            ncdFormViewModel.getFormFromAsset(requireContext(), REGISTRATION_FORM_ASSET)
-        } else {
-            ncdFormViewModel.getNCDForm(MenuConstants.REGISTRATION.lowercase())
-        }
+        ncdFormViewModel.getFormFromAsset(requireContext(), REGISTRATION_FORM_ASSET)
     }
 
     private fun attachObserver() {
@@ -385,9 +381,7 @@ class NCDPatientEditFragment : BaseFragment(), FormEventListener, View.OnClickLi
     private fun prefillPatientFields(model: PatientListRespModel) {
         FormAutofill.start(requireContext(), formGenerator, model)
         prefillHouseNumber(model)
-        if (CommonUtils.isCommunity()) {
-            prefillCommunityFields(model)
-        }
+        prefillCommunityFields(model)
     }
 
     private fun prefillHouseNumber(model: PatientListRespModel) {

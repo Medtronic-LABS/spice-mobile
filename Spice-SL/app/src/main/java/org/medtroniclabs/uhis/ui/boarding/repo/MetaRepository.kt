@@ -13,7 +13,6 @@ import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
-import org.medtroniclabs.uhis.common.RoleConstant.PROVIDER
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.ClinicalWorkflow
 import org.medtroniclabs.uhis.data.ConsentFormResponse
@@ -201,17 +200,7 @@ class MetaRepository @Inject constructor(
                                 }
                             }
                             roomHelper.deleteAllMenus()
-                            if (CommonUtils.isRolePresent()) {
-                                val clinicalWorkFlows = defaultHealthFacility?.clinicalWorkflows
-                                clinicalWorkFlows?.takeIf { it.isNotEmpty() }?.let {
-                                    saveClinicalWorkflowsForProvider(clinicalWorkFlows)
-                                }
-                                if (CommonUtils.isNonCommunity()) {
-                                    handleMeta(menu, meta)
-                                }
-                            } else {
-                                handleMeta(menu, meta)
-                            }
+                            handleMeta(menu, meta)
                             workflowNames.addAll(workflowIds.orEmpty())
                             savePregnancyAncStatus(userHealthFacilities?.find { it.id == SecuredPreference.getOrganizationId() })
                             identityTypes?.let { types ->
@@ -266,7 +255,7 @@ class MetaRepository @Inject constructor(
                             val formsResponse = async {
                                 apiHelper.getForms(
                                     FormRequest(
-                                        nonNcdWorkflowEnabled = CommonUtils.isCommunity(),
+                                        nonNcdWorkflowEnabled = true, // CommonUtils.isCommunity() = True
                                         workflowNames,
                                     ),
                                 )
@@ -276,24 +265,18 @@ class MetaRepository @Inject constructor(
                                     return@with Resource(state = ResourceState.ERROR)
                                 }
                                 formsResponse.body()?.entity?.apply {
-                                    if (CommonUtils.isCommunity()) {
-                                        formData?.let {
-                                            saveFormsInDb(it)
-                                        } ?: run {
-                                            return@with Resource(state = ResourceState.ERROR)
-                                        }
-                                        screening?.let {
-                                            roomHelper.insertConsentForm(
-                                                ConsentForm(
-                                                    type = SCREENING_UNIQUE_ID,
-                                                    content = it.consentForm,
-                                                ),
-                                            )
-                                        }
+                                    formData?.let {
+                                        saveFormsInDb(it)
+                                    } ?: run {
+                                        return@with Resource(state = ResourceState.ERROR)
                                     }
-                                    if (CommonUtils.isNonCommunity()) {
-                                        saveNcdFormsInDb(this)
-                                        saveNcdModelQuestions(modelQuestions)
+                                    screening?.let {
+                                        roomHelper.insertConsentForm(
+                                            ConsentForm(
+                                                type = SCREENING_UNIQUE_ID,
+                                                content = it.consentForm,
+                                            ),
+                                        )
                                     }
                                     clinicalTools?.let {
                                         saveClinicalWorkflowsInDb(it)
@@ -427,32 +410,6 @@ class MetaRepository @Inject constructor(
                             roomHelper.deleteAllSymptoms()
                         }
                         onProgress?.invoke(ResourceLoadingSyncProgress.FORM_METADATA_COMPLETE)
-                        if (CommonUtils.isNonCommunity()) {
-                            val userTermsAndConditionsMeta = async {
-                                apiHelper.getUserTermsAndConditions(
-                                    TermsAndConditionsModel(countryId = SecuredPreference.getCountryId()),
-                                )
-                            }.await()
-                            if (userTermsAndConditionsMeta.isSuccessful && userTermsAndConditionsMeta.body()?.status == true) {
-                                if (userTermsAndConditionsMeta.body()?.entity == null) {
-                                    return@with Resource(state = ResourceState.ERROR)
-                                }
-                                userTermsAndConditionsMeta.body()?.entity?.let { res ->
-                                    if (res.id != null && !res.formInput.isNullOrBlank()) {
-                                        roomHelper.saveConsent(
-                                            ConsentEntity(
-                                                formType = DefinedParams.Landing,
-                                                formInput = res.formInput,
-                                            ),
-                                        )
-                                    } else {
-                                        return@with Resource(state = ResourceState.ERROR)
-                                    }
-                                }
-                            } else {
-                                return@with Resource(state = ResourceState.ERROR)
-                            }
-                        }
                         onProgress?.invoke(ResourceLoadingSyncProgress.METADATA_PHASE_COMPLETE)
                         Resource(state = ResourceState.SUCCESS)
                     }
@@ -590,25 +547,6 @@ class MetaRepository @Inject constructor(
             saveMenusInDb(menu.menus, menu.roleName)
         }
         menu.meta?.let { meta.addAll(it) }
-    }
-
-    private suspend fun saveClinicalWorkflowsForProvider(clinicalWorkflows: List<ClinicalWorkflow>) {
-        val workflowList = clinicalWorkflows.filter { workflow ->
-            workflow.conditions?.any { condition ->
-                condition.moduleType == MedicalReviewTypeEnums.medicalReview.name.lowercase()
-            } ?: false
-        }
-        val menuList = ArrayList<MenuDetail>()
-        workflowList.forEach {
-            menuList.add(
-                MenuDetail(
-                    name = it.workflowName,
-                    order = it.displayOrder,
-                    workflowName = it.workflowName,
-                ),
-            )
-        }
-        saveMenusInDb(menuList, PROVIDER)
     }
 
     private suspend fun saveConsentForm(consentForm: ConsentFormResponse?) {

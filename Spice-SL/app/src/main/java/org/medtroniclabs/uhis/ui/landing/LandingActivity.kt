@@ -25,7 +25,6 @@ import androidx.core.view.isNotEmpty
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.Constraints
 import androidx.work.Data
@@ -58,7 +57,6 @@ import org.medtroniclabs.uhis.appextensions.isVisible
 import org.medtroniclabs.uhis.appextensions.openPlayStore
 import org.medtroniclabs.uhis.appextensions.setError
 import org.medtroniclabs.uhis.appextensions.startBackgroundOfflineSync
-import org.medtroniclabs.uhis.appextensions.triggerOneTimeWorker
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.ApiManager
 import org.medtroniclabs.uhis.common.CommonUtils
@@ -66,28 +64,17 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.REFRESH_FRAGMENT
 import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.common.TransferStatusEnum
 import org.medtroniclabs.uhis.databinding.ActivityLandingBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.CultureLocaleModel
-import org.medtroniclabs.uhis.ncd.data.NCDPatientTransferNotificationCountRequest
-import org.medtroniclabs.uhis.ncd.data.NCDPatientTransferUpdateRequest
 import org.medtroniclabs.uhis.ncd.data.NCDSupportRequest
-import org.medtroniclabs.uhis.ncd.data.PatientTransfer
-import org.medtroniclabs.uhis.ncd.data.PatientTransferListResponse
-import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationRequest
 import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.ncd.landing.dialog.LanguagePreferenceDialog
-import org.medtroniclabs.uhis.ncd.landing.dialog.NCDOfflineDataDialog
 import org.medtroniclabs.uhis.ncd.landing.dialog.NCDSupportDialogFragment
 import org.medtroniclabs.uhis.ncd.landing.dialog.NCDSupportDialogListener
-import org.medtroniclabs.uhis.ncd.landing.ui.UserTermsConditionsActivity
-import org.medtroniclabs.uhis.ncd.landing.viewmodel.NCDOfflineDataViewModel
 import org.medtroniclabs.uhis.network.NetworkConstants
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
-import org.medtroniclabs.uhis.ui.ChooseSiteDialogueFragment
-import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.PrivacyPolicyFragment
 import org.medtroniclabs.uhis.ui.boarding.LoginActivity
 import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
@@ -110,7 +97,6 @@ class LandingActivity :
     lateinit var binding: ActivityLandingBinding
 
     private val viewModel: LandingViewModel by viewModels()
-    private val offlineDataViewModel: NCDOfflineDataViewModel by viewModels()
     private val languageViewModel: LanguagePreferenceViewModel by viewModels()
 
     @Inject
@@ -157,24 +143,11 @@ class LandingActivity :
             keepSplashOnScreen = false
             finish()
             return
-        } else {
-            if (CommonUtils.isNonCommunity()) {
-                val isFromLauncher: Boolean =
-                    intent?.categories?.contains(Intent.CATEGORY_LAUNCHER) ?: false
-                if (isFromLauncher && !SecuredPreference.getTermsAndConditionsStatus()) {
-                    startActivity(Intent(this, UserTermsConditionsActivity::class.java))
-                    keepSplashOnScreen = false
-                    finish()
-                    return
-                }
-            }
         }
 
         // Initiate schedule worker
         startSyncWorker()
 
-        // screening and assessment sync
-        offlineDataViewModel.getCountOfflineData()
         binding = ActivityLandingBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Since landing activity is setting content with setContentView,
@@ -186,9 +159,6 @@ class LandingActivity :
             binding.fakeNavBar,
             false,
         )
-        if (CommonUtils.isNonCommunity()) {
-            languageViewModel.getCultures()
-        }
         initializeDrawerView()
         initializeHomeViews()
         updateSideBarFooter()
@@ -209,26 +179,7 @@ class LandingActivity :
         viewModel.deleteDuplicateAssessmentHistory()
     }
 
-    private fun syncScreeningAndAssessment() {
-        val screening = offlineDataViewModel.screeningCount.value ?: 0
-        val assessment = offlineDataViewModel.assessmentType.value ?: 0
-        if (CommonUtils.isNonCommunity() && ((!CommonUtils.isCha() && screening > 0) || assessment > 0)) {
-            withNetworkAvailability(online = {
-                this.triggerOneTimeWorker()
-                checkBGSyncStatusForNCD()
-            }, isErrorShow = false)
-        }
-    }
-
     private fun attachObserver() {
-        offlineDataViewModel.screeningCount.observe(this) {
-            syncScreeningAndAssessment()
-        }
-        offlineDataViewModel.assessmentType.observe(this) {
-        }
-        offlineDataViewModel.followUpType.observe(this) {
-        }
-
         viewModel.patientUpdateResponse.observe(this) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -605,35 +556,19 @@ class LandingActivity :
      * method to initialize home view toolbar and views
      */
     private fun initializeHomeViews() {
-        if (CommonUtils.isNonCommunity()) {
-            binding.navNotificationView.visible()
-            binding.appBarMain.clNotification.visible()
-        } else {
-            if (CommonUtils.isPeerSuperVisor()) {
-                binding.uploadLog.gone()
-                binding.appBarMain.clNotification.visible()
-                binding.tvDialogTitle.text = getString(R.string.notifications)
-            }
-        }
         binding.appBarMain.ivNotification.safeClickListener(this)
         binding.appBarMain.tvNotificationCount.safeClickListener(this)
 
-        val isNotificationVisible =
-            CommonUtils.isNCDProvider() || CommonUtils.isPhysicianPrescriber() || CommonUtils.isPeerSuperVisor()
-        if (isNotificationVisible) {
-            binding.appBarMain.ivNotification.visible()
-        } else {
-            binding.drawerLayout.setDrawerLockMode(
-                DrawerLayout.LOCK_MODE_LOCKED_CLOSED,
-                GravityCompat.END,
-            )
-            binding.appBarMain.ivNotification.gone()
-        }
+        binding.drawerLayout.setDrawerLockMode(
+            DrawerLayout.LOCK_MODE_LOCKED_CLOSED,
+            GravityCompat.END,
+        )
+        binding.appBarMain.ivNotification.gone()
         binding.ivClose.safeClickListener(this)
     }
 
     private fun startSyncWorker() {
-        if (CommonUtils.isChw() || CommonUtils.isCHCP() || (CommonUtils.isNonCommunity() && CommonUtils.isChp())) {
+        if (CommonUtils.isChw() || CommonUtils.isCHCP()) {
             startBackgroundOfflineSync()
             checkBGSyncStatus()
         }
@@ -642,25 +577,8 @@ class LandingActivity :
     private fun initializeDrawerView() {
         val menu: Menu = binding.navView.menu
         val offlineSyncMenuItem: MenuItem? = menu.findItem(R.id.offline_sync)
-        val changeFacilityMenuItem: MenuItem? = menu.findItem(R.id.changeFacility)
-        if (CommonUtils.isCommunity() && !CommonUtils.isChw() && !CommonUtils.isCHCP() && offlineSyncMenuItem != null) {
+        if (!CommonUtils.isChw() && !CommonUtils.isCHCP() && offlineSyncMenuItem != null) {
             menu.removeItem(offlineSyncMenuItem.itemId)
-        }
-        if (CommonUtils.isCommunity() && !CommonUtils.isProvider() && changeFacilityMenuItem != null) {
-            menu.removeItem(changeFacilityMenuItem.itemId)
-        }
-
-        if (CommonUtils.isNonCommunity()) {
-            offlineSyncMenuItem?.let {
-                if (CommonUtils.isTiberbuUser() || CommonUtils.isCha()) {
-                    menu.removeItem(it.itemId)
-                }
-            }
-            changeFacilityMenuItem?.let {
-                if (CommonUtils.isChp() || CommonUtils.isCha()) {
-                    menu.removeItem(it.itemId)
-                }
-            }
         }
 
         if (CommonUtils.isFoPoOrChcp() || CommonUtils.isHealthEducator() || CommonUtils.isNurse() || CommonUtils.isTeleCounselor()) {
@@ -680,11 +598,7 @@ class LandingActivity :
         binding.drawerLayout.addDrawerListener(this)
         toggle.syncState()
         binding.navView.setNavigationItemSelectedListener(this)
-        if (CommonUtils.isNonCommunity()) {
-            binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED, GravityCompat.END)
-        } else {
-            binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END)
-        }
+        binding.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END)
     }
 
     private fun updateSideBarFooter() {
@@ -737,17 +651,7 @@ class LandingActivity :
             }
 
             R.id.offline_sync -> {
-                if (CommonUtils.isCommunity()) {
-                    goToOfflineSyncPage()
-                } else {
-                    binding.drawerLayout.closeDrawer(GravityCompat.START)
-                    val ncdOfflineDataDialog =
-                        supportFragmentManager.findFragmentByTag(NCDOfflineDataDialog.TAG)
-                    ncdOfflineDataDialog ?: NCDOfflineDataDialog.newInstance().show(
-                        supportFragmentManager,
-                        NCDOfflineDataDialog.TAG,
-                    )
-                }
+                goToOfflineSyncPage()
                 return true
             }
 
@@ -769,16 +673,6 @@ class LandingActivity :
                         false,
                     ) {}
                 }
-            }
-
-            R.id.changeFacility -> {
-                binding.drawerLayout.closeDrawer(GravityCompat.START)
-                val chooseSiteDialogueFragment = ChooseSiteDialogueFragment.newInstance()
-                chooseSiteDialogueFragment.show(
-                    supportFragmentManager,
-                    ChooseSiteDialogueFragment.TAG,
-                )
-                return true
             }
 
             /*
@@ -867,7 +761,7 @@ class LandingActivity :
     @SuppressLint("SourceLockedOrientationActivity")
     private fun handleNavigation(isDeepLink: Boolean = false) {
         setToolbarTitle(getString(R.string.home_title), R.dimen._20ssp)
-        if (CommonUtils.isChwChp()) {
+        if (CommonUtils.isChw()) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
         val bundle = Bundle().apply {
@@ -897,33 +791,14 @@ class LandingActivity :
     override fun onDrawerOpened(drawerView: View) {
         when (drawerView.id) {
             R.id.nav_notification_view -> {
-                if (CommonUtils.isCommunity() && CommonUtils.isPeerSuperVisor()) {
-                    viewModel.notificationIsViewed = true
-                    val request = PeerSupervisorNotificationRequest(
-                        userId = SecuredPreference.getUserId().toString(),
-                    )
-                    viewModel.getCBSUpdatedNotificationList(request)
-                } else {
-                    viewModel.notificationIsViewed = false
-                }
+                viewModel.notificationIsViewed = false
             }
-        }
-    }
-
-    private fun doRefreshForDataUpdate() {
-        if (CommonUtils.isNCDProvider() || CommonUtils.isPhysicianPrescriber()) {
-            viewModel.patientTransferNotificationCount(
-                NCDPatientTransferNotificationCountRequest(
-                    SecuredPreference.getOrganizationId().toString(),
-                ),
-            )
         }
     }
 
     override fun onDrawerClosed(drawerView: View) {
         when (drawerView.id) {
             R.id.nav_notification_view -> {
-                doRefreshForDataUpdate()
             }
         }
     }
@@ -946,15 +821,6 @@ class LandingActivity :
     override fun onDialogDismissListener(isFinish: Boolean) {
         val homeMenuItem = binding.navView.menu.findItem(R.id.home)
         onNavigationItemSelected(homeMenuItem)
-        if (isFinish) {
-            if (CommonUtils.isNonCommunity()) {
-                withNetworkAvailability(online = {
-                    this.triggerOneTimeWorker()
-                    // Added chp condition inside the method
-                    startSyncWorker()
-                })
-            }
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1026,7 +892,6 @@ class LandingActivity :
 
     override fun onResume() {
         super.onResume()
-        doRefreshForDataUpdate()
         resumeInProgressAppUpdateIfAny()
     }
 
@@ -1197,16 +1062,6 @@ class LandingActivity :
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        if (CommonUtils.isCommunity() && CommonUtils.isPeerSuperVisor()) {
-            val request = PeerSupervisorNotificationRequest(
-                userId = SecuredPreference.getUserId().toString(),
-            )
-            viewModel.getCBSNotificationList(request)
-        }
-    }
-
     private fun showLogoutDialogFlow() {
         showErrorDialogue(
             getString(R.string.alert),
@@ -1215,36 +1070,10 @@ class LandingActivity :
             cancelBtnName = getString(R.string.no),
             isNegativeButtonNeed = true,
         ) { isPositive ->
-            if (CommonUtils.isCommunity() && CommonUtils.isPeerSuperVisor()) {
-                SecuredPreference.putString(
-                    SecuredPreference.EnvironmentKey.PEER_SUPERVISOR_NOTIFICATION_TOKEN.name,
-                    SecuredPreference.getString(SecuredPreference.EnvironmentKey.TOKEN.toString()),
-                )
-            }
-
             val isNetworkAvailable = connectivityManager.isNetworkAvailable()
 
             if (isPositive && SecuredPreference.logout(isNetworkAvailable)) {
-                if (CommonUtils.isPeerSuperVisor()) {
-                    if (!isNetworkAvailable) {
-                        Handler(Looper.getMainLooper()).postDelayed({
-                            showErrorDialogue(
-                                getString(R.string.error),
-                                getString(R.string.no_internet_error),
-                                isNegativeButtonNeed = false,
-                            ) {}
-                        }, 600)
-                    } else {
-                        if (SecuredPreference.notificationIds != null && viewModel.notificationIsViewed) {
-                            viewModel.updateCBSNotification()
-                        } else {
-                            SecuredPreference.removePeerSupervisorToken()
-                            finishLogout()
-                        }
-                    }
-                } else {
-                    finishLogout()
-                }
+                finishLogout()
             } else {
                 val homeMenuItem = binding.navView.menu.findItem(R.id.home)
                 selectNavigationMenu(homeMenuItem)

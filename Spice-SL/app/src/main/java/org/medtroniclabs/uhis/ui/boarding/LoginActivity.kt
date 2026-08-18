@@ -170,7 +170,7 @@ class LoginActivity : BaseActivity(), View.OnClickListener {
         binding.tvPasswordLabel.markMandatory()
         val oldUserName =
             SecuredPreference.getString(SecuredPreference.EnvironmentKey.USERNAME.name)
-        if (!oldUserName.isNullOrEmpty() && CommonUtils.isCommunity()) {
+        if (!oldUserName.isNullOrEmpty()) {
             binding.userName.setText(oldUserName)
             binding.userName.isEnabled = false
         }

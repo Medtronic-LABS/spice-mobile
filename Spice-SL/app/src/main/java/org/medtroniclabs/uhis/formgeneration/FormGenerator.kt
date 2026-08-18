@@ -2107,10 +2107,8 @@ class FormGenerator(
 
             if (isMandatory) {
                 binding.tvYear.markMandatory()
-                if (CommonUtils.isCommunity()) {
-                    binding.tvWeeks.markMandatory()
-                    binding.tvMonths.markMandatory()
-                }
+                binding.tvWeeks.markMandatory()
+                binding.tvMonths.markMandatory()
                 binding.tvDateOfBirth.markMandatory()
             }
             getFamilyView(family)?.addView(binding.root) ?: run {

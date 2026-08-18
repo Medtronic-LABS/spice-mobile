@@ -11,7 +11,6 @@ import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.textOrEmpty
-import org.medtroniclabs.uhis.appextensions.textOrHyphen
 import org.medtroniclabs.uhis.appextensions.visible
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.getContactNumber
@@ -82,15 +81,6 @@ class ProfileDialogFragment : DialogFragment(), View.OnClickListener {
     }
 
     private fun initView() {
-        if (CommonUtils.isNonCommunity()) {
-            binding.tvDesignationText.visible()
-            binding.tvDesignationLabel.visible()
-            binding.tvDesignationSeparator.visible()
-        } else {
-            binding.tvDesignationText.gone()
-            binding.tvDesignationLabel.gone()
-            binding.tvDesignationSeparator.gone()
-        }
         with(binding) {
             ivClose.safeClickListener(this@ProfileDialogFragment)
         }
@@ -104,7 +94,6 @@ class ProfileDialogFragment : DialogFragment(), View.OnClickListener {
                 user.lastName.textOrEmpty(),
             )
             tvGenderText.text = user.gender.takeIf { it?.isNotBlank() == true } ?: getString(R.string.separator_double_hyphen)
-            tvDesignationText.text = user.designation?.name.textOrHyphen()
             tvEmailText.text = user.username.takeIf { it.isNotBlank() } ?: getString(R.string.separator_double_hyphen)
             tvPhoneNumberText.text = getContactNumber(user.phoneNumber.takeIf { it?.isNotBlank() == true }) ?: getString(R.string.separator_double_hyphen)
             if (user.villages.isNullOrEmpty()) {

@@ -93,10 +93,8 @@ class ResourceLoadingScreen : BaseActivity() {
                 }
 
                 ResourceState.SUCCESS -> {
-                    if ((CommonUtils.isChw() || CommonUtils.isCHCP()) && CommonUtils.isCommunity()) {
+                    if (CommonUtils.isChw() || CommonUtils.isCHCP()) {
                         viewModel.downloadInitialDetails()
-                    } else if (CommonUtils.isNonCommunity() && CommonUtils.isChp()) {
-                        viewModel.downloadTheFollowUpData()
                     } else {
                         viewModel.markSyncProgressComplete()
                         launchLandingScreen()
@@ -133,9 +131,6 @@ class ResourceLoadingScreen : BaseActivity() {
 
                 ResourceState.SUCCESS -> {
                     launchLandingScreen()
-                    if (CommonUtils.isNonCommunity() && connectivityManager.isNetworkAvailable()) {
-                        this.triggerOneTimeWorker()
-                    }
                 }
 
                 ResourceState.ERROR -> {
@@ -182,11 +177,7 @@ class ResourceLoadingScreen : BaseActivity() {
             SecuredPreference.EnvironmentKey.ISMETALOADED.name,
             true,
         )
-        if (CommonUtils.isNonCommunity() && !SecuredPreference.getTermsAndConditionsStatus()) {
-            startActivity(Intent(this, UserTermsConditionsActivity::class.java))
-        } else {
-            startActivity(Intent(this, LandingActivity::class.java))
-        }
+        startActivity(Intent(this, LandingActivity::class.java))
         finish()
     }
 }

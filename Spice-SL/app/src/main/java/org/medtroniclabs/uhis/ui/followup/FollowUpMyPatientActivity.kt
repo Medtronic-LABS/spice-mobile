@@ -42,14 +42,10 @@ class FollowUpMyPatientActivity : BaseActivity() {
         setMainContentView(
             binding.root,
             isToolbarVisible = true,
-            title = if (CommonUtils.isCommunity()) {
-                if (viewModel.isChcp) {
-                    getString(R.string.tele_support)
-                } else {
-                    getString(R.string.my_patients)
-                }
+            title = if (viewModel.isChcp) {
+                getString(R.string.tele_support)
             } else {
-                getString(R.string.search_patient)
+                getString(R.string.my_patients)
             },
         )
         initView()
@@ -65,13 +61,7 @@ class FollowUpMyPatientActivity : BaseActivity() {
     }
 
     private fun setOrientation() {
-        val isTablet =
-            resources.getBoolean(R.bool.isLargeTablet) || resources.getBoolean(R.bool.isTablet)
-        requestedOrientation = if (isTablet && CommonUtils.isNonCommunity()) {
-            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 
     override fun onResume() {

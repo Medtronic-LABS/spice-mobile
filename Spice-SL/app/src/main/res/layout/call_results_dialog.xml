@@ -265,26 +265,10 @@
                             android:text="@string/unsuccessful"
                             android:textColor="@color/text_color_selector"
                             app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toStartOf="@id/tvWrongNumber"
+                            app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toEndOf="@id/tvSuccessful"
                             app:layout_constraintTop_toTopOf="parent" />
 
-                        <!-- Unsuccessful -->
-                        <TextView
-                            android:id="@+id/tvWrongNumber"
-                            style="@style/AnswerTextView"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/right_mh_view_selector"
-                            android:gravity="center"
-                            android:padding="@dimen/_10sdp"
-                            android:text="@string/wrong_number"
-                            android:textColor="@color/text_color_selector"
-                            android:visibility="visible"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toEndOf="@id/tvUnsuccessful"
-                            app:layout_constraintTop_toTopOf="parent" />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
 

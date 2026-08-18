@@ -2,6 +2,7 @@ package org.medtroniclabs.uhis.data.resource
 
 import org.medtroniclabs.uhis.BuildConfig
 import org.medtroniclabs.uhis.common.CommonUtils
+import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 
 data class RequestAllEntities(
@@ -13,5 +14,5 @@ data class RequestAllEntities(
     val appVersionName: String = BuildConfig.VERSION_NAME,
     val appVersionCode: Int = BuildConfig.VERSION_CODE,
     val deviceId: String? = SecuredPreference.getDeviceId(),
-    val appType: String = CommonUtils.isCommunityOrNot(),
+    val appType: String = DefinedParams.COMMUNITY,
 )
