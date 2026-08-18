@@ -19,6 +19,7 @@ import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
+import org.medtroniclabs.uhis.db.response.HouseholdFhirIdToLocalId
 import org.medtroniclabs.uhis.db.response.HouseholdMemberCount
 import org.medtroniclabs.uhis.db.response.MemberAssessmentHistoryWithHouseholdId
 
@@ -33,6 +34,12 @@ interface HouseholdDAO {
     @Query("SELECT * FROM Household WHERE fhir_id = :fhirId LIMIT 1")
     suspend fun getByUniqueField(fhirId: String): HouseholdEntity?
 
+    @Query("SELECT * FROM Household WHERE fhir_id IN (:fhirIds)")
+    suspend fun getByUniqueFields(fhirIds: List<String>): List<HouseholdEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHouseHolds(houseHolds: List<HouseholdEntity>): List<Long>
+
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: HouseholdEntity): Long {
         val existingEntity = entity.fhirId?.let { getByUniqueField(it) }
@@ -46,6 +53,43 @@ interface HouseholdDAO {
         } else {
             return existingEntity.id
         }
+    }
+
+    // Batch counterpart of insertOrUpdateFromBE - resolves every entity against a single
+    // existing-rows lookup, then writes all inserts/updates in one statement instead of one
+    // DB round trip per household (matters once initial-download sizes reach ~1000 households).
+    @Transaction
+    suspend fun insertOrUpdateFromBE(entities: List<HouseholdEntity>): List<Long> {
+        if (entities.isEmpty()) return emptyList()
+
+        val fhirIds = entities.mapNotNull { it.fhirId }
+        val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
+
+        val results = arrayOfNulls<Long>(entities.size)
+        val toInsert = mutableListOf<HouseholdEntity>()
+        val toInsertIndices = mutableListOf<Int>()
+
+        entities.forEachIndexed { index, entity ->
+            val existingEntity = entity.fhirId?.let { existingByFhirId[it] }
+            if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
+                val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
+                entityToInsert.sync_status = existingEntity?.sync_status ?: OfflineSyncStatus.Success
+                entityToInsert.fhirId = entity.fhirId
+                entityToInsert.createdAt = entity.createdAt
+                entityToInsert.updatedAt = entity.updatedAt
+                toInsert.add(entityToInsert)
+                toInsertIndices.add(index)
+            } else {
+                results[index] = existingEntity.id
+            }
+        }
+
+        if (toInsert.isNotEmpty()) {
+            val insertedIds = insertHouseHolds(toInsert)
+            toInsertIndices.forEachIndexed { i, idx -> results[idx] = insertedIds[i] }
+        }
+
+        return results.map { it!! }
     }
 
     @Query("SELECT MAX(household_no) FROM household WHERE village_id = :villageId")
@@ -99,6 +143,9 @@ interface HouseholdDAO {
 
     @Query("SELECT id FROM Household WHERE fhir_id =:fhirId")
     suspend fun getHouseholdIdByFhirId(fhirId: String): Long?
+
+    @Query("SELECT fhir_id AS fhirId, id FROM Household WHERE fhir_id IN (:fhirIds)")
+    suspend fun getHouseholdIdsByFhirIds(fhirIds: List<String>): List<HouseholdFhirIdToLocalId>
 
     @Query("DELETE FROM Household")
     suspend fun deleteAllHouseholds()

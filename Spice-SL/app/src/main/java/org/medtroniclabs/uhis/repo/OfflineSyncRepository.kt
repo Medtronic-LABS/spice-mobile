@@ -86,6 +86,8 @@ import java.lang.reflect.Type
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.measureTime
+import kotlin.time.measureTimedValue
 
 // Bookkeeping for a batch whose post outcome isn't fully confirmed yet - either no response came
 // back at all (the call threw, so it's unknown whether the server actually received it, e.g. a
@@ -362,7 +364,8 @@ class OfflineSyncRepository @Inject constructor(
         }
         onProgress?.invoke(ResourceLoadingSyncProgress.ASSESSMENT_HISTORY_RECEIVED)
 
-        saveRequestInitialDownload(responseInitialDownload, assessmentHistory)
+        val downloadTime = measureTime { saveRequestInitialDownload(responseInitialDownload, assessmentHistory) }
+        Timber.tag("bug_n_bug").d("Time taken for whole response : ${downloadTime.inWholeSeconds}")
         onProgress?.invoke(ResourceLoadingSyncProgress.LOCAL_PERSIST_COMPLETE)
         return true
     }
@@ -462,8 +465,12 @@ class OfflineSyncRepository @Inject constructor(
         requestInitialDownload: ResponseInitialDownload,
         assessmentHistory: List<MemberAssessmentHistoryEntity>,
     ) {
-        val hhMapping = insertHouseholds(requestInitialDownload.households)
-        insertHouseholdMembers(requestInitialDownload.members, hhMapping)
+        val hhMappingTimed = measureTimedValue { insertHouseholds(requestInitialDownload.households) }
+        Timber
+            .tag("bug_n_bug")
+            .d("Time taken for household sync : ${hhMappingTimed.duration.inWholeSeconds} for count : ${requestInitialDownload.households?.size}")
+        val hhMemberTimed = measureTime { insertHouseholdMembers(requestInitialDownload.members, hhMappingTimed.value) }
+        Timber.tag("bug_n_bug").d("Time taken for members sync : ${hhMemberTimed.inWholeSeconds} for count : ${requestInitialDownload.members?.size}")
 
         // Update households where count exceeds no of members
         roomHelper.updateUndercountedHouseholds()
@@ -479,12 +486,17 @@ class OfflineSyncRepository @Inject constructor(
         // 2. Update record when sync status is Not NotSynced
         // 3. Delete All FollowUp where isCompleted true and syncStatus is Success
         // Insert follow up
-        requestInitialDownload.followUps?.forEach { followUp ->
-            followUp.patientStatus = followUp.patientStatus ?: ""
-            followUp.syncStatus = OfflineSyncStatus.Success
-            roomHelper.insertOrUpdateFollowUp(followUp)
-            saveFollowUpCallDetails(followUp.followUpDetails)
+        val followUpTimed = measureTime {
+            requestInitialDownload.followUps?.let { followUps ->
+                followUps.forEach { followUp ->
+                    followUp.patientStatus = followUp.patientStatus ?: ""
+                    followUp.syncStatus = OfflineSyncStatus.Success
+                }
+                roomHelper.insertOrUpdateFollowUp(followUps)
+                saveFollowUpCallDetails(followUps.flatMap { it.followUpDetails.orEmpty() })
+            }
         }
+        Timber.tag("bug_n_bug").d("Time taken for follow up sync : ${followUpTimed.inWholeSeconds} for count : ${requestInitialDownload.followUps?.size}")
         roomHelper.deleteCompletedFollowUp()
 
         // Insert Link household member details
@@ -504,9 +516,12 @@ class OfflineSyncRepository @Inject constructor(
         }
 
         // Insert Pregnancy Information
-        requestInitialDownload.pregnancyInfos?.forEach {
-            roomHelper.insertUpdatePregnancyDetailFromBE(it)
+        val pregnancyInfoTimed = measureTime {
+            requestInitialDownload.pregnancyInfos?.let { roomHelper.insertUpdatePregnancyDetailFromBE(it) }
         }
+        Timber
+            .tag("bug_n_bug")
+            .d("Time taken for pregnancy info history sync : ${pregnancyInfoTimed.inWholeSeconds} for count : ${requestInitialDownload.pregnancyInfos?.size}")
 
         // Save Community profiles
         requestInitialDownload.communityProfiles?.forEach { item ->
@@ -539,7 +554,8 @@ class OfflineSyncRepository @Inject constructor(
             val followUpCriteria = FollowUpCriteria(3, 5, 3, 7, 7, 5)
             SecuredPreference.putFollowUpCriteria(followUpCriteria)
         }
-        saveAssessmentHistory(assessmentHistory)
+        val assessmentHistoryTimed = measureTime { saveAssessmentHistory(assessmentHistory) }
+        Timber.tag("bug_n_bug").d("Time taken for assessment history sync : ${assessmentHistoryTimed.inWholeSeconds} for count : ${assessmentHistory.size}")
 
         SecuredPreference.putString(
             SecuredPreference.EnvironmentKey.SERVER_LAST_SYNCED.name,
@@ -547,17 +563,19 @@ class OfflineSyncRepository @Inject constructor(
         )
     }
 
-    private suspend fun saveFollowUpCallDetails(callDetails: List<FollowUpCall>?) {
-        if (callDetails.isNullOrEmpty()) return
-        callDetails.forEach { callDetail ->
+    private suspend fun saveFollowUpCallDetails(callDetails: List<FollowUpCall>) {
+        if (callDetails.isEmpty()) return
+        // Resolve each row against existing local data, then persist in a single batch insert -
+        // same pattern as saveAssessmentHistory (UHIS-1387).
+        val updatedCallDetails = callDetails.map { callDetail ->
             val existingCall = roomHelper.getFollowupCall(callDetail.followUpId, callDetail.callDate, callDetail.calledByUserId)
-            val updatedCall = if (existingCall != null) {
+            if (existingCall != null) {
                 callDetail.copy(id = existingCall.id, followUpId = existingCall.followUpId, isSynced = true)
             } else {
                 callDetail.copy(followUpId = callDetail.callRegisterId, isSynced = true)
             }
-            roomHelper.insertFollowUpCall(updatedCall)
         }
+        roomHelper.insertFollowUpCall(updatedCallDetails)
     }
 
     private suspend fun insertOrUpdateTreatmentDetails(treatmentDetails: List<TreatmentDetails>?) {
@@ -617,52 +635,46 @@ class OfflineSyncRepository @Inject constructor(
     }
 
     private suspend fun insertHouseholds(households: List<HouseHold>?): Map<String, Long> {
+        if (households.isNullOrEmpty()) return emptyMap()
+
+        val entities = households.map { it.toHouseholdEntity(OfflineSyncStatus.Success) }
+        val localIds = roomHelper.insertOrUpdateHHFromBE(entities)
+
         // fhir id, local id
-        val hhMap = mutableMapOf<String, Long>()
-
-        households?.forEach { entity ->
-            hhMap[entity.id!!] = roomHelper.insertOrUpdateHHFromBE(
-                entity.toHouseholdEntity(
-                    OfflineSyncStatus.Success,
-                ),
-            )
-        }
-
-        return hhMap
+        return households.mapIndexed { index, household -> household.id!! to localIds[index] }.toMap()
     }
 
     private suspend fun insertHouseholdMembers(
         householdMembers: List<HouseHoldMember>?,
         hhIdMap: Map<String, Long>,
     ) {
-        householdMembers?.forEach { member ->
-            if (hhIdMap.containsKey(member.householdId)) {
-                roomHelper.insertOrUpdateHHMFromBE(
-                    member.toHouseholdMemberEntity(
-                        hhIdMap[member.householdId]!!,
-                        OfflineSyncStatus.Success,
-                    ),
-                )
+        if (householdMembers.isNullOrEmpty()) return
+
+        // hhIdMap only covers households from this same download batch - members whose household
+        // was synced earlier need a DB fallback lookup by fhir_id, batched here instead of one
+        // query per member.
+        val missingHouseholdFhirIds = householdMembers
+            .mapNotNull { it.householdId }
+            .filterNot { hhIdMap.containsKey(it) }
+            .distinct()
+        val fallbackHhIdMap = if (missingHouseholdFhirIds.isEmpty()) {
+            emptyMap()
+        } else {
+            roomHelper.getHouseholdIdsByFhirIds(missingHouseholdFhirIds)
+        }
+
+        val entities = householdMembers.mapNotNull { member ->
+            val householdId = member.householdId?.let { hhIdMap[it] ?: fallbackHhIdMap[it] }
+            if (member.householdId != null && householdId == null) {
+                // Household fhir id was set but not found locally - skip, matching the previous
+                // per-member lookup behavior (getHouseholdIdByFhirId returning null skipped the insert).
+                null
             } else {
-                if (member.householdId != null) {
-                    roomHelper.getHouseholdIdByFhirId(member.householdId)?.let {
-                        roomHelper.insertOrUpdateHHMFromBE(
-                            member.toHouseholdMemberEntity(
-                                it,
-                                OfflineSyncStatus.Success,
-                            ),
-                        )
-                    }
-                } else {
-                    roomHelper.insertOrUpdateHHMFromBE(
-                        member.toHouseholdMemberEntity(
-                            null,
-                            OfflineSyncStatus.Success,
-                        ),
-                    )
-                }
+                member.toHouseholdMemberEntity(householdId, OfflineSyncStatus.Success)
             }
         }
+
+        roomHelper.insertOrUpdateHHMFromBE(entities)
     }
 
     private suspend fun getSyncedEntities(

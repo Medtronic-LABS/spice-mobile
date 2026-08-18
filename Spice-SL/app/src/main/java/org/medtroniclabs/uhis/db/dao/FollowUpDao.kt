@@ -17,11 +17,17 @@ interface FollowUpDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFollowUp(followUp: FollowUp): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFollowUps(followUps: List<FollowUp>)
+
     @Query("DELETE FROM FollowUp")
     suspend fun deleteAllFollowUps()
 
     @Query("SELECT * FROM FollowUp WHERE id = :id")
     suspend fun getFollowUpDetailsById(id: Long): FollowUp?
+
+    @Query("SELECT * FROM FollowUp WHERE id IN (:ids)")
+    suspend fun getFollowUpDetailsByIds(ids: List<Long>): List<FollowUp>
 
     @Transaction
     @Query(
@@ -202,6 +208,33 @@ interface FollowUpDao {
             entityToInsert.updatedAt = entity.calledAt ?: 0
             entityToInsert.syncStatus = OfflineSyncStatus.Success
             insertFollowUp(entityToInsert)
+        }
+    }
+
+    // Batch counterpart of insertOrUpdateFromBE - resolves every entity against a single
+    // existing-rows lookup, then writes all inserts/updates in one statement instead of one
+    // DB round trip per follow up.
+    @Transaction
+    suspend fun insertOrUpdateFromBE(entities: List<FollowUp>) {
+        if (entities.isEmpty()) return
+
+        val ids = entities.mapNotNull { it.id }
+        val existingById = if (ids.isEmpty()) emptyMap() else getFollowUpDetailsByIds(ids).associateBy { it.id }
+
+        val toInsert = entities.mapNotNull { entity ->
+            val existingEntity = entity.id?.let { existingById[it] }
+            if (existingEntity?.syncStatus != OfflineSyncStatus.NotSynced) {
+                val entityToInsert = existingEntity?.let { entity.copy(referenceId = it.referenceId) } ?: entity
+                entityToInsert.updatedAt = entity.calledAt ?: 0
+                entityToInsert.syncStatus = OfflineSyncStatus.Success
+                entityToInsert
+            } else {
+                null
+            }
+        }
+
+        if (toInsert.isNotEmpty()) {
+            insertFollowUps(toInsert)
         }
     }
 

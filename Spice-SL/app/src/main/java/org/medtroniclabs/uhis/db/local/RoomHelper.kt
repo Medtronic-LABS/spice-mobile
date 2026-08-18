@@ -400,6 +400,8 @@ interface RoomHelper {
 
     suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetail: PregnancyDetail)
 
+    suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetails: List<PregnancyDetail>)
+
     suspend fun addCallHistory(
         followUp: FollowUp,
         history: FollowUpCall,
@@ -488,7 +490,13 @@ interface RoomHelper {
 
     suspend fun insertOrUpdateHHFromBE(entity: HouseholdEntity): Long
 
+    suspend fun insertOrUpdateHHFromBE(entities: List<HouseholdEntity>): List<Long>
+
     suspend fun insertOrUpdateHHMFromBE(entity: HouseholdMemberEntity): Long
+
+    suspend fun insertOrUpdateHHMFromBE(entities: List<HouseholdMemberEntity>): List<Long>
+
+    suspend fun getHouseholdIdsByFhirIds(fhirIds: List<String>): Map<String, Long>
 
     suspend fun getPregnancyDetailByPatientId(hhmLocalId: Long): PregnancyDetail?
 
@@ -512,6 +520,8 @@ interface RoomHelper {
     suspend fun getDosageFrequencyList(): List<DosageFrequency>
 
     suspend fun insertOrUpdateFollowUp(entity: FollowUp)
+
+    suspend fun insertOrUpdateFollowUp(entities: List<FollowUp>)
 
     suspend fun deleteCompletedFollowUp()
 
@@ -1066,6 +1076,8 @@ interface RoomHelper {
     ): FollowUpCall?
 
     suspend fun insertFollowUpCall(followUpCall: FollowUpCall)
+
+    suspend fun insertFollowUpCall(followUpCalls: List<FollowUpCall>)
 
     suspend fun getMembersFromAssessmentHistoryWhoReceivedNCD(): List<Long>
 }

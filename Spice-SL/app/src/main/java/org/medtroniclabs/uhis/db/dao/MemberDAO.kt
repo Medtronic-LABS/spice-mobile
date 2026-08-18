@@ -129,6 +129,12 @@ interface MemberDAO {
     @Query("SELECT * FROM HouseholdMember WHERE fhir_id = :fhirId LIMIT 1")
     suspend fun getByUniqueField(fhirId: String): HouseholdMemberEntity?
 
+    @Query("SELECT * FROM HouseholdMember WHERE fhir_id IN (:fhirIds)")
+    suspend fun getByUniqueFields(fhirIds: List<String>): List<HouseholdMemberEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMembers(memberEntities: List<HouseholdMemberEntity>): List<Long>
+
     // Merges a backend member into the local row. Keeps the local copy if it's NotSynced.
     @Transaction
     suspend fun insertOrUpdateFromBE(entity: HouseholdMemberEntity): Long {
@@ -152,8 +158,53 @@ interface MemberDAO {
         }
     }
 
+    // Batch counterpart of insertOrUpdateFromBE - resolves every entity against a single
+    // existing-rows lookup, then writes all inserts/updates in one statement instead of one
+    // DB round trip per member (matters once initial-download sizes reach thousands of members).
+    @Transaction
+    suspend fun insertOrUpdateFromBE(entities: List<HouseholdMemberEntity>): List<Long> {
+        if (entities.isEmpty()) return emptyList()
+
+        val deceasedFhirIds = entities.mapNotNull { if (!it.isActive) it.fhirId else null }
+        if (deceasedFhirIds.isNotEmpty()) {
+            deleteRxBuddyOnDeceased(deceasedFhirIds)
+        }
+
+        val fhirIds = entities.mapNotNull { it.fhirId }
+        val existingByFhirId = if (fhirIds.isEmpty()) emptyMap() else getByUniqueFields(fhirIds).associateBy { it.fhirId }
+
+        val results = arrayOfNulls<Long>(entities.size)
+        val toInsert = mutableListOf<HouseholdMemberEntity>()
+        val toInsertIndices = mutableListOf<Int>()
+
+        entities.forEachIndexed { index, entity ->
+            val existingEntity = entity.fhirId?.let { existingByFhirId[it] }
+            if (existingEntity?.sync_status != OfflineSyncStatus.NotSynced) {
+                val entityToInsert = existingEntity?.let { entity.copy(id = it.id) } ?: entity
+                entityToInsert.sync_status = existingEntity?.sync_status ?: OfflineSyncStatus.Success
+                entityToInsert.fhirId = entity.fhirId
+                entityToInsert.createdAt = entity.createdAt
+                entityToInsert.updatedAt = entity.updatedAt
+                toInsert.add(entityToInsert)
+                toInsertIndices.add(index)
+            } else {
+                results[index] = existingEntity.id
+            }
+        }
+
+        if (toInsert.isNotEmpty()) {
+            val insertedIds = insertMembers(toInsert)
+            toInsertIndices.forEachIndexed { i, idx -> results[idx] = insertedIds[i] }
+        }
+
+        return results.map { it!! }
+    }
+
     @Query("DELETE FROM RxBuddyDetails WHERE patientMemberId = :memberId")
     suspend fun deleteRxBuddyOnDeceased(memberId: String)
+
+    @Query("DELETE FROM RxBuddyDetails WHERE patientMemberId IN (:memberIds)")
+    suspend fun deleteRxBuddyOnDeceased(memberIds: List<String>)
 
     @Query("UPDATE HouseholdMember SET sync_status =:syncStatus WHERE id IN (:memberIds)")
     suspend fun updateInProgress(

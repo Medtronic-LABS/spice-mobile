@@ -8,6 +8,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
+import org.medtroniclabs.uhis.db.response.HouseholdMemberFhirIdToLocalId
+import org.medtroniclabs.uhis.db.response.HouseholdMemberPatientIdToLocalId
 
 @Dao
 interface PregnancyDetailDao {
@@ -58,6 +60,41 @@ interface PregnancyDetailDao {
             entity.householdMemberLocalId = hhmLocalId
             entity.neonateHouseholdMemberLocalId = neonateLocalId
             savePregnancyDetail(entity)
+        }
+    }
+
+    @Query("SELECT fhir_id AS fhirId, id FROM HouseholdMember WHERE fhir_id IN (:fhirIds)")
+    suspend fun getHHMLocalIdsByFhirIds(fhirIds: List<String>): List<HouseholdMemberFhirIdToLocalId>
+
+    @Query("SELECT patient_id AS patientId, id FROM HouseholdMember WHERE patient_id IN (:patientIds)")
+    suspend fun getHHMLocalIdsByPatientIds(patientIds: List<String>): List<HouseholdMemberPatientIdToLocalId>
+
+    // Batch counterpart of insertOrUpdateFromBE - resolves every entity's household member (and
+    // optional neonate) local id via two bulk lookups, then persists all of them in a single
+    // insert instead of one DB round trip per pregnancy record.
+    @Transaction
+    suspend fun insertOrUpdateFromBE(entities: List<PregnancyDetail>) {
+        if (entities.isEmpty()) return
+
+        val memberFhirIds = entities.map { it.householdMemberId!! }.distinct()
+        val hhmLocalIdByFhirId = getHHMLocalIdsByFhirIds(memberFhirIds).associate { it.fhirId to it.id }
+
+        val neonatePatientIds = entities.mapNotNull { it.neonatePatientId }.distinct()
+        val hhmLocalIdByPatientId = if (neonatePatientIds.isEmpty()) {
+            emptyMap()
+        } else {
+            getHHMLocalIdsByPatientIds(neonatePatientIds).associate { it.patientId to it.id }
+        }
+
+        val toInsert = entities.mapNotNull { entity ->
+            val hhmLocalId = hhmLocalIdByFhirId[entity.householdMemberId!!] ?: return@mapNotNull null
+            entity.householdMemberLocalId = hhmLocalId
+            entity.neonateHouseholdMemberLocalId = entity.neonatePatientId?.let { hhmLocalIdByPatientId[it] }
+            entity
+        }
+
+        if (toInsert.isNotEmpty()) {
+            insertPregnancyDetails(toInsert)
         }
     }
 

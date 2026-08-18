@@ -641,6 +641,10 @@ class RoomHelperImpl @Inject constructor(
         pregnancyDetailDao.insertOrUpdateFromBE(pregnancyDetail)
     }
 
+    override suspend fun insertUpdatePregnancyDetailFromBE(pregnancyDetails: List<PregnancyDetail>) {
+        pregnancyDetailDao.insertOrUpdateFromBE(pregnancyDetails)
+    }
+
     override suspend fun addCallHistory(
         followUp: FollowUp,
         history: FollowUpCall,
@@ -718,7 +722,14 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun insertOrUpdateHHFromBE(entity: HouseholdEntity): Long = householdDAO.insertOrUpdateFromBE(entity)
 
+    override suspend fun insertOrUpdateHHFromBE(entities: List<HouseholdEntity>): List<Long> = householdDAO.insertOrUpdateFromBE(entities)
+
     override suspend fun insertOrUpdateHHMFromBE(entity: HouseholdMemberEntity): Long = memberDAO.insertOrUpdateFromBE(entity)
+
+    override suspend fun insertOrUpdateHHMFromBE(entities: List<HouseholdMemberEntity>): List<Long> = memberDAO.insertOrUpdateFromBE(entities)
+
+    override suspend fun getHouseholdIdsByFhirIds(fhirIds: List<String>): Map<String, Long> =
+        if (fhirIds.isEmpty()) emptyMap() else householdDAO.getHouseholdIdsByFhirIds(fhirIds).associate { it.fhirId to it.id }
 
     override suspend fun changeHouseholdStatus(
         idList: List<String>,
@@ -775,6 +786,10 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun insertOrUpdateFollowUp(entity: FollowUp) {
         followUpDao.insertOrUpdateFromBE(entity)
+    }
+
+    override suspend fun insertOrUpdateFollowUp(entities: List<FollowUp>) {
+        followUpDao.insertOrUpdateFromBE(entities)
     }
 
     override suspend fun deleteCompletedFollowUp() {
@@ -1617,6 +1632,8 @@ class RoomHelperImpl @Inject constructor(
     ) = followUpCallsDao.getFollowupCall(followUpId, callDate, userId)
 
     override suspend fun insertFollowUpCall(followUpCall: FollowUpCall) = followUpCallsDao.insertFollowUpCall(followUpCall)
+
+    override suspend fun insertFollowUpCall(followUpCalls: List<FollowUpCall>) = followUpCallsDao.insertFollowUpCalls(followUpCalls)
 
     override suspend fun getMembersFromAssessmentHistoryWhoReceivedNCD(): List<Long> =
         memberAssessmentHistoryDao.getMembersFromAssessmentHistoryWhoReceivedNCD()

@@ -11,6 +11,9 @@ interface FollowUpCallsDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFollowUpCall(followUpCall: FollowUpCall)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFollowUpCalls(followUpCalls: List<FollowUpCall>)
+
     @Query("SELECT * FROM FollowUpCall WHERE followUpId = :followUpId AND isSynced = 0")
     suspend fun getAllFollowUpCalls(followUpId: Long): List<FollowUpCall>
 
