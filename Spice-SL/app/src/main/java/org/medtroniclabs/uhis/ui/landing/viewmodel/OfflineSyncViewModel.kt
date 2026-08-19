@@ -30,9 +30,7 @@ class OfflineSyncViewModel @Inject constructor(
     private val houseHoldRepository: HouseHoldRepository,
     private val assessmentRepository: AssessmentRepository,
     private val followUpRepository: FollowUpRepository,
-    // private val communityProfileRepository: CommunityProfileRepository,
     private val offlineSyncRepository: OfflineSyncRepository,
-    // private val rxBuddyRepository: RxBuddyRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) : BaseViewModel(dispatcherIO) {
     private val entityList = mutableListOf(
@@ -40,9 +38,6 @@ class OfflineSyncViewModel @Inject constructor(
         OfflineSyncEntityDetail(R.string.household_members, 0),
         OfflineSyncEntityDetail(R.string.assessments, 0),
         OfflineSyncEntityDetail(R.string.follow_up, 0),
-        // OfflineSyncEntityDetail("Community Profile", 0),
-        // OfflineSyncEntityDetail("RxBuddy Register", 0),
-        // OfflineSyncEntityDetail("RxBuddy FollowUp", 0),
     )
 
     @Inject
@@ -101,9 +96,6 @@ class OfflineSyncViewModel @Inject constructor(
             updateSyncedCount(1, houseHoldRepository.getUnSyncedHouseholdMemberCount())
             updateSyncedCount(2, assessmentRepository.getUnSyncedAssessmentCount())
             updateSyncedCount(3, followUpRepository.getUnSyncedFollowUpCount())
-            // updateSyncedCount(4, communityProfileRepository.getUnSyncedCommunityProfileCount())
-            // updateSyncedCount(5, rxBuddyRepository.getUnSyncedRxBuddyRegisterCount())
-            // updateSyncedCount(6, rxBuddyRepository.getUnSyncedRxBuddyFollowUpCount())
         }
     }
 

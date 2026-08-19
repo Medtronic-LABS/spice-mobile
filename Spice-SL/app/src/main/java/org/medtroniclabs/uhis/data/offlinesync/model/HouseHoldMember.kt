@@ -82,9 +82,6 @@ data class HouseHoldMember(
     var assessments = listOf<Assessment>()
 
     @Ignore
-    var rxBuddies = listOf<RxBuddy>()
-
-    @Ignore
     var children: List<HouseHoldMember>? = null
 
     fun toHouseholdMemberEntity(

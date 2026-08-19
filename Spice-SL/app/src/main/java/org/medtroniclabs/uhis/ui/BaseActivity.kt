@@ -44,7 +44,6 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.databinding.ActivityBaseBinding
 import org.medtroniclabs.uhis.databinding.ErrorLayoutBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
-import org.medtroniclabs.uhis.ncd.medicalreview.prescription.dialog.CommentsAlertDialog
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
@@ -559,35 +558,6 @@ open class BaseActivity : SpiceRootActivity(), ImeInset {
 
         // Commit the transaction
         transaction.commit()
-    }
-
-    fun showAlertDialogWithComments(
-        title: String? = null,
-        message: String,
-        isNegativeButtonNeed: Boolean = false,
-        showComment: Boolean = true,
-        errorMessage: String = getString(R.string.default_user_input_error),
-        buttonName: Pair<String, String> = Pair(
-            getString(R.string.ok),
-            getString(R.string.cancel),
-        ),
-        callback: ((isPositiveResult: Boolean, reason: String?) -> Unit),
-    ) {
-        val dialog = CommentsAlertDialog.newInstance(
-            this,
-            title,
-            isNegativeButtonNeed,
-            Pair(buttonName.first, buttonName.second),
-            callback = callback,
-            showComment = showComment,
-            message = Pair(message, errorMessage),
-        )
-        dialog.show(supportFragmentManager, CommentsAlertDialog.TAG)
-    }
-
-    fun setRedRiskPatient(isRedRiskPatient: Boolean?) {
-        binding.ivRedAlert.setVisible(isRedRiskPatient == true)
-        binding.tvRedAlert.setVisible(isRedRiskPatient == true)
     }
 
     override fun attachBaseContext(newBase: Context?) {

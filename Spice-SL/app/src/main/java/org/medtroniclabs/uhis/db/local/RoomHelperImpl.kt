@@ -3,11 +3,9 @@ package org.medtroniclabs.uhis.db.local
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.map
-import androidx.room.Transaction
 import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.MedicalReviewTypeEnums
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.CulturesEntity
@@ -399,13 +397,6 @@ class RoomHelperImpl @Inject constructor(
         status: String,
     ) {
         when (tableName) {
-            EntitiesName.RX_BUDDY -> {
-                fhirId?.let {
-                    rxBuddyDetailsDAO.updateRxBuddyId(id = id.toLong(), rxBuddyId = it.toLong())
-                    rxBuddyFollowUpDAO.updateRxBuddyId(id = id.toLong(), rxBuddyId = it.toLong())
-                }
-            }
-
             EntitiesName.HOUSEHOLD_MEMBER,
             EntitiesName.HOUSEHOLD,
             -> {

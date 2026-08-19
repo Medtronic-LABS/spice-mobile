@@ -3,7 +3,6 @@ package org.medtroniclabs.uhis.repo
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.JsonElement
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.sync.Mutex
@@ -13,69 +12,37 @@ import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.DefinedParams.CBS
-import org.medtroniclabs.uhis.common.DefinedParams.COMMUNITY_REGISTERED_DATE
-import org.medtroniclabs.uhis.common.DefinedParams.DESCRIPTION
-import org.medtroniclabs.uhis.common.DefinedParams.FollowUp
-import org.medtroniclabs.uhis.common.DefinedParams.Provenance
-import org.medtroniclabs.uhis.common.DefinedParams.ReferenceId
-import org.medtroniclabs.uhis.common.DefinedParams.UnAssigned
-import org.medtroniclabs.uhis.common.DefinedParams.VILLAGE_ID
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.Assessment
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentEncounter
-import org.medtroniclabs.uhis.data.offlinesync.model.CallRegisterDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCriteria
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
-import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberLinkCallDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.offlinesync.model.RequestGetSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseInitialDownload
 import org.medtroniclabs.uhis.data.offlinesync.model.ResponseMemberDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ResponseRxBuddy
-import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddy
-import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyFollowUp
-import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyMember
-import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegister
-import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegisterDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.SavedMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncEntityList
 import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
-import org.medtroniclabs.uhis.data.offlinesync.model.TreatmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineUtils
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
-import org.medtroniclabs.uhis.db.entity.CommunityProfile
-import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
-import org.medtroniclabs.uhis.db.entity.LinkHouseholdMember
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
-import org.medtroniclabs.uhis.db.entity.RxBuddyDetails
-import org.medtroniclabs.uhis.db.entity.TreatmentDetailsEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.RX_BUDDY_TYPE_HOUSEHOLD_MEMBER
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.hadReactionToYourMedications
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.isSymptomsGettingWorse
-import org.medtroniclabs.uhis.mappingkey.RxBuddy.rxBuddyMonitoringDates
 import org.medtroniclabs.uhis.model.assessment.AssessmentDetails
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
-import org.medtroniclabs.uhis.ui.MenuConstants.ICCM_MENU_ID
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANCY_OUTCOME
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANT_WOMEN_PROFILE
-import org.medtroniclabs.uhis.ui.MenuConstants.TB_MENU_ID
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.CHILD_MENU
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ChildHoodVisit
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC
-import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNCNeonatal
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC_MOTHER_MENU
-import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC_NEONATE_KEY
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.visitNo
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 import org.medtroniclabs.uhis.ui.boarding.ResourceLoadingSyncProgress
@@ -102,11 +69,6 @@ private data class PendingOfflineSyncBatch(
     val assessmentIds: List<String>,
     val followUpIds: List<Long>,
     val followUpCallIds: List<Long>,
-    val assignedMemberIds: List<String>,
-    val householdLinkCallsMemberIds: List<String>,
-    val communityProfileIds: List<Long>,
-    val rxBuddyRegisterIds: List<Long>,
-    val rxBuddyFollowUpIds: List<Long>,
 )
 
 @Singleton
@@ -169,62 +131,7 @@ class OfflineSyncRepository @Inject constructor(
 
     private fun getAssessmentDetails(assessment: AssessmentDetails): JsonElement {
         val assessmentDetails = JsonParser.parseString(assessment.assessmentDetails)
-        val followUpDetails = assessment.callResult?.let { JsonParser.parseString(it) }
-
-        val assessmentType = assessment.assessmentType.lowercase()
-
-        // CBS Registration changes
-        if (assessmentType == CBS.lowercase()) {
-            val assessmentObject =
-                assessmentDetails.asJsonObject.get(CBS.lowercase()).asJsonObject
-            followUpDetails?.let {
-                assessmentObject.add(FollowUp, it)
-            }
-        }
-
-        // CBS changes for ICCM
-        if (assessmentType == ICCM_MENU_ID.lowercase()) {
-            val assessmentObject =
-                assessmentDetails.asJsonObject.get(ICCM_MENU_ID.lowercase()).asJsonObject
-            followUpDetails?.let {
-                assessmentObject.add(FollowUp, it)
-            }
-        }
-
-        // CBS changes for ANC
-//        if (assessmentType == RMNCH.ANC_MENU.lowercase()) {
-//            updateCbsForRMNCH(assessmentDetails, followUpDetails, ANC)
-//        }
-
-        // CBS changes for PNC Neonate
-        if (assessmentType == PNC_NEONATE_KEY.lowercase()) {
-            updateCbsForRMNCH(assessmentDetails, followUpDetails, PNCNeonatal)
-        }
-
-        // CBS changes for Childhood Visit
-        if (assessmentType == CHILD_MENU.lowercase()) {
-            updateCbsForRMNCH(assessmentDetails, followUpDetails, ChildHoodVisit)
-        }
-
         return assessmentDetails
-    }
-
-    private fun updateCbsForRMNCH(
-        assessmentDetails: JsonElement,
-        followUpDetails: JsonElement?,
-        key: String,
-    ) {
-        val mainObject = assessmentDetails.asJsonObject
-        val asst = mainObject.get(key).asJsonObject
-        mainObject.get(CBS.lowercase())?.let {
-            val cbs = it.asJsonObject
-            followUpDetails?.let {
-                cbs.add(FollowUp, followUpDetails)
-            }
-            asst.add(CBS.lowercase(), cbs)
-
-            mainObject.remove(CBS.lowercase())
-        }
     }
 
     private fun getVisitNumber(
@@ -234,7 +141,6 @@ class OfflineSyncRepository @Inject constructor(
         when (assessmentType.lowercase()) {
             ANC.lowercase() -> getRMNCHVisitNumber(ANC, assessmentDetails)
             PNC_MOTHER_MENU.lowercase() -> getRMNCHVisitNumber(PNC, assessmentDetails)
-            PNC_NEONATE_KEY.lowercase() -> getRMNCHVisitNumber(PNCNeonatal, assessmentDetails)
             CHILD_MENU.lowercase() -> getRMNCHVisitNumber(ChildHoodVisit, assessmentDetails)
             else -> null
         }
@@ -274,21 +180,11 @@ class OfflineSyncRepository @Inject constructor(
             roomHelper.deleteAllAssessments()
             roomHelper.deleteAllFollowUpCalls()
             roomHelper.deleteAllFollowUps()
-            roomHelper.deleteAllUnAssignedMember()
-            roomHelper.deleteAllCallHistory()
-            roomHelper.deleteAllCommunityProfiles()
-            roomHelper.deleteAllRxBuddyDetails()
-            roomHelper.deleteAllRxBuddyFollowUp()
             roomHelper.deleteAllMemberAssessmentHistory()
 
             val villageIds = roomHelper.getAllSubVillageIds()
             // Fetch Synced Data
             val isInitialDataSuccess = fetchSyncedData(villageIds, null, onProgress)
-
-            // Need to check this to be added for downloading error and in progress data
-            // if (!fetchUnSyncedData()) {
-            //  liveData.postError("Something went wrong")
-            // }
 
             if (isInitialDataSuccess) {
                 liveData.postSuccess(true)
@@ -499,22 +395,6 @@ class OfflineSyncRepository @Inject constructor(
         Timber.tag("bug_n_bug").d("Time taken for follow up sync : ${followUpTimed.inWholeSeconds} for count : ${requestInitialDownload.followUps?.size}")
         roomHelper.deleteCompletedFollowUp()
 
-        // Insert Link household member details
-        requestInitialDownload.householdMemberLinks?.let {
-            val insertList = mutableListOf<LinkHouseholdMember>()
-            val deleteListIds = mutableListOf<String>()
-            it.forEach { linkHouseholdMember ->
-                if (linkHouseholdMember.status == UnAssigned) { // Insert
-                    linkHouseholdMember.syncStatus = OfflineSyncStatus.Success
-                    insertList.add(linkHouseholdMember)
-                } else { // Delete
-                    deleteListIds.add(linkHouseholdMember.memberId)
-                }
-            }
-            roomHelper.insertLinkHouseholdMembers(insertList)
-            roomHelper.deleteLinkHouseholdMembersById(deleteListIds)
-        }
-
         // Insert Pregnancy Information
         val pregnancyInfoTimed = measureTime {
             requestInitialDownload.pregnancyInfos?.let { roomHelper.insertUpdatePregnancyDetailFromBE(it) }
@@ -522,30 +402,6 @@ class OfflineSyncRepository @Inject constructor(
         Timber
             .tag("bug_n_bug")
             .d("Time taken for pregnancy info history sync : ${pregnancyInfoTimed.inWholeSeconds} for count : ${requestInitialDownload.pregnancyInfos?.size}")
-
-        // Save Community profiles
-        requestInitialDownload.communityProfiles?.forEach { item ->
-            val id = item.get(DefinedParams.ID).asString
-            val villageId = item.get(VILLAGE_ID).asLong
-            val description = item.get(DESCRIPTION).asString
-            val date = item.get(COMMUNITY_REGISTERED_DATE).asString
-            item.remove(DefinedParams.ID)
-            item.remove(VILLAGE_ID)
-            item.remove(DESCRIPTION)
-            item.remove(COMMUNITY_REGISTERED_DATE)
-            val communityProfileEntity = CommunityProfile(id = 0, villageId, description, date, payload = item.toString())
-            communityProfileEntity.fhirId = id
-            communityProfileEntity.sync_status = OfflineSyncStatus.Success
-            roomHelper.insertOrUpdateFromBE(communityProfileEntity)
-        }
-
-        // Save Treatment details
-        insertOrUpdateTreatmentDetails(requestInitialDownload.treatmentDetails)
-
-        // Save Rx Buddy Register Details
-        requestInitialDownload.rxBuddies?.let {
-            insertOrUpdateRxBuddyData(it)
-        }
 
         // Set FollowUpCriteria in Preference
         requestInitialDownload.followUpCriteria?.let {
@@ -576,62 +432,6 @@ class OfflineSyncRepository @Inject constructor(
             }
         }
         roomHelper.insertFollowUpCall(updatedCallDetails)
-    }
-
-    private suspend fun insertOrUpdateTreatmentDetails(treatmentDetails: List<TreatmentDetails>?) {
-        val gson = Gson()
-        roomHelper.deleteAllTreatmentDetails()
-        treatmentDetails?.forEach { treatmentDetail ->
-            if (treatmentDetail.isTbConfirmed == true) {
-                val prescriptionList = gson.toJson(treatmentDetail.prescriptions)
-                val entity = TreatmentDetailsEntity(
-                    memberId = treatmentDetail.memberId,
-                    type = TB_MENU_ID.lowercase(),
-                    treatmentStartDate = treatmentDetail.treatmentStartDate,
-                    diagnoses = treatmentDetail.diagnosis,
-                    diagnosedDate = treatmentDetail.dateDiagnosed ?: "",
-                    prescriptions = prescriptionList,
-                    tbConfirmationDate = treatmentDetail.tbConfirmationDate,
-                )
-
-                roomHelper.insertTreatmentDetails(entity)
-            }
-        }
-    }
-
-    private suspend fun insertOrUpdateRxBuddyData(rxBuddies: List<ResponseRxBuddy>) {
-        val disableIds = rxBuddies.mapNotNull { item ->
-            if (!item.isActive) return@mapNotNull item.id
-
-            val registry = item.registry
-            val rxBuddy = RxBuddyDetails(
-                id = 0,
-                rxBuddyId = item.id,
-                patientMemberId = item.patientMemberId,
-                relationship = registry.relationShip,
-                isMonitorSheetProvider = registry.isMonitorSheetProvided,
-                nextVisitDate = "",
-                otherRelationship = registry.otherRelationship,
-            ).apply {
-                if (item.type == RX_BUDDY_TYPE_HOUSEHOLD_MEMBER && registry.householdMemberId != null) {
-                    val hhmWithStatus = roomHelper.getHouseholdMemberIdAndStatusByFhirId(registry.householdMemberId!!)
-                        ?: return@mapNotNull item.id
-                    if (hhmWithStatus.isActive) {
-                        householdMemberId = hhmWithStatus.id
-                    } else {
-                        return@mapNotNull item.id
-                    }
-                } else {
-                    name = registry.rxBuddyDetails?.name
-                    phoneNumber = registry.rxBuddyDetails?.phoneNumber
-                }
-            }
-
-            roomHelper.insertOrUpdateRxBuddyFromBE(rxBuddy)
-            null // No need to disable
-        }
-
-        roomHelper.deleteDisableRxBuddies(disableIds)
     }
 
     private suspend fun insertHouseholds(households: List<HouseHold>?): Map<String, Long> {
@@ -715,30 +515,10 @@ class OfflineSyncRepository @Inject constructor(
         return directory.delete()
     }
 
-    private suspend fun getCallRegisterEntityAsRequest(householdLinkCallsMemberIds: MutableList<String>): List<HouseholdMemberLinkCallDetails> {
-        val list = roomHelper.getUnSyncedCallHistoryForHHMLink()
-        val callDetails = mutableListOf<HouseholdMemberLinkCallDetails>()
-        list.groupBy { it.memberId }.forEach { (key, value) ->
-            householdLinkCallsMemberIds.add(key)
-            val callRegisters = value.map { CallRegisterDetail(it.callDate.convertToUtcDateTime()) }
-            callDetails.add(
-                HouseholdMemberLinkCallDetails(
-                    memberId = key,
-                    patientId = value.first().patientId,
-                    villageId = value.first().villageId,
-                    callRegisterDetails = callRegisters,
-                ),
-            )
-        }
-        return callDetails
-    }
-
     private suspend fun formatMemberForPnc(
         input: List<HouseHoldMember>,
         memberIds: MutableList<String>,
         assessmentIds: MutableList<String>,
-        rxBuddyRegisterIds: MutableList<Long>,
-        rxBuddyFollowUpIds: MutableList<Long>,
     ): List<HouseHoldMember> {
         val motherIds = mutableSetOf<String>()
 
@@ -749,8 +529,6 @@ class OfflineSyncRepository @Inject constructor(
                 motherIds.add(it)
             }
             hhm.assessments = getUnSyncedAssessmentByPatientId(hhm.referenceId.toLong())
-            // Need to Add Rx Buddy Register
-            hhm.rxBuddies = getRxBuddiesForHHM(hhm.referenceId.toLong(), rxBuddyRegisterIds, rxBuddyFollowUpIds)
             assessmentIds.addAll(hhm.assessments.map { it.referenceId.toString() })
         }
 
@@ -763,166 +541,11 @@ class OfflineSyncRepository @Inject constructor(
                     mother.children = children
                     // Remove only children that are explicitly nested under mother.
                     childIds.addAll(children.map { it.referenceId!! })
-                } else {
-                    // Child can be created in a later stage than mother.
-                    // Keep these as top-level members so they sync independently.
                 }
             }
         }
 
         return input.filter { !childIds.contains(it.referenceId) }
-    }
-
-    private suspend fun getRxBuddiesForHHM(
-        hhmId: Long,
-        rxBuddyRegisterIds: MutableList<Long>,
-        rxBuddyFollowUpIds: MutableList<Long>,
-    ): List<RxBuddy> {
-        val rxBuddies = mutableListOf<RxBuddy>()
-        val rxBuddyRegisters = roomHelper.getAllUnSyncedRxBuddyDetailWithHHM(hhmId, rxBuddyRegisterIds)
-
-        rxBuddyRegisters.forEach { rx ->
-            rxBuddies.add(getRxBuddy(rxBuddyRegisterIds, rxBuddyFollowUpIds, rx, true, null))
-        }
-
-        return rxBuddies
-    }
-
-    private suspend fun getRxBuddy(
-        rxBuddyRegisterIds: MutableList<Long>,
-        rxBuddyFollowUpIds: MutableList<Long>,
-        rx: RxBuddyRegisterDetail,
-        isForHouseholdMember: Boolean,
-        rxBuddyFhirId: String? = null,
-    ): RxBuddy {
-        rxBuddyRegisterIds.add(rx.id)
-
-        val register = RxBuddyRegister(
-            referenceId = rx.id,
-            relationShip = rx.relationship,
-            otherRelationship = rx.otherRelationship,
-            isMonitorSheetProvided = rx.isMonitorSheetProvider,
-            nextVisitDate = rx.nextVisitDate,
-            followUpId = rx.followUpId,
-            latitude = rx.latitude,
-            longitude = rx.longitude,
-            provenance = ProvenanceDto(modifiedDate = rx.updatedAt.convertToUtcDateTime()),
-        )
-
-        if (!isForHouseholdMember) {
-            rxBuddyFhirId?.let {
-                register.householdMemberId = it
-            } ?: run {
-                register.rxBuddyDetails = RxBuddyMember(rx.name, rx.phoneNumber)
-            }
-        }
-
-        // Follow up along with register
-        val followUpList = mutableListOf<RxBuddyFollowUp>()
-        val followUps = roomHelper.getUnSyncedRxBuddyFollowUpWithoutRxBuddyId(rx.id)
-        followUps.forEach { item ->
-            rxBuddyFollowUpIds.add(item.rxBuddyLocalId)
-            item.followUp?.let { strFollowUp ->
-                followUpList.add(
-                    getRxBuddyFollowUp(
-                        item.id,
-                        item.rxBuddyId,
-                        strFollowUp,
-                        item.nextVisitDate,
-                        item.updatedAt,
-                        item.followUpId,
-                        item.latitude,
-                        item.longitude,
-                    ),
-                )
-            }
-        }
-
-        return RxBuddy(
-            rx.patientMemberId,
-            rx.patientId,
-            rx.villageId,
-            rx.householdId,
-            null,
-            rx.id,
-            register,
-            followUpList,
-        )
-    }
-
-    private suspend fun getRxBuddiesRequest(
-        rxBuddyRegisterIds: MutableList<Long>,
-        rxBuddyFollowUpIds: MutableList<Long>,
-    ): List<RxBuddy> {
-        // Construct Rx Buddy details
-        // 1. Get Un Synced Rx Buddy Register
-        // 2. Construct Register object with member id / new rx buddy details
-        // 3. Get Un Synced Rx Buddy Followup with Rx Buddy ID
-        val rxBuddies = mutableListOf<RxBuddy>()
-        val rxBuddyRegisters = roomHelper.getAllUnSyncedRxBuddyRegister()
-        for (rx in rxBuddyRegisters) {
-            // If RxBuddy member doesn't have fhir id skip the item
-            var rxBuddyFhirId: String? = null
-            if (rx.householdMemberId != null) {
-                rxBuddyFhirId = roomHelper.getMemberFhirIdByLocalId(rx.householdMemberId!!)
-                if (rxBuddyFhirId == null) {
-                    continue
-                }
-            }
-
-            rxBuddies.add(getRxBuddy(rxBuddyRegisterIds, rxBuddyFollowUpIds, rx, false, rxBuddyFhirId))
-        }
-
-        val rxBuddyFollowUps = roomHelper.getUnSyncedRxBuddyFollowUpWithRxBuddyId().groupBy { it.patientMemberId }
-        val followUpList = mutableListOf<RxBuddyFollowUp>()
-        rxBuddyFollowUps.forEach { (patientMemberId, followUps) ->
-            followUps.forEach { item ->
-                rxBuddyFollowUpIds.add(item.rxBuddyLocalId)
-                item.followUp?.let { strFollowUp ->
-                    followUpList.add(
-                        getRxBuddyFollowUp(
-                            item.id,
-                            item.rxBuddyId,
-                            strFollowUp,
-                            item.nextVisitDate,
-                            item.updatedAt,
-                            item.followUpId,
-                            item.latitude,
-                            item.longitude,
-                        ),
-                    )
-                }
-            }
-            val rx = followUps.first()
-            rxBuddies.add(RxBuddy(patientMemberId, rx.patientId, rx.villageId, rx.householdId, followUps[0].rxBuddyId, rx.rxBuddyLocalId, null, followUpList))
-        }
-
-        return rxBuddies
-    }
-
-    private fun getRxBuddyFollowUp(
-        id: Long,
-        rxBuddyId: Long?,
-        strFollowUp: String,
-        nextVisitDate: String,
-        updatedAt: Long,
-        followUpId: Long? = null,
-        latitude: Double,
-        longitude: Double,
-    ): RxBuddyFollowUp {
-        val map = StringConverter.stringToMap(strFollowUp)
-        return RxBuddyFollowUp(
-            id = id,
-            rxBuddyId = rxBuddyId,
-            monitoringSheet = map[rxBuddyMonitoringDates] as List<String>,
-            isSymptomsGettingWorse = map[isSymptomsGettingWorse] as Boolean,
-            hadReactionToYourMedications = map[hadReactionToYourMedications] as Boolean,
-            nextVisitDate = nextVisitDate,
-            followUpId = followUpId,
-            latitude = latitude,
-            longitude = longitude,
-            provenance = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime()),
-        )
     }
 
     /*
@@ -937,13 +560,6 @@ class OfflineSyncRepository @Inject constructor(
         val assessmentIds = mutableListOf<String>()
         val followUpIds = mutableListOf<Long>()
         val followUpCallIds = mutableListOf<Long>()
-        val householdLinkCallsMemberIds = mutableListOf<String>()
-        val communityProfileIds = mutableListOf<Long>()
-        val rxBuddyRegisterIds = mutableListOf<Long>()
-        val rxBuddyFollowUpIds = mutableListOf<Long>()
-
-        // uploadAllSignatures()
-        val rxBuddies = getRxBuddiesRequest(rxBuddyRegisterIds, rxBuddyFollowUpIds)
 
         val houseHoldList = roomHelper.getAllUnSyncedHouseHolds(householdIds) // Hot Fix change - Done
         householdIds.addAll(houseHoldList.map { it.referenceId!! })
@@ -951,13 +567,11 @@ class OfflineSyncRepository @Inject constructor(
             val memberList =
                 roomHelper.getAllUnSyncedHouseHoldMembers((householdEntity.referenceId!!.toLong())) // Hot Fix Change - Need to check
 
-            householdEntity.householdMembers.addAll(formatMemberForPnc(memberList, householdMemberIds, assessmentIds, rxBuddyRegisterIds, rxBuddyFollowUpIds))
+            householdEntity.householdMembers.addAll(formatMemberForPnc(memberList, householdMemberIds, assessmentIds))
         }
 
         val members = roomHelper.getOtherHouseholdMembers(householdMemberIds) // Hot Fix Change - Need to check
-        val otherMembers = formatMemberForPnc(members, householdMemberIds, assessmentIds, rxBuddyRegisterIds, rxBuddyFollowUpIds)
-
-        val assignedMemberIds = otherMembers.filter { (it.assignHousehold == 1) && it.id != null }.map { it.id!! }
+        val otherMembers = formatMemberForPnc(members, householdMemberIds, assessmentIds)
 
         // Assessment
         val otherAssessments = getOtherUnSyncedAssessments(assessmentIds) // Hot Fix change - Done
@@ -974,34 +588,11 @@ class OfflineSyncRepository @Inject constructor(
             }
         }
 
-        val householdMemberLink = getCallRegisterEntityAsRequest(householdLinkCallsMemberIds)
-
-        // Community profiles
-        val communityProfiles = roomHelper.getUnSyncedCommunityDetails()
-        val communityProfilesRequests = mutableListOf<JsonObject>()
-        communityProfiles.forEach { community ->
-            val provenance = ProvenanceDto(modifiedDate = community.updatedAt.convertToUtcDateTime())
-            val json = JsonParser.parseString(community.payload).asJsonObject
-            community.fhirId?.let {
-                json.addProperty(DefinedParams.ID, it)
-            }
-            json.addProperty(DESCRIPTION, community.communityDescription)
-            json.addProperty(COMMUNITY_REGISTERED_DATE, community.registeredDate)
-            json.addProperty(VILLAGE_ID, community.villageId)
-            json.addProperty(ReferenceId, community.id.toString())
-            json.add(Provenance, Gson().toJsonTree(provenance))
-            communityProfilesRequests.add(json)
-            communityProfileIds.add(community.villageId)
-        }
-
         // Nothing to Post anything
         if (houseHoldList.isEmpty() &&
             otherMembers.isEmpty() &&
             otherAssessments.isEmpty() &&
-            allFollowUps.isEmpty() &&
-            householdMemberLink.isEmpty() &&
-            communityProfilesRequests.isEmpty() &&
-            rxBuddies.isEmpty()
+            allFollowUps.isEmpty()
         ) {
             return listOf()
         }
@@ -1012,9 +603,6 @@ class OfflineSyncRepository @Inject constructor(
         request[OfflineConstant.HOUSE_HOLD_MEMBERS] = otherMembers
         request[OfflineConstant.ASSESSMENTS] = otherAssessments
         request[OfflineConstant.FOLLOWUPS] = allFollowUps
-        request[OfflineConstant.HOUSEHOLD_MEMBER_LINK] = householdMemberLink
-        request[OfflineConstant.COMMUNITY_PROFILES] = communityProfilesRequests
-        request[OfflineConstant.RX_BUDDIES] = rxBuddies
 
         val data = Gson().toJson(request)
         Timber.tag("post data here").d(data)
@@ -1037,11 +625,6 @@ class OfflineSyncRepository @Inject constructor(
         roomHelper.changeAssessmentStatus(assessmentIds, OfflineSyncStatus.InProgress.name)
         roomHelper.changeFollowUpStatus(followUpIds, OfflineSyncStatus.InProgress.name)
         roomHelper.changeFollowUpCallStatus(followUpCallIds)
-        roomHelper.changeAssignHHMStatus(assignedMemberIds, OfflineSyncStatus.InProgress.name)
-        roomHelper.changeHHMLinkCallStatus(householdLinkCallsMemberIds, OfflineSyncStatus.InProgress.name)
-        roomHelper.changeCommunityProfileStatus(communityProfileIds, OfflineSyncStatus.InProgress.name)
-        roomHelper.updateRxBuddyRegisterSyncStatus(rxBuddyRegisterIds, OfflineSyncStatus.InProgress.name)
-        roomHelper.updateRxBuddyFollowUpSyncStatus(rxBuddyFollowUpIds, OfflineSyncStatus.InProgress.name)
 
         savePendingSyncBatch(
             PendingOfflineSyncBatch(
@@ -1051,11 +634,6 @@ class OfflineSyncRepository @Inject constructor(
                 assessmentIds = assessmentIds,
                 followUpIds = followUpIds,
                 followUpCallIds = followUpCallIds,
-                assignedMemberIds = assignedMemberIds,
-                householdLinkCallsMemberIds = householdLinkCallsMemberIds,
-                communityProfileIds = communityProfileIds,
-                rxBuddyRegisterIds = rxBuddyRegisterIds,
-                rxBuddyFollowUpIds = rxBuddyFollowUpIds,
             ),
         )
         SecuredPreference.saveStringArray(
@@ -1114,11 +692,6 @@ class OfflineSyncRepository @Inject constructor(
         roomHelper.changeAssessmentStatus(pending.assessmentIds, OfflineSyncStatus.NetworkError.name)
         roomHelper.changeFollowUpStatus(pending.followUpIds, OfflineSyncStatus.NetworkError.name)
         roomHelper.changeFollowUpCallStatus(pending.followUpCallIds, 0)
-        roomHelper.changeAssignHHMStatus(pending.assignedMemberIds, OfflineSyncStatus.NetworkError.name)
-        roomHelper.changeHHMLinkCallStatus(pending.householdLinkCallsMemberIds, OfflineSyncStatus.NetworkError.name)
-        roomHelper.changeCommunityProfileStatus(pending.communityProfileIds, OfflineSyncStatus.NetworkError.name)
-        roomHelper.updateRxBuddyRegisterSyncStatus(pending.rxBuddyRegisterIds, OfflineSyncStatus.NetworkError.name)
-        roomHelper.updateRxBuddyFollowUpSyncStatus(pending.rxBuddyFollowUpIds, OfflineSyncStatus.NetworkError.name)
         clearPendingSyncBatch()
         return true
     }
@@ -1133,7 +706,7 @@ class OfflineSyncRepository @Inject constructor(
         entityList?.forEach { entity ->
             when (entity.status) {
                 OfflineSyncStatus.Success.name -> {
-                    if (entity.referenceId != null && (entity.type == COMMUNITY_PROFILE || (entity.type != null && entity.fhirId != null))) {
+                    if (entity.referenceId != null && (entity.type != null && entity.fhirId != null)) {
                         updateFhirId(
                             entity.type,
                             entity.referenceId,

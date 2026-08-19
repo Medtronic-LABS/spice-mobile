@@ -202,7 +202,7 @@ object StringConverter {
     /**
      * Parses a JSON string to a List
      */
-    fun <T> convertStringToList(jsonString: String): List<T> =
+    inline fun <reified T> convertStringToList(jsonString: String): List<T> =
         try {
             val type: Type = object : TypeToken<List<T>>() {}.type
             Gson().fromJson(jsonString, type) ?: emptyList()
