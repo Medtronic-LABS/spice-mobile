@@ -33,6 +33,7 @@ import org.medtroniclabs.uhis.data.model.RegisterCallRequest
 import org.medtroniclabs.uhis.data.model.RegisterCallResponse
 import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.data.model.UpdatePatientCallRegister
+import org.medtroniclabs.uhis.data.ncd.PatientVisitRequest
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.servicerecipient.PatientHistoryData
 import org.medtroniclabs.uhis.data.telesupport.TCPatientDetailsResponse
@@ -43,7 +44,6 @@ import org.medtroniclabs.uhis.db.entity.SubVillageEntity
 import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
-import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState

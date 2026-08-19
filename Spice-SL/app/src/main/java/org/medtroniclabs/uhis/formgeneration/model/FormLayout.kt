@@ -52,7 +52,6 @@ import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
  * @param unitMeasurement Used to display title with unit measurement like gm, cm etc. for  view types **EditText**, **Age**, **EditTextArea**, **InformationLabel**.
  * For view type **InformationLabel**, it is used to display the unit measurement in the key with title. If view type is **EditText**, it is getting stored in resultmap with key **id+Unit**
  * @param isEditable Used in case of NCD flows mostly. If the field is editable, then the field gets rendered in NCD edit flow.
- * @param isCustomWorkflow TODO
  * @param optionType Used to decide option type for view type **EditText**. Options can be from [org.medtroniclabs.uhis.formgeneration.config.EditTextOptionType]
  * @param mandatoryCount Mandatory number of BP readings to take for view type **BP**.
  * @param titleCulture Title for the particular field in second language
@@ -72,7 +71,6 @@ import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
  * @param maxDecimalPlaces Maximum number of decimal filter for view type **EditText**, **EditTextArea**. If [applyDecimalFilter] or [applyTwoDigitPrecision] are given then that precedes.
  * @param menstrualPeriod Needed to calculate minimum date for view type **DatePicker**. If this is true, then the min date for date picker is calculated based today's date - 287 days
  * @param minDays Needed to calculate minimum date for view type **DatePicker**. If > 0, then minimum date for the date picker will be today date - [minDays]. If [menstrualPeriod] is true, then that precedes.
- * @param maxDays Used to calculate the maximum date for view type **DatePicker**. If [maxDate] is not given and this is > 0, then the maximum date for the date picker will be today date + [maxDays].
  * @param unitList Used to choose a unit for the given value for view type **EditText**.
  * @param maxAge Used to validate date of birth fields. If given and the selected date of birth crosses max age, then displays error message.
  * @param code TODO
@@ -81,14 +79,10 @@ import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
  * @param spinnerAsObject If true then stored result for view type **Spinner** will be whole selected map from [optionsList], otherwise only ID is getting stored in the result.
  * @param enableSingleSelection If given then whether to enable selection for view type **SingleSelectionView**, **TimeView**.
  * @param ranges TODO
- * @param category TODO
  * @param textLabelColor If valid color given, then it applies the text color to the label/title for view type **TextLabel**.
  * @param textLabelStyle If given, then it applies text style to the label/title for view type **TextLabel**. One of [org.medtroniclabs.uhis.common.DefinedParams.BOLD], [org.medtroniclabs.uhis.common.DefinedParams.ITALIC], , [org.medtroniclabs.uhis.common.DefinedParams.BOLD_ITALIC]
  * @param familyOrder A unique number for each of the family (**CardView**)
- * @param ageCondition TODO
- * @param workflowType TODO
  * @param orderId A unique number for each of the field.
- * @param customizedWorkflowId TODO
  * @param infoTitle Info title for view types **EditText**, **NoOfDaysView**, **SingleSelectionView**, **Spinner**. If [isInfo] is not given then this field is of no use.
  * @param infoTitleCulture Info title in second language for view types **EditText**, **NoOfDaysView**, **SingleSelectionView**, **Spinner**. If [isInfo] is not given then this field is of no use.
  * @param hideDob Boolean for whether to hide date picker for view type **AgeYMD**.
@@ -138,7 +132,6 @@ data class FormLayout(
     var dependentID: String? = null,
     var unitMeasurement: String? = null,
     var isEditable: Boolean = false,
-    var isCustomWorkflow: Boolean = false,
     var optionType: String? = null,
     var mandatoryCount: Int? = null,
     var titleCulture: String? = null,
@@ -159,7 +152,6 @@ data class FormLayout(
     var maxDecimalPlaces: Int? = null,
     var menstrualPeriod: Boolean = false,
     var minDays: Int? = null,
-    var maxDays: Int? = null,
     var unitList: ArrayList<Map<String, Any>>? = null,
     var maxAge: Int? = null,
     var code: String? = null,
@@ -169,14 +161,10 @@ data class FormLayout(
     var dependentIDList: ArrayList<String>? = null,
     var enableSingleSelection: Boolean? = null,
     var ranges: ArrayList<RangeModel>? = null,
-    var category: List<String>? = null,
     var textLabelColor: String? = null,
     var textLabelStyle: String? = null,
     var familyOrder: Int? = null,
-    var ageCondition: ArrayList<String>? = null,
-    var workflowType: ArrayList<String>? = null,
     var orderId: Int? = null,
-    var customizedWorkflowId: Double? = null,
     var titles: ArrayList<TitleModel>? = null,
     var infoTitle: String? = null,
     var infoTitleCulture: String? = null,

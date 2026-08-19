@@ -24,12 +24,12 @@ import org.medtroniclabs.uhis.data.registration.PatientHistoryModel
 import org.medtroniclabs.uhis.databinding.FragmentNurseBioDataBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.utils.EnrollmentObservationFormatter
 import org.medtroniclabs.uhis.ui.patient.util.CommonDialogInterface
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseBioDataViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel

@@ -11,11 +11,11 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.ActivityNcdPatientEditBinding
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.MenuConstants
-import org.medtroniclabs.uhis.ui.mypatients.viewmodel.PatientDetailViewModel
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import org.medtroniclabs.uhis.ui.patientEdit.fragment.NCDPatientEditFragment
+import org.medtroniclabs.uhis.ui.patientEdit.viewModel.PatientDetailViewModel
 
 @AndroidEntryPoint
 class NCDPatientEditActivity : BaseActivity() {

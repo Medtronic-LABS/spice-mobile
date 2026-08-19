@@ -23,7 +23,7 @@ import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.ErrorResponse
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.model.PatientDetails
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
+import org.medtroniclabs.uhis.data.ncd.PatientVisitRequest
 import org.medtroniclabs.uhis.data.registration.PatientCreateResponse
 import org.medtroniclabs.uhis.data.registration.QRCodeRequest
 import org.medtroniclabs.uhis.data.registration.QRCodeResponse
@@ -34,13 +34,11 @@ import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.Screening
-import org.medtroniclabs.uhis.ncd.data.PatientVisitRequest
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.network.utils.DoesNetworkHaveInternet
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
-import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.repo.OnBoardingRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import java.lang.reflect.Type
@@ -49,7 +47,6 @@ import javax.inject.Inject
 @HiltViewModel
 class EnrollmentFormBuilderViewModel @Inject constructor(
     private val onBoardingRepo: OnBoardingRepository,
-    private val medicalReviewRepo: MedicalReviewRepository,
     private val householdMemberRepository: HouseholdMemberRepository,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) :
@@ -57,7 +54,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         @Inject
         lateinit var connectivityManager: ConnectivityManager
         var formResponseLiveData = MutableLiveData<Resource<List<FormLayout>>>()
-        var formResponseListLiveData = MutableLiveData<Resource<ArrayList<Pair<String, String>>>>()
         var duplicationNudgeResponse = MutableLiveData<Resource<Pair<HashMap<String, Any>, List<FormLayout>?>>>()
         var enrollPatientLiveData = MutableLiveData<Resource<PatientCreateResponse>>()
         var groupedEnrollmentHashMap = HashMap<String, Any>()
@@ -69,8 +65,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
 
         var unionCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
         var villageCacheResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
-        var mentalHealthQuestions = MutableLiveData<Resource<HashMap<String, LocalSpinnerResponse>>>()
-        val patientVisitResponse = MutableLiveData<Resource<PatientDetails>>()
         var programListResponse = MutableLiveData<Resource<LocalSpinnerResponse>>()
         var patientInitial: String = ""
         var isConfirmDiagnosis: Boolean = false
@@ -107,25 +101,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
             }
         }
 
-        fun fetchWorkFlow(
-            formTypeOne: String,
-            formTypeTwo: String,
-        ) {
-            viewModelScope.launch(dispatcherIO) {
-                try {
-                    formResponseListLiveData.postLoading()
-                    val formResponseList = onBoardingRepo.getFormBasedOnType(formTypeOne, formTypeTwo)
-                    val list = ArrayList<Pair<String, String>>()
-                    formResponseList?.forEach {
-                        list.add(Pair(it.formType, it.formInput))
-                    }
-                    formResponseListLiveData.postSuccess(list)
-                } catch (e: Exception) {
-                    formResponseListLiveData.postError(e.message)
-                }
-            }
-        }
-
         fun getRiskEntityList() {
             viewModelScope.launch(dispatcherIO) {
                 val resultOne = onBoardingRepo.riskFactorListing()
@@ -148,7 +123,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
             villageId: Long? = null,
             patientTrackerId: Long? = null,
         ) {
-            var request = CommonUtils.addValuesInJSON(requestJson, DefinedParams.IS_GENERATED_NATIONAL_ID, isNationalIdGenerated, DefinedParams.BIO_DATA)
+            val request = CommonUtils.addValuesInJSON(requestJson, DefinedParams.IS_GENERATED_NATIONAL_ID, isNationalIdGenerated, DefinedParams.BIO_DATA)
             val rootJson: JsonObject = StringConverter.getJsonObject(request)
             ensurePhoneNumberCategoryIfMissing(rootJson)
 
@@ -171,7 +146,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                                 }
 
                                 proceedToCreatePatient(
-                                    context,
                                     maxSequence,
                                     villageId,
                                     enrollmentReq,
@@ -197,7 +171,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                                             }
                                     }
                                     proceedToCreatePatient(
-                                        context,
                                         maxSequence,
                                         villageId,
                                         enrollmentReq,
@@ -208,7 +181,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                                 if (validateResponse.isSuccessful) {
                                     if (validateResponse.body()?.status == true) {
                                         proceedToCreatePatient(
-                                            context,
                                             maxSequence,
                                             villageId,
                                             it,
@@ -240,7 +212,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         } else {
                             enrollPatientLiveData.postError(context.getString(R.string.no_internet_error))
                         }
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         enrollPatientLiveData.postError()
                     }
                 }
@@ -248,7 +220,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
         }
 
         private suspend fun proceedToCreatePatient(
-            context: Context,
             maxSequence: Long? = null,
             villageId: Long? = null,
             enrollmentReq: JsonObject,
@@ -295,7 +266,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
             type: String,
             tag: String,
             selectedParent: Long?,
-            restrictDefaultsFor: ArrayList<String>? = null,
         ) {
             viewModelScope.launch(dispatcherIO) {
                 try {
@@ -339,7 +309,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                             }
                         }
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     programListResponse.postError()
                 }
             }
@@ -425,7 +395,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 val errorResponse =
                     Gson().fromJson(errorBody.string(), ErrorResponse::class.java)
                 errorResponse?.message
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 null
             }
         }
@@ -440,47 +410,6 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
-            }
-        }
-
-        fun createPatientVisit(
-            context: Context,
-            patientRef: Long,
-            memberRef: String,
-            patientId: String,
-        ) {
-            if (connectivityManager.isNetworkAvailable()) {
-                patientVisitResponse.postLoading()
-                viewModelScope.launch(dispatcherIO) {
-                    try {
-                        val request = PatientVisitRequest(
-                            patientReference = patientRef.toString(),
-                            memberReference = memberRef,
-                            provenance = ProvenanceDto(),
-                        )
-
-                        val response = medicalReviewRepo.createPatientVisit(request)
-                        if (response.isSuccessful) {
-                            val res = response.body()
-                            if (res?.status == true && res.entity != null) {
-                                patientVisitResponse.postSuccess(
-                                    PatientDetails(
-                                        visitID = 0L,
-                                        initialReview = res.entity.initialReviewed ?: false,
-                                        patientID = patientRef,
-                                        patientIdString = patientId,
-                                    ),
-                                )
-                            }
-                        } else {
-                            patientVisitResponse.postError()
-                        }
-                    } catch (e: Exception) {
-                        patientVisitResponse.postError()
-                    }
-                }
-            } else {
-                patientVisitResponse.postError(context.getString(R.string.no_internet_error))
             }
         }
 
@@ -518,7 +447,7 @@ class EnrollmentFormBuilderViewModel @Inject constructor(
                         } else {
                             patientVisitIDResponse.postError()
                         }
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         patientVisitIDResponse.postError()
                     }
                 }

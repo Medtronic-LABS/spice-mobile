@@ -11,17 +11,16 @@ import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.data.ncd.DeviceDetails
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.di.IoDispatcher
-import org.medtroniclabs.uhis.ncd.data.DeviceDetails
-import org.medtroniclabs.uhis.ncd.followup.repo.NCDFollowUpRepo
 import org.medtroniclabs.uhis.network.DeviceInformation
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.repo.OfflineSyncRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.boarding.ResourceLoadingSyncProgress
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,7 +28,6 @@ class ResourceLoadingViewModel @Inject constructor(
     private val metaRepository: MetaRepository,
     private val offlineSyncRepository: OfflineSyncRepository,
     private val connectivityManager: ConnectivityManager,
-    private val followUpRepo: NCDFollowUpRepo,
     @param:IoDispatcher override var dispatcherIO: CoroutineDispatcher,
 ) : BaseViewModel(dispatcherIO) {
     val oldUserDataSync = MutableLiveData<Resource<List<String>?>>()
@@ -160,25 +158,6 @@ class ResourceLoadingViewModel @Inject constructor(
 
         SecuredPreference.saveLongList(prefKey, newVillageIds)
         return true
-    }
-
-    fun downloadTheFollowUpData() {
-        viewModelScope.launch(dispatcherIO) {
-            ncdFollowUpLiveData.postLoading()
-            val prefKey = SecuredPreference.EnvironmentKey.LINKED_VILLAGE_IDS.name
-            val villageIds = SecuredPreference.getLongList(prefKey)
-            // 2. Check Village check
-            if (villageIds.isEmpty()) {
-                return@launch
-            }
-            followUpRepo.getNcdFollowUpData(ncdFollowUpLiveData, onSyncProgress)
-        }
-    }
-
-    fun syncCallResultDetails() {
-        viewModelScope.launch(dispatcherIO) {
-            followUpRepo.createCallDetails()
-        }
     }
 
     fun markSyncProgressComplete() {

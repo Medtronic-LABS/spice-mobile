@@ -21,14 +21,11 @@ import org.medtroniclabs.uhis.data.registration.FillPrescriptionUpdateRequest
 import org.medtroniclabs.uhis.data.registration.PatientPrescriptionModel
 import org.medtroniclabs.uhis.data.registration.PrescriptionRefillHistoryResponse
 import org.medtroniclabs.uhis.di.IoDispatcher
-import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil.TYPE_DELETE
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.MedicalReviewRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import javax.inject.Inject
-import kotlin.compareTo
 
 @HiltViewModel
 class PrescriptionRefillViewModel @Inject constructor(
@@ -53,9 +50,6 @@ class PrescriptionRefillViewModel @Inject constructor(
     val patientRefillHistoryList =
         MutableLiveData<Resource<ArrayList<PrescriptionRefillHistoryResponse>>>()
 
-    val transferReasonList = MutableLiveData<List<ShortageReasonEntity>>()
-    val deleteReasonList = MutableLiveData<List<ShortageReasonEntity>>()
-
     var shortageReasonMap: ArrayList<FillMedicineResponse>? = null
 
     fun getPatientRefillMedicationList(request: FillPrescriptionRequest) {
@@ -73,7 +67,7 @@ class PrescriptionRefillViewModel @Inject constructor(
                 } else {
                     patientRefillMedicationList.postError()
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 patientRefillMedicationList.postError()
             }
         }
@@ -114,7 +108,7 @@ class PrescriptionRefillViewModel @Inject constructor(
                 } else {
                     fillPrescriptionUpdateRequest.postError(context.getString(R.string.no_internet_error))
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 fillPrescriptionUpdateRequest.postError()
             }
         }
@@ -149,7 +143,7 @@ class PrescriptionRefillViewModel @Inject constructor(
             try {
                 shortageReasonList.postLoading()
                 shortageReasonList.postSuccess(medicalReviewRepo.getShortageReasonList(TYPE_REFILL))
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 shortageReasonList.postError()
             }
         }
@@ -177,25 +171,9 @@ class PrescriptionRefillViewModel @Inject constructor(
                 } else {
                     patientRefillHistoryList.postError(context.getString(R.string.no_internet_error))
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 patientRefillHistoryList.postError()
             }
-        }
-    }
-
-    fun getDeleteReasonList() {
-        viewModelScope.launch(dispatcherIO) {
-            val deleteList = medicalReviewRepo.getShortageReasonList(TYPE_DELETE)
-            val list = ArrayList(deleteList)
-            if (list.isNotEmpty()) {
-                val itemIndex =
-                    list.indexOfFirst { it.name.contains(DefinedParams.OTHER, ignoreCase = true) }
-                if (itemIndex >= 0 && (itemIndex + 1) != list.size) {
-                    val item = list.removeAt(itemIndex)
-                    list.add(item)
-                }
-            }
-            deleteReasonList.postValue(list)
         }
     }
 }

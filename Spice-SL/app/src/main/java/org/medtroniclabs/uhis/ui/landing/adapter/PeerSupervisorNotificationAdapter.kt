@@ -9,8 +9,8 @@ import androidx.recyclerview.widget.RecyclerView
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DefinedParams
+import org.medtroniclabs.uhis.data.ncd.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.databinding.ItemCbsNotificationBinding
-import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationResponse
 
 class PeerSupervisorNotificationAdapter() :
     RecyclerView.Adapter<PeerSupervisorNotificationAdapter.NotificationViewHolder>() {

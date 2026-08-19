@@ -26,7 +26,6 @@ import org.medtroniclabs.uhis.common.DefinedParams.isCreateHouseholdForPhu
 import org.medtroniclabs.uhis.databinding.ActivityConsentFormBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
-import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW
 import org.medtroniclabs.uhis.ui.household.fragment.ConsentSignatureDialogFragment
 import org.medtroniclabs.uhis.ui.household.viewmodel.ConsentFormViewModel
 
@@ -65,7 +64,6 @@ class ConsentFormActivity : BaseActivity(), View.OnClickListener {
             val dialog = ConsentSignatureDialogFragment().apply {
                 arguments = Bundle().apply {
                     putLong(VILLAGE_ID, intent.getLongExtra(VILLAGE_ID, -1L))
-                    putBoolean(IS_PHU_WALK_INS_FLOW, intent.getBooleanExtra(IS_PHU_WALK_INS_FLOW, false))
                     putBoolean(isCreateHouseholdForPhu, intent.getBooleanExtra(isCreateHouseholdForPhu, false))
                     putBoolean(IS_HOUSE_HOLD, intent.getBooleanExtra(IS_HOUSE_HOLD, false))
                     putLong(MEMBER_ID, intent.getLongExtra(MEMBER_ID, -1L))
@@ -171,7 +169,6 @@ class ConsentFormActivity : BaseActivity(), View.OnClickListener {
                     val intent = Intent(this, HouseholdActivity::class.java)
                     intent.putExtra(VILLAGE_ID, intent.getLongExtra(VILLAGE_ID, -1L))
                     intent.putExtra(FhirMemberID, intent.getLongExtra(FhirMemberID, -1L))
-                    intent.putExtra(IS_PHU_WALK_INS_FLOW, intent.getBooleanExtra(IS_PHU_WALK_INS_FLOW, false))
                     intent.putExtra(isCreateHouseholdForPhu, intent.getBooleanExtra(isCreateHouseholdForPhu, false))
                     intent.putExtra(MEMBER_ID, intent.getLongExtra(MEMBER_ID, -1L))
                     finish()

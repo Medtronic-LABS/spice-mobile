@@ -19,8 +19,8 @@ import org.medtroniclabs.uhis.appextensions.isFineAndCoarseLocationPermissionGra
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import javax.inject.Inject
 
 @AndroidEntryPoint

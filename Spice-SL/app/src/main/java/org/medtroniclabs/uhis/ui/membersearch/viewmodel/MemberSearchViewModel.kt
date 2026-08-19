@@ -27,12 +27,12 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
+import org.medtroniclabs.uhis.repo.MemberSearchRepository
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseFilterViewModel
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.membersearch.datasource.MemberSearchDataSource
 import org.medtroniclabs.uhis.ui.membersearch.model.MemberSearchListItem
 import org.medtroniclabs.uhis.ui.membersearch.model.MemberSearchParams
-import org.medtroniclabs.uhis.ui.membersearch.repo.MemberSearchRepository
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.measureTimedValue

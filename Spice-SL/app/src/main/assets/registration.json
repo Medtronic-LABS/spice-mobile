@@ -8,12 +8,10 @@
       "titleCulture": "বায়োডাটা"
     },
     {
-      "fieldName": "Full Name",
       "visibility": "visible",
       "minLength": 1.0,
       "errorMessage": "Full name is required and must be length of 1 to 100",
       "isSummary": true,
-      "isNeededDefault": true,
       "title": "Full Name",
       "hintCulture": "নাম লিখুন",
       "titleCulture": "নাম",
@@ -31,12 +29,10 @@
       "cultureErrorMessage": "নাম আবশ্যক এবং এর দৈর্ঘ্য ১ থেকে ১০০ এর মধ্যে হতে হবে।"
     },
     {
-      "fieldName": "Last Name",
       "visibility": "gone",
       "minLength": 1.0,
       "errorMessage": "Last name is required and must be length of 1 to 100",
       "isSummary": true,
-      "isNeededDefault": true,
       "title": "Last Name",
       "hintCulture": "শেষ নাম লিখুন",
       "titleCulture": "শেষ নাম",
@@ -63,7 +59,6 @@
         }
       ],
       "family": "bioData",
-      "fieldName": "Mobile Number",
       "hint": "Enter Mobile Number",
       "hintCulture": "মোবাইল নম্বর লিখুন",
       "id": "phoneNumber",
@@ -74,7 +69,6 @@
       "minLength": 1,
       "naValue": 0,
       "isMandatory": true,
-      "isNeededDefault": true,
       "orderId": 2,
       "title": "Mobile Number",
       "titleCulture": "মোবাইল নম্বর",
@@ -89,12 +83,10 @@
       "errorMessage": "Please select mobile number category",
       "cultureErrorMessage": "অনুগ্রহ করে মোবাইল নম্বরের ধরন নির্বাচন করুন",
       "family": "bioData",
-      "fieldName": "phoneNumberCategory",
       "id": "phoneNumberCategory",
       "isEditable": true,
       "isEnabled": true,
       "isMandatory": true,
-      "isNeededDefault": true,
       "optionsList": [
         {
           "id": "Personal",
@@ -119,7 +111,6 @@
       "visibility": "visible"
     },
     {
-      "fieldName": "House and Road Number",
       "visibility": "visible",
       "minLength": 1.0,
       "errorMessage": "",
@@ -154,12 +145,10 @@
       "errorMessage": "Please select ID Type",
       "cultureErrorMessage": "অনুগ্রহ করে আইডির ধরন নির্বাচন করুন",
       "family": "bioData",
-      "fieldName": "ID Type",
       "id": "identityType",
       "isEditable": true,
       "isEnabled": true,
       "isMandatory": true,
-      "isNeededDefault": true,
       "optionsList": [
         {
           "id": "nid",
@@ -185,7 +174,6 @@
     },
     {
       "family": "bioData",
-      "fieldName": "National ID",
       "hint": "Enter National ID",
       "hintCulture": "জাতীয় পরিচয়পত্র নম্বর লিখুন",
       "id": "identityValue",
@@ -193,7 +181,6 @@
       "isEditable": true,
       "isEnabled": true,
       "isMandatory": true,
-      "isNeededDefault": true,
       "orderId": 6,
       "title": "National ID",
       "titleCulture": "জাতীয় পরিচয়পত্র (NID)",
@@ -209,11 +196,9 @@
     },
     {
       "orientation": 0.0,
-      "fieldName": "Gender",
       "visibility": "visible",
       "errorMessage": "Please select a gender",
       "isSummary": true,
-      "isNeededDefault": true,
       "title": "Gender",
       "titleCulture": "লিঙ্গ",
       "optionType": "string",
@@ -253,10 +238,8 @@
     },
     {
       "orientation": 0.0,
-      "fieldName": "Is patient pregnant?",
       "visibility": "gone",
       "errorMessage": "Please select a valid option",
-      "isNeededDefault": true,
       "title": "Is patient pregnant?",
       "titleCulture": "রোগী কি গর্ভবতী?",
       "optionType": "boolean",
@@ -285,13 +268,11 @@
     {
       "disableFutureDate": true,
       "family": "bioMetrics",
-      "fieldName": "Age",
       "id": "dateOfBirth",
       "isEditable": true,
       "isEnabled": false,
       "maxAge": 130,
       "isMandatory": true,
-      "isNeededDefault": true,
       "isSummary": true,
       "title": "Date of Birth",
       "titleCulture": "জন্ম তারিখ",
@@ -302,8 +283,6 @@
       "visibility": "visible"
     },
     {
-      "isNotDefault": true,
-      "fieldName": "Height",
       "visibility": "visible",
       "orderId": 3.0,
       "maxValue": 300.0,
@@ -324,8 +303,6 @@
       "isMandatory": false
     },
     {
-      "isNotDefault": false,
-      "fieldName": "Weight",
       "visibility": "visible",
       "orderId": 4.0,
       "maxValue": 400.0,
@@ -356,13 +333,10 @@
     },
     {
       "orientation": 0.0,
-      "fieldName": "Are you smoking or consuming tobacco in the past 12 months?",
       "visibility": "visible",
       "orderId": 6.0,
       "errorMessage": "Please select a valid option",
-      "isDefaultVisible": true,
       "isSummary": false,
-      "isNeededDefault": true,
       "title": "Are you smoking or consuming tobacco in the past 12 months?",
       "titleCulture": "আপনি কি নিয়মিত ধূমপায়ী অথবা গত ১২ মাসে ধূমপান বা তামাক জাতীয় দ্রব্য সেবন করেছেন?",
       "optionType": "boolean",
@@ -395,11 +369,9 @@
       "titleCulture": "স্বাস্থ্য তথ্য"
     },
     {
-      "fieldName": "Heart Attack",
       "visibility": "visible",
       "errorMessage": "",
       "isSummary": false,
-      "isNeededDefault": true,
       "title": "Heart Attack",
       "titleCulture": "হার্ট অ্যাটাক",
       "condition": [],
@@ -424,11 +396,9 @@
       "isMandatory": true
     },
     {
-      "fieldName": "Stroke",
       "visibility": "visible",
       "errorMessage": "",
       "isSummary": false,
-      "isNeededDefault": true,
       "title": "Stroke",
       "titleCulture": "স্ট্রোক",
       "condition": [],
@@ -453,11 +423,9 @@
       "isMandatory": true
     },
     {
-      "fieldName": "Kidney Disease",
       "visibility": "visible",
       "errorMessage": "",
       "isSummary": false,
-      "isNeededDefault": true,
       "title": "Kidney Disease",
       "titleCulture": "কিডনি রোগ",
       "condition": [],
@@ -482,11 +450,9 @@
       "isMandatory": true
     },
     {
-      "fieldName": "COPD",
       "visibility": "visible",
       "errorMessage": "",
       "isSummary": false,
-      "isNeededDefault": true,
       "title": "COPD",
       "titleCulture": "সিওপিডি",
       "condition": [],

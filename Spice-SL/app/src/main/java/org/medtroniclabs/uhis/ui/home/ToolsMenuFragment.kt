@@ -15,7 +15,6 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentToolsMenuBinding
 import org.medtroniclabs.uhis.db.entity.MenuEntity
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil.EncounterReference
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
@@ -25,6 +24,7 @@ import org.medtroniclabs.uhis.ui.MenuConstants.WORKFLOW_NAME
 import org.medtroniclabs.uhis.ui.assessment.AssessmentActivity
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil.EncounterReference
 
 class ToolsMenuFragment : BaseFragment(), MenuSelectionListener {
     private lateinit var binding: FragmentToolsMenuBinding

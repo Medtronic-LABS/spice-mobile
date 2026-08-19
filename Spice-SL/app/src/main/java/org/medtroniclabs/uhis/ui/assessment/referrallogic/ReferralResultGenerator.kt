@@ -8,7 +8,6 @@ import org.medtroniclabs.uhis.common.DefinedParams.Referred_NCD
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.NO_SYMPTOMS
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
-import org.medtroniclabs.uhis.ncd.screening.utils.ReferredReason
 import org.medtroniclabs.uhis.ui.MenuConstants.NCD_MENU_ID
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.AlcoholConsumption

@@ -10,7 +10,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Any complication during all previous pregnancies",
             "id": "previousPregnancyComplications",
             "orderId": 0,
             "isSummary": false,
@@ -90,7 +89,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Pregnant woman has any existing illness",
             "id": "pregnantWomanExistingIllness",
             "orderId": 1,
             "hint": "Illness",
@@ -158,7 +156,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Pregnant woman on treatment for any existing illness",
             "id": "pregnantWomanOnTreatment",
             "orderId": 2,
             "isSummary": false,
@@ -183,7 +180,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Height",
             "id": "height",
             "orderId": 3,
             "isSummary": false,
@@ -207,7 +203,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Weight",
             "id": "weight",
             "orderId": 4,
             "isSummary": false,
@@ -240,7 +235,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Blood Pressure",
             "id": "bloodPressure",
             "orderId": 6,
             "isSummary": false,
@@ -249,12 +243,10 @@
             "isEnabled": true,
             "title": "Blood Pressure",
             "titleCulture": "রক্তচাপ",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Systolic",
             "id": "systolic",
             "orderId": 6,
             "isSummary": false,
@@ -278,7 +270,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Diastolic",
             "id": "diastolic",
             "orderId": 6,
             "isSummary": false,
@@ -302,7 +293,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Edema",
             "id": "edema",
             "orderId": 7,
             "isSummary": false,
@@ -332,7 +322,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Temperature",
             "id": "temperature",
             "orderId": 6,
             "isSummary": false,
@@ -356,7 +345,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Pulse",
             "id": "pulse",
             "orderId": 4,
             "isSummary": false,
@@ -380,7 +368,6 @@
         },
         {
             "family": "medicalHistoryPhysicalExamination",
-            "fieldName": "Fundal Height",
             "id": "fundalHeight",
             "orderId": 8,
             "isSummary": false,
@@ -410,7 +397,6 @@
         },
         {
             "family": "pointOfCareInvestigations",
-            "fieldName": "Hemoglobin",
             "id": "hemoglobin",
             "orderId": 1,
             "isSummary": false,
@@ -433,7 +419,6 @@
         },
         {
             "family": "pointOfCareInvestigations",
-            "fieldName": "Blood Sugar",
             "id": "bloodSugar",
             "orderId": 5,
             "isSummary": false,
@@ -461,7 +446,6 @@
         },
         {
             "family": "pointOfCareInvestigations",
-            "fieldName": "Blood Sugar Fasting",
             "id": "bloodSugarFasting",
             "orderId": 3,
             "isSummary": false,
@@ -484,7 +468,6 @@
         },
         {
             "family": "pointOfCareInvestigations",
-            "fieldName": "Blood Sugar Random",
             "id": "bloodSugarRandom",
             "orderId": 4,
             "isSummary": false,
@@ -507,7 +490,6 @@
         },
         {
             "family": "pointOfCareInvestigations",
-            "fieldName": "Urinary Albumin",
             "id": "urinaryAlbumin",
             "orderId": 5,
             "isSummary": false,
@@ -540,7 +522,6 @@
         },
         {
             "family": "pointOfCareInvestigations",
-            "fieldName": "Urinary Bilirubin",
             "id": "urinaryBilirubin",
             "orderId": 7,
             "isSummary": false,
@@ -580,7 +561,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "TT/TD completed",
             "id": "ttTdCompleted",
             "orderId": 1,
             "isSummary": false,
@@ -608,7 +588,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "Folic Acid Tablets",
             "id": "folicAcidTablets",
             "orderId": 1,
             "isSummary": false,
@@ -617,12 +596,10 @@
             "isEnabled": true,
             "title": "Folic Acid Tablets",
             "titleCulture": "ফলিক এসিড বড়ির তথ্য",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "Folic Acid Tablets Total Consumed",
             "id": "folicAcidTotalConsumed",
             "orderId": 2,
             "isSummary": false,
@@ -642,7 +619,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "Folic Acid Tablets Provided",
             "id": "folicAcidProvided",
             "orderId": 3,
             "isSummary": false,
@@ -661,7 +637,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "IFA Tablets",
             "id": "ifaTablets",
             "orderId": 1,
             "isSummary": false,
@@ -670,12 +645,10 @@
             "isEnabled": true,
             "title": "IFA Tablets",
             "titleCulture": "আয়রন বড়ির তথ্য",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "IFA Tablets Total Consumed",
             "id": "ifaTotalConsumed",
             "orderId": 4,
             "isSummary": false,
@@ -695,7 +668,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "IFA Tablets Provided",
             "id": "ifaProvided",
             "orderId": 5,
             "isSummary": false,
@@ -713,7 +685,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "Calcium Tablets",
             "id": "calciumTablets",
             "orderId": 1,
             "isSummary": false,
@@ -722,12 +693,10 @@
             "isEnabled": true,
             "title": "Calcium Tablets",
             "titleCulture": "ক্যালসিয়াম বড়ির তথ্য",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "Calcium Tablets Total Consumed",
             "id": "calciumTotalConsumed",
             "orderId": 6,
             "isSummary": false,
@@ -745,7 +714,6 @@
         },
         {
             "family": "vaccinationAndSupplements",
-            "fieldName": "Calcium Tablets Provided",
             "id": "calciumProvided",
             "orderId": 7,
             "isSummary": false,
@@ -770,7 +738,6 @@
         },
         {
             "family": "ancServicesBirthPreparedness",
-            "fieldName": "No.of ANC visits conducted with other providers",
             "id": "ancVisitsOtherProviders",
             "orderId": 1,
             "isSummary": false,
@@ -788,7 +755,6 @@
         },
         {
             "family": "ancServicesBirthPreparedness",
-            "fieldName": "PW received atleast one ANC from a medical doctor",
             "id": "ancFromMedicalDoctor",
             "orderId": 2,
             "isSummary": false,
@@ -818,7 +784,6 @@
         },
         {
             "family": "ancServicesBirthPreparedness",
-            "fieldName": "Ultrasound",
             "id": "ultrasound",
             "orderId": 3,
             "isSummary": false,
@@ -846,7 +811,6 @@
         },
         {
             "family": "ancServicesBirthPreparedness",
-            "fieldName": "Has the PW identified a health facility for institutional delivery",
             "id": "facilityIdentifiedForDelivery",
             "orderId": 4,
             "isSummary": false,
@@ -916,7 +880,6 @@
         },
         {
             "family": "dangerSignsRiskIdentification",
-            "fieldName": "Has the PW experienced any of the following (Gestation age ≤ 12 weeks)",
             "id": "dangerSignsExperienced12",
             "orderId": 1,
             "isSummary": false,
@@ -986,7 +949,6 @@
         },
         {
             "family": "dangerSignsRiskIdentification",
-            "fieldName": "Has the PW experienced any of the following (Gestation age 13-27 weeks)",
             "id": "dangerSignsExperienced13To27",
             "orderId": 2,
             "isSummary": false,
@@ -1062,7 +1024,6 @@
         },
         {
             "family": "dangerSignsRiskIdentification",
-            "fieldName": "Has the PW experienced any of the following (Gestation age 28-40 weeks)",
             "id": "dangerSignsExperienced28To40",
             "orderId": 3,
             "isSummary": false,
@@ -1138,7 +1099,6 @@
         },
         {
             "family": "summary",
-            "fieldName": "High risk pregnant woman",
             "id": "highRiskPregnantWoman",
             "orderId": 1,
             "isSummary": true,
@@ -1147,12 +1107,10 @@
             "isEnabled": true,
             "title": "High risk pregnant woman",
             "titleCulture": "উচ্চ ঝুঁকিপূর্ণ গর্ভবতী মা",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         },
         {
             "family": "summary",
-            "fieldName": "Gaps in ANC",
             "id": "gapsInAnc",
             "orderId": 2,
             "isSummary": true,
@@ -1161,8 +1119,7 @@
             "isEnabled": true,
             "title": "Gaps in ANC",
             "titleCulture": "গর্ভকালীন পরিচর্যায় (ANC) অসম্পূর্ণতা",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         },
         {
             "familyOrder": 3,
@@ -1174,7 +1131,6 @@
         },
         {
             "family": "counselling",
-            "fieldName": "Nutrition Counselling",
             "id": "nutritionCounselling",
             "orderId": 1,
             "isSummary": true,
@@ -1230,7 +1186,6 @@
         },
         {
             "family": "counselling",
-            "fieldName": "Care during Antenatal period",
             "id": "careDuringAntenatalPeriod",
             "orderId": 2,
             "isSummary": true,
@@ -1251,7 +1206,6 @@
         },
         {
             "family": "counselling",
-            "fieldName": "Care during Antenatal period",
             "id": "dangerSignsDuringPregnancy",
             "orderId": 2,
             "isSummary": true,
@@ -1272,7 +1226,6 @@
         },
         {
             "family": "counselling",
-            "fieldName": "Birth Preparedness",
             "id": "birthPreparedness",
             "orderId": 3,
             "isSummary": true,
@@ -1293,7 +1246,6 @@
         },
         {
             "family": "counselling",
-            "fieldName": "Newborn Care Education",
             "id": "newbornCareEducation",
             "orderId": 4,
             "isSummary": true,
@@ -1314,7 +1266,6 @@
         },
         {
             "family": "summary",
-            "fieldName": "Referral Facility",
             "id": "referralFacility",
             "orderId": 7,
             "isSummary": true,
@@ -1357,7 +1308,6 @@
         },
         {
             "family": "counsellingFollowUp",
-            "fieldName": "Follow up Visit",
             "id": "followUpVisit",
             "orderId": 8,
             "isSummary": true,
@@ -1366,8 +1316,7 @@
             "isEnabled": true,
             "title": "Follow up Visit",
             "titleCulture": "পরবর্তী পরিদর্শন",
-            "visibility": "visible",
-            "readOnly": true
+            "visibility": "visible"
         }
     ]
 }

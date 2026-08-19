@@ -12,8 +12,8 @@ import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
+import org.medtroniclabs.uhis.repo.NCDPatientEditRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import org.medtroniclabs.uhis.ui.patientEdit.NCDPatientEditRepository
 import javax.inject.Inject
 
 @HiltViewModel

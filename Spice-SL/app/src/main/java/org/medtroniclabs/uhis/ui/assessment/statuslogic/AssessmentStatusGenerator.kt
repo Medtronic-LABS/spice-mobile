@@ -4,14 +4,14 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.mappingkey.PregnantWomen
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
-import org.medtroniclabs.uhis.ncd.screening.utils.ReferredReason.bloodGlucose
-import org.medtroniclabs.uhis.ncd.screening.utils.ReferredReason.bloodPressure
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.EYE_CARE
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.ID_HAVE_THE_GLASSES_BEEN_SOLD
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.NCD_SERVICE_PROVIDED
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.YES
+import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferredReason.bloodGlucose
+import org.medtroniclabs.uhis.ui.assessment.referrallogic.ReferredReason.bloodPressure
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
 

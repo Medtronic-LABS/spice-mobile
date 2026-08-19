@@ -50,7 +50,6 @@ import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.getAppVersion
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsUtils.updateUserIdIfEmpty
 import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME
-import org.medtroniclabs.uhis.appextensions.WORKER_UNIQUE_NAME_FOR_NCD
 import org.medtroniclabs.uhis.appextensions.cancelAllWorker
 import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.isVisible
@@ -64,19 +63,19 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams.REFRESH_FRAGMENT
 import org.medtroniclabs.uhis.common.GeneralErrorDialog
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
+import org.medtroniclabs.uhis.data.ncd.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.databinding.ActivityLandingBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.model.CultureLocaleModel
-import org.medtroniclabs.uhis.ncd.data.NCDSupportRequest
-import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationResponse
-import org.medtroniclabs.uhis.ncd.landing.dialog.LanguagePreferenceDialog
-import org.medtroniclabs.uhis.ncd.landing.dialog.NCDSupportDialogFragment
-import org.medtroniclabs.uhis.ncd.landing.dialog.NCDSupportDialogListener
 import org.medtroniclabs.uhis.network.NetworkConstants
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.PrivacyPolicyFragment
 import org.medtroniclabs.uhis.ui.boarding.LoginActivity
+import org.medtroniclabs.uhis.ui.dialog.LanguagePreferenceDialog
+import org.medtroniclabs.uhis.ui.dialog.NCDSupportDialogFragment
+import org.medtroniclabs.uhis.ui.dialog.NCDSupportDialogListener
 import org.medtroniclabs.uhis.ui.home.HomeScreenFragment
 import org.medtroniclabs.uhis.ui.landing.adapter.PeerSupervisorNotificationAdapter
 import org.medtroniclabs.uhis.ui.landing.viewmodel.LandingViewModel
@@ -220,40 +219,6 @@ class LandingActivity :
                             generalErrorDialog.show(supportFragmentManager, GeneralErrorDialog.TAG)
                         }
                     }
-                }
-            }
-        }
-        viewModel.patientTransferNotificationCountResponse.observe(this) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    showLoading()
-                }
-
-                ResourceState.ERROR -> {
-                    binding.appBarMain.tvNotificationCount.gone()
-                    hideLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    hideLoading()
-                    resourceState.data?.let { dataResponse ->
-                        val transferCount = dataResponse.patientTransferCount
-                        binding.appBarMain.tvNotificationCount.visibility =
-                            setTransferCount(transferCount)
-                        binding.appBarMain.tvNotificationCount.text =
-                            setNotificationCount(transferCount)
-                    } ?: kotlin.run {
-                        binding.appBarMain.tvNotificationCount.gone()
-                    }
-                }
-            }
-        }
-        languageViewModel.cultureList.observe(this) { resource ->
-            resource.data?.let {
-                val menu: Menu = binding.navView.menu
-                val switchLanguage: MenuItem? = menu.findItem(R.id.switch_language)
-                if (switchLanguage != null && it.size <= 1) {
-                    menu.removeItem(switchLanguage.itemId)
                 }
             }
         }
@@ -990,19 +955,6 @@ class LandingActivity :
                     appUpdateLauncher,
                     AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(),
                 )
-            }
-        }
-    }
-
-    private fun checkBGSyncStatusForNCD() {
-        val workManager = WorkManager.getInstance(this)
-        workManager.getWorkInfosForUniqueWorkLiveData(WORKER_UNIQUE_NAME_FOR_NCD).observe(this) {
-            if (!it.isNullOrEmpty() && it[0].state == WorkInfo.State.RUNNING) {
-                binding.appBarMain.includeMainContent.syncingHolder
-                    .visible()
-            } else {
-                binding.appBarMain.includeMainContent.syncingHolder
-                    .gone()
             }
         }
     }

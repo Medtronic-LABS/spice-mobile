@@ -9,8 +9,8 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,10 +23,7 @@ class ToolsViewModel @Inject constructor(
     var selectedMemberDob: String? = null
     var followUpId = -1L
     var entryPoint: String? = null
-    val resultRMNCHFlowHashMap = HashMap<String, Any>()
     val menuListLiveData = MutableLiveData<Resource<List<MenuEntity>>>()
-    val resultANCFlowHashMap = HashMap<String, Any>()
-    var isEMTCT = false
 
     fun getMenuForClinicalWorkflows(gender: String?) {
         viewModelScope.launch(dispatcherIO) {

@@ -832,7 +832,6 @@
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
             "family": "summary",
-            "fieldName": "Referral Facility",
             "id": "referralFacility",
             "isMandatory": false,
             "isSummary": true,

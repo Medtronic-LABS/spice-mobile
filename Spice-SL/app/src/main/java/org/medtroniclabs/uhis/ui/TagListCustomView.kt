@@ -18,7 +18,7 @@ import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
 import org.medtroniclabs.uhis.databinding.CustomLayoutTagviewComponentBinding
 import org.medtroniclabs.uhis.databinding.OtherChipLayoutBinding
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 
 class TagListCustomView(
     val context: Context,

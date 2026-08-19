@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.CommonUtils
-import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.qrscanner.QRScanContract
 import org.medtroniclabs.uhis.common.qrscanner.QRScanResult
@@ -45,12 +44,10 @@ import org.medtroniclabs.uhis.data.model.SortModel
 import org.medtroniclabs.uhis.databinding.FragmentPatientListBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.followup.fragment.PatientDetailHistoryDialogFragment
-import org.medtroniclabs.uhis.ui.medicalreview.pharmacist.activity.NCDPharmacistActivity
 import org.medtroniclabs.uhis.ui.patient.CallRegisterInterface
 import org.medtroniclabs.uhis.ui.patient.EnrollmentFormBuilderActivity
 import org.medtroniclabs.uhis.ui.patient.FilterSortInterface
@@ -61,7 +58,9 @@ import org.medtroniclabs.uhis.ui.patient.PrescriptionRefillActivity
 import org.medtroniclabs.uhis.ui.patient.TermsAndConditionActivity
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patient.adapter.PatientsListAdapter
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientListViewModel
+import org.medtroniclabs.uhis.ui.pharmacist.activity.NCDPharmacistActivity
 import timber.log.Timber
 import org.medtroniclabs.uhis.common.DefinedParams as CommonDefinedParams
 

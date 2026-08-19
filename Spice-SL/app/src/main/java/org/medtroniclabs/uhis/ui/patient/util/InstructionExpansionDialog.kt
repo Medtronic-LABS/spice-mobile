@@ -106,7 +106,7 @@ class InstructionExpansionDialog : DialogFragment(), View.OnClickListener {
                 model?.instructionEntered = instructionText.toString()
                 model?.isInstructionUpdated = true
                 prescriptionViewModel.reloadInstruction.value = true
-                nurseViewModel.instrctionEntered = instructionText.toString()
+                nurseViewModel.instructionEntered = instructionText.toString()
                 dismiss()
             }
 

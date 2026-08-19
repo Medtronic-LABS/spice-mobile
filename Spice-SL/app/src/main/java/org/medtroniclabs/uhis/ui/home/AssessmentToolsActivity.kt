@@ -9,10 +9,10 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.ActivityToolsBinding
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil.EncounterReference
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.landing.LandingActivity
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil.EncounterReference
 
 @AndroidEntryPoint
 class AssessmentToolsActivity : BaseActivity() {

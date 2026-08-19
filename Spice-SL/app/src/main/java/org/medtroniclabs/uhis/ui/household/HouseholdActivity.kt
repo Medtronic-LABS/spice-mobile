@@ -109,13 +109,11 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
         val memberId = intent.getLongExtra(DefinedParams.MEMBER_ID, -1L)
         val memberFhirId = intent.getLongExtra(FhirMemberID, -1L)
         val isCreateHouseholdForPhu = intent.getBooleanExtra(isCreateHouseholdForPhu, false)
-        val isPhuWalkInsFlow = intent.getBooleanExtra(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, false)
 
         householdRegistrationViewModel.isMemberRegistration = isMemberRegistration
         householdRegistrationViewModel.householdId = householdId
         householdRegistrationViewModel.memberID = memberId
         householdRegistrationViewModel.isCreateHouseholdForPhu = isCreateHouseholdForPhu
-        householdRegistrationViewModel.isPhuWalkInsFlow = isPhuWalkInsFlow
 
         if (isCreateHouseholdForPhu) {
             val arguments = Bundle()
@@ -127,7 +125,6 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
         } else if (isMemberRegistration || memberId != -1L) {
             val arguments = Bundle().apply {
                 putBoolean(AnalyticsDefinedParams.AddNewMember, true)
-                putBoolean(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, isPhuWalkInsFlow)
                 putLong(DefinedParams.MEMBER_ID, memberId)
                 putLong(FhirMemberID, memberFhirId)
                 putString(
@@ -184,10 +181,8 @@ class HouseholdActivity : BaseActivity(), OnDialogDismissListener {
                     } else {
                         val memberId = intent.getLongExtra(DefinedParams.MEMBER_ID, -1L)
                         val memberFhirId = intent.getLongExtra(FhirMemberID, -1L)
-                        val isPhuWalkInsFlow = intent.getBooleanExtra(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, false)
                         val arguments = Bundle().apply {
                             putBoolean(AnalyticsDefinedParams.AddNewMember, true)
-                            putBoolean(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, isPhuWalkInsFlow)
                             putLong(DefinedParams.MEMBER_ID, memberId)
                             putLong(FhirMemberID, memberFhirId)
                             putString(

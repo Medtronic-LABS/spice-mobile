@@ -10,20 +10,15 @@ import kotlinx.coroutines.withContext
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.UserProfile
+import org.medtroniclabs.uhis.data.ncd.NCDSupportRequest
+import org.medtroniclabs.uhis.data.ncd.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.MenuEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
-import org.medtroniclabs.uhis.ncd.data.NCDPatientTransferNotificationCountRequest
-import org.medtroniclabs.uhis.ncd.data.NCDPatientTransferNotificationCountResponse
-import org.medtroniclabs.uhis.ncd.data.NCDPatientTransferUpdateRequest
-import org.medtroniclabs.uhis.ncd.data.NCDSupportRequest
-import org.medtroniclabs.uhis.ncd.data.PatientTransferListResponse
-import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationRequest
-import org.medtroniclabs.uhis.ncd.data.PeerSupervisorNotificationResponse
 import org.medtroniclabs.uhis.network.SingleLiveEvent
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,13 +30,8 @@ class LandingViewModel @Inject constructor(
     val menuListLiveData = MutableLiveData<Resource<List<MenuEntity>>>()
     val userProfileLiveData = MutableLiveData<Resource<UserProfile>>()
     val userHealthFacilityLiveData = MutableLiveData<Resource<ArrayList<HealthFacilityEntity>>>()
-    val patientListResponse = MutableLiveData<Resource<PatientTransferListResponse>>()
-    val patientTransferNotificationCountResponse =
-        MutableLiveData<Resource<NCDPatientTransferNotificationCountResponse>>()
 
-    var selectedSiteEntity: HealthFacilityEntity? = null
     val patientUpdateResponse = SingleLiveEvent<Resource<String>>()
-    var transferPatientViewId: Long? = null
     var enteredSupportReason: String? = null
     private val supportResponseMutableLiveData = SingleLiveEvent<Resource<String>>()
     val supportResponseLiveData: LiveData<Resource<String>>
@@ -74,46 +64,10 @@ class LandingViewModel @Inject constructor(
         }
     }
 
-    fun patientTransferNotificationCount(request: NCDPatientTransferNotificationCountRequest) {
-        viewModelScope.launch(dispatcherIO) {
-            patientTransferNotificationCountResponse.postLoading()
-            patientTransferNotificationCountResponse.postValue(metaRepository.patientTransferNotificationCount(request))
-        }
-    }
-
-    fun patientTransferUpdate(request: NCDPatientTransferUpdateRequest) {
-        viewModelScope.launch(dispatcherIO) {
-            patientUpdateResponse.postLoading()
-            patientUpdateResponse.postValue(metaRepository.patientTransferUpdate(request))
-        }
-    }
-
     fun createSupportRequest(request: NCDSupportRequest) {
         viewModelScope.launch(dispatcherIO) {
             supportResponseMutableLiveData.postLoading()
             patientUpdateResponse.postValue(metaRepository.createSupportRequest(request))
-        }
-    }
-
-    fun getCBSNotificationList(request: PeerSupervisorNotificationRequest) {
-        viewModelScope.launch(dispatcherIO) {
-            supportResponseMutableLiveData.postLoading()
-            cbsNotificationListResponse.postValue(metaRepository.getCBSNotificationDetails(request))
-        }
-    }
-
-    fun getCBSUpdatedNotificationList(request: PeerSupervisorNotificationRequest) {
-        viewModelScope.launch(dispatcherIO) {
-            supportResponseMutableLiveData.postLoading()
-            cbsNotificationUpdateListResponse.postValue(metaRepository.getCBSNotificationDetails(request))
-        }
-    }
-
-    fun updateCBSNotification() {
-        viewModelScope.launch(dispatcherIO) {
-            supportResponseMutableLiveData.postLoading()
-            val result = metaRepository.updateCBSNotification(PeerSupervisorNotificationRequest(ids = SecuredPreference.notificationIds))
-            cbsNotificationUpdateResponse.postValue(result)
         }
     }
 

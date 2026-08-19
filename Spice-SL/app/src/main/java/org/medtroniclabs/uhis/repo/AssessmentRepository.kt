@@ -21,7 +21,6 @@ import org.medtroniclabs.uhis.db.entity.SignsAndSymptomsEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.formgeneration.model.FormResponse
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
-import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.MenuConstants
@@ -37,7 +36,6 @@ import javax.inject.Inject
 class AssessmentRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private var roomHelper: RoomHelper,
-    private var apiHelper: ApiHelper,
 ) {
     suspend fun saveAssessment(
         resultData: String,

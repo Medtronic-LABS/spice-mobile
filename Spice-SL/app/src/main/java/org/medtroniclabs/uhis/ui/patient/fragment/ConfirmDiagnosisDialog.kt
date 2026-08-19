@@ -16,6 +16,8 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.appextensions.postError
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
+import org.medtroniclabs.uhis.data.ncd.NCDDiagnosisItem
+import org.medtroniclabs.uhis.data.ncd.NCDDiagnosisRequestResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.Diagnosis
 import org.medtroniclabs.uhis.data.registration.PatientDetailsModel
@@ -24,19 +26,16 @@ import org.medtroniclabs.uhis.db.entity.DiagnosisEntity
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.HYPERTENSION
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
-import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisItem
-import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisRequestResponse
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.TagListCustomView
 import org.medtroniclabs.uhis.ui.assessment.utils.EnrollmentObservationFormatter
 import org.medtroniclabs.uhis.ui.patient.util.CommonDialogInterface
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.PatientDetailViewModel
-import kotlin.getValue
 
 class ConfirmDiagnosisDialog(val commonDialogInterface: CommonDialogInterface? = null) : DialogFragment(), View.OnClickListener {
     private var isSummary: Boolean = false

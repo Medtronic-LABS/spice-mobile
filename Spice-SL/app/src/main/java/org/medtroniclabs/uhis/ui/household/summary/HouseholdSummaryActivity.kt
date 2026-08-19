@@ -6,8 +6,6 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.widget.PopupMenu
-import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.constraintlayout.widget.ConstraintSet
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
@@ -21,13 +19,11 @@ import org.medtroniclabs.uhis.formgeneration.extension.capitalizeFirstChar
 import org.medtroniclabs.uhis.formgeneration.extension.safePopupMenuClickListener
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.assessment.AssessmentActivity
-import org.medtroniclabs.uhis.ui.dialog.LinkPatientDialogFragment
 import org.medtroniclabs.uhis.ui.dialog.SuccessDialogFragment
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams
 import org.medtroniclabs.uhis.ui.household.MemberSelectionListener
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseHoldSummaryViewModel
-import org.medtroniclabs.uhis.ui.landing.LandingActivity
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
 class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.OnClickListener, OnDialogDismissListener {
@@ -55,40 +51,35 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
 
     override fun onResume() {
         super.onResume()
-        if (!householdSummaryViewModel.isPhuWalkInsFlow) {
-            householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.HouseHoldSummary)
-        }
+        householdSummaryViewModel.setUserJourney(AnalyticsDefinedParams.HouseHoldSummary)
     }
 
     private fun attachObserver() {
         householdSummaryViewModel.householdCardDetailLiveData.observe(this) {
             val householdName = it.firstOrNull()?.name?.capitalizeFirstChar() ?: ""
             setTitle(getString(R.string.household_family, householdName))
-            initializePhuLinkFlow()
         }
 
         householdSummaryViewModel.householdMembersLiveData.observe(this) { data ->
             initializeAdapter(data)
-            if (!intent.getBooleanExtra(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, false)) {
-                if (householdSummaryViewModel.previousCount != 0 && (householdSummaryViewModel.previousCount < data.size)) {
-                    data.last().id.let {
-                        val existingFragment =
-                            supportFragmentManager.findFragmentByTag(SuccessDialogFragment.TAG)
-                        if (existingFragment == null) {
-                            SuccessDialogFragment
-                                .newInstance(isMember = true)
-                                .show(supportFragmentManager, SuccessDialogFragment.TAG)
-                        }
+            if (householdSummaryViewModel.previousCount != 0 && (householdSummaryViewModel.previousCount < data.size)) {
+                data.last().id.let {
+                    val existingFragment =
+                        supportFragmentManager.findFragmentByTag(SuccessDialogFragment.TAG)
+                    if (existingFragment == null) {
+                        SuccessDialogFragment
+                            .newInstance(isMember = true)
+                            .show(supportFragmentManager, SuccessDialogFragment.TAG)
                     }
                 }
-                householdSummaryViewModel.previousCount = data.size
             }
+            householdSummaryViewModel.previousCount = data.size
         }
     }
 
     private fun initializeAdapter(data: List<HouseholdMemberWithTb>) {
         val householdListAdapter =
-            HouseholdMemberListAdapter(data, this, householdSummaryViewModel.isPhuWalkInsFlow, isTranslationEnabled)
+            HouseholdMemberListAdapter(data, this, false, isTranslationEnabled)
         binding.rvHouseholdList.apply {
             layoutManager = LinearLayoutManager(this@HouseholdSummaryActivity)
             adapter = householdListAdapter
@@ -99,7 +90,6 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
     }
 
     private fun initializeView() {
-        initializePhuLinkFlow()
         val householdId = intent.getLongExtra(DefinedParams.householdId, -1)
         linkHouseholdId = householdId
         linkMemberId = intent.getLongExtra(DefinedParams.MEMBER_ID, -1)
@@ -116,45 +106,6 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
         handleBottomNavigation()
     }
 
-    private fun initializePhuLinkFlow() {
-        householdSummaryViewModel.isPhuWalkInsFlow = intent.getBooleanExtra(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, false)
-        if (householdSummaryViewModel.isPhuWalkInsFlow) {
-            changeBottomConstraint()
-            onHomeClick { onBackNav() }
-            hideHomeButton(false)
-            setTitle(getString(R.string.link_patient))
-        }
-    }
-
-    private fun changeBottomConstraint() {
-        val constraintLayout = findViewById<ConstraintLayout>(R.id.constraintLayout)
-        val constraintSet = ConstraintSet()
-        constraintSet.clone(constraintLayout)
-        constraintSet.connect(
-            R.id.scrollContainer,
-            ConstraintSet.BOTTOM,
-            R.id.bottomNavigationViewLinkPatient,
-            ConstraintSet.TOP,
-            0,
-        )
-        constraintSet.applyTo(constraintLayout)
-    }
-
-    private fun onBackNav() {
-        showErrorDialogue(
-            getString(R.string.alert),
-            getString(R.string.exit_reason),
-            isNegativeButtonNeed = true,
-        ) { isPositive ->
-            if (isPositive) {
-                val intent = Intent(this, LandingActivity::class.java)
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                startActivity(intent)
-                finish()
-            }
-        }
-    }
-
     private fun handleBottomNavigation() {
         if (householdSummaryViewModel.isFromHouseHoldRegistration) {
             binding.bottomNavigationView.visibility = View.VISIBLE
@@ -164,15 +115,9 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
             binding.btnFinishRegistration.gone()
             showHideVerticalIcon(true)
         }
-        if (householdSummaryViewModel.isPhuWalkInsFlow) {
-            binding.bottomNavigationViewLinkPatient.visibility = View.VISIBLE
-            showHideVerticalIcon(false)
-        } else {
-            binding.bottomNavigationViewLinkPatient.visibility = View.GONE
-            showHideVerticalIcon(false)
-        }
+        showHideVerticalIcon(false)
 
-        if (!householdSummaryViewModel.isFromHouseHoldRegistration && !householdSummaryViewModel.isPhuWalkInsFlow) {
+        if (!householdSummaryViewModel.isFromHouseHoldRegistration) {
             showHideVerticalIcon(true)
         }
     }
@@ -253,7 +198,6 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
     private fun setListener() {
         binding.btnAddNewMember.setOnClickListener(this)
         binding.btnFinishRegistration.setOnClickListener(this)
-        binding.btnLinkPatient.setOnClickListener(this)
     }
 
     override fun onClick(v: View?) {
@@ -264,10 +208,6 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
 
             R.id.btnAddNewMember -> {
                 withLocationCheck(::addNewMember)
-            }
-
-            R.id.btnLinkPatient -> {
-                withLocationCheck(::linkPatient)
             }
         }
     }
@@ -282,16 +222,6 @@ class HouseholdSummaryActivity : BaseActivity(), MemberSelectionListener, View.O
                     .newInstance(isHousehold = true)
                     .show(supportFragmentManager, SuccessDialogFragment.TAG)
             }
-        }
-    }
-
-    private fun linkPatient() {
-        val existingFragment =
-            supportFragmentManager.findFragmentByTag(LinkPatientDialogFragment.TAG)
-        if (existingFragment == null) {
-            LinkPatientDialogFragment
-                .newInstance(linkHouseholdId, linkMemberId, linkFhirMemberId)
-                .show(supportFragmentManager, LinkPatientDialogFragment.TAG)
         }
     }
 

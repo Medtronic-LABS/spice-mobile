@@ -18,10 +18,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.AppCompatSpinner
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
-import androidx.core.os.bundleOf
 import androidx.core.view.isGone
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.setFragmentResult
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.AndroidEntryPoint
@@ -55,7 +53,6 @@ import org.medtroniclabs.uhis.common.qrscanner.QRScannerActivity
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.databinding.FragmentMemberRegistrationBinding
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
-import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.formgeneration.FormGenerator
 import org.medtroniclabs.uhis.formgeneration.extension.markMandatory
 import org.medtroniclabs.uhis.formgeneration.listener.FormEventListener
@@ -68,7 +65,6 @@ import org.medtroniclabs.uhis.mappingkey.MemberRegistration.isValidMinAge
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.dialog.SuccessDialogFragment
 import org.medtroniclabs.uhis.ui.home.AssessmentToolsActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams
@@ -128,41 +124,11 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
     }
 
     private fun initializeFlow() {
-        arguments?.let {
-            memberRegistrationViewModel.medicalReviewFlow =
-                it.getBoolean(MedicalReviewDefinedParams.MEDICAL_REVIEW_ADD_MEMBER)
-        } ?: false
-        if (memberRegistrationViewModel.medicalReviewFlow) {
-            binding.bottomNavigationView.gone()
-        } else {
-            binding.bottomNavigationView.visible()
-        }
+        binding.bottomNavigationView.visible()
         memberRegistrationViewModel.getFormData(HOUSEHOLD_MEMBER_REGISTRATION)
     }
 
     private fun attachObserver() {
-        if (memberRegistrationViewModel.medicalReviewFlow) {
-            householdRegistrationViewModel.memberVillageListResponse.observe(viewLifecycleOwner) { resourceState ->
-                when (resourceState.state) {
-                    ResourceState.SUCCESS -> {
-                        resourceState.data?.let { data ->
-                            memberRegistrationViewModel.villageDetails =
-                                data.response as List<VillageEntity>
-                            formGenerator.spinnerDataInjection(data, getResultSpinnerMapList(data))
-                        }
-                    }
-
-                    ResourceState.LOADING -> {
-                        (activity as BaseActivity?)?.showLoading()
-                    }
-
-                    ResourceState.ERROR -> {
-                        (activity as BaseActivity?)?.hideLoading()
-                    }
-                }
-            }
-        }
-
         memberRegistrationViewModel.memberRegistrationLiveData.observe(viewLifecycleOwner) { resourceState ->
             when (resourceState.state) {
                 ResourceState.LOADING -> {
@@ -197,20 +163,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
 
                     (activity as BaseActivity?)?.hideLoading()
                     resourceState.data?.let {
-                        if (arguments?.getBoolean(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW) == true) {
-                            requireActivity().startBackgroundOfflineSync()
-                            val existingFragment =
-                                childFragmentManager.findFragmentByTag(
-                                    SuccessDialogFragment.TAG,
-                                )
-                            if (existingFragment == null) {
-                                SuccessDialogFragment
-                                    .newInstance(isPhuLink = true)
-                                    .show(childFragmentManager, SuccessDialogFragment.TAG)
-                            }
-                        } else {
-                            launchSummaryOrAssessmentPage()
-                        }
+                        launchSummaryOrAssessmentPage()
                     }
                 }
             }
@@ -285,34 +238,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
 
                 ResourceState.ERROR -> {
                     (activity as BaseActivity?)?.hideLoading()
-                }
-            }
-        }
-
-        memberRegistrationViewModel.addNewMemberReq.observe(viewLifecycleOwner) { resourceState ->
-            when (resourceState.state) {
-                ResourceState.LOADING -> {
-                    (activity as BaseActivity?)?.showLoading()
-                }
-
-                ResourceState.SUCCESS -> {
-                    (activity as BaseActivity?)?.hideLoading()
-                    setFragmentResult(
-                        MedicalReviewDefinedParams.MEMBER_REG,
-                        bundleOf(
-                            MedicalReviewDefinedParams.NOTES to true,
-                        ),
-                    )
-                }
-
-                ResourceState.ERROR -> {
-                    (activity as BaseActivity?)?.hideLoading()
-                    showErrorDialogue(
-                        title = getString(R.string.alert),
-                        message = getString(R.string.something_went_wrong_try_later),
-                        positiveButtonName = getString(R.string.ok),
-                    ) {
-                    }
                 }
             }
         }
@@ -483,7 +408,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                 DateUtils.convertDateFormat(originalDobUtc, DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DATE_ddMMyyyy)
             val dateDob = DateUtils.convertStringToDate(originalDobUtc, DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
             formGenerator.getViewByTag(MemberRegistration.DATE_OF_BIRTH)?.let { view ->
-                if (memberRegistrationViewModel.isPhuWalkInsFlow == false && dateOfBirth.isNotBlank()) {
+                if (dateOfBirth.isNotBlank()) {
                     formGenerator.disableView(view)
                 }
                 // Store original UTC value before setting view value for AgeOrDob edit mode
@@ -493,7 +418,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
             dateDob?.let { dob ->
                 formGenerator.fillDetailsOnDatePickerSet(
                     dob,
-                    memberRegistrationViewModel.isPhuWalkInsFlow == true,
+                    false,
                 )
             }
             formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)
@@ -775,28 +700,11 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                 }
             }
 
-            // Add member from medical review
-            if (memberRegistrationViewModel.medicalReviewFlow) {
-                memberRegistrationViewModel.addNewMember(
-                    map,
-                    location = householdRegistrationViewModel.getCurrentLocation(),
-                )
-                return
-            }
-
             // Household Member Create or Edit
             val dob = map[MemberRegistration.DATE_OF_BIRTH] as String
             if (!householdRegistrationViewModel.isCreateHouseholdForPhu &&
                 (householdRegistrationViewModel.isMemberRegistration || householdRegistrationViewModel.memberID != -1L)
             ) {
-                if (memberRegistrationViewModel.isPhuWalkInsFlow == true) {
-                    val memberLocalId = memberRegistrationViewModel.memberDetailsLiveData.value
-                        ?.data
-                        ?.id
-                    val fhirMemberId = arguments?.getLong(DefinedParams.FhirMemberID)
-                    householdRegistrationViewModel.updateMemberAsAssigned(fhirMemberId, memberLocalId, householdRegistrationViewModel.householdId)
-                }
-
                 val location = Location("").apply {
                     latitude = SecuredPreference.getDouble(SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name)
                     longitude = SecuredPreference.getDouble(SecuredPreference.EnvironmentKey.CURRENT_LONGITUDE.name)
@@ -820,13 +728,6 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
             }
 
             householdRegistrationViewModel.householdEntityDetail?.let { householdEntity ->
-                if (memberRegistrationViewModel.isPhuWalkInsFlow == true) {
-                    householdRegistrationViewModel.updateMemberAsAssigned(
-                        arguments?.getLong(
-                            DefinedParams.FhirMemberID,
-                        ),
-                    )
-                }
 
                 // Remove guardian key for household head
                 map.remove(MemberRegistration.ID_GUARDIAN)
@@ -845,15 +746,10 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
         val view = formGenerator.getViewByTag(HouseHoldRegistration.VILLAGE_ID + formGenerator.rootSuffix)
         val relationSipView =
             formGenerator.getViewByTag(MedicalReviewDefinedParams.HH_RELATIONSHIP + formGenerator.rootSuffix)
-        if (memberRegistrationViewModel.medicalReviewFlow) {
-            view?.visible()
-            relationSipView?.gone()
-        } else {
-            view?.gone()
-            relationSipView?.visible()
-            if (householdRegistrationViewModel.memberID != -1L) {
-                memberRegistrationViewModel.getMemberDetailsByID(householdRegistrationViewModel.memberID)
-            }
+        view?.gone()
+        relationSipView?.visible()
+        if (householdRegistrationViewModel.memberID != -1L) {
+            memberRegistrationViewModel.getMemberDetailsByID(householdRegistrationViewModel.memberID)
         }
     }
 
@@ -953,18 +849,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
         }
     }
 
-    // on MR add new member submit
-    fun medicalReviewAddMember(v: View) {
-        formGenerator.formSubmitAction(v)
-    }
-
     private fun onPhuAddMember() {
-        memberRegistrationViewModel.isPhuWalkInsFlow =
-            arguments?.getBoolean(HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW, false)
-        if (memberRegistrationViewModel.isPhuWalkInsFlow == true) {
-            binding.bottomNavigationView.gone()
-            binding.bottomNavigationViewPhuSubmit.visible()
-        }
         val scrollView = binding.scrollView
         val bottomNavigationView = binding.bottomNavigationView
         val bottomNavigationViewPhuSubmit = binding.bottomNavigationViewPhuSubmit

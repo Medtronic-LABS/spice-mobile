@@ -18,6 +18,9 @@ import org.medtroniclabs.uhis.common.CVDRiskCalculator
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.PatientStatusEvaluator
 import org.medtroniclabs.uhis.common.StringConverter
+import org.medtroniclabs.uhis.data.ncd.BPBGListModel
+import org.medtroniclabs.uhis.data.ncd.BPLogList
+import org.medtroniclabs.uhis.data.ncd.GlucoseLogList
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.data.registration.GlucoseLog
 import org.medtroniclabs.uhis.data.registration.NurseCreateResponse
@@ -29,9 +32,6 @@ import org.medtroniclabs.uhis.db.entity.SymptomEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.model.PatientDetailRequest
-import org.medtroniclabs.uhis.ncd.data.BPBGListModel
-import org.medtroniclabs.uhis.ncd.data.BPLogList
-import org.medtroniclabs.uhis.ncd.data.GlucoseLogList
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.network.utils.ConnectivityManager
@@ -70,10 +70,9 @@ class NurseMedicalReviewViewModel @Inject constructor(
     var nurseMrRequestModel: NurseMrRequestModel = NurseMrRequestModel()
     var unselectedDiagnosis: ArrayList<UnselectedDiagnosis>? = null
     var patientTrackId: Long? = null
-    var instrctionEntered: String? = null
+    var instructionEntered: String? = null
     var labTestId: Long? = null
     var nurseCreateResponse = MutableLiveData<Resource<NurseCreateResponse>>()
-    var newPatientId: Long? = null
     var glucoseType = HashMap<String, Any>()
     var ouSitesLiveData = MutableLiveData<Resource<ArrayList<HealthFacilityEntity>>>()
     var selectedSymptomsAndAdherenceLiveData = MutableLiveData<String>()
@@ -116,7 +115,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
                     } else {
                         patientDetailsResponse.postError()
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     patientDetailsResponse.postError()
                 }
             }
@@ -372,7 +371,7 @@ class NurseMedicalReviewViewModel @Inject constructor(
                             ),
                         )
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                     nurseCreateResponse.postError()
                 }
             }
@@ -422,37 +421,9 @@ class NurseMedicalReviewViewModel @Inject constructor(
                     }
                 val siteList = Resource(ResourceState.SUCCESS, ArrayList(communityClinics))
                 ouSitesLiveData.postValue(siteList)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 ouSitesLiveData.postValue(Resource(ResourceState.ERROR))
             }
-        }
-    }
-
-    fun getPatientDetailsDiagnosis(
-        context: Context,
-        request: PatientDetailsModel,
-    ) {
-        if (connectivityManager.isNetworkAvailable()) {
-            viewModelScope.launch(dispatcherIO) {
-                patientDetailsDiagnosisResponse.postLoading()
-                try {
-                    val response = medicalReviewRepo.getPatientDetails(PatientDetailRequest(patientId = patientIdString))
-                    if (response.isSuccessful) {
-                        val res = response.body()
-                        if (res?.status == true) {
-                            patientDetailsDiagnosisResponse.postSuccess(res.entity)
-                        } else {
-                            patientDetailsDiagnosisResponse.postError()
-                        }
-                    } else {
-                        patientDetailsDiagnosisResponse.postError()
-                    }
-                } catch (e: Exception) {
-                    patientDetailsDiagnosisResponse.postError()
-                }
-            }
-        } else {
-            patientDetailsDiagnosisResponse.setError(context.getString(R.string.no_internet_error))
         }
     }
 

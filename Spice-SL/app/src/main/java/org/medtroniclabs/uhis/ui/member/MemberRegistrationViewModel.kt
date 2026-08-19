@@ -11,14 +11,11 @@ import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.appextensions.postSuccess
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DefinedParams.HouseholdHead
-import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
-import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.HOUSEHOLD_HEAD_RELATIONSHIP
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
-import org.medtroniclabs.uhis.model.medicalreview.AddMemberRegRequest
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
@@ -36,12 +33,8 @@ class MemberRegistrationViewModel @Inject constructor(
     var startAssessment: Boolean? = null
     val memberDetailsLiveData = MutableLiveData<Resource<HouseholdMemberEntity>>()
     val formLayoutsLiveData = MutableLiveData<Resource<String>>()
-    var medicalReviewFlow = false
-    val addNewMemberReq = MutableLiveData<Resource<String>>()
-    var villageDetails: List<VillageEntity>? = null
     var addNewMember: Boolean = false
     var memberDob: String? = null
-    var isPhuWalkInsFlow: Boolean? = null
     var householdHeadPhoneNumber: String? = null
 
     /**
@@ -107,8 +100,8 @@ class MemberRegistrationViewModel @Inject constructor(
 
                 val houseHoldId = houseHoldRepository.insertHouseHoldEntity(householdEntity)
 
-                  /*
-                   * Update Relation Household Head* */
+                /*
+                 * Update Relation Household Head* */
                 memberResultMap[HOUSEHOLD_HEAD_RELATIONSHIP] = HouseholdHead
 
                 registerMember(
@@ -146,43 +139,12 @@ class MemberRegistrationViewModel @Inject constructor(
                     map,
                     householdId,
                     existingEntity,
-                    isPhuWalkInFlow = isPhuWalkInsFlow,
                     location = location,
                 )
                 memberRegistrationLiveData.postSuccess(memberId)
             }
         } catch (_: Exception) {
             memberRegistrationLiveData.postError()
-        }
-    }
-
-    fun addNewMember(
-        map: HashMap<String, Any>?,
-        location: Location?,
-    ) {
-        if (map == null) return
-        val villageId = map[MemberRegistration.VILLAGE_ID]?.toString()?.toIntOrNull()
-        val addMemberRegRequest = AddMemberRegRequest().apply {
-            name = map[MemberRegistration.NAME]?.toString().orEmpty()
-            this.villageId = villageId?.toString().orEmpty()
-            village = villageId
-                ?.let { id ->
-                    villageDetails?.find { it.id == id.toLong() }?.name.orEmpty()
-                }.orEmpty()
-            dateOfBirth = map[MemberRegistration.DATE_OF_BIRTH]?.toString().orEmpty()
-            gender = map[MemberRegistration.GENDER]?.toString().orEmpty()
-            phoneNumber = map[MemberRegistration.PHONE_NUMBER]?.toString().orEmpty()
-            phoneNumberCategory = null
-            provenance = ProvenanceDto()
-            isPregnant = null
-            location?.let {
-                longitude = location.longitude
-                latitude = location.latitude
-            }
-        }
-        viewModelScope.launch(dispatcherIO) {
-            addNewMemberReq.postLoading()
-            addNewMemberReq.postValue(houseHoldRepository.addNewMember(addMemberRegRequest))
         }
     }
 

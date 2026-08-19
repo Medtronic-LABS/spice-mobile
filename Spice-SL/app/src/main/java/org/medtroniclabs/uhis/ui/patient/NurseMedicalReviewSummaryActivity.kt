@@ -281,7 +281,6 @@ class NurseMedicalReviewSummaryActivity : BaseActivity(), View.OnClickListener {
                                 it.glucoseValue,
                                 it.hba1c,
                                 it.ogtt,
-                                this.baseContext,
                             )
                         } - ${it.glucoseDate?.let { it1 -> DateUtils.formatDateStringLegacy(it1) }} \n",
                     )

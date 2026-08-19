@@ -16,7 +16,6 @@
             "orderId": 0,
             "viewType": "SingleSelectionView",
             "condition": [],
-            "fieldName": "Camp Type",
             "isEnabled": true,
             "isSummary": true,
             "optionType": "string",
@@ -37,7 +36,6 @@
             "orientation": 0,
             "errorMessage": "Please select camp type",
             "titleCulture": "ক্যাম্পের ধরণ",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে ক্যাম্পের ধরণ নির্বাচন করুন"
         },
         {
@@ -177,8 +175,7 @@
             "title": "Any new or worsening symptoms",
             "titleCulture": "নতুন বা আগের তুলনায় বেড়ে যাওয়া উপসর্গ",
             "viewType": "EditText",
-            "visibility": "gone",
-            "নতুন বা খারাপ লক্ষণ": "নতুন বা খারাপ লক্ষণ"
+            "visibility": "gone"
         },
         {
             "cultureErrorMessage": "অনুগ্রহ করে ঔষধ নির্বাচন করুন",

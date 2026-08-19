@@ -1,7 +1,7 @@
 package org.medtroniclabs.uhis.data
 
+import org.medtroniclabs.uhis.data.ncd.NcdPatientStatus
 import org.medtroniclabs.uhis.data.offlinesync.model.ProvenanceDto
-import org.medtroniclabs.uhis.ncd.data.NcdPatientStatus
 
 data class PregnancyDetailsModel(
     var height: Double? = null,

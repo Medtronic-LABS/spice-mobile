@@ -2,7 +2,7 @@ package org.medtroniclabs.uhis.model
 
 import com.google.gson.annotations.SerializedName
 import org.medtroniclabs.uhis.data.history.DiseaseInfo
-import org.medtroniclabs.uhis.ncd.data.NCDDiagnosisGetResponse
+import org.medtroniclabs.uhis.data.ncd.NCDDiagnosisGetResponse
 import java.io.Serializable
 
 data class PatientListRespModel(

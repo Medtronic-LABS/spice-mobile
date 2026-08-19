@@ -10,15 +10,12 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams
-import org.medtroniclabs.uhis.app.analytics.utils.AnalyticsDefinedParams.PHUWALKINSCREENMEMBERLINKSUCCESS
-import org.medtroniclabs.uhis.appextensions.gone
 import org.medtroniclabs.uhis.appextensions.invisible
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.databinding.FragmentSuccessDialogBinding
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_HOUSEHOLD
 import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_HOUSEHOLD_MEMBER
-import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.landing.OnDialogDismissListener
 
@@ -49,13 +46,11 @@ class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
         fun newInstance(
             isHousehold: Boolean = false,
             isMember: Boolean = false,
-            isPhuLink: Boolean = false,
             descText: String? = null,
         ): SuccessDialogFragment {
             val bundle = Bundle()
             bundle.putBoolean(IS_HOUSEHOLD, isHousehold)
             bundle.putBoolean(IS_HOUSEHOLD_MEMBER, isMember)
-            bundle.putBoolean(IS_PHU_WALK_INS_FLOW, isPhuLink)
             if (!descText.isNullOrBlank()) {
                 bundle.putString(DefinedParams.LABEL, descText)
             }
@@ -99,13 +94,6 @@ class SuccessDialogFragment : DialogFragment(), View.OnClickListener {
         if (arguments?.getBoolean(IS_HOUSEHOLD_MEMBER) == true) {
             viewModel.setUserJourney(AnalyticsDefinedParams.MemberRegistrationSuccess)
             binding.successMessage.text = getString(R.string.member_registered_successfully)
-        }
-
-        if (arguments?.getBoolean(IS_PHU_WALK_INS_FLOW) == true) {
-            binding.successMessage.setPadding(50, 0, 50, 0)
-            binding.successMessage.text = getString(R.string.member_registered_successfully_linked)
-            binding.householdNo.gone()
-            viewModel.setUserJourney(PHUWALKINSCREENMEMBERLINKSUCCESS)
         }
     }
 

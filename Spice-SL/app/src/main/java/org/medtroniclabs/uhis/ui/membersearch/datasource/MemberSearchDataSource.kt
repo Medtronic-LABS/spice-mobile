@@ -3,10 +3,10 @@ package org.medtroniclabs.uhis.ui.membersearch.datasource
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import org.medtroniclabs.uhis.data.model.PatientListResModel
+import org.medtroniclabs.uhis.repo.MemberSearchRepository
+import org.medtroniclabs.uhis.repo.RemotePatientSearchResult
 import org.medtroniclabs.uhis.ui.membersearch.model.MemberSearchListItem
 import org.medtroniclabs.uhis.ui.membersearch.model.MemberSearchParams
-import org.medtroniclabs.uhis.ui.membersearch.repo.MemberSearchRepository
-import org.medtroniclabs.uhis.ui.membersearch.repo.RemotePatientSearchResult
 import timber.log.Timber
 import kotlin.time.measureTimedValue
 

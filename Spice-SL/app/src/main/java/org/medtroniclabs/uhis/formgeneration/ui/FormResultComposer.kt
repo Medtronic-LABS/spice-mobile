@@ -17,13 +17,6 @@ class FormResultComposer {
     ): Pair<String?, HashMap<String, Any>> {
         val customWorkflowList = ArrayList<Pair<String, Double?>>()
         serverData.forEach { formLayout ->
-            if (formLayout?.isCustomWorkflow == true) {
-                formLayout.id.let { cWorkflowId ->
-                    if (cWorkflowId.isNotBlank()) {
-                        customWorkflowList.add(Pair(cWorkflowId, formLayout.customizedWorkflowId))
-                    }
-                }
-            }
             when (formLayout?.viewType) {
                 ViewType.VIEW_TYPE_FORM_CARD_FAMILY -> {
                     createGroup(formLayout.id)

@@ -6,7 +6,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.ConsentFormType
 import org.medtroniclabs.uhis.common.DefinedParams
-import org.medtroniclabs.uhis.common.StringConverter
 import org.medtroniclabs.uhis.data.LocalSpinnerResponse
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
@@ -19,15 +18,12 @@ import org.medtroniclabs.uhis.db.local.RoomHelper
 import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.model.household.HouseHoldFilterUiData
-import org.medtroniclabs.uhis.model.medicalreview.AddMemberRegRequest
-import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import javax.inject.Inject
 
 class HouseHoldRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private var apiHelper: ApiHelper,
     private var roomHelper: RoomHelper,
 ) {
     suspend fun getHouseHoldDetailsById(houseHoldId: Long) = roomHelper.getHouseHoldDetailsById(houseHoldId)
@@ -76,7 +72,7 @@ class HouseHoldRepository @Inject constructor(
                 }
             }
             Resource(state = ResourceState.SUCCESS, data = response)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             Resource(state = ResourceState.ERROR)
         }
 
@@ -274,21 +270,6 @@ class HouseHoldRepository @Inject constructor(
         )
 
     fun getAllHouseHoldMembersLiveData(hhId: Long): LiveData<List<HouseholdMemberWithTb>> = roomHelper.getAllHouseHoldMembersLiveData(hhId)
-
-    fun getAliveHouseHoldMembersLiveData(hhId: Long): List<HouseholdMemberEntity> = roomHelper.getAliveHouseHoldMembersLiveData(hhId)
-
-    suspend fun addNewMember(request: AddMemberRegRequest): Resource<String> =
-        try {
-            val response = apiHelper.addNewMember(request)
-            if (response.isSuccessful) {
-                Resource(ResourceState.SUCCESS, response.body()?.entity)
-            } else {
-                val errorMessage = StringConverter.getErrorMessage(response.errorBody())
-                Resource(state = ResourceState.ERROR, message = errorMessage)
-            }
-        } catch (e: Exception) {
-            Resource(ResourceState.ERROR, message = e.localizedMessage)
-        }
 
     suspend fun getConsentForm(): ConsentForm? =
         if (CommonUtils.parseUserLocale() == DefinedParams.EN) {

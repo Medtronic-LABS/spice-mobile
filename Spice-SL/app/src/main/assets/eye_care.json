@@ -16,7 +16,6 @@
             "orderId": 0,
             "viewType": "SingleSelectionView",
             "condition": [],
-            "fieldName": "Camp Type",
             "isEnabled": true,
             "isSummary": true,
             "optionType": "string",
@@ -37,7 +36,6 @@
             "orientation": 0,
             "errorMessage": "Please select camp type",
             "titleCulture": "ক্যাম্পের ধরণ",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে ক্যাম্পের ধরণ নির্বাচন করুন"
         },
         {
@@ -45,8 +43,7 @@
             "title": "Eye Care",
             "viewType": "CardView",
             "familyOrder": 8,
-            "titleCulture": "চোখ পরীক্ষা",
-            "isDefaultVisible": true
+            "titleCulture": "চোখ পরীক্ষা"
         },
         {
             "id": "eyeTestOutcome",
@@ -70,7 +67,6 @@
                     "visibility": "visible"
                 }
             ],
-            "fieldName": "Eye Test Outcome",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "visible",
@@ -104,8 +100,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "চোখ পরীক্ষার ফলাফল",
-            "isNeededDefault": true,
-            "isDefaultVisible": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         },
         {
@@ -127,7 +121,6 @@
                     "visibility": "visible"
                 }
             ],
-            "fieldName": "Glass Power",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "gone",
@@ -156,7 +149,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "পাওয়ার",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         },
         {
@@ -172,7 +164,6 @@
                     "visibility": "visible"
                 }
             ],
-            "fieldName": "Have the glasses been sold?",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "gone",
@@ -191,7 +182,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "চশমা দেয়া হয়েছে কি",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         },
         {
@@ -210,7 +200,6 @@
                     "visibility": "visible"
                 }
             ],
-            "fieldName": "Type of Glass",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "gone",
@@ -229,7 +218,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "চশমার ধরণ",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         },
         {
@@ -248,7 +236,6 @@
                     "visibility": "visible"
                 }
             ],
-            "fieldName": "Type of Frame",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "gone",
@@ -267,7 +254,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "ফ্রেমের ধরণ",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         },
         {
@@ -276,7 +262,6 @@
             "family": "eyeCare",
             "orderId": 6,
             "viewType": "Spinner",
-            "fieldName": "First time user?",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "gone",
@@ -295,7 +280,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "প্রথম চশমা ব্যবহারকারী কিনা",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         },
         {
@@ -305,7 +289,6 @@
             "orderId": 7,
             "viewType": "Spinner",
             "condition": [],
-            "fieldName": "Refer Place",
             "isEnabled": true,
             "isSummary": true,
             "visibility": "gone",
@@ -339,7 +322,6 @@
             ],
             "errorMessage": "Please select a valid option",
             "titleCulture": "রেফারের স্থান",
-            "isNeededDefault": true,
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ অপশন নির্বাচন করুন"
         }
     ]

@@ -12,13 +12,11 @@
         {
             "family": "pncChild",
             "id": "congenitalDefect",
-            "fieldName": "Congenital defect",
             "condition":
             [],
             "orderId": 2,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -37,7 +35,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "Does the child have any congenital defect?",
             "titleCulture": "শিশুর কি কোনো জন্মগত ত্রুটি আছে কিনা?",
             "visibility": "visible"
@@ -45,7 +42,6 @@
         {
             "family": "pncChild",
             "id": "weight",
-            "fieldName": "Weight",
             "orderId": 3,
             "hint": "",
             "hintCulture": "",
@@ -55,7 +51,6 @@
             "inputType": 8192,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
             "title": "Weight",
@@ -67,14 +62,12 @@
         {
             "family": "pncChild",
             "id": "childFeedLast24Hrs",
-            "fieldName": "What was fed in the last 24 hours",
             "orderId": 4,
             "viewType": "DialogCheckbox",
             "isEnabled": true,
             "isMandatory": true,
             "hint": "Food",
             "hintCulture": "খাবার",
-            "isNeededDefault": true,
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
             "title": "What was the child fed in the last 24 hours?",
@@ -130,14 +123,12 @@
         {
             "family": "pncChild",
             "id": "hrsBreastFed",
-            "fieldName": "Breast feed after birth in hrs",
             "orderId": 6,
             "hint": "",
             "hintCulture": "",
             "inputType": 2,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "isSummary": true,
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -149,14 +140,12 @@
         {
             "family": "pncChild",
             "id": "monthAdditionalFeedGiven",
-            "fieldName": "Additional food started month",
             "orderId": 7,
             "hint": "",
             "hintCulture": "",
             "inputType": 2,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "isSummary": true,
             "optionsList":
             [
@@ -176,7 +165,6 @@
                     "cultureValue": "৯ মাসে"
                 }
             ],
-            "readOnly": true,
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
             "title": "At what month was additional food started?",
@@ -187,11 +175,9 @@
         {
             "family": "pncChild",
             "id": "childBreastFeeding",
-            "fieldName": "Breast feeding",
             "orderId": 8,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -210,7 +196,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "Is the child breastfeeding?",
             "titleCulture": " শিশু মায়ের বুকের দুধ খাচ্ছে কি না?",
             "visibility": "gone"
@@ -218,11 +203,9 @@
         {
             "family": "pncChild",
             "id": "additionalFood24Hrs",
-            "fieldName": "Additional Food in 24 Hrs",
             "orderId": 9,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -241,7 +224,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "In the past 24 hours, was the child given additional food?",
             "titleCulture": "গত ২৪ ঘন্টায় শিশুকে কোনো বাড়তি খাবার দেওয়া হয়েছে কি?",
             "visibility": "gone"
@@ -249,11 +231,9 @@
         {
             "family": "pncChild",
             "id": "receivedVaccine",
-            "fieldName": "Received vaccines",
             "orderId": 10,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে একটি বৈধ মান লিখুন",
@@ -272,7 +252,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "Has the child received vaccines?",
             "titleCulture": "শিশু টিকা নিয়েছে কিনা?",
             "visibility": "gone"
@@ -280,11 +259,9 @@
         {
             "family": "pncChild",
             "id": "dewormingMedicine",
-            "fieldName": "Deworming medication",
             "orderId": 11,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -303,7 +280,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "Has the child taken deworming medicine?",
             "titleCulture": "শিশু  কৃমিনাশক ওষুধ খেয়েছি কি?",
             "visibility": "gone"
@@ -311,7 +287,6 @@
         {
             "family": "pncChild",
             "id": "anyIllness",
-            "fieldName": "Illness/Complications",
             "condition":
             [
                 {
@@ -333,7 +308,6 @@
             "orderId": 12,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -352,7 +326,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "Any Illness/Complications",
             "titleCulture": "কোনো রোগ বা জটিলতা আছে কি?",
             "visibility": "visible"
@@ -360,13 +333,11 @@
         {
             "family": "pncChild",
             "id": "childIllnessType",
-            "fieldName": "Specify Complications",
             "orderId": 13,
             "viewType": "DialogCheckbox",
             "localDataCache": "childIllnessType",
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
             "title": "If any complication, specify",
@@ -380,7 +351,6 @@
         {
             "family": "pncChild",
             "id": "childReferral",
-            "fieldName": "Referred",
             "condition":
             [
                 {
@@ -392,7 +362,6 @@
             "orderId": 14,
             "isEnabled": true,
             "isMandatory": true,
-            "isNeededDefault": true,
             "viewType": "SingleSelectionView",
             "errorMessage": "Please select a valid option",
             "cultureErrorMessage": "অনুগ্রহ করে বৈধ নির্বাচন করুন",
@@ -411,7 +380,6 @@
                 }
             ],
             "optionType": "boolean",
-            "readOnly": true,
             "title": "Has referral been made?",
             "titleCulture": "রেফার করা হয়েছে কিনা?",
             "visibility": "gone"
@@ -423,12 +391,10 @@
             "errorMessage": "Please select Referral Facility",
             "cultureErrorMessage": "অনুগ্রহ করে রেফারের জন্য স্বাস্থ্যকেন্দ্র নির্বাচন করুন",
             "family": "pncChild",
-            "fieldName": "Referral place",
             "id": "childReferralFacilityType",
             "isEditable": true,
             "isEnabled": true,
             "isMandatory": false,
-            "isNeededDefault": true,
             "isSummary": true,
             "orderId": 15,
             "optionsList":

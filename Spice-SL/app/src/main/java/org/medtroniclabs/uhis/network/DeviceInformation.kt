@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.provider.Settings
 import org.medtroniclabs.uhis.common.AppConstants.ANDROID
-import org.medtroniclabs.uhis.ncd.data.DeviceDetails
+import org.medtroniclabs.uhis.data.ncd.DeviceDetails
 
 object DeviceInformation {
     fun getDeviceDetails(context: Context): DeviceDetails =

@@ -43,17 +43,16 @@ import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
 import org.medtroniclabs.uhis.mappingkey.MemberRegistration
 import org.medtroniclabs.uhis.mappingkey.Screening
 import org.medtroniclabs.uhis.model.PatientListRespModel
-import org.medtroniclabs.uhis.ncd.medicalreview.viewmodel.NCDFormViewModel
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
-import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
 import org.medtroniclabs.uhis.ui.dialog.GeneralSuccessDialog
-import org.medtroniclabs.uhis.ui.mypatients.viewmodel.PatientDetailViewModel
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import org.medtroniclabs.uhis.ui.patientEdit.NCDPatientEditActivity
+import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDFormViewModel
 import org.medtroniclabs.uhis.ui.patientEdit.viewModel.NCDPatientEditViewModel
+import org.medtroniclabs.uhis.ui.patientEdit.viewModel.PatientDetailViewModel
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefinedParams
 
 @AndroidEntryPoint

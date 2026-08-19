@@ -43,7 +43,6 @@ import org.medtroniclabs.uhis.databinding.LayoutMedicationNewBinding
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams
 import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.TagListCustomView
@@ -51,6 +50,7 @@ import org.medtroniclabs.uhis.ui.patient.adapter.DateListAdapter
 import org.medtroniclabs.uhis.ui.patient.adapter.PrescriptionAdapter
 import org.medtroniclabs.uhis.ui.patient.util.DateSelectionListener
 import org.medtroniclabs.uhis.ui.patient.util.InstructionExpansionDialog
+import org.medtroniclabs.uhis.ui.patient.util.NCDMRUtil
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewBaseViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.MedicalReviewPatientHistoryViewModel
 import org.medtroniclabs.uhis.ui.patient.viewmodel.NurseMedicalReviewViewModel

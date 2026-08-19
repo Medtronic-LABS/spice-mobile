@@ -5,8 +5,6 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.CommonUtils.getStringOrEmptyString
 import org.medtroniclabs.uhis.common.RoleConstant
 import org.medtroniclabs.uhis.common.SecuredPreference
-import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberFhirId
-import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
@@ -31,15 +29,11 @@ class HouseholdMemberRepository @Inject constructor(
         householdId: Long?,
         entity: HouseholdMemberEntity? = null,
         parentReferenceId: Long? = null,
-        isPhuWalkInFlow: Boolean? = null,
         location: Location?,
     ): Long {
         val beforeMember = if (entity != null) roomHelper.getMemberDetailsByID(entity.id) else null
 
         val memberEntity = createOrUpdateHouseHoldMemberEntity(map, householdId, entity, parentReferenceId, location)
-//         if (memberEntity.patientId == null) {
-//             return  null
-//         }
 
         // If updating a member and isHouseholdHead is not explicitly set in the map, preserve the old value
         if (entity != null && beforeMember != null && !map.containsKey(MemberRegistration.IS_HOUSEHOLD_HEAD)) {
@@ -75,23 +69,8 @@ class HouseholdMemberRepository @Inject constructor(
                 roomHelper.updateHousehold(householdEntity)
             }
 
-            // Assign same household for Parent or Child
-//            if (isPhuWalkInFlow == true) {
-//                val fhirIds = if (memberEntity.parentId != null) {
-//                    roomHelper.getUnAssignedParentFhirId(memberEntity.parentId!!)
-//                } else {
-//                    roomHelper.getUnAssignedChildFhirIds(memberEntity.patientId!!)
-//                }
-//
-//                if (fhirIds.isNotEmpty()) {
-//                    memberEntity.fhirId?.let {
-//                        updateMemberAsAssigned(fhirIds, householdId, it)
-//                    }
-//                }
-//            }
-
             // Update Member count in household only in insert case
-            if (entity == null || isPhuWalkInFlow == true) {
+            if (entity == null) {
                 roomHelper.updateHeadCountIfUnderCounted(householdId)
             }
 
@@ -99,21 +78,6 @@ class HouseholdMemberRepository @Inject constructor(
         }
 
         return memberId
-    }
-
-    suspend fun updateHeadPhoneNumber(
-        householdId: Long,
-        map: HashMap<String, Any>,
-    ) {
-        val isHouseholdHead = map[MemberRegistration.IS_HOUSEHOLD_HEAD]
-        if (CommonUtils.getIsBooleanFromString(isHouseholdHead)) {
-            // Updating in HouseHoldMEMBER
-            roomHelper.updatePhoneNumberForHouseholdHead(
-                householdId,
-                map[MemberRegistration.PHONE_NUMBER]?.toString(),
-                null, // phoneNumberCategory parameter kept for interface compatibility
-            )
-        }
     }
 
     /**
@@ -357,22 +321,6 @@ class HouseholdMemberRepository @Inject constructor(
 
     suspend fun getMemberDetails(memberId: Long): HouseholdMemberEntity = roomHelper.getMemberDetailsByID(memberId)
 
-    suspend fun getMemberDetailsByParentId(memberId: String): Resource<List<HouseholdMemberEntity>> =
-        try {
-            val memberEntity = roomHelper.getMemberDetailsByParentId(memberId)
-            Resource(state = ResourceState.SUCCESS, data = memberEntity)
-        } catch (_: Exception) {
-            Resource(state = ResourceState.ERROR)
-        }
-
-    suspend fun getMemberDetailsByPatientId(patientId: String): Resource<HouseholdMemberEntity> =
-        try {
-            val memberEntity = roomHelper.getMemberDetailsByPatientId(patientId)
-            Resource(state = ResourceState.SUCCESS, data = memberEntity)
-        } catch (_: Exception) {
-            Resource(state = ResourceState.ERROR)
-        }
-
     suspend fun getAssessmentMemberDetails(id: Long): Resource<AssessmentMemberDetails> =
         try {
             val memberEntity = roomHelper.getAssessmentMemberDetails(id)
@@ -386,10 +334,6 @@ class HouseholdMemberRepository @Inject constructor(
         hhmLocalId: Long,
     ): MemberClinicalEntity? = roomHelper.getPatientVisitCountByType(type, hhmLocalId)
 
-    suspend fun savePatientVisitCountByType(memberClinicalEntity: MemberClinicalEntity) {
-        roomHelper.savePatientVisitCountByType(memberClinicalEntity)
-    }
-
     suspend fun getPregnancyDetailByPatientId(hhmLocalId: Long): PregnancyDetail? = roomHelper.getPregnancyDetailByPatientId(hhmLocalId)
 
     suspend fun savePregnancyDetail(pregnancyDetail: PregnancyDetail): Long = roomHelper.savePregnancyDetail(pregnancyDetail)
@@ -398,8 +342,6 @@ class HouseholdMemberRepository @Inject constructor(
         id: Long,
         status: Boolean,
     ) = roomHelper.updateMemberDeceasedStatus(id, status)
-
-    suspend fun getPatientIdById(id: Long): String = roomHelper.getPatientIdById(id)
 
     suspend fun changeMemberDetailsToNotSynced(id: Long) {
         roomHelper.changeMemberDetailsToNotSynced(id)
@@ -443,35 +385,6 @@ class HouseholdMemberRepository @Inject constructor(
         householdId: Long,
     ) {
         roomHelper.updateContactTracingForLinkTbPatient(tbHHMId, householdId)
-    }
-
-    private suspend fun updateMemberAsAssigned(
-        hhmFhirIds: List<HouseholdMemberFhirId>,
-        hhId: Long,
-        motherOrChildFhirId: String,
-    ) {
-        val isMotherOrChildTbPatient = isTbPatient(motherOrChildFhirId)
-        hhmFhirIds.forEach { hhmFhirId ->
-            val hhTbPatientIds = getTbPatientLocalIdByHouseholdId(hhId)
-            val isTbPatient = isTbPatient(hhmFhirId.hhmFhirId)
-
-            if (isTbPatient) {
-                if (hhTbPatientIds.isEmpty()) {
-                    updateContactTracingForLinkTbPatient(hhmFhirId.hhmId, hhId)
-                }
-            } else {
-                if (hhTbPatientIds.isNotEmpty() || isMotherOrChildTbPatient) {
-                    updateContactTracingStatus(
-                        hhmFhirId.hhmId,
-                        OfflineConstant.CONTACT_TRACING_YET_TO_TAKE,
-                    )
-                } else {
-                    updateContactTracingStatus(hhmFhirId.hhmId, null)
-                }
-            }
-            roomHelper.updateHouseholdHeadAndRelationShip(listOf(hhmFhirId.hhmFhirId), hhId)
-            updateMemberAsAssigned(hhmFhirId.hhmFhirId)
-        }
     }
 
     fun getServiceMembers(

@@ -14,8 +14,8 @@ import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.di.IoDispatcher
 import org.medtroniclabs.uhis.network.resource.Resource
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import javax.inject.Inject
 
@@ -37,7 +37,7 @@ class TermsAndConditionViewModel @Inject constructor(
             viewModelScope.launch(dispatcherIO) {
                 try {
                     consentDoneLiveDate.postLoading()
-                    val response: String? = SecuredPreference.getUserId().let { userId ->
+                    val response: String? = SecuredPreference.getUserId().let {
                         val uniqueID = when {
                             enrollmentConsent -> {
                                 if (CommonUtils.parseUserLocale() == DefinedParams.EN) {

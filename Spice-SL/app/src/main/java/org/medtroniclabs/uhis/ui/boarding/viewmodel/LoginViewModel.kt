@@ -15,8 +15,8 @@ import org.medtroniclabs.uhis.network.utils.ConnectivityManager
 import org.medtroniclabs.uhis.repo.AssessmentRepository
 import org.medtroniclabs.uhis.repo.FollowUpRepository
 import org.medtroniclabs.uhis.repo.HouseHoldRepository
+import org.medtroniclabs.uhis.repo.LoginRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
-import org.medtroniclabs.uhis.ui.boarding.repo.LoginRepository
 import javax.inject.Inject
 
 @HiltViewModel

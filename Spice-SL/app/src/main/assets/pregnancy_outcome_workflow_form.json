@@ -88,7 +88,6 @@
         },
         {
             "family": "maternalDeath",
-            "fieldName": "Time of death",
             "id": "timeOfDeath",
             "orderId": 1,
             "isSummary": false,
@@ -144,7 +143,6 @@
         },
         {
             "family": "maternalDeath",
-            "fieldName": "Gestation month at the time of death",
             "id": "gestationMonthAtDeath",
             "orderId": 2,
             "isSummary": false,
@@ -165,7 +163,6 @@
         },
         {
             "family": "maternalDeath",
-            "fieldName": "Cause of death",
             "id": "causeOfDeath",
             "orderId": 3,
             "isSummary": false,
@@ -233,7 +230,6 @@
         },
         {
             "family": "abortion",
-            "fieldName": "Gestation month at the time of abortion",
             "id": "gestationMonthAtAbortion",
             "orderId": 1,
             "isSummary": false,
@@ -254,7 +250,6 @@
         },
         {
             "family": "abortion",
-            "fieldName": "Type of Abortion",
             "id": "typeOfAbortion",
             "orderId": 2,
             "isSummary": false,
@@ -290,7 +285,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Delivery outcome",
             "id": "deliveryOutcome",
             "orderId": 1,
             "isSummary": false,
@@ -303,7 +297,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Live Birth Numbers",
             "id": "liveBirthNumbers",
             "orderId": 2,
             "isSummary": false,
@@ -325,7 +318,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Stillbirth Numbers",
             "id": "stillbirthNumbers",
             "orderId": 3,
             "isSummary": false,
@@ -346,7 +338,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Place of delivery",
             "id": "placeOfDelivery",
             "orderId": 4,
             "isSummary": false,
@@ -379,7 +370,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Date of delivery",
             "id": "dateOfDelivery",
             "orderId": 5,
             "isSummary": false,
@@ -397,7 +387,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Mode of Delivery",
             "id": "modeOfDelivery",
             "orderId": 6,
             "isSummary": false,
@@ -429,7 +418,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Birth Attendant",
             "id": "birthAttendant",
             "orderId": 7,
             "isSummary": false,
@@ -491,7 +479,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Any complications during delivery?",
             "id": "anyComplicationsDuringDelivery",
             "orderId": 8,
             "isSummary": false,
@@ -526,7 +513,6 @@
         },
         {
             "family": "deliveryOutcomes",
-            "fieldName": "Complications during delivery",
             "id": "complicationsDuringDelivery",
             "orderId": 9,
             "isSummary": false,
@@ -593,7 +579,6 @@
         },
         {
             "family": "counsellingAdverseEvent",
-            "fieldName": "Emotional Support",
             "id": "counsellingEmotionalSupport",
             "orderId": 1,
             "isSummary": true,
@@ -619,7 +604,6 @@
         },
         {
             "family": "counsellingAdverseEvent",
-            "fieldName": "Future Pregnancy Planning",
             "id": "counsellingFuturePregnancyPlanning",
             "orderId": 2,
             "isSummary": true,

@@ -20,7 +20,7 @@ import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.BaseActivity
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.MenuConstants
-import org.medtroniclabs.uhis.ui.dashboard.ncd.NCDDashboardViewActivity
+import org.medtroniclabs.uhis.ui.dashboard.NCDDashboardViewActivity
 import org.medtroniclabs.uhis.ui.followup.FollowUpMyPatientActivity
 import org.medtroniclabs.uhis.ui.home.adapter.DashboardMenuItemsAdapter
 import org.medtroniclabs.uhis.ui.household.HouseholdSearchActivity

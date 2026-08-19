@@ -1,7 +1,5 @@
 package org.medtroniclabs.uhis.ui.assessment.referrallogic
 
-import org.medtroniclabs.uhis.ncd.screening.utils.ReferredReason
-
 /**
  * Red risk algorithm applied for NCD 2nd visit onwards.
  *

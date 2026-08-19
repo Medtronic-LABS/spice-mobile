@@ -23,7 +23,6 @@ import org.medtroniclabs.uhis.common.DefinedParams.isCreateHouseholdForPhu
 import org.medtroniclabs.uhis.databinding.DialogConsentSignatureBinding
 import org.medtroniclabs.uhis.signature.view.SignatureView
 import org.medtroniclabs.uhis.ui.household.HouseholdActivity
-import org.medtroniclabs.uhis.ui.household.HouseholdDefinedParams.IS_PHU_WALK_INS_FLOW
 import org.medtroniclabs.uhis.ui.household.viewmodel.ConsentFormViewModel
 
 class ConsentSignatureDialogFragment : DialogFragment() {
@@ -132,7 +131,6 @@ class ConsentSignatureDialogFragment : DialogFragment() {
         intent.putExtra(VILLAGE_ID, arguments?.getLong(VILLAGE_ID, -1L))
         intent.putExtra(MEMBER_ID, arguments?.getLong(MEMBER_ID, -1L))
         intent.putExtra(FhirMemberID, arguments?.getLong(FhirMemberID, -1L))
-        intent.putExtra(IS_PHU_WALK_INS_FLOW, arguments?.getBoolean(IS_PHU_WALK_INS_FLOW, false))
         intent.putExtra(isCreateHouseholdForPhu, arguments?.getBoolean(isCreateHouseholdForPhu, false))
         intent.putExtra(DefinedParams.KeySignature, fileName)
         intent.putExtra(DefinedParams.KEY_INITIAL, initial)

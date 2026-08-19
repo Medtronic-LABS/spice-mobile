@@ -2,15 +2,11 @@ package org.medtroniclabs.uhis.common
 
 import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.res.AssetManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Build
 import android.text.Spannable
 import android.text.SpannableString
-import android.text.SpannableStringBuilder
 import android.text.style.ClickableSpan
 import android.view.View
 import android.view.WindowManager
@@ -28,23 +24,14 @@ import org.medtroniclabs.uhis.common.DateUtils.calculateAge
 import org.medtroniclabs.uhis.common.RoleConstant.CHCP
 import org.medtroniclabs.uhis.common.RoleConstant.CHWs
 import org.medtroniclabs.uhis.common.RoleConstant.COMMUNITY_HEALTH_CARE_PROVIDER
-import org.medtroniclabs.uhis.common.RoleConstant.FIELD_ORGANIZER
 import org.medtroniclabs.uhis.common.RoleConstant.FO
 import org.medtroniclabs.uhis.common.RoleConstant.HE
 import org.medtroniclabs.uhis.common.RoleConstant.HEALTH_EDUCATOR
-import org.medtroniclabs.uhis.common.RoleConstant.MEDICAL_DOCTOR
 import org.medtroniclabs.uhis.common.RoleConstant.NON_TECHNICAL_TELECOUNSELOR
-import org.medtroniclabs.uhis.common.RoleConstant.PARAMEDIC
 import org.medtroniclabs.uhis.common.RoleConstant.PO
-import org.medtroniclabs.uhis.common.RoleConstant.PROGRAM_ORGANIZER
 import org.medtroniclabs.uhis.common.RoleConstant.SHASTIYA_KORMI
 import org.medtroniclabs.uhis.common.RoleConstant.TECHNICAL_TELECOUNSELOR
 import org.medtroniclabs.uhis.data.ErrorResponse
-import org.medtroniclabs.uhis.data.Prescription
-import org.medtroniclabs.uhis.data.history.Investigation
-import org.medtroniclabs.uhis.db.entity.RiskClassificationModel
-import org.medtroniclabs.uhis.db.entity.RiskFactorModel
-import org.medtroniclabs.uhis.db.entity.VillageEntity
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.GONE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.VISIBLE
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams.WEEK
@@ -54,31 +41,20 @@ import org.medtroniclabs.uhis.formgeneration.model.BPModel
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.mappingkey.Screening
-import org.medtroniclabs.uhis.mappingkey.Screening.CAGEAID
 import org.medtroniclabs.uhis.mappingkey.Screening.CategoryDisplayName
 import org.medtroniclabs.uhis.mappingkey.Screening.CategoryDisplayType
 import org.medtroniclabs.uhis.mappingkey.Screening.CategoryType
-import org.medtroniclabs.uhis.mappingkey.Screening.Female
-import org.medtroniclabs.uhis.mappingkey.Screening.MentalHealthDetails
 import org.medtroniclabs.uhis.mappingkey.Screening.PHQ4
-import org.medtroniclabs.uhis.mappingkey.Screening.RiskLevel
 import org.medtroniclabs.uhis.mappingkey.Screening.SiteName
 import org.medtroniclabs.uhis.mappingkey.Screening.Type
 import org.medtroniclabs.uhis.mappingkey.Screening.lastMealTime
-import org.medtroniclabs.uhis.mappingkey.Screening.lastMealTypeDateSuffix
-import org.medtroniclabs.uhis.mappingkey.Screening.lastMealTypeMeridiem
 import org.medtroniclabs.uhis.mappingkey.Screening.mentalHealthScore
 import org.medtroniclabs.uhis.mappingkey.Screening.mmoll
 import org.medtroniclabs.uhis.mappingkey.Screening.otherType
 import org.medtroniclabs.uhis.mappingkey.Screening.siteId
-import org.medtroniclabs.uhis.mappingkey.Screening.substanceAbuse
 import org.medtroniclabs.uhis.mappingkey.Screening.userSiteId
-import org.medtroniclabs.uhis.ncd.medicalreview.NCDMRUtil
-import org.medtroniclabs.uhis.ncd.screening.utils.ReferredReason
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams
-import java.io.ByteArrayOutputStream
-import java.io.File
 import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -87,7 +63,6 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.Period
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -249,56 +224,11 @@ object CommonUtils {
             .nullIfEmpty()
             ?.joinToString(separator = ", ") { it.capitalizeFirstChar() } ?: "-"
 
-    fun getYearMonthAndWeeks(dateString: String): Triple<String, String, String> {
-        val parts = dateString.split("/")
-        return Triple(parts[0], parts[1], parts[2])
-    }
-
-    fun getDurationInYMD(
-        input: String,
-        context: Context,
-    ): String {
-        val parts = input.split('/')
-
-        return when {
-            parts[0] == DefinedParams.ZERO && parts[1] == DefinedParams.ZERO -> context.getString(
-                R.string.weeks_w,
-                parts[2],
-            )
-
-            parts[0] == DefinedParams.ZERO -> context.getString(R.string.months_m, parts[1])
-
-            else -> context.getString(R.string.years_y, parts[0])
-        }
-    }
-
     fun isChw(): Boolean = SecuredPreference.getUserDetails()?.roles?.any { it.name in CHWs } == true
 
     fun offlineUsers(): Boolean = isChw() || isCHCP()
 
     fun isSk() = SecuredPreference.getUserDetails()?.roles?.any { it.name == SHASTIYA_KORMI } == true
-
-    fun getOptionMap(
-        value: String,
-        name: String,
-        culture: String? = null,
-    ): Map<String, Any> {
-        val map = HashMap<String, Any>()
-        map[DefinedParams.ID] = value
-        map[DefinedParams.NAME] = name
-        culture?.let { map[DefinedParams.CULTURE_VALUE] = it }
-        return map
-    }
-
-    fun getOptions(
-        value: String,
-        name: String,
-    ): Map<String, Any> {
-        val map = HashMap<String, Any>()
-        map[DefinedParams.Value] = value
-        map[DefinedParams.NAME] = name
-        return map
-    }
 
     fun getAgeFromDOB(
         dateOfBirth: String?,
@@ -416,54 +346,12 @@ object CommonUtils {
 
     fun getBooleanAsString(value: Boolean): String = if (value) HouseHoldRegistration.YES else HouseHoldRegistration.NO
 
-    fun getBMI(
-        heightInCM: Double,
-        weight: Double,
-        context: Context,
-    ): String {
-        val heightInMeter = heightInCM / 100
-        val bmi = weight / (heightInMeter * heightInMeter)
-        if (bmi.isInfinite() || bmi.isNaN()) {
-            return context.getString(R.string.hyphen_symbol)
-        }
-        return getDecimalFormatted(bmi)
-    }
-
-    fun convertStringDobToMonths(dateOfBirth: String): Int? {
-        val startDate = DateUtils.formatStringToDate(
-            dateOfBirth,
-            SimpleDateFormat(
-                DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                Locale.ENGLISH,
-            ),
-        )
-        return startDate?.let { date ->
-            DateUtils.calculateAgeInMonths(date)
-        }
-    }
-
     fun isAlphabetsWithSpace(input: String): Boolean = input.matches(Regex(RegexConstants.Contains_Alphabets_Space))
-
-    fun getDaysValue(
-        enteredDays: String,
-        maxDays: Int,
-        context: Context,
-    ): String =
-        try {
-            val days = enteredDays.toDouble().toInt()
-            if (days > maxDays) {
-                context.getString(R.string.days_summary, days, maxDays + 1)
-            } else {
-                days.toString()
-            }
-        } catch (_: NumberFormatException) {
-            enteredDays
-        }
 
     fun convertStringToIntString(value: String): String {
         return try {
             return value.toDouble().toInt().toString()
-        } catch (e: NumberFormatException) {
+        } catch (_: NumberFormatException) {
             value
         }
     }
@@ -503,103 +391,6 @@ object CommonUtils {
             }
         } else {
             ""
-        }
-
-    fun getFilePath(
-        id: String,
-        context: Context,
-    ): File {
-        val cw = ContextWrapper(context)
-        val directory = cw.getDir(id, Context.MODE_PRIVATE)
-        return File(directory, DefinedParams.SIGN_DIR)
-    }
-
-    fun getTicketType(menuType: String): String? =
-        when (menuType) {
-            MedicalReviewTypeEnums.ABOVE_FIVE_YEARS.name, MedicalReviewTypeEnums.UNDER_TWO_MONTHS.name, MedicalReviewTypeEnums.UNDER_FIVE_YEARS.name -> {
-                MedicalReviewTypeEnums.ICCM.name
-            }
-
-            MedicalReviewTypeEnums.ANC_REVIEW.name, MedicalReviewTypeEnums.PNC_MOTHER_REVIEW.name, MedicalReviewTypeEnums.MOTHER_DELIVERY_REVIEW.name -> {
-                MedicalReviewTypeEnums.RMNCH.name
-            }
-
-            MedicalReviewTypeEnums.TB.name -> {
-                MedicalReviewTypeEnums.TB.name
-            }
-
-            MedicalReviewTypeEnums.FP.name -> {
-                MedicalReviewTypeEnums.FAMILY_PLANNING_REVIEW.name
-            }
-
-            else -> {
-                null
-            }
-        }
-
-    fun createPrescription(
-        prescriptions: List<Prescription>?,
-        context: Context,
-    ): String? =
-        prescriptions
-            ?.takeIf {
-                it.isNotEmpty()
-            }?.mapIndexed { index, prescription ->
-                "${index + 1}. ${prescription.medicationName} / ${prescription.frequencyName} / ${
-                    dayPeriod(
-                        prescription.prescribedDays,
-                        context,
-                    )
-                }"
-            }?.joinToString("\n")
-
-    fun createInvestigation(
-        investigation: List<Investigation>?,
-        context: Context,
-    ): String? =
-        investigation
-            ?.takeIf {
-                it.isNotEmpty()
-            }?.mapIndexed { index, investigation ->
-                "${index + 1}. ${investigation.testName} "
-            }?.joinToString("\n")
-
-    fun createMotherNeonateExamination(
-        prescriptions: List<HashMap<String, Pair<String?, Any?>>>,
-        context: Context,
-        type: Boolean,
-    ): String? {
-        val maxKeyLength = prescriptions.flatMap { it.keys }.maxOfOrNull { it.length } ?: 0
-        var formattedFirst = ""
-        return prescriptions
-            .takeIf { it.isNotEmpty() }
-            ?.mapIndexed { index, prescription ->
-                prescription.entries.joinToString("\n") { (key, pair) ->
-                    formattedFirst = if (key.length == maxKeyLength && type) {
-                        key.plus(":").padEnd(maxKeyLength)
-                    } else if (!type) {
-                        key.plus(": ").padEnd(maxKeyLength)
-                    } else {
-                        key.plus(":").padEnd((maxKeyLength + 6).toInt())
-                    }
-                    val formattedPair = if (pair.second == null) {
-                        "${index + 1}. $formattedFirst ${pair.first}"
-                    } else {
-                        "${index + 1}. $formattedFirst ${pair.first}- (${pair.second})"
-                    }
-                    formattedPair
-                }
-            }?.joinToString("\n")
-    }
-
-    private fun dayPeriod(
-        prescribedDays: Long?,
-        context: Context,
-    ): String =
-        if (prescribedDays == 1L) {
-            "$prescribedDays ${context.getString(R.string.day)}"
-        } else {
-            "$prescribedDays ${context.getString(R.string.days)}"
         }
 
     fun getContactNumber(phNumber: String?): String? =
@@ -969,270 +760,6 @@ object CommonUtils {
             else -> Screening.Severe
         }
 
-    fun calculateSuicidalIdeation(map: HashMap<String, Any>) {
-        if (map.containsKey(Screening.SuicidalIdeationQuestion)) {
-            val actual = map[Screening.SuicidalIdeationQuestion]
-            if (actual is String) {
-                map[Screening.SuicidalIdeation] = actual
-            }
-        }
-    }
-
-    fun calculateCAGEAIDSCore(
-        map: HashMap<String, Any>,
-        serverData: List<FormLayout?>?,
-    ) {
-        var cageAid = 0
-        if (serverData?.any { it?.id == substanceAbuse || it?.family == substanceAbuse } != true) {
-            return
-        }
-        serverData?.let { dataList ->
-            val substanceAbuseList = dataList.filter { it != null && it.family == substanceAbuse }
-            substanceAbuseList.forEach { formData ->
-                formData?.let { data ->
-                    if (map.containsKey(data.id)) {
-                        val actualValue = map[data.id]
-                        if (actualValue != null &&
-                            actualValue is String &&
-                            actualValue.equals(
-                                DefinedParams.YES,
-                                true,
-                            )
-                        ) {
-                            cageAid += 1
-                        }
-                    }
-                }
-            }
-        }
-
-        if (cageAid > 0) {
-            cageAid -= 1
-            map[CAGEAID] = cageAid
-        } else {
-            map[CAGEAID] = 0
-        }
-    }
-
-    fun getMeasurementTypeValues(map: HashMap<String, Any>): String {
-        val unitType = map[Screening.BloodGlucoseID + Screening.unitMeasurement_KEY]
-        if (unitType is String) {
-            return unitType
-        }
-        return Screening.mmoll
-    }
-
-    fun checkAssessmentCondition(
-        systolicAverage: Int? = null,
-        diastolicAverage: Int? = null,
-        phQ4Score: Int? = null,
-        glucoseValuePair: Pair<Double, Double>,
-        unitGenericType: String,
-        pregnantSymptoms: Int? = null,
-        resultMapPair: Pair<Boolean?, HashMap<String, Any>>,
-        serverData: List<FormLayout?>?,
-    ): Pair<Boolean, java.util.ArrayList<String>> {
-        var status = false
-        var cageAId = 0
-        val referredReasonList = ArrayList<String>()
-        if (resultMapPair.second.containsKey(CAGEAID)) {
-            cageAId = (resultMapPair.second[CAGEAID] as? Int?) ?: 0
-        }
-        if ((systolicAverage ?: 0) > Screening.UpperLimitSystolic ||
-            (
-                diastolicAverage
-                    ?: 0
-            ) > Screening.UpperLimitDiastolic
-        ) {
-            referredReasonList.add(ReferredReason.bloodPressure)
-            status = true
-        }
-        if ((phQ4Score ?: 0) > 4) {
-            referredReasonList.add(ReferredReason.PHQ4)
-            status = true
-        }
-        if (unitGenericType == Screening.mgdl &&
-            (glucoseValuePair.first > Screening.FBSMaximumMGDlValue || glucoseValuePair.second >= Screening.RBSMaximumMGDlValue)
-        ) {
-            referredReasonList.add(ReferredReason.bloodGlucose)
-            status = true
-        }
-
-        if (glucoseValuePair.first > Screening.FBSMaximumValue || glucoseValuePair.second >= Screening.RBSMaximumValue) {
-            referredReasonList.add(ReferredReason.bloodGlucose)
-            status = true
-        }
-        if (pregnantSymptoms != null && pregnantSymptoms >= 1) {
-            referredReasonList.add(ReferredReason.pregnancySymptoms)
-            status = true
-        }
-        if (resultMapPair.second.containsKey(Screening.SuicidalIdeation) &&
-            (resultMapPair.second[Screening.SuicidalIdeation] as String).equals(
-                DefinedParams.YES,
-                true,
-            )
-        ) {
-            referredReasonList.add(ReferredReason.SuicidalIdeation)
-            status = true
-        }
-        if (cageAId >= 2) {
-            referredReasonList.add(ReferredReason.CAGEAID)
-            status = true
-        }
-
-        val hivQuestionViews = serverData
-            ?.filter {
-                it?.ageCondition?.isNotEmpty() == true && it.workflowType?.contains(ReferredReason.HIV) == true
-            }?.map { it?.id }
-        hivQuestionViews?.let { hivQuestionList ->
-            val matchedItem = hivQuestionList.firstOrNull { item ->
-                resultMapPair.second.containsKey(item) &&
-                    resultMapPair.second[item] is String &&
-                    (resultMapPair.second[item] as String).equals(DefinedParams.YES_SMALL, true)
-            }
-            if (matchedItem != null) {
-                status = true
-                referredReasonList.add(ReferredReason.HIV)
-            }
-        }
-
-        return Pair(status, referredReasonList)
-    }
-
-    fun calculateBloodGlucose(
-        map: HashMap<String, Any>,
-        removeUnwantedKeys: Boolean = false,
-        addDateTime: Boolean = false,
-        getRbsFbs: (Pair<Double?, Double?>) -> Unit,
-    ) {
-        if (map.containsKey(Screening.BloodGlucoseID)) {
-            val bloodGlucoseString = map[Screening.BloodGlucoseID]
-            val bloodGlucoseValue: Double? = parseGlucoseValue(bloodGlucoseString)
-            if (bloodGlucoseValue != null) {
-                map[Screening.Glucose_Value] = bloodGlucoseValue
-                if (removeUnwantedKeys) {
-                    map.keys.remove(Screening.BloodGlucoseID)
-                }
-                formatLastMealTime(map)
-                if (map.containsKey(lastMealTime) && map[lastMealTime] is String) {
-                    setFBSAndRBSValues(map, bloodGlucoseValue, 1) {
-                        getRbsFbs.invoke(it)
-                    }
-                } else {
-                    setFBSAndRBSValues(map, bloodGlucoseValue, 2) {
-                        getRbsFbs.invoke(it)
-                    }
-                }
-                val dateTime = DateUtils.getTodayDateDDMMYYYY()
-                map[Screening.Glucose_Date_Time] = dateTime
-                if (addDateTime) {
-                    map[Screening.BGTakenOn] = dateTime
-                }
-            }
-        } else {
-            formatLastMealTime(map)
-        }
-    }
-
-    private fun formatLastMealTime(map: HashMap<String, Any>) {
-        if (map["${lastMealTime}$lastMealTypeMeridiem"] is String &&
-            map["${lastMealTime}$lastMealTypeDateSuffix"] is String &&
-            map[lastMealTime] is Map<*, *>
-        ) {
-            val hourMinMap = map[lastMealTime] as? Map<*, *> ?: emptyMap<Any, Any>()
-            val hour = (hourMinMap[Screening.Hour] as? String)?.toIntOrNull() ?: -1
-            val minute = (hourMinMap[Screening.Minute] as? String)?.toIntOrNull() ?: -1
-
-            val hourMinPair = Pair(hour, minute)
-            val formattedDateTime = DateUtils.getFormattedDateTimeForLastMeal(
-                map["${lastMealTime}$lastMealTypeDateSuffix"] as String,
-                map["${lastMealTime}$lastMealTypeMeridiem"] as String,
-                hourMinPair,
-            )
-            formattedDateTime?.let {
-                map.apply {
-                    remove("${lastMealTime}$lastMealTypeMeridiem")
-                    remove("${lastMealTime}$lastMealTypeDateSuffix")
-                    remove(lastMealTime)
-                    this[lastMealTime] = formattedDateTime
-                }
-            }
-        }
-    }
-
-    private fun setFBSAndRBSValues(
-        map: HashMap<String, Any>,
-        bloodGlucoseValue: Double,
-        code: Int,
-        getRbsFbs: (Pair<Double?, Double?>) -> Unit,
-    ) {
-        when (code) {
-            1 -> {
-                if (checkFBS(map)) {
-                    map[Screening.Glucose_Type] = Screening.fbs
-                    getRbsFbs.invoke(Pair(bloodGlucoseValue, null))
-                } else {
-                    map[Screening.Glucose_Type] = Screening.rbs
-                    getRbsFbs.invoke(Pair(null, bloodGlucoseValue))
-                }
-            }
-
-            2 -> {
-                if (map.containsKey(Screening.Glucose_Type)) {
-                    when ((map[Screening.Glucose_Type] as String).lowercase()) {
-                        Screening.rbs -> {
-                            getRbsFbs.invoke(Pair(bloodGlucoseValue, null))
-                        }
-
-                        Screening.fbs -> {
-                            getRbsFbs.invoke(Pair(null, bloodGlucoseValue))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun checkFBS(map: HashMap<String, Any>): Boolean {
-        if (map.containsKey(lastMealTime) && map[lastMealTime] is String) {
-            val lastMealTimeInMillis =
-                DateUtils.convertDateTimeToMillisUsingLocal(map[lastMealTime] as String)
-            val calendar = Calendar.getInstance()
-            var different: Long = calendar.timeInMillis - lastMealTimeInMillis
-            val secondsInMilli: Long = 1000
-            val minutesInMilli = secondsInMilli * 60
-            val hoursInMilli = minutesInMilli * 60
-            val elapsedHours: Long = different / hoursInMilli
-            different %= hoursInMilli
-            if (elapsedHours >= 8) {
-                return true
-            }
-        }
-        return false
-    }
-
-    private fun parseGlucoseValue(bloodGlucoseString: Any?): Double? =
-        when (bloodGlucoseString) {
-            is String -> {
-                bloodGlucoseString.toDoubleOrNull()
-            }
-
-            is Double -> {
-                bloodGlucoseString
-            }
-
-            else -> {
-                null
-            }
-        }
-
-    fun calculatePregnancySymptomCount(list: ArrayList<Map<*, *>>): Int =
-        when {
-            list.size > 1 -> list.size
-            list.size == 1 && !((list).first().containsValue(Screening.NoSymptoms)) -> 1
-            else -> 0
-        }
-
     fun getBMIInformation(
         context: Context,
         bmi: Double?,
@@ -1460,214 +987,6 @@ object CommonUtils {
         return String.format(Locale.US, "%.2f", bmi)
     }
 
-    fun calculateCVDRiskFactor(
-        map: HashMap<String, Any>,
-        list: ArrayList<RiskClassificationModel>,
-        avgSystolic: Int?,
-    ) {
-        if (map.containsKey(Screening.BMI) && list.isNotEmpty()) {
-            val riskFactor = calculateRiskFactor(
-                map,
-                list,
-                (map[Screening.BMI] as Double),
-                avgSystolic,
-            )
-
-            riskFactor?.let { riskFactorMap ->
-                map[Screening.CVD_Risk_Score] =
-                    riskFactorMap[Screening.CVD_Risk_Score] as Int
-                map[Screening.CVD_Risk_Level] =
-                    riskFactorMap[Screening.CVD_Risk_Level] as String
-                map[Screening.CVD_Risk_Score_Display] =
-                    riskFactorMap[Screening.CVD_Risk_Score_Display] as String
-            }
-        }
-    }
-
-    private fun calculateRiskFactor(
-        map: Map<String, Any>,
-        list: ArrayList<RiskClassificationModel>,
-        bmiValue: Double?,
-        systolicAverage: Int?,
-    ): Map<String, Any>? {
-        val age: Double? = if (map.containsKey(Screening.DateOfBirth)) {
-            when {
-                map.containsKey(Screening.DateOfBirth) -> {
-                    (map[Screening.DateOfBirth] as String).let {
-                        DateUtils.getV2YearMonthAndWeek(it).years.toDouble()
-                    }
-                }
-
-                else -> {
-                    null
-                }
-            }
-        } else {
-            null
-        }
-
-        val gender: String? = if (map.containsKey(DefinedParams.GENDER)) {
-            val value = map[DefinedParams.GENDER] as String
-            if (value.equals(Screening.Female, ignoreCase = true)) {
-                value
-            } else {
-                Screening.Male
-            }
-        } else {
-            null
-        }
-
-        val smoker: Boolean? = if (map.containsKey(Screening.IS_REGULAR_SMOKER)) {
-            val tobaccoUsage = map[Screening.IS_REGULAR_SMOKER] as Boolean
-            tobaccoUsage
-        } else {
-            null
-        }
-
-        val resultModel = list.filter {
-            it.isSmoker == smoker &&
-                it.gender.equals(gender, true) &&
-                isAgeInLimit(
-                    age,
-                    it.age,
-                )
-        }
-
-        if (resultModel.isNotEmpty()) {
-            return getRiskBasedOnParams(resultModel[0].riskFactors, bmiValue, systolicAverage)
-        }
-        return null
-    }
-
-    private fun isAgeInLimit(
-        age: Double?,
-        limit: String,
-    ): Boolean {
-        var status = false
-        val limitArray = limit.split("-")
-        if (age != null && limitArray.size == 2) {
-            val minValue = limitArray[0].toIntOrNull()
-            val maxValue = limitArray[1].toIntOrNull()
-            if (minValue != null && maxValue != null) {
-                status = age >= minValue && age <= maxValue
-            }
-        }
-        return status
-    }
-
-    private fun getRiskBasedOnParams(
-        riskFactors: ArrayList<RiskFactorModel>,
-        bmiValue: Double?,
-        systolicAverage: Int?,
-    ): Map<String, Any>? {
-        if (bmiValue == null || systolicAverage == null) {
-            return null
-        }
-        riskFactors.forEach { riskFactorModel ->
-            if (checkBMIValue(riskFactorModel.bmi, bmiValue) &&
-                checkSystolicBPValue(
-                    riskFactorModel.sbp,
-                    systolicAverage,
-                )
-            ) {
-                val resultMap = HashMap<String, Any>()
-                resultMap[Screening.CVD_Risk_Score] = riskFactorModel.riskScore
-                resultMap[Screening.CVD_Risk_Score_Display] =
-                    "${riskFactorModel.riskScore}% - ${riskFactorModel.riskLevel}"
-                resultMap[Screening.CVD_Risk_Level] = riskFactorModel.riskLevel
-                return resultMap
-            }
-        }
-
-        return null
-    }
-
-    private fun checkBMIValue(
-        bmi: String,
-        bmiValue: Double,
-    ): Boolean {
-        when {
-            bmi.contains(">=") -> {
-                getCheckList(bmi, ">=")?.let {
-                    val maxvalue = it[1].trim().toDouble()
-                    return bmiValue >= maxvalue
-                }
-            }
-
-            bmi.contains("<=") -> {
-                getCheckList(bmi, "<=")?.let {
-                    val maxvalue = it[1].trim().toDouble()
-                    return bmiValue <= maxvalue
-                }
-            }
-
-            bmi.startsWith("<") -> {
-                getCheckList(bmi, "<")?.let {
-                    val maxvalue = it[1].trim().toDouble()
-                    return bmiValue < maxvalue
-                }
-            }
-
-            bmi.contains("-") -> {
-                getCheckList(bmi, "-")?.let {
-                    val minValue = it[0].trim().toDouble()
-                    val maxValue = it[1].trim().toDouble()
-                    return bmiValue in minValue..maxValue
-                }
-            }
-
-            bmi.contains(">") -> {
-                getCheckList(bmi, ">")?.let {
-                    val minValue = it[1].trim().toDouble()
-                    return bmiValue > minValue
-                }
-            }
-        }
-        return false
-    }
-
-    private fun getCheckList(
-        s: String,
-        character: String,
-    ): List<String>? {
-        s.split(character).let {
-            if (it.size > 1) {
-                return it
-            }
-        }
-        return null
-    }
-
-    private fun checkSystolicBPValue(
-        sbp: String,
-        systolicAverage: Int,
-    ): Boolean {
-        when {
-            sbp.startsWith("<") -> {
-                getCheckList(sbp, "<")?.let {
-                    val maxvalue = it[1].trim().toInt()
-                    return systolicAverage < maxvalue
-                }
-            }
-
-            sbp.contains("-") -> {
-                getCheckList(sbp, "-")?.let {
-                    val minValue = it[0].trim().toInt()
-                    val maxValue = it[1].trim().toInt()
-                    return systolicAverage in minValue..maxValue
-                }
-            }
-
-            sbp.contains(">=") -> {
-                getCheckList(sbp, ">=")?.let {
-                    val minValue = it[1].trim().toInt()
-                    return systolicAverage >= minValue
-                }
-            }
-        }
-        return false
-    }
-
     fun cvdRiskColorCode(
         score: Double,
         context: Context,
@@ -1704,26 +1023,6 @@ object CommonUtils {
         }
     }
 
-    fun getBMIFormattedText(
-        context: Context,
-        bmi: Double?,
-    ): Pair<CharSequence?, Int?> {
-        if (bmi == null) return Pair(null, null)
-        val bioCategoryInfo = getBMIInformation(context, bmi)
-        val bmiInfo = getDecimalFormatted(bmi)
-
-        return if (bioCategoryInfo == null) {
-            Pair(bmiInfo, null)
-        } else {
-            Pair(
-                SpannableStringBuilder()
-                    .append(bmiInfo)
-                    .append(" (${bioCategoryInfo.first})"),
-                context.getColor(bioCategoryInfo.second),
-            )
-        }
-    }
-
     fun isNurse(): Boolean {
         val userRole = SecuredPreference.getUserDetails()?.roles?.joinToString { it.name }
         if (userRole != null) {
@@ -1747,34 +1046,9 @@ object CommonUtils {
         return try {
             val errorResponse = Gson().fromJson(errorBody.string(), ErrorResponse::class.java)
             return errorResponse.message
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
-    }
-
-    fun validationRequest(requestMap: HashMap<String, Any>): HashMap<String, Any> {
-        requestMap[Screening.identityType] = Screening.nationalId
-        if (!requestMap.containsKey(DefinedParams.COUNTRY)) {
-            requestMap[DefinedParams.COUNTRY] = getCountryMap()
-        }
-        val map = requestMap.filterKeys {
-            it == Screening.firstName ||
-                it == Screening.lastName ||
-                it == Screening.phoneNumber ||
-                it == Screening.identityType ||
-                it == Screening.identityValue ||
-                it == DefinedParams.COUNTRY ||
-                it == AssessmentDefinedParams.memberReference
-        }
-        return HashMap(map)
-    }
-
-    fun getCountryMap(): HashMap<String, Any> {
-        val countryId = HashMap<String, Any>()
-        SecuredPreference.getCountryId()?.let { cId ->
-            countryId[DefinedParams.ID] = cId
-        }
-        return countryId
     }
 
     fun capitalize(str: String): String {
@@ -2028,7 +1302,6 @@ object CommonUtils {
         glucoseValue: Double?,
         hba1c: Double?,
         ogtt: Double?,
-        context: Context?,
     ): String {
         val result = StringBuilder()
 

@@ -16,6 +16,7 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
 import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_ddMMMyyyy
 import org.medtroniclabs.uhis.common.DateUtils.convertToIsoFormat
+import org.medtroniclabs.uhis.data.ncd.GlucoseLogList
 import org.medtroniclabs.uhis.data.registration.GlucoseLog
 import org.medtroniclabs.uhis.databinding.AddBgReadingBinding
 import org.medtroniclabs.uhis.databinding.FragmentBloodGlucoseBinding
@@ -25,7 +26,6 @@ import org.medtroniclabs.uhis.formgeneration.extension.safeClickListener
 import org.medtroniclabs.uhis.formgeneration.model.FormLayout
 import org.medtroniclabs.uhis.formgeneration.ui.SingleSelectionCustomView
 import org.medtroniclabs.uhis.formgeneration.utility.CustomSpinnerAdapter
-import org.medtroniclabs.uhis.ncd.data.GlucoseLogList
 import org.medtroniclabs.uhis.ui.BaseFragment
 import org.medtroniclabs.uhis.ui.patient.fragment.BloodGlucoseFragment.Companion.GLUCOSE_MAX_VALUE
 import org.medtroniclabs.uhis.ui.patient.fragment.BloodGlucoseFragment.Companion.GLUCOSE_MIN_VALUE
@@ -638,7 +638,6 @@ class BloodGlucoseFragment : BaseFragment(), View.OnClickListener {
                     value.glucoseValue,
                     value.hba1c,
                     value.ogtt,
-                    context,
                 )
                 if (formattedString.isNotEmpty()) {
                     medicationEditBinding.etFbsValue.text = formattedString

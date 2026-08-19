@@ -18,7 +18,6 @@ import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.appextensions.postLoading
 import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.DateUtils
-import org.medtroniclabs.uhis.common.DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ
 import org.medtroniclabs.uhis.common.DefinedParams
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.common.SpiceLocationManager
@@ -28,7 +27,6 @@ import org.medtroniclabs.uhis.data.UserProfile
 import org.medtroniclabs.uhis.data.model.RecommendedDosageListModel
 import org.medtroniclabs.uhis.data.model.SymptomModel
 import org.medtroniclabs.uhis.db.entity.AssessmentEntity
-import org.medtroniclabs.uhis.db.entity.HealthFacilityEntity
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.entity.MemberClinicalEntity
 import org.medtroniclabs.uhis.db.entity.PregnancyDetail
@@ -50,6 +48,7 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.repo.AssessmentRepository
 import org.medtroniclabs.uhis.repo.HouseholdMemberRepository
+import org.medtroniclabs.uhis.repo.MetaRepository
 import org.medtroniclabs.uhis.ui.BaseViewModel
 import org.medtroniclabs.uhis.ui.MenuConstants
 import org.medtroniclabs.uhis.ui.MenuConstants.CATARACT_MENU_ID
@@ -87,14 +86,11 @@ import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralReasons
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.ANC
-import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.DEATH_OF_MOTHER
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.PNC
 import org.medtroniclabs.uhis.ui.assessment.statuslogic.AssessmentStatusGenerator
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentObservationUtils
 import org.medtroniclabs.uhis.ui.assessment.utils.AssessmentUtil
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
 import java.lang.reflect.Type
-import java.time.LocalDate
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -141,7 +137,6 @@ class AssessmentViewModel @Inject constructor(
     var ageInMonth = MutableLiveData<String>()
     var formRenderedLiveData = MutableLiveData<Boolean>()
     val userProfileLiveData = MutableLiveData<Resource<UserProfile>>()
-    val patientHealthFacility = MutableLiveData<Resource<List<HealthFacilityEntity>>>()
 
     var isAssessmentCancelLiveData = MutableLiveData<Boolean>()
 
@@ -526,7 +521,7 @@ class AssessmentViewModel @Inject constructor(
         referralStatus: String?,
         menuId: String?,
     ): HashMap<String, Any>? {
-        var otherDetails = HashMap<String, Any>()
+        val otherDetails = HashMap<String, Any>()
 
         if (referralStatus != null && referralStatus == ReferralStatus.Referred.name) {
             // Add referralFacilityType to otherDetails if it does NOT exist in otherAssessmentDetails
@@ -1238,16 +1233,6 @@ class AssessmentViewModel @Inject constructor(
         viewModelScope.launch(dispatcherIO) {
             userProfileLiveData.postLoading()
             userProfileLiveData.postValue(metaRepository.getUserProfile())
-        }
-    }
-
-    fun getHealthFacilityBasedOnVillageId(villageId: Long) {
-        viewModelScope.launch(dispatcherIO) {
-            patientHealthFacility.postValue(
-                assessmentRepository.getHealthFacilityBasedOnVillageId(
-                    villageId = villageId,
-                ),
-            )
         }
     }
 

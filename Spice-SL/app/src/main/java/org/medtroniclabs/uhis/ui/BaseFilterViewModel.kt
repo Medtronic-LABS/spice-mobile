@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.ChipViewItemModel
-import org.medtroniclabs.uhis.ui.boarding.repo.MetaRepository
+import org.medtroniclabs.uhis.repo.MetaRepository
 
 /**
  * Common base viewmodel which has support for fetching SS, SK and search trigger.
