@@ -71,12 +71,13 @@ data class HouseHoldMember(
     @ColumnInfo("qr_code")
     var qrCode: String? = null,
     val createdByRoleName: String? = null,
+    val districtCode: String? = null, // District code for subVillage
 ) {
     @Ignore
     var isChild: Boolean? = false
 
     @Ignore
-    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime())
+    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime(), districtCode = districtCode)
 
     @Ignore
     var assessments = listOf<Assessment>()

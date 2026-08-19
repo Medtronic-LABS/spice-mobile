@@ -1,9 +1,9 @@
-package org.medtroniclabs.uhis.model.assessment
+package org.medtroniclabs.uhis.data.offlinesync.model
 
 data class AssessmentDetails(
     val id: Long,
     val householdMemberLocalId: Long,
-    val villageId: String, // Village Id of household
+    val villageId: String, // Sub village id of household member
     val assessmentType: String,
     val assessmentDetails: String,
     val patientId: String?, // member - patient Id
@@ -21,4 +21,5 @@ data class AssessmentDetails(
     val status: ArrayList<String>? = null,
     var latitude: Double = 0.0,
     var longitude: Double = 0.0,
+    val districtCode: String?, // District code for subVillage
 )

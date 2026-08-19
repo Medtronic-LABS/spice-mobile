@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.common.CommonUtils
 import org.medtroniclabs.uhis.common.SecuredPreference
 import org.medtroniclabs.uhis.data.model.RequestMemberDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.Assessment
+import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentEncounter
 import org.medtroniclabs.uhis.data.offlinesync.model.FollowUpCriteria
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
@@ -33,7 +34,6 @@ import org.medtroniclabs.uhis.data.resource.RequestAllEntities
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
-import org.medtroniclabs.uhis.model.assessment.AssessmentDetails
 import org.medtroniclabs.uhis.network.ApiHelper
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.ui.MenuConstants.PREGNANCY_OUTCOME
@@ -116,7 +116,7 @@ class OfflineSyncRepository @Inject constructor(
                     memberId = entity.memberId,
                     referred = entity.isReferred,
                     patientId = entity.patientId,
-                    provenance = ProvenanceDto(modifiedDate = entity.createdAt.convertToUtcDateTime()),
+                    provenance = ProvenanceDto(modifiedDate = entity.createdAt.convertToUtcDateTime(), districtCode = entity.districtCode),
                     latitude = entity.latitude,
                     longitude = entity.longitude,
                     customStatus = entity.status?.filter { it.isNotBlank() },

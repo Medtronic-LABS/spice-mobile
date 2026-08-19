@@ -14,6 +14,7 @@ import org.medtroniclabs.uhis.data.UnitMetricEntity
 import org.medtroniclabs.uhis.data.community.CommunityPopulationStatistics
 import org.medtroniclabs.uhis.data.community.CommunityProfileDetail
 import org.medtroniclabs.uhis.data.model.HouseholdCardDetail
+import org.medtroniclabs.uhis.data.offlinesync.model.AssessmentDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.HHSignatureDetail
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHold
 import org.medtroniclabs.uhis.data.offlinesync.model.HouseHoldMember
@@ -83,7 +84,6 @@ import org.medtroniclabs.uhis.db.response.HouseHoldEntityWithLastActivity
 import org.medtroniclabs.uhis.db.response.HouseholdMemberCount
 import org.medtroniclabs.uhis.db.response.MemberAssessmentHistoryResponse
 import org.medtroniclabs.uhis.model.MemberDobGenderModel
-import org.medtroniclabs.uhis.model.assessment.AssessmentDetails
 import org.medtroniclabs.uhis.model.assessment.AssessmentMemberDetails
 import org.medtroniclabs.uhis.model.followup.FollowUpSortOrder
 import org.medtroniclabs.uhis.model.services.ServiceStaticFilter

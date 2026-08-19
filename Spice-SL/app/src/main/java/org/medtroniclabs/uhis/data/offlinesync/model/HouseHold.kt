@@ -48,9 +48,10 @@ data class HouseHold(
     val householdHeadOccupation: String? = null,
     @ColumnInfo("other_occupation")
     val otherOccupation: String? = null,
+    val districtCode: String? = null, // District code for subVillage
 ) {
     @Ignore
-    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime())
+    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime(), districtCode = districtCode)
 
     @Ignore
     var householdMembers: MutableList<HouseHoldMember> = mutableListOf()

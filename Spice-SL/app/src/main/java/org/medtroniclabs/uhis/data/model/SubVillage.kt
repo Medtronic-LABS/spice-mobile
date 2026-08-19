@@ -13,4 +13,6 @@ data class SubVillage(
     val villageId: Long,
     @SerializedName("isDistrictSubVillage")
     val isDistrictSubVillage: Boolean? = false,
+    @SerializedName("districtId")
+    val districtId: Long? = null,
 )

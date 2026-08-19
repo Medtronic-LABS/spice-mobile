@@ -14,4 +14,5 @@ data class SubVillageEntity(
     val name: String,
     val code: String? = null,
     val villageId: Long,
+    val districtId: Long? = null,
 )
