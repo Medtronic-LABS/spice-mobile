@@ -32,6 +32,7 @@ import org.medtroniclabs.uhis.data.offlinesync.model.HouseholdMemberWithTb
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyFollowUpDetails
 import org.medtroniclabs.uhis.data.offlinesync.model.RxBuddyRegisterDetail
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
+import org.medtroniclabs.uhis.data.offlinesync.utils.TxnIds
 import org.medtroniclabs.uhis.db.dao.AboveFiveYearsDAO
 import org.medtroniclabs.uhis.db.dao.AssessmentDAO
 import org.medtroniclabs.uhis.db.dao.CallHistoryDao
@@ -208,7 +209,35 @@ class RoomHelperImpl @Inject constructor(
         metaDataDAO.insertHealthFacility(healthFacilityEntityList)
     }
 
-    override suspend fun updateHeadCountIfUnderCounted(householdId: Long) = householdDAO.updateHeadCountIfUnderCounted(householdId)
+    override suspend fun updateHeadCountIfUnderCounted(householdId: Long) = householdDAO.updateHeadCountIfUnderCounted(householdId, txnId = TxnIds.new())
+
+    override suspend fun updateHouseholdTxnId(
+        id: Long,
+        txnId: String,
+    ) {
+        householdDAO.updateTxnId(id, txnId)
+    }
+
+    override suspend fun updateMemberTxnId(
+        id: Long,
+        txnId: String,
+    ) {
+        memberDAO.updateTxnId(id, txnId)
+    }
+
+    override suspend fun updateAssessmentTxnId(
+        id: Long,
+        txnId: String,
+    ) {
+        assessmentDAO.updateTxnId(id, txnId)
+    }
+
+    override suspend fun updateFollowUpTxnId(
+        referenceId: Long,
+        txnId: String,
+    ) {
+        followUpDao.updateTxnId(referenceId, txnId)
+    }
 
     override suspend fun deleteAllHealthFacility() {
         metaDataDAO.deleteAllHealthFacility()
@@ -701,14 +730,21 @@ class RoomHelperImpl @Inject constructor(
         followUp: FollowUp,
         updatedAt: Long,
     ) {
-        followUpDao.updateOnTreatmentStatus(
-            id,
-            followUp.memberId,
-            followUp.type,
-            updatedAt,
-            followUp.encounterType,
-            followUp.reason,
-        )
+        val ids =
+            followUpDao.getFollowUpIdsForOnTreatmentUpdate(
+                id,
+                followUp.memberId,
+                followUp.type,
+                followUp.encounterType,
+                followUp.reason,
+            )
+        ids.forEach { referenceId ->
+            followUpDao.updateOnTreatmentStatusByReferenceId(
+                referenceId = referenceId,
+                updatedAt = updatedAt,
+                txnId = TxnIds.new(),
+            )
+        }
     }
 
     override suspend fun insertOrUpdateHHFromBE(entity: HouseholdEntity): Long = householdDAO.insertOrUpdateFromBE(entity)
@@ -772,7 +808,12 @@ class RoomHelperImpl @Inject constructor(
         id: Long,
         fhirId: String,
     ) {
-        followUpDao.updateOtherFollowUpForWrongNumber(id, fhirId)
+        followUpDao.getOtherFollowUpIdsForWrongNumber(id, fhirId).forEach { referenceId ->
+            followUpDao.updateOtherFollowUpForWrongNumberByReferenceId(
+                referenceId = referenceId,
+                txnId = TxnIds.new(),
+            )
+        }
     }
 
     override suspend fun insertOrUpdateFollowUp(entity: FollowUp) {
@@ -793,7 +834,7 @@ class RoomHelperImpl @Inject constructor(
         id: Long,
         status: Boolean,
     ) {
-        memberDAO.updateMemberDeceasedStatus(id, status, OfflineSyncStatus.NotSynced)
+        memberDAO.updateMemberDeceasedStatus(id, status, OfflineSyncStatus.NotSynced, txnId = TxnIds.new())
         rxBuddyDetailsDAO.updateRxBuddyStatus(id, status)
     }
 
@@ -868,13 +909,17 @@ class RoomHelperImpl @Inject constructor(
         id: Long,
         phoneNumber: String?,
         phoneNumberCategory: String?,
-    ) = memberDAO.updatePhoneNumberForHouseholdHead(id, phoneNumber)
+    ) = memberDAO.updatePhoneNumberForHouseholdHead(id, phoneNumber, txnId = TxnIds.new())
 
     override suspend fun updatePhoneNumberForMembersByCategory(
         householdId: Long,
         phoneNumber: String?,
         category: String,
-    ) = memberDAO.updatePhoneNumberForMembersByCategory(householdId, phoneNumber, category)
+    ) {
+        memberDAO.getActiveMemberIdsByPhoneCategory(householdId, category).forEach { memberId ->
+            memberDAO.updatePhoneNumberById(memberId, phoneNumber, txnId = TxnIds.new())
+        }
+    }
 
     override suspend fun insertLinkHouseholdMembers(insertList: List<LinkHouseholdMember>) {
         linkHouseholdMemberDao.insert(insertList)
@@ -887,7 +932,7 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun getUnSyncedCallHistoryForHHMLink(): List<HouseholdMemberCallRegisterDto> = callHistoryDao.getUnSyncedCallHistoryForHHMLink()
 
     override suspend fun changeMemberDetailsToNotSynced(id: Long) {
-        memberDAO.changeMemberDetailsToNotSynced(id)
+        memberDAO.changeMemberDetailsToNotSynced(id, txnId = TxnIds.new())
     }
 
     override suspend fun updateMemberAsAssigned(memberId: String) {
@@ -1052,7 +1097,13 @@ class RoomHelperImpl @Inject constructor(
         fhirIds: List<String>,
         householdId: Long,
     ) {
-        memberDAO.updateHouseholdHeadAndRelationShip(fhirIds, householdId)
+        fhirIds.forEach { fhirId ->
+            memberDAO.updateHouseholdHeadAndRelationShipForMember(
+                memberFhirId = fhirId,
+                householdId = householdId,
+                txnId = TxnIds.new(),
+            )
+        }
     }
 
     override suspend fun updateMembersAsAssigned(fhirIds: List<String>) {
@@ -1100,7 +1151,7 @@ class RoomHelperImpl @Inject constructor(
         status: Boolean,
         deceasedReason: String?,
     ) {
-        memberDAO.updateMemberDeceasedReason(id, status, OfflineSyncStatus.NotSynced, deceasedReason)
+        memberDAO.updateMemberDeceasedReason(id, status, OfflineSyncStatus.NotSynced, deceasedReason, txnId = TxnIds.new())
         rxBuddyDetailsDAO.updateRxBuddyStatus(id, status)
     }
 
@@ -1109,13 +1160,21 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getCommunityStatistics(villageId: Long): CommunityPopulationStatistics = metaDataDAO.getCommunityPopulationStatistics(villageId)
 
-    override suspend fun insertCommunityDetails(communityProfile: CommunityProfile): Long = communityDAO.insertCommunity(communityProfile)
+    override suspend fun insertCommunityDetails(communityProfile: CommunityProfile): Long {
+        if (communityProfile.txnId.isNullOrBlank()) {
+            communityProfile.txnId = TxnIds.new()
+        }
+        return communityDAO.insertCommunity(communityProfile)
+    }
 
     override suspend fun getCommunityDetails(id: Long): CommunityProfile? = communityDAO.getCommunityDetailsById(id)
 
     override suspend fun getCommunityProfileId(villageId: Long): Long? = communityDAO.getCommunityProfileId(villageId)
 
-    override suspend fun updateCommunityDetails(communityProfile: CommunityProfile) = communityDAO.updateCommunity(communityProfile)
+    override suspend fun updateCommunityDetails(communityProfile: CommunityProfile) {
+        communityProfile.txnId = TxnIds.new()
+        communityDAO.updateCommunity(communityProfile)
+    }
 
     override suspend fun updateUnSynStatus(
         villageId: Long,
@@ -1134,9 +1193,19 @@ class RoomHelperImpl @Inject constructor(
     override suspend fun updatePregnantStatus(
         memberId: Long,
         isPregnant: Boolean,
-    ) = memberDAO.updatePregnantStatus(memberId, isPregnant, syncStatus = OfflineSyncStatus.NotSynced.name)
+    ) = memberDAO.updatePregnantStatus(
+        memberId,
+        isPregnant,
+        syncStatus = OfflineSyncStatus.NotSynced.name,
+        txnId = TxnIds.new(),
+    )
 
-    override suspend fun insertRxBuddyDetails(rxBuddyDetails: RxBuddyDetails): Long = rxBuddyDetailsDAO.insertRxBuddyDetails(rxBuddyDetails)
+    override suspend fun insertRxBuddyDetails(rxBuddyDetails: RxBuddyDetails): Long {
+        if (rxBuddyDetails.txnId.isNullOrBlank()) {
+            rxBuddyDetails.txnId = TxnIds.new()
+        }
+        return rxBuddyDetailsDAO.insertRxBuddyDetails(rxBuddyDetails)
+    }
 
     override suspend fun getRxBuddyDetails(patientMemberId: String): RxBuddyDetails? = rxBuddyDetailsDAO.getRxBuddyDetailsByPatientMemberId(patientMemberId)
 
@@ -1151,7 +1220,12 @@ class RoomHelperImpl @Inject constructor(
 
     override suspend fun getTreatmentDetails(memberId: String): TreatmentDetailsEntity? = treatmentDetailsDAO.getTreatmentDetailsByMemberId(memberId)
 
-    override suspend fun insertRxBuddyFollowUp(rxBuddyFollowUp: RxBuddyFollowUpEntity): Long = rxBuddyFollowUpDAO.insertRxBuddyFollowUp(rxBuddyFollowUp)
+    override suspend fun insertRxBuddyFollowUp(rxBuddyFollowUp: RxBuddyFollowUpEntity): Long {
+        if (rxBuddyFollowUp.txnId.isNullOrBlank()) {
+            rxBuddyFollowUp.txnId = TxnIds.new()
+        }
+        return rxBuddyFollowUpDAO.insertRxBuddyFollowUp(rxBuddyFollowUp)
+    }
 
     override suspend fun getHivMetaData(): List<MedicalReviewMetaItems> = hivMetaDataDAO.getHivMetaItems()
 
@@ -1231,27 +1305,45 @@ class RoomHelperImpl @Inject constructor(
         memberId: Long,
         status: Int?,
     ) {
-        memberDAO.updateContactTracingStatus(memberId, status)
+        memberDAO.updateContactTracingStatus(memberId, status, txnId = TxnIds.new())
     }
 
     override suspend fun updateContactTracingForLinkTbPatient(
         tbHHMId: Long,
         householdId: Long,
     ) {
-        memberDAO.updateContactTracingForLinkTbPatient(tbHHMId, householdId)
+        memberDAO.getOtherMemberIdsInHousehold(tbHHMId, householdId).forEach { memberId ->
+            memberDAO.updateContactTracingStatus(memberId, status = null, txnId = TxnIds.new())
+        }
     }
 
     override suspend fun getHouseholdsCountBasedSubVillage(subVillageId: Long): Int = householdDAO.getHouseholdsCountBasedSubVillage(subVillageId)
 
     override suspend fun getDisabilityMembersCountForHousehold(householdId: Long): Int = memberDAO.getDisabilityMembersCountForHousehold(householdId)
 
-    override suspend fun updateDisabilityPersonsCountIfUnderCounted(householdId: Long) = householdDAO.updateDisabilityPersonsCountIfUnderCounted(householdId)
+    override suspend fun updateDisabilityPersonsCountIfUnderCounted(householdId: Long) =
+        householdDAO.updateDisabilityPersonsCountIfUnderCounted(
+            householdId,
+            txnId = TxnIds.new(),
+        )
 
     override suspend fun updateGuardianHhIds(): Int = memberDAO.updateGuardianHhIds()
 
-    override suspend fun updateUndercountedHouseholds(): Int = householdDAO.updateUndercountedHouseholds()
+    override suspend fun updateUndercountedHouseholds(): Int {
+        val ids = householdDAO.getUndercountedHouseholdIds()
+        ids.forEach { householdId ->
+            householdDAO.updateHeadCountIfUnderCounted(householdId, txnId = TxnIds.new())
+        }
+        return ids.size
+    }
 
-    override suspend fun updateUndercountedDisabilityHouseholds(): Int = householdDAO.updateUndercountedDisabilityHouseholds()
+    override suspend fun updateUndercountedDisabilityHouseholds(): Int {
+        val ids = householdDAO.getUndercountedDisabilityHouseholdIds()
+        ids.forEach { householdId ->
+            householdDAO.updateDisabilityPersonsCountIfUnderCounted(householdId, txnId = TxnIds.new())
+        }
+        return ids.size
+    }
 
     override fun getServiceMembers(
         searchInput: String?,

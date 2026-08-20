@@ -174,24 +174,48 @@ interface FollowUpDao {
     )
 
     @Query(
-        "UPDATE FollowUp SET updatedAt = :updatedAt, calledAt = :updatedAt, syncStatus = :syncStatus WHERE memberId = :fhirId AND id != :id AND type = :type AND " +
+        "SELECT referenceId FROM FollowUp WHERE memberId = :fhirId AND id != :id AND type = :type AND " +
             "CASE WHEN :type = 'HH_VISIT' THEN (encounterType = :encounterType AND reason= :reason) ELSE encounterType= :encounterType END",
     )
-    suspend fun updateOnTreatmentStatus(
+    suspend fun getFollowUpIdsForOnTreatmentUpdate(
         id: Long,
         fhirId: String,
         type: String,
-        updatedAt: Long,
         encounterType: String? = null,
         reason: String? = null,
+    ): List<Long>
+
+    @Query(
+        "UPDATE FollowUp SET updatedAt = :updatedAt, calledAt = :updatedAt, syncStatus = :syncStatus, txnId = :txnId WHERE referenceId = :referenceId",
+    )
+    suspend fun updateOnTreatmentStatusByReferenceId(
+        referenceId: Long,
+        updatedAt: Long,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
+        txnId: String,
     )
 
-    @Query("UPDATE FollowUp SET isWrongNumber = 1, syncStatus = :syncStatus, isCompleted = CASE WHEN type = 'HH_VISIT' THEN 0 ELSE 1 END WHERE memberId = :fhirId AND isWrongNumber = 0 AND id != :id ")
-    suspend fun updateOtherFollowUpForWrongNumber(
+    @Query(
+        "SELECT referenceId FROM FollowUp WHERE memberId = :fhirId AND isWrongNumber = 0 AND id != :id",
+    )
+    suspend fun getOtherFollowUpIdsForWrongNumber(
         id: Long,
         fhirId: String,
+    ): List<Long>
+
+    @Query(
+        "UPDATE FollowUp SET isWrongNumber = 1, syncStatus = :syncStatus, isCompleted = CASE WHEN type = 'HH_VISIT' THEN 0 ELSE 1 END, txnId = :txnId WHERE referenceId = :referenceId",
+    )
+    suspend fun updateOtherFollowUpForWrongNumberByReferenceId(
+        referenceId: Long,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
+        txnId: String,
+    )
+
+    @Query("UPDATE FollowUp SET txnId = :txnId WHERE referenceId = :referenceId")
+    suspend fun updateTxnId(
+        referenceId: Long,
+        txnId: String,
     )
 
     @Query("UPDATE FollowUp SET syncStatus =:syncStatus WHERE referenceId IN (:ids)")

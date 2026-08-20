@@ -30,6 +30,7 @@ import org.medtroniclabs.uhis.ui.assessment.AssessmentDefinedParams.TBScreening
 import org.medtroniclabs.uhis.ui.assessment.referrallogic.utils.ReferralStatus
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -83,6 +84,7 @@ class AssessmentRepository @Inject constructor(
                     status = status,
                     latitude = latitude,
                     longitude = longitude,
+                    txnId = UUID.randomUUID().toString(),
                 ).apply {
                     this@apply.createdAt = createdAt
                 }
@@ -128,6 +130,7 @@ class AssessmentRepository @Inject constructor(
                         assessmentEntity.latitude = it.latitude
                         assessmentEntity.longitude = it.longitude
                     }
+                    assessmentEntity.txnId = UUID.randomUUID().toString()
                     roomHelper.updateOtherAssessmentDetails(assessmentEntity)
                 }
                 Resource(state = ResourceState.SUCCESS)

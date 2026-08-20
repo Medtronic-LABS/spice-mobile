@@ -49,6 +49,9 @@ data class HouseholdEntity(
     var householdHeadOccupation: String? = null,
     @ColumnInfo("other_occupation")
     var otherOccupation: String? = null,
+    @ColumnInfo(name = COLUMN_TXN_ID)
+    var txnId: String? = null,
 ) : BaseEntity()
 
 const val HH_COLUMN_MONTHLY_INCOME_RANGE = "monthly_income_range"
+const val COLUMN_TXN_ID = "txnId"

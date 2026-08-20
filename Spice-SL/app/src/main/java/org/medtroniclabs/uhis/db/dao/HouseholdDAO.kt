@@ -114,7 +114,8 @@ interface HouseholdDAO {
                     WHERE member.household_id = :householdId
                 ),
                 sync_status =:syncStatus,
-                updated_at =:updatedAt
+                updated_at =:updatedAt,
+                txnId =:txnId
         WHERE id =:householdId
         AND no_of_people < (
                 SELECT COUNT(member.id)
@@ -127,6 +128,24 @@ interface HouseholdDAO {
         householdId: Long,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
+    )
+
+    @Query(
+        """
+        SELECT Household.id
+        FROM Household
+        INNER JOIN HouseholdMember AS member ON member.household_id = Household.id
+        GROUP BY Household.id
+        HAVING Household.no_of_people < COUNT(member.id)
+        """,
+    )
+    suspend fun getUndercountedHouseholdIds(): List<Long>
+
+    @Query("UPDATE Household SET txnId = :txnId WHERE id = :id")
+    suspend fun updateTxnId(
+        id: Long,
+        txnId: String,
     )
 
     @Query(
@@ -439,7 +458,8 @@ interface HouseholdDAO {
                     AND member.disability = 'present'
                 ),
                 sync_status =:syncStatus,
-                updated_at =:updatedAt
+                updated_at =:updatedAt,
+                txnId =:txnId
             WHERE id =:householdId
             AND disability_persons_count < (
                 SELECT COUNT(member.id)
@@ -453,60 +473,21 @@ interface HouseholdDAO {
         householdId: Long,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
     @Query(
         """
-        UPDATE Household
-        SET
-            no_of_people = (
-                SELECT COUNT(member.id)
-                FROM HouseholdMember AS member
-                WHERE member.household_id = Household.id
-            ),
-            sync_status =:syncStatus,
-            updated_at =:updatedAt
-        WHERE id IN (
-            SELECT Household.id
-            FROM Household
-            INNER JOIN HouseholdMember AS member ON member.household_id = household.id
-            GROUP BY Household.id
-            HAVING Household.no_of_people < COUNT(member.id)
-        )
-    """,
+        SELECT Household.id
+        FROM Household
+        INNER JOIN HouseholdMember AS member
+            ON member.household_id = Household.id
+            WHERE member.disability = 'present'
+        GROUP BY Household.id
+        HAVING Household.disability_persons_count < COUNT(member.id)
+        """,
     )
-    suspend fun updateUndercountedHouseholds(
-        syncStatus: String = OfflineSyncStatus.NotSynced.name,
-        updatedAt: Long = System.currentTimeMillis(),
-    ): Int
-
-    @Query(
-        """
-        UPDATE Household
-        SET
-            disability_persons_count = (
-                SELECT COUNT(member.id)
-                FROM HouseholdMember AS member
-                WHERE member.household_id = Household.id
-                AND member.disability = 'present'
-            ),
-            sync_status =:syncStatus,
-            updated_at =:updatedAt
-        WHERE id IN (
-            SELECT Household.id
-            FROM Household
-            INNER JOIN HouseholdMember AS member
-                ON member.household_id = Household.id
-                WHERE member.disability = 'present'
-            GROUP BY Household.id
-            HAVING Household.disability_persons_count < COUNT(member.id)
-        )
-    """,
-    )
-    suspend fun updateUndercountedDisabilityHouseholds(
-        syncStatus: String = OfflineSyncStatus.NotSynced.name,
-        updatedAt: Long = System.currentTimeMillis(),
-    ): Int
+    suspend fun getUndercountedDisabilityHouseholdIds(): List<Long>
 
     @Query("SELECT name FROM Household WHERE id = :householdId")
     fun observeHouseholdHeadName(householdId: Long): LiveData<String?>

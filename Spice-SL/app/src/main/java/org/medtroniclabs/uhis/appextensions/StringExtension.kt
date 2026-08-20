@@ -24,13 +24,18 @@ fun Double?.removeTrailingPointZero(): String =
         }
     }
 
-fun String.getLocalDate(): LocalDate {
-    val offsetDateTime = OffsetDateTime.parse(this)
-    return offsetDateTime.toLocalDate()
-}
+fun String.getLocalDate(): LocalDate? =
+    try {
+        OffsetDateTime.parse(this).toLocalDate()
+    } catch (_: Exception) {
+        null
+    }
 
-fun String.getLongDate(format: String): Long {
-    val formatter = DateTimeFormatter.ofPattern(format)
-    val localDate = LocalDate.parse(this, formatter)
-    return localDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-}
+fun String.getLongDate(format: String): Long? =
+    try {
+        val formatter = DateTimeFormatter.ofPattern(format)
+        val localDate = LocalDate.parse(this, formatter)
+        localDate.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    } catch (_: Exception) {
+        null
+    }

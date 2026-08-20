@@ -20,6 +20,7 @@ import org.medtroniclabs.uhis.mappingkey.HouseHoldRegistration
 import org.medtroniclabs.uhis.model.household.HouseHoldFilterUiData
 import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
+import java.util.UUID
 import javax.inject.Inject
 
 class HouseHoldRepository @Inject constructor(
@@ -166,6 +167,8 @@ class HouseHoldRepository @Inject constructor(
             householdEntity.disabilityPersonsCount = CommonUtils.getIntegerOrNull(disabilityPersonsCount) ?: 0
         }
         householdEntity.updatedAt = currentTime
+        // New txnId on every create/edit so interrupted sync retries can be deduped server-side.
+        householdEntity.txnId = UUID.randomUUID().toString()
         return householdEntity
     }
 

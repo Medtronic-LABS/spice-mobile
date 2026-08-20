@@ -228,62 +228,75 @@ interface MemberDAO {
         syncStatus: String,
     )
 
-    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus WHERE id = :id")
+    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, txnId =:txnId WHERE id = :id")
     suspend fun changeMemberDetailsToNotSynced(
         id: Long,
         syncStatus: OfflineSyncStatus = OfflineSyncStatus.NotSynced,
+        txnId: String,
     )
 
-    @Query("UPDATE HouseholdMember SET isActive = :status, sync_status =:syncStatus, updated_at =:updatedAt  WHERE id = :id")
+    @Query("UPDATE HouseholdMember SET isActive = :status, sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE id = :id")
     suspend fun updateMemberDeceasedStatus(
         id: Long,
         status: Boolean,
         syncStatus: OfflineSyncStatus,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
-    @Query("UPDATE HouseholdMember SET isActive = :status, sync_status =:syncStatus , deceasedReason=:deceasedReason ,updated_at =:updatedAt WHERE id = :id")
+    @Query("UPDATE HouseholdMember SET isActive = :status, sync_status =:syncStatus , deceasedReason=:deceasedReason ,updated_at =:updatedAt, txnId =:txnId WHERE id = :id")
     suspend fun updateMemberDeceasedReason(
         id: Long,
         status: Boolean,
         syncStatus: OfflineSyncStatus,
         deceasedReason: String?,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
-    @Query("UPDATE householdmember SET phone_number = :phoneNumber, sync_status =:syncStatus, updated_at =:updatedAt  WHERE household_id = :householdId AND is_house_hold_head = 1")
+    @Query("UPDATE householdmember SET phone_number = :phoneNumber, sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE household_id = :householdId AND is_house_hold_head = 1")
     suspend fun updatePhoneNumberForHouseholdHead(
         householdId: Long,
         phoneNumber: String?,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
     @Query(
-        "UPDATE householdmember SET phone_number = :phoneNumber, sync_status = :syncStatus, updated_at = :updatedAt " +
-            "WHERE household_id = :householdId AND phone_number_category = :category AND isActive = 1",
+        "SELECT id FROM householdmember WHERE household_id = :householdId AND phone_number_category = :category AND isActive = 1",
     )
-    suspend fun updatePhoneNumberForMembersByCategory(
+    suspend fun getActiveMemberIdsByPhoneCategory(
         householdId: Long,
-        phoneNumber: String?,
         category: String,
+    ): List<Long>
+
+    @Query(
+        "UPDATE householdmember SET phone_number = :phoneNumber, sync_status = :syncStatus, updated_at = :updatedAt, txnId = :txnId WHERE id = :id",
+    )
+    suspend fun updatePhoneNumberById(
+        id: Long,
+        phoneNumber: String?,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
-    @Query("UPDATE HouseholdMember SET household_id = :householdId, sync_status =:syncStatus, updated_at =:updatedAt  WHERE fhir_id IN (:memberIds)")
-    suspend fun updateHouseholdHeadAndRelationShip(
-        memberIds: List<String>,
+    @Query("UPDATE HouseholdMember SET household_id = :householdId, sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE fhir_id = :memberFhirId")
+    suspend fun updateHouseholdHeadAndRelationShipForMember(
+        memberFhirId: String,
         householdId: Long,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
-    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus WHERE id = :memberId AND (:isPregnant IS NULL OR :isPregnant IS NOT NULL)")
+    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, txnId =:txnId WHERE id = :memberId AND (:isPregnant IS NULL OR :isPregnant IS NOT NULL)")
     suspend fun updatePregnantStatus(
         memberId: Long,
         isPregnant: Boolean,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
+        txnId: String,
     )
 
     @Query("SELECT * FROM HouseholdMember WHERE household_id = :householdId AND id != :patientId AND isActive=1 AND substr(date_of_birth, 1, 10) < date('now','-10 years') ")
@@ -304,20 +317,25 @@ interface MemberDAO {
     @Query("SELECT hhm.id FROM HouseholdMember AS hhm JOIN TreatmentDetailsEntity AS td ON hhm.fhir_id = td.memberId WHERE hhm.household_id =:householdId")
     suspend fun getTbPatientLocalIdByHouseholdId(householdId: Long): MutableList<Long>
 
-    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, updated_at =:updatedAt WHERE id = :memberId AND (:status IS NULL OR :status IS NOT NULL)")
+    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, updated_at =:updatedAt, txnId =:txnId WHERE id = :memberId AND (:status IS NULL OR :status IS NOT NULL)")
     suspend fun updateContactTracingStatus(
         memberId: Long,
         status: Int?,
         syncStatus: String = OfflineSyncStatus.NotSynced.name,
         updatedAt: Long = System.currentTimeMillis(),
+        txnId: String,
     )
 
-    @Query("UPDATE HouseholdMember SET sync_status =:syncStatus, updated_at =:updatedAt WHERE household_id = :householdId AND id != :tbHHMId")
-    suspend fun updateContactTracingForLinkTbPatient(
+    @Query("SELECT id FROM HouseholdMember WHERE household_id = :householdId AND id != :tbHHMId")
+    suspend fun getOtherMemberIdsInHousehold(
         tbHHMId: Long,
         householdId: Long,
-        syncStatus: String = OfflineSyncStatus.NotSynced.name,
-        updatedAt: Long = System.currentTimeMillis(),
+    ): List<Long>
+
+    @Query("UPDATE HouseholdMember SET txnId = :txnId WHERE id = :id")
+    suspend fun updateTxnId(
+        id: Long,
+        txnId: String,
     )
 
     @Query("SELECT COUNT(id) FROM HouseholdMember WHERE disability='present' AND household_id=:householdId")

@@ -13,4 +13,5 @@ data class RxBuddyRegister(
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val provenance: ProvenanceDto = ProvenanceDto(),
+    val txnId: String? = null,
 )

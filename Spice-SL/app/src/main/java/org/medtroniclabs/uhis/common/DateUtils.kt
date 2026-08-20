@@ -85,26 +85,32 @@ object DateUtils {
     }
 
     fun getV2YearMonthAndWeek(
-        dob: String,
+        dob: String?,
         format: String = DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
     ): CalendarPeriod {
-        val dobDate = LocalDate.parse(dob, DateTimeFormatter.ofPattern(format))
-        val today = LocalDate.now()
+        // Migrated / server members can have null or blank DOB; never crash UI on parse.
+        if (dob.isNullOrBlank()) return CalendarPeriod(0, 0, 0, 0)
+        return try {
+            val dobDate = LocalDate.parse(dob, DateTimeFormatter.ofPattern(format))
+            val today = LocalDate.now()
 
-        val period = Period.between(dobDate, today)
+            val period = Period.between(dobDate, today)
 
-        val years = period.years
-        val months = period.months
+            val years = period.years
+            val months = period.months
 
-        // Calculate the weeks by finding the number of days and then converting to weeks
-        val daysBetween = ChronoUnit.DAYS.between(
-            dobDate,
-            today.minusYears(years.toLong()).minusMonths(months.toLong()),
-        )
-        val weeks = (daysBetween / 7).toInt()
-        val days = (daysBetween % 7).toInt()
+            // Calculate the weeks by finding the number of days and then converting to weeks
+            val daysBetween = ChronoUnit.DAYS.between(
+                dobDate,
+                today.minusYears(years.toLong()).minusMonths(months.toLong()),
+            )
+            val weeks = (daysBetween / 7).toInt()
+            val days = (daysBetween % 7).toInt()
 
-        return CalendarPeriod(years, months, weeks, days)
+            CalendarPeriod(years, months, weeks, days)
+        } catch (_: Exception) {
+            CalendarPeriod(0, 0, 0, 0)
+        }
     }
 
     /**
@@ -292,25 +298,30 @@ object DateUtils {
      * @return CalendarPeriod with years, months, weeks=0, and days
      */
     fun getYearMonthAndDays(
-        dob: String,
+        dob: String?,
         format: String = DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
     ): CalendarPeriod {
-        val dobDate = LocalDate.parse(dob, DateTimeFormatter.ofPattern(format))
-        val today = LocalDate.now()
+        if (dob.isNullOrBlank()) return CalendarPeriod(0, 0, 0, 0)
+        return try {
+            val dobDate = LocalDate.parse(dob, DateTimeFormatter.ofPattern(format))
+            val today = LocalDate.now()
 
-        val period = Period.between(dobDate, today)
+            val period = Period.between(dobDate, today)
 
-        val years = period.years
-        val months = period.months
+            val years = period.years
+            val months = period.months
 
-        // Calculate the days by finding the number of days remaining after years and months
-        val daysBetween = ChronoUnit.DAYS.between(
-            dobDate,
-            today.minusYears(years.toLong()).minusMonths(months.toLong()),
-        )
-        val days = daysBetween.toInt()
+            // Calculate the days by finding the number of days remaining after years and months
+            val daysBetween = ChronoUnit.DAYS.between(
+                dobDate,
+                today.minusYears(years.toLong()).minusMonths(months.toLong()),
+            )
+            val days = daysBetween.toInt()
 
-        return CalendarPeriod(years, months, 0, days)
+            CalendarPeriod(years, months, 0, days)
+        } catch (_: Exception) {
+            CalendarPeriod(0, 0, 0, 0)
+        }
     }
 
     fun calculateAge(birthYear: Int): Int {
@@ -667,7 +678,7 @@ object DateUtils {
         givenFormat: String = DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
     ): LocalDate? =
         try {
-            dateStr?.let {
+            dateStr?.takeIf { it.isNotBlank() }?.let {
                 LocalDate.parse(it, DateTimeFormatter.ofPattern(givenFormat))
             }
         } catch (_: Exception) {

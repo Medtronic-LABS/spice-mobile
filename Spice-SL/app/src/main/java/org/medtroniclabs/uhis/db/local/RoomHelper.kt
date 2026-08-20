@@ -131,6 +131,26 @@ interface RoomHelper {
      */
     suspend fun updateHeadCountIfUnderCounted(householdId: Long)
 
+    suspend fun updateHouseholdTxnId(
+        id: Long,
+        txnId: String,
+    )
+
+    suspend fun updateMemberTxnId(
+        id: Long,
+        txnId: String,
+    )
+
+    suspend fun updateAssessmentTxnId(
+        id: Long,
+        txnId: String,
+    )
+
+    suspend fun updateFollowUpTxnId(
+        referenceId: Long,
+        txnId: String,
+    )
+
     suspend fun getMemberCountPerHouseHold(householdId: Long): Int
 
     suspend fun saveHealthFacility(healthFacilityEntityList: HealthFacilityEntity)

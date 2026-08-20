@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Ignore
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
+import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.HouseholdMemberEntity
 
 data class HouseHoldMember(
@@ -12,13 +13,13 @@ data class HouseHoldMember(
     @ColumnInfo(name = "fhir_id")
     var id: String? = null,
     @ColumnInfo("name")
-    val name: String,
+    val name: String? = null,
     @ColumnInfo("household_id")
     var householdReferenceId: String? = null,
     @ColumnInfo("household_fhir_id")
     var householdId: String? = null,
     @ColumnInfo("date_of_birth")
-    val dateOfBirth: String,
+    val dateOfBirth: String? = null,
     @ColumnInfo("phone_number")
     val phoneNumber: String?,
     @ColumnInfo("phone_number_category")
@@ -26,15 +27,15 @@ data class HouseHoldMember(
     @ColumnInfo("patient_id")
     val patientId: String? = null,
     @ColumnInfo("gender")
-    val gender: String,
+    val gender: String? = null,
     @ColumnInfo("created_at")
-    val createdAt: Long,
+    val createdAt: Long? = null,
     @ColumnInfo("updated_at")
-    val updatedAt: Long,
+    val updatedAt: Long? = null,
     @ColumnInfo(name = "village_name")
-    val village: String,
+    val village: String? = null,
     @ColumnInfo(name = "village_id")
-    val villageId: Long,
+    val villageId: Long? = null,
     @ColumnInfo(name = "sub_village_name")
     val subVillage: String? = null,
     @ColumnInfo("shasthya_kormi_id")
@@ -72,12 +73,17 @@ data class HouseHoldMember(
     var qrCode: String? = null,
     val createdByRoleName: String? = null,
     val districtCode: String? = null, // District code for subVillage
+    @ColumnInfo(name = COLUMN_TXN_ID)
+    var txnId: String? = null,
 ) {
     @Ignore
     var isChild: Boolean? = false
 
     @Ignore
-    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime(), districtCode = districtCode)
+    var provenance: ProvenanceDto = ProvenanceDto(
+        modifiedDate = (updatedAt ?: 0L).convertToUtcDateTime(),
+        districtCode = districtCode,
+    )
 
     @Ignore
     var assessments = listOf<Assessment>()
@@ -92,11 +98,11 @@ data class HouseHoldMember(
     ): HouseholdMemberEntity =
         HouseholdMemberEntity(
             id = id,
-            name = this.name,
+            name = this.name.orEmpty(),
             phoneNumber = this.phoneNumber,
             phoneNumberCategory = this.phoneNumberCategory,
-            dateOfBirth = this.dateOfBirth,
-            gender = this.gender,
+            dateOfBirth = this.dateOfBirth.orEmpty(),
+            gender = this.gender.orEmpty(),
             householdId = hhId,
             patientId = this.patientId,
             villageId = this.villageId,
@@ -121,20 +127,19 @@ data class HouseHoldMember(
             disability = this.disability,
             qrCode = this.qrCode,
             createdByRoleName = this.createdByRoleName,
+            txnId = this.txnId,
         ).apply {
-            val newCreateAt = if (this@HouseHoldMember.createdAt == null ||
-                this@HouseHoldMember.createdAt == 0L
-            ) {
+            val sourceCreatedAt = this@HouseHoldMember.createdAt
+            val sourceUpdatedAt = this@HouseHoldMember.updatedAt
+            val newCreateAt = if (sourceCreatedAt == null || sourceCreatedAt == 0L) {
                 System.currentTimeMillis()
             } else {
-                this@HouseHoldMember.createdAt
+                sourceCreatedAt
             }
-            val newUpdatedAt = if (this@HouseHoldMember.updatedAt == null ||
-                this@HouseHoldMember.updatedAt < newCreateAt
-            ) {
+            val newUpdatedAt = if (sourceUpdatedAt == null || sourceUpdatedAt < newCreateAt) {
                 newCreateAt
             } else {
-                this@HouseHoldMember.updatedAt
+                sourceUpdatedAt
             }
             fhirId = this@HouseHoldMember.id.toString()
             sync_status = status

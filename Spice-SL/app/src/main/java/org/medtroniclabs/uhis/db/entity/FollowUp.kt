@@ -38,6 +38,7 @@ data class FollowUp(
     var calledAt: Long? = null,
     var syncStatus: OfflineSyncStatus = OfflineSyncStatus.Success,
     var updatedAt: Long = System.currentTimeMillis(),
+    var txnId: String? = null,
 ) {
     @Ignore
     var followUpDetails: List<FollowUpCall>? = null

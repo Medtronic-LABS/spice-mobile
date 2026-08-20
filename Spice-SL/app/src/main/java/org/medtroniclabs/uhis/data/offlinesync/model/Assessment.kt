@@ -15,4 +15,5 @@ data class Assessment(
     val encounter: AssessmentEncounter,
     val followUpId: Long? = null,
     val updatedAt: Long,
+    var txnId: String? = null,
 )

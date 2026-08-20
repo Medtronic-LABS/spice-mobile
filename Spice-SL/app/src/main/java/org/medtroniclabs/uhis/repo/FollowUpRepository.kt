@@ -15,6 +15,7 @@ import org.medtroniclabs.uhis.model.followup.FollowUpFilter
 import org.medtroniclabs.uhis.ui.followup.FollowUpDefinedParams
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -149,6 +150,7 @@ class FollowUpRepository @Inject constructor(
     ) {
         val followUp = roomHelper.getFollowUpById(followUpId) ?: return
         followUp.syncStatus = OfflineSyncStatus.NotSynced
+        followUp.txnId = UUID.randomUUID().toString()
         followUp.attempts += 1
 
         val lat = SecuredPreference.getDouble(SecuredPreference.EnvironmentKey.CURRENT_LATITUDE.name)

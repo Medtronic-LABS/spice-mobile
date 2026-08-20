@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Ignore
 import org.medtroniclabs.uhis.appextensions.convertToUtcDateTime
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
+import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
 import org.medtroniclabs.uhis.db.entity.HH_COLUMN_MONTHLY_INCOME_RANGE
 import org.medtroniclabs.uhis.db.entity.HouseholdEntity
 
@@ -13,13 +14,13 @@ data class HouseHold(
     @ColumnInfo(name = "fhir_id")
     var id: String? = null,
     @ColumnInfo(name = "name")
-    val name: String,
+    val name: String? = null,
     @ColumnInfo(name = "villageName")
-    val village: String,
+    val village: String? = null,
     @ColumnInfo(name = "village_id")
-    val villageId: Long,
+    val villageId: Long? = null,
     @ColumnInfo(name = "no_of_people")
-    val noOfPeople: Int,
+    val noOfPeople: Int? = null,
     @ColumnInfo(name = "household_no")
     val householdNo: String? = null,
     @ColumnInfo(name = "shasthya_shebika_id")
@@ -37,9 +38,9 @@ data class HouseHold(
     @ColumnInfo(name = "longitude")
     val longitude: Double = 0.0,
     @ColumnInfo(name = "created_at")
-    val createdAt: Long,
+    val createdAt: Long? = null,
     @ColumnInfo(name = "updated_at")
-    val updatedAt: Long,
+    val updatedAt: Long? = null,
     val version: String? = null,
     val lastUpdated: String? = null,
     @ColumnInfo("disability_persons_count")
@@ -49,9 +50,14 @@ data class HouseHold(
     @ColumnInfo("other_occupation")
     val otherOccupation: String? = null,
     val districtCode: String? = null, // District code for subVillage
+    @ColumnInfo(name = COLUMN_TXN_ID)
+    var txnId: String? = null,
 ) {
     @Ignore
-    var provenance: ProvenanceDto = ProvenanceDto(modifiedDate = updatedAt.convertToUtcDateTime(), districtCode = districtCode)
+    var provenance: ProvenanceDto = ProvenanceDto(
+        modifiedDate = (updatedAt ?: 0L).convertToUtcDateTime(),
+        districtCode = districtCode,
+    )
 
     @Ignore
     var householdMembers: MutableList<HouseHoldMember> = mutableListOf()
@@ -63,9 +69,9 @@ data class HouseHold(
         HouseholdEntity(
             id = id,
             householdNo = this.householdNo,
-            name = this.name,
-            villageId = this.villageId,
-            noOfPeople = this.noOfPeople,
+            name = this.name.orEmpty(),
+            villageId = this.villageId ?: 0L,
+            noOfPeople = this.noOfPeople ?: 0,
             shasthyaShebikaId = this.shasthyaShebikaId,
             subVillageId = this.subVillageId,
             householdType = this.householdType,
@@ -78,9 +84,20 @@ data class HouseHold(
             disabilityPersonsCount = this.disabilityPersonsCount,
             householdHeadOccupation = this.householdHeadOccupation,
             otherOccupation = this.otherOccupation,
+            txnId = this.txnId,
         ).apply {
-            val newCreateAt = if (this@HouseHold.createdAt == null || this@HouseHold.createdAt == 0L) System.currentTimeMillis() else this@HouseHold.createdAt
-            val newUpdatedAt = if (this@HouseHold.updatedAt == null || this@HouseHold.updatedAt < newCreateAt) newCreateAt else this@HouseHold.updatedAt
+            val sourceCreatedAt = this@HouseHold.createdAt
+            val sourceUpdatedAt = this@HouseHold.updatedAt
+            val newCreateAt = if (sourceCreatedAt == null || sourceCreatedAt == 0L) {
+                System.currentTimeMillis()
+            } else {
+                sourceCreatedAt
+            }
+            val newUpdatedAt = if (sourceUpdatedAt == null || sourceUpdatedAt < newCreateAt) {
+                newCreateAt
+            } else {
+                sourceUpdatedAt
+            }
             fhirId = this@HouseHold.id.toString()
             sync_status = status
             createdAt = newCreateAt

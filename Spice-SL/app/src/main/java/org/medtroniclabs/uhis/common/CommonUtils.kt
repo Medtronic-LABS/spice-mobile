@@ -170,6 +170,7 @@ object CommonUtils {
         dobString: String,
         context: Context,
     ): String {
+        if (dobString.isBlank()) return ""
         val yearMonthWeek = DateUtils.getV2YearMonthAndWeek(dobString)
         val years = yearMonthWeek.years
         var months = yearMonthWeek.months
@@ -234,7 +235,7 @@ object CommonUtils {
         dateOfBirth: String?,
         context: Context,
     ): String {
-        if (dateOfBirth != null) {
+        if (!dateOfBirth.isNullOrBlank()) {
             val yearMonthWeek = DateUtils.getV2YearMonthAndWeek(dateOfBirth)
 
             if (yearMonthWeek.years >= 1) {
@@ -538,6 +539,7 @@ object CommonUtils {
     }
 
     fun isMandateOrNot(dateOfBirth: String): String {
+        if (dateOfBirth.isBlank()) return GONE
         val yearMonthWeek = DateUtils.getV2YearMonthAndWeek(dateOfBirth)
         val months = (yearMonthWeek.years * 12) + yearMonthWeek.months
 
@@ -1109,13 +1111,17 @@ object CommonUtils {
     fun checkIfTranslationEnabled(name: String): Boolean = name.contains(DefinedParams.BN_LOCALE, ignoreCase = true)
 
     fun getAgeInYearsByDOB(dob: String): Int {
-        val formatter = DateTimeFormatter
-            .ofPattern(DateUtils.DATE_ddMMyyyy)
-            .withLocale(Locale.ENGLISH)
-        val birthDate = LocalDate.parse(dob, formatter)
-        val currentDate = LocalDate.now()
-
-        return Period.between(birthDate, currentDate).years
+        if (dob.isBlank()) return 0
+        return try {
+            val formatter = DateTimeFormatter
+                .ofPattern(DateUtils.DATE_ddMMyyyy)
+                .withLocale(Locale.ENGLISH)
+            val birthDate = LocalDate.parse(dob, formatter)
+            val currentDate = LocalDate.now()
+            Period.between(birthDate, currentDate).years
+        } catch (_: Exception) {
+            0
+        }
     }
 
     fun applyInsets(

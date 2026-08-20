@@ -22,4 +22,5 @@ data class AssessmentDetails(
     var latitude: Double = 0.0,
     var longitude: Double = 0.0,
     val districtCode: String?, // District code for subVillage
+    val txnId: String? = null,
 )

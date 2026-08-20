@@ -6,7 +6,6 @@ import org.medtroniclabs.uhis.R
 import org.medtroniclabs.uhis.common.DateUtils
 import java.time.LocalDate
 import java.time.Period
-import java.time.format.DateTimeFormatter
 
 object MemberRegistration {
     const val NAME = "name"
@@ -124,14 +123,13 @@ object MemberRegistration {
             return null
         }
 
-        val memberDOB =
-            LocalDate.parse(dob, DateTimeFormatter.ofPattern(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ))
+        val memberDOB = DateUtils.parseDate(dob) ?: return ctx.getString(R.string.default_user_input_error_date)
         // Min Age validation for Wife or Husband
         if (relation.equals(WIFE_OR_HUSBAND, true)) {
             return if (isValidMinAge(memberDOB)) null else ctx.getString(R.string.age_validation_wife_husband)
         }
 
-        val headDOB = LocalDate.parse(headDob, DateTimeFormatter.ofPattern(DateUtils.DATE_FORMAT_yyyyMMddHHmmssZZZZZ))
+        val headDOB = DateUtils.parseDate(headDob) ?: return null
         val ageDifference = Period.between(headDOB, memberDOB).years
 
         return when (relation) {

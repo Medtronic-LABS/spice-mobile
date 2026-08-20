@@ -497,35 +497,36 @@ class ExternalMemberRegistrationFragment : BaseFragment(), FormEventListener, Vi
         }
 
         // DOB handling like member edit: set formatted value and disable field
-        val originalDobUtc = details.dateOfBirth
-        val dateOfBirth =
-            DateUtils.convertDateFormat(
-                originalDobUtc,
-                DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-                DATE_ddMMyyyy,
-            )
-        val dateDob =
-            DateUtils.convertStringToDate(
-                originalDobUtc,
-                DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
-            )
+        details.dateOfBirth?.takeIf { it.isNotBlank() }?.let { originalDobUtc ->
+            val dateOfBirth =
+                DateUtils.convertDateFormat(
+                    originalDobUtc,
+                    DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                    DATE_ddMMyyyy,
+                )
+            val dateDob =
+                DateUtils.convertStringToDate(
+                    originalDobUtc,
+                    DATE_FORMAT_yyyyMMddHHmmssZZZZZ,
+                )
 
-        formGenerator.getViewByTag(MemberRegistration.DATE_OF_BIRTH)?.let { view ->
-            if (dateOfBirth.isNotBlank()) {
-                formGenerator.disableView(view)
+            formGenerator.getViewByTag(MemberRegistration.DATE_OF_BIRTH)?.let { view ->
+                if (dateOfBirth.isNotBlank()) {
+                    formGenerator.disableView(view)
+                }
+                formGenerator.setDobValueForAgeOrDob(
+                    MemberRegistration.DATE_OF_BIRTH,
+                    originalDobUtc,
+                    dateOfBirth,
+                    view,
+                )
             }
-            formGenerator.setDobValueForAgeOrDob(
-                MemberRegistration.DATE_OF_BIRTH,
-                originalDobUtc,
-                dateOfBirth,
-                view,
-            )
+            dateDob?.let { dob ->
+                formGenerator.fillDetailsOnDatePickerSet(dob, false)
+            }
+            formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)
+            memberRegistrationViewModel.memberDob = originalDobUtc
         }
-        dateDob?.let { dob ->
-            formGenerator.fillDetailsOnDatePickerSet(dob, false)
-        }
-        formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)
-        memberRegistrationViewModel.memberDob = originalDobUtc
 
         // Marital status & disability
         details.maritalStatus?.let { m ->

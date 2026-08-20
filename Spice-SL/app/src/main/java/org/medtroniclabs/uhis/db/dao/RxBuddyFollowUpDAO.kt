@@ -22,7 +22,7 @@ interface RxBuddyFollowUpDAO {
         ),
     ): List<RxBuddyFollowUpEntity>
 
-    @Query("SELECT rxf.id, rxf.rxBuddyLocalId, rxf.patientMemberId, rxf.followUp, rxf.nextVisitDate, rxf.followUpId, rxf.syncStatus, rxf.latitude, rxf.longitude, rxf.createdBy, rxf.updatedAt, rx.rxBuddyId, hhm.patient_id as patientId, hh.village_id as villageId, hh.fhir_id as householdId FROM RxBuddyFollowUpEntity AS rxf JOIN RxBuddyDetails AS rx ON rx.id = rxf.rxBuddyLocalId JOIN HouseholdMember AS hhm ON hhm.fhir_id = rxf.patientMemberId JOIN Household AS hh ON hh.id = hhm.household_id WHERE rx.rxBuddyId != 0 AND rxf.syncStatus IN (:status)")
+    @Query("SELECT rxf.id, rxf.rxBuddyLocalId, rxf.patientMemberId, rxf.followUp, rxf.nextVisitDate, rxf.followUpId, rxf.syncStatus, rxf.latitude, rxf.longitude, rxf.createdBy, rxf.updatedAt, rxf.txnId, rx.rxBuddyId, hhm.patient_id as patientId, hh.village_id as villageId, hh.fhir_id as householdId FROM RxBuddyFollowUpEntity AS rxf JOIN RxBuddyDetails AS rx ON rx.id = rxf.rxBuddyLocalId JOIN HouseholdMember AS hhm ON hhm.fhir_id = rxf.patientMemberId JOIN Household AS hh ON hh.id = hhm.household_id WHERE rx.rxBuddyId != 0 AND rxf.syncStatus IN (:status)")
     suspend fun getUnSyncedRxBuddyFollowUpWithRxBuddyId(
         status: List<String> = listOf(
             OfflineSyncStatus.NotSynced.name,

@@ -3,12 +3,17 @@ package org.medtroniclabs.uhis.db
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import org.medtroniclabs.uhis.common.SecuredPreference
+import org.medtroniclabs.uhis.db.entity.COLUMN_TXN_ID
+import org.medtroniclabs.uhis.db.entity.EntitiesName.ASSESSMENT
+import org.medtroniclabs.uhis.db.entity.EntitiesName.COMMUNITY_PROFILE
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP
 import org.medtroniclabs.uhis.db.entity.EntitiesName.FOLLOW_UP_CALL
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD
 import org.medtroniclabs.uhis.db.entity.EntitiesName.HOUSEHOLD_MEMBER
 import org.medtroniclabs.uhis.db.entity.EntitiesName.MEMBER_ASSESSMENT_HISTORY_ENTITY
 import org.medtroniclabs.uhis.db.entity.EntitiesName.PREGNANCY_DETAIL
+import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_DETAILS
+import org.medtroniclabs.uhis.db.entity.EntitiesName.RX_BUDDY_FOLLOW_UP_ENTITY
 import org.medtroniclabs.uhis.db.entity.FU_COLUMN_REFERRAL_FACILITY_TYPE
 import org.medtroniclabs.uhis.db.entity.HH_COLUMN_MONTHLY_INCOME_RANGE
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_SERVICE_VISIT
@@ -16,6 +21,7 @@ import org.medtroniclabs.uhis.db.entity.INDEX_MAH_MEMBER_VISIT
 import org.medtroniclabs.uhis.db.entity.INDEX_MAH_PRACTITIONER_ID
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_PRACTITIONER_ID
 import org.medtroniclabs.uhis.db.entity.MAH_COLUMN_REFERRAL_FACILITY_TYPE
+import java.util.UUID
 
 object SpiceDatabaseMigration {
     /**
@@ -137,6 +143,52 @@ object SpiceDatabaseMigration {
                     "countryId INTEGER NOT NULL, " +
                     "PRIMARY KEY(id))",
             )
+        }
+    }
+
+    /**
+     * Database migration from version 10 to 11.
+     *
+     * Adds [COLUMN_TXN_ID] to syncable entities so retries after a network interrupt can be
+     * deduplicated on the server by stable client transaction id. Existing rows are backfilled
+     * with UUIDs so in-flight unsynced records are covered immediately after upgrade.
+     *
+     * Note: version 9→10 already shipped (SubVillage district code via AutoMigration), so this
+     * is MIGRATION_10_11 rather than MIGRATION_9_10.
+     */
+    val MIGRATION_10_11 = object : Migration(10, 11) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            val tablesWithId = listOf(
+                HOUSEHOLD,
+                HOUSEHOLD_MEMBER,
+                ASSESSMENT,
+                COMMUNITY_PROFILE,
+                RX_BUDDY_DETAILS,
+                RX_BUDDY_FOLLOW_UP_ENTITY,
+            )
+            tablesWithId.forEach { table ->
+                db.execSQL("ALTER TABLE $table ADD COLUMN $COLUMN_TXN_ID TEXT;")
+                backfillTxnIds(db, table, "id")
+            }
+
+            db.execSQL("ALTER TABLE $FOLLOW_UP ADD COLUMN $COLUMN_TXN_ID TEXT;")
+            backfillTxnIds(db, FOLLOW_UP, "referenceId")
+        }
+
+        private fun backfillTxnIds(
+            db: SupportSQLiteDatabase,
+            table: String,
+            idColumn: String,
+        ) {
+            db.query("SELECT $idColumn FROM $table").use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(0)
+                    db.execSQL(
+                        "UPDATE $table SET $COLUMN_TXN_ID = ? WHERE $idColumn = ?",
+                        arrayOf<Any?>(UUID.randomUUID().toString(), id),
+                    )
+                }
+            }
         }
     }
 }

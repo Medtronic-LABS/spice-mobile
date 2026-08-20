@@ -30,7 +30,9 @@ import org.medtroniclabs.uhis.data.offlinesync.model.SyncResponse
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineConstant
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineSyncStatus
 import org.medtroniclabs.uhis.data.offlinesync.utils.OfflineUtils
+import org.medtroniclabs.uhis.data.offlinesync.utils.OutboundTxnIdEnsurer
 import org.medtroniclabs.uhis.data.resource.RequestAllEntities
+import org.medtroniclabs.uhis.db.entity.FollowUp
 import org.medtroniclabs.uhis.db.entity.FollowUpCall
 import org.medtroniclabs.uhis.db.entity.MemberAssessmentHistoryEntity
 import org.medtroniclabs.uhis.db.local.RoomHelper
@@ -125,7 +127,68 @@ class OfflineSyncRepository @Inject constructor(
                 ),
                 followUpId = entity.followUpId,
                 updatedAt = entity.createdAt,
+                txnId = ensureAssessmentTxnIdValue(entity.id, entity.txnId),
             )
+        }
+    }
+
+    private suspend fun ensureAssessmentTxnIdValue(
+        assessmentId: Long,
+        current: String?,
+    ): String {
+        val resolved = OutboundTxnIdEnsurer.resolve(current)
+        if (resolved.wasGenerated) {
+            roomHelper.updateAssessmentTxnId(assessmentId, resolved.txnId)
+        }
+        return resolved.txnId
+    }
+
+    private suspend fun ensureOutboundTxnIds(
+        households: List<HouseHold>,
+        members: List<HouseHoldMember>,
+        assessments: List<Assessment>,
+        followUps: List<FollowUp>,
+    ) {
+        households.forEach { household ->
+            ensureHouseholdTxnId(household)
+            household.householdMembers.forEach { ensureMemberTxnId(it) }
+        }
+        members.forEach { ensureMemberTxnId(it) }
+        assessments.forEach { ensureAssessmentTxnId(it) }
+        followUps.forEach { ensureFollowUpTxnId(it) }
+    }
+
+    private suspend fun ensureHouseholdTxnId(household: HouseHold) {
+        val resolved = OutboundTxnIdEnsurer.resolve(household.txnId)
+        if (resolved.wasGenerated) {
+            household.txnId = resolved.txnId
+            household.referenceId?.toLongOrNull()?.let { roomHelper.updateHouseholdTxnId(it, resolved.txnId) }
+        }
+    }
+
+    private suspend fun ensureMemberTxnId(member: HouseHoldMember) {
+        val resolved = OutboundTxnIdEnsurer.resolve(member.txnId)
+        if (resolved.wasGenerated) {
+            member.txnId = resolved.txnId
+            member.referenceId?.toLongOrNull()?.let { roomHelper.updateMemberTxnId(it, resolved.txnId) }
+        }
+        member.assessments.forEach { ensureAssessmentTxnId(it) }
+        member.children?.forEach { ensureMemberTxnId(it) }
+    }
+
+    private suspend fun ensureAssessmentTxnId(assessment: Assessment) {
+        val resolved = OutboundTxnIdEnsurer.resolve(assessment.txnId)
+        if (resolved.wasGenerated) {
+            assessment.txnId = resolved.txnId
+            roomHelper.updateAssessmentTxnId(assessment.referenceId, resolved.txnId)
+        }
+    }
+
+    private suspend fun ensureFollowUpTxnId(followUp: FollowUp) {
+        val resolved = OutboundTxnIdEnsurer.resolve(followUp.txnId)
+        if (resolved.wasGenerated) {
+            followUp.txnId = resolved.txnId
+            roomHelper.updateFollowUpTxnId(followUp.referenceId, resolved.txnId)
         }
     }
 
@@ -437,11 +500,14 @@ class OfflineSyncRepository @Inject constructor(
     private suspend fun insertHouseholds(households: List<HouseHold>?): Map<String, Long> {
         if (households.isNullOrEmpty()) return emptyMap()
 
-        val entities = households.map { it.toHouseholdEntity(OfflineSyncStatus.Success) }
+        val householdsWithFhirId = households.filter { !it.id.isNullOrBlank() }
+        if (householdsWithFhirId.isEmpty()) return emptyMap()
+
+        val entities = householdsWithFhirId.map { it.toHouseholdEntity(OfflineSyncStatus.Success) }
         val localIds = roomHelper.insertOrUpdateHHFromBE(entities)
 
         // fhir id, local id
-        return households.mapIndexed { index, household -> household.id!! to localIds[index] }.toMap()
+        return householdsWithFhirId.mapIndexed { index, household -> household.id!! to localIds[index] }.toMap()
     }
 
     private suspend fun insertHouseholdMembers(
@@ -596,6 +662,10 @@ class OfflineSyncRepository @Inject constructor(
         ) {
             return listOf()
         }
+
+        // Safety net: every outbound create/edit must carry a txnId for server-side dedupe.
+        // Persist any backfill so a crashed retry reuses the same id.
+        ensureOutboundTxnIds(houseHoldList, otherMembers, otherAssessments, allFollowUps)
 
         val request = OfflineUtils.getRequestObject()
         request[OfflineConstant.SYNC_MODE] = syncMode

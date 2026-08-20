@@ -72,7 +72,6 @@ import org.medtroniclabs.uhis.ui.household.summary.HouseholdSummaryActivity
 import org.medtroniclabs.uhis.ui.household.viewmodel.HouseRegistrationViewModel
 import org.medtroniclabs.uhis.ui.patient.UIConstants
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import org.medtroniclabs.uhis.formgeneration.config.DefinedParams as FormDefinedParams
 
 @AndroidEntryPoint
@@ -403,7 +402,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                 formGenerator.disableSingleSelection(MemberRegistration.GENDER)
             }
         }
-        details.dateOfBirth.let { originalDobUtc ->
+        details.dateOfBirth.takeIf { it.isNotBlank() }?.let { originalDobUtc ->
             val dateOfBirth =
                 DateUtils.convertDateFormat(originalDobUtc, DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DATE_ddMMyyyy)
             val dateDob = DateUtils.convertStringToDate(originalDobUtc, DATE_FORMAT_yyyyMMddHHmmssZZZZZ)
@@ -422,7 +421,7 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
                 )
             }
             formGenerator.hideError(MemberRegistration.DATE_OF_BIRTH)
-            handleDob(details.dateOfBirth)
+            handleDob(originalDobUtc)
         }
         details.maritalStatus?.let {
             singleSelectValueOption(
@@ -695,7 +694,11 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
             }
 
             // Household Member Create or Edit
-            val dob = map[MemberRegistration.DATE_OF_BIRTH] as String
+            val dob = map[MemberRegistration.DATE_OF_BIRTH] as? String
+            if (dob.isNullOrBlank()) {
+                formGenerator.showError(MemberRegistration.DATE_OF_BIRTH, getString(R.string.default_user_input_error_date))
+                return
+            }
             if (!householdRegistrationViewModel.isCreateHouseholdForPhu &&
                 (householdRegistrationViewModel.isMemberRegistration || householdRegistrationViewModel.memberID != -1L)
             ) {
@@ -714,8 +717,10 @@ class MemberRegistrationFragment : BaseFragment(), FormEventListener, View.OnCli
             }
 
             // Household with Member create
-            val memberDOB =
-                LocalDate.parse(dob, DateTimeFormatter.ofPattern(DATE_FORMAT_yyyyMMddHHmmssZZZZZ))
+            val memberDOB = DateUtils.parseDate(dob) ?: run {
+                formGenerator.showError(MemberRegistration.DATE_OF_BIRTH, getString(R.string.default_user_input_error_date))
+                return
+            }
             if (!isValidMinAge(memberDOB)) {
                 formGenerator.showError(MemberRegistration.DATE_OF_BIRTH, getString(R.string.age_validation_household_head, MemberRegistration.MIN_AGE_HH_HEAD))
                 return

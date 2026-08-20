@@ -19,6 +19,7 @@ import org.medtroniclabs.uhis.network.resource.Resource
 import org.medtroniclabs.uhis.network.resource.ResourceState
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.deceasedReason
 import org.medtroniclabs.uhis.ui.assessment.rmnch.RMNCH.isDeceased
+import java.util.UUID
 import javax.inject.Inject
 
 class HouseholdMemberRepository @Inject constructor(
@@ -66,6 +67,8 @@ class HouseholdMemberRepository @Inject constructor(
                 householdEntity.name = memberEntity.name
                 householdEntity.updatedAt = System.currentTimeMillis()
                 householdEntity.sync_status = OfflineSyncStatus.NotSynced
+                // Fresh txnId so this household rename retry can be deduped independently of the member edit.
+                householdEntity.txnId = UUID.randomUUID().toString()
                 roomHelper.updateHousehold(householdEntity)
             }
 
@@ -237,6 +240,8 @@ class HouseholdMemberRepository @Inject constructor(
             }
         }
         householdMemberEntity.updatedAt = currentTime
+        // New txnId on every create/edit so interrupted sync retries can be deduped server-side.
+        householdMemberEntity.txnId = UUID.randomUUID().toString()
         location?.let {
             householdMemberEntity.latitude = it.latitude
             householdMemberEntity.longitude = it.longitude

@@ -610,7 +610,7 @@ class EnrollmentFormFragmentBD : BaseFragment(), FormEventListener {
                 formGenerator.disableSingleSelection(DefinedParams.GENDER)
             }
 
-            memberDetail.birthDate?.let { originalDobUtc ->
+            memberDetail.birthDate?.takeIf { it.isNotBlank() }?.let { originalDobUtc ->
                 val dateOfBirth =
                     DateUtils.convertDateFormat(originalDobUtc, DATE_FORMAT_yyyyMMddHHmmssZZZZZ, DATE_ddMMyyyy)
                 val dateDob = DateUtils.convertStringToDate(originalDobUtc, DATE_FORMAT_yyyyMMddHHmmssZZZZZ)

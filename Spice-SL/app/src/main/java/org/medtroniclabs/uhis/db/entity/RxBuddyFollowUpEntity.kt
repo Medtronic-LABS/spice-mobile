@@ -20,4 +20,5 @@ data class RxBuddyFollowUpEntity(
     var longitude: Double = 0.0,
     val createdBy: Long = SecuredPreference.getUserId(),
     var updatedAt: Long = System.currentTimeMillis(),
+    var txnId: String? = null,
 )

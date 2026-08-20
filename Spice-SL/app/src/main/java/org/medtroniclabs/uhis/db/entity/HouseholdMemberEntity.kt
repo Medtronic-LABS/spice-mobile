@@ -70,4 +70,6 @@ data class HouseholdMemberEntity(
     var qrCode: String? = null,
     @ColumnInfo("created_by_role_name")
     var createdByRoleName: String? = null,
+    @ColumnInfo(name = COLUMN_TXN_ID)
+    var txnId: String? = null,
 ) : BaseEntity()
